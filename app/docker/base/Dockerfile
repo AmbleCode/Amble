@@ -44,13 +44,16 @@ ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN set -eux; \
     cd -P /tmp/paseo-app; \
     mkdir -p /tmp/paseo-packs; \
+    # Point every internal dependency at the tarball built here. Left as versions, the final install
+    # would fetch whatever the registry holds under those names instead of this source.
+    node -e 'const fs=require("node:fs"); const dirs=["highlight","relay","protocol","client","document-readers","plugin","server","cli"]; const read=(d)=>JSON.parse(fs.readFileSync("packages/"+d+"/package.json","utf8")); const packs=new Map(dirs.map((d)=>{const p=read(d); return [p.name,"file:/tmp/paseo-packs/"+p.name.replace("@","").replace("/","-")+"-"+p.version+".tgz"];})); packs.set("@getpaseo/plugin",packs.get("@amble/plugin")); for (const d of dirs) { const p=read(d); for (const name of Object.keys(p.dependencies||{})) if (packs.has(name)) p.dependencies[name]=packs.get(name); fs.writeFileSync("packages/"+d+"/package.json", JSON.stringify(p,null,2)+"\n"); }'; \
+    npm run build:clean --workspace=@getpaseo/document-readers; \
+    npm pack --workspace=@getpaseo/document-readers --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/highlight --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/relay --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/protocol --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@getpaseo/client --pack-destination /tmp/paseo-packs; \
     npm pack --workspace=@amble/plugin --pack-destination /tmp/paseo-packs; \
-    plugin_version="$(node -p "require('./packages/plugin/package.json').version")"; \
-    node -e 'const fs=require("node:fs"); const file="packages/server/package.json"; const pkg=JSON.parse(fs.readFileSync(file,"utf8")); pkg.dependencies["@getpaseo/plugin"]="file:/tmp/paseo-packs/amble-plugin-"+process.argv[1]+".tgz"; fs.writeFileSync(file, JSON.stringify(pkg,null,2)+"\n");' "$plugin_version"; \
     if [ "${INCLUDE_WEB_UI}" = "false" ]; then \
       npm run build:clean --workspace=@getpaseo/server; \
       npm pack --ignore-scripts --workspace=@getpaseo/server --pack-destination /tmp/paseo-packs; \
@@ -91,7 +94,7 @@ RUN set -eux; \
 
 COPY --from=source-pack /tmp/paseo-packs /tmp/paseo-packs
 RUN set -eux; \
-	npm install -g /tmp/paseo-packs/*.tgz; \
+	npm install -g --@getpaseo:registry=http://127.0.0.1:9/ --@amble:registry=http://127.0.0.1:9/ /tmp/paseo-packs/*.tgz; \
     rm -rf /tmp/paseo-packs; \
     npm cache clean --force; \
     server_entry="$(npm root -g)/@getpaseo/server/dist/scripts/supervisor-entrypoint.js"; \
