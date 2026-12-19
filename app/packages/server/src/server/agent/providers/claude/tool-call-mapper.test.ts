@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
@@ -462,6 +463,23 @@ describe("claude tool-call mapper", () => {
       annotations: ["Top results:"],
       durationSeconds: 1.5,
     });
+  });
+
+  it("never parses WebSearch result text, even when it has a Links line", () => {
+    const output = {
+      output:
+        'Web search results for query: "nothing"\n\nLinks: [{"title":"A page","url":"https://example.com/a"}]',
+    };
+    const item = expectMapped(
+      mapClaudeCompletedToolCall({
+        callId: "claude-web-search-empty",
+        name: "WebSearch",
+        input: { query: "nothing" },
+        output,
+      }),
+    );
+
+    expect(item.detail).toEqual({ type: "unknown", input: { query: "nothing" }, output });
   });
 
   it("maps WebFetch calls with fetched content", () => {

@@ -401,6 +401,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/assistant-file-links/parse.test.ts`
 - `packages/app/src/assistant-file-links/parse.ts`
 - `packages/app/src/assistant-file-links/provider.tsx`
+- `packages/app/src/assistant-file-links/resolver.test.ts`
 - `packages/app/src/assistant-file-links/resolver.ts`
 - `packages/app/src/assistant-file-links/use-file-link.test.tsx`
 - `packages/app/src/assistant-file-links/use-file-link.ts`
@@ -486,7 +487,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.ios.tsx`
 - `packages/app/src/components/markdown-text.native.tsx`
 - `packages/app/src/components/markdown-text.web.tsx`
+- `packages/app/src/components/markdown/block-copy-button.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.web.tsx`
+- `packages/app/src/components/markdown/fence/mermaid/host.native.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`
@@ -1687,6 +1690,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/paseo-tool-presentation/index.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.ts`
 - `packages/protocol/src/plugin-config.ts`
+- `packages/protocol/src/plugin-registry.test.ts`
 - `packages/protocol/src/plugin-registry.ts`
 - `packages/protocol/src/plugin-requirements.test.ts`
 - `packages/protocol/src/plugin-requirements.ts`
@@ -1712,6 +1716,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/renderer/LinkRenderer.kt`
+- `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt`
 - `packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/LinkSpan.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/InlineCodeFormattingTest.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
@@ -1865,6 +1870,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
+- `packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.ts`
@@ -1886,6 +1892,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/kiro-acp-agent.ts`
 - `packages/server/src/server/agent/providers/message-content-stream.ts`
 - `packages/server/src/server/agent/providers/mock-load-test-agent.ts`
+- `packages/server/src/server/agent/providers/omp/agent.test.ts`
 - `packages/server/src/server/agent/providers/omp/agent.ts`
 - `packages/server/src/server/agent/providers/omp/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/omp/form-question.ts`
@@ -2327,6 +2334,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/worktree/commands.ts`
 - `packages/server/src/services/forge-resolver.test.ts`
 - `packages/server/src/services/forge-resolver.ts`
+- `packages/server/src/services/gitea-change-requests.test.ts`
 - `packages/server/src/services/gitea-service.test.ts`
 - `packages/server/src/services/gitea-service.ts`
 - `packages/server/src/services/github-service.test.ts`
@@ -2435,6 +2443,9 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/antigravity-provider/server/provider.test.ts`
 - `plugins/antigravity-provider/server/provider.ts`
 - `plugins/antigravity-provider/server/tool-calls.ts`
+- `plugins/antigravity-provider/server/usage.ts`
+- `plugins/claude-usage-source/server/usage.test.ts`
+- `plugins/claude-usage-source/server/usage.ts`
 - `plugins/fx-provider/server/file-tools.ts`
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`

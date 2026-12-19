@@ -22,6 +22,7 @@ import { useKeyboardShiftStyle } from "@/keyboard/shift";
 import { useAppActivelyVisible } from "@/hooks/use-app-visible";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import {
+  type TerminalDataInput,
   hasPendingTerminalModifiers,
   resolvePendingModifierDataInput,
 } from "@/utils/terminal-keys";
@@ -830,7 +831,8 @@ export function TerminalPane({
   );
 
   const handleTerminalData = useCallback(
-    async (data: string) => {
+    async (input: TerminalDataInput) => {
+      const { data } = input;
       if (data.length === 0) {
         return;
       }
@@ -841,7 +843,7 @@ export function TerminalPane({
 
       if (hasPendingTerminalModifiers(modifiers)) {
         const pendingResolution = resolvePendingModifierDataInput({
-          data,
+          ...input,
           pendingModifiers: modifiers,
         });
         if (pendingResolution.mode === "key") {

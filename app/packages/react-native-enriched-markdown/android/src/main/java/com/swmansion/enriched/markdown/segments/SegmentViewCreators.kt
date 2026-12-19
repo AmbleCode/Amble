@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.segments
 
 import android.content.Context
@@ -135,6 +136,16 @@ object SegmentViewCreators {
     allowFontScaling = config.allowFontScaling
     maxFontSizeMultiplier = config.maxFontSizeMultiplier
     accessibilityLabels = config.accessibilityLabels
+    selectionMenuConfig = config.selectionMenuConfig
+    setIsSelectable(config.selectable)
+    setSelectionColors(config.selectionColor, config.selectionHandleColor)
+    if (config.contextMenuItemTexts.isNotEmpty()) {
+      config.onContextMenuItemPress?.let { onPress ->
+        setContextMenuItems(config.contextMenuItemTexts) { itemText, selectedText, start, end ->
+          onPress(itemText, selectedText, start, end)
+        }
+      }
+    }
     onLinkPress = config.onLinkPress
     onLinkLongPress = config.onLinkLongPress
     applyTableNode(segment.node)
