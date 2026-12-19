@@ -14,6 +14,8 @@ import {
 } from "../../features/routing/amble-routing/index.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
+import { ClaudeProviderOptionsSchema } from "./providers/claude/options.js";
+import { validateProviderOptions } from "./provider-options.js";
 import type {
   AgentClient,
   AgentSession,
@@ -49,6 +51,9 @@ async function fixture(options: {
   /** The chat's permission mode on p0, and the modes each provider offers. */
   currentMode?: string;
   modes?: Record<string, { id: string; colorTier?: string }[]>;
+  /** Runs before a connection opens a session; throwing makes that start fail. */
+  onOpen?: (provider: string, config: Partial<AgentSessionConfig>) => void;
+  providerOptions?: AgentSessionConfig["providerOptions"];
 }) {
   const cwd = mkdtempSync(join(tmpdir(), "amble-routing-manager-"));
   const logger = createTestLogger();
@@ -131,10 +136,12 @@ async function fixture(options: {
           return { models: [], modes: options.modes?.[provider] ?? [] };
         },
         async createSession(config) {
+          options.onOpen?.(provider, config);
           creates.push({ provider, config });
           return new Session(provider, config);
         },
         async resumeSession(handle: AgentPersistenceHandle, config) {
+          options.onOpen?.(provider, config ?? {});
           resumes.push(provider);
           return new Session(provider, { provider, cwd, ...config }, handle.sessionId);
         },
@@ -192,7 +199,13 @@ async function fixture(options: {
     },
   });
   const agent = await manager.createAgent(
-    { provider: "p0", cwd, model: "m0", modeId: options.currentMode },
+    {
+      provider: "p0",
+      cwd,
+      model: "m0",
+      modeId: options.currentMode,
+      ...(options.providerOptions ? { providerOptions: options.providerOptions } : {}),
+    },
     undefined,
     {
       workspaceId: undefined,
@@ -216,6 +229,7 @@ async function fixture(options: {
     manager,
     agent,
     routing,
+    clients,
     starts,
     creates,
     resumes,
@@ -572,4 +586,133 @@ test("a key sharing the failing key's login home is the same account and needs n
   });
   await f.send();
   expect(f.starts).toEqual(["p0", "p1"]);
+});
+
+const threeServices = {
+  entries: [
+    { id: "e1", providerId: "p0", label: "GPT", modelId: "m0" },
+    { id: "e2", providerId: "p1", label: "GPT backup", modelId: "m1", separateAccount: true },
+    { id: "e3", providerId: "p2", label: "Claude Opus", modelId: "m2" },
+  ],
+  allowedServices: ["connections:claude"],
+};
+
+test("a switch to another service leaves the old service's own settings behind", async () => {
+  const f = await fixture({
+    fail: ["p0"],
+    failure: "500 boom",
+    list: { ...threeServices, entries: [threeServices.entries[0], threeServices.entries[2]] },
+    providerOptions: { auto_accept: true },
+    onOpen: (provider, config) => {
+      if (provider === "p2")
+        validateProviderOptions("claude", ClaudeProviderOptionsSchema, config.providerOptions);
+    },
+  });
+  await f.send();
+  expect(f.starts).toEqual(["p0", "p2"]);
+  expect(f.creates[1].config.providerOptions?.auto_accept).toBeUndefined();
+});
+
+test("a connection that cannot start is passed over for the next one", async () => {
+  const f = await fixture({
+    fail: ["p0"],
+    failure: "500 boom",
+    list: threeServices,
+    onOpen: (provider) => {
+      if (provider === "p1") throw new Error("could not start");
+    },
+  });
+  await f.send();
+  expect(f.starts).toEqual(["p0", "p2"]);
+  expect(f.labels()["lyre.routing.entry"]).toBe("e3");
+  const notices = await f.notices();
+  expect(notices).toContainEqual(
+    "warning: LYRE_ROUTING_SWITCH_FAILED: Could not switch from Key 1 (GPT) to Key 2 (GPT backup). Trying the next one.",
+  );
+  expect(notices.at(-1)).toMatch(/^info: LYRE_ROUTING_SWITCHED: .*Switched to Key 3/);
+});
+
+test("when no connection can start, each is tried once and the request fails", async () => {
+  const opened: string[] = [];
+  const f = await fixture({
+    fail: ["p0"],
+    failure: "500 boom",
+    list: threeServices,
+    onOpen: (provider) => {
+      opened.push(provider);
+      if (provider !== "p0") throw new Error("could not start");
+    },
+  });
+  await expect(f.send()).rejects.toThrow("500 boom");
+  expect(f.starts).toEqual(["p0"]);
+  expect(opened.filter((provider) => provider !== "p0")).toEqual(["p1", "p2"]);
+  expect((await f.notices()).at(-1)).toMatch(
+    /^warning: LYRE_ROUTING_SWITCH_FAILED: .*Check the routing list, then retry\.$/,
+  );
+  expect(f.routing.coordinator.chats.get(f.agent.id)?.currentEntryId).toBe("e1");
+});
+
+test("a first entry that fails to start is left alone for a while, not retried every request", async () => {
+  let broken = false;
+  let attempts = 0;
+  const f = await fixture({
+    fail: ["p0"],
+    onOpen: (provider) => {
+      if (provider !== "p0" || !broken) return;
+      attempts += 1;
+      throw new Error("could not start");
+    },
+  });
+  await f.send();
+  f.failing.delete("p0");
+  broken = true;
+  f.advance(31_000);
+  await f.send("Second request");
+  await f.send("Third request");
+  expect(attempts).toBe(1);
+  expect(f.starts).toEqual(["p0", "p1", "p1", "p1"]);
+  broken = false;
+  f.advance(61_000);
+  await f.send("Fourth request");
+  expect(f.starts.at(-1)).toBe("p0");
+});
+
+test("a request the person stopped during a switch does not pause the connection", async () => {
+  const f = await fixture({ fail: ["p0"] });
+  await f.send();
+  f.failing.delete("p0");
+  f.advance(31_000);
+  let stopped = false;
+  const reload = vi.spyOn(f.manager, "reloadAgentSession").mockImplementationOnce(async () => {
+    stopped = true;
+    throw new Error("AGENT_KEY_CONTINUATION_CANCELED");
+  });
+  await f.manager
+    .runAgent(f.agent.id, "Stopped request", {
+      clientMessageId: randomUUID(),
+      assertCanRun: () => {
+        if (stopped) throw new Error("stopped");
+      },
+    })
+    .catch(() => {});
+  reload.mockRestore();
+  await f.send("Next request");
+  expect(f.starts.at(-1)).toBe("p0");
+});
+
+test("a connection with fixed permission modes is not asked for its catalog during a switch", async () => {
+  const f = await fixture({
+    fail: ["p0"],
+    failure: "500 boom",
+    list: { ...threeServices, entries: [threeServices.entries[0], threeServices.entries[2]] },
+    currentMode: "default",
+    modes: { p0: [{ id: "default" }], p2: [{ id: "default" }, { id: "plan" }] },
+  });
+  const client = f.clients.p2;
+  client.fixedModes = [{ id: "default", label: "Ask" }];
+  const fetchCatalog = vi.spyOn(client, "fetchCatalog");
+  await f.send();
+  expect(f.starts).toEqual(["p0", "p2"]);
+  expect(f.creates[1].config.modeId).toBe("default");
+  expect(fetchCatalog).not.toHaveBeenCalled();
 });
