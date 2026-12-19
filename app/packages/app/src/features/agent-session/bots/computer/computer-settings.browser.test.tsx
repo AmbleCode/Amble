@@ -19,10 +19,14 @@ vi.mock("@/features/agent-session/execution-location/use-execution-location", ()
   useExecutionLocation: () => runtime.location,
 }));
 vi.mock("@/runtime/host-runtime", () => ({
+  useHostRuntimeSnapshot: () => undefined,
+  useHostRuntimeConnectionStatus: () => "online",
   useHosts: () => runtime.hosts,
   useHostRuntimeConnectionStatuses: () =>
     new Map(runtime.hosts.map((host) => [host.serverId, true])),
   isHostRuntimeConnected: () => true,
+  useHostRuntimeClient: (serverId: string) => runtime.clients.get(serverId) ?? null,
+  useHostRuntimeIsConnected: () => true,
   getHostRuntimeStore: () => ({
     getSnapshot: () => ({ connected: true }),
     getClient: (serverId: string) => runtime.clients.get(serverId),
@@ -43,6 +47,8 @@ vi.mock("@/stores/session-store", () => {
     ),
   });
   return {
+    selectAgentTimelineState: () => undefined,
+    getSessionAgentBase: () => undefined,
     useSessionStore: Object.assign(
       (select: (s: ReturnType<typeof getState>) => unknown) => select(getState()),
       { getState },
@@ -51,6 +57,10 @@ vi.mock("@/stores/session-store", () => {
 });
 vi.mock("expo-router", () => ({ router: { push: runtime.push } }));
 vi.mock("@/types/host-connection", () => ({
+  isLoopbackDirectTcpConnection: () => undefined,
+  normalizeHostLabel: () => undefined,
+  hostConnectionUri: () => undefined,
+  resolveHostDisplayName: () => undefined,
   hostDisplayName: (host: { serverId: string }) => host.serverId,
 }));
 vi.mock("@/constants/platform", () => ({
@@ -61,12 +71,22 @@ vi.mock("@/constants/platform", () => ({
   getIsElectronMac: () => false,
 }));
 vi.mock("@/desktop/browser/store", () => ({
+  createWorkspaceBrowser: () => undefined,
+  resolveBrowserRoutingMode: () => undefined,
   useBrowserStore: {
     persist: { hasHydrated: () => true },
     getState: () => ({ browsersById: { browser: { title: "Browser" } } }),
   },
 }));
 vi.mock("@/stores/workspace-layout-store", () => ({
+  collectAllPanes: () => undefined,
+  findPaneContainingTab: () => undefined,
+  createWorkspaceLayoutWithExplorerSidebar: () => undefined,
+  selectIsExplorerSidebarVisible: () => undefined,
+  selectExplorerSidebarPaneId: () => undefined,
+  findPaneById: () => undefined,
+  collectAllTabs: () => undefined,
+  canDismissPaneInLayout: () => undefined,
   useWorkspaceLayoutStore: {
     persist: { hasHydrated: () => true },
     getState: () => ({
@@ -85,6 +105,7 @@ vi.mock("react-i18next", async () => {
         botsComputerPane: botsComputerPaneResources.en,
       });
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string> = {}) => {
         if (key === "common.actions.close") return "Close";
@@ -108,6 +129,10 @@ vi.mock("react-native-svg", async () => {
     "Ellipse",
     "Defs",
     "ClipPath",
+    "LinearGradient",
+    "RadialGradient",
+    "Stop",
+    "SvgXml",
   ].map((name) => {
     const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
     const Component = ({

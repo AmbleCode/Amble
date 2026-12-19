@@ -761,7 +761,7 @@ export function DotSettings({
                 />
               </PaneInset>
             )}
-            {spaceNeedsReach(item, computerServerId) && (
+            {canUseBotsSpace(dot, item.id) && spaceNeedsReach(item, computerServerId) && (
               <PaneInset>
                 <SpaceReachRow space={item} serverId={computerServerId} actions={actions} />
               </PaneInset>

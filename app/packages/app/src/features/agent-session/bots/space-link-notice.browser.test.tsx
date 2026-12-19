@@ -1,5 +1,6 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { enDelta } from "@/features/navigation/i18n-overlay/locales/en";
@@ -12,6 +13,14 @@ const appearance = vi.hoisted(() => ({ mode: "light" }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 function noop() {}
 
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function settings(props: React.ComponentProps<typeof DotSettings>) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <DotSettings {...props} />
+    </QueryClientProvider>
+  );
+}
 function buildProps() {
   const dot = {
     id: "jett",
@@ -54,7 +63,7 @@ for (const width of [1100, 390]) {
     Object.assign(container.style, { width: `${width}px`, padding: "0" });
     document.body.append(container);
     const root = createRoot(container);
-    await act(async () => root.render(<DotSettings {...buildProps()} />));
+    await act(async () => root.render(settings(buildProps())));
     try {
       await act(async () => {
         await page.getByTestId("bot-settings-spaces-toggle").click();
@@ -90,6 +99,7 @@ vi.mock("react-native-svg", async () => {
     "ClipPath",
     "SvgXml",
     "LinearGradient",
+    "RadialGradient",
     "Stop",
     "Text",
     "Mask",
@@ -98,6 +108,7 @@ vi.mock("react-native-svg", async () => {
     const tags: Record<string, string> = {
       ClipPath: "clipPath",
       LinearGradient: "linearGradient",
+      RadialGradient: "radialGradient",
       SvgXml: "svg",
     };
     const tag = tags[name] ?? name.toLowerCase();
@@ -191,7 +202,7 @@ async function renderWithComputer(answer: Promise<boolean>) {
   Object.assign(container.style, { width: "1100px", padding: "0" });
   document.body.append(container);
   const root = createRoot(container);
-  await act(async () => root.render(<DotSettings {...props} />));
+  await act(async () => root.render(settings(props)));
   await act(async () => {
     await page.getByTestId("bot-settings-spaces-toggle").click();
   });
@@ -274,7 +285,7 @@ test("a ticked Space on another computer says so and names it; one on the Bot's 
   Object.assign(container.style, { width: "390px", padding: "0" });
   document.body.append(container);
   const root = createRoot(container);
-  await act(async () => root.render(<DotSettings {...(props as never as typeof base)} />));
+  await act(async () => root.render(settings(props as never as typeof base)));
   try {
     await act(async () => {
       await page.getByTestId("bot-settings-spaces-toggle").click();
