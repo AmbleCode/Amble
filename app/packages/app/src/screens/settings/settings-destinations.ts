@@ -73,7 +73,6 @@ export const HOST_SETTINGS_ACTIONS = {
   plugins: "hostAdministration",
   addons: "hostAdministration",
   integrations: "hostAdministration",
-  extensions: "hostAdministration",
   experiments: "devicePreferences",
   "remote-desktop": "computerRecovery",
   voice: "hostAdministration",

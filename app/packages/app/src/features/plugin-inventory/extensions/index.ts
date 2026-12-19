@@ -1,4 +1,3 @@
-export { ExtensionsSection, type ManagedAddons } from "./section";
 export { VscodiumRemoteView } from "./vscodium-remote-view";
 export { resolveInstalledStatus, type HostPluginsState } from "./installed-state";
 export { useInstalledExtensions } from "./use-installed-extensions";

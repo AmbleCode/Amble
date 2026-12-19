@@ -572,7 +572,6 @@ export const HOST_SECTION_SLUGS = [
   "terminals",
   "plugins",
   "addons",
-  "extensions",
   "containers",
   "experiments",
   "amble-tools",

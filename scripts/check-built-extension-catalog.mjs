@@ -63,7 +63,6 @@ function checkDemo(entry) {
       fail(`Missing demo or explicit placeholder: ${entry.id}`);
     return;
   }
-  const registry = readFileSync(path.join(root, extensionsDir, 'demo-media.ts'), 'utf8');
   const images = entry.demo.images
     ? entry.demo.images.map((image) => image.src)
     : [
@@ -81,7 +80,6 @@ function checkDemo(entry) {
     if (!image.startsWith(`${entry.id}/`) || !existsSync(file))
       fail(`Missing or foreign demo image: ${entry.id} ${image}`);
     if (statSync(file).size > maxDemoImageBytes) fail(`Demo image too large: ${entry.id} ${image}`);
-    if (!registry.includes(`"${image}"`)) fail(`Unregistered demo image: ${entry.id} ${image}`);
   }
 }
 // Everything checked against a package's own files, whether they are here or were published.

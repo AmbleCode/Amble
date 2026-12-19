@@ -14,14 +14,10 @@ import {
   ToolSetupSection,
 } from "@/features/connections/service-connections";
 import { ComparisonExperimentsSection } from "@/features/agent-session/compare-implementations";
-import { ExtensionsSection } from "@/features/plugin-inventory/extensions";
 import { SandboxToolsSettingsSection } from "@/features/safety/sandbox-tools";
 import { HarnessExperimentsSection } from "@/features/providers/harness-experiments";
 import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { TemporaryContainersPage } from "@/features/cloud/temporary-containers";
-import { isNative } from "@/constants/platform";
-import { useHostFeature } from "@/runtime/host-features";
-import { PluginGalleryPage } from "@/plugins/gallery";
 import { HostAmbleToolsSection } from "@/screens/settings/amble-tools-page";
 import { HostDevicesPage, HostToolsPage } from "@/screens/settings/host-page";
 import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/settings-access";
@@ -138,18 +134,6 @@ export function HostConnectionsServicesPage({
       <ServiceConnectionsPage key={serverId} serverId={serverId} setup={setup} />
     </PanelVisibilityProvider>
   );
-}
-
-/**
- * The legacy Extensions address stays valid. New hosts land on the Plugins gallery;
- * older hosts keep the read-only catalogue.
- */
-export function HostExtensionsPage({ serverId }: { serverId: string }) {
-  const host = useHostProfile(serverId);
-  const unified = useHostFeature(serverId, "pluginKinds") && !isNative;
-  if (!host) return <HostNotFound />;
-  if (unified) return <PluginGalleryPage serverId={serverId} />;
-  return <ExtensionsSection heading={false} serverId={serverId} />;
 }
 
 export function HostTemporaryContainersPage({ serverId }: { serverId: string }) {
