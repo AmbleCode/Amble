@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
 import { DaemonClient, type DaemonClientConfig } from "./daemon-client.js";
 import type { DaemonTransport } from "./daemon-client-transport-types.js";
@@ -74,7 +74,14 @@ async function firstHello(base: ReturnType<typeof createBase>): Promise<Record<s
   return JSON.parse(base.sent[0]!) as Record<string, unknown>;
 }
 
+// These peers are admitted only before the v2 retirement date, so the date is pinned.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+});
+
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all(clients.map((client) => client.close()));
   clients.length = 0;
 });

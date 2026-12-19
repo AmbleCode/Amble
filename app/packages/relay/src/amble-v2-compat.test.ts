@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AMBLE_V2_RETIREMENT_DATE,
   ambleV2RetiredAt,
@@ -41,6 +41,13 @@ async function until(predicate: () => boolean): Promise<void> {
 }
 
 describe("previous-release Amble peers (endpoint protocol v2)", () => {
+  // These peers are admitted only before the v2 retirement date, so the date is pinned.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it("updated daemon admits a previous-release client and exchanges both frame kinds", async () => {
     const key = generateKeyPair();
     const { client, daemon } = pipe();
