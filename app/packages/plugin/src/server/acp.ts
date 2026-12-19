@@ -149,7 +149,7 @@ export interface AcpToolCallSnapshot {
   id: string;
   name?: string;
   /**
-   * The MCP tool this call goes to. Paseo reads it from a `name` spelled `mcp__server__tool`,
+   * The MCP tool this call goes to. Amble reads it from a `name` spelled `mcp__server__tool`,
    * `mcp_server_tool` or `server.tool` for a server it supplied to the session.
    */
   mcp?: McpToolIdentity;
