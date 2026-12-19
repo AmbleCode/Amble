@@ -1,7 +1,7 @@
-// The call screen: ringing, connecting, live, muted, ended and couldn't connect. It shows the
+// The call screen: ringing, connecting, live, ended and couldn't connect. It shows the
 // Bot's face and name, never a reply, a request or a project. Ending is always one tap. A call
 // never allows anything: what a Bot asks during one is answered under the same rules as always.
-// Screen order and the mute and end controls follow the watch call view of Hermes Conduit
+// Screen order and the end control follow the watch call view of Hermes Conduit
 // (MIT, Copyright (c) 2026 kaishi00); no code is copied from it.
 import SwiftUI
 
@@ -109,7 +109,7 @@ struct CallView: View {
     face(snapshot, call.title)
     if call.state == "active" && call.startedAt > 0 {
       HStack(spacing: 4) {
-        Text(call.muted ? "Muted ·" : "Connected ·")
+        Text("Connected ·")
         Text(Date(timeIntervalSince1970: call.startedAt / 1000), style: .timer)
           .monospacedDigit().accessibilityLabel("Call time")
       }
@@ -119,7 +119,8 @@ struct CallView: View {
     }
     if call.state == "active", let conversation = client.callConversation,
        let agent = snapshot?.conversation(conversation) {
-      if !call.muted { WatchTalkButton(client: client, agent: agent, title: "Talk") }
+      // The microphone is only used after a tap on Talk, so a call has no mute control.
+      WatchTalkButton(client: client, agent: agent, title: "Talk")
       if !client.draft(conversation).text.isEmpty {
         // With no Bot, the note is reviewed on the chat's own screen behind the call.
         Button("Review your note") {
@@ -127,16 +128,8 @@ struct CallView: View {
         }
       }
     }
-    HStack {
-      Button { client.toggleMute() } label: {
-        Image(systemName: call.muted ? "mic.slash.fill" : "mic.fill")
-      }
-      .tint(call.muted ? Color.watchAttention : nil)
-      .accessibilityLabel(call.muted ? "Unmute" : "Mute")
-      Button(role: .destructive) { client.endCall() } label: {
-        Image(systemName: "phone.down.fill")
-      }
-      .accessibilityLabel("End call")
+    Button(role: .destructive) { client.endCall() } label: {
+      Label("End call", systemImage: "phone.down.fill")
     }
     if let bot = snapshot?.bots?.first(where: { $0.key == botKey }), bot.state == "needsYou" {
       Text("\(bot.name) is asking for something. Hide the call to answer it.")
