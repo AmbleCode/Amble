@@ -1,9 +1,163 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { compare, hash, hashSync } from "bcryptjs";
 import { timingSafeEqual } from "node:crypto";
+import { isIPv4 } from "node:net";
 import type { RequestHandler } from "express";
 import type { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { matchesLocalCredential } from "./local-credential.js";
+
+export type RequestPeerLocality = "loopback" | "local_ipc" | "external";
+
+export function isLoopbackIp(address: string): boolean {
+  const normalized = address.trim().toLowerCase();
+  if (normalized === "::1" || normalized === "0:0:0:0:0:0:0:1") {
+    return true;
+  }
+  const ipv4 = normalized.startsWith("::ffff:") ? normalized.slice("::ffff:".length) : normalized;
+  return isIPv4(ipv4) && ipv4.startsWith("127.");
+}
+
+function normalizeForwardedHostToken(raw: string): string | null {
+  let token = raw.trim();
+  if (!token) return null;
+  if (token.startsWith('"') && token.endsWith('"') && token.length >= 2) {
+    token = token.slice(1, -1).trim();
+  }
+  if (token.startsWith("[")) {
+    const end = token.indexOf("]");
+    return end === -1 ? null : token.slice(1, end);
+  }
+  const colonCount = token.split(":").length - 1;
+  if (colonCount === 1) {
+    const [host, port] = token.split(":");
+    if (host && port && /^\d+$/.test(port)) {
+      return host;
+    }
+  }
+  return token;
+}
+
+function toHeaderValues(header: unknown): unknown[] {
+  if (Array.isArray(header)) return header;
+  if (typeof header === "string") return [header];
+  return [];
+}
+
+function hasExternalXForwardedFor(header: unknown): boolean {
+  for (const value of toHeaderValues(header)) {
+    if (typeof value !== "string") return true;
+    for (const part of value.split(",")) {
+      const host = normalizeForwardedHostToken(part);
+      if (!host || !isLoopbackIp(host)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function hasExternalForwardedHeader(header: unknown): boolean {
+  for (const value of toHeaderValues(header)) {
+    if (typeof value !== "string") return true;
+    for (const element of value.split(",")) {
+      for (const param of element.split(";")) {
+        const trimmed = param.trim();
+        if (!trimmed.toLowerCase().startsWith("for=")) continue;
+        const host = normalizeForwardedHostToken(trimmed.slice(4));
+        if (!host || !isLoopbackIp(host)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+export function hasExternalForwardedClient(request: unknown): boolean {
+  if (!request || typeof request !== "object") return false;
+  const record = request as { ip?: unknown; headers?: Record<string, unknown> };
+  if (typeof record.ip === "string" && !isLoopbackIp(record.ip)) {
+    return true;
+  }
+  const headers = record.headers;
+  if (!headers) return false;
+  return (
+    hasExternalXForwardedFor(headers["x-forwarded-for"]) ||
+    hasExternalForwardedHeader(headers.forwarded)
+  );
+}
+
+function resolveServerInstance(input: {
+  socket: { server?: unknown };
+  fallbackServer?: object;
+}): object | undefined {
+  const { socket, fallbackServer } = input;
+  if (socket.server && typeof socket.server === "object" && "address" in socket.server) {
+    return socket.server;
+  }
+  if (fallbackServer && "address" in fallbackServer) {
+    return fallbackServer;
+  }
+  return undefined;
+}
+
+function resolveServerIsTcp(input: {
+  socket: { server?: unknown };
+  fallbackServer?: object;
+}): boolean {
+  const server = resolveServerInstance(input);
+  if (!server || typeof (server as { address?: unknown }).address !== "function") {
+    return false;
+  }
+  const address = (server as { address: () => unknown }).address();
+  return typeof address === "object" && address !== null;
+}
+
+export function classifyRequestPeer(input: {
+  request: unknown;
+  fallbackServer?: object;
+}): RequestPeerLocality {
+  const { request, fallbackServer } = input;
+  if (!request || typeof request !== "object") {
+    return "external";
+  }
+  const record = request as {
+    ip?: unknown;
+    headers?: Record<string, unknown>;
+    socket?: {
+      remoteAddress?: unknown;
+      localPort?: unknown;
+      destroyed?: unknown;
+      server?: unknown;
+    };
+  };
+  const socket = record.socket;
+  if (!socket || socket.destroyed === true) {
+    return "external";
+  }
+
+  let basePeer: "loopback" | "local_ipc";
+  if (typeof socket.remoteAddress === "string") {
+    if (!isLoopbackIp(socket.remoteAddress)) {
+      return "external";
+    }
+    basePeer = "loopback";
+  } else if (
+    socket.remoteAddress !== undefined ||
+    typeof socket.localPort === "number" ||
+    resolveServerIsTcp({ socket, fallbackServer })
+  ) {
+    return "external";
+  } else {
+    basePeer = "local_ipc";
+  }
+
+  return hasExternalForwardedClient(record) ? "external" : basePeer;
+}
+
+export function isLocalSocketRequest(request: unknown): boolean {
+  return classifyRequestPeer({ request }) !== "external";
+}
 
 export const DAEMON_PASSWORD_BCRYPT_COST = 12;
 export const DAEMON_PASSWORD_MAX_UTF8_BYTES = 72;
@@ -124,7 +278,10 @@ export function createRequireBearerMiddleware(
     void (async () => {
       try {
         const token = extractHttpBearerToken(req.header("authorization"));
-        const localCredential = req.path === "/api/status" ? auth?.localCredential?.() : null;
+        const localCredential =
+          req.path === "/api/status" && isLocalSocketRequest(req)
+            ? auth?.localCredential?.()
+            : null;
         const isLocal =
           localCredential !== null &&
           localCredential !== undefined &&
@@ -182,6 +339,8 @@ export async function isAgentMcpRequestAuthorized(input: {
   verifyPassword?: (token: string) => Promise<{ ok: boolean; throttled: boolean }>;
   capabilityToken: string | null;
   localCredential?: string | null;
+  /** Whether this request reached the computer over a local transport. */
+  allowLocalCredential?: boolean;
   authorizationHeader: string | undefined;
   /** Defined for any callerAgentId query, including a malformed or unknown ID. */
   scopedCapabilityToken?: string | null;
@@ -199,7 +358,13 @@ export async function isAgentMcpRequestAuthorized(input: {
     return matchesCapability(input.scopedCapabilityToken);
   if (token === null) return false;
   if (matchesCapability(input.capabilityToken)) return true;
-  if (input.localCredential && matchesLocalCredential(input.localCredential, token)) return true;
+  if (
+    input.allowLocalCredential &&
+    input.localCredential &&
+    matchesLocalCredential(input.localCredential, token)
+  ) {
+    return true;
+  }
   if (!input.password) return false;
   if (input.verifyPassword && token !== null) return (await input.verifyPassword(token)).ok;
   return isBearerTokenValidAsync({ password: input.password, token });

@@ -239,6 +239,7 @@ import {
   extractWsBearerProtocol,
   extractWsBearerToken,
   type DaemonAuthConfig,
+  hasExternalForwardedClient,
 } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
@@ -2947,7 +2948,12 @@ export class VoiceAssistantWebSocketServer {
     }
 
     const requestMetadata = extractSocketRequestMetadata(request);
-    const identity = createWebSocketConnectionIdentity(requestMetadata, metadata, admission);
+    const identity = createWebSocketConnectionIdentity(
+      request,
+      requestMetadata,
+      metadata,
+      admission,
+    );
     if (requestMetadata.localEndpoint)
       this.socketLocalEndpoints.set(ws, requestMetadata.localEndpoint);
     this.socketIdentities.set(ws, identity);
@@ -3604,6 +3610,10 @@ export class VoiceAssistantWebSocketServer {
         credential: message.auth,
         passwordHash: this.passwordStore.getPasswordHash(),
         localCredential: this.credentialSource?.localCredential?.() ?? null,
+        // The local credential proves a process on this computer, never a relayed or network peer.
+        allowLocalCredential:
+          pending.identity.transport === "direct" &&
+          (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc"),
         verifyPassword: (candidate) => this.passwordStore.verify(candidate),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
@@ -5924,11 +5934,12 @@ interface SocketRequestMetadata {
 }
 
 function createWebSocketConnectionIdentity(
+  request: unknown,
   requestMetadata: SocketRequestMetadata,
   metadata: ExternalSocketMetadata | undefined,
   admission?: SessionAdmission | null,
 ): WebSocketConnectionIdentity {
-  const peer = admission?.inheritedPeer ?? resolveConnectionPeer(requestMetadata, metadata);
+  const peer = admission?.inheritedPeer ?? resolveConnectionPeer(request, requestMetadata, metadata);
   return {
     connectionId: `conn_${randomUUID().replaceAll("-", "")}`,
     transport: metadata?.transport ?? "direct",
@@ -6014,10 +6025,13 @@ function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<st
 }
 
 function resolveConnectionPeer(
+  request: unknown,
   requestMetadata: SocketRequestMetadata,
   metadata: ExternalSocketMetadata | undefined,
 ): WebSocketConnectionIdentity["peer"] {
   if (metadata !== undefined) return "external";
+  // A proxy on this computer forwarding a remote client is not a local peer.
+  if (hasExternalForwardedClient(request)) return "external";
   if (!requestMetadata.remoteAddress) return "local_ipc";
   return isLoopbackAddress(requestMetadata.remoteAddress) ? "loopback" : "external";
 }
