@@ -52,6 +52,19 @@ import type {
   ChannelTransportFactory,
 } from "./contracts.js";
 import type { ChannelPromptBroker, ChannelPromptPlatform } from "../channel-prompts/index.js";
+import type {
+  ChannelRoom,
+  ChannelRoomBot,
+  ChannelRoomSurface,
+} from "@getpaseo/protocol/channel-rooms";
+import {
+  botReply,
+  ChannelRoomError,
+  checkChannelRoom,
+  createChannelRoomStore,
+  namedBot,
+  roomPrompt,
+} from "../channel-rooms/index.js";
 
 const opaqueId = z
   .string()
@@ -252,6 +265,11 @@ const TOPIC_DIAGNOSTICS = {
   existing: "CHANNEL_TELEGRAM_TOPIC_REUSED",
   renamed: "CHANNEL_TELEGRAM_TOPIC_RENAMED",
 } as const;
+interface RoomRoute {
+  bot: ChannelRoomBot | undefined;
+  shared: boolean;
+}
+
 export function createChannelAgentService(rawDeps: {
   directory: string;
   execution: ChannelExecution;
@@ -292,6 +310,8 @@ export function createChannelAgentService(rawDeps: {
       botSender: boolean;
     }): Promise<{ context: string | undefined; end(): void }>;
   };
+  /** Called once when a non-stop inbound message is admitted. Never blocks a reply. */
+  onAdmittedMessage?(message: ChannelInboundMessage): void;
 }) {
   // A diagnostic is a fixed code by design; the shared redactor is the backstop so a future
   // caller that passes text cannot leak a credential into the host log.
@@ -353,10 +373,15 @@ export function createChannelAgentService(rawDeps: {
     controller: AbortController;
     conversation?: ChannelConversation;
     eventId: string;
+    userId: string;
     /** Set when a host stop cut this turn short; the sender gets INTERRUPTED_NOTICE. */
     interrupted?: boolean;
   }
   const active = new Map<string, ActiveRun>();
+  const rooms = createChannelRoomStore(rawDeps.directory, {
+    cache: true,
+    onInvalid: () => rawDeps.onDiagnostic?.("CHANNEL_ROOM_STATE_INVALID"),
+  });
   const tails = new Map<string, Promise<void>>();
   const pending = new Set<Promise<void>>();
   let configured = Promise.resolve();
@@ -628,6 +653,8 @@ export function createChannelAgentService(rawDeps: {
     receiptKey: string;
     botSender: boolean;
     guardConversation: string;
+    /** Set when this channel has Bots or a group conversation. */
+    room: RoomRoute | undefined;
     resumeNote: boolean;
   }
   /** False (and a receipt is kept) when the bot-loop guard drops this message. */
@@ -655,9 +682,10 @@ export function createChannelAgentService(rawDeps: {
     deps.onDiagnostic?.("CHANNEL_BOT_LOOP_GUARDED");
     return false;
   }
-  async function stopActiveRun(threadKey: string, receiptKey: string) {
+  async function stopActiveRun(threadKey: string, receiptKey: string, userId: string) {
     const run = active.get(threadKey);
-    if (run?.conversation) {
+    // In a group conversation, one person cannot stop another's turn.
+    if (run?.conversation && run.userId === userId) {
       run.controller.abort();
       await deps.execution.cancel(run.conversation, run.eventId);
     }
@@ -666,12 +694,12 @@ export function createChannelAgentService(rawDeps: {
   }
   /** Runs the agent for one turn. Prompts live only for this turn and only for its author. */
   async function runAgent(turn: TurnContext, run: ActiveRun, conversation: ChannelConversation) {
-    const { connection, revision, message, delivery, resumeNote } = turn;
+    const { connection, revision, message, delivery, resumeNote, room } = turn;
     const { controller } = run;
     const prompts = deps.prompts;
     const endPrompts =
       // ADR-0350: never for a Bot, whose approvals and codes are answered only in Amble.
-      prompts && !connection.bot && delivery.prompts && isPromptPlatform(message.platform)
+      prompts && !connection.bot && !room && delivery.prompts && isPromptPlatform(message.platform)
         ? prompts.beginTurn({
             agentId: conversation.agentId,
             platform: message.platform,
@@ -692,13 +720,27 @@ export function createChannelAgentService(rawDeps: {
         : undefined;
     const agentId = conversation.agentId;
     // Standing intents match only an admitted, still-allowed person's message, before the reply.
-    const intents = await deps.standingIntents
-      ?.beginTurn({ agentId, connection, message, botSender: turn.botSender })
-      .catch(() => undefined);
+    // One person's standing intents never enter a channel conversation.
+    const intents = room
+      ? undefined
+      : await deps.standingIntents
+          ?.beginTurn({ agentId, connection, message, botSender: turn.botSender })
+          .catch(() => undefined);
     try {
-      const withIntents = intents?.context
+      let withIntents = intents?.context
         ? { ...message, text: `${intents.context}\n\n${message.text}` }
         : message;
+      if (room)
+        withIntents = {
+          ...message,
+          text: roomPrompt({
+            text: message.text,
+            bot: room.bot,
+            sender: room.shared
+              ? { platform: message.platform, userId: message.userId }
+              : undefined,
+          }),
+        };
       return await deps.execution.run(
         connection,
         resumeNote
@@ -756,7 +798,8 @@ ${withIntents.text}`,
       receipt.conversation = run.conversation;
       save();
     }
-    await deps.senderSchedules?.conversation(run.conversation.agentId, message);
+    if (!turn.room?.shared)
+      await deps.senderSchedules?.conversation(run.conversation.agentId, message);
     const result = await runAgent(turn, run, run.conversation);
     assertLive(connection, revision, message, controller.signal);
     if (!(await deps.execution.authorize(connection, message, run.conversation)))
@@ -767,7 +810,8 @@ ${withIntents.text}`,
     receipt.replying = true;
     delete receipt.input;
     save();
-    await delivery.reply(safeChannelText(result.text), controller.signal);
+    const answer = turn.room?.bot ? botReply(turn.room.bot.name, result.text) : result.text;
+    await delivery.reply(safeChannelText(answer), controller.signal);
     roomBudget.record(hash([message.platform, message.workspaceId, message.channelId]));
     if (botSender) botGuard.noteReply(guardConversation, message.userId);
     receipt.phase = "completed";
@@ -787,12 +831,51 @@ ${withIntents.text}`,
       await sendInterruptedNotice(delivery);
     } else deps.onDiagnostic?.("CHANNEL_TURN_REQUIRES_REVIEW");
   }
+  /** Only General chat in a group; direct messages, projects and Bot targets are unchanged. */
+  function roomRoute(
+    connection: ChannelAgentConnectionConfig,
+    message: ChannelInboundMessage,
+  ): RoomRoute | undefined {
+    if (connection.mode !== "chat" || connection.bot || message.chatKind === "dm") return undefined;
+    const room = rooms.peek({
+      surface: "chat",
+      connectionId: connection.connectionId,
+      channelId: message.channelId,
+    });
+    if (!room) return undefined;
+    const fallback = room.bots.find(({ name }) => name === room.defaultBot);
+    return { bot: namedBot(message.text, room.bots) ?? fallback, shared: room.shared };
+  }
+  async function setRoom(
+    surface: ChannelRoomSurface,
+    connectionId: string,
+    channelId: string,
+    value: ChannelRoom | null | undefined,
+  ): Promise<ChannelRoom | null> {
+    const address = { surface, connectionId, channelId };
+    if (value === undefined) return rooms.get(address);
+    if (value !== null) {
+      checkChannelRoom(surface, value);
+      if (surface === "chat") {
+        const config = binding(connectionId)?.config;
+        if (
+          !config ||
+          config.mode !== "chat" ||
+          config.bot ||
+          !config.allowedChannelIds.includes(channelId)
+        )
+          throw new ChannelRoomError("CHANNEL_ROOM_CHANNEL");
+      }
+    }
+    return rooms.set(address, value);
+  }
   async function executeTurn(turn: TurnContext) {
     const { connection, message, threadKey, receiptKey } = turn;
     const run: ActiveRun = {
       connectionId: connection.connectionId,
       controller: new AbortController(),
       eventId: message.eventId,
+      userId: message.userId,
       conversation: state.conversations[threadKey] as ChannelConversation | undefined,
     };
     active.set(threadKey, run);
@@ -852,6 +935,9 @@ ${withIntents.text}`,
       await holdOrRefuse(connection, message, delivery);
       return;
     }
+    const room = roomRoute(connection, message);
+    // The group marker stays out of storage and changes only who the conversation belongs to.
+    const routed = room?.shared ? { ...message, sharedRoom: true } : message;
     const threadKey = hash([
       connection.connectionId,
       revision,
@@ -859,7 +945,7 @@ ${withIntents.text}`,
       message.workspaceId,
       message.channelId,
       message.threadId,
-      message.userId,
+      ...(room?.shared ? ["shared"] : [message.userId]),
     ]);
     const receiptKey = hash([
       connection.connectionId,
@@ -869,7 +955,7 @@ ${withIntents.text}`,
       message.eventId,
     ]);
     if (alreadyReceived(receiptKey)) return;
-    if (!(await deps.execution.authorize(connection, message, state.conversations[threadKey])))
+    if (!(await deps.execution.authorize(connection, routed, state.conversations[threadKey])))
       return;
     if (!live(connection, revision, message)) return;
     // Recheck after authorization awaits to prevent simultaneous redeliveries.
@@ -881,6 +967,8 @@ ${withIntents.text}`,
     // Another bot, marked by the owner, must not be able to keep two bots talking forever.
     const botSender = !!connection.botUserIds?.includes(message.userId);
     const guardConversation = hash([connection.connectionId, message.channelId, message.threadId]);
+    // In a configured channel another bot is never answered, so Bots cannot set each other off.
+    if (botSender && room) return;
     if (!isStop && !botGuardAdmits(connection, message, receiptKey, guardConversation, botSender))
       return;
     // A burst or a bot pair that survived the chain guard is still bounded per room. This only
@@ -907,8 +995,11 @@ ${withIntents.text}`,
     const resumeNote = isStop ? false : takeResumeNote(threadKey, receiptKey);
     save();
     if (isStop) {
-      await stopActiveRun(threadKey, receiptKey);
+      await stopActiveRun(threadKey, receiptKey, message.userId);
       return;
+    }
+    if (deps.onAdmittedMessage) {
+      Promise.resolve(deps.onAdmittedMessage(message)).catch(() => undefined);
     }
     queued++;
     const previous = tails.get(threadKey) ?? Promise.resolve();
@@ -916,10 +1007,11 @@ ${withIntents.text}`,
       executeTurn({
         connection,
         revision,
-        message,
+        message: routed,
         delivery,
         threadKey,
         receiptKey,
+        room,
         botSender,
         guardConversation,
         resumeNote,
@@ -1370,6 +1462,8 @@ ${item.text}`
     };
   };
   const api = {
+    /** Owner-only: reads (value absent), removes (null) or replaces a channel's Bots. */
+    room: setRoom,
     list,
     configure(input: ChannelAgentConnectionConfig, admission: ChannelManagementAdmission) {
       admission.assertCurrent();
@@ -1545,6 +1639,7 @@ ${item.text}`
       if (disposed || started) return;
       started = true;
       await pairing.load();
+      await rooms.preload();
       await prepareRestart();
       requesterOwed = await requesters.read();
       save();

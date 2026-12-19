@@ -156,6 +156,7 @@ import { VoiceAssistantWebSocketServer } from "./websocket-server";
 import { parseServerInfoStatusPayload } from "./messages.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import type { SpeechReadinessSnapshot } from "./speech/speech-runtime.js";
+import type { ManagedVoiceRuntime } from "../features/voice/managed-voice/index.js";
 
 interface WebSocketServerInternals {
   attachSocket(ws: unknown, req: unknown): Promise<void>;
@@ -397,6 +398,18 @@ function createReadySpeechReadinessSnapshot(): SpeechReadinessSnapshot {
   };
 }
 
+function createManagedVoiceStub(): ManagedVoiceRuntime {
+  return {
+    status: () => ({ version: 1, usage: null, code: "VOICE_UNAVAILABLE" }),
+    allowed: () => false,
+    daily: () => null,
+    onChange: () => () => {},
+    onRetire: () => () => {},
+    transcribe: async () => ({ text: "", publishUsage: () => {} }),
+    close: () => {},
+  };
+}
+
 function createDownloadInProgressSpeechReadinessSnapshot(): SpeechReadinessSnapshot {
   return {
     generatedAt: "2026-02-14T00:00:00.000Z",
@@ -540,6 +553,11 @@ async function waitForPairedHubStatus(session: {
     ).toBe(true);
   });
 }
+
+// A hello without the capability is an older app, which cannot read the newer permission name.
+const PERMISSIONS_FOR_OLDER_CLIENTS = OWNER_PERMISSIONS.filter(
+  (permission) => permission !== "permissions.manage",
+);
 
 describe("relay external socket reconnect behavior", () => {
   test("closes only a hello socket when post-admission setup throws", async () => {
@@ -928,7 +946,7 @@ describe("relay external socket reconnect behavior", () => {
     const hubInfo = parseServerInfoStatusPayload(hubEnvelope.message?.payload);
 
     expect(sessionMock.instances).toHaveLength(2);
-    expect(ownerInfo.permissions).toEqual(OWNER_PERMISSIONS);
+    expect(ownerInfo.permissions).toEqual(PERMISSIONS_FOR_OLDER_CLIENTS);
     expect(hubInfo?.permissions).toEqual(["hub.execute"]);
     await server.close();
   });
@@ -1248,7 +1266,7 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.["terminal-grapheme-widths"]).toBe(true);
     expect(serverInfo.features?.agentMessageQueue).toBe(true);
     expect(serverInfo.features?.agentTurnIdentity).toBeUndefined();
-    expect(serverInfo.permissions).toEqual(OWNER_PERMISSIONS);
+    expect(serverInfo.permissions).toEqual(PERMISSIONS_FOR_OLDER_CLIENTS);
     await server.close();
   });
 
@@ -1329,6 +1347,125 @@ describe("relay external socket reconnect behavior", () => {
     expect(payload?.capabilities?.voice?.voice.enabled).toBe(true);
     expect(payload?.capabilities?.voice?.dictation.reason).toContain("Try again in a few minutes.");
     expect(payload?.capabilities?.voice?.voice.reason).toContain("Try again in a few minutes.");
+
+    await server.close();
+  });
+
+  test("names missing local speech models in voice capabilities", async () => {
+    const server = createServer();
+    const socket = new MockSocket();
+    await attachRelayAndHello({
+      server,
+      socket,
+      clientId: "cid-server-info-missing-models",
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(1);
+
+    const ready = createReadySpeechReadinessSnapshot();
+    const missingModelIds = ["kokoro-en-v0_19"] as const;
+    server.publishSpeechReadiness({
+      ...ready,
+      requiredLocalModelIds: [...missingModelIds],
+      missingLocalModelIds: [...missingModelIds],
+      realtimeVoice: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message: "Realtime voice is unavailable: missing local models (kokoro-en-v0_19).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+      voiceFeature: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message: "Voice features are unavailable: missing local models (kokoro-en-v0_19).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(2);
+
+    const envelope = sentServerInfoEnvelopes(socket)[1];
+    const payload = parseServerInfoStatusPayload(envelope.message?.payload);
+    expect(payload?.capabilities?.voice?.voice.enabled).toBe(true);
+    expect(payload?.capabilities?.voice?.voice.reason).toContain(
+      "missing local models (kokoro-en-v0_19)",
+    );
+
+    await server.close();
+  });
+
+  test("keeps a missing-model dictation reason when managed voice cannot use the local model", async () => {
+    const server = createServer();
+    server.setManagedVoice(createManagedVoiceStub());
+    const socket = new MockSocket();
+    await attachRelayAndHello({
+      server,
+      socket,
+      clientId: "cid-server-info-managed-missing-models",
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(1);
+
+    const ready = createReadySpeechReadinessSnapshot();
+    const missingModelIds = ["parakeet-tdt-0.6b-v2-int8"] as const;
+    server.publishSpeechReadiness({
+      ...ready,
+      requiredLocalModelIds: [...missingModelIds],
+      missingLocalModelIds: [...missingModelIds],
+      dictation: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message: "Dictation is unavailable: missing local models (parakeet-tdt-0.6b-v2-int8).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+      voiceFeature: {
+        enabled: true,
+        available: false,
+        reasonCode: "models_missing",
+        message:
+          "Voice features are unavailable: missing local models (parakeet-tdt-0.6b-v2-int8).",
+        retryable: true,
+        missingModelIds: [...missingModelIds],
+      },
+    });
+    expect(sentServerInfoEnvelopes(socket)).toHaveLength(2);
+
+    const payload = parseServerInfoStatusPayload(
+      sentServerInfoEnvelopes(socket)[1].message?.payload,
+    );
+    expect(payload?.capabilities?.voice?.dictation).toEqual({
+      enabled: true,
+      reason: "Dictation is unavailable: missing local models (parakeet-tdt-0.6b-v2-int8).",
+    });
+
+    await server.close();
+  });
+
+  test("holds back an otherwise-ready voice mode with the managed code", async () => {
+    const server = createServer();
+    server.setManagedVoice(createManagedVoiceStub());
+    const socket = new MockSocket();
+    await attachRelayAndHello({
+      server,
+      socket,
+      clientId: "cid-server-info-managed-ready",
+    });
+    server.publishSpeechReadiness(createReadySpeechReadinessSnapshot());
+
+    const payload = parseServerInfoStatusPayload(
+      sentServerInfoEnvelopes(socket)[1].message?.payload,
+    );
+    expect(payload?.capabilities?.voice?.dictation).toEqual({
+      enabled: false,
+      reason: "VOICE_UNAVAILABLE",
+    });
+    expect(payload?.capabilities?.voice?.voice).toEqual({
+      enabled: false,
+      reason: "VOICE_UNAVAILABLE",
+    });
 
     await server.close();
   });

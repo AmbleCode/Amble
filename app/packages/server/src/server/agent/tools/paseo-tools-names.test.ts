@@ -20,6 +20,13 @@ function options(extra: Partial<PaseoToolHostDependencies> = {}) {
   } as unknown as PaseoToolHostDependencies;
 }
 
+test("agent tools cannot write host orchestration permissions", async () => {
+  const catalog = createPaseoToolCatalog(options({ callerAgentId: "agent" }));
+  for (const tool of ["set_daemon_config", "patch_daemon_config", "reload_daemon_config"]) {
+    expect(catalog.tools.has(tool)).toBe(false);
+  }
+});
+
 const AGENT_TOOL_NAMES = [
   "app_build_status",
   "archive_agent",
@@ -34,6 +41,7 @@ const AGENT_TOOL_NAMES = [
   "create_workspace",
   "delete_heartbeat",
   "delete_schedule",
+  "explain_terminal_activity",
   "get_agent_activity",
   "get_agent_status",
   "get_capabilities",

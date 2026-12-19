@@ -3,6 +3,7 @@ import type { DotsData } from "../model";
 import {
   BOT_CALL_REQUEST_LABEL,
   findIncomingCall,
+  incomingCallSettingFor,
   handledCallRequestLabel,
   INCOMING_CALL_MAX_RING_MS,
   INCOMING_CALL_SETTINGS,
@@ -138,9 +139,17 @@ describe("mayRing", () => {
       { admitted: false },
       { voiceAvailable: false },
       { activeCall: true },
+      { systemRinging: true },
       { computerConnected: false },
       { voiceReadiness: "Voice is not set up on this computer." },
     ])
       expect(mayRing({ ...open, ...change })).toBe(false);
   });
+});
+
+it("rings a Bot with call rules unless the person chose Don't ring", () => {
+  const bot = { id: "scout", callRules: ["the build fails"] };
+  expect(incomingCallSettingFor({}, bot)).toBe("ring");
+  expect(incomingCallSettingFor({ scout: "off" }, bot)).toBe("off");
+  expect(incomingCallSettingFor({}, { id: "scout" })).toBe("off");
 });

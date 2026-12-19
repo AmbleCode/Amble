@@ -11,16 +11,23 @@ export interface AgentDesktopEngine {
     sourceId: string,
     size: { maxWidth: number; maxHeight: number; quality: number },
   ): ReturnType<import("../stream-relay/index.js").StreamEngineRegistry["snapshot"]>;
+  nativeAgentInputAvailable(): boolean;
+  agentInput(
+    sourceId: string,
+    events: Parameters<import("../stream-relay/index.js").StreamEngineRegistry["agentInput"]>[1],
+  ): ReturnType<import("../stream-relay/index.js").StreamEngineRegistry["agentInput"]>;
 }
 
 /**
- * Builds the host's agent viewing service (ADR-0158, view scope). Audit goes to the daemon log by event name and
+ * Builds the host's agent view and control service (ADR-0158, ADR-0165). Audit goes to the daemon log by event name and
  * ids only; image content is never passed to it. Desktop viewing is Owner-role-based on this host, so the policy
  * check is true here and the Owner check lives in the service and the connection boundary.
  */
 export function createAgentRemoteDesktopService(deps: {
   engine: AgentDesktopEngine;
   planAllows(): boolean;
+  /** The host-owned agent control switch, read live. */
+  controlEnabled(): boolean;
   logger: Logger;
 }): AgentRemoteDesktopService {
   const log = deps.logger.child({ module: "agent-remote-desktop" });
@@ -29,6 +36,9 @@ export function createAgentRemoteDesktopService(deps: {
     newId: () => randomUUID(),
     featureAvailable: () => deps.engine.nativeSnapshotAvailable(),
     planAllows: deps.planAllows,
+    controlEnabled: deps.controlEnabled,
+    controlAvailable: () => deps.engine.nativeAgentInputAvailable(),
+    sendInput: (screenId, events) => deps.engine.agentInput(screenId, events),
     desktopAccessAllowed: () => true,
     listScreens: () =>
       deps.engine.listDesktopScreens().map((screen) => ({ id: screen.id, name: screen.label })),

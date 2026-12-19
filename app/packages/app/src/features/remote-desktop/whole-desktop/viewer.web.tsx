@@ -295,7 +295,7 @@ function DesktopQualityOptions({
             <DropdownMenuLabel>
               {`Source screen: ${Math.round(refreshHz)} Hz${
                 videoPreference === "motion" && Math.round(refreshHz) < 60
-                  ? ". Choose 60 Hz or higher in the computerâ€™s display settings for smoother motion."
+                  ? ". Choose 60 Hz or higher in the computer’s display settings for smoother motion."
                   : ""
               }`}
             </DropdownMenuLabel>
@@ -858,7 +858,7 @@ function DesktopViewerForHost({
       });
   }, [audioEnabled, playbackActive]);
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState("Connectingâ€¦");
+  const [state, setState] = useState("Connecting…");
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
@@ -1005,12 +1005,12 @@ function DesktopViewerForHost({
   useEffect(() => {
     const node = surface.current as unknown as HTMLElement | null;
     if (!qualityReady) {
-      setState("Loading video preferencesâ€¦");
+      setState("Loading video preferences…");
       setLive(false);
       return;
     }
     if (!client || !connected || !node) {
-      setState("Reconnecting to the computerâ€¦");
+      setState("Reconnecting to the computer…");
       setLive(false);
       return;
     }
@@ -1069,7 +1069,7 @@ function DesktopViewerForHost({
       return stopPromise;
     };
     stopOwnedSession.current = stopSession;
-    setState("Connectingâ€¦");
+    setState("Connecting…");
     setLive(false);
     setInputProtected(false);
     setErrorCode("");
@@ -1232,7 +1232,7 @@ function DesktopViewerForHost({
           suspendInput();
           liveReported = false;
           nativePlaybackReady = false;
-          setState("Reconnectingâ€¦");
+          setState("Reconnecting…");
           setLive(false);
           useRemoteViewingStatus.getState().stop(viewingKey);
         };

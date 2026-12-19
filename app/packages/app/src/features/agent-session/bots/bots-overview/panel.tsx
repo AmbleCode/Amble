@@ -25,6 +25,9 @@ import { useBotRowFacts } from "./use-row-facts";
 import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
+import { useBotsUnread } from "../use-bots-unread";
+import { BotDirectory } from "../bot-directory";
+import { ReportsInbox } from "../reports-inbox";
 
 const ThemedPlus = withUnistyles(Plus);
 const foregroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
@@ -33,9 +36,10 @@ const newBotIcon = <ThemedPlus size={controlIconSize.sm} uniProps={foregroundMap
 
 export interface BotsOverviewProps {
   data: DotsData;
+  /** The connected computer whose reports inbox is shown, when one is connected. */
+  hostId?: string | null;
   selectDot(id: string): void;
   editDot(id: string): void;
-  viewWorkspace?(id: string): void;
   /** Adds the bot to a project or removes it. Grouping never changes the bot's Space access. */
   assignProject?(dotId: string, projectId: string, assigned: boolean): void;
   newDot(): void;
@@ -57,6 +61,8 @@ export interface BotsOverviewProps {
   known?: boolean;
   /** Approvals and questions waiting on the Needs you screen, and how to get to it. */
   approvals?: PendingApprovals;
+  /** Bot-to-Bot handoffs waiting on the Owner's recovery, when the computer offers it. */
+  handoffs?: ReactNode;
   /**
    * Scheduled & activity, Memories & research and Bots settings, drawn at the bottom where no Bot
    * selector carries them.
@@ -80,9 +86,9 @@ function hubSubtitle(t: BotsT, needs: number, working: number): string {
  */
 export function BotsOverview({
   data,
+  hostId = null,
   selectDot,
   editDot,
-  viewWorkspace,
   assignProject,
   newDot,
   selectedDotId,
@@ -93,6 +99,7 @@ export function BotsOverview({
   hidden = NOBODY,
   known = true,
   approvals,
+  handoffs,
   tools,
   footer,
 }: BotsOverviewProps) {
@@ -154,6 +161,7 @@ export function BotsOverview({
   const needs = hub.needs.length + teams.filter((team) => team.bucket === "needs").length;
   const working = hub.working.length + teams.filter((team) => team.bucket === "working").length;
   const { facts, setSchedulePaused } = useBotRowFacts(data);
+  const { unreadBotIds, unreadRoomIds } = useBotsUnread(data);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const toggleSchedule = useCallback(
     (dotId: string, paused: boolean) => {
@@ -212,15 +220,16 @@ export function BotsOverview({
         selectDot={selectDot}
         openProject={openProject}
       />
+      {handoffs}
       {bots.length ? (
         <PetsRoster
           data={rosterData}
           hub={hub}
           facts={facts}
           selectedDotId={selectedDotId}
+          unreadBotIds={unreadBotIds}
           selectDot={selectDot}
           editDot={editDot}
-          viewWorkspace={viewWorkspace}
           assignProject={assignProject}
           toggleSchedule={toggleSchedule}
           headingActions={headingActions}
@@ -234,7 +243,9 @@ export function BotsOverview({
           <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
         </View>
       )}
-      {openProject && <TeamChats teams={teams} open={openProject} />}
+      {openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />}
+      <BotDirectory data={data} />
+      <ReportsInbox hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}
     </View>

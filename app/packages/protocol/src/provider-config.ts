@@ -3,6 +3,8 @@ import { RemoteModelRefSchema } from "./remote-models.js";
 import { z } from "zod";
 import type { AgentProvider } from "./agent-types.js";
 import { AgentProviderSchema } from "./provider-manifest.js";
+import { OpenRouterRoutingConfigSchema } from "./openrouter-routing.js";
+export * from "./openrouter-routing.js";
 
 const ProviderCommandDefaultSchema = z.object({
   mode: z.literal("default"),
@@ -69,6 +71,8 @@ export const ProviderOverrideSchema = z.object({
   shownModels: z.array(z.string()).optional(),
   disallowedTools: z.array(z.string()).optional(),
   paseoTools: ProviderPaseoToolsPolicySchema.optional(),
+  /** OpenRouter provider routing preferences; applied only to OpenRouter routes. */
+  openRouterRouting: OpenRouterRoutingConfigSchema.optional(),
   enabled: z.boolean().optional(),
   order: z.number().optional(),
 });

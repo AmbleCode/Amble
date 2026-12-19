@@ -35,7 +35,8 @@ const botList = (page: Page, width: number) =>
   page.getByTestId(width < 900 ? "bots-next-home-page" : "bots-next-column");
 
 async function showBot(page: Page, width: number, name: string) {
-  await botList(page, width).getByText(name, { exact: true }).click();
+  // The Bot directory under the list names each Bot again; the list comes first.
+  await botList(page, width).getByText(name, { exact: true }).first().click();
   await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }
 
@@ -101,9 +102,11 @@ for (const [width, theme] of SIZES) {
     // that, since a reload before the send keeps a new Bot on this device only. A phone's chat
     // covers the list, so go back to it first.
     if (width < 900) await page.getByTestId("bots-next-chat-back").click();
-    await expect(botList(page, width).getByText("Researcher", { exact: true })).toBeVisible({
-      timeout: 45_000,
-    });
+    await expect(botList(page, width).getByText("Researcher", { exact: true }).first()).toBeVisible(
+      {
+        timeout: 45_000,
+      },
+    );
 
     // Bind it to the mock model the way the composer's model picker saves it, then send.
     await page.evaluate(

@@ -62,6 +62,12 @@ function box(testId: string) {
   return page.getByTestId(testId).element().getBoundingClientRect();
 }
 
+// The breakpoint runtime is stubbed here, so read the width the test sets.
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsCompactFormFactor: () => window.innerWidth < 720,
+}));
+
 test("the header names the computer, its connection and the page's job", async () => {
   await page.viewport(1024, 800);
   renderChooser(twoScreens);
@@ -148,6 +154,15 @@ test("a ready virtual screen is one Add action until the person asks for its opt
   await page.getByRole("button", { name: "Create and view virtual screen" }).click();
   expect(create).toHaveBeenCalledExactlyOnceWith(ready.modes[0]);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+});
+
+test("a phone puts the Add action under the virtual screen copy, not beside it", async () => {
+  await page.viewport(390, 900);
+  renderChooser({ ...twoScreens, virtualDisplay: ready });
+  await expect.element(page.getByTestId("add-virtual-screen")).toBeVisible();
+  expect(box("add-virtual-screen").top).toBeGreaterThanOrEqual(
+    box("virtual-screen-summary").bottom,
+  );
 });
 
 test("the long virtual screen explanation is one Learn more away", async () => {

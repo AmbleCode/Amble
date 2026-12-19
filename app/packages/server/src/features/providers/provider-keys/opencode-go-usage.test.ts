@@ -41,6 +41,38 @@ function runtime(sources: UsageSourceRegistry) {
   };
 }
 
+function sessionRegistry(env: Record<string, string>) {
+  const sources = new UsageSourceRegistry(
+    Date.now,
+    300_000,
+    { warn: () => {} },
+    {
+      hasAgent: (id) => id === "session-agent",
+      usageSession: (id) =>
+        id === "session-agent"
+          ? {
+              provider: "opencode",
+              model: "opencode-go/deepseek-v4.1-flash",
+              env,
+              sessionKey: "session-key",
+            }
+          : null,
+    },
+  );
+  contribute({
+    registerUsageSource: (source: UsageSource & { input: { parse(input: unknown): unknown } }) =>
+      sources.register({
+        ...source,
+        discover: (scope) => (scope.kind === "session" ? source.discover!(scope) : []),
+        ...(source.identify
+          ? { identify: async (input) => source.identify!(source.input.parse(input)) }
+          : {}),
+        fetch: async (input) => source.fetch(source.input.parse(input)),
+      }),
+  } as unknown as PluginServerContext);
+  return sources;
+}
+
 function goKey(label: string, key: string) {
   return {
     extends: "opencode",
@@ -114,6 +146,30 @@ test("keeps the unmatched-key message when no usage source can take the key", as
     status: "unavailable",
     problem: { detail: expect.stringContaining("could not match this key") },
   });
+});
+
+test("an agent chat on a saved key lists that key's usage for its context menu", async () => {
+  stubGoApi({ "go-key-one": 12, "go-key-two": 67 });
+  const sources = sessionRegistry({
+    OPENCODE_API_KEY: "go-key-one",
+    LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+    LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+  });
+  const reports = await sources.listReports({ agentId: "session-agent" });
+  expect(reports).toHaveLength(1);
+  expect(reports[0]).toMatchObject({
+    sourceId: "opencode-go",
+    report: { status: "available", windows: [{ usedPct: 12 }, { usedPct: 12 }, { usedPct: 12 }] },
+  });
+
+  const saved = await listSavedConnectionUsage({
+    config: savedKeys({ Skylight: "go-key-one", Jonathan: "go-key-two" }),
+    paseoHome: "/private/lyre",
+    runtime: runtime(sources),
+    reportIds: reports.map((entry) => entry.id),
+    existingReports: reports,
+  });
+  expect(saved.map((entry) => entry.account.label)).toEqual(["Skylight"]);
 });
 
 test("a chat on a saved key reports that key, never the CLI login", async () => {

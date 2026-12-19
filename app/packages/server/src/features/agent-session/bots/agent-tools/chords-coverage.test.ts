@@ -23,6 +23,7 @@ const COVERAGE: Record<string, Coverage> = {
     status: "partial",
     tools: [
       "assign_bot",
+      "call_rules",
       "get_bots_project",
       "list_bot_assignments",
       "manage_bots_project",
@@ -85,6 +86,16 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "The room transcript merges a project's Bots' own conversations for the Owner; no Bot has a path to it, because a Bot reading another Bot's conversation would widen its access (ADR-0186).",
   },
+  "bot.room.request": {
+    status: "owner-only",
+    reason:
+      "The shared room is the Owner's view: only the Owner message reaches each Bot's own conversation, and a Bot has no tool to send as the Owner or read another Bot's conversation.",
+  },
+  "bot.handoff-recovery.request": {
+    status: "owner-only",
+    reason:
+      "Retrying, pausing or giving a stuck handoff to another Bot is the Owner's own recovery action; retry/reassign go through the existing handoff limits, and no agent tool reaches this request.",
+  },
   "bot.bot-desktop.request": {
     status: "owner-only",
     reason:
@@ -109,6 +120,11 @@ const COVERAGE: Record<string, Coverage> = {
     tools: ["read_bot_research", "record_bot_research"],
   },
   "bot.slack-tools.request": { status: "gap", planned: "Slack tool review" },
+  "bot.cost-history.request": {
+    status: "owner-only",
+    reason:
+      "A Bot's reported cost history is Owner-only spending information; no agent tool reaches the request.",
+  },
   "bot.bot-checkpoints.request": {
     status: "owner-only",
     reason:

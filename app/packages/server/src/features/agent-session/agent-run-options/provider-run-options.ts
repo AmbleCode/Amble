@@ -2,6 +2,7 @@ import type { AgentRunOptions } from "../../../server/agent/agent-sdk-types.js";
 
 /** Fields the host uses to admit and attribute one run; none may reach a provider session. */
 export type HostOnlyRunOption =
+  | "submittedAttachments"
   | "imageValidationSignal"
   | "imageInputOwnershipSignal"
   | "imageInputFiles"
@@ -36,6 +37,7 @@ export function providerRunOptions<T extends AgentRunOptions>(
 ): Omit<T, HostOnlyRunOption> | undefined {
   if (!options) return undefined;
   const {
+    submittedAttachments: _submittedAttachments,
     resolveHarnessExperiment: _harnessAdmission,
     harnessExperiment: _harnessBinding,
     imageValidationSignal: _imageValidation,

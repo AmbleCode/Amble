@@ -62,6 +62,8 @@ export function useShellCommandGate(input: {
     senders,
     card: offer ? (
       <ShellConfirmCard
+        // A new command starts unread.
+        key={offer.command}
         command={offer.command}
         onRun={handleRun}
         onSendAsMessage={handleSendAsMessage}

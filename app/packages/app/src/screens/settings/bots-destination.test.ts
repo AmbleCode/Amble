@@ -4,32 +4,17 @@ import {
   isHostSectionSlug,
   normalizeHostSectionSlug,
 } from "@/utils/host-routes";
-import {
-  allowsHostSettingsDestination,
-  visibleHostSettingsDestinations,
-} from "./settings-destinations";
+import { allowsHostSettingsDestination } from "./settings-destinations";
+import { HOST_SECTION_ITEMS } from "./settings-catalog";
 import { HOST_SECTION_ROW_KEYS } from "./settings-search-index";
 import { groupSettingsItems, HOST_TASK_GROUPS, hostRailSlug } from "./task-groups";
 
-const OWNER = ["daemon.manage", "workspace.read", "workspace.write"];
-const listed = (permissions: readonly string[] | undefined) =>
-  visibleHostSettingsDestinations({
-    permissions,
-    remoteDesktopAvailable: false,
-    wholeDesktopAvailable: false,
-    temporaryContainersAvailable: false,
-    isNative: false,
-    pairDeviceAvailable: false,
-  }).map((item) => item.id);
-
-const asRow = (id: string) => ({ id });
 const rowIds = (group: { items: { id: string }[] }) => group.items.map((item) => item.id);
 
 describe("Settings > Bots", () => {
-  it("is listed for the Owner beside AI & agents", () => {
-    expect(listed(OWNER)).toContain("bots");
-    const rows = listed(OWNER).map(asRow);
-    const ids = groupSettingsItems(rows, HOST_TASK_GROUPS).flatMap(rowIds);
+  it("is listed beside AI & agents", () => {
+    const ids = groupSettingsItems(HOST_SECTION_ITEMS, HOST_TASK_GROUPS).flatMap(rowIds);
+    expect(ids).toContain("bots");
     expect(ids.indexOf("bots")).toBe(ids.indexOf("ai") + 1);
     expect(hostRailSlug("bots")).toBe("bots");
   });
@@ -38,8 +23,8 @@ describe("Settings > Bots", () => {
     ["a Viewer", ["workspace.read"]],
     ["a project writer", ["workspace.read", "workspace.write"]],
     ["an unknown grant", undefined],
-  ])("is listed and opens for %s", (_who, permissions) => {
-    expect(listed(permissions)).toContain("bots");
+  ])("opens for %s without host administration", (_who, permissions) => {
+    expect(HOST_SECTION_ITEMS.map((item) => item.id)).toContain("bots");
     expect(allowsHostSettingsDestination(permissions, "bots")).toBe(true);
   });
 

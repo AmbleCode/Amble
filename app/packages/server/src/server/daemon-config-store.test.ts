@@ -2386,6 +2386,41 @@ describe("model orchestration settings", () => {
   const codex = { provider: "codex", model: "gpt-5.4" };
   const opus = { provider: "claude", model: "opus" };
 
+  test("generic and synchronous config writes cannot set or raise worker permissions", async () => {
+    const { home, store } = setup();
+    const patch = { orchestration: { workerPermissionLevel: "full" as const } };
+    await expect(store.patch(patch)).rejects.toThrow("Only the computer owner");
+    expect(() => store.patchSync(patch)).toThrow("Only the computer owner");
+    await store.patch({ orchestration: { workerPermissionLevel: "ask" } }, () => true);
+    await expect(store.patch(patch, () => false)).rejects.toThrow("Only the computer owner");
+    expect(saved(home)?.workerPermissionLevel).toBe("ask");
+  });
+
+  test("CLI reload cannot activate a changed permission level without owner authority", async () => {
+    const { home } = setup();
+    const store = new DaemonConfigStore(home, reloadableConfig({}), undefined, {
+      reloadSource: {
+        resolve: (persisted) => ({
+          mutable: {
+            ...reloadableConfig(persisted),
+            orchestration: resolveInitialOrchestrationConfig(persisted.agents ?? {}),
+          },
+          overrideControlledPaths: [],
+        }),
+      },
+    });
+    writeFileSync(
+      path.join(home, "config.json"),
+      JSON.stringify({
+        agents: { orchestration: { enabled: false, workerPermissionLevel: "full" } },
+      }),
+    );
+    await expect(store.reload(() => false)).rejects.toThrow("Only the computer owner");
+    expect(store.get().orchestration?.workerPermissionLevel).toBeUndefined();
+    await store.reload(() => true);
+    expect(store.get().orchestration?.workerPermissionLevel).toBe("full");
+  });
+
   test("turning it on is kept in the reply, on disk and after a restart", async () => {
     const { home, store } = setup();
     const next = await store.patch({ orchestration: { enabled: true } });

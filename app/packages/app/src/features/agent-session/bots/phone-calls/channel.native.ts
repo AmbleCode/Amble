@@ -13,8 +13,10 @@ const KEYS = {
 } as const;
 
 export function createBotCallChannel(): BotCallChannel | null {
-  if (Platform.OS !== "ios" || Constants.expoConfig?.extra?.ambleBotCallsEnabled !== true)
-    return null;
+  if (Platform.OS !== "ios") return null;
+  // Either flag can be on by itself: a call-push build answers a ring without Siri support.
+  const extra = Constants.expoConfig?.extra;
+  if (extra?.ambleBotCallsEnabled !== true && extra?.ambleBotCallPush !== true) return null;
   return {
     request: () => Settings.get(KEYS.request),
     clearRequest: () => Settings.set({ [KEYS.request]: null }),

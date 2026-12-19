@@ -28,6 +28,7 @@ test("server_info advertises bounded, opt-in model-server discovery", () => {
   const payload = serverInfo(
     createServerInfoSessionStub({
       isDeveloperSession: false,
+      supports: () => true,
       getPermissions: () => ["daemon.manage"],
       allowsPermission: (permission: string) => permission === "daemon.manage",
     }),

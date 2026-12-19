@@ -85,8 +85,15 @@ export function explainContinueError(error: unknown): string {
       return "This chat is already on that provider. Pick a different one.";
     case HOST_CODES.PROVIDER_UNAVAILABLE:
       return "That provider isn't available on this computer. Turn it on in Connections or pick another. (AGENT_PROVIDER_CONTINUATION_PROVIDER_UNAVAILABLE)";
-    case HOST_CODES.MODE_UNMAPPED:
-      return "That provider has no permission mode as strict as this chat's. Change the chat's permission mode, then switch. (AGENT_PROVIDER_CONTINUATION_MODE_UNMAPPED)";
+    case HOST_CODES.MODE_UNMAPPED: {
+      const message = (error as { message?: unknown }).message;
+      const prefix = `${code}: `;
+      const detail =
+        typeof message === "string" && message.startsWith(prefix)
+          ? message.slice(prefix.length).trim()
+          : "";
+      return `${detail || "Amble could not verify a compatible permission mode. Pick another connection or review this chat’s permission mode before retrying."} (${code})`;
+    }
     case CONTINUE_CLIENT_CODES.UNAVAILABLE:
       return "This computer needs an update before it can move a chat to another provider. Update the host, then try again. (PROVIDER_CONTINUATION_UNAVAILABLE)";
     case CONTINUE_CLIENT_CODES.CONNECTION:

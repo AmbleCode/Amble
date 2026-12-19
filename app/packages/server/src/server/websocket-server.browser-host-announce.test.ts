@@ -12,6 +12,7 @@ function connection(allows: (feature: string) => boolean) {
   const published: Published[] = [];
   const session = createServerInfoSessionStub({
     isDeveloperSession: false,
+    supports: () => true,
     getPermissions: () => [],
     allowsPermission: () => false,
     allowsBotCapability: allows,

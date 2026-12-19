@@ -801,6 +801,8 @@ export class PluginService {
     source: string;
     id?: string;
     ref?: string;
+    /** `false` installs the plugin turned off; its owner turns it on. */
+    enabled?: boolean;
   }): Promise<PluginListItem> {
     assertHostOperation(resolveHostDistribution(), "external-plugin");
     if (input.id) this.assertPluginIdNotReserved(input.id);
@@ -810,6 +812,7 @@ export class PluginService {
       const info = await stat(directory).catch(() => null);
       if (!info?.isDirectory()) throw new Error(`Plugin directory does not exist: ${directory}`);
       if (input.ref) throw new Error("Plugin --ref is only valid for Git sources");
+      if (input.enabled === false) throw new Error("A local plugin directory installs turned on");
       const pluginDirectory = resolveLocalPluginPath(directory, reference.pluginPath);
       return this.installDirectory({ path: pluginDirectory, id: input.id });
     }
@@ -838,13 +841,15 @@ export class PluginService {
         await managedSources.discard(candidate);
         throw error;
       }
+      const enabled = input.enabled !== false;
       await this.patchSource(pluginId, {
         source: "directory",
         path: candidate.directory,
-        enabled: true,
+        enabled,
       });
       try {
-        if (this.canPublish(pluginId)) await this.startExplicit(pluginId, candidate.directory);
+        if (enabled && this.canPublish(pluginId))
+          await this.startExplicit(pluginId, candidate.directory);
         managedSources.commit(pluginId, candidate.record);
       } catch (error) {
         await this.stopPlugin(pluginId);

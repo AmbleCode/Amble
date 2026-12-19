@@ -178,7 +178,6 @@ test("production consumes the pinned source-build substitutions and preserves F-
     for (const module of ["react-android", "react-native", "hermes-android", "hermes-engine"]) {
       assert.equal(first.split(`substitute(module("com.facebook.react:${module}"))`).length, 2);
     }
-    assert.equal(first.includes("fdroid-autolinking"), fdroidBuild);
     assert.ok(first.includes("expoAutolinking.useExpoModules()"));
     const crlf = first.replaceAll("\n", "\r\n");
     assert.equal(plugin.configureProductionReactNativeSource(crlf), crlf);

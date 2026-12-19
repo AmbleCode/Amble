@@ -33,6 +33,8 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useVoiceOptional, useVoiceTelemetryOptional } from "@/contexts/voice-context";
+import { useSessionStore } from "@/stores/session-store";
+import { deriveTurnActivity } from "@/agent-stream/turn-activity";
 import type { Dot } from "./model";
 import {
   liveCallVoiceFor,
@@ -90,6 +92,7 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
   const inCall = !!voice && voice.phase !== "disabled";
   const mode = orbModeFor(voice, inCall);
   const turns = useCallTranscript(voice);
+  const progress = useCallProgressSummary(voice, inCall);
   const duration = useCallDuration(inCall ? (voice?.callStartedAt ?? null) : null);
   const name = dot?.name || t("Specialist");
   const onLayout = useCallback((event: LayoutChangeEvent) => {
@@ -100,6 +103,11 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
   if (width >= 560) orbSize = 156;
   else if (width >= 400 || compactForm) orbSize = 132;
   const status = statusLine(t, voice, inCall);
+  const connecting = inCall && mode === "connecting";
+  // The live call names the Bot it is calling, the way the phone call screen does, with the
+  // reference's big centered orb underneath.
+  const headline = callHeadline(t, name, connecting);
+  const showTimer = timerVisible(inCall, voice?.callStartedAt, duration);
   const voiceChoice = useMemo(() => liveCallVoiceFor(dot?.voice), [dot?.voice]);
   const voiceNote = inCall
     ? liveCallVoiceNotice(voiceChoice, voice?.botVoiceStatus ?? "none")
@@ -107,16 +115,16 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
 
   const [transcriptOpen, setTranscriptOpen] = useState(true);
   const toggleTranscript = useCallback(() => setTranscriptOpen((open) => !open), []);
-  const statusSentence = t("{{name}}: {{status}}", { name, status });
+  const statusSentence = callStatusSentence(t, connecting, headline, name, status);
 
   return (
     <View style={styles.root} testID="bot-call-panel" onLayout={onLayout}>
       <View style={styles.column}>
         <View style={styles.stage}>
-          <CallOrb mode={mode} size={orbSize} dot={dot} />
           <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
-            {name}
+            {headline}
           </Text>
+          <CallOrb mode={mode} size={orbSize} dot={dot} />
           <View
             style={styles.statusRow}
             accessibilityLiveRegion="polite"
@@ -125,10 +133,22 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
             testID="bot-call-panel-status"
           >
             <StatusBadge label={status} variant={badgeVariant(mode)} />
-            <Text style={styles.timer} testID="bot-call-panel-timer">
-              {duration}
-            </Text>
+            {showTimer ? (
+              <Text style={styles.timer} testID="bot-call-panel-timer">
+                {duration}
+              </Text>
+            ) : null}
           </View>
+          {progress ? (
+            <Text
+              style={styles.progress}
+              accessibilityLiveRegion="polite"
+              numberOfLines={2}
+              testID="bot-call-panel-progress"
+            >
+              {progress}
+            </Text>
+          ) : null}
           <LevelBars mode={mode} />
         </View>
         {voiceNote ? (
@@ -163,6 +183,32 @@ function statusLine(t: (key: string) => string, voice: Voice | null, inCall: boo
   return t(phaseLabels[voice.phase]);
 }
 
+function callHeadline(
+  t: ReturnType<typeof useTranslation>["t"],
+  name: string,
+  connecting: boolean,
+): string {
+  return connecting ? t("Calling {{name}}…", { name }) : name;
+}
+
+function callStatusSentence(
+  t: ReturnType<typeof useTranslation>["t"],
+  connecting: boolean,
+  headline: string,
+  name: string,
+  status: string,
+): string {
+  return connecting ? headline : t("{{name}}: {{status}}", { name, status });
+}
+
+function timerVisible(
+  inCall: boolean,
+  callStartedAt: number | null | undefined,
+  duration: string,
+): boolean {
+  return inCall ? callStartedAt != null : duration !== "0:00";
+}
+
 function badgeVariant(mode: OrbMode): StatusBadgeVariant {
   if (mode === "ended" || mode === "thinking") return "muted";
   if (mode === "muted" || mode === "connecting") return "warning";
@@ -190,6 +236,55 @@ function useCallTranscript(voice: Voice | null): CallTurn[] {
       setTurns((current) => addCallTurn(current, "bot", assistantCaption, nextId));
   }, [assistantCaption]);
   return turns;
+}
+
+/**
+ * The running turn's latest work item as a short spoken/visible status note. It reads the
+ * canonical agent stream so a long tool run no longer feels silent while the call waits.
+ */
+function useCallProgressSummary(voice: Voice | null, inCall: boolean): string | null {
+  const { t } = useTranslation();
+  const serverId = inCall ? (voice?.activeServerId ?? null) : null;
+  const agentId = inCall ? (voice?.activeAgentId ?? null) : null;
+  const activityKey = useSessionStore((state) => {
+    if (!serverId || !agentId) return null;
+    const session = state.sessions[serverId];
+    if (!session) return null;
+    const items = [
+      ...(session.agentStreamTail.get(agentId) ?? []),
+      ...(session.agentStreamHead.get(agentId) ?? []),
+    ];
+    const activity = deriveTurnActivity(items);
+    if (!activity) return null;
+    return activity.kind === "tool" ? `tool:${activity.name}` : activity.kind;
+  });
+  if (!inCall || !activityKey) return null;
+  if (voice?.phase !== "waiting" && voice?.phase !== "submitting") {
+    if (voice?.phase !== "listening") return null;
+    return t("botsLiveVoice.progress.lastActivity", {
+      defaultValue: "Last activity: {{activity}}",
+      activity: activityKey.startsWith("tool:")
+        ? t("botsLiveVoice.progress.running", {
+            defaultValue: "Running {{tool}}",
+            tool: activityKey.slice(5),
+          })
+        : activityLabel(t, activityKey),
+    });
+  }
+  if (activityKey.startsWith("tool:")) {
+    return t("botsLiveVoice.progress.running", {
+      defaultValue: "Running {{tool}}",
+      tool: activityKey.slice(5),
+    });
+  }
+  return activityLabel(t, activityKey);
+}
+
+function activityLabel(t: (key: string, options: Record<string, string>) => string, key: string) {
+  if (key === "drafting") {
+    return t("botsLiveVoice.progress.writing", { defaultValue: "Writing the reply" });
+  }
+  return t("botsLiveVoice.progress.thinking", { defaultValue: "Thinking through the next step" });
 }
 
 function useCallDuration(startedAt: number | null): string {
@@ -286,7 +381,9 @@ function CallOrb({ mode, size, dot }: { mode: OrbMode; size: number; dot: Dot | 
         style={[styles.arc, { width: size + 18, height: size + 18, borderRadius: size }, arc]}
       />
       <View style={[styles.avatar, ring, mode === "ended" ? styles.avatarDim : null]}>
-        {dot ? <DotMascot identity={dot.id} size={Math.round(size * 0.78)} /> : null}
+        {dot ? (
+          <DotMascot identity={dot.id} size={Math.round(size * 0.78)} voiceLevel={level} />
+        ) : null}
       </View>
     </View>
   );
@@ -603,6 +700,12 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: "100%",
   },
   statusRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  progress: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
+    paddingHorizontal: theme.spacing[4],
+  },
   voiceNotice: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,

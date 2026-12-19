@@ -4,12 +4,13 @@
 // guarded removal, and every place opens in one step.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
-import { MASCOT_CHOICES } from "../mascot-characters";
+import { ballChoiceId, ballSeedColors, ORB_PALETTES } from "../pets/look/bot-look";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
 import { BotPanel } from "./bot-panel";
 
@@ -34,7 +35,7 @@ vi.mock("react-native-svg", async () => {
   // Every name the settings tree imports must exist, drawn or not.
   const names = [
     ..."Svg SvgXml Path Circle G Line Rect Polyline Polygon Ellipse".split(" "),
-    ..."Defs LinearGradient Stop ClipPath".split(" "),
+    ..."Defs LinearGradient RadialGradient Stop ClipPath".split(" "),
   ];
   const components = Object.fromEntries(
     names.map((name) => [
@@ -229,6 +230,7 @@ async function mount(
   });
   document.body.append(container);
   const root = createRoot(container);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const props = {
     close: vi.fn(),
     openChat: vi.fn(),
@@ -239,7 +241,7 @@ async function mount(
   };
   await act(async () =>
     root.render(
-      <>
+      <QueryClientProvider client={queryClient}>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
         <BottomSheetModalProvider>
           <BotPanel
@@ -253,7 +255,7 @@ async function mount(
             {...props}
           />
         </BottomSheetModalProvider>
-      </>,
+      </QueryClientProvider>,
     ),
   );
   cleanup = async () => {
@@ -489,25 +491,46 @@ describe("the Bot panel in the new layout", () => {
 describe("the look and pet chooser in the Bot panel", () => {
   const mascotOf = () => (store.data as DotsData).dots[0]?.mascot;
   for (const width of [1440, 390]) {
-    it(`R25 ${width}px: a character is chosen from the palette, saved at once, and Automatic returns to the automatic pick`, async () => {
+    it(`R25 ${width}px: the picker defaults to a ball, saves a preset at once, and Default returns to the seeded ball`, async () => {
       await mount({}, width);
       await openPage("Profile");
       await expect.element(page.getByTestId("bot-icon-picker")).toBeVisible();
       expect(mascotOf()).toBeUndefined();
       await page.getByTestId("bot-icon-picker-toggle").click();
-      const first = MASCOT_CHOICES[0]!;
-      await page.getByTestId(`bot-icon-${first.id}`).click();
-      await expect.poll(mascotOf).toBe(first.id);
-      await page.getByTestId("bot-icon-picker-toggle").click();
-      await page.getByTestId("bot-icon-automatic").click();
+      await expect.element(page.getByTestId("bot-look-ball-panel")).toBeVisible();
+      expect(page.getByTestId("bot-look-ball-option").element().getAttribute("aria-checked")).toBe(
+        "true",
+      );
+      const shotDir = import.meta.env.VITE_AMBLE_BOT_PICKER_SHOTS as string | undefined;
+      if (shotDir) {
+        await page.screenshot({ path: `${shotDir}/bot-picker-${width}.png` });
+      }
+      const preset = ORB_PALETTES[0]!;
+      await page.getByTestId("bot-look-preset-0").click();
+      await expect.poll(mascotOf).toBe(ballChoiceId(preset));
+      await page.getByTestId("bot-look-default").click();
       await expect.poll(mascotOf).toBeUndefined();
     });
   }
+
+  it("R25b shows the colour editor and saves a two-stop custom ball", async () => {
+    await mount();
+    await openPage("Profile");
+    await page.getByTestId("bot-icon-picker-toggle").click();
+    const dotId = (store.data as DotsData).dots[0]!.id;
+    const seeded = ballSeedColors(dotId);
+    await expect.element(page.getByTestId("bot-ball-colour-0-picker")).toBeVisible();
+    await page.getByTestId("bot-look-swatch-1").click();
+    await expect.element(page.getByTestId("bot-ball-colour-1-picker")).toBeVisible();
+    await page.getByTestId("bot-look-colour-count").click();
+    await expect.poll(mascotOf).toBe(ballChoiceId([seeded[0]!, seeded[1]!] as const));
+  });
 
   it("R91 offers the pets gallery and the import from the same chooser, and a catalog pet is saved for this Bot", async () => {
     await mount();
     await openPage("Profile");
     await page.getByTestId("bot-icon-picker-toggle").click();
+    await page.getByTestId("bot-look-pet-option").click();
     await expect.element(page.getByTestId("bot-pet-gallery")).toBeVisible();
     expect(document.querySelector('[data-testid="bot-pet-import-input"]')).not.toBeNull();
     const pet = OFFERED_PETS[0]!;

@@ -9,6 +9,7 @@ import {
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import { parseAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import { resolveRoom, type Room, type RoomAgentRecord } from "./roster.js";
+import { roomPromptText } from "./prompt.js";
 
 /** Messages read from the end of each conversation. Older ones stay in that Bot's own chat. */
 export const ROOM_TRANSCRIPT_WINDOW = 200;
@@ -152,7 +153,7 @@ export function createRoomTranscript(ports: RoomTranscriptPorts) {
       if (item.type === "assistant_message") push(row, "reply", item.text, botId, null);
       else if (item.type === "user_message") {
         const message = parseAgentMessage(item.text);
-        if (!message) push(row, "owner", item.text, botId, null);
+        if (!message) push(row, "owner", roomPromptText(item.text) ?? item.text, botId, null);
         else if (message.source === null) push(row, "owner", message.text, botId, null);
         else if (message.source.kind === "agent-message")
           fromAgent(row, message.source.agentId, message.text);

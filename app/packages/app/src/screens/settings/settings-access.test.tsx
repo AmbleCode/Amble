@@ -3,11 +3,8 @@ import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useHostPermissionsCache } from "@/runtime/host-permissions-cache";
 import { SettingsAccess, useHostPermissionsLevel, useSettingsPermissions } from "./settings-access";
-import {
-  allowsHostSettingsDestination,
-  visibleHostSettingsDestinations,
-  type SettingsAction,
-} from "./settings-destinations";
+import { allowsHostSettingsDestination, type SettingsAction } from "./settings-destinations";
+import { HOST_SECTION_ITEMS } from "./settings-catalog";
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
@@ -49,15 +46,6 @@ function endSession(serverId: string) {
 const VIEWER: string[] = [];
 const DEVELOPER = ["workspace.read", "workspace.write", "daemon.read"];
 const OWNER = ["daemon.manage", "workspace.read", "workspace.write"];
-
-const visibility = {
-  remoteDesktopAvailable: true,
-  wholeDesktopAvailable: true,
-  temporaryContainersAvailable: true,
-  isNative: false,
-  pairDeviceAvailable: true,
-  experimentsAvailable: true,
-};
 
 beforeEach(() => {
   sessions.store!.setState({ sessions: {} });
@@ -108,11 +96,12 @@ describe("useSettingsPermissions", () => {
     const { result } = renderHook(() => useHostPermissionsLevel("host-a"));
     expect(result.current).toEqual({ source: "unknown", permissions: undefined });
     expect(
-      visibleHostSettingsDestinations({
-        ...visibility,
-        permissions: result.current.permissions,
-      }).map((item) => item.id),
-    ).toEqual(["daemon", "devices", "bots", "experiments", "remote-desktop"]);
+      HOST_SECTION_ITEMS.filter((item) =>
+        allowsHostSettingsDestination(result.current.permissions, item.id),
+      )
+        .map((item) => item.id)
+        .sort(),
+    ).toEqual(["bots", "daemon", "devices", "experiments", "remote-desktop"]);
   });
 
   test("one computer's grant never leaks into another", () => {

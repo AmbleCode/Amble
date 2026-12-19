@@ -36,3 +36,30 @@ test("opening the Computer pane takes the open page's place", () => {
   expect(closePage).toHaveBeenCalledTimes(1);
   expect(result.current.open).toBe(true);
 });
+
+test("keeps one companion view at a time: computer, terminal, files", () => {
+  const { result } = mount();
+  act(() => result.current.showFiles("scout"));
+  expect(result.current.filesOpen).toBe(true);
+  expect(result.current.open).toBe(false);
+  act(() => result.current.toggle("scout"));
+  expect(result.current.open).toBe(true);
+  expect(result.current.filesOpen).toBe(false);
+  act(() => result.current.toggle("scout"));
+  expect(result.current.open).toBe(false);
+  act(() =>
+    result.current.openView("scout", { kind: "computer", tab: "terminal", terminalId: "term-2" }),
+  );
+  expect(result.current.open).toBe(true);
+  expect(result.current.tab).toBe("terminal");
+  expect(result.current.terminalId).toBe("term-2");
+  expect(result.current.filesOpen).toBe(false);
+  act(() => result.current.setTab("screen"));
+  expect(result.current.tab).toBe("screen");
+  act(() => result.current.toggleFiles("scout"));
+  expect(result.current.filesOpen).toBe(true);
+  expect(result.current.open).toBe(false);
+  act(() => result.current.close());
+  expect(result.current.filesOpen).toBe(false);
+  expect(result.current.view).toBeNull();
+});

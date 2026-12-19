@@ -141,14 +141,36 @@ function assertMcpReference(input: SetupImportRequest): void {
   for (const [name, config] of Object.entries(parsed.mcpServers))
     assertMcpConfig(name, config, input.namespace);
 }
+function assertMcpToolFilter(value: unknown): void {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("SETUP_IMPORT_INVALID");
+  }
+  const filter = value as Record<string, unknown>;
+  if (Object.keys(filter).some((key) => key !== "include" && key !== "exclude")) {
+    throw new Error("SETUP_IMPORT_INVALID");
+  }
+  for (const list of Object.values(filter)) {
+    if (!Array.isArray(list) || list.length > 64) throw new Error("SETUP_IMPORT_INVALID");
+    const invalid = list.some(
+      (pattern) =>
+        typeof pattern !== "string" ||
+        pattern.length === 0 ||
+        pattern.length > 100 ||
+        /\s/.test(pattern),
+    );
+    if (invalid) throw new Error("SETUP_IMPORT_INVALID");
+  }
+}
+
 function assertMcpConfig(name: string, config: Record<string, unknown>, namespace: string): void {
   if (
     !name.startsWith(`${namespace}-`) ||
     Object.keys(config).some(
-      (key) => !["type", "command", "args", "url", "alwaysLoad"].includes(key),
+      (key) => !["type", "command", "args", "url", "alwaysLoad", "toolFilter"].includes(key),
     )
   )
     throw new Error("SETUP_IMPORT_INVALID");
+  if (config.toolFilter !== undefined) assertMcpToolFilter(config.toolFilter);
   if (config.url !== undefined) {
     if (typeof config.url !== "string") throw new Error("SETUP_IMPORT_INVALID");
     const url = new URL(config.url);

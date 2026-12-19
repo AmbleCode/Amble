@@ -17,6 +17,7 @@ function fixture() {
   const replies: SessionOutboundMessage[] = [];
   const context = {
     delivery: { requestSignal: signal },
+    monthlySpendRefusal: async () => null,
     imageValidationSignal: () => signal,
     agentSenderBehavior: () => "queue" as const,
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "worker" }),

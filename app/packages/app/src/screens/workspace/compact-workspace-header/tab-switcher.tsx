@@ -175,6 +175,8 @@ function MobileWorkspaceTabOptionRow({
   menuEntries,
   openWith,
   fileMenu,
+  serverId,
+  agentId,
 }: {
   presentation: WorkspaceTabPresentation;
   selected: boolean;
@@ -185,6 +187,8 @@ function MobileWorkspaceTabOptionRow({
   menuEntries: WorkspaceTabMenuEntry[];
   openWith: FilePanelOpenWithMenu;
   fileMenu: ReactElement | null;
+  serverId?: string;
+  agentId?: string;
 }) {
   const presentationLabel =
     presentation.titleState === "loading" ? fallbackLabel : presentation.label;
@@ -196,9 +200,11 @@ function MobileWorkspaceTabOptionRow({
         menuEntries={menuEntries}
         openWith={openWith}
         fileMenu={fileMenu}
+        serverId={serverId}
+        agentId={agentId}
       />
     ),
-    [fileMenu, menuEntries, menuTestIDBase, openWith, presentationLabel],
+    [agentId, fileMenu, menuEntries, menuTestIDBase, openWith, presentationLabel, serverId],
   );
   return (
     <WorkspaceTabOptionRow
@@ -328,6 +334,7 @@ function MobileWorkspaceTabOption({
     testIDBase: menuTestIDBase,
     onRevealInFiles: onDismissSwitcher,
   });
+  const agentId = tab.target.kind === "agent" ? tab.target.agentId : undefined;
   const renderPresentation = useCallback(
     (presentation: WorkspaceTabPresentation) => (
       <MobileWorkspaceTabOptionRow
@@ -340,9 +347,22 @@ function MobileWorkspaceTabOption({
         menuEntries={menuEntries}
         openWith={openWith}
         fileMenu={fileMenu}
+        serverId={normalizedServerId}
+        agentId={agentId}
       />
     ),
-    [selected, active, onPress, menuTestIDBase, fallbackLabel, menuEntries, openWith, fileMenu],
+    [
+      agentId,
+      selected,
+      active,
+      onPress,
+      menuTestIDBase,
+      fallbackLabel,
+      menuEntries,
+      openWith,
+      fileMenu,
+      normalizedServerId,
+    ],
   );
 
   return (

@@ -285,7 +285,7 @@ it.each<[string, Partial<AgentPermissionRequest>, string, string]>([
       detail: { type: "shell", command: "deploy ghp_hunter2" },
     },
     "CodexBash",
-    "deploy [redacted]",
+    `deploy [redacted]\n\n${see}`,
   ],
   [
     "a heredoc",
@@ -355,3 +355,24 @@ it.each([
   expect(posted).not.toContain("hunter2");
   expect(posted).toContain("redacted");
 });
+it.each<[string, Partial<AgentPermissionRequest>]>([
+  ["a heredoc followed by more commands", shellRequest('echo "a << b" && rm -rf dist')],
+  ["a command over the card limit", shellRequest(`echo ${"a".repeat(1_600)}; rm -rf dist`)],
+  ["a redacted value", shellRequest("TOKEN=$(rm -rf dist) npm start")],
+  ["a local path the chat filter replaces", shellRequest("cat /etc/hosts")],
+  ["a direction override", shellRequest("echo \u202egnp.exe")],
+  ["a bare carriage return", shellRequest("rm -rf dist\recho ok")],
+  ["a command outside a shell detail", { name: "run", input: { command: "rm -rf dist" } }],
+])("offers only Deny in chat for %s", async (_case, request) => {
+  const requestApproval = await askToApprove(request);
+  expect(requestApproval).toHaveBeenCalledWith(expect.objectContaining({ denyOnly: true }));
+});
+it.each(["npm test -- --run", "npm ci\r\nnpm test"])(
+  "keeps Approve for a command shown whole: %j",
+  async (command) => {
+    const requestApproval = await askToApprove(shellRequest(command));
+    expect(requestApproval).toHaveBeenCalledWith(
+      expect.not.objectContaining({ denyOnly: expect.anything() }),
+    );
+  },
+);

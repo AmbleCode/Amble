@@ -183,6 +183,10 @@ export const ar: TranslationResources = {
       interruptBeforeVoice: "قم بمقاطعة الوكيل قبل بدء الوضع الصوتي",
     },
     queue: {
+      retryAt: "ستُعاد المحاولة في {{time}}",
+      retryExhausted: "يحتاج إليك: تعذّر الإرسال بعد 3 محاولات",
+      retryUnclear: "يحتاج إليك: تعذّر التأكد من الإرسال",
+      retryApproval: "يحتاج إليك: اسحبه وأعد إرساله",
       title: "الرسائل المنتظرة",
       edit: "تعديل الرسالة في قائمة الانتظار",
       sendNow: "إرسال الرسالة المنتظرة الآن",
@@ -1583,6 +1587,9 @@ export const ar: TranslationResources = {
     errors: {
       hostDisconnected: "Host غير متصل",
       createWorktreeFailed: "فشل في إنشاء شجرة العمل",
+      lowDiskBlocked:
+        "لا توجد مساحة خالية كافية على القرص لإنشاء worktree جديدة. حرّر بعض المساحة، أو أنشئها على أي حال.",
+      createAnyway: "الإنشاء على أي حال",
       composerStateRequired: "حالة الملحن مطلوبة",
       selectModel: "اختر نموذجا",
       branchInProjectDirectory:
@@ -3126,7 +3133,7 @@ export const ar: TranslationResources = {
           off: "إيقاف",
         },
         descriptions: {
-          automatic: "التحقق من التحديثات وتنزيلها في الخلفية",
+          automatic: "التحقق من التحديثات وتنزيلها وتثبيتها تلقائيًا",
           notify: "التحقق من التحديثات وتنزيلها فقط عند اختيارك",
           off: "عدم التحقق تلقائيًا. يتم التحقق فقط عند النقر على فحص",
         },

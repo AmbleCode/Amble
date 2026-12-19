@@ -355,6 +355,8 @@ export const uk: Readonly<Record<Source, string>> = {
   Back: "Назад",
   "Hide computer view": "Сховати вигляд комп'ютера",
   "Watch computer": "Дивитися комп'ютер",
+  Files: "Файли",
+  "Hide files": "Сховати файли",
   "Open computer": "Відкрити комп'ютер",
   "Bot settings": "Налаштування бота",
   Close: "Закрити",
@@ -409,7 +411,6 @@ export const uk: Readonly<Record<Source, string>> = {
     "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот.",
   More: "Більше",
   Spaces: "Простори",
-  "Close Spaces": "Закрити Простори",
   Space: "Простір",
   "New Space": "Новий простір",
   Projects: "Проєкти",
@@ -600,7 +601,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "Відновити розклад {{name}}",
   "Pause {{name}}'s schedule": "Призупинити розклад {{name}}",
   "More actions for {{name}}": "Інші дії: {{name}}",
-  "View {{name}}'s workspace": "Переглянути робочий простір {{name}}",
   "Projects for {{name}}": "Проєкти: {{name}}",
   "Edit {{name}} settings": "Змінити налаштування {{name}}",
   "No bots yet": "Ботів ще немає",
@@ -630,4 +630,25 @@ export const uk: Readonly<Record<Source, string>> = {
     '"{0}" відповідає ботам: {1}. Введіть ім’я точніше. Нічого не надіслано. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Додайте повідомлення після @{0}. Нічого не надіслано. DOTS_MENTION_EMPTY",
+  Templates: "Шаблони",
+  "Browse templates": "Переглянути шаблони",
+  "Change template": "Змінити шаблон",
+  "Start from scratch": "Почати з нуля",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Виберіть шаблон, щоб заповнити ім'я Бота, його завдання та інструкції. Їх можна змінити перед створенням.",
+  "Business Intelligence": "Бізнес-аналітика",
+  "Plan My Day": "План на день",
+  "Meeting Briefing": "Брифінг до зустрічі",
+  "Status Update": "Оновлення статусу",
+  "Deep Research": "Глибоке дослідження",
+  "Watches competitors and your market, and reports what changed.":
+    "Стежить за конкурентами й вашим ринком і повідомляє, що змінилося.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Перетворює ваш календар, завдання й повідомлення на чіткий план на день.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Готує короткий брифінг перед зустріччю, щоб ви прийшли підготовленими.",
+  "Drafts a clear status update from the work you have shared.":
+    "Складає чітке оновлення статусу за роботою, якою ви поділилися.",
+  "Researches a question across sources and returns cited findings.":
+    "Досліджує питання за різними джерелами й повертає висновки з посиланнями.",
 };

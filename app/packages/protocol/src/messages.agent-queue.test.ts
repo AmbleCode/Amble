@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import {
@@ -60,6 +61,27 @@ describe("agent message queue protocol", () => {
 
     expect(QueuedAgentMessagePayloadSchema.parse(USER_ITEM)).toEqual(USER_ITEM);
     expect(QueuedAgentMessagePayloadSchema.parse(AGENT_ITEM)).toEqual(AGENT_ITEM);
+  });
+
+  test("accepts the retry wait saved beside a held message", () => {
+    const retrying = {
+      ...USER_ITEM,
+      held: true,
+      retry: { attempt: 2, nextAt: "2026-12-17T10:00:20.000Z" },
+    };
+    expect(QueuedAgentMessagePayloadSchema.parse(retrying)).toEqual(retrying);
+    const review = {
+      ...USER_ITEM,
+      held: true,
+      retry: { attempt: 3, needsReview: "attempts_exhausted" as const },
+    };
+    expect(QueuedAgentMessagePayloadSchema.parse(review)).toEqual(review);
+    expect(
+      QueuedAgentMessagePayloadSchema.safeParse({
+        ...USER_ITEM,
+        retry: { attempt: 1, needsReview: "something_else" },
+      }).success,
+    ).toBe(false);
   });
 
   test("accepts queue sync, withdraw, and promote requests and responses", () => {

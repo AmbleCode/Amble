@@ -66,6 +66,7 @@ describe("browser profile IPC boundary", () => {
     for (const request of [
       { action: "delete", profileId: "default" },
       { action: "clone", profileId: "default", name: "Clone" },
+      { action: "create", name: "Bad colour", color: "chartreuse" },
       { action: "review-import", profileId: "default", path: "private-file-location" },
       { action: "apply-import", token: "bad", domains: ["example.com"] },
     ]) {
@@ -117,9 +118,21 @@ describe("browser profile IPC boundary", () => {
   });
   it("completes create/review/import/list/delete using the production handler", async () => {
     const ipc = await ipcFixture();
-    const created = await ipc.request({ action: "create", name: "Customer" });
+    const created = await ipc.request({
+      action: "create",
+      name: "Customer",
+      color: "orange",
+    });
     if (!created.ok || created.data.kind !== "profile") throw new Error("missing profile");
     const profile = created.data.profile;
+    expect(profile.color).toBe("orange");
+    const renamed = await ipc.request({
+      action: "rename",
+      profileId: profile.id,
+      name: "Customer renamed",
+      color: "blue",
+    });
+    expect(renamed).toMatchObject({ ok: true, data: { profile: { color: "blue" } } });
     const review = await ipc.request({ action: "review-import", profileId: profile.id });
     if (!review.ok || review.data.kind !== "review") throw new Error("missing review");
     expect(

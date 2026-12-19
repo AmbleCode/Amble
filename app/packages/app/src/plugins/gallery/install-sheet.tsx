@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -21,15 +22,59 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeClient, useHosts } from "@/runtime/host-runtime";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import { listingAuthor, listingSource, listingText, listingVersion } from "./listing";
+import { communitySubject } from "./community/community-tab";
+import type { CommunityPlugin } from "./community/discovery";
 import { dismissFailedOperation, installPlugin, usePluginOperation } from "./operations";
 
 const PLUGIN_SOURCE_DOCS_URL = "https://www.amblecode.com/docs/plugins/index.html#plugin-sources";
 const SOURCE_SUBJECT = "source";
 
-/** What the sheet installs: a directory listing, or a source the user types. */
+/** What the sheet installs: a directory listing, a community repository, or a typed source. */
 export type InstallTarget =
   | { kind: "listing"; listing: PluginListing; detail?: PluginListingDetail }
+  | { kind: "community"; plugin: CommunityPlugin }
   | { kind: "source" };
+
+function targetName(target: InstallTarget, language: string, sourceTitle: string): string {
+  if (target.kind === "listing") return listingText(target.listing, language).name;
+  return target.kind === "community" ? target.plugin.name : sourceTitle;
+}
+
+function warningDescription(t: TFunction, target: InstallTarget, pluginsOff: boolean): string {
+  if (target.kind === "community") return t("settings.plugins.gallery.community.installsOff");
+  return pluginsOff
+    ? t("settings.plugins.gallery.install.turnsOn")
+    : t("settings.plugins.gallery.install.warningDescription");
+}
+
+function CommunityFacts({ plugin }: { plugin: CommunityPlugin }) {
+  const { t } = useTranslation();
+  const facts = [
+    [t("settings.plugins.gallery.install.source"), plugin.url],
+    [t("settings.plugins.gallery.community.commit"), plugin.commit.slice(0, 12)],
+    [
+      t("settings.plugins.gallery.community.license"),
+      plugin.license ?? t("settings.plugins.gallery.community.noLicense"),
+    ],
+    [
+      t("settings.plugins.gallery.community.trust"),
+      plugin.official
+        ? t("settings.plugins.gallery.community.official")
+        : t("settings.plugins.gallery.community.unreviewed"),
+    ],
+  ];
+  return (
+    <SettingsCard>
+      {facts.map(([label, value]) => (
+        <SettingsRow key={label} label={label!}>
+          <Text style={styles.value} numberOfLines={1}>
+            {value}
+          </Text>
+        </SettingsRow>
+      ))}
+    </SettingsCard>
+  );
+}
 
 export function useHostLabel(serverId: string): string {
   const hosts = useHosts();
@@ -69,10 +114,7 @@ export function InstallPluginSheet({
     if (target.kind === "source") dismissFailedOperation(serverId, SOURCE_SUBJECT);
     onClose();
   }, [onClose, serverId, target.kind]);
-  const name =
-    target.kind === "listing"
-      ? listingText(target.listing, i18n.language).name
-      : t("settings.plugins.gallery.install.sourceTitle");
+  const name = targetName(target, i18n.language, t("settings.plugins.gallery.install.sourceTitle"));
 
   const onInstalled = useCallback(
     (plugin: PluginListItem) => {
@@ -90,6 +132,19 @@ export function InstallPluginSheet({
       onClose();
       return;
     }
+    if (target.kind === "community") {
+      // Installed turned off, and the plugins switch is left as it is: turning on stays a choice.
+      void installPlugin({
+        ...request,
+        source: `github:${target.plugin.repository}`,
+        ref: target.plugin.commit,
+        enabled: false,
+        enablePlugins: false,
+        subject: communitySubject(target.plugin),
+      });
+      onClose();
+      return;
+    }
     void installPlugin({
       ...request,
       source: source.trim(),
@@ -104,15 +159,15 @@ export function InstallPluginSheet({
   const header = useMemo<SheetHeader>(
     () => ({
       title:
-        target.kind === "listing"
-          ? t("settings.plugins.gallery.install.title", { name })
-          : t("settings.plugins.gallery.install.sourceTitle"),
+        target.kind === "source"
+          ? t("settings.plugins.gallery.install.sourceTitle")
+          : t("settings.plugins.gallery.install.title", { name }),
     }),
     [name, t, target.kind],
   );
   // Until the config loads, the sheet cannot say whether installing also turns plugins on.
   const canInstall =
-    Boolean(client && config) && (target.kind === "listing" || source.trim().length > 0);
+    Boolean(client && config) && (target.kind !== "source" || source.trim().length > 0);
   const footer = useMemo(
     () => (
       <View style={styles.actions}>
@@ -149,6 +204,7 @@ export function InstallPluginSheet({
       testID="plugin-install-sheet"
     >
       <View style={styles.body}>
+        {target.kind === "community" ? <CommunityFacts plugin={target.plugin} /> : null}
         {target.kind === "listing" ? (
           <SettingsCard>
             <SettingsRow label={t("settings.plugins.gallery.install.author")}>
@@ -163,7 +219,8 @@ export function InstallPluginSheet({
               <Text style={styles.value}>{listingVersion(target.listing)}</Text>
             </SettingsRow>
           </SettingsCard>
-        ) : (
+        ) : null}
+        {target.kind === "source" ? (
           <Field label={t("settings.plugins.sourceLabel")} trailing={docsLink}>
             <FormTextInput
               initialValue=""
@@ -177,7 +234,7 @@ export function InstallPluginSheet({
               testID="plugin-source-input"
             />
           </Field>
-        )}
+        ) : null}
         {listingReviewNoteCount(target) > 0 ? (
           <Alert
             size="sm"
@@ -191,11 +248,7 @@ export function InstallPluginSheet({
           size="sm"
           variant="warning"
           title={t("settings.plugins.gallery.install.warningTitle", { host: hostLabel })}
-          description={
-            pluginsOff
-              ? t("settings.plugins.gallery.install.turnsOn")
-              : t("settings.plugins.gallery.install.warningDescription")
-          }
+          description={warningDescription(t, target, pluginsOff)}
         />
         {target.kind === "source" && sourceRun?.status === "failed" ? (
           <Alert size="sm" variant="error" title={sourceRun.error} />

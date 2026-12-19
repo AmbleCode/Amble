@@ -93,6 +93,7 @@ import type {
   CreateScheduleInput,
   ScheduleExecutionResult,
   ScheduleRun,
+  ScheduleRunPushOutcome,
   ScheduleRunOn,
   ScheduleTarget,
   StoredSchedule,
@@ -542,6 +543,37 @@ export interface ScheduleServiceOptions {
   runTarget?: BotRunTargetService;
 }
 
+/** Still active and, unless run by hand, due at `now`. */
+function isRunTargetFireDue(schedule: StoredSchedule, now: Date, manual: boolean): boolean {
+  if (schedule.status !== "active") return false;
+  if (manual) return true;
+  if (!schedule.nextRunAt) return false;
+  return !(new Date(schedule.nextRunAt).getTime() > now.getTime());
+}
+
+/** False when the latest run was already skipped for this reason, so it is told only once. */
+function isNewSkip(schedule: StoredSchedule, code: string): boolean {
+  const last = schedule.runs[schedule.runs.length - 1];
+  return !(
+    last &&
+    isSkippedRunTargetRun(last) &&
+    last.error?.startsWith(`${BOT_RUN_TARGET_SKIPPED}:${code}`)
+  );
+}
+
+function nextRunAtAfterFire(
+  schedule: StoredSchedule,
+  scheduledFor: string,
+  now: Date,
+): string | null {
+  if (isOneShotCadence(schedule.cadence)) return null;
+  return advanceNextRunAtPast(
+    schedule.cadence,
+    computeNextRunAt(schedule.cadence, new Date(scheduledFor)),
+    now,
+  ).toISOString();
+}
+
 export class ScheduleService {
   private readonly botsCoordinator: ScheduleBotsCoordinator;
 
@@ -563,6 +595,41 @@ export class ScheduleService {
     assertCurrent: () => void,
   ): Promise<StoredSchedule> {
     return this.botsCoordinator.reserveResponsibilityWake(input, assertCurrent);
+  }
+
+  /**
+   * The scheduled run the agent is currently executing, if any. The push sender
+   * asks before sending an agent's finish notification so the run can record
+   * what its notification came to.
+   */
+  scheduledPushTargetForAgent(agentId: string): { scheduleId: string; runId: string } | null {
+    return this.scheduledPushTargets.get(agentId) ?? null;
+  }
+
+  /** Records what a scheduled run's push notification came to on the run itself. */
+  async recordScheduledPushOutcome(
+    target: { scheduleId: string; runId: string },
+    outcome: ScheduleRunPushOutcome,
+  ): Promise<void> {
+    const reason = outcome.reason?.trim().slice(0, 128) || undefined;
+    await this.store.update(target.scheduleId, (schedule) => {
+      if (!schedule.runs.some((run) => run.id === target.runId)) return schedule;
+      return {
+        ...schedule,
+        runs: schedule.runs.map((run) =>
+          run.id === target.runId
+            ? {
+                ...run,
+                pushOutcome: {
+                  outcome: outcome.outcome,
+                  ...(reason ? { reason } : {}),
+                  at: this.now().toISOString(),
+                },
+              }
+            : run,
+        ),
+      };
+    });
   }
 
   /**
@@ -631,6 +698,8 @@ export class ScheduleService {
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
   private readonly heartbeatStops = new Map<string, () => Promise<void>>();
+  /** The scheduled run an agent is currently executing, for pushing its outcome. */
+  private readonly scheduledPushTargets = new Map<string, { scheduleId: string; runId: string }>();
   private recovering = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -1389,25 +1458,9 @@ export class ScheduleService {
     let scheduledFor = "";
     let notify = false;
     const updated = await this.store.update(scheduleId, (schedule) => {
-      if (
-        schedule.status !== "active" ||
-        (options.manual ? false : !schedule.nextRunAt) ||
-        (!options.manual &&
-          schedule.nextRunAt !== null &&
-          new Date(schedule.nextRunAt).getTime() > now.getTime())
-      ) {
-        return schedule;
-      }
+      if (!isRunTargetFireDue(schedule, now, options.manual)) return schedule;
       scheduledFor = options.manual ? now.toISOString() : (schedule.nextRunAt ?? now.toISOString());
-      const code = decision.kind === "skipped" ? decision.code : "delegated";
-      const last = schedule.runs[schedule.runs.length - 1];
-      notify =
-        decision.kind === "skipped" &&
-        !(
-          last &&
-          isSkippedRunTargetRun(last) &&
-          last.error?.startsWith(`${BOT_RUN_TARGET_SKIPPED}:${code}`)
-        );
+      notify = decision.kind === "skipped" && isNewSkip(schedule, decision.code);
       const error =
         decision.kind === "skipped"
           ? `${BOT_RUN_TARGET_SKIPPED}:${decision.code}: ${decision.message}`
@@ -1425,16 +1478,9 @@ export class ScheduleService {
         output: null,
         error,
       };
-      let nextRunAt: string | null = schedule.nextRunAt;
-      if (!options.manual && !isOneShotCadence(schedule.cadence)) {
-        nextRunAt = advanceNextRunAtPast(
-          schedule.cadence,
-          computeNextRunAt(schedule.cadence, new Date(scheduledFor)),
-          now,
-        ).toISOString();
-      } else if (!options.manual) {
-        nextRunAt = null;
-      }
+      const nextRunAt = options.manual
+        ? schedule.nextRunAt
+        : nextRunAtAfterFire(schedule, scheduledFor, now);
       const next: StoredSchedule = {
         ...schedule,
         nextRunAt,
@@ -2053,6 +2099,17 @@ ${options.eventContext}`,
     };
   }
 
+  private async requireTargetAgentRecord(agentId: string) {
+    const record = await this.agentStorage.get(agentId);
+    if (!record) {
+      throw new ScheduleTargetGoneError(`Agent ${agentId} no longer exists`);
+    }
+    if (record.archivedAt) {
+      throw new ScheduleTargetGoneError(`Agent ${agentId} is archived`);
+    }
+    return record;
+  }
+
   private async executeExistingAgentSchedule(
     schedule: StoredSchedule,
     runId: string,
@@ -2062,13 +2119,7 @@ ${options.eventContext}`,
     trigger: ScheduleSendTrigger,
   ): Promise<ScheduleExecutionResult> {
     const lease = await this.botsCoordinator.acquireExecutionLease(schedule.id, runId);
-    const record = await this.agentStorage.get(agentId);
-    if (!record) {
-      throw new ScheduleTargetGoneError(`Agent ${agentId} no longer exists`);
-    }
-    if (record.archivedAt) {
-      throw new ScheduleTargetGoneError(`Agent ${agentId} is archived`);
-    }
+    const record = await this.requireTargetAgentRecord(agentId);
 
     // Freeze this attempt's original scope before provider initialization. A
     // later agent move cannot redirect its completion or recovery notification.
@@ -2132,6 +2183,8 @@ ${options.eventContext}`,
     );
     if (cancellationActivity !== this.cancellationActivity) attempt.close();
     else this.liveRunAttempts.set(runId, attempt);
+    const pushTarget = { scheduleId: schedule.id, runId };
+    this.scheduledPushTargets.set(agent.id, pushTarget);
     try {
       const options = await this.existingAgentRunAdmission(schedule, agent, attempt, lease);
       const continuation = await this.continuationAttachment?.(schedule, savedRun.scheduledFor);
@@ -2147,6 +2200,8 @@ ${options.eventContext}`,
     } finally {
       attempt.close();
       if (this.liveRunAttempts.get(runId) === attempt) this.liveRunAttempts.delete(runId);
+      if (this.scheduledPushTargets.get(agent.id)?.runId === runId)
+        this.scheduledPushTargets.delete(agent.id);
     }
   }
 
@@ -2311,6 +2366,7 @@ ${options.eventContext}`,
       });
       const agent = created.snapshot;
       agentId = agent.id;
+      this.scheduledPushTargets.set(agent.id, { scheduleId: schedule.id, runId });
       await this.recordRunWorkspace({
         scheduleId: schedule.id,
         runId,
@@ -2368,6 +2424,8 @@ ${options.eventContext}`,
         }),
       };
     } finally {
+      if (agentId && this.scheduledPushTargets.get(agentId)?.runId === runId)
+        this.scheduledPushTargets.delete(agentId);
       await this.archiveFinishedRunArtifacts({
         scheduleId: schedule.id,
         runId,

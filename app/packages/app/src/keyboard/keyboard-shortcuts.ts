@@ -571,7 +571,7 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     help: {
       id: "workspace-tab-target-preview",
       section: "tabs-panes",
-      label: "App Preview",
+      label: "Preview",
     },
   },
   {
@@ -582,7 +582,7 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     help: {
       id: "workspace-tab-target-preview",
       section: "tabs-panes",
-      label: "App Preview",
+      label: "Preview",
     },
   },
   {

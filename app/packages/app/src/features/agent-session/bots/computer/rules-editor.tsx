@@ -7,7 +7,9 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
+import { PaneInset } from "../settings/pane-fields";
 import { RULES_NOT_SET_UP, RULES_UNSUPPORTED } from "./rules-port";
 import {
   RULE_KINDS,
@@ -193,7 +195,7 @@ export function BotComputerRules({ dotId, port, active }: Props) {
   if (unsupported)
     return (
       <View style={styles.section} accessibilityLabel={t("Computer rules")}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
           {t("Computer rules")}
         </Text>
         <Text style={styles.muted} testID="rules-unsupported">
@@ -203,7 +205,7 @@ export function BotComputerRules({ dotId, port, active }: Props) {
     );
   return (
     <View style={styles.section} accessibilityLabel={t("Computer rules")}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("Computer rules")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.rulesCheck.covers")}</Text>
@@ -409,7 +411,7 @@ function StandingAnswers({ port, active }: { port: BotComputerRulesPort; active:
 
   return (
     <View style={styles.section} accessibilityLabel={t("botsActions.allowedWithoutAsking")}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsActions.allowedWithoutAsking")}
       </Text>
       <Text style={styles.muted}>{t("Turn one off and it asks again.")}</Text>
@@ -475,76 +477,80 @@ function RuleRow({
   const drop = useCallback(() => onRemove(rule.key), [onRemove, rule.key]);
   const n = index + 1;
   return (
-    <View style={styles.section} accessibilityLabel={t("Rule {{n}} of {{total}}", { n, total })}>
-      <View style={styles.row}>
-        <Toggle
-          id="deny"
-          label={t("Block")}
-          selected={rule.effect === "deny"}
-          onSelect={setEffect}
-        />
-        <Toggle
-          id="allow"
-          label={t("botsActions.allow")}
-          selected={rule.effect === "allow"}
-          onSelect={setEffect}
-        />
-        {RULE_KINDS.map((kind) => (
-          <Toggle
-            key={kind.id}
-            id={kind.id}
-            label={t(kind.label)}
-            selected={rule.kinds.includes(kind.id)}
-            onSelect={toggleKind}
-          />
-        ))}
-      </View>
-      <Field
-        label={t("Site")}
-        hint={t("e.g. *.example.com/admin/*")}
-        error={error ? t(RULE_PATTERN_ERROR_COPY[error]) : null}
-      >
-        <FormTextInput
-          accessibilityLabel={t("Site for rule {{n}}", { n })}
-          initialValue={rule.pattern}
-          onChangeText={setPattern}
-          maxLength={300}
-          autoCapitalize="none"
-          autoCorrect={false}
-          editable={!busy}
-        />
-      </Field>
-      {noKinds && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t("Choose at least one action for this rule.")}
-        </Text>
-      )}
-      <View style={styles.row}>
-        <Button
-          variant="ghost"
-          disabled={busy || index === 0}
-          accessibilityLabel={t("Move rule {{n}} up", { n })}
-          onPress={up}
-        >
-          {t("Move up")}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={busy || index === total - 1}
-          accessibilityLabel={t("Move rule {{n}} down", { n })}
-          onPress={down}
-        >
-          {t("Move down")}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={busy}
-          accessibilityLabel={t("Remove rule {{n}}", { n })}
-          onPress={drop}
-        >
-          {t("Remove")}
-        </Button>
-      </View>
+    <View accessibilityLabel={t("Rule {{n}} of {{total}}", { n, total })}>
+      <SettingsCard>
+        <PaneInset>
+          <View style={styles.row}>
+            <Toggle
+              id="deny"
+              label={t("Block")}
+              selected={rule.effect === "deny"}
+              onSelect={setEffect}
+            />
+            <Toggle
+              id="allow"
+              label={t("botsActions.allow")}
+              selected={rule.effect === "allow"}
+              onSelect={setEffect}
+            />
+            {RULE_KINDS.map((kind) => (
+              <Toggle
+                key={kind.id}
+                id={kind.id}
+                label={t(kind.label)}
+                selected={rule.kinds.includes(kind.id)}
+                onSelect={toggleKind}
+              />
+            ))}
+          </View>
+          <Field
+            label={t("Site")}
+            hint={t("e.g. *.example.com/admin/*")}
+            error={error ? t(RULE_PATTERN_ERROR_COPY[error]) : null}
+          >
+            <FormTextInput
+              accessibilityLabel={t("Site for rule {{n}}", { n })}
+              initialValue={rule.pattern}
+              onChangeText={setPattern}
+              maxLength={300}
+              autoCapitalize="none"
+              autoCorrect={false}
+              editable={!busy}
+            />
+          </Field>
+          {noKinds && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t("Choose at least one action for this rule.")}
+            </Text>
+          )}
+          <View style={styles.row}>
+            <Button
+              variant="ghost"
+              disabled={busy || index === 0}
+              accessibilityLabel={t("Move rule {{n}} up", { n })}
+              onPress={up}
+            >
+              {t("Move up")}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={busy || index === total - 1}
+              accessibilityLabel={t("Move rule {{n}} down", { n })}
+              onPress={down}
+            >
+              {t("Move down")}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              accessibilityLabel={t("Remove rule {{n}}", { n })}
+              onPress={drop}
+            >
+              {t("Remove")}
+            </Button>
+          </View>
+        </PaneInset>
+      </SettingsCard>
     </View>
   );
 }

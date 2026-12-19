@@ -10,6 +10,7 @@ import {
 } from "./fill.js";
 import { canonicalOrigin } from "./origin.js";
 import type { SiteLoginStore } from "./store.js";
+import { generateTotp, normalizeTotpInput } from "./totp.js";
 
 export const REQUEST_TTL_MS = 5 * 60_000;
 export const REMEMBER_TTL_MS = 2 * 60_000;
@@ -72,7 +73,7 @@ export type SiteLoginResult =
       identifierFilled?: boolean;
     }
   | { status: "user_signing_in_on_page"; origin: string }
-  | { status: "code_entered"; origin: string; via: "chat" | "app" }
+  | { status: "code_entered"; origin: string; via: "chat" | "app" | "saved" }
   | { status: "cancelled" | "expired"; origin: string }
   | { status: "failed"; origin: string; reason: FillFailure };
 
@@ -100,6 +101,8 @@ export interface SiteLoginPorts {
   chatPrompts?: Pick<ChannelPromptRequester, "chatCodeAvailable" | "requestCode">;
   settle?: () => Promise<void>;
   setTimer?: typeof setTimeout;
+  /** Clock for saved authenticator codes; tests supply a fixed time. */
+  now?: () => number;
 }
 
 interface Pending {
@@ -334,10 +337,22 @@ export class SiteLogins {
     context: FillContext;
     url: string;
     reason?: string;
+    ignoreSaved?: boolean;
   }): Promise<SiteLoginResult> {
     const origin = canonicalOrigin(input.url);
     if (!origin) return { status: "failed", origin: input.url, reason: "origin_mismatch" };
     const { agentId } = input.context;
+    if (!input.ignoreSaved) {
+      const saved = this.ports.store.read(origin);
+      if (saved?.totpSecret) {
+        const code = generateTotp(saved.totpSecret, (this.ports.now ?? Date.now)());
+        if (code) {
+          const outcome = await this.fillCodeSafely(input.context, origin, code);
+          if (outcome.ok) return { status: "code_entered", origin, via: "saved" };
+          return { status: "failed", origin, reason: outcome.reason };
+        }
+      }
+    }
     const chat = this.ports.chatPrompts;
     if (chat?.chatCodeAvailable(agentId)) {
       const label = `Code for ${new URL(origin).host}${input.reason ? `: ${input.reason.slice(0, 120)}` : ""}`;
@@ -440,13 +455,20 @@ export class SiteLogins {
   }
 
   /** Answer to "Remember this for future runs?". Unknown, expired or foreign offers do nothing. */
-  decideRemember(agentId: string, requestId: string, save: boolean): boolean {
+  decideRemember(agentId: string, requestId: string, save: boolean, totpSecret?: string): boolean {
     const offer = this.offers.get(requestId);
     if (!offer || offer.agentId !== agentId) return false;
+    const normalized = save && totpSecret?.trim() ? normalizeTotpInput(totpSecret) : undefined;
+    // A malformed authenticator key leaves the offer in place and stores nothing.
+    if (save && totpSecret?.trim() && !normalized) return false;
     clearTimeout(offer.timer);
     this.offers.delete(requestId);
     if (!save) return false;
-    this.ports.store.write(offer.origin, { username: offer.username, password: offer.password });
+    this.ports.store.write(offer.origin, {
+      username: offer.username,
+      password: offer.password,
+      ...(normalized ? { totpSecret: normalized } : {}),
+    });
     return true;
   }
 

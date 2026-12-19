@@ -100,6 +100,11 @@ export const BUILTIN_TOOL_METADATA = {
   kill_terminal: { group: "orchestration", scope: "both", permission: "workspace.write" },
   capture_terminal: { group: "orchestration", scope: "both", permission: "workspace.read" },
   send_terminal_keys: { group: "orchestration", scope: "both", permission: "workspace.write" },
+  explain_terminal_activity: {
+    group: "orchestration",
+    scope: "both",
+    permission: "workspace.read",
+  },
 
   // Schedules & agent-scoped heartbeats
   create_schedule: { group: "schedules", scope: "both", permission: "automation.manage" },

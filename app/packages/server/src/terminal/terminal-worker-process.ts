@@ -600,6 +600,17 @@ function runWorker(argv: string[]): void {
         return;
       }
 
+      case "explainActivity": {
+        const session = manager.getTerminal(message.terminalId);
+        sendToController({
+          type: "response",
+          requestId: message.requestId,
+          ok: true,
+          result: session?.explainActivity?.() ?? null,
+        });
+        return;
+      }
+
       case "listTerminals": {
         sendToController({
           type: "response",

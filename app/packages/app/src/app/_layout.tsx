@@ -5,6 +5,12 @@ import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
+import { WorkOnThisComputerIndicator } from "@/features/work-on-this-computer";
+import {
+  FloatingLiveCardHost,
+  FloatingLiveCardOverlayRoot,
+  isFloatingLiveCardWindow,
+} from "@/features/agent-session/bots/floating-live-card";
 import {
   isQuickAskWindow,
   QuickAskListener,
@@ -58,10 +64,12 @@ import { PluginCommandCenterActions } from "@/plugins/command-center/registratio
 import { AddProjectFlowHost } from "@/components/add-project-flow-host";
 import { WorktreeSetupCalloutSource } from "@/components/worktree-setup-callout-source";
 import { RecoveredDatabaseCalloutSource } from "@/components/recovered-database-callout-source";
+import { RestartRecoveryCalloutSource } from "@/components/restart-recovery-callout-source";
 import { OlderRelayDeviceCalloutSource } from "@/components/older-relay-device-callout-source";
 import { DownloadToast } from "@/components/download-toast";
 import { AccountListSyncWatch } from "@/features/account-billing/account-list-sync";
 import { DotsRuntime } from "@/features/agent-session/bots/lifecycle/index";
+import { BotsStyleScope } from "@/features/agent-session/bots/style-scope";
 import { CloudFailoverWatch } from "@/features/cloud/cloud-failover";
 import { WatchCompanionHost } from "@/features/mobile-viewer/watch-companion";
 import { ShareInHost } from "@/features/mobile-viewer/share-in";
@@ -687,6 +695,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <LegacyAgentSkillsMigration />
         <WorktreeSetupCalloutSource />
         <RecoveredDatabaseCalloutSource />
+        <RestartRecoveryCalloutSource />
         <OlderRelayDeviceCalloutSource />
         <CommandCenterRootActions />
         <CommandCenterWorkspaceActions />
@@ -1146,9 +1155,11 @@ function AppShell() {
             <OpenProjectListener />
             <AgentNavigationListener />
             <QuickAskListener />
+            <FloatingLiveCardHost />
           </>
         ) : null}
         <ReattachedPanelsListener />
+        <WorkOnThisComputerIndicator />
         <AppWithSidebar>
           <WorkspaceRouteNavigationBridge />
           <WorkspacePreviewIdleHost>
@@ -1257,6 +1268,17 @@ const sharedSnapshotStackOptions = { headerShown: false };
 
 export default function RootLayout() {
   const pathname = usePathname();
+  if (isFloatingLiveCardWindow()) {
+    // The floating card window draws one card: no host connection, providers or routes. The
+    // card comes from Bots, so it keeps the Bots styling scope.
+    return (
+      <AppearanceProvider>
+        <BotsStyleScope>
+          <FloatingLiveCardOverlayRoot />
+        </BotsStyleScope>
+      </AppearanceProvider>
+    );
+  }
   if (isQuickAskWindow()) {
     // The Quick Ask window is one field: no host connection or routes.
     return (
@@ -1267,7 +1289,11 @@ export default function RootLayout() {
   }
   if (isPetOverlayWindow()) {
     // The pop-out pet window draws only the pet: no host connection, providers or routes.
-    return <PetOverlayRoot />;
+    return (
+      <BotsStyleScope>
+        <PetOverlayRoot />
+      </BotsStyleScope>
+    );
   }
   if (pathname === "/share" || pathname.startsWith("/share/")) {
     // A shared snapshot never mounts host bootstrap, Studio, agent or pairing providers.

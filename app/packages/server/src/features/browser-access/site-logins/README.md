@@ -17,6 +17,11 @@ Amble browser tab. The person answers in a private card; the host fills the page
   owner-only key file, one file per origin, record bound to its filename hash), and dropped on
   no or timeout. Saved logins are used automatically for the same origin; a saved login that
   fails falls back to asking. `forget(origin)` removes one; `list()` never returns passwords.
+- **Saved authenticator keys.** The remember card also accepts an optional authenticator setup
+  key (base32 or `otpauth://totp/...`). It is stored encrypted with the login as a canonical
+  `otpauth` URI and never returned by `list()`, which only reports `hasTotp`. `request_code`
+  generates the current code from it and fills the page's code field without showing a card;
+  `ignoreSaved` skips it when a code was rejected. Invalid keys are rejected and save nothing.
 - No prompt surface attached (`hasPromptSurface`) reports `browser_unavailable` instead of waiting.
 - **Late answers stay private.** Issued request ids (and their `:remember` follow-up) stay
   recognizable for 15 minutes after settling. A duplicate or late `agent_permission_response`

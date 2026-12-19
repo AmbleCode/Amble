@@ -223,6 +223,21 @@ export function applyChordsBotMascot(
   return parse({ ...document, bots });
 }
 
+/** Set one Bot's "call me when" rules; an empty list removes the field. */
+export function applyBotCallRules(
+  document: BotDocument,
+  dotId: string,
+  rules: readonly string[],
+): BotDocument {
+  requireBot(document, dotId);
+  const bots = document.bots.map((row) => {
+    if (row.id !== dotId) return row;
+    const { callRules: _callRules, ...rest } = row;
+    return rules.length ? { ...rest, callRules: [...rules] } : rest;
+  });
+  return parse({ ...document, bots });
+}
+
 export interface ChordsBotAssignmentRow {
   spaceId: string | null;
   authorizedSpaceIds: string[];

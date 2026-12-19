@@ -355,6 +355,8 @@ export const ru: Readonly<Record<Source, string>> = {
   Back: "Назад",
   "Hide computer view": "Скрыть вид компьютера",
   "Watch computer": "Смотреть компьютер",
+  Files: "Файлы",
+  "Hide files": "Скрыть файлы",
   "Open computer": "Открыть компьютер",
   "Bot settings": "Настройки бота",
   Close: "Закрыть",
@@ -409,7 +411,6 @@ export const ru: Readonly<Record<Source, string>> = {
     "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот.",
   More: "Ещё",
   Spaces: "Пространства",
-  "Close Spaces": "Закрыть Пространства",
   Space: "Пространство",
   "New Space": "Новое пространство",
   Projects: "Проекты",
@@ -600,7 +601,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "Возобновить расписание {{name}}",
   "Pause {{name}}'s schedule": "Приостановить расписание {{name}}",
   "More actions for {{name}}": "Другие действия: {{name}}",
-  "View {{name}}'s workspace": "Открыть рабочее пространство {{name}}",
   "Projects for {{name}}": "Проекты: {{name}}",
   "Edit {{name}} settings": "Изменить настройки {{name}}",
   "No bots yet": "Пока нет ботов",
@@ -630,4 +630,25 @@ export const ru: Readonly<Record<Source, string>> = {
     '"{0}" подходит ботам: {1}. Введите имя точнее. Ничего не отправлено. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Добавьте сообщение после @{0}. Ничего не отправлено. DOTS_MENTION_EMPTY",
+  Templates: "Шаблоны",
+  "Browse templates": "Просмотреть шаблоны",
+  "Change template": "Сменить шаблон",
+  "Start from scratch": "Начать с нуля",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Выберите шаблон, чтобы заполнить имя Бота, его задачу и инструкции. Их можно изменить перед созданием.",
+  "Business Intelligence": "Бизнес-аналитика",
+  "Plan My Day": "План на день",
+  "Meeting Briefing": "Брифинг к встрече",
+  "Status Update": "Обновление статуса",
+  "Deep Research": "Глубокое исследование",
+  "Watches competitors and your market, and reports what changed.":
+    "Следит за конкурентами и вашим рынком и сообщает, что изменилось.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Превращает ваш календарь, задачи и сообщения в понятный план на день.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Готовит короткий брифинг перед встречей, чтобы вы пришли подготовленными.",
+  "Drafts a clear status update from the work you have shared.":
+    "Составляет понятное обновление статуса по работе, которой вы поделились.",
+  "Researches a question across sources and returns cited findings.":
+    "Исследует вопрос по разным источникам и возвращает выводы со ссылками.",
 };

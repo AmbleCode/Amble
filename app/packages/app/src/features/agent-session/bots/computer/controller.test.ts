@@ -58,7 +58,7 @@ function fixture() {
   const openSource = vi.fn(() => {
     calls.push("open");
   });
-  const openWorkspace = vi.fn();
+  const openCompanion = vi.fn();
   const browsers = vi.fn(() => [
     {
       source: { kind: "device-browser" as const, browserId: "browser" },
@@ -76,7 +76,7 @@ function fixture() {
     save,
     browsers,
     openSource,
-    openWorkspace,
+    openCompanion,
   });
   return {
     target,
@@ -84,7 +84,7 @@ function fixture() {
     calls,
     save,
     openSource,
-    openWorkspace,
+    openCompanion,
     browsers,
     actions,
     select: (value: BotsComputerTarget) => {
@@ -187,14 +187,14 @@ test("files require the explicitly saved workspace; no computer or chat-derived 
   const noWorkspace = { ...f.target, binding: { ...f.target.binding, workspaceId: null } };
   f.select(noWorkspace);
   await expect(f.actions.openFiles(noWorkspace)).rejects.toThrow("BOT_COMPUTER_WORKSPACE_REQUIRED");
-  expect(f.openWorkspace).not.toHaveBeenCalled();
+  expect(f.openCompanion).not.toHaveBeenCalled();
   f.select(f.target);
   vi.mocked(f.client.workspaces).mockResolvedValue({
     items: [{ id: "conversation-workspace", name: "Unrelated conversation", projectName: "Other" }],
     nextCursor: null,
   });
   await expect(f.actions.openFiles(f.target)).rejects.toThrow("BOT_COMPUTER_WORKSPACE_UNAVAILABLE");
-  expect(f.openWorkspace).not.toHaveBeenCalled();
+  expect(f.openCompanion).not.toHaveBeenCalled();
 });
 
 test("fresh active-directory paging resolves exact workspace identity before files navigation", async () => {
@@ -202,7 +202,7 @@ test("fresh active-directory paging resolves exact workspace identity before fil
   vi.mocked(f.client.workspaces).mockResolvedValueOnce({ items: [], nextCursor: "page-two" });
   await f.actions.openFiles(f.target);
   expect(f.client.workspaces).toHaveBeenNthCalledWith(2, "page-two");
-  expect(f.openWorkspace).toHaveBeenCalledWith(f.target, { kind: "files" });
+  expect(f.openCompanion).toHaveBeenCalledWith(f.target, { kind: "files" });
   expect(f.save).toHaveBeenCalledOnce();
 });
 
@@ -216,7 +216,7 @@ test("terminal scope is checked on listing and refreshed again before exact exis
   await expect(f.actions.openTerminal(f.target, "terminal")).rejects.toThrow(
     "BOT_COMPUTER_TERMINAL_UNAVAILABLE",
   );
-  expect(f.openWorkspace).not.toHaveBeenCalled();
+  expect(f.openCompanion).not.toHaveBeenCalled();
   vi.mocked(f.client.terminals).mockResolvedValueOnce([
     { id: "terminal", name: "Old host response" },
   ]);
@@ -224,7 +224,7 @@ test("terminal scope is checked on listing and refreshed again before exact exis
     "BOT_COMPUTER_TERMINAL_SCOPE_UNAVAILABLE",
   );
   await f.actions.openTerminal(f.target, "terminal");
-  expect(f.openWorkspace).toHaveBeenCalledWith(f.target, {
+  expect(f.openCompanion).toHaveBeenCalledWith(f.target, {
     kind: "terminal",
     terminalId: "terminal",
   });

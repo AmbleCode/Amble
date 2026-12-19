@@ -279,6 +279,21 @@ downloads behind Google's license acceptance, and Xcode/Simulator remain Apple-o
 requirements. Do not bundle GPL/AGPL helpers into the commercial application without a
 separate legal and architecture review.
 
+## CarPlay
+
+`carplay.ts` adds one optional "CarPlay" entry per iPhone scheme on an Apple silicon Mac
+where the desktop app's bundled [baguette](https://github.com/tddworks/baguette)
+(Apache-2.0, pinned by `packages/desktop/scripts/vendor-baguette.cjs`) is present.
+The launch builds with ad-hoc "Sign to Run Locally" signing so CarPlay entitlements reach
+the simulator, attaches a car with baguette, captures it with
+`simctl io --display=external`, and sends one-finger taps and swipes through
+`baguette input`. No typing, rotation or buttons.
+
+baguette uses Apple private frameworks and patches the guest's CarPlay app. This is an
+owner-approved exception (2026-12-19) for CarPlay only; the phone screen is unchanged, and
+the Mac App Store edition does not carry it. The upstream archive's CarPlay accessory
+identity is never packaged.
+
 ## Developer Expo projects
 
 `createSystemNativePreviewDriver` composes `createExpoPreviewDriver` around the
@@ -457,3 +472,22 @@ Explicit stop, workspace revocation, last-viewer cleanup and background limits
 retain their original owners. The v4 numeric Keep running acknowledgment may be
 zero when no inactivity deadline exists, preserving its existing nonnegative wire
 shape without an SDK or protocol change.
+
+### Remote iOS workflow and upstream record
+
+Pointer input now streams press, moves and release through the existing native
+touch schema; the XCTest helper turns one completed pointer sequence into a
+bounded tap, drag or press-and-hold and discards held state when the viewer
+session ends. Same-app reconnects re-admit the viewer with a fresh binding; when
+a disconnected viewer's pending action terminated the helper, the host prepares
+a fresh helper for the same leased simulator and bundle without rebuilding or
+relaunching the app. Multi-byte Unicode is validated against the bounded
+16 KiB input envelope before dispatch. Encoded video consumes pre-keyframe
+deltas until a fresh keyframe and PNG capture remains independent.
+
+The host's public XCTest API applies a drag when it completes; incremental
+in-app drag requires a lower-level HID backend. `idb_companion` was evaluated
+and is not bundled or launched. See
+[remote-ios-simulator.md](../../../../../../docs/remote-ios-simulator.md) for the
+pinned `serve-sim` and `sim-remote` references, licenses and remaining real-host
+validation.

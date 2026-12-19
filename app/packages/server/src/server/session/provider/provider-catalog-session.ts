@@ -339,6 +339,16 @@ export class ProviderCatalogSession {
 
   private lastRoutingProvider: string | null = null;
 
+  /** Push the current visible snapshot after this session's authority changes. */
+  refreshVisibility(): void {
+    if (!this.unsubscribeSnapshotEvents) return;
+    const current = this.visibleSnapshot(this.providerSnapshotManager.getSnapshot());
+    this.host.publishSnapshot(() => ({
+      type: "providers_snapshot_update",
+      payload: this.snapshotPayload(current),
+    }));
+  }
+
   /**
    * Push a snapshot update when the Amble Routing entry changed (list saved, entries cooled down).
    * Other changes keep flowing through the manager's own change events.

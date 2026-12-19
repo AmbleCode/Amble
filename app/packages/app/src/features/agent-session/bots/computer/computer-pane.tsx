@@ -73,6 +73,11 @@ export interface BotsComputerPaneProps {
   compact: boolean;
   onscreen: boolean;
   focused: boolean;
+  /** Controlled Screen/Terminal choice; absent keeps the pane's own choice. */
+  tab?: ComputerPaneTab;
+  onTabChange?(tab: ComputerPaneTab): void;
+  /** The terminal to show when the workspace has it; absent uses the newest Bot terminal. */
+  preferredTerminalId?: string | null;
   onClose?(): void;
   /** Opens the Bot settings sidebar at its Computer section, where browser access is granted. */
   onOpenSettings?(): void;
@@ -131,9 +136,17 @@ function ComputerPaneFull(props: BotsComputerPaneProps) {
   const { t } = useTranslation();
   // The Screen tab has something to show when the Bot has a browser or a cloud desktop.
   const hasScreen = props.hasBrowser !== false || props.cloudDesktop?.supported === true;
-  const [chosen, setTab] = useState<ComputerPaneTab>(hasScreen ? TAB_SCREEN : "terminal");
+  const [chosenTab, setChosenTab] = useState<ComputerPaneTab>(hasScreen ? TAB_SCREEN : "terminal");
   // Without either the Screen tab is unavailable, whatever was chosen before it closed.
-  const tab: ComputerPaneTab = hasScreen ? chosen : "terminal";
+  const tab: ComputerPaneTab = hasScreen ? (props.tab ?? chosenTab) : "terminal";
+  const onTabChange = props.onTabChange;
+  const setTab = useCallback(
+    (next: ComputerPaneTab) => {
+      setChosenTab(next);
+      onTabChange?.(next);
+    },
+    [onTabChange],
+  );
   const options = useMemo<SegmentedControlOption<ComputerPaneTab>[]>(
     () => [
       {
@@ -737,6 +750,7 @@ function TerminalCard(props: BotsComputerPaneProps & { control: TerminalControl 
     serverId: props.serverId,
     workspaceId: props.workspaceId ?? null,
     enabled: hasChat && props.hostOnline,
+    preferredTerminalId: props.preferredTerminalId,
   });
   const model = computerTerminalModel({
     hasChat,

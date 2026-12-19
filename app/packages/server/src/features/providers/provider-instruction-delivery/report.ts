@@ -1,7 +1,11 @@
 /** Describes a configured transport boundary, never model compliance or authority. */
 export interface ProviderInstructionDelivery {
   version: 1;
-  channel: "native-custom-instruction-directory" | "plugin-session-config" | "unsupported";
+  channel:
+    | "native-custom-instruction-directory"
+    | "native-session-meta"
+    | "plugin-session-config"
+    | "unsupported";
   status: "configured" | "provider-owned" | "unsupported";
   scope: "session";
   nativeConsumption: "unverified";

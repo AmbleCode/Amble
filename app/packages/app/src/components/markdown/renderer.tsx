@@ -37,6 +37,7 @@ import { useTranslation } from "react-i18next";
 import { MarkdownMathContext, replaceMarkdownMath } from "./math";
 
 import { MermaidFence, splitMermaidFences } from "./fence/mermaid";
+import { SvgFence } from "./fence/svg";
 
 export type { MarkdownDestinations };
 export type MarkdownSoftBreaks = "break" | "join";
@@ -313,6 +314,8 @@ const MarkdownPart = memo(function MarkdownPart({
             {segments.map((segment) =>
               segment.kind === "mermaid" ? (
                 <MermaidFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
+              ) : segment.kind === "svg" ? (
+                <SvgFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
               ) : (
                 <MarkdownText
                   key={`${segment.kind}:${segment.id}`}

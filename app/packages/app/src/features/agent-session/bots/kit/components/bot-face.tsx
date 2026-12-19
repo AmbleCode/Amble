@@ -3,9 +3,9 @@ import { View } from "react-native";
 import { DotMascot } from "../../mascot";
 
 /**
- * A Bot's face: its pet, or the look the person chose for it (`DESIGN.md` §4). Never a generated
- * orb. `seed` is the Bot's id. The pet shows on its own whether the Bot is working, so `state` is
- * accepted for shared screens and not needed.
+ * A Bot's face: its gradient ball or pet, as the person chose for it (`DESIGN.md` §4). `seed` is
+ * the Bot's id, which seeds the default ball's palette. The look shows on its own whether the Bot
+ * is working, so `state` is accepted for shared screens and not needed.
  */
 export function BotFace({
   seed,

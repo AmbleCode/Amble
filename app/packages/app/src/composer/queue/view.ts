@@ -14,6 +14,8 @@ export interface QueueRowView {
   attachmentLabel: string | null;
   /** Names the provider the chat moves to when this message is sent. */
   switchLabel: string | null;
+  /** When the host will try the message again, or why it waits for the person. */
+  retryLabel: string | null;
   canEdit: boolean;
   disabled: boolean;
   /** Its place in the send order can change. */
@@ -51,6 +53,7 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
             provider: context.providerLabel(item.providerSwitch.provider),
           })
         : null,
+      retryLabel: presentRetry(item, context.t),
       canEdit: item.sender.kind === "user",
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
       movable: item.state !== "dispatching",
@@ -91,6 +94,20 @@ function presentSender(
     return { icon: "agent", label: t("composer.queue.sentBy", { title }), preview };
   }
   return { icon: "agent", label: t(NOTIFICATION_KEYS[sender.event], { title }), preview };
+}
+
+function presentRetry(item: PaseoAgentQueueItem, t: TFunction): string | null {
+  const retry = item.retry;
+  if (!retry) return null;
+  if (retry.needsReview === "attempts_exhausted") return t("composer.queue.retryExhausted");
+  if (retry.needsReview === "acceptance_unclear") return t("composer.queue.retryUnclear");
+  if (retry.needsReview === "approval_needed") return t("composer.queue.retryApproval");
+  if (!retry.nextAt) return null;
+  const at = new Date(retry.nextAt);
+  if (Number.isNaN(at.getTime())) return null;
+  return t("composer.queue.retryAt", {
+    time: at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+  });
 }
 
 const NOTIFICATION_KEYS = {

@@ -1,6 +1,6 @@
-# Agent remote desktop, client side (ADR-0158 step 3)
+# Agent remote desktop, client side (ADR-0158, ADR-0165)
 
-Presentation for an agent viewing a computer's screen, shown on every Owner device that is connected to that computer.
+Presentation for an agent viewing or controlling a computer's screen, shown on every Owner device that is connected to that computer.
 
 - `model.ts`: pure view-state. The "an agent is viewing" note, the approval wording (agent, computer, scope: still
   images with no click or type, one session only, 2-minute expiry), the filter for unexpired requests and the poll
@@ -13,10 +13,13 @@ Presentation for an agent viewing a computer's screen, shown on every Owner devi
   seconds. A failed call keeps the last rows and never approves anything. An agent from another computer is shown as
   "an agent on another computer".
 
+- `setting.tsx`: the "Agents can control this computer" switch in Settings, Amble tools. Local owner only, read and
+  written over the computer-use owner call. Off by default.
+
 The host owns every decision and re-checks Owner authority. Nothing here can capture, click or type.
 
 ## Not done
 
 - A mounted-browser test in the full app harness. `host.test.tsx` (jsdom, runtime hooks and callout context mocked) covers
   the watchers, prompt, Stop, deny, expiry, refusal backoff and unmount; the model has its own unit tests.
-- Take control / hand back: view-only sessions have nothing to hand back; it belongs with the phase-two control scope.
+- Take over, hand back and pause. Stop is the way to end an agent's session.

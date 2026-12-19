@@ -33,7 +33,19 @@ export {
 } from "./policy.js";
 export type { ComputerUseDecision, ComputerUseToolName } from "./policy.js";
 export { ComputerUseService } from "./service.js";
+export { OWNER_TALK_CALLER } from "./service.js";
 export { createComputerUseComposition } from "./composition.js";
+export { TalkService, launchApplication, isInstantCommand } from "./talk.js";
+export type { TalkComputerUse, TalkResponse, TalkServiceDependencies } from "./talk.js";
+export {
+  gate,
+  describeAction,
+  matchInstant,
+  parseChord,
+  planIntent,
+  routeUtterance,
+  scrollKeys,
+} from "./talk-click.js";
 export { ComputerControlSession } from "./session.js";
 export type { DesktopPreviewSource } from "./desktop-preview.js";
 export { COMPUTER_CONTROL_ACTIVE_MS } from "./control.js";

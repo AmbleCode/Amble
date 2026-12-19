@@ -104,8 +104,11 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
   }
 
   /** Helpers never get more freedom than the agent asking. */
-  async function assertHelperFreedom(target: CeilingTarget): Promise<void> {
-    if (on("limitHelperFreedom")) await policy.assertWithinCeiling(target);
+  async function assertHelperFreedom(
+    target: CeilingTarget,
+    ownerSelectedMode?: string,
+  ): Promise<void> {
+    if (on("limitHelperFreedom")) await policy.assertWithinCeiling(target, ownerSelectedMode);
   }
 
   async function assertMayManage(agentId: string, action: string): Promise<void> {

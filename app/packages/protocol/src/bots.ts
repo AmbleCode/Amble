@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { BotRunScheduleSchema } from "./bot-creation.js";
+import {
+  BotHandoffRuleRequestSchema,
+  BotHandoffRuleResultSchema,
+  BotHandoffRuleSetRequestSchema,
+} from "./bot-handoff-rules.js";
 
 const id = z.string().min(1).max(120);
 const generation = z.number().int().safe().nonnegative();
@@ -27,6 +32,9 @@ const policy = z.strictObject({
   connectedApps: z.boolean(),
   learning: z.boolean(),
 });
+/** Which capabilities are on: for one Bot, or as the Bots defaults that limit every Bot. */
+export const BotCapabilityPolicySchema = policy;
+export type BotCapabilityPolicy = z.infer<typeof BotCapabilityPolicySchema>;
 const hostBinding = z.strictObject({
   serverId: id,
   spaceId: id.optional(),
@@ -93,6 +101,9 @@ export const BotSchema = z.strictObject({
   // key, so it is projected away for them with `downgradeHandoffNotes`; the note is then this
   // device's alone until a host that advertises `botHandoffNote` is connected.
   handoffNote: z.string().max(120).optional(),
+  // COMPAT(botCallRules): "call me when" sentences. Older peers reject the unknown key, so it is
+  // projected away for them with `downgradeCallRules`.
+  callRules: z.array(z.string().min(1).max(200)).max(10).optional(),
 });
 /**
  * COMPAT(botHostBrowser): peers that predate the host-browser source reject the whole bot list.
@@ -126,6 +137,19 @@ export function downgradeMascots<T extends { bots: Array<{ mascot?: unknown }> }
     ...document,
     bots: document.bots.map((bot) => {
       const { mascot: _mascot, ...rest } = bot;
+      return rest;
+    }),
+  };
+}
+/** COMPAT(botCallRules): peers that predate call rules reject a bot carrying them. */
+export function downgradeCallRules<T extends { bots: Array<{ callRules?: unknown }> }>(
+  document: T,
+): T {
+  if (!document.bots.some((bot) => bot.callRules !== undefined)) return document;
+  return {
+    ...document,
+    bots: document.bots.map((bot) => {
+      const { callRules: _callRules, ...rest } = bot;
       return rest;
     }),
   };
@@ -225,6 +249,15 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
     botId: id,
     saved: BotRunScheduleSettingsSchema,
   }),
+  // COMPAT(botHandoffRules): an older host rejects the unknown action, so the app asks only after
+  // `features.botHandoffRules`.
+  BotHandoffRuleRequestSchema,
+  BotHandoffRuleSetRequestSchema,
+  // COMPAT(botCapabilityDefaults): added in 0.2.7. The Bots defaults, saved beside the document so
+  // an older app cannot erase them. An older host rejects the unknown action, so the app sends them
+  // only after `features.botCapabilityDefaults`.
+  z.object({ action: z.literal("capability_defaults") }),
+  z.object({ action: z.literal("set_capability_defaults"), policy }),
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -244,6 +277,10 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
     botId: id,
     saved: BotRunScheduleSettingsSchema.nullable(),
   }),
+  // COMPAT(botHandoffRules): sent only in answer to the two handoff rule actions.
+  BotHandoffRuleResultSchema,
+  // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
+  z.object({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),

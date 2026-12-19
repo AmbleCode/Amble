@@ -1,7 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
-import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
+import {
+  formatConnectedDuration,
+  summarizePermissions,
+  canChangeDevicePermissions,
+} from "./scope-summary";
 
 describe("summarizePermissions", () => {
   it("detects full access, read-only, and custom scope counts", () => {
@@ -30,6 +34,19 @@ describe("summarizePermissions on what a host really grants", () => {
     expect(
       summarizePermissions(owner.filter((permission) => permission !== missing)).kind,
     ).not.toBe("full");
+  });
+});
+
+describe("canChangeDevicePermissions", () => {
+  it("requires permissions.manage once a host reports what this device holds", () => {
+    expect(canChangeDevicePermissions(["access.manage", "permissions.manage"])).toBe(true);
+    expect(canChangeDevicePermissions(["access.manage", "daemon.manage"])).toBe(false);
+    expect(canChangeDevicePermissions([])).toBe(false);
+  });
+
+  it("keeps the earlier rule for an older host that reports no permission list", () => {
+    expect(canChangeDevicePermissions(undefined)).toBe(true);
+    expect(canChangeDevicePermissions(null)).toBe(true);
   });
 });
 

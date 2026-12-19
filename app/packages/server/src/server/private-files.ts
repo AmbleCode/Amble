@@ -9,9 +9,10 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { promisify } from "node:util";
 
 export const PRIVATE_DIRECTORY_MODE = 0o700;
 export const PRIVATE_FILE_MODE = 0o600;
@@ -41,6 +42,20 @@ export class OwnerOnlyAclError extends Error {
   }
 }
 
+// System32 binaries by absolute path: a PATH entry (e.g. coreutils whoami) must not win.
+function system32Binary(name: string): string {
+  return path.win32.join(process.env.SystemRoot ?? "C:\\Windows", "System32", name);
+}
+
+const WHOAMI_ARGS = ["/user", "/fo", "csv", "/nh"];
+
+// A SID needs no domain or account-name lookup, so it also works for Microsoft accounts.
+function ownerOnlyAclArgs(filePath: string, whoamiCsv: string): string[] {
+  const sid = /"(S-1-\d+(?:-\d+)+)"\s*$/m.exec(whoamiCsv)?.[1];
+  if (!sid) throw new OwnerOnlyAclError();
+  return [filePath, "/inheritance:r", "/grant:r", `*${sid}:(F)`];
+}
+
 /**
  * Windows ignores POSIX modes, so a new file inherits its directory's ACL. Remove the inherited
  * entries and grant only the current user. Any failure throws: a credential must not be stored
@@ -51,22 +66,31 @@ export function restrictFileToCurrentUserWindows(
   run: typeof execFileSync = execFileSync,
 ): void {
   try {
-    // System32 binaries by absolute path: a PATH entry (e.g. coreutils whoami) must not win.
-    const system32 = path.win32.join(process.env.SystemRoot ?? "C:\\Windows", "System32");
-    // A SID needs no domain or account-name lookup, so it also works for Microsoft accounts.
     const csv = String(
-      run(path.win32.join(system32, "whoami.exe"), ["/user", "/fo", "csv", "/nh"], {
-        encoding: "utf8",
-        windowsHide: true,
-      }),
+      run(system32Binary("whoami.exe"), WHOAMI_ARGS, { encoding: "utf8", windowsHide: true }),
     );
-    const sid = /"(S-1-\d+(?:-\d+)+)"\s*$/m.exec(csv)?.[1];
-    if (!sid) throw new OwnerOnlyAclError();
-    run(
-      path.win32.join(system32, "icacls.exe"),
-      [filePath, "/inheritance:r", "/grant:r", `*${sid}:(F)`],
-      { stdio: "ignore", windowsHide: true, timeout: 15_000 },
-    );
+    run(system32Binary("icacls.exe"), ownerOnlyAclArgs(filePath, csv), {
+      stdio: "ignore",
+      windowsHide: true,
+      timeout: 15_000,
+    });
+  } catch {
+    throw new OwnerOnlyAclError();
+  }
+}
+
+/** The same restriction without blocking the event loop. */
+async function restrictFileToCurrentUserWindowsAsync(filePath: string): Promise<void> {
+  const run = promisify(execFile);
+  try {
+    const { stdout } = await run(system32Binary("whoami.exe"), WHOAMI_ARGS, {
+      encoding: "utf8",
+      windowsHide: true,
+    });
+    await run(system32Binary("icacls.exe"), ownerOnlyAclArgs(filePath, String(stdout)), {
+      windowsHide: true,
+      timeout: 15_000,
+    });
   } catch {
     throw new OwnerOnlyAclError();
   }
@@ -157,7 +181,11 @@ export async function ensurePrivateFileAsync(filePath: string): Promise<void> {
   await chmod(filePath, PRIVATE_FILE_MODE).catch(() => {});
 }
 
-export async function writePrivateFileAtomic(filePath: string, data: string): Promise<void> {
+export async function writePrivateFileAtomic(
+  filePath: string,
+  data: string | NodeJS.ArrayBufferView,
+  options: PrivateWriteOptions = {},
+): Promise<void> {
   const directory = path.dirname(filePath);
   await mkdir(directory, { recursive: true, mode: PRIVATE_DIRECTORY_MODE });
   if (process.platform !== "win32") await chmod(directory, PRIVATE_DIRECTORY_MODE).catch(() => {});
@@ -171,6 +199,8 @@ export async function writePrivateFileAtomic(filePath: string, data: string): Pr
   );
   try {
     await writeFile(temporary, data, { mode: PRIVATE_FILE_MODE });
+    if (options.ownerOnlyAcl && process.platform === "win32")
+      await restrictFileToCurrentUserWindowsAsync(temporary);
     await rename(temporary, destination);
     await ensurePrivateFileAsync(destination);
   } catch (error) {

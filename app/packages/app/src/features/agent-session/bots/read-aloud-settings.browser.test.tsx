@@ -8,6 +8,10 @@ import { emptyDotsData } from "./model";
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 // The web build of the sheet; the native-only module draws nothing in a browser test.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
+}));
 const OUT = "../../../../../../../output/bots-talk-back-20261116";
 function noop() {}
 
@@ -67,6 +71,28 @@ for (const mode of ["light", "dark"] as const) {
     }, 60_000);
   }
 }
+
+test("a device that cannot speak is offered only the settings that work on it", async () => {
+  const speech = Object.getOwnPropertyDescriptor(window, "speechSynthesis");
+  Object.defineProperty(window, "speechSynthesis", {
+    configurable: true,
+    // Only a network voice, which Amble does not use.
+    value: Object.assign(new EventTarget(), {
+      cancel: noop,
+      getVoices: () => [{ name: "Network", voiceURI: "network", localService: false }],
+    }),
+  });
+  const cleanup = await mount("light", 390);
+  try {
+    await act(async () => page.getByTestId("bot-settings-voice-toggle").click());
+    await expect.element(page.getByTestId("bot-settings-voice")).toBeVisible();
+    expect(page.getByTestId("bot-settings-read-aloud").elements()).toHaveLength(0);
+  } finally {
+    await cleanup();
+    if (speech) Object.defineProperty(window, "speechSynthesis", speech);
+    else Reflect.deleteProperty(window, "speechSynthesis");
+  }
+});
 
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {

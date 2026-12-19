@@ -28,6 +28,8 @@ export interface ContextWindowMeterProps {
   totalCostUsd?: number | null;
   /** What the provider reports about the session, shown in the details. */
   sessionMetrics?: AgentMetric[];
+  /** When the chat's prompt cache expires; omitted when unknown or turned off. */
+  promptCacheWarmUntil?: number;
   showPercentage?: boolean;
   /** Optional glyph envelope for icon-toolbar alignment. */
   glyphSize?: number;
@@ -282,6 +284,7 @@ export function ContextWindowMeter({
   usedTokens,
   totalCostUsd,
   sessionMetrics = EMPTY_METRICS,
+  promptCacheWarmUntil,
   showPercentage = false,
   glyphSize: glyphSizeProp,
   toolbarRing,
@@ -361,6 +364,7 @@ export function ContextWindowMeter({
         context={context}
         sessionCost={formattedSessionCost}
         sessionMetrics={sessionMetrics}
+        promptCacheWarmUntil={promptCacheWarmUntil}
         showTitle
         refreshable={false}
         tracking={tracking}
@@ -389,6 +393,7 @@ export function ContextWindowMeter({
             context={context}
             sessionCost={formattedSessionCost}
             sessionMetrics={sessionMetrics}
+            promptCacheWarmUntil={promptCacheWarmUntil}
             showTitle={false}
             refreshable
             tracking={tracking}
@@ -433,6 +438,7 @@ export function ContextWindowMeter({
               context={context}
               sessionCost={formattedSessionCost}
               sessionMetrics={sessionMetrics}
+              promptCacheWarmUntil={promptCacheWarmUntil}
               showTitle
               refreshable
               tracking={tracking}

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig, McpToolFilter } from "@getpaseo/protocol/agent-types";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
 import {
   AMBLE_MCP_SERVER_NAME,
@@ -46,6 +46,9 @@ export interface McpServerDraft {
   transport: McpRemoteTransport;
   headers: SecretDraft[];
   alwaysLoad: boolean;
+  /** One tool-name glob per line. Include keeps matching tools; exclude removes matching tools. */
+  toolFilterInclude: string;
+  toolFilterExclude: string;
   advancedOpen: boolean;
 }
 
@@ -59,9 +62,10 @@ export type McpValidationCode =
   | "urlInsecure"
   | "urlInvalid"
   | "secretKeyInvalid"
-  | "secretValueRequired";
+  | "secretValueRequired"
+  | "toolFilterInvalid";
 
-export type McpValidationField = "name" | "command" | "url" | "env" | "headers";
+export type McpValidationField = "name" | "command" | "url" | "env" | "headers" | "toolFilter";
 
 export interface McpValidationIssue {
   field: McpValidationField;
@@ -98,6 +102,8 @@ export function emptyMcpServerDraft(): McpServerDraft {
     transport: "http",
     headers: [],
     alwaysLoad: false,
+    toolFilterInclude: "",
+    toolFilterExclude: "",
     advancedOpen: false,
   };
 }
@@ -125,7 +131,9 @@ export function draftFromSummary(summary: McpServerSummary): McpServerDraft {
     transport: summary.transport === "sse" ? "sse" : "http",
     headers: summary.headerNames.map((key) => createSecretDraft(key, SAVED_SECRET_PLACEHOLDER)),
     alwaysLoad: summary.alwaysLoad,
-    advancedOpen: summary.alwaysLoad,
+    toolFilterInclude: (summary.toolFilter?.include ?? []).join("\n"),
+    toolFilterExclude: (summary.toolFilter?.exclude ?? []).join("\n"),
+    advancedOpen: summary.alwaysLoad || !!summary.toolFilter,
   };
 }
 
@@ -134,6 +142,53 @@ export function parseArgumentLines(text: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
+}
+
+/** One tool-name glob per line, trimmed, with duplicates removed. */
+export function parseToolPatterns(text: string): string[] {
+  return [...new Set(parseToolPatternsUnsafe(text))];
+}
+
+function parseToolPatternsUnsafe(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+function validToolPatterns(text: string): string[] {
+  const patterns = parseToolPatternsUnsafe(text);
+  const invalid =
+    patterns.length > 64 || patterns.some((pattern) => pattern.length > 100 || /\s/.test(pattern));
+  return invalid ? [] : [...new Set(patterns)];
+}
+
+export function toolFilterFromDraft(draft: {
+  toolFilterInclude: string;
+  toolFilterExclude: string;
+}): McpToolFilter | null {
+  const include = validToolPatterns(draft.toolFilterInclude);
+  const exclude = validToolPatterns(draft.toolFilterExclude);
+  if (include.length === 0 && exclude.length === 0) return null;
+  return {
+    ...(include.length > 0 ? { include } : {}),
+    ...(exclude.length > 0 ? { exclude } : {}),
+  };
+}
+
+function invalidToolFilter(draft: {
+  toolFilterInclude: string;
+  toolFilterExclude: string;
+}): boolean {
+  for (const text of [draft.toolFilterInclude, draft.toolFilterExclude]) {
+    const patterns = parseToolPatternsUnsafe(text);
+    if (
+      patterns.length > 64 ||
+      patterns.some((pattern) => pattern.length > 100 || /\s/.test(pattern))
+    )
+      return true;
+  }
+  return false;
 }
 
 function collectSecrets(rows: readonly SecretDraft[]): {
@@ -176,62 +231,86 @@ export function validateRemoteUrl(raw: string): McpValidationIssue | null {
   return null;
 }
 
+function nameIssues(rawName: string, existingNames: ReadonlySet<string>): McpValidationIssue[] {
+  const name = rawName.trim();
+  if (name.length === 0) return [{ field: "name", code: "nameRequired" }];
+  if (name.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(name)) {
+    return [{ field: "name", code: "nameInvalid" }];
+  }
+  if (isAmbleMcpServerName(name)) return [{ field: "name", code: "nameReserved" }];
+  return existingNames.has(name) ? [{ field: "name", code: "nameDuplicate" }] : [];
+}
+
+function commonConfigFields(draft: McpServerDraft, toolFilter: McpToolFilter | null) {
+  return {
+    ...(draft.alwaysLoad ? { alwaysLoad: true } : {}),
+    ...(toolFilter ? { toolFilter } : {}),
+  };
+}
+
+function localServerConfig(
+  draft: McpServerDraft,
+  toolFilter: McpToolFilter | null,
+): { config: McpServerConfig | null; issues: McpValidationIssue[] } {
+  const issues: McpValidationIssue[] = [];
+  const command = draft.command.trim();
+  if (command.length === 0) issues.push({ field: "command", code: "commandRequired" });
+  const env = collectSecrets(draft.env);
+  issues.push(...env.issues.map((issue) => ({ ...issue, field: "env" as const })));
+  if (command.length === 0 || env.issues.length > 0) return { config: null, issues };
+  const args = parseArgumentLines(draft.argsText);
+  return {
+    config: {
+      type: "stdio",
+      command,
+      ...(args.length > 0 ? { args } : {}),
+      ...(Object.keys(env.values).length > 0 ? { env: env.values } : {}),
+      ...commonConfigFields(draft, toolFilter),
+    },
+    issues,
+  };
+}
+
+function remoteServerConfig(
+  draft: McpServerDraft,
+  toolFilter: McpToolFilter | null,
+): { config: McpServerConfig | null; issues: McpValidationIssue[] } {
+  const issues: McpValidationIssue[] = [];
+  const urlIssue = validateRemoteUrl(draft.url);
+  if (urlIssue) issues.push(urlIssue);
+  const headers = collectSecrets(draft.headers);
+  issues.push(...headers.issues.map((issue) => ({ ...issue, field: "headers" as const })));
+  if (urlIssue || headers.issues.length > 0) return { config: null, issues };
+  return {
+    config: {
+      type: draft.transport,
+      url: draft.url.trim(),
+      ...(Object.keys(headers.values).length > 0 ? { headers: headers.values } : {}),
+      ...commonConfigFields(draft, toolFilter),
+    },
+    issues,
+  };
+}
+
 export function validateMcpServerDraft(
   draft: McpServerDraft,
   options: { existingNames?: readonly string[] } = {},
 ): McpValidationResult {
-  const issues: McpValidationIssue[] = [];
   const existing = new Set(options.existingNames ?? []);
+  const issues: McpValidationIssue[] = nameIssues(draft.name, existing);
+  const toolFilterInvalid = invalidToolFilter(draft);
+  if (toolFilterInvalid) issues.push({ field: "toolFilter", code: "toolFilterInvalid" });
+  const toolFilter = toolFilterInvalid ? null : toolFilterFromDraft(draft);
+  const built =
+    draft.type === "local"
+      ? localServerConfig(draft, toolFilter)
+      : remoteServerConfig(draft, toolFilter);
+  issues.push(...built.issues);
 
-  const name = draft.name.trim();
-  if (name.length === 0) {
-    issues.push({ field: "name", code: "nameRequired" });
-  } else if (name.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(name)) {
-    issues.push({ field: "name", code: "nameInvalid" });
-  } else if (isAmbleMcpServerName(name)) {
-    issues.push({ field: "name", code: "nameReserved" });
-  } else if (existing.has(name)) {
-    issues.push({ field: "name", code: "nameDuplicate" });
-  }
-
-  let config: McpServerConfig | null = null;
-  if (draft.type === "local") {
-    const command = draft.command.trim();
-    if (command.length === 0) {
-      issues.push({ field: "command", code: "commandRequired" });
-    }
-    const env = collectSecrets(draft.env);
-    issues.push(...env.issues.map((issue) => ({ ...issue, field: "env" as const })));
-    if (command.length > 0 && env.issues.length === 0) {
-      const args = parseArgumentLines(draft.argsText);
-      config = {
-        type: "stdio",
-        command,
-        ...(args.length > 0 ? { args } : {}),
-        ...(Object.keys(env.values).length > 0 ? { env: env.values } : {}),
-        ...(draft.alwaysLoad ? { alwaysLoad: true } : {}),
-      };
-    }
-  } else {
-    const urlIssue = validateRemoteUrl(draft.url);
-    if (urlIssue) issues.push(urlIssue);
-    const headers = collectSecrets(draft.headers);
-    issues.push(...headers.issues.map((issue) => ({ ...issue, field: "headers" as const })));
-    if (!urlIssue && headers.issues.length === 0) {
-      config = {
-        type: draft.transport,
-        url: draft.url.trim(),
-        ...(Object.keys(headers.values).length > 0 ? { headers: headers.values } : {}),
-        ...(draft.alwaysLoad ? { alwaysLoad: true } : {}),
-      };
-    }
-  }
-
-  const order: McpValidationField[] = ["name", "command", "url", "env", "headers"];
+  const order: McpValidationField[] = ["name", "command", "url", "env", "headers", "toolFilter"];
   const firstUnmet =
     order.map((field) => issues.find((issue) => issue.field === field)).find(Boolean) ?? null;
-
-  return { issues, firstUnmet, config: issues.length === 0 ? config : null };
+  return { issues, firstUnmet, config: issues.length === 0 ? built.config : null };
 }
 
 export function issueFor(
@@ -239,4 +318,137 @@ export function issueFor(
   field: McpValidationField,
 ): McpValidationIssue | null {
   return result.issues.find((issue) => issue.field === field) ?? null;
+}
+
+export type McpLaunchDiffChange =
+  | { kind: "transport"; before: string; after: string }
+  | { kind: "command"; before: string; after: string }
+  | { kind: "url"; before: string; after: string }
+  | { kind: "alwaysLoad"; before: boolean; after: boolean }
+  | { kind: "toolFilter"; before: string; after: string }
+  | {
+      kind: "secret";
+      field: "env" | "headers";
+      action: "add" | "remove" | "replace";
+      name: string;
+    };
+
+export interface McpLaunchDiff {
+  changed: boolean;
+  changes: McpLaunchDiffChange[];
+}
+
+function safeUrl(value: string | null): string {
+  if (!value) return "";
+  try {
+    const parsed = new URL(value);
+    parsed.username = "";
+    parsed.password = "";
+    return parsed.toString();
+  } catch {
+    return "[invalid URL]";
+  }
+}
+
+function commandLine(config: McpServerConfig | null): string {
+  if (!config || config.type !== "stdio") return "";
+  return [config.command, ...(config.args ?? [])].join(" ");
+}
+
+function filterText(filter: McpToolFilter | undefined | null): string {
+  if (!filter) return "";
+  const include = filter.include?.length ? `include ${filter.include.join(", ")}` : "";
+  const exclude = filter.exclude?.length ? `exclude ${filter.exclude.join(", ")}` : "";
+  return [include, exclude].filter(Boolean).join("; ");
+}
+
+function sameFilter(left: McpToolFilter | undefined, right: McpToolFilter | undefined): boolean {
+  return filterText(left) === filterText(right);
+}
+
+function secretNames(
+  config: McpServerConfig | null,
+  field: "env" | "headers",
+): Record<string, string> {
+  if (!config) return {};
+  if (field === "env" && config.type === "stdio") return config.env ?? {};
+  if (field === "headers" && config.type !== "stdio") return config.headers ?? {};
+  return {};
+}
+
+/**
+ * Describe what the next launch would change relative to the stored server. Secret values
+ * are never shown: only an added, removed or replaced name is listed.
+ */
+function connectionLaunchChanges(
+  previous: McpServerSummary,
+  next: McpServerConfig,
+): McpLaunchDiffChange[] {
+  const changes: McpLaunchDiffChange[] = [];
+  if (previous.transport !== next.type) {
+    changes.push({ kind: "transport", before: previous.transport, after: next.type });
+  }
+  const previousCommand = previous.command ?? "";
+  const nextCommand = commandLine(next);
+  const commandChanged =
+    (previous.transport === "stdio" || next.type === "stdio") && previousCommand !== nextCommand;
+  if (commandChanged) {
+    changes.push({ kind: "command", before: previousCommand, after: nextCommand });
+  }
+  const previousUrl = safeUrl(previous.url);
+  const nextUrl = next.type === "stdio" ? "" : safeUrl(next.url);
+  if ((previous.transport !== "stdio" || next.type !== "stdio") && previousUrl !== nextUrl) {
+    changes.push({ kind: "url", before: previousUrl, after: nextUrl });
+  }
+  const alwaysLoad = next.alwaysLoad === true;
+  if (previous.alwaysLoad !== alwaysLoad) {
+    changes.push({ kind: "alwaysLoad", before: previous.alwaysLoad, after: alwaysLoad });
+  }
+  if (!sameFilter(previous.toolFilter, next.toolFilter)) {
+    changes.push({
+      kind: "toolFilter",
+      before: filterText(previous.toolFilter),
+      after: filterText(next.toolFilter),
+    });
+  }
+  return changes;
+}
+
+function secretLaunchChanges(
+  previous: McpServerSummary,
+  next: McpServerConfig,
+): McpLaunchDiffChange[] {
+  const changes: McpLaunchDiffChange[] = [];
+  for (const field of ["env", "headers"] as const) {
+    const names = field === "env" ? previous.envNames : previous.headerNames;
+    const before = new Set(names ?? []);
+    const after = secretNames(next, field);
+    for (const name of Object.keys(after).sort()) {
+      if (!before.has(name)) {
+        changes.push({ kind: "secret", field, action: "add", name });
+      } else if (after[name] !== SAVED_SECRET_PLACEHOLDER) {
+        changes.push({ kind: "secret", field, action: "replace", name });
+      }
+    }
+    for (const name of [...before].sort()) {
+      if (!(name in after)) changes.push({ kind: "secret", field, action: "remove", name });
+    }
+  }
+  return changes;
+}
+
+/**
+ * Describe what the next launch would change relative to the stored server. Secret values
+ * are never shown: only an added, removed or replaced name is listed.
+ */
+export function diffMcpServerLaunch(
+  previous: McpServerSummary | null,
+  next: McpServerConfig | null,
+): McpLaunchDiff {
+  if (!previous || !next) return { changed: false, changes: [] };
+  const changes = [
+    ...connectionLaunchChanges(previous, next),
+    ...secretLaunchChanges(previous, next),
+  ];
+  return { changed: changes.length > 0, changes };
 }

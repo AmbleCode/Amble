@@ -78,3 +78,38 @@ test("shows the computer's subagent reply setting", async () => {
   expect(card()?.textContent).toContain("Steer");
   await page.screenshot({ path: "./__screenshots__/subagent-replies.png" });
 });
+
+test("the switch defaults to Ask when enabled", async () => {
+  fixture.config = { orchestration: { workerPermissionLevel: null } };
+  fixture.patchConfig.mockClear();
+  await render();
+  expect(document.querySelector('[data-testid="orchestration-permissions-level"]')).toBeNull();
+  await page.getByRole("switch", { name: "Set subagent permissions" }).click();
+  expect(fixture.patchConfig).toHaveBeenCalledWith({
+    orchestration: { workerPermissionLevel: "ask" },
+  });
+});
+
+test("Full access displays the warning and can be switched off", async () => {
+  fixture.config = { orchestration: { workerPermissionLevel: "full" } };
+  fixture.patchConfig.mockClear();
+  await render();
+  expect(
+    document.querySelector('[data-testid="orchestration-permissions"]')?.textContent,
+  ).toContain("Subagents can edit files and run commands without routine approval.");
+  await page.getByRole("switch", { name: "Set subagent permissions" }).click();
+  expect(fixture.patchConfig).toHaveBeenCalledWith({
+    orchestration: { workerPermissionLevel: null },
+  });
+});
+
+test("changing the startup level saves the chosen level", async () => {
+  fixture.config = { orchestration: { workerPermissionLevel: "ask" } };
+  fixture.patchConfig.mockClear();
+  await render();
+  await page.getByRole("button", { name: "Starting permission level: Ask" }).click();
+  await page.getByRole("menuitem", { name: "Full access", exact: true }).click();
+  expect(fixture.patchConfig).toHaveBeenCalledWith({
+    orchestration: { workerPermissionLevel: "full" },
+  });
+});

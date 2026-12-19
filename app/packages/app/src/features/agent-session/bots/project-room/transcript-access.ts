@@ -25,3 +25,20 @@ export function useRoomTranscriptAvailable(serverId: string | null): boolean {
   );
   return supported && isOwner;
 }
+
+/**
+ * True when the computer advertises the shared room to this Owner session (COMPAT botRoom).
+ * Older hosts keep the read-only room transcript.
+ */
+export function useRoomSharedAvailable(serverId: string | null): boolean {
+  const supported = useSessionStore(
+    (state) =>
+      serverId !== null && state.sessions[serverId]?.serverInfo?.features?.botRoom === true,
+  );
+  const isOwner = useSessionStore(
+    (state) =>
+      serverId !== null &&
+      state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
+  );
+  return supported && isOwner;
+}

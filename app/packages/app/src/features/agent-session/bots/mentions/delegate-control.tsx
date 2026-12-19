@@ -124,7 +124,7 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
                 style={styles.target}
                 testID={`composer-delegate-target-${target.botId}`}
               >
-                <DotMascot identity={target.botId} small />
+                <DotMascot identity={target.botId} choice={target.mascot} small />
                 <View style={styles.targetBody}>
                   <Text style={styles.targetName} numberOfLines={1}>
                     {target.name}

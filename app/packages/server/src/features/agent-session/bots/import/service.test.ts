@@ -34,11 +34,13 @@ describe("ADR-0319 Bot import preview", () => {
     const service = new BotsImportService();
     const full = {
       schema: "amble.bot-package/2",
-      bot: { name: "Researcher", instructions: "Find sources." },
+      bot: { name: "Researcher", instructions: "Find sources.", look: { avatarEmoji: "🦉" } },
+      schedules: [{ name: "Morning", cron: "0 9 * * *", timezone: "UTC", enabled: true }],
       team: [{ project: "Launch", bots: ["Writer"] }],
       skills: [{ name: "summarize", content: "Steps to summarize." }],
       toolSettings: {
         policy: { research: true, memory: true, connectedApps: false, learning: true },
+        connections: [{ provider: "github", name: "work" }],
       },
       memory: [{ title: "Style", text: "Keep answers short." }],
     };
@@ -46,6 +48,11 @@ describe("ADR-0319 Bot import preview", () => {
     expect(result.type).toBe("draft");
     if (result.type !== "draft") return;
     expect(result.draft.team).toEqual([{ project: "Launch", bots: ["Writer"] }]);
+    expect(result.draft.schedules).toEqual([
+      { name: "Morning", cron: "0 9 * * *", timezone: "UTC", enabled: false },
+    ]);
+    expect(result.draft.look).toEqual({ avatarEmoji: "🦉" });
+    expect(result.draft.connections).toEqual([{ provider: "github", name: "work" }]);
     expect(result.draft.skills).toEqual([{ name: "summarize", status: "pending_review" }]);
     expect(result.draft.memory).toEqual([{ title: "Style", text: "Keep answers short." }]);
     expect(result.draft.toolSettings?.policy?.research).toBe(true);

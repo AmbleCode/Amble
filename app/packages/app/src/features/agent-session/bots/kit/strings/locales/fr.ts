@@ -358,6 +358,8 @@ export const fr: Readonly<Record<Source, string>> = {
   Back: "Retour",
   "Hide computer view": "Masquer la vue de l'ordinateur",
   "Watch computer": "Voir l'ordinateur",
+  Files: "Fichiers",
+  "Hide files": "Masquer les fichiers",
   "Open computer": "Ouvrir l'ordinateur",
   "Bot settings": "Réglages du Bot",
   Close: "Fermer",
@@ -413,7 +415,6 @@ export const fr: Readonly<Record<Source, string>> = {
     "Un Bot apprend une compétence en la proposant, et c'est à vous de l'approuver ou de la refuser. Les propositions sont examinées avec ce que le Bot a appris.",
   More: "Plus",
   Spaces: "Espaces",
-  "Close Spaces": "Fermer les Espaces",
   Space: "Espace",
   "New Space": "Nouvel espace",
   Projects: "Projets",
@@ -607,7 +608,6 @@ export const fr: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "Reprendre la planification de {{name}}",
   "Pause {{name}}'s schedule": "Mettre en pause la planification de {{name}}",
   "More actions for {{name}}": "Plus d'actions pour {{name}}",
-  "View {{name}}'s workspace": "Voir l'espace de travail de {{name}}",
   "Projects for {{name}}": "Projets de {{name}}",
   "Edit {{name}} settings": "Modifier les réglages de {{name}}",
   "No bots yet": "Aucun Bot pour l'instant",
@@ -637,4 +637,25 @@ export const fr: Readonly<Record<Source, string>> = {
     '"{0}" correspond à {1} Bots. Saisissez davantage du nom. Rien n\'a été envoyé. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Ajoutez un message après @{0}. Rien n'a été envoyé. DOTS_MENTION_EMPTY",
+  Templates: "Modèles",
+  "Browse templates": "Parcourir les modèles",
+  "Change template": "Changer de modèle",
+  "Start from scratch": "Partir de zéro",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Choisissez un modèle pour remplir le nom du Bot, ce qu'il fait et ses instructions. Vous pouvez les modifier avant de le créer.",
+  "Business Intelligence": "Intelligence économique",
+  "Plan My Day": "Planifier ma journée",
+  "Meeting Briefing": "Briefing de réunion",
+  "Status Update": "Point d'avancement",
+  "Deep Research": "Recherche approfondie",
+  "Watches competitors and your market, and reports what changed.":
+    "Surveille vos concurrents et votre marché, et signale ce qui a changé.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Transforme votre agenda, vos tâches et vos messages en un plan clair pour la journée.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Prépare un court briefing avant une réunion pour que vous soyez prêt.",
+  "Drafts a clear status update from the work you have shared.":
+    "Rédige un point d'avancement clair à partir du travail que vous avez partagé.",
+  "Researches a question across sources and returns cited findings.":
+    "Recherche une question dans plusieurs sources et renvoie des conclusions citées.",
 };

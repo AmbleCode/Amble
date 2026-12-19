@@ -2,7 +2,12 @@
 /** Settings → Plugins: the installed list, the directory and a plugin's page. */
 export const pluginGallery = {
   en: {
-    tabs: { installed: "Installed", installedCount: "Installed · {{count}}", browse: "Browse" },
+    tabs: {
+      installed: "Installed",
+      installedCount: "Installed · {{count}}",
+      browse: "Browse",
+      community: "Community",
+    },
     search: { installed: "Search installed", browse: "Search plugins", clear: "Clear search" },
     filters: {
       category: "Category",
@@ -56,6 +61,19 @@ export const pluginGallery = {
     },
     off: { title: "Plugins are off on {{host}}" },
     empty: { noMatches: "No plugins match" },
+    community: {
+      official: "Amble",
+      unreviewed: "Not reviewed",
+      noLicense: "No license",
+      commit: "Commit",
+      license: "License",
+      trust: "Trust",
+      empty: "No community plugins yet",
+      error: "Unable to load community plugins",
+      limit: "GitHub limit reached. Try again later.",
+      update: "Update this host to install community plugins",
+      installsOff: "Plugins are not sandboxed. It installs turned off.",
+    },
     directory: {
       errorTitle: "Unable to load the plugin directory",
       update: "Update this host to browse plugins",
@@ -153,7 +171,12 @@ export const pluginGallery = {
     missing: "This plugin is not installed or listed",
   },
   ar: {
-    tabs: { installed: "المثبّتة", installedCount: "المثبّتة · {{count}}", browse: "تصفّح" },
+    tabs: {
+      installed: "المثبّتة",
+      installedCount: "المثبّتة · {{count}}",
+      browse: "تصفّح",
+      community: "المجتمع",
+    },
     search: { installed: "ابحث في المثبّتة", browse: "ابحث عن إضافات", clear: "مسح البحث" },
     filters: {
       category: "الفئة",
@@ -207,6 +230,19 @@ export const pluginGallery = {
     },
     off: { title: "الإضافات متوقفة على {{host}}" },
     empty: { noMatches: "لا توجد إضافات مطابقة" },
+    community: {
+      official: "Amble",
+      unreviewed: "غير مُراجَع",
+      noLicense: "بلا ترخيص",
+      commit: "الإيداع",
+      license: "الترخيص",
+      trust: "الثقة",
+      empty: "لا توجد إضافات من المجتمع بعد",
+      error: "تعذّر تحميل إضافات المجتمع",
+      limit: "بلغت حدّ GitHub. حاول لاحقًا.",
+      update: "حدّث هذا المضيف لتثبيت إضافات المجتمع",
+      installsOff: "الإضافات غير معزولة. تُثبَّت وهي متوقفة.",
+    },
     directory: {
       errorTitle: "تعذّر تحميل دليل الإضافات",
       update: "حدّث هذا المضيف لتصفّح الإضافات",
@@ -296,7 +332,12 @@ export const pluginGallery = {
     missing: "هذه الإضافة غير مثبّتة وغير مدرجة",
   },
   es: {
-    tabs: { installed: "Instalados", installedCount: "Instalados · {{count}}", browse: "Explorar" },
+    tabs: {
+      installed: "Instalados",
+      installedCount: "Instalados · {{count}}",
+      browse: "Explorar",
+      community: "Comunidad",
+    },
     search: { installed: "Buscar instalados", browse: "Buscar plugins", clear: "Borrar búsqueda" },
     filters: {
       category: "Categoría",
@@ -350,6 +391,19 @@ export const pluginGallery = {
     },
     off: { title: "Los plugins están desactivados en {{host}}" },
     empty: { noMatches: "Ningún plugin coincide" },
+    community: {
+      official: "Amble",
+      unreviewed: "Sin revisar",
+      noLicense: "Sin licencia",
+      commit: "Commit",
+      license: "Licencia",
+      trust: "Confianza",
+      empty: "Aún no hay plugins de la comunidad",
+      error: "No se pudieron cargar los plugins de la comunidad",
+      limit: "Límite de GitHub alcanzado. Inténtalo más tarde.",
+      update: "Actualiza este host para instalar plugins de la comunidad",
+      installsOff: "Los plugins no están aislados. Se instala desactivado.",
+    },
     directory: {
       errorTitle: "No se pudo cargar el directorio de plugins",
       update: "Actualiza este host para explorar plugins",
@@ -441,7 +495,12 @@ export const pluginGallery = {
     missing: "Este plugin no está instalado ni publicado",
   },
   fr: {
-    tabs: { installed: "Installés", installedCount: "Installés · {{count}}", browse: "Parcourir" },
+    tabs: {
+      installed: "Installés",
+      installedCount: "Installés · {{count}}",
+      browse: "Parcourir",
+      community: "Communauté",
+    },
     search: {
       installed: "Rechercher dans les installés",
       browse: "Rechercher des plugins",
@@ -499,6 +558,19 @@ export const pluginGallery = {
     },
     off: { title: "Les plugins sont désactivés sur {{host}}" },
     empty: { noMatches: "Aucun plugin ne correspond" },
+    community: {
+      official: "Amble",
+      unreviewed: "Non vérifié",
+      noLicense: "Aucune licence",
+      commit: "Commit",
+      license: "Licence",
+      trust: "Confiance",
+      empty: "Aucun plugin communautaire pour le moment",
+      error: "Impossible de charger les plugins communautaires",
+      limit: "Limite GitHub atteinte. Réessayez plus tard.",
+      update: "Mettez à jour cet hôte pour installer des plugins communautaires",
+      installsOff: "Les plugins ne sont pas isolés. Il est installé désactivé.",
+    },
     directory: {
       errorTitle: "Impossible de charger l’annuaire des plugins",
       update: "Mettez à jour cet hôte pour parcourir les plugins",
@@ -593,6 +665,7 @@ export const pluginGallery = {
       installed: "インストール済み",
       installedCount: "インストール済み · {{count}}",
       browse: "見つける",
+      community: "コミュニティ",
     },
     search: {
       installed: "インストール済みを検索",
@@ -651,6 +724,19 @@ export const pluginGallery = {
     },
     off: { title: "{{host}} ではプラグインがオフです" },
     empty: { noMatches: "一致するプラグインはありません" },
+    community: {
+      official: "Amble",
+      unreviewed: "未審査",
+      noLicense: "ライセンスなし",
+      commit: "コミット",
+      license: "ライセンス",
+      trust: "信頼性",
+      empty: "コミュニティプラグインはまだありません",
+      error: "コミュニティプラグインを読み込めません",
+      limit: "GitHub の上限に達しました。後でもう一度お試しください。",
+      update: "コミュニティプラグインをインストールするにはこのホストを更新してください",
+      installsOff: "プラグインはサンドボックス化されません。オフの状態でインストールされます。",
+    },
     directory: {
       errorTitle: "プラグインディレクトリを読み込めません",
       update: "プラグインを探すにはこのホストをアップデートしてください",
@@ -745,7 +831,12 @@ export const pluginGallery = {
     missing: "このプラグインはインストールも公開もされていません",
   },
   ko: {
-    tabs: { installed: "설치됨", installedCount: "설치됨 · {{count}}", browse: "찾아보기" },
+    tabs: {
+      installed: "설치됨",
+      installedCount: "설치됨 · {{count}}",
+      browse: "찾아보기",
+      community: "커뮤니티",
+    },
     search: { installed: "설치된 항목 검색", browse: "플러그인 검색", clear: "검색 지우기" },
     filters: {
       category: "카테고리",
@@ -799,6 +890,19 @@ export const pluginGallery = {
     },
     off: { title: "{{host}}에서 플러그인이 꺼져 있습니다" },
     empty: { noMatches: "일치하는 플러그인이 없습니다" },
+    community: {
+      official: "Amble",
+      unreviewed: "검토되지 않음",
+      noLicense: "라이선스 없음",
+      commit: "커밋",
+      license: "라이선스",
+      trust: "신뢰",
+      empty: "아직 커뮤니티 플러그인이 없습니다",
+      error: "커뮤니티 플러그인을 불러올 수 없습니다",
+      limit: "GitHub 한도에 도달했습니다. 나중에 다시 시도하세요.",
+      update: "커뮤니티 플러그인을 설치하려면 이 호스트를 업데이트하세요",
+      installsOff: "플러그인은 샌드박스 처리되지 않습니다. 꺼진 상태로 설치됩니다.",
+    },
     directory: {
       errorTitle: "플러그인 디렉터리를 로드할 수 없습니다",
       update: "플러그인을 찾아보려면 이 호스트를 업데이트하세요",
@@ -887,7 +991,12 @@ export const pluginGallery = {
     missing: "이 플러그인은 설치되지 않았고 등록되어 있지도 않습니다",
   },
   "pt-BR": {
-    tabs: { installed: "Instalados", installedCount: "Instalados · {{count}}", browse: "Explorar" },
+    tabs: {
+      installed: "Instalados",
+      installedCount: "Instalados · {{count}}",
+      browse: "Explorar",
+      community: "Comunidade",
+    },
     search: { installed: "Buscar instalados", browse: "Buscar plugins", clear: "Limpar busca" },
     filters: {
       category: "Categoria",
@@ -941,6 +1050,19 @@ export const pluginGallery = {
     },
     off: { title: "Os plugins estão desativados em {{host}}" },
     empty: { noMatches: "Nenhum plugin corresponde" },
+    community: {
+      official: "Amble",
+      unreviewed: "Não revisado",
+      noLicense: "Sem licença",
+      commit: "Commit",
+      license: "Licença",
+      trust: "Confiança",
+      empty: "Ainda não há plugins da comunidade",
+      error: "Não foi possível carregar os plugins da comunidade",
+      limit: "Limite do GitHub atingido. Tente mais tarde.",
+      update: "Atualize este host para instalar plugins da comunidade",
+      installsOff: "Os plugins não são isolados. Ele é instalado desativado.",
+    },
     directory: {
       errorTitle: "Não foi possível carregar o diretório de plugins",
       update: "Atualize este host para explorar plugins",
@@ -1036,6 +1158,7 @@ export const pluginGallery = {
       installed: "Установленные",
       installedCount: "Установленные · {{count}}",
       browse: "Обзор",
+      community: "Сообщество",
     },
     search: {
       installed: "Поиск среди установленных",
@@ -1094,6 +1217,19 @@ export const pluginGallery = {
     },
     off: { title: "Плагины выключены на {{host}}" },
     empty: { noMatches: "Нет подходящих плагинов" },
+    community: {
+      official: "Amble",
+      unreviewed: "Не проверен",
+      noLicense: "Без лицензии",
+      commit: "Коммит",
+      license: "Лицензия",
+      trust: "Доверие",
+      empty: "Плагинов сообщества пока нет",
+      error: "Не удалось загрузить плагины сообщества",
+      limit: "Достигнут лимит GitHub. Повторите позже.",
+      update: "Обновите этот хост, чтобы устанавливать плагины сообщества",
+      installsOff: "Плагины не изолируются. Он устанавливается выключенным.",
+    },
     directory: {
       errorTitle: "Не удалось загрузить каталог плагинов",
       update: "Обновите этот хост, чтобы просматривать плагины",
@@ -1184,7 +1320,12 @@ export const pluginGallery = {
     missing: "Этот плагин не установлен и не опубликован",
   },
   "zh-CN": {
-    tabs: { installed: "已安装", installedCount: "已安装 · {{count}}", browse: "浏览" },
+    tabs: {
+      installed: "已安装",
+      installedCount: "已安装 · {{count}}",
+      browse: "浏览",
+      community: "社区",
+    },
     search: { installed: "搜索已安装", browse: "搜索插件", clear: "清除搜索" },
     filters: {
       category: "分类",
@@ -1238,6 +1379,19 @@ export const pluginGallery = {
     },
     off: { title: "{{host}} 上的插件已关闭" },
     empty: { noMatches: "没有匹配的插件" },
+    community: {
+      official: "Amble",
+      unreviewed: "未审核",
+      noLicense: "无许可证",
+      commit: "提交",
+      license: "许可证",
+      trust: "信任",
+      empty: "还没有社区插件",
+      error: "无法加载社区插件",
+      limit: "已达到 GitHub 限额，请稍后再试。",
+      update: "更新此主机以安装社区插件",
+      installsOff: "插件没有沙盒。安装后处于关闭状态。",
+    },
     directory: {
       errorTitle: "无法加载插件目录",
       update: "请更新此主机以浏览插件",

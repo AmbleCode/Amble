@@ -53,6 +53,7 @@ const deviceListBase = {
       peerManage: "Manage connected computers",
       deployManage: "Deploy projects",
       deployAdmin: "Manage deployment servers",
+      permissionsManage: "Change permissions",
       other: "Something newer than this app",
     },
     toggle: {
@@ -200,6 +201,8 @@ const deviceListBase = {
         "Couldn't reach the built-in host. Make sure the host shows Connected, then use Refresh devices and apps to try again.",
       needsFullAccess:
         "This connection can't create Full Access invitations or change device access. Use a Full Access connection.",
+      permissionsDenied:
+        "This device can't change permissions. Use a device that has the Change permissions permission.",
       unconfirmed: "The result could not be confirmed. Reconnect and refresh before trying again.",
       loadFailedRemote:
         "This computer's paired devices could not be loaded. Reconnect and refresh.",
@@ -264,6 +267,7 @@ const deviceListBase = {
       peerManage: "إدارة أجهزة الكمبيوتر المتصلة",
       deployManage: "نشر المشاريع على الخوادم",
       deployAdmin: "إدارة خوادم النشر",
+      permissionsManage: "تغيير الأذونات",
       other: "إذن أحدث من هذا التطبيق",
     },
     toggle: {
@@ -406,6 +410,7 @@ const deviceListBase = {
         "تعذر الوصول إلى المضيف المدمج. تأكد أنه يظهر متصلًا، ثم استخدم تحديث الأجهزة والتطبيقات لإعادة المحاولة.",
       needsFullAccess:
         "لا يستطيع هذا الاتصال إنشاء دعوات وصول كامل أو تغيير وصول الأجهزة. استخدم اتصالًا بوصول كامل.",
+      permissionsDenied: "لا يمكن لهذا الجهاز تغيير الأذونات. استخدم جهازًا لديه إذن تغيير الأذونات.",
       unconfirmed: "تعذر تأكيد النتيجة. أعد الاتصال وحدّث قبل المحاولة مرة أخرى.",
       loadFailedRemote: "تعذر تحميل الأجهزة المقترنة بهذا الكمبيوتر. أعد الاتصال وحدّث.",
       loadFailedLocal:
@@ -469,6 +474,7 @@ const deviceListBase = {
       peerManage: "Gestionar equipos conectados",
       deployManage: "Desplegar proyectos",
       deployAdmin: "Gestionar servidores de despliegue",
+      permissionsManage: "Cambiar permisos",
       other: "Algo más nuevo que esta app",
     },
     toggle: {
@@ -626,6 +632,8 @@ const deviceListBase = {
         "No se pudo conectar con el host integrado. Comprueba que aparezca Conectado y usa Actualizar dispositivos y apps para volver a intentarlo.",
       needsFullAccess:
         "Esta conexión no puede crear invitaciones con acceso total ni cambiar el acceso de dispositivos. Usa una conexión con acceso total.",
+      permissionsDenied:
+        "Este dispositivo no puede cambiar los permisos. Usa un dispositivo que tenga el permiso Cambiar permisos.",
       unconfirmed:
         "No se pudo confirmar el resultado. Reconéctate y actualiza antes de volver a intentarlo.",
       loadFailedRemote:
@@ -692,6 +700,7 @@ const deviceListBase = {
       peerManage: "Gérer les ordinateurs connectés",
       deployManage: "Déployer des projets",
       deployAdmin: "Gérer les serveurs de déploiement",
+      permissionsManage: "Modifier les autorisations",
       other: "Une autorisation plus récente que cette application",
     },
     toggle: {
@@ -849,6 +858,8 @@ const deviceListBase = {
         "Impossible de joindre l’hôte intégré. Vérifiez qu’il est Connecté, puis utilisez Actualiser les appareils et applications pour réessayer.",
       needsFullAccess:
         "Cette connexion ne peut ni créer d’invitations en accès complet ni modifier l’accès des appareils. Utilisez une connexion en accès complet.",
+      permissionsDenied:
+        "Cet appareil ne peut pas modifier les autorisations. Utilisez un appareil disposant de l’autorisation Modifier les autorisations.",
       unconfirmed:
         "Le résultat n’a pas pu être confirmé. Reconnectez-vous et actualisez avant de réessayer.",
       loadFailedRemote:
@@ -914,6 +925,7 @@ const deviceListBase = {
       peerManage: "接続中のコンピュータを管理",
       deployManage: "プロジェクトをデプロイ",
       deployAdmin: "デプロイ先サーバーを管理",
+      permissionsManage: "権限を変更",
       other: "このアプリより新しい権限",
     },
     toggle: {
@@ -1070,6 +1082,8 @@ const deviceListBase = {
         "内蔵ホストに接続できませんでした。ホストが接続中か確認し、「デバイスとアプリを更新」でもう一度お試しください。",
       needsFullAccess:
         "この接続では、フルアクセスの招待の作成やデバイスのアクセス変更はできません。フルアクセスの接続をお使いください。",
+      permissionsDenied:
+        "このデバイスは権限を変更できません。「権限の変更」権限を持つデバイスを使用してください。",
       unconfirmed: "結果を確認できませんでした。再接続して更新してから、もう一度お試しください。",
       loadFailedRemote:
         "このコンピュータのペアリング済みデバイスを読み込めませんでした。再接続して更新してください。",
@@ -1134,6 +1148,7 @@ const deviceListBase = {
       peerManage: "연결된 컴퓨터 관리",
       deployManage: "프로젝트 배포",
       deployAdmin: "배포 서버 관리",
+      permissionsManage: "권한 변경",
       other: "이 앱보다 새로운 권한",
     },
     toggle: {
@@ -1279,6 +1294,8 @@ const deviceListBase = {
         "내장 호스트에 연결할 수 없습니다. 호스트가 연결됨인지 확인한 후 기기 및 앱 새로 고침으로 다시 시도하세요.",
       needsFullAccess:
         "이 연결로는 전체 접근 초대를 만들거나 기기 접근을 변경할 수 없습니다. 전체 접근 연결을 사용하세요.",
+      permissionsDenied:
+        "이 기기는 권한을 변경할 수 없습니다. '권한 변경' 권한이 있는 기기를 사용하세요.",
       unconfirmed: "결과를 확인할 수 없습니다. 다시 연결하고 새로 고친 후 다시 시도하세요.",
       loadFailedRemote:
         "이 컴퓨터의 페어링된 기기를 불러올 수 없습니다. 다시 연결하고 새로 고치세요.",
@@ -1343,6 +1360,7 @@ const deviceListBase = {
       peerManage: "Gerenciar computadores conectados",
       deployManage: "Implantar projetos",
       deployAdmin: "Gerenciar servidores de implantação",
+      permissionsManage: "Alterar permissões",
       other: "Algo mais novo que este app",
     },
     toggle: {
@@ -1497,6 +1515,8 @@ const deviceListBase = {
         "Não foi possível alcançar o host integrado. Verifique se ele aparece Conectado e use Atualizar dispositivos e apps para tentar de novo.",
       needsFullAccess:
         "Esta conexão não pode criar convites com acesso total nem mudar o acesso de dispositivos. Use uma conexão com acesso total.",
+      permissionsDenied:
+        "Este dispositivo não pode alterar as permissões. Use um dispositivo com a permissão Alterar permissões.",
       unconfirmed:
         "Não foi possível confirmar o resultado. Reconecte e atualize antes de tentar de novo.",
       loadFailedRemote:
@@ -1562,6 +1582,7 @@ const deviceListBase = {
       peerManage: "Управление подключёнными компьютерами",
       deployManage: "Развёртывание проектов",
       deployAdmin: "Управление серверами развёртывания",
+      permissionsManage: "Изменить разрешения",
       other: "Разрешение из более новой версии",
     },
     toggle: {
@@ -1714,6 +1735,8 @@ const deviceListBase = {
         "Не удалось связаться со встроенным хостом. Убедитесь, что он подключён, затем нажмите «Обновить устройства и приложения».",
       needsFullAccess:
         "Это подключение не может создавать приглашения с полным доступом или менять доступ устройств. Используйте подключение с полным доступом.",
+      permissionsDenied:
+        "Это устройство не может изменять разрешения. Используйте устройство с разрешением «Изменение разрешений».",
       unconfirmed:
         "Не удалось подтвердить результат. Переподключитесь и обновите, прежде чем повторить.",
       loadFailedRemote:
@@ -1779,6 +1802,7 @@ const deviceListBase = {
       peerManage: "Керування підключеними комп’ютерами",
       deployManage: "Розгортання проєктів",
       deployAdmin: "Керування серверами розгортання",
+      permissionsManage: "Змінити дозволи",
       other: "Дозвіл із новішої версії",
     },
     toggle: {
@@ -1932,6 +1956,8 @@ const deviceListBase = {
         "Не вдалося зв’язатися з вбудованим хостом. Переконайтеся, що він підключений, і натисніть «Оновити пристрої та застосунки».",
       needsFullAccess:
         "Це підключення не може створювати запрошення з повним доступом або змінювати доступ пристроїв. Скористайтеся підключенням із повним доступом.",
+      permissionsDenied:
+        "Цей пристрій не може змінювати дозволи. Використовуйте пристрій із дозволом «Зміна дозволів».",
       unconfirmed:
         "Не вдалося підтвердити результат. Перепідключіться та оновіть, перш ніж повторити.",
       loadFailedRemote:
@@ -1997,6 +2023,7 @@ const deviceListBase = {
       peerManage: "管理已连接的电脑",
       deployManage: "部署项目",
       deployAdmin: "管理部署服务器",
+      permissionsManage: "更改权限",
       other: "比此应用更新的权限",
     },
     toggle: {
@@ -2129,6 +2156,7 @@ const deviceListBase = {
       builtInUnreachable:
         "无法连接内置主机。请确认主机显示为已连接，然后使用“刷新设备和应用”重试。",
       needsFullAccess: "此连接无法创建完全访问邀请或更改设备访问权限。请使用完全访问连接。",
+      permissionsDenied: "此设备无法更改权限。请使用拥有“更改权限”权限的设备。",
       unconfirmed: "无法确认结果。请重新连接并刷新后再重试。",
       loadFailedRemote: "无法加载此电脑的已配对设备。请重新连接并刷新。",
       loadFailedLocal: "无法连接内置主机。请启动主机使其显示为已连接，然后使用“刷新设备和应用”。",

@@ -1,10 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   NotificationPreferencesSchema,
-  type NotificationPreferences,
+  isQuietHoursAt,
   normalizeNotificationPreferences,
+  normalizeQuietHours,
   shouldDeliverNotification,
+  type NotificationPreferences,
 } from "./notification-preferences.js";
 
 describe("notification-preferences", () => {
@@ -177,5 +180,61 @@ describe("notification-preferences", () => {
     expect(shouldDeliverNotification(prefs, { kind: "plugin", pluginId: "review-bot" })).toBe(
       false,
     );
+  });
+
+  it("normalizes quiet hours and rejects equal or malformed ranges", () => {
+    expect(normalizeQuietHours({ start: "22:00", end: "08:00" })).toEqual({
+      start: "22:00",
+      end: "08:00",
+    });
+    expect(normalizeQuietHours({ start: "7:00", end: "8:00" })).toBeUndefined();
+    expect(normalizeQuietHours({ start: "22:00", end: "22:00" })).toBeUndefined();
+    expect(normalizeQuietHours(null)).toBeUndefined();
+    expect(
+      normalizeNotificationPreferences({ quietHours: { start: "22:00", end: "08:00" } }),
+    ).toMatchObject({
+      quietHours: { start: "22:00", end: "08:00" },
+    });
+    expect(
+      normalizeNotificationPreferences({ quietHours: { start: "bad", end: "08:00" } }),
+    ).toEqual(DEFAULT_NOTIFICATION_PREFERENCES);
+  });
+
+  it("checks quiet hours across midnight and within the day", () => {
+    const overnight = { start: "22:00", end: "08:00" };
+    expect(isQuietHoursAt(overnight, new Date(2026, 11, 18, 23, 0))).toBe(true);
+    expect(isQuietHoursAt(overnight, new Date(2026, 11, 18, 7, 59))).toBe(true);
+    expect(isQuietHoursAt(overnight, new Date(2026, 11, 18, 8, 0))).toBe(false);
+    expect(isQuietHoursAt(overnight, new Date(2026, 11, 18, 14, 0))).toBe(false);
+    const midday = { start: "12:00", end: "14:00" };
+    expect(isQuietHoursAt(midday, new Date(2026, 11, 18, 12, 0))).toBe(true);
+    expect(isQuietHoursAt(midday, new Date(2026, 11, 18, 14, 0))).toBe(false);
+  });
+
+  it("holds routine notifications during quiet hours but lets permission and input prompts through", () => {
+    const prefs = normalizeNotificationPreferences({
+      events: { agentFinished: true, terminalFinished: true },
+      quietHours: { start: "22:00", end: "08:00" },
+    });
+    const night = new Date(2026, 11, 18, 23, 0);
+    const day = new Date(2026, 11, 18, 12, 0);
+    expect(shouldDeliverNotification(prefs, { kind: "agent", reason: "permission" }, night)).toBe(
+      true,
+    );
+    expect(shouldDeliverNotification(prefs, { kind: "agent", reason: "error" }, night)).toBe(true);
+    expect(
+      shouldDeliverNotification(prefs, { kind: "terminal", reason: "needs_input" }, night),
+    ).toBe(true);
+    expect(shouldDeliverNotification(prefs, { kind: "agent", reason: "finished" }, night)).toBe(
+      false,
+    );
+    expect(shouldDeliverNotification(prefs, { kind: "terminal", reason: "finished" }, night)).toBe(
+      false,
+    );
+    expect(shouldDeliverNotification(prefs, { kind: "plugin", pluginId: "bot" }, night)).toBe(
+      false,
+    );
+    expect(shouldDeliverNotification(prefs, { kind: "agent", reason: "finished" }, day)).toBe(true);
+    expect(shouldDeliverNotification(prefs, { kind: "plugin", pluginId: "bot" }, day)).toBe(true);
   });
 });

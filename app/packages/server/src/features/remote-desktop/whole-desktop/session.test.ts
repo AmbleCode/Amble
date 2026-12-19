@@ -262,6 +262,8 @@ test("agent viewing requests need an Owner connection that can manage the host, 
     desktopAccessAllowed: () => true,
     listScreens: () => [{ id: "screen:1", name: "Main" }],
     capture: async () => ({ status: "unavailable", reason: "failed" }),
+    controlEnabled: () => false,
+    controlAvailable: () => false,
     audit: () => undefined,
   });
   agent.requestSession(

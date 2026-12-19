@@ -206,6 +206,9 @@ export interface ProviderSnapshotManagerSpies {
   listModes: ReturnType<typeof vi.fn<ProviderSnapshotManager["listModes"]>>;
   classifyMode: ReturnType<typeof vi.fn<ProviderSnapshotManager["classifyMode"]>>;
   resolveCreateConfig: ReturnType<typeof vi.fn<ProviderSnapshotManager["resolveCreateConfig"]>>;
+  supportsUnattendedCommandFloor: ReturnType<
+    typeof vi.fn<ProviderSnapshotManager["supportsUnattendedCommandFloor"]>
+  >;
   resolveDefaultModel: ReturnType<typeof vi.fn<ProviderSnapshotManager["resolveDefaultModel"]>>;
   getProviderDiagnostic: ReturnType<typeof vi.fn<ProviderSnapshotManager["getProviderDiagnostic"]>>;
   applyMutableProviderConfig: ReturnType<
@@ -283,6 +286,9 @@ export function createProviderSnapshotManagerStub(): {
     modeId: undefined,
     providerOptions: undefined,
   }));
+  const supportsUnattendedCommandFloor = vi.fn<
+    ProviderSnapshotManager["supportsUnattendedCommandFloor"]
+  >((provider) => provider === "claude" || provider === "opencode");
   const resolveDefaultModel = vi.fn<ProviderSnapshotManager["resolveDefaultModel"]>(
     async () => undefined,
   );
@@ -316,6 +322,7 @@ export function createProviderSnapshotManagerStub(): {
     listModes,
     classifyMode,
     resolveCreateConfig,
+    supportsUnattendedCommandFloor,
     resolveDefaultModel,
     getProviderDiagnostic,
     applyMutableProviderConfig,
@@ -343,6 +350,7 @@ export function createProviderSnapshotManagerStub(): {
     listModes,
     classifyMode,
     resolveCreateConfig,
+    supportsUnattendedCommandFloor,
     resolveDefaultModel,
     getProviderDiagnostic,
     applyMutableProviderConfig,

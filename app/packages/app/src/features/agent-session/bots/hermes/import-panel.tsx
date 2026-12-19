@@ -72,6 +72,14 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
           <Text style={settingsStyles.rowHint}>
             {t("botImport.paused", { count: draft.schedules.length })}
           </Text>
+          {draft.look ? (
+            <Text style={settingsStyles.rowHint} testID="bot-import-look">
+              {t("botImport.look", {
+                defaultValue: "Look: {{look}}",
+                look: [draft.look.avatarEmoji, draft.look.avatarColor].filter(Boolean).join(" "),
+              })}
+            </Text>
+          ) : null}
           {draft.schedules.map((schedule) => (
             <Text key={`schedule:${schedule.name}`} style={settingsStyles.rowHint}>
               {schedule.name} · {schedule.cron} · {t("botImport.disabled")}

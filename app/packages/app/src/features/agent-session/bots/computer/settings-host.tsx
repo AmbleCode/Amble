@@ -23,6 +23,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { styles } from "../styles";
 import { botsComputerSettingsKeys } from "./computer-pane-keys";
+import type { BotsCompanionView } from "./companion-view";
 
 const botsComputerPorts = { supports: supportsBotsComputer, request: requestBotsComputer };
 
@@ -40,6 +41,7 @@ export function BotComputerSettingsHost({
   leaveToRoute,
   close,
   section,
+  onOpenCompanion,
 }: {
   dot: Dot;
   /** The open conversation, or the Bot's newest; null when the Bot has none. */
@@ -49,6 +51,7 @@ export function BotComputerSettingsHost({
   leaveToRoute(destination: Parameters<typeof router.push>[0]): Promise<void>;
   close(): void;
   section?: "rules" | "runtime";
+  onOpenCompanion?(view: BotsCompanionView): void;
 }) {
   const active = useRetainedPanelActive();
   const { t } = useTranslation();
@@ -153,7 +156,11 @@ export function BotComputerSettingsHost({
     return (
       <>
         <BotComputerRules dotId={dotId} port={rulesPort(resolvedServerId)} active={active} />
-        <BotAutoReview port={autoReviewPort(resolvedServerId)} active={active} />
+        <BotAutoReview
+          serverId={resolvedServerId}
+          port={autoReviewPort(resolvedServerId)}
+          active={active}
+        />
       </>
     );
   }
@@ -171,6 +178,7 @@ export function BotComputerSettingsHost({
       automation={automation}
       rulesPort={section === "runtime" ? undefined : rulesPort}
       autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
+      onOpenCompanion={onOpenCompanion}
     />
   );
 }

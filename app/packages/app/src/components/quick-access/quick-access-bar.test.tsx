@@ -30,6 +30,12 @@ vi.mock("@/components/sidebar/sidebar-header-row", async () => {
     SidebarHeaderRow: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
   };
 });
+vi.mock("@/features/navigation/activity/hooks", () => ({
+  useActivityCounts: () => ({ total: 0 }),
+}));
+vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
+  useSharedAppsNavState: () => ({ available: true, count: 0 }),
+}));
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
   useSidebarNavActions: () => ({
     "new-workspace": { id: "new-workspace", testID: "sidebar-global-new-workspace" },

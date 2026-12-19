@@ -26,6 +26,8 @@ const SiteLoginSummarySchema = z.object({
   origin: z.string(),
   username: z.string(),
   savedAt: z.string(),
+  /** Present from hosts that support saved authenticator keys. */
+  hasTotp: z.boolean().optional(),
 });
 
 // Saved site sign-ins never include the password.

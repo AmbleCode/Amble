@@ -39,7 +39,20 @@ controls stay in the section header.
   Context or Usage. `usage.composerWindows` saves a window ID per source; weekly is the default.
   Usage details are read only while needed. There is no hosted-request counter.
 
+## Usage history tab (2026-12-18)
+
+`UsageModal` shows **Limits** and **History** tabs. History calls the core
+`usage.history.get.request` RPC (gated by `features.usageHistory`; `daemon.read`) and renders local
+transcript totals, estimated cost, cache savings, model/provider breakdowns and a recent-bucket
+chart. `usage-history-model.ts` owns the range windows and aggregation; `usage-history-panel.tsx`
+owns the presentation. The daemon feature lives at
+`packages/server/src/features/work-tracking/usage-history/` and scans local session files for
+Claude Code, Codex, OpenCode, Pi, Grok, Muse, Antigravity and Cursor. It is adapted from
+`matchy233/paseo-token-tally` (MIT); see that feature's `THIRD_PARTY_NOTICES.md`.
+
 ## Preferences
 
-`preferences.ts` is the shared shape plus `composerWindows`. The retired `sidebarResetDisplay` and
+`preferences.ts` is the shared shape plus `composerWindows`. Sidebar pins select one account's
+window by report ID; older saved pins without a report ID still match every account of the source
+and narrow to explicit account pins when one row is toggled. The retired `sidebarResetDisplay` and
 `sidebarBelowBar` fields are still parsed and kept when present, but nothing reads them.

@@ -127,6 +127,12 @@ export function exhaustedNotice(input: {
   return `${LYRE_ROUTING_DIAGNOSTIC_CODES.EXHAUSTED}: ${entryName(input.failed)} failed: ${failureClause(input)}. Every other entry in the routing list was tried or is unavailable.${reset}${consent} Your message is saved.`;
 }
 
-export function switchFailedNotice(input: { from: NoticeEntry; to: NoticeEntry }): string {
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCH_FAILED}: Could not switch from ${entryName(input.from)} to ${entryName(input.to)}. Check the routing list, then retry.`;
+export function switchFailedNotice(input: {
+  from: NoticeEntry;
+  to: NoticeEntry;
+  /** Another entry is tried right away, so the person has nothing to do yet. */
+  continuing?: boolean;
+}): string {
+  const next = input.continuing ? "Trying the next one." : "Check the routing list, then retry.";
+  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCH_FAILED}: Could not switch from ${entryName(input.from)} to ${entryName(input.to)}. ${next}`;
 }

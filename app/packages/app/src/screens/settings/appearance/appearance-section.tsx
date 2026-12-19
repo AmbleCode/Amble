@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { BuiltInToolsSection } from "./built-in-tools-section";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
@@ -23,7 +22,6 @@ import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry"
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
   buildFontFamilyOptions,
-  buildFontSizeOptions,
   fontPreviewFamily,
   matchFontFamilyOptionId,
   resolveFontFamilyLabel,
@@ -240,10 +238,6 @@ interface FontSizeRowProps {
   withBorder?: boolean;
   onChangeDraft: (value: string) => void;
   onCommit: () => string;
-  min: number;
-  max: number;
-  onPick: (value: number) => void;
-  /** Anchor for the row; its picker trigger is `<testID>-trigger`. */
   testID: string;
 }
 
@@ -255,9 +249,6 @@ function FontSizeRow({
   withBorder = true,
   onChangeDraft,
   onCommit,
-  min,
-  max,
-  onPick,
   testID,
 }: FontSizeRowProps) {
   const rowStyle = useFontRowStyle(withBorder);
@@ -266,28 +257,6 @@ function FontSizeRow({
     const committed = onCommit();
     inputRef.current?.replaceText(committed);
   }, [onCommit]);
-  const sizeOptions = useMemo<SelectFieldOption<number>[]>(
-    () =>
-      buildFontSizeOptions(min, max).map((option) => ({
-        id: option.id,
-        value: option.value,
-        label: option.label,
-      })),
-    [min, max],
-  );
-  const picked = draft.length > 0 ? Number.parseInt(draft, 10) : null;
-  const pickedDisplay = useMemo(
-    () => (picked === null ? null : { label: `${picked} px` }),
-    [picked],
-  );
-  const handlePick = useCallback(
-    (size: number) => {
-      onChangeDraft(String(size));
-      onPick(size);
-      inputRef.current?.replaceText(String(size));
-    },
-    [onChangeDraft, onPick],
-  );
 
   return (
     <View testID={testID} style={rowStyle.row}>
@@ -296,19 +265,6 @@ function FontSizeRow({
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
       <View style={styles.sizeField}>
-        <SelectField
-          label={title}
-          value={picked}
-          selectedDisplay={pickedDisplay}
-          options={sizeOptions}
-          onChange={handlePick}
-          placeholder={title}
-          emptyText={title}
-          searchable
-          size="sm"
-          field={false}
-          triggerTestID={`${testID}-trigger`}
-        />
         <TextInput
           ref={inputRef}
           initialValue={draft}
@@ -592,19 +548,6 @@ export function AppearanceSection() {
     setContentSizeDraft(value.replace(/[^\d]/g, ""));
   }, []);
 
-  const pickUiBaseSize = useCallback(
-    (uiBaseFontSize: number) => void updateSettings({ uiBaseFontSize }),
-    [updateSettings],
-  );
-  const pickContentSize = useCallback(
-    (contentFontSize: number) => void updateSettings({ contentFontSize }),
-    [updateSettings],
-  );
-  const pickCodeSize = useCallback(
-    (codeFontSize: number) => void updateSettings({ codeFontSize }),
-    [updateSettings],
-  );
-
   const commitUiBaseSize = useCallback(() => {
     const parsed = parseClampedFontSize(uiBaseSizeDraft, {
       min: MIN_UI_BASE_FONT_SIZE,
@@ -685,7 +628,6 @@ export function AppearanceSection() {
           <AgentTelemetrySetting />
         </View>
       </SettingsSection>
-      <BuiltInToolsSection />
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
       <SettingsSection
         title={t("settings.appearance.fonts.title")}
@@ -716,9 +658,6 @@ export function AppearanceSection() {
             withBorder={showInterfaceFontFamilyRow}
             onChangeDraft={handleUiBaseSizeChange}
             onCommit={commitUiBaseSize}
-            min={MIN_UI_BASE_FONT_SIZE}
-            max={MAX_UI_BASE_FONT_SIZE}
-            onPick={pickUiBaseSize}
             testID="settings-appearance-font-interface-size"
           />
           <FontSizeRow
@@ -728,9 +667,6 @@ export function AppearanceSection() {
             draft={contentSizeDraft}
             onChangeDraft={handleContentSizeChange}
             onCommit={commitContentSize}
-            min={MIN_CONTENT_FONT_SIZE}
-            max={MAX_CONTENT_FONT_SIZE}
-            onPick={pickContentSize}
             testID="settings-appearance-font-content-size"
           />
           <FontFamilyRow
@@ -754,9 +690,6 @@ export function AppearanceSection() {
             draft={codeSizeDraft}
             onChangeDraft={handleCodeSizeChange}
             onCommit={commitCodeSize}
-            min={MIN_CODE_FONT_SIZE}
-            max={MAX_CODE_FONT_SIZE}
-            onPick={pickCodeSize}
             testID="settings-appearance-font-code-size"
           />
         </View>

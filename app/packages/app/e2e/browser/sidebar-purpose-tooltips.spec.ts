@@ -90,7 +90,7 @@ for (const experienceMode of ["developer"] as const) {
           for (const testID of ["sidebar-search", "sidebar-global-new-workspace"]) {
             await expect(page.getByTestId(testID).filter({ visible: true })).toBeVisible();
           }
-          await navigation.getByTestId("sidebar-more").click();
+          await page.getByTestId("sidebar-more").filter({ visible: true }).click();
           const more = page.getByTestId("sidebar-mobile-more-content");
           for (const testID of ["sidebar-library", "sidebar-schedules"]) {
             await expect(more.getByTestId(testID)).toBeVisible();

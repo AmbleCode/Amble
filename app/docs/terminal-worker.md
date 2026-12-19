@@ -48,7 +48,7 @@ The worker writes `$PASEO_HOME/terminal-worker/<pid>.json` (owner-only) with its
 
 Never more than two workers run. A new worker launches only when none is current, none is incompatible and fewer than two run. The count comes from the records, so an unreachable worker counts, as does one whose socket probe is inconclusive, and one a cleanup could not confirm gone. When two run, the daemon starts with no current worker, and the first terminal created after one of them exits launches it.
 
-**The frozen envelope never changes across versions:** the frame format (4-byte length + `v8.serialize`), `hello`/`helloAck`, the `listTerminals` info fields and `shutdown`. That is what lets any daemon close any worker: a kill stop sends `shutdown` to a newer worker it cannot otherwise drive. Protocol 5 hard cuts unreleased protocols 1 through 4, including the acknowledgement-based replay contract: those workers are obsolete and close. For future versions, keep a previous-version adapter so the draining worker can still be driven, and drop the adapter for the version before that.
+**The frozen envelope never changes across versions:** the frame format (4-byte length + `v8.serialize`), `hello`/`helloAck`, the `listTerminals` info fields and `shutdown`. That is what lets any daemon close any worker: a kill stop sends `shutdown` to a newer worker it cannot otherwise drive. Protocol 5 hard cuts unreleased protocols 1 through 4, including the acknowledgement-based replay contract: those workers are obsolete and close. Protocol 8 adds the `explainActivity` request for the terminal `explain` diagnostic; v7 workers drain and do not receive that request (explain answers unavailable there). For future versions, keep a previous-version adapter so the draining worker can still be driven, and drop the adapter for the version before that.
 
 Tests stand up other versions with `PASEO_TERMINAL_WORKER_PROTOCOL_OVERRIDE`, read by the worker. It is test-only.
 
@@ -77,9 +77,17 @@ Each create carries the controlling daemon's environment and Amble CLI path (`ba
 
 ## Desktop
 
-Desktop app updates and version-mismatch restarts stop the daemon with "keep terminals" on macOS and Linux, through `daemon stop --keep-terminals` (the shutdown RPC; SIGTERM always means "stop and close"). A daemon that predates the feature cannot keep terminals: the CLI refuses before sending anything, and desktop logs that and stops it with its terminals closed.
+Desktop app updates and version-mismatch restarts stop the daemon with "keep terminals" on macOS, Linux and Windows, through `daemon stop --keep-terminals` (the shutdown RPC; SIGTERM always means "stop and close"). A daemon that predates the feature cannot keep terminals: the CLI refuses before sending anything, and desktop logs that and stops it with its terminals closed.
 
-On Windows every desktop stop closes terminals. In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`, and a surviving one would lock the install folder the NSIS update replaces. Restarts, crashes and npm self-updates keep terminals on Windows too.
+In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. On Windows a running executable locks the install folder the NSIS update replaces, so the worker runs from a copy of the executable beside its bundle and node-pty in the home's runtime directory, with the ICU data and V8 snapshot files it cannot start without (about 230 MB per copy); the copy is pruned with the rest of the runtime once no worker record names it. macOS and Linux can replace the installed app under a running worker. Restarts, crashes and npm self-updates keep terminals on every platform.
+
+## Turning survival off
+
+Set `AMBLE_TERMINAL_SURVIVAL=0` (the `LYRE_` / `PASEO_` spellings also work), or save `daemon.terminalSurvival: false` in `config.json`, and restart the daemon. The daemon then runs terminals in-process, closes any worker left by an earlier run at startup, and closes every terminal on every stop, restart or update. The environment value wins over the config file. Changing it is a restart-required config change.
+
+## Design reference
+
+The detached-owner live handoff model follows Herdr's live handoff (`src/server/handoff.rs` and the session-state docs, v0.9.5, Apache-2.0). Amble keeps one long-lived holder process and lets a replacement daemon reattach over an authenticated socket rather than passing PTY file descriptors across processes, which also works for Windows ConPTY.
 
 ## Known limits
 

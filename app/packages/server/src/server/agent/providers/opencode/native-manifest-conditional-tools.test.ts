@@ -68,6 +68,9 @@ const expectedNames = [
   "bot_browser_scroll",
   "read_bot_public_sources",
   "search_bot_public_sources",
+  "bot_feeds",
+  "connector_event_rules",
+  "read_bot_directory",
 ].sort();
 
 afterEach(() => {

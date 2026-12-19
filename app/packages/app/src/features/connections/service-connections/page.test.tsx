@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
@@ -347,6 +348,18 @@ vi.mock("@/desktop/hooks/use-integration-connections", () => ({
 
 const { ServiceConnectionsPage } = await import("./page");
 
+function renderPage(
+  serverId = "host",
+  props: Omit<React.ComponentProps<typeof ServiceConnectionsPage>, "serverId"> = {},
+) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <ServiceConnectionsPage serverId={serverId} {...props} />
+    </QueryClientProvider>,
+  );
+}
+
 function connection(
   patch: Partial<ServiceConnectionSummary> & Pick<ServiceConnectionSummary, "providerId">,
 ): ServiceConnectionSummary {
@@ -456,7 +469,7 @@ afterEach(cleanup);
 
 describe("ServiceConnectionsPage", () => {
   test("renders each service as a card in its category, installed services first", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByText("serviceConnections.categories.email")).toBeTruthy();
     expect(view.getByText("serviceConnections.categories.files")).toBeTruthy();
     const files = view.getByTestId("service-connections-group-files");
@@ -470,7 +483,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("the Connected filter keeps only installed services and names the count", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByTestId("service-connections-view-connected").textContent).toContain("2");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(cardIds(view.container).sort()).toEqual([
@@ -481,7 +494,7 @@ describe("ServiceConnectionsPage", () => {
 
   test("the Connected filter explains an empty list instead of looking broken", () => {
     fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(view.getByText("serviceConnections.noInstalled")).toBeTruthy();
   });
@@ -514,7 +527,7 @@ describe("ServiceConnectionsPage", () => {
         authKind: "token",
       }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.change(view.getByTestId("service-connections-search"), {
       target: { value: "drive" },
     });
@@ -526,7 +539,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("opening a card shows the application's identity, capability and vendor", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     const sheet = view.getByTestId("service-connection-sheet-gmail");
     expect(sheet.getAttribute("data-sheet")).toBe("Gmail");
@@ -543,7 +556,7 @@ describe("ServiceConnectionsPage", () => {
     fixture.connections = [
       connection({ providerId: "gmail", displayName: "Gmail", contentReadable }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     const sheet = view.getByTestId("service-connection-sheet-gmail");
     expect(within(sheet).queryByText("serviceConnections.sheet.authorizationOnly") !== null).toBe(
@@ -561,7 +574,7 @@ describe("ServiceConnectionsPage", () => {
         unavailableReason: "oauth_not_configured",
       }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-google-calendar"));
     expect(view.getByText("serviceConnections.unavailableReasons.oauthNotConfigured")).toBeTruthy();
     expect(view.getByText("serviceConnections.clientSetup.hint")).toBeTruthy();
@@ -581,7 +594,7 @@ describe("ServiceConnectionsPage", () => {
         unavailableReason: "oauth_not_configured",
       }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-google-calendar"));
     fireEvent.change(view.getByTestId("service-connection-google-calendar-client-id-input"), {
       target: { value: "  client-123  " },
@@ -593,7 +606,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("an OAuth card offers a pasted token and states the one-hour limit", async () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     // The manual token is the advanced path: nothing of it is on screen until asked for.
     expect(view.queryByTestId("service-connection-gmail-access-token-input")).toBeNull();
@@ -616,7 +629,7 @@ describe("ServiceConnectionsPage", () => {
       connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
     ];
     fixture.canStart = false;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     expect(view.getByTestId("service-connection-gmail-remote-sign-in")).toBeTruthy();
     expect(view.getByText("serviceConnections.remoteSignIn.title")).toBeTruthy();
@@ -633,7 +646,7 @@ describe("ServiceConnectionsPage", () => {
     ];
     fixture.canStart = false;
     fixture.signInRoute = { computerName: "Studio", ...route };
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     expect(view.getByText(`serviceConnections.remoteSignIn.${key}`)).toBeTruthy();
   });
@@ -642,7 +655,7 @@ describe("ServiceConnectionsPage", () => {
     fixture.connections = [
       connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     fireEvent.click(view.getByTestId("service-connection-gmail-action"));
     expect(fixture.startOAuth).toHaveBeenCalledWith("gmail");
@@ -660,7 +673,7 @@ describe("ServiceConnectionsPage", () => {
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       openFailed: false,
     };
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     fireEvent.click(view.getByTestId("service-connection-gmail-action"));
     expect(fixture.reopenSignIn).toHaveBeenCalled();
@@ -671,7 +684,7 @@ describe("ServiceConnectionsPage", () => {
       connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
     ];
     fixture.attempt = { kind: "failed", providerId: "gmail", code: "denied" };
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     expect(view.getByText("serviceConnections.oauth.denied")).toBeTruthy();
   });
@@ -687,7 +700,7 @@ describe("ServiceConnectionsPage", () => {
       connection({ providerId: "gmail", displayName: "Gmail", category: "email", status }),
     ];
     fixture.attempt = kind ? { kind, providerId: "gmail", code: "denied" } : null;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-gmail"));
     const card = within(view.getByTestId("sign-in-card"));
     expect(card.getByTestId(`service-connection-gmail-${action}`).textContent).toBe(label);
@@ -697,7 +710,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("a token service saves its access token inline and refreshes the list", async () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-github"));
     fireEvent.change(view.getByTestId("service-connection-github-token-input"), {
       target: { value: "ghp_example" },
@@ -711,7 +724,7 @@ describe("ServiceConnectionsPage", () => {
 
   test("a rejected token keeps the sheet open and shows the host message", async () => {
     fixture.saveToken.mockRejectedValueOnce(new Error("Slack tokens start with xoxb-."));
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-notion"));
     fireEvent.change(view.getByTestId("service-connection-notion-token-input"), {
       target: { value: "bad" },
@@ -722,7 +735,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("an installed token service disconnects through the integration RPC after confirmation", async () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-slack"));
     fireEvent.click(view.getByTestId("service-connection-slack-disconnect"));
     await Promise.resolve();
@@ -733,7 +746,7 @@ describe("ServiceConnectionsPage", () => {
 
   test("cancelling the confirmation leaves the connection alone", async () => {
     fixture.confirm = false;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-google-drive"));
     fireEvent.click(view.getByTestId("service-connection-google-drive-disconnect"));
     await Promise.resolve();
@@ -742,7 +755,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("an installed OAuth service can switch to another account", async () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-google-drive"));
     fireEvent.click(view.getByTestId("service-connection-google-drive-switch-account"));
     await vi.waitFor(() => expect(fixture.startOAuth).toHaveBeenCalledWith("google-drive"));
@@ -750,7 +763,7 @@ describe("ServiceConnectionsPage", () => {
   });
 
   test("an installed OAuth service disconnects through the connections RPC", async () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-google-drive"));
     fireEvent.click(view.getByTestId("service-connection-google-drive-disconnect"));
     await Promise.resolve();
@@ -762,7 +775,7 @@ describe("ServiceConnectionsPage", () => {
 
   test("keeps the chat-app connections reachable in every state", () => {
     fixture.supported = false;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByText("serviceConnections.unsupportedTitle")).toBeTruthy();
     expect(view.getByTestId("slack-agent")).toBeTruthy();
     expect(view.getByTestId("channel-agent")).toBeTruthy();
@@ -770,18 +783,18 @@ describe("ServiceConnectionsPage", () => {
 
   test("shows loading, error and empty states truthfully", () => {
     fixture.connections = [];
-    const empty = render(<ServiceConnectionsPage serverId="host" />);
+    const empty = renderPage("host");
     expect(empty.getByText("serviceConnections.emptyTitle")).toBeTruthy();
     empty.unmount();
 
     fixture.loading = true;
-    const loading = render(<ServiceConnectionsPage serverId="host" />);
+    const loading = renderPage("host");
     expect(loading.getByText("serviceConnections.loading")).toBeTruthy();
     loading.unmount();
     fixture.loading = false;
 
     fixture.isError = true;
-    const error = render(<ServiceConnectionsPage serverId="host" />);
+    const error = renderPage("host");
     expect(error.getByText("serviceConnections.errorTitle")).toBeTruthy();
   });
 });
@@ -823,7 +836,7 @@ describe("one app list", () => {
   });
 
   test("shows each app once and keeps catalogue-only categories", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getAllByTestId("service-connection-github")).toHaveLength(1);
     expect(view.getAllByTestId("service-connection-gmail")).toHaveLength(1);
     const finance = view.getByTestId("service-connections-group-app-finance");
@@ -837,7 +850,7 @@ describe("one app list", () => {
       agentApp("supabase", "Supabase", "Data"),
       agentApp("zz-future-app", "quill", "Data"),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByTestId("app-mark-brand-stripe")).toBeTruthy();
     expect(view.getByTestId("app-mark-logo-supabase")).toBeTruthy();
     expect(view.getByTestId("app-mark-initial-zz-future-app").textContent).toBe("Q");
@@ -848,7 +861,7 @@ describe("one app list", () => {
   });
 
   test("opens agent tools first and moves between the two sheets of one app", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-github"));
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
     // The account link is developer-adjacent detail: it sits behind the sheet's details toggle.
@@ -875,7 +888,7 @@ describe("one app list", () => {
         status: "not_connected",
       }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getAllByTestId("service-connection-gmail")[0]);
     const sheet = view.getByTestId("service-connection-sheet-gmail");
     expect(within(sheet).getByTestId("service-connection-gmail-action")).toBeTruthy();
@@ -889,7 +902,7 @@ describe("one app list", () => {
     fixture.connections = [
       connection({ providerId: "github", displayName: "GitHub", status: "connected" }),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connection-github"));
     expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
   });
@@ -899,7 +912,7 @@ describe("one app list", () => {
     fixture.agentRows = Array.from({ length: 12 }, (_, index) =>
       agentApp(`app-${index + 10}`, `App ${index + 10}`, "Finance"),
     );
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.queryByTestId("service-connection-app-21")).toBeNull();
     fireEvent.change(view.getByTestId("service-connections-search"), {
       target: { value: "app 21" },
@@ -916,7 +929,7 @@ describe("one app list", () => {
       agentApp("gmail", "Gmail", "Communication"),
       agentApp("acme", "Acme", "Work"),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByTestId("service-connections-popular")).toBeTruthy();
     expect(view.getByTestId("service-connection-popular-gmail")).toBeTruthy();
     expect(view.queryByTestId("service-connection-popular-acme")).toBeNull();
@@ -934,7 +947,7 @@ describe("one app list", () => {
       agentApp("gmail", "Gmail", "Communication"),
       agentApp("stripe", "Stripe", "Finance", "connected"),
     ];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.queryByTestId("service-connections-popular")).toBeNull();
   });
 
@@ -943,7 +956,7 @@ describe("one app list", () => {
     fixture.agentRows = Array.from({ length: 9 }, (_, index) =>
       agentApp(index === 0 ? "gmail" : `app-${index + 10}`, `App ${index}`, "Work"),
     );
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByTestId("service-connections-popular")).toBeTruthy();
     fireEvent.change(view.getByTestId("service-connections-search"), {
       target: { value: "app 3" },
@@ -956,7 +969,7 @@ describe("one app list", () => {
   test("counts an app connected through agent tools", () => {
     fixture.connections = [];
     fixture.agentRows = [agentApp("stripe", "Stripe", "Finance", "connected")];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(view.getByTestId("service-connections-view-connected").textContent).toContain("1");
   });
 
@@ -968,7 +981,7 @@ describe("one app list", () => {
     useSessionStore.setState({
       sessions: { free: { serverInfo: { hostTier: "free" } } },
     } as never);
-    const view = render(<ServiceConnectionsPage serverId="free" />);
+    const view = renderPage("free");
     expect(view.getByTestId("service-connections-paid-required")).toBeTruthy();
     expect(view.getByTestId("service-connection-stripe")).toBeTruthy();
     expect(view.queryByTestId("service-connection-gmail")).toBeNull();
@@ -985,7 +998,7 @@ describe("one app list", () => {
         "plan-host": { serverInfo: { hostTier: "free", features: { connectionsIncluded } } },
       },
     } as never);
-    const view = render(<ServiceConnectionsPage serverId="plan-host" />);
+    const view = renderPage("plan-host");
     expect(view.queryByTestId("service-connections-paid-required") !== null).toBe(gated);
   });
 });
@@ -1006,7 +1019,7 @@ describe("what the Connected tab holds", () => {
 
   test("counts and lists what has no app card, beside the connected apps", () => {
     fixture.others.items = [bitwarden];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(count(view)).toContain("3");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(fixture.others.refresh).toHaveBeenCalled();
@@ -1015,7 +1028,7 @@ describe("what the Connected tab holds", () => {
 
   test("tags a locked password manager, and Manage leads to its unlock", () => {
     fixture.others.items = [{ ...bitwarden, detail: { kind: "locked" } }];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(count(view)).toContain("3");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(view.getByText("serviceConnections.connected.lockedTag")).toBeTruthy();
@@ -1024,7 +1037,7 @@ describe("what the Connected tab holds", () => {
   });
 
   test("leaves every setup section to All connections", () => {
-    const view = render(<ServiceConnectionsPage serverId="host" setup={toolSetup} />);
+    const view = renderPage("host", { setup: toolSetup });
     const setup = ["slack-agent", "channel-agent", "password-managers", "tool-setup"];
     expect(setup.map((id) => hidden(view.getByTestId(id)))).toEqual([false, false, false, false]);
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
@@ -1034,21 +1047,21 @@ describe("what the Connected tab holds", () => {
   test("does not say there is nothing when only other connections exist", () => {
     fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
     fixture.others.items = [bitwarden];
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();
   });
 
   test("shows no count until every source has answered", () => {
     fixture.others.checking = true;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     expect(count(view)).toBe("serviceConnections.filters.connected");
   });
 
   test("says what could not be read instead of claiming there is nothing", () => {
     fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
     fixture.others.unchecked = true;
-    const view = render(<ServiceConnectionsPage serverId="host" />);
+    const view = renderPage("host");
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(view.getByText("serviceConnections.connected.unchecked")).toBeTruthy();
     expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();

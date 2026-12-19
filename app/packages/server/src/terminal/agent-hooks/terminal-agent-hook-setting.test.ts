@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,6 +27,7 @@ function createInstallEnv(root: string) {
     env: {
       CLAUDE_CONFIG_DIR: join(root, "claude"),
       CODEX_HOME: join(root, "codex"),
+      GROK_HOME: join(root, "grok"),
       OPENCODE_CONFIG_DIR: join(root, "opencode"),
     },
     homeDir: join(root, "home"),
@@ -36,6 +38,7 @@ function hookPaths(root: string) {
   return {
     claude: join(root, "claude", "settings.json"),
     codex: join(root, "codex", "hooks.json"),
+    grok: join(root, "grok", "hooks", "paseo-terminal-activity.json"),
     opencode: join(root, "opencode", "plugins", "paseo-terminal-activity.js"),
   };
 }
@@ -65,6 +68,7 @@ describe("applyTerminalAgentHookSetting", () => {
     const paths = hookPaths(root);
     expect(existsSync(paths.claude)).toBe(false);
     expect(existsSync(paths.codex)).toBe(false);
+    expect(existsSync(paths.grok)).toBe(false);
     expect(existsSync(paths.opencode)).toBe(false);
   });
 
@@ -77,6 +81,7 @@ describe("applyTerminalAgentHookSetting", () => {
     const paths = hookPaths(root);
     expect(existsSync(paths.claude)).toBe(true);
     expect(existsSync(paths.codex)).toBe(true);
+    expect(existsSync(paths.grok)).toBe(true);
     expect(existsSync(paths.opencode)).toBe(true);
   });
 
@@ -90,9 +95,11 @@ describe("applyTerminalAgentHookSetting", () => {
 
     await store.patch({ enableTerminalAgentHooks: true });
     expect(existsSync(paths.codex)).toBe(true);
+    expect(existsSync(paths.grok)).toBe(true);
     expect(existsSync(paths.opencode)).toBe(true);
 
     await store.patch({ enableTerminalAgentHooks: false });
+    expect(existsSync(paths.grok)).toBe(false);
     expect(existsSync(paths.opencode)).toBe(false);
   });
 });

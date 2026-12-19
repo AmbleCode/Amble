@@ -34,6 +34,14 @@ export const styles = StyleSheet.create(
     stacked: { flexDirection: "column", gap: theme.spacing[4] },
     list: { width: 260, gap: theme.spacing[2] },
     fullWidth: { width: "100%" },
+    // A label and its switch: the label wraps, the switch stays on its line.
+    switchRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: theme.spacing[3],
+    },
+    switchLabel: { flex: 1, minWidth: 0 },
     flexOne: { flex: 1, minWidth: 0 },
     detail: { flex: 1, minWidth: 0, gap: theme.spacing[4] },
     section: { gap: theme.spacing[3] },
@@ -382,6 +390,27 @@ export const styles = StyleSheet.create(
       maxWidth: 1120,
       alignSelf: "center",
     },
+    // A phone's sheet already insets this, so a second inset only narrows the pages.
+    libraryCompact: { padding: 0, gap: theme.spacing[4] },
+    libraryHeader: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[3] },
+    libraryHeading: { flex: 1, minWidth: 0, gap: theme.spacing[2] },
+    libraryActions: {
+      flexShrink: 0,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing[2],
+    },
+    // Search on its own line, then sorting and layout: a wrapping row with a flexible search is
+    // measured too short on a phone, and the row under it draws over the controls.
+    libraryToolsCompact: { flexDirection: "column", flexWrap: "nowrap", alignItems: "stretch" },
+    librarySort: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+    libraryEmpty: {
+      alignItems: "center",
+      gap: theme.spacing[3],
+      paddingVertical: theme.spacing[12],
+      paddingHorizontal: theme.spacing[6],
+    },
+    centered: { textAlign: "center" },
     libraryTitle: {
       color: theme.colors.foreground,
       fontSize: theme.fontSize["2xl"],
@@ -412,6 +441,7 @@ export const styles = StyleSheet.create(
       minHeight: 220,
       padding: theme.spacing[6],
     },
+    pageGridCardCompact: { flexDirection: "column", flexBasis: "100%", minWidth: 0 },
     pageCardHeading: { flexDirection: "row", justifyContent: "space-between", width: "100%" },
     pageIcon: {
       padding: theme.spacing[2],
@@ -432,14 +462,16 @@ export const styles = StyleSheet.create(
       borderColor: theme.colors.border,
     },
     documentArticle: {
-      flex: 1,
       width: "100%",
       maxWidth: 780,
       minWidth: 0,
       gap: theme.spacing[4],
-      padding: theme.spacing[6],
       alignSelf: "center",
     },
+    // Only beside an outline or chat: stacked on a phone, the page is as tall as its text.
+    documentArticleBeside: { flex: 1, padding: theme.spacing[6] },
+    // Beside the page on a wide window; above or below it, at full width, on a phone.
+    pageAsideCompact: { width: "100%", paddingHorizontal: 0, borderLeftWidth: 0 },
     documentTitle: {
       color: theme.colors.foreground,
       fontSize: theme.fontSize["4xl"],

@@ -21,6 +21,7 @@ vi.mock("@/runtime/host-runtime", () => {
     getSnapshot: () => ({ connectionStatus: "connected" }),
   };
   return {
+    useHostRuntimeConnectionStatus: () => "online",
     getHostRuntimeStore: () => runtime,
     isHostRuntimeConnected: () => true,
     useHostRuntimeClient: () => client,
@@ -29,19 +30,22 @@ vi.mock("@/runtime/host-runtime", () => {
     useHosts: () => [{ serverId: "host", label: "Selected computer" }],
   };
 });
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const actual = await importOriginal<object>();
   const getState = () => ({
     sessions: {
       host: { serverInfo: { features: { botWorkflows: state.workflowsSupported } } },
     },
   });
   return {
+    ...actual,
     useSessionStore: Object.assign((select: (value: object) => unknown) => select(getState()), {
       getState,
     }),
   };
 });
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string> = {}) =>
       key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name] ?? ""),
@@ -75,7 +79,11 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  return {
+    ...(await import("../../../../../test-stubs/react-native-svg-elements")),
+    ...components,
+    default: components.Svg,
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

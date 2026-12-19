@@ -121,8 +121,8 @@ test.describe("Settings acceptance", () => {
     test.setTimeout(120_000);
     await openSettingsRoot(page, 1280, 900);
     await page.goto("/settings/appearance");
-    // Sizes and fonts are all searchable comboboxes now; each reveal focuses the
-    // row's trigger, never a raw input.
+    // A size row is a number field and a font row is a searchable picker; each
+    // reveal focuses that row's own control.
     for (const [query, rowTestId] of [
       ["Interface size", "settings-appearance-font-interface-size"],
       ["Content size", "settings-appearance-font-content-size"],
@@ -131,7 +131,9 @@ test.describe("Settings acceptance", () => {
     ] as const) {
       await page.getByTestId("settings-search-input").fill(query);
       await page.getByTestId("settings-search-result-app-appearance").click();
-      const control = page.getByTestId(`${rowTestId}-trigger`);
+      const control = rowTestId.endsWith("-size")
+        ? page.getByTestId(rowTestId).locator("input")
+        : page.getByTestId(`${rowTestId}-trigger`);
       await expect(control).toBeFocused();
       await expect(control).toBeInViewport({ ratio: 1 });
     }

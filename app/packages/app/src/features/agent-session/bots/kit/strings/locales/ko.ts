@@ -349,6 +349,8 @@ export const ko: Readonly<Record<Source, string>> = {
   Back: "뒤로",
   "Hide computer view": "컴퓨터 화면 숨기기",
   "Watch computer": "컴퓨터 보기",
+  Files: "파일",
+  "Hide files": "파일 숨기기",
   "Open computer": "컴퓨터 열기",
   "Bot settings": "Bot 설정",
   Close: "닫기",
@@ -402,7 +404,6 @@ export const ko: Readonly<Record<Source, string>> = {
     "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
   More: "더보기",
   Spaces: "스페이스",
-  "Close Spaces": "스페이스 닫기",
   Space: "스페이스",
   "New Space": "새 스페이스",
   Projects: "프로젝트",
@@ -592,7 +593,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "{{name}}의 일정 재개",
   "Pause {{name}}'s schedule": "{{name}}의 일정 일시 중지",
   "More actions for {{name}}": "{{name}} 추가 작업",
-  "View {{name}}'s workspace": "{{name}}의 작업 공간 보기",
   "Projects for {{name}}": "{{name}}의 프로젝트",
   "Edit {{name}} settings": "{{name}} 설정 편집",
   "No bots yet": "아직 Bot이 없습니다",
@@ -622,4 +622,25 @@ export const ko: Readonly<Record<Source, string>> = {
     '"{0}"과(와) 일치하는 Bot이 {1}개입니다. 이름을 더 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "@{0} 뒤에 메시지를 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_EMPTY",
+  Templates: "템플릿",
+  "Browse templates": "템플릿 둘러보기",
+  "Change template": "템플릿 변경",
+  "Start from scratch": "처음부터 만들기",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "템플릿을 선택하면 Bot의 이름, 하는 일, 지침이 채워집니다. 만들기 전에 수정할 수 있습니다.",
+  "Business Intelligence": "비즈니스 인텔리전스",
+  "Plan My Day": "하루 계획",
+  "Meeting Briefing": "회의 브리핑",
+  "Status Update": "상태 업데이트",
+  "Deep Research": "심층 리서치",
+  "Watches competitors and your market, and reports what changed.":
+    "경쟁사와 시장을 지켜보고 달라진 점을 보고합니다.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "캘린더, 할 일, 메시지를 바탕으로 오늘의 명확한 계획을 세웁니다.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "회의 전에 짧은 브리핑을 준비해 바로 들어갈 수 있게 합니다.",
+  "Drafts a clear status update from the work you have shared.":
+    "공유한 작업을 바탕으로 명확한 상태 업데이트를 작성합니다.",
+  "Researches a question across sources and returns cited findings.":
+    "여러 출처에서 질문을 조사하고 인용된 결과를 반환합니다.",
 };

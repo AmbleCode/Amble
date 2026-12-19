@@ -2,7 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { ProfileSelector } from "@/desktop/browser/pane/profile-selector.electron";
 import { useToast } from "@/contexts/toast-context";
-import type { BrowserProfilesBridge } from "./contracts";
+import type { BrowserProfileColor, BrowserProfilesBridge } from "./contracts";
 import { useBrowserProfilesModel } from "./use-model";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { getDesktopHost } from "@/desktop/host";
@@ -58,7 +58,12 @@ function BrowserProfilePicker({
   const model = useBrowserProfilesModel(bridge, switchTarget.currentProfileId);
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const profiles = useMemo(
-    () => state.profiles.map(({ id, name }) => ({ slug: id, name, color: null })),
+    () =>
+      state.profiles.map(({ id, name, color }) => ({
+        slug: id,
+        name,
+        color: color ?? null,
+      })),
     [state.profiles],
   );
   const pick = useCallback(
@@ -79,10 +84,11 @@ function BrowserProfilePicker({
     [model, switchTarget, toast],
   );
   const create = useCallback(
-    async (name: string) => {
+    async (name: string, color: BrowserProfileColor) => {
       if (!switchTarget.isCurrent() || model.getState().busy)
         return "Browser profiles are busy. Try again.";
       model.setName(name);
+      model.setColor(color);
       await model.create();
       return model.getState().error;
     },

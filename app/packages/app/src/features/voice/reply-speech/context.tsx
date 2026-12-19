@@ -12,7 +12,7 @@ import { createDeviceSpeechPort } from "./port";
 import { createHostSpeechPort } from "./host-port";
 import { parseHostVoice } from "./host-voice";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
-import { replyToSpeechText } from "./speech-text";
+import { replyToSpokenSummary, replyToSpeechText } from "./speech-text";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { useTranslation } from "react-i18next";
 import type { ReplySpeechFailure } from "./failure";
@@ -106,7 +106,7 @@ export function ReplySpeechProvider({
       speakingId,
       toggle: (id, markdown) => controller.toggle(id, replyToSpeechText(markdown)),
       onReplyLanded: (id, markdown) => {
-        if (autoRead) controller.speak(id, replyToSpeechText(markdown));
+        if (autoRead) controller.speak(id, replyToSpokenSummary(markdown));
       },
       autoRead,
       speakLine: (id, text) => controller.speak(id, text),

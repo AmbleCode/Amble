@@ -1132,3 +1132,9 @@ when their size and SHA-256 still match it. A file that differs is reported as d
 that cannot be read as missing; both are refused with "not found", and the add-on reports its own
 code (for the Video Editor, `VIDEO_EDITOR_CAPTION_RUNTIME_MISSING`/`BLOCKED`). Reinstall Amble to
 restore the packaged files.
+
+## Local usage history
+
+`USAGE_HISTORY_READ_FAILED` labels a failed read of this host's local agent transcripts in the
+Usage modal's History tab. It carries the host or transport detail after the code. Refresh the
+tab, confirm the host is connected and its transcript directories are readable, then retry.

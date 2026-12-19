@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
+import { PaneNote } from "./settings/pane-fields";
 import { emptyBotsPolicy, BOT_CAPABILITIES, type Dot, type DotsData } from "./model";
 import { useChordsStyles } from "./styles";
 
@@ -14,7 +16,7 @@ export interface BotsPolicyActions {
 function capabilityHelp(ready: boolean | undefined, specialist: boolean): string {
   if (!ready) return "Not available yet. Choices are kept.";
   return specialist
-    ? "New chats only. Bots defaults also apply."
+    ? "Applies to this bot's chats in its Spaces. Connected apps start with a new chat. Bots defaults also apply."
     : "Defaults for new bots. Each bot can be stricter.";
 }
 const capabilityLabels = {
@@ -65,18 +67,19 @@ export function BotsPolicyControls({
   return (
     <View style={styles.section}>
       {!dot && heading && <Text style={styles.title}>{t("Capabilities")}</Text>}
-      {BOT_CAPABILITIES.map((key) => (
-        <View key={key} style={styles.between}>
-          <Text style={styles.text}>{t(capabilityLabels[key])}</Text>
-          <Switch
-            accessibilityLabel={t(`${dot ? "Specialist" : "Bots"} ${capabilityLabels[key]}`)}
-            value={policy[key]}
-            disabled={!actions.policyReady}
-            onValueChange={capabilityHandlers.get(key)}
-          />
-        </View>
-      ))}
-      <Text style={styles.muted}>{t(capabilityHelp(actions.policyReady, Boolean(dot)))}</Text>
+      <SettingsCard>
+        {BOT_CAPABILITIES.map((key) => (
+          <SettingsRow key={key} label={t(capabilityLabels[key])}>
+            <Switch
+              accessibilityLabel={t(`${dot ? "Specialist" : "Bots"} ${capabilityLabels[key]}`)}
+              value={policy[key]}
+              disabled={!actions.policyReady}
+              onValueChange={capabilityHandlers.get(key)}
+            />
+          </SettingsRow>
+        ))}
+        <PaneNote>{t(capabilityHelp(actions.policyReady, Boolean(dot)))}</PaneNote>
+      </SettingsCard>
     </View>
   );
 }

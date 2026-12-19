@@ -17,7 +17,10 @@ import {
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
 import { z } from "zod";
-import { ComputerUseBotsRequestSchema } from "./computer-use-bots.js";
+import {
+  ComputerUseBotsRequestSchema,
+  ComputerUseRemoteDesktopRequestSchema,
+} from "./computer-use-bots.js";
 import { createHash } from "node:crypto";
 import { ownerRequest } from "./owner-channel.js";
 import {
@@ -104,15 +107,17 @@ function accountRelayMatchesIdentity(offer: RemoteOffer, relayOffer?: RemoteOffe
 export function forgetAccountOwnerHosts(
   retirePreviews: (serverId: string) => void,
   accessToken?: string,
+  onForgetHost?: (serverId: string) => void,
 ): Promise<void> {
   accountOwnerCleanup = accountOwnerCleanup
     .catch(() => {})
-    .then(() => removeAccountOwnerHosts(retirePreviews, accessToken));
+    .then(() => removeAccountOwnerHosts(retirePreviews, accessToken, onForgetHost));
   return accountOwnerCleanup;
 }
 async function removeAccountOwnerHosts(
   retirePreviews: (serverId: string) => void,
   accessToken?: string,
+  onForgetHost?: (serverId: string) => void,
 ): Promise<void> {
   const records = ownerConnections();
   const accountRecords = [];
@@ -150,7 +155,10 @@ async function removeAccountOwnerHosts(
     }
   }
   const removals = accountRecords.map((record) => {
-    if (forgetOwner(record.offer.serverId, record)) retirePreviews(record.offer.serverId);
+    if (forgetOwner(record.offer.serverId, record)) {
+      retirePreviews(record.offer.serverId);
+      onForgetHost?.(record.offer.serverId);
+    }
     return ownerRequest(
       record.offer,
       { type: "lyre.owner.revoke", credential: record.credential },
@@ -187,6 +195,7 @@ export function registerRemoteOwnerIpc(
    */
   accountAuthorization: () => { accessToken: string } | null = () => null,
   authorizeHostAdmission?: (offer: RemoteOffer) => Promise<AccountHostAdmission>,
+  onForgetHost?: (serverId: string) => void,
 ) {
   startDirectPairingNotifications();
   const discoveryUnsubscribes = new Map<number, () => void>();
@@ -235,6 +244,14 @@ export function registerRemoteOwnerIpc(
             action: z.literal("approve"),
             label: z.string().trim().min(1).max(80),
             toggles: DeviceTogglesSchema.optional(),
+            // COMPAT(deviceInvitationPermissions): added in v0.2.7, optional until 2027-06-30.
+            permissions: DevicePermissionsSchema.optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("permissions"),
           })
           .strict(),
         z
@@ -452,6 +469,14 @@ export function registerRemoteOwnerIpc(
   });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");
+    const remote = ComputerUseRemoteDesktopRequestSchema.safeParse(input);
+    if (remote.success) {
+      if ("readRemoteDesktop" in remote.data)
+        return requestLocalOwner("computer-use", "/remote-desktop");
+      return requestLocalOwner("computer-use", "/remote-desktop", {
+        enabled: remote.data.remoteDesktopEnabled,
+      });
+    }
     const bots = ComputerUseBotsRequestSchema.safeParse(input);
     if (bots.success) {
       if ("listBots" in bots.data) return requestLocalOwner("computer-use", "/bots");
@@ -475,6 +500,42 @@ export function registerRemoteOwnerIpc(
       .object({ apps: z.array(z.string().max(200)).max(1000) })
       .parse(await requestLocalOwner("computer-use", "/apps"));
     return result;
+  });
+  handle("computerUseTalk", (input) => {
+    const request = z
+      .object({
+        action: z.literal("request"),
+        command: z.string().max(2100),
+        app: z.string().max(120),
+        mode: z.enum(["dry-run", "live"]),
+      })
+      .strict()
+      .safeParse(input);
+    if (request.success)
+      return requestLocalOwner("computer-use", "/talk", {
+        command: request.data.command,
+        app: request.data.app,
+        mode: request.data.mode,
+      });
+    const confirm = z
+      .object({
+        action: z.literal("confirm"),
+        token: z.string().min(1).max(120),
+        approve: z.boolean(),
+      })
+      .strict()
+      .safeParse(input);
+    if (confirm.success)
+      return requestLocalOwner("computer-use", "/talk/confirm", {
+        token: confirm.data.token,
+        approve: confirm.data.approve,
+      });
+    const stop = z
+      .object({ action: z.literal("stop") })
+      .strict()
+      .safeParse(input);
+    if (stop.success) return requestLocalOwner("computer-use", "/talk/stop", {});
+    throw new Error("COMPUTER_USE_REQUEST_INVALID");
   });
   handle("publicLinks", (input) => {
     if (input === undefined) return requestLocalOwner("public-links", "/");
@@ -658,6 +719,7 @@ export function registerRemoteOwnerIpc(
       }
     }
     forgetOwner(serverId);
+    onForgetHost?.(serverId);
     return { removed: true };
   });
   handle("discoverHosts", () => discoverNearbyHosts());

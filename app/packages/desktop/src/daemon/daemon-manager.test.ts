@@ -194,6 +194,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
 vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolvePackagedFastlaneToolchainDir: mocks.resolvePackagedFastlaneToolchainDir,
+  resolvePackagedBaguetteDir: vi.fn(() => null),
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
     entryPath: path.join(mocks.paseoHome, "daemon.js"),
     execArgv: [],
@@ -1336,14 +1337,13 @@ describe("desktop stops and terminals", () => {
     "restart",
   ];
 
-  it("keeps terminals only for an app update or version-mismatch restart, never on Windows", () => {
-    for (const platform of ["darwin", "linux"] as const) {
+  it("keeps terminals only for an app update or version-mismatch restart, on every platform", () => {
+    for (const platform of ["darwin", "linux", "win32"] as const) {
       expect(reasons.filter((reason) => keepsTerminalsOnStop(reason, platform))).toEqual([
         "app_update",
         "version_mismatch",
       ]);
     }
-    expect(reasons.filter((reason) => keepsTerminalsOnStop(reason, "win32"))).toEqual([]);
   });
 
   function stopHarness(runCliJson: (args: string[]) => Promise<unknown>) {

@@ -16,7 +16,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "To {{name}}",
     delegateAction: "Hand off",
     delegateCancel: "Cancel",
-    delegateAttachments: "Hand-offs are text only. Remove the attachments first.",
     delegateNeedsBody: "Add a message to hand off.",
     delegateTags: "Remove the @ mention to hand off to {{name}}.",
     delegateNoChat: "{{name}} has no chat yet. Open {{name}} in Bots and send a first message.",
@@ -48,7 +47,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "إلى {{name}}",
     delegateAction: "تسليم",
     delegateCancel: "إلغاء",
-    delegateAttachments: "التسليم نصّي فقط. أزل المرفقات أولًا.",
     delegateNeedsBody: "أضف رسالة لتسليمها.",
     delegateTags: "أزل الإشارة @ لتسليم العمل إلى {{name}}.",
     delegateNoChat: "ليس لدى {{name}} محادثة بعد. افتح {{name}} في Bots وأرسل رسالة أولى.",
@@ -81,7 +79,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "A {{name}}",
     delegateAction: "Pasar",
     delegateCancel: "Cancelar",
-    delegateAttachments: "Los traspasos son solo texto. Quita primero los archivos adjuntos.",
     delegateNeedsBody: "Escribe un mensaje para pasar.",
     delegateTags: "Quita la mención @ para pasar a {{name}}.",
     delegateNoChat: "{{name}} aún no tiene chat. Abre {{name}} en Bots y envía un primer mensaje.",
@@ -114,7 +111,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "À {{name}}",
     delegateAction: "Confier",
     delegateCancel: "Annuler",
-    delegateAttachments: "Une passation est en texte seul. Retirez d'abord les pièces jointes.",
     delegateNeedsBody: "Écrivez un message à confier.",
     delegateTags: "Retirez la mention @ pour confier à {{name}}.",
     delegateNoChat:
@@ -148,7 +144,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "宛先: {{name}}",
     delegateAction: "渡す",
     delegateCancel: "キャンセル",
-    delegateAttachments: "引き継ぎはテキストのみです。先に添付を外してください。",
     delegateNeedsBody: "渡すメッセージを入力してください。",
     delegateTags: "{{name}}に渡すには @ のメンションを外してください。",
     delegateNoChat:
@@ -181,7 +176,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "받는 Bot: {{name}}",
     delegateAction: "맡기기",
     delegateCancel: "취소",
-    delegateAttachments: "인계는 텍스트만 됩니다. 첨부를 먼저 제거하세요.",
     delegateNeedsBody: "맡길 메시지를 입력하세요.",
     delegateTags: "{{name}}에게 맡기려면 @ 멘션을 지우세요.",
     delegateNoChat:
@@ -215,7 +209,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "Para {{name}}",
     delegateAction: "Entregar",
     delegateCancel: "Cancelar",
-    delegateAttachments: "Entregas são só texto. Remova os anexos primeiro.",
     delegateNeedsBody: "Escreva uma mensagem para entregar.",
     delegateTags: "Remova a menção @ para entregar a {{name}}.",
     delegateNoChat:
@@ -249,7 +242,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "Кому: {{name}}",
     delegateAction: "Передать",
     delegateCancel: "Отмена",
-    delegateAttachments: "Передача — только текст. Сначала уберите вложения.",
     delegateNeedsBody: "Добавьте сообщение для передачи.",
     delegateTags: "Уберите упоминание @, чтобы передать Боту {{name}}.",
     delegateNoChat:
@@ -284,7 +276,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "Кому: {{name}}",
     delegateAction: "Передати",
     delegateCancel: "Скасувати",
-    delegateAttachments: "Передача — лише текст. Спершу приберіть вкладення.",
     delegateNeedsBody: "Додайте повідомлення для передачі.",
     delegateTags: "Приберіть згадку @, щоб передати Боту {{name}}.",
     delegateNoChat:
@@ -317,7 +308,6 @@ export const botsReviewDelegateResources = {
     delegateCurrent: "交给 {{name}}",
     delegateAction: "交办",
     delegateCancel: "取消",
-    delegateAttachments: "交接只支持文字。请先移除附件。",
     delegateNeedsBody: "请输入要交办的消息。",
     delegateTags: "要交给 {{name}}，请先去掉 @ 提及。",
     delegateNoChat: "{{name}} 还没有对话。请在 Bots 中打开 {{name}} 并先发一条消息。",

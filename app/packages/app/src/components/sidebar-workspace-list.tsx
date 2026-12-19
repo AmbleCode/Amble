@@ -96,6 +96,10 @@ import {
   type ProjectGroup,
 } from "@/stores/project-groups-store";
 import { PROJECT_GROUP_MENU_PAGE_ID } from "@/components/sidebar/project-group-menu";
+import {
+  CHAT_HOST_FILTER_MENU_PAGE_ID,
+  useChatHostFilterMenu,
+} from "@/components/sidebar/chat-host-filter-menu";
 import { ProjectGroupHeaderRow } from "@/components/sidebar/project-group-header-row";
 import {
   ProjectGroupDragCell,
@@ -558,6 +562,7 @@ function ProjectKebabMenu({
 }) {
   const { t } = useTranslation();
   const groupMenu = useProjectGroupMenuModel(projectViewKey);
+  const chatHostMenu = useChatHostFilterMenu(projectViewKey);
   return (
     <DropdownMenu compactMode="sheet">
       <DropdownMenuTrigger
@@ -572,7 +577,7 @@ function ProjectKebabMenu({
       <DropdownMenuContent
         align="end"
         width={220}
-        pages={groupMenu.pages}
+        pages={[...groupMenu.pages, ...chatHostMenu.pages]}
         sheetTitle={t("sidebar.project.actions.menu")}
       >
         <ProjectMenuItems
@@ -675,6 +680,7 @@ function ProjectMenuItems({
     [setLabelGrouping, projectViewKey, labelGrouping],
   );
   const localDaemonServerId = useLocalDaemonServerId();
+  const chatHostMenu = useChatHostFilterMenu(projectViewKey);
   const handleOpenProjectSettings = useCallback(() => {
     if (!settingsTarget) return;
     router.navigate(buildProjectSettingsRoute(settingsTarget.serverId, settingsTarget.projectId));
@@ -707,6 +713,27 @@ function ProjectMenuItems({
         projectViewKey={projectViewKey}
         groupMenu={groupMenu}
       />
+      {chatHostMenu.enabled ? (
+        surface === "context" ? (
+          <ContextMenuSubTrigger
+            id={CHAT_HOST_FILTER_MENU_PAGE_ID}
+            value={chatHostMenu.value}
+            indicator={chatHostMenu.active}
+            testID={`sidebar-chat-host-filter-menu-${projectViewKey}`}
+          >
+            {t("sidebar.chatHostFilter.label")}
+          </ContextMenuSubTrigger>
+        ) : (
+          <DropdownMenuSubTrigger
+            id={CHAT_HOST_FILTER_MENU_PAGE_ID}
+            value={chatHostMenu.value}
+            indicator={chatHostMenu.active}
+            testID={`sidebar-chat-host-filter-menu-${projectViewKey}`}
+          >
+            {t("sidebar.chatHostFilter.label")}
+          </DropdownMenuSubTrigger>
+        )
+      ) : null}
       {currentGroup ? (
         <ProjectMenuItem
           surface={surface}
@@ -1065,6 +1092,7 @@ function ProjectHeaderRow({
   const projectPath = resolveSidebarProjectLocalPath(project, localDaemonServerId);
   const settingsTarget = project.hosts[0] ?? null;
   const groupMenu = useProjectGroupMenuModel(project.viewKey);
+  const chatHostMenu = useChatHostFilterMenu(project.viewKey);
   const handleBeginWorkspaceSetup = useCallback(() => {
     if (!worktreeTarget) {
       return;
@@ -1210,7 +1238,7 @@ function ProjectHeaderRow({
       <ContextMenuContent
         align="start"
         width={220}
-        pages={groupMenu.pages}
+        pages={[...groupMenu.pages, ...chatHostMenu.pages]}
         testID={`sidebar-project-context-menu-${project.viewKey}`}
       >
         <ProjectMenuItems
@@ -3085,7 +3113,8 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 0,
   },
   listContent: {
-    paddingHorizontal: theme.spacing[2],
+    paddingLeft: { xs: 0, md: theme.spacing[2] },
+    paddingRight: theme.spacing[2],
     // Optical inset: aligns the visible Pinned/Workspaces glyph edge with the
     // Schedules icon across the divider; their layout boxes have different insets.
     paddingTop: 2,
@@ -3127,7 +3156,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     userSelect: "none",
   },
   newWorkspaceGhostRowHovered: {
@@ -3187,7 +3216,7 @@ const styles = StyleSheet.create((theme) => ({
   projectRowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: { xs: 14, md: theme.spacing[2] },
     flex: 1,
     minWidth: 0,
   },

@@ -1,6 +1,8 @@
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
+import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -24,9 +26,13 @@ import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
+import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
+import { worktreeDirectoryResources } from "./worktree-directory";
+import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
+import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
 import { cloudUsageResources } from "./cloud-usage";
@@ -41,17 +47,26 @@ import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
+import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -151,9 +166,13 @@ const ukBase = {
   replySpeed: replySpeedResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
+  botCostHistory: botCostHistoryResources.uk,
   agentLimit: agentLimitResources.uk,
+  worktreeDirectory: worktreeDirectoryResources.uk,
+  agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
+  orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
   cloudUsage: cloudUsageResources.uk,
@@ -164,8 +183,11 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  talkControl: talkControlResources["uk"],
+  agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
+  botsHandoffRules: botsHandoffRulesResources["uk"],
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
@@ -175,11 +197,19 @@ const ukBase = {
   botsCheckIns: botsCheckInsResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
   chatExport: chatExportResources["uk"],
+  quotes: quotesResources["uk"],
+  promptSuggestions: promptSuggestionsResources["uk"],
+  restartRecovery: restartRecoveryResources["uk"],
+  turnWorkLog: turnWorkLogResources["uk"],
+  promptCache: promptCacheResources["uk"],
+  draftGuesses: draftGuessesResources["uk"],
   activityAnswer: activityAnswerResources["uk"],
   botsAppMemory: botsAppMemoryResources["uk"],
   botsAskLog: botsAskLogResources["uk"],
   botsGenerative: botsGenerativeResources["uk"],
+  workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -1327,13 +1357,13 @@ const ukBase = {
       insertAndSend: "Вставити транскрипцію й надіслати",
       failed: "Помилка диктування: {{error}}",
       failedRetry: "Помилка диктування. Торкніться, щоб повторити.",
-      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveStarted: "Триває диктування. Слова з’являються в повідомленні в міру розпізнавання.",
       liveDone: "Диктування додало {{count}} слова.",
       liveDone_one: "Диктування додало {{count}} слово.",
       liveDone_few: "Диктування додало {{count}} слова.",
       liveDone_many: "Диктування додало {{count}} слів.",
       liveDone_other: "Диктування додало {{count}} слова.",
-      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
+      liveFailedKept: "Диктування не вдалося. Уже розпізнані слова залишено в повідомленні.",
     },
     question: {
       responseFailed: "Не вдалося надіслати відповідь. Спробуйте ще раз.",
@@ -2347,6 +2377,10 @@ const ukBase = {
     },
   },
   sidebar: {
+    chatHostFilter: {
+      label: "Комп’ютери",
+      all: "Усі комп’ютери",
+    },
     mobile: {
       workspaces: "Робочі простори",
       new: "Нове",
@@ -2609,6 +2643,9 @@ const ukBase = {
     errors: {
       hostDisconnected: "Хост не під'єднано",
       createWorktreeFailed: "Не вдалося створити worktree",
+      lowDiskBlocked:
+        "Недостатньо вільного місця на диску для нового worktree. Звільніть місце або все одно створіть його.",
+      createAnyway: "Все одно створити",
       composerStateRequired: "Потрібен стан поля повідомлення",
       selectModel: "Виберіть модель",
       requestKeyConflict:
@@ -6759,6 +6796,33 @@ const ukBase = {
           "Не вдалося зберегти налаштування. Ваші зміни збережено в чернетці; спробуйте ще раз.",
       },
       connections: {
+        openRouterRouting: {
+          title: "Маршрутизація OpenRouter",
+          hint: "Необов’язкові налаштування провайдерів і закріплення для моделей, збережені з цим ключем. Застосовуються лише до запитів OpenRouter.",
+          sortBy: "Сортувати за",
+          default: "Типово",
+          price: "Ціна",
+          throughput: "Пропускна здатність",
+          latency: "Затримка",
+          partition: "Поділ",
+          model: "За моделлю",
+          none: "Без поділу",
+          only: "Використовувати лише провайдерів",
+          listHint: "По одному ідентифікатору провайдера в рядку або через кому.",
+          ignore: "Ігнорувати провайдерів",
+          order: "Порядок провайдерів",
+          requireParameters: "Вимагати підтримку параметрів",
+          require: "Вимагати",
+          doNotRequire: "Не вимагати",
+          dataCollection: "Збір даних",
+          allow: "Дозволити",
+          deny: "Заборонити",
+          allowFallbacks: "Дозволити резервні варіанти",
+          doNotAllow: "Не дозволяти",
+          modelOverrides: "Окремі налаштування моделей (необов’язково)",
+          modelOverridesHint:
+            "По одній моделі в рядку: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Дії для {{name}}",
         title: "З’єднання",
         description: "Підключіть облікові записи моделей, доступні агентам",
@@ -6791,6 +6855,9 @@ const ukBase = {
         saveError: "Не вдалося зберегти інструмент. {{diagnostic}}",
         retry: "Повторити",
         row: {
+          toolFilter: "Інструменти: {{filter}}",
+          toolFilterInclude: "Лише {{tools}}",
+          toolFilterExclude: "Без {{tools}}",
           localSubtitle: "Локальна команда · {{command}}",
           remoteSubtitle: "Віддалений · {{host}}",
           local: "Локальна команда",
@@ -6816,6 +6883,13 @@ const ukBase = {
           remoteBody: "Підключається до URL (HTTP або SSE).",
         },
         field: {
+          toolFilterInclude: "Лише ці інструменти (необов’язково)",
+          toolFilterExclude: "Виключити інструменти (необов’язково)",
+          toolFilterHint:
+            "По одній назві інструмента або шаблону в рядку, до 64 шаблонів. Використовуйте * як підстановний знак, наприклад search_*.",
+          toolFilterExcludeHint:
+            "Виключені інструменти приховано, навіть якщо вони відповідають списку дозволених.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Назва",
           nameHint: "Агенти бачать цю назву.",
           namePlaceholder: "github",
@@ -6848,6 +6922,16 @@ const ukBase = {
           alwaysLoadHint:
             "Лише Claude. Пропускає пошук інструментів і використовує більше контексту.",
         },
+        launchDiff: {
+          title: "Це змінить підключення під час наступного запуску",
+          hint: "Збережені сервери та вже запущені агенти зберігають поточне підключення до наступного запуску.",
+          transport: "Тип підключення: {{before}} -> {{after}}",
+          command: "Команда: {{before}} -> {{after}}",
+          url: "URL сервера: {{before}} -> {{after}}",
+          alwaysLoad: "Завжди завантажувати: {{before}} -> {{after}}",
+          toolFilter: "Фільтр інструментів: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Ця команда запускається на {{computer}} від вашого облікового запису щоразу, коли запускається агент. Додавайте лише інструменти, яким довіряєте.",
@@ -6863,6 +6947,8 @@ const ukBase = {
           urlInsecure: "Використовуйте HTTPS. Звичайний HTTP дозволено лише для localhost.",
           secretKeyInvalid: "Введіть коректну назву для цього запису.",
           secretValueRequired: "Введіть значення або вилучіть рядок.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Додати інструмент",

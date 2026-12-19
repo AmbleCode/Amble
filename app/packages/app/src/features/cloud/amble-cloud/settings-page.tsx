@@ -1,8 +1,10 @@
+import { useCallback, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useRouter } from "expo-router";
-import { SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsRow } from "@/components/settings";
+import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { Button } from "@/components/ui/button";
 import {
   useAccountServiceState,
@@ -15,6 +17,7 @@ import {
 } from "@/features/cloud/cloud-workspaces";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { BringYourOwnCloud } from "./bring-your-own-cloud";
+import { HostedCloudGuide } from "./hosted-guide";
 import { CloudSubscriptionSlot } from "./subscription-slot";
 
 /**
@@ -33,94 +36,72 @@ function useHostedCloudLocked(account: AccountSignedInState): boolean {
   return cloud !== "active" && cloud !== "ending" && cloud !== "included";
 }
 
-function HostedCloudLocked() {
-  const { t } = useTranslation();
-  return (
-    <SettingsSection title={t("ambleCloud.title")} heading={false}>
-      <SettingsPlainRows>
-        <SettingsRow
-          label={t("ambleCloud.upgradeRequired")}
-          hint={t("ambleCloud.upgradeRequiredHint")}
-          testID="amble-cloud-upgrade-required"
-        />
-      </SettingsPlainRows>
-    </SettingsSection>
-  );
-}
-
 /** No account services in this build: say so rather than offer a sign-in that cannot work. */
 function HostedCloudUnconfigured() {
   const { t } = useTranslation();
   return (
-    <SettingsSection title={t("ambleCloud.title")} heading={false}>
-      <SettingsPlainRows>
-        <SettingsRow
-          label={t("ambleCloud.unconfiguredTitle", {
-            defaultValue: "Hosted Amble Cloud isn't available in this build",
-          })}
-          hint={t("ambleCloud.unconfiguredHint", {
-            defaultValue:
-              "Account services are not configured, so there is nothing to sign in to or buy. You can still use your own cloud below.",
-          })}
-          testID="amble-cloud-unconfigured"
-        />
-      </SettingsPlainRows>
-    </SettingsSection>
+    <SettingsPlainRows>
+      <SettingsRow
+        label={t("ambleCloud.unconfiguredTitle", {
+          defaultValue: "Hosted Amble Cloud isn't available in this build",
+        })}
+        hint={t("ambleCloud.unconfiguredHint", {
+          defaultValue:
+            "This build can't sign in to an Amble account. You can still use your own cloud below.",
+        })}
+        testID="amble-cloud-unconfigured"
+      />
+    </SettingsPlainRows>
   );
 }
 
-/** Signed out: one line and the existing Account sign-in entry replace every hosted control. */
-function HostedCloudSignedOut() {
+/** Signed out: the existing Account sign-in entry replaces every hosted control. */
+function SignInAction() {
   const { t } = useTranslation();
   const router = useRouter();
+  const openAccount = useCallback(
+    () => router.push(buildSettingsSectionRoute("account")),
+    [router],
+  );
   return (
-    <SettingsSection title={t("ambleCloud.title")} heading={false}>
-      <SettingsPlainRows>
-        <SettingsRow
-          label={t("ambleCloud.signedOutTitle", {
-            defaultValue: "Sign in to use hosted cloud",
-          })}
-          hint={t("ambleCloud.signedOutHint", {
-            defaultValue:
-              "Hosted cloud computers and the subscription belong to your Amble account.",
-          })}
-          testID="amble-cloud-signed-out-hosted"
-          stackOnCompact
-        >
-          <Button
-            variant="outline"
-            shape="round"
-            size="sm"
-            onPress={() => router.push(buildSettingsSectionRoute("account"))}
-            testID="amble-cloud-sign-in"
-          >
-            {t("ambleCloud.signedOutAction", { defaultValue: "Open Account settings" })}
-          </Button>
-        </SettingsRow>
-      </SettingsPlainRows>
-    </SettingsSection>
+    <View style={styles.action} testID="amble-cloud-signed-out-hosted">
+      <Button variant="default" onPress={openAccount} testID="amble-cloud-sign-in">
+        {t("ambleCloud.setup.signInAction")}
+      </Button>
+    </View>
   );
 }
+
+const SIGN_IN = <SignInAction />;
+const UPGRADE = <CloudSubscriptionSlot placement="step" />;
+const UNCONFIGURED = <HostedCloudUnconfigured />;
+
+/** The last step before a cloud computer exists; its control belongs to cloud-workspaces. */
+function TurnOnGuide({ action }: { action: ReactNode }) {
+  const cloud = useUpgrade().status?.cloud?.state;
+  return (
+    <HostedCloudGuide
+      stage="turn-on"
+      planConfirmed={cloud === "active" || cloud === "ending" || cloud === "included"}
+      action={action}
+    />
+  );
+}
+const renderSetup = (control: ReactNode) => <TurnOnGuide action={control} />;
 
 export default function SettingsPage(props: CloudComputersSettingsProps) {
   const service = useAccountServiceState();
   const account = service === "unconfigured" ? "signed-out" : service;
   const locked = useHostedCloudLocked(account);
   let hosted;
-  if (service === "unconfigured") hosted = <HostedCloudUnconfigured />;
-  else if (account === "signed-out") hosted = <HostedCloudSignedOut />;
-  else if (locked)
-    hosted = (
-      <>
-        <HostedCloudLocked />
-        <CloudSubscriptionSlot />
-      </>
-    );
+  if (service === "unconfigured") hosted = <HostedCloudGuide stage={null} action={UNCONFIGURED} />;
+  else if (account === "signed-out") hosted = <HostedCloudGuide stage="sign-in" action={SIGN_IN} />;
+  else if (locked) hosted = <HostedCloudGuide stage="plan" action={UPGRADE} />;
   else
     hosted = (
       <>
+        <CloudComputersSettings {...props} renderSetup={renderSetup} />
         <CloudSubscriptionSlot />
-        <CloudComputersSettings {...props} />
       </>
     );
   return (
@@ -130,3 +111,9 @@ export default function SettingsPage(props: CloudComputersSettingsProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create(() => ({
+  action: {
+    alignItems: "flex-start",
+  },
+}));

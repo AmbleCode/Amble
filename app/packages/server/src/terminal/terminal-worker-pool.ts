@@ -230,6 +230,10 @@ export function createTerminalWorkerPool(
       return (await ownerOf(id)?.setTerminalActivity(id, state)) ?? false;
     },
 
+    async explainTerminalActivity(id: string) {
+      return (await ownerOf(id)?.explainTerminalActivity?.(id)) ?? null;
+    },
+
     async clearTerminalAttention(id) {
       return (await ownerOf(id)?.clearTerminalAttention(id)) ?? false;
     },

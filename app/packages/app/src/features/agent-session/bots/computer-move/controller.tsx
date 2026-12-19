@@ -105,6 +105,24 @@ function selectorServerId(
   return resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "";
 }
 
+function showsComputerSelector(
+  enabled: boolean,
+  moving: { draftId: string } | null,
+  hostCount: number,
+  current: string | null,
+): boolean {
+  return enabled && !moving && hostCount > 1 && current !== null;
+}
+
+function moveProblemLine(
+  problem: { draftId: string | null; message: string } | null,
+  shownDraftId: string | null,
+  showsSelector: boolean,
+): ReactNode {
+  if (!showsSelector || problem?.draftId !== shownDraftId) return null;
+  return <ComputerMoveProblemLine message={problem.message} />;
+}
+
 export function useChatComputerMove(input: {
   data: DotsData;
   dot: Dot;
@@ -121,6 +139,7 @@ export function useChatComputerMove(input: {
   /** How to mount the start composer: its key changes with the computer it is for. */
   composer: { key: string; move: ChatComputerMove | undefined; ready: boolean };
   notice: ReactNode;
+  problem: ReactNode;
   selector: ReactNode;
 } {
   const { data, dot, shownDraftId, linkedChat, enabled, showChat } = input;
@@ -200,19 +219,16 @@ export function useChatComputerMove(input: {
     />
   ) : null;
   const current = selectorServerId(data, dot, shownDraftId, linkedChat);
+  const showsSelector = showsComputerSelector(enabled, moving, hosts.length, current);
+  const problemLine = moveProblemLine(problem, shownDraftId, showsSelector);
   const selector =
-    enabled && !moving && hosts.length > 1 && current !== null ? (
-      <>
-        {problem?.draftId === shownDraftId ? (
-          <ComputerMoveProblemLine message={problem.message} />
-        ) : null}
-        <ChatComputerSelector
-          hosts={hosts}
-          serverId={current}
-          disabled={checking}
-          onSelect={select}
-        />
-      </>
+    showsSelector && current !== null ? (
+      <ChatComputerSelector
+        hosts={hosts}
+        serverId={current}
+        disabled={checking}
+        onSelect={select}
+      />
     ) : null;
 
   return {
@@ -221,6 +237,7 @@ export function useChatComputerMove(input: {
       ? { key: composing.draftId, move: composing, ready: true }
       : { key: `${dot.id}:${data.runsOn?.[dot.id]?.at ?? 0}`, move: undefined, ready: false },
     notice,
+    problem: problemLine,
     selector,
   };
 }

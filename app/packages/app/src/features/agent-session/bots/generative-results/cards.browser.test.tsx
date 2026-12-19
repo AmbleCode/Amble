@@ -9,6 +9,7 @@ import {
 } from "@getpaseo/protocol/bot-generative-results";
 import { BarChartCard, TableCard } from "./cards";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
+import { ReviewCard } from "./review-card";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
 
 vi.mock("react-i18next", () => {
@@ -92,6 +93,22 @@ test("picking an option sends it once as the person's message", async () => {
   await click("bot-generative-choice-1");
   expect(answer.send).toHaveBeenCalledExactlyOnceWith('My answer to "Which?": Staging');
   expect(container.textContent).toContain("Sent");
+});
+
+test("a review card marks each option and sends one batched answer", async () => {
+  const answer = port();
+  const review = {
+    title: "Logo ideas",
+    options: [{ label: "Mark" }, { label: "Wordmark" }, { label: "Badge" }],
+  };
+  const { click } = await mount(<ReviewCard value={review} port={answer} />);
+  await click("bot-review-approve-Mark");
+  await click("bot-review-change-Wordmark");
+  await click("bot-review-skip-Badge");
+  await click("bot-review-send");
+  expect(answer.send).toHaveBeenCalledExactlyOnceWith(
+    'My review of "Logo ideas":\n- Mark: Approve\n- Wordmark: Change\n- Badge: Skip',
+  );
 });
 
 test.each([

@@ -85,6 +85,10 @@ export class StreamSession {
       this.engine?.handleSnapshotResponse(msg);
       return Promise.resolve();
     }
+    if (msg.type === "stream.engine.agent-input.response") {
+      this.engine?.handleAgentInputResponse(msg);
+      return Promise.resolve();
+    }
     if (msg.type === "stream.engine.bitrate.response") {
       return this.handleStreamEngineBitrateResponse(msg);
     }

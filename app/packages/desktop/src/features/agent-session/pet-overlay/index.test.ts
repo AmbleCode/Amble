@@ -224,6 +224,13 @@ describe("controls from the pet window", () => {
       petId: "default",
     });
   });
+  it("forwards an ask click from the pet to the app window", () => {
+    send(CHANNEL.control, 2, { type: "ask" });
+    expect(app.webContents.send).toHaveBeenCalledWith(CHANNEL.control, {
+      type: "ask",
+      petId: "default",
+    });
+  });
   it("forwards a size change and drops unknown or malformed controls", () => {
     send(CHANNEL.control, 2, { type: "scale", direction: 1 });
     expect(app.webContents.send).toHaveBeenCalledWith(CHANNEL.control, {
@@ -303,7 +310,7 @@ describe("message readers", () => {
     }
     expect(readOverlayState({ ...goodState, size: 5 })).toBeNull();
     expect(readOverlayState({ ...goodState, size: 9999 })).toBeNull();
-    expect(readOverlayState({ ...goodState, line: "x".repeat(200) })).toBeNull();
+    expect(readOverlayState({ ...goodState, line: "x".repeat(201) })).toBeNull();
     expect(readOverlayState({ ...goodState, burst: -1 })).toBeNull();
     expect(readOverlayState({ ...goodState, line: null })).toMatchObject({ line: null });
   });

@@ -28,7 +28,7 @@ export interface RegisterSiteLoginToolOptions {
 const MESSAGES: Record<SiteLoginResult["status"], string> = {
   signed_in: "Signed in. Continue with the task.",
   code_entered:
-    "The person entered the one-time code and it was typed into the page. Take a fresh browser_snapshot to confirm, then continue.",
+    "The one-time code was entered and typed into the page. Take a fresh browser_snapshot to confirm, then continue.",
   user_signing_in_on_page:
     "The person chose to sign in on the page themselves. Use browser_wait for a signed-in marker, then continue.",
   cancelled: "The person dismissed the sign-in request. Do not ask again unless they request it.",
@@ -45,6 +45,7 @@ export function registerSiteLoginTool(options: RegisterSiteLoginToolOptions): vo
       description:
         "Ask the person for a one-time code (SMS, authenticator or email) that the website open in an Amble browser tab is waiting for. " +
         "They enter it privately; you never receive it, only a status, and it is typed into the page's own code field. " +
+        "A saved authenticator key for this site is used automatically and the current code is typed without a prompt. " +
         "Open the page that asks for the code first. Never ask for codes, passwords or recovery keys in chat.",
       inputSchema: {
         browserId: BrowserAutomationBrowserIdSchema,
@@ -54,9 +55,13 @@ export function registerSiteLoginTool(options: RegisterSiteLoginToolOptions): vo
           .max(200)
           .optional()
           .describe("Short, plain reason shown to the person, e.g. 'the site texted a code'."),
+        ignoreSaved: z
+          .boolean()
+          .optional()
+          .describe("Skip a saved authenticator key, for when its codes were rejected."),
       },
     },
-    async ({ browserId, reason }) => {
+    async ({ browserId, reason, ignoreSaved }) => {
       const caller = options.resolveCallerAgent();
       if (!caller) return text("request_code needs an agent session.", "failed");
       const url = await options.readTabUrl({
@@ -75,6 +80,7 @@ export function registerSiteLoginTool(options: RegisterSiteLoginToolOptions): vo
         },
         url,
         ...(reason ? { reason } : {}),
+        ...(ignoreSaved ? { ignoreSaved } : {}),
       });
       return text(MESSAGES[result.status], result.status, result);
     },

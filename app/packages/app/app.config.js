@@ -80,7 +80,21 @@ const buildProfile = isFdroidBuild
       fdroidPlugins: [],
       purchasePlugins: [["expo-iap", { android: { store: "play" } }]],
       notificationPlugins: [
-        ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#20744A" }],
+        [
+          "expo-notifications",
+          {
+            icon: "./assets/images/notification-icon.png",
+            color: "#20744A",
+            sounds: [
+              "./assets/notifications/notification_chime.wav",
+              "./assets/notifications/notification_ding.wav",
+              "./assets/notifications/notification_bell.wav",
+              "./assets/notifications/notification_marimba.wav",
+              "./assets/notifications/notification_bubble.wav",
+              "./assets/notifications/notification_soft.wav",
+            ],
+          },
+        ],
       ],
     };
 
@@ -152,6 +166,11 @@ export default applyAmbleIdentity({
       // Apple's approval. See docs/agents/wake-on-lan.md.
       entitlements: {
         ...appleAgeAssurance.entitlement,
+        // Apple granted CarPlay voice-based conversation for the production App ID
+        // (net.lyrestudio.lyre). The matching scene is added by with-call-platform.
+        ...(appVariant === "production" && process.env.LYRE_CARPLAY !== "0"
+          ? { "com.apple.developer.carplay-voice-based-conversation": true }
+          : {}),
         ...(process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
           ? {}
           : { "com.apple.developer.networking.multicast": true }),
@@ -220,16 +239,23 @@ export default applyAmbleIdentity({
       withPasteInput,
       withIosPodDeploymentTarget,
       ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
-      // Incoming screenshots from the system share sheet. Off by default: the iOS extension
-      // needs its own App ID and App Group in the Apple account
+      // Incoming text, links, images and files from the system share sheet. The iOS extension
+      // needs its own App ID, App Group and App Store profile
       // (app/packages/app/src/features/mobile-viewer/share-in/README.md).
       ...(process.env.LYRE_SHARE_IN === "1"
         ? [
             [
               "expo-share-intent",
               {
-                androidIntentFilters: ["image/*"],
-                iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 10 },
+                androidIntentFilters: ["*/*"],
+                androidMultiIntentFilters: ["image/*", "*/*"],
+                iosActivationRules: {
+                  NSExtensionActivationSupportsText: true,
+                  NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+                  NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+                  NSExtensionActivationSupportsImageWithMaxCount: 10,
+                  NSExtensionActivationSupportsFileWithMaxCount: 10,
+                },
               },
             ],
           ]
@@ -283,13 +309,13 @@ export default applyAmbleIdentity({
           },
           android: {
             minSdkVersion: 29,
-            enableMinifyInReleaseBuilds: appVariant === "production",
-            enableShrinkResourcesInReleaseBuilds: appVariant === "production",
             // Compile the reviewed Android compatibility fixes in React Native;
             // its prebuilt AAR does not consume patched Java/Kotlin source.
             buildReactNativeFromSource: appVariant === "production",
             ...(appVariant === "production" ? { extraProguardRules: expoRecordKeepRules } : {}),
             kotlinVersion: "2.1.20",
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
             // Allow HTTP connections for local network hosts in release builds
             usesCleartextTraffic: true,
           },
@@ -301,7 +327,7 @@ export default applyAmbleIdentity({
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
-      // iOS widgets and the Live Activity; off until the widget App ID and profile exist.
+      // iOS widgets and the Live Activity; normal release builds include them.
       ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
       ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS !== "0",

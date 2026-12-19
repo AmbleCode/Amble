@@ -13,11 +13,19 @@ import {
   DropdownMenuTrigger,
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
-import { MenuHint, MenuSeparator, MenuTextField, useMenuContext } from "@/components/ui/menu";
+import {
+  MenuHint,
+  MenuSeparator,
+  MenuTextField,
+  menuRowContentInset,
+  useMenuContext,
+} from "@/components/ui/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { IdentityIconBadge } from "@/components/ui/identity-icon-badge";
-import type { BrowserProfileEntry } from "@/desktop/host";
+import type { BrowserProfileColor, BrowserProfileEntry } from "@/desktop/host";
+import { WorkspaceLabelSwatchRow } from "@/workspace-labels/swatch";
+import { pickNextBrowserProfileColor } from "../profiles";
 
 const ThemedChevronDown = withUnistyles(ChevronDown);
 const ThemedPlus = withUnistyles(Plus);
@@ -51,13 +59,16 @@ function ProfileMenuRow({
 }
 
 function CreateProfileMenuPage({
+  defaultColor,
   onCreate,
 }: {
-  onCreate: (name: string) => Promise<string | null>;
+  defaultColor: BrowserProfileColor;
+  onCreate: (name: string, color: BrowserProfileColor) => Promise<string | null>;
 }): ReactElement {
   const { t } = useTranslation();
   const menu = useMenuContext("CreateProfileMenuPage");
   const [name, setName] = useState("");
+  const [color, setColor] = useState<BrowserProfileColor>(defaultColor);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const trimmed = name.trim();
@@ -70,7 +81,7 @@ function CreateProfileMenuPage({
     setPending(true);
     setError(null);
     try {
-      const failure = await onCreate(trimmed);
+      const failure = await onCreate(trimmed, color);
       if (failure) setError(failure);
       else menu.setOpen(false);
     } catch {
@@ -78,7 +89,7 @@ function CreateProfileMenuPage({
     } finally {
       setPending(false);
     }
-  }, [menu, onCreate, pending, t, trimmed]);
+  }, [color, menu, onCreate, pending, t, trimmed]);
 
   return (
     <>
@@ -90,6 +101,14 @@ function CreateProfileMenuPage({
         onSubmitEditing={submit}
         testID="browser-create-profile-input"
       />
+      <View style={styles.swatches}>
+        <WorkspaceLabelSwatchRow
+          value={color}
+          onChange={setColor}
+          disabled={pending}
+          testID="browser-create-profile-colors"
+        />
+      </View>
       <MenuSeparator />
       <DropdownMenuItem
         disabled={!trimmed}
@@ -120,12 +139,13 @@ export function ProfileSelector({
   triggerStyle: (state: { hovered?: boolean; pressed?: boolean }) => StyleProp<ViewStyle>;
   refresh: () => void;
   onSelect: (slug: string) => void;
-  onCreate: (name: string) => Promise<string | null>;
+  onCreate: (name: string, color: BrowserProfileColor) => Promise<string | null>;
   onManage?: () => void;
 }): ReactElement {
   const { t } = useTranslation();
   const defaultName = t("workspace.browser.profiles.default");
   const selected = profiles.find((profile) => profile.slug === selectedSlug);
+  const nextColor = useMemo(() => pickNextBrowserProfileColor(profiles), [profiles]);
   const handleOpenChange = useCallback(
     (open: boolean) => {
       if (open) refresh();
@@ -139,10 +159,10 @@ export function ProfileSelector({
         id: CREATE_PROFILE_PAGE_ID,
         title: t("workspace.browser.profiles.newProfile"),
         hoverIntent: false,
-        content: <CreateProfileMenuPage onCreate={onCreate} />,
+        content: <CreateProfileMenuPage defaultColor={nextColor} onCreate={onCreate} />,
       },
     ],
-    [onCreate, t],
+    [nextColor, onCreate, t],
   );
 
   const selectedName = selected?.name ?? defaultName;
@@ -194,6 +214,12 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[1],
+  },
+  // Matches WorkspaceLabelCreatePage: starts on the menu row label rail so field text,
+  // first swatch, and commit row share one left edge.
+  swatches: {
+    paddingHorizontal: menuRowContentInset(theme),
+    paddingVertical: theme.spacing[2],
   },
   tooltipText: {
     fontSize: theme.fontSize.sm,

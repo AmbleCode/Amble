@@ -7,7 +7,15 @@ vi.mock("@/storage/legacy-key-storage", () => ({
 
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { darkTheme, lightTheme } from "@/styles/theme";
-import { DEFAULT_BACKGROUND, isApplied, normalizeBackground, setGlow, setKind } from "./background";
+import {
+  DEFAULT_BACKGROUND,
+  glowForBot,
+  isApplied,
+  normalizeBackground,
+  setBotGlow,
+  setGlow,
+  setKind,
+} from "./background";
 import { GROUND_HEX, INK } from "./contrast";
 import { createBackgroundStore } from "./store";
 
@@ -28,6 +36,21 @@ describe("Amble's background setting", () => {
     expect(glow.glow).toBe("#1098AD");
     expect(isApplied(glow, "dark") && isApplied(glow, "light")).toBe(true);
     expect(setGlow(glow, "teal")).toBe(glow);
+  });
+
+  it("gives each Bot its own glow, falling back to its avatar colour and then the app-wide glow", () => {
+    const bot = { id: "writer", avatar: { color: "#10b981" } };
+    expect(glowForBot(DEFAULT_BACKGROUND, bot)).toBe("#10B981");
+    expect(glowForBot(DEFAULT_BACKGROUND, null)).toBe(DEFAULT_BACKGROUND.glow);
+    expect(glowForBot(DEFAULT_BACKGROUND, { id: "plain" })).toBe(DEFAULT_BACKGROUND.glow);
+    const picked = setBotGlow(DEFAULT_BACKGROUND, "writer", "#ff6b6b");
+    expect(picked.botGlows).toEqual({ writer: "#FF6B6B" });
+    expect(glowForBot(picked, bot)).toBe("#FF6B6B");
+    expect(setBotGlow(picked, "writer", null).botGlows).toEqual({});
+    expect(setBotGlow(picked, "writer", "red")).toBe(picked);
+    expect(
+      normalizeBackground({ botGlows: { writer: "#ff6b6b", bad: "nope", "": "#fff" } }).botGlows,
+    ).toEqual({ writer: "#FF6B6B" });
   });
 
   it("drops a stored picture that is not a copy on this device", () => {

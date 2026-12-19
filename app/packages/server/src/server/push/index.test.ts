@@ -155,6 +155,36 @@ describe("push notifications", () => {
     after.dispose();
   });
 
+  test("a push carries each phone's chosen notification sound, remembered across a restart", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "amble-push-sound-"));
+    homes.push(home);
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ data: [{ status: "ok" }, { status: "ok" }] }));
+    vi.stubGlobal("fetch", request);
+    const filePath = path.join(home, "tokens.json");
+    const before = createPushNotifications({ logger: createLogger(), filePath });
+    before.renew("tone", undefined, {
+      principalId: "owner",
+      clientId: "phone-a",
+      notificationSound: "bell",
+    });
+    before.renew("silent-default", undefined, { principalId: "owner", clientId: "phone-b" });
+    before.dispose();
+    const after = createPushNotifications({ logger: createLogger(), filePath });
+    await after.send({ title: "Finished", body: "Done" });
+    const sent = JSON.parse(request.mock.calls[0][1]!.body as string) as Array<{
+      to: string;
+      sound?: string;
+      channelId?: string;
+    }>;
+    expect(sent.map(({ to, sound, channelId }) => [to, sound, channelId])).toEqual([
+      ["tone", "notification_bell.wav", "amble-notification-bell"],
+      ["silent-default", "default", undefined],
+    ]);
+    after.dispose();
+  });
+
   test("disposed notification owner does not start a delivery", async () => {
     const home = mkdtempSync(path.join(tmpdir(), "amble-push-disposed-"));
     homes.push(home);
@@ -360,6 +390,48 @@ describe("push notifications", () => {
     resumed.revokePrincipal("owner");
     await resumed.send(payload("off"));
     expect(deliveries).toEqual([]);
+  });
+
+  test("agent deadlines filter persisted push leases across restart and resume", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "amble-agent-mute-"));
+    homes.push(home);
+    let now = 1000;
+    const deliveries: string[][] = [];
+    const options = {
+      logger: createLogger(),
+      filePath: path.join(home, "push-tokens.json"),
+      now: () => now,
+      deliver: async (tokens: string[]) => {
+        deliveries.push(tokens);
+      },
+    };
+    const notifications = createPushNotifications(options);
+    const identity = { mode: "all" as const, principalId: "owner", clientId: "phone" };
+    notifications.renew("phone", undefined, {
+      ...identity,
+      agentNotificationMutes: { muted: 2000, off: null },
+    });
+    notifications.renew("other-device", undefined, { ...identity, clientId: "desktop" });
+    const restarted = createPushNotifications(options);
+    const payload = (agentId: string) => ({
+      title: "Needs attention",
+      body: "Done",
+      data: { agentId },
+    });
+    await restarted.send(payload("muted"));
+    expect(deliveries.pop()).toEqual(["other-device"]);
+    await restarted.send(payload("unrelated"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
+    now = 2000;
+    await restarted.send(payload("muted"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
+    await restarted.send(payload("off"));
+    expect(deliveries.pop()).toEqual(["other-device"]);
+    // A preference update must persist even though the existing lease is still fresh.
+    restarted.renew("phone", undefined, { ...identity, agentNotificationMutes: {} });
+    const resumed = createPushNotifications(options);
+    await resumed.send(payload("off"));
+    expect(deliveries.pop()).toEqual(["phone", "other-device"]);
   });
 
   test("tokens registered without preferences retain legacy push filtering while explicit defaults apply new defaults", async () => {

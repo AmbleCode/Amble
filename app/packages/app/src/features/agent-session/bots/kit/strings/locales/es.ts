@@ -353,6 +353,8 @@ export const es: Readonly<Record<Source, string>> = {
   Back: "Atrás",
   "Hide computer view": "Ocultar la vista de la computadora",
   "Watch computer": "Ver la computadora",
+  Files: "Archivos",
+  "Hide files": "Ocultar archivos",
   "Open computer": "Abrir la computadora",
   "Bot settings": "Ajustes del Bot",
   Close: "Cerrar",
@@ -407,7 +409,6 @@ export const es: Readonly<Record<Source, string>> = {
     "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot.",
   More: "Más",
   Spaces: "Espacios",
-  "Close Spaces": "Cerrar Espacios",
   Space: "Espacio",
   "New Space": "Nuevo Espacio",
   Projects: "Proyectos",
@@ -597,7 +598,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "Reanudar la programación de {{name}}",
   "Pause {{name}}'s schedule": "Pausar la programación de {{name}}",
   "More actions for {{name}}": "Más acciones para {{name}}",
-  "View {{name}}'s workspace": "Ver el espacio de trabajo de {{name}}",
   "Projects for {{name}}": "Proyectos de {{name}}",
   "Edit {{name}} settings": "Editar los ajustes de {{name}}",
   "No bots yet": "Aún no hay Bots",
@@ -627,4 +627,25 @@ export const es: Readonly<Record<Source, string>> = {
     '"{0}" coincide con {1} Bots. Escribe más del nombre. No se envió nada. DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "Añade un mensaje después de @{0}. No se envió nada. DOTS_MENTION_EMPTY",
+  Templates: "Plantillas",
+  "Browse templates": "Explorar plantillas",
+  "Change template": "Cambiar plantilla",
+  "Start from scratch": "Empezar desde cero",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "Elige una plantilla para rellenar el nombre del Bot, lo que hace y sus instrucciones. Puedes cambiarlos antes de crearlo.",
+  "Business Intelligence": "Inteligencia de negocio",
+  "Plan My Day": "Planifica mi día",
+  "Meeting Briefing": "Informe de reunión",
+  "Status Update": "Actualización de estado",
+  "Deep Research": "Investigación en profundidad",
+  "Watches competitors and your market, and reports what changed.":
+    "Vigila a tus competidores y tu mercado e informa de lo que ha cambiado.",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "Convierte tu calendario, tareas y mensajes en un plan claro para el día.",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "Prepara un breve informe antes de una reunión para que llegues preparado.",
+  "Drafts a clear status update from the work you have shared.":
+    "Redacta una actualización de estado clara a partir del trabajo que has compartido.",
+  "Researches a question across sources and returns cited findings.":
+    "Investiga una pregunta en varias fuentes y devuelve hallazgos con citas.",
 };

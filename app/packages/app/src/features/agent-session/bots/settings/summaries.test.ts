@@ -1,11 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  capabilitiesSummary,
-  connectionSummary,
-  countLabel,
-  spacesSummary,
-  voiceSummary,
-} from "./summaries";
+import { capabilitiesSummary, countLabel, spacesSummary, voiceSummary } from "./summaries";
 
 test("countLabel says the count or the word for none", () => {
   expect(countLabel(0, "chat", "chats", "No chats")).toBe("No chats");
@@ -74,14 +68,5 @@ test("voiceSummary gives one line for the three controls", () => {
   ).toBe("Off · Rings");
   expect(
     voiceSummary({ speechAvailable: false, readAloud: true, voiceLabel: "Samantha", ring: false }),
-  ).toBe("Not available on this device");
-});
-
-test("connectionSummary names the host and the key state, never the key", () => {
-  expect(connectionSummary({ host: "agents.example.com", hasKey: true })).toBe(
-    "agents.example.com · Key set",
-  );
-  expect(connectionSummary({ host: "agents.example.com", hasKey: false })).toBe(
-    "agents.example.com · No key",
-  );
+  ).toBe("Doesn't ring");
 });

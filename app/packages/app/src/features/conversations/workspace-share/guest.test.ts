@@ -30,7 +30,13 @@ describe("joining by link", () => {
     const host = stand();
     const chats = memory();
     const saved = await joinSharedChat(host.ports, chats, ` ${link()} `, " Ada ");
-    expect(saved).toMatchObject({ shareId: "share", secret, title: "Login fix", name: "Ada" });
+    expect(saved).toMatchObject({
+      shareId: "share",
+      secret,
+      title: "Login fix",
+      computerName: "Studio Mac",
+      name: "Ada",
+    });
     await expect(chats.list()).resolves.toHaveLength(1);
     expect(host.last().sent[0]).toEqual({
       type: "amble.workspace-share.hello",
@@ -268,9 +274,11 @@ describe("a view-only link", () => {
   it("is marked view only from the welcome, and an older computer's silence means it can send", async () => {
     const view = await joined(stand({ mode: "view" }));
     expect(view.latest().viewOnly).toBe(true);
+    expect(view.latest().computerName).toBe("Studio Mac");
     view.chat.stop();
-    const older = await joined(stand());
+    const older = await joined(stand({ computerName: null }));
     expect(older.latest().viewOnly).toBe(false);
+    expect(older.latest().computerName).toBeNull();
     older.chat.stop();
   });
 

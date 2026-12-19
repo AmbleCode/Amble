@@ -1,7 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginComposer, PluginComposerSelector } from "@getpaseo/plugin/client";
 import type { PluginComposersSource } from "@getpaseo/plugin/client/host";
 import { agentComposer } from "@/composer/agent-composer";
-import type { ComposerState } from "@/composer/model";
 import { useSessionStore } from "@/stores/session-store";
 import { getFocusedAgent, subscribeFocusedAgent } from "../focused-agent";
 import type { InstalledPlugin } from "../types";
@@ -25,9 +25,8 @@ export function pluginComposersSource(plugin: InstalledPlugin): PluginComposersS
 
 function createSource(plugin: InstalledPlugin): PluginComposersSource {
   const { serverId } = plugin;
-  // Handles and result arrays are reused while nothing they read has changed, so a subscriber
-  // that re-reads on every notification renders only when its composers did change.
-  const handles = new WeakMap<ComposerState, PluginComposer>();
+  // Result arrays are reused while nothing they read has changed, so a subscriber that re-reads
+  // on every notification renders only when its composers did change.
   const results = new WeakMap<PluginComposer, readonly PluginComposer[]>();
 
   function runningAgentId(agentId: string): string | null {
@@ -82,11 +81,7 @@ function createSource(plugin: InstalledPlugin): PluginComposersSource {
       if (agentId === null) return NO_COMPOSERS;
       const model = agentComposer(serverId, agentId);
       const state = model.getState();
-      let composer = handles.get(state);
-      if (!composer) {
-        composer = toPluginComposer({ plugin, model, state });
-        handles.set(state, composer);
-      }
+      const composer = toPluginComposer({ plugin, model, state });
       let result = results.get(composer);
       if (!result) {
         result = Object.freeze([composer]);

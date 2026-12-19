@@ -40,7 +40,7 @@ test("records settled phone font row bounds", async ({ page }) => {
       row: "settings-appearance-font-interface-size",
       title: "Interface size",
       hint: "Used for navigation, controls, and labels",
-      field: "trigger",
+      field: "input",
     },
   ] as const;
 

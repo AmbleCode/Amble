@@ -618,6 +618,53 @@ describe("New bot and New project in the new layout", () => {
     expect(made.policy).toBeUndefined();
   });
 
+  it("fills New Bot from a template, keeps the fields editable, and creates one Bot with no access", async () => {
+    dotsRepository.change(() => ({ ...emptyDotsData(), ...device() }));
+    await mount(device(), 1440, { live: true });
+    await openNewBot();
+    await page.getByTestId("bot-template-browse").click();
+    await expect.element(page.getByTestId("bot-template-list")).toBeVisible();
+    await expect.element(page.getByRole("radio", { name: /Plan My Day/ })).toBeVisible();
+    await page.getByTestId("bot-template-plan-my-day").click();
+    await expect
+      .element(page.getByTestId("bot-template-selected"))
+      .toHaveTextContent("Plan My Day");
+    await expect.element(page.getByPlaceholder("Research")).toHaveValue("Planner");
+    await expect
+      .element(page.getByPlaceholder("Finds and sums up what's out there"))
+      .toHaveValue("Plans the day from calendar, tasks and messages");
+    const instructions = () =>
+      (page.getByPlaceholder("How it should work.").element() as HTMLTextAreaElement).value;
+    await expect.poll(instructions).toContain("Start with the fixed commitments");
+    // The person can still rename it before Create.
+    await page.getByPlaceholder("Research").fill("Day planner");
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect.poll(modal).toBeNull();
+    const made = savedDots().at(-1)!;
+    expect(made.name).toBe("Day planner");
+    expect(made.identity).toBe("Plans the day from calendar, tasks and messages");
+    expect(made.instructions).toContain("Start with the fixed commitments");
+    expect(made.policy).toBeUndefined();
+    expect(made.computerBinding).toBeUndefined();
+    expect(made.authorizedSpaceIds).toBeUndefined();
+  });
+
+  it("starts from scratch again and leaves a renamed Bot's name alone", async () => {
+    await mount(device());
+    await openNewBot();
+    await page.getByTestId("bot-template-browse").click();
+    await page.getByTestId("bot-template-deep-research").click();
+    await page.getByPlaceholder("Research").fill("My researcher");
+    await page.getByTestId("bot-template-change").click();
+    await page.getByTestId("bot-template-blank").click();
+    await expect.element(page.getByPlaceholder("Research")).toHaveValue("My researcher");
+    await expect
+      .element(page.getByPlaceholder("Finds and sums up what's out there"))
+      .toHaveValue("");
+    await expect.element(page.getByPlaceholder("How it should work.")).toHaveValue("");
+    await expect.element(page.getByTestId("bot-template-browse")).toBeVisible();
+  });
+
   it("New project asks for a name; Cancel makes nothing and Create opens its settings", async () => {
     dotsRepository.change(() => ({ ...emptyDotsData(), ...device() }));
     await mount(device());

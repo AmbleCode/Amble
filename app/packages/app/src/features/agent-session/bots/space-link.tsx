@@ -87,3 +87,54 @@ export function SpaceLinkRow({
     </View>
   );
 }
+
+/** A ticked Space kept by another computer than the Bot's: says so, and names that computer. */
+export function SpaceElsewhereRow({
+  serverId,
+  hosts,
+}: {
+  serverId: string;
+  hosts: DotsWorkspaceActions["hosts"];
+}) {
+  const { t } = useTranslation();
+  const styles = useChordsStyles();
+  const computer = hosts?.find((host) => host.serverId === serverId)?.label;
+  return (
+    <View style={styles.section}>
+      <Text style={styles.muted}>
+        {t("botsActions.spaceElsewhere", { code: "BOT_PAGES_SPACE_ELSEWHERE" })}
+      </Text>
+      {computer ? (
+        <Text style={styles.muted}>
+          {t("settings.host.skills.catalog.computerLabel", { computer })}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** Whether a ticked Space has anything left to say, so a caller can leave no gap when it has not. */
+export function spaceNeedsReach(
+  space: { hostBinding?: { serverId: string } | null },
+  serverId: string | null,
+): boolean {
+  const home = space.hostBinding?.serverId;
+  return !home || (serverId !== null && serverId !== "" && home !== serverId);
+}
+
+/** What a ticked Space still needs before this Bot's chats can open it; nothing when it is ready. */
+export function SpaceReachRow({
+  space,
+  serverId,
+  actions,
+}: {
+  space: { id: string; hostBinding?: { serverId: string } | null };
+  /** The computer the Bot runs on, when known. */
+  serverId: string | null;
+  actions: DotsWorkspaceActions;
+}) {
+  const home = space.hostBinding?.serverId;
+  if (!home) return <SpaceLinkRow spaceId={space.id} serverId={serverId} actions={actions} />;
+  if (!spaceNeedsReach(space, serverId)) return null;
+  return <SpaceElsewhereRow serverId={home} hosts={actions.hosts} />;
+}

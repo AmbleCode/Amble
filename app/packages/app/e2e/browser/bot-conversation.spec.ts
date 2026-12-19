@@ -55,6 +55,7 @@ async function openBot(page: Page, width: number, name: string) {
   await page
     .getByTestId(width < 900 ? "bots-next-home-page" : "bots-next-column")
     .getByText(name, { exact: true })
+    .first()
     .click();
   await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }

@@ -11,6 +11,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { EllipsisVertical, UserRound } from "lucide-react-native";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { bySizing } from "@/components/ui/control-sizing";
 import {
@@ -24,8 +25,10 @@ import { Switch } from "@/components/ui/switch";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SettingsAddRow, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { IdentityIconBadge } from "@/components/ui/identity-icon-badge";
+import { pickNextBrowserProfileColor } from "@/desktop/browser/profiles";
 import { ICON_SIZE } from "@/styles/theme";
 import { settingsStyles } from "@/styles/settings";
+import { WorkspaceLabelSwatchRow } from "@/workspace-labels/swatch";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import type { BrowserIdentity, BrowserProfilesBridge, CookieImportReview } from "./contracts";
 import type {
@@ -99,9 +102,81 @@ function useCurrentSwitchTarget(
 }
 
 /** What the open name field is for. Only one is open at a time. */
-type Editor = { kind: "create" } | { kind: "rename" | "clone"; profileId: string };
+type Editor =
+  | { kind: "create" }
+  | { kind: "rename"; profileId: string }
+  | { kind: "clone"; profileId: string };
+type ModalEditor = { kind: "create" } | { kind: "rename"; profileId: string };
 /** Where the latest progress, error or result is shown: beside what the person acted on. */
 type Anchor = "row" | "create" | "list";
+
+function prepareEditorDraft(model: BrowserProfilesFormModel, next: Editor): void {
+  const current = model.getState();
+  if (next.kind === "create") {
+    model.selectProfile(current.selectedId);
+    model.setName("");
+    model.setColor(pickNextBrowserProfileColor(current.profiles));
+    return;
+  }
+  const profile = current.profiles.find((item) => item.id === next.profileId);
+  model.selectProfile(next.profileId);
+  model.setName(next.kind === "rename" ? (profile?.name ?? "") : "");
+  model.setColor(
+    next.kind === "rename"
+      ? (profile?.color ?? pickNextBrowserProfileColor(current.profiles))
+      : null,
+  );
+}
+
+function resolveProfileEditor(
+  editor: Editor | null,
+  profiles: BrowserIdentity[],
+  formKey: number,
+): { editor: ModalEditor | null; profile: BrowserIdentity | undefined; resetKey: string } {
+  if (!editor || editor.kind === "clone") {
+    return { editor: null, profile: undefined, resetKey: `closed:${formKey}` };
+  }
+  if (editor.kind === "rename") {
+    return {
+      editor,
+      profile: profiles.find((item) => item.id === editor.profileId),
+      resetKey: `rename:${editor.profileId}:${formKey}`,
+    };
+  }
+  return { editor, profile: undefined, resetKey: `create:${formKey}` };
+}
+
+function closeEditorIfIdle(model: BrowserProfilesFormModel, close: () => void): void {
+  if (!model.getState().busy) close();
+}
+
+async function submitEditorChanges(
+  model: BrowserProfilesFormModel,
+  editor: Editor,
+  onSaved: () => void,
+): Promise<void> {
+  if (model.getState().busy || !model.getState().name.trim()) return;
+  const beforeState = model.getState();
+  if (editor.kind === "rename") {
+    const profile = beforeState.profiles.find((item) => item.id === editor.profileId);
+    if (
+      profile &&
+      beforeState.name.trim() === profile.name &&
+      (beforeState.color ?? null) === (profile.color ?? null)
+    ) {
+      return;
+    }
+  }
+  const before = beforeState.selectedId;
+  if (editor.kind === "create") await model.create();
+  else if (editor.kind === "rename") await model.rename();
+  else await model.clone(confirmProfileClone);
+  const after = model.getState();
+  // A failure, or a declined clone, leaves the field open with its draft.
+  if (after.error) return;
+  if (editor.kind === "clone" && after.selectedId === before) return;
+  onSaved();
+}
 
 const ThemedMore = withUnistyles(EllipsisVertical, (theme) => ({
   color: theme.colors.foregroundMuted,
@@ -124,39 +199,31 @@ function OpenBrowserProfilesPanel({
   const currentTarget = useCurrentSwitchTarget(switchTarget, presented);
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [editorFormKey, setEditorFormKey] = useState(0);
   const [anchor, setAnchor] = useState<Anchor>("row");
 
   const openEditor = useCallback(
     (next: Editor) => {
-      if (next.kind !== "create") model.selectProfile(next.profileId);
-      else model.selectProfile(model.getState().selectedId);
-      const renamed =
-        next.kind === "rename"
-          ? model.getState().profiles.find((item) => item.id === next.profileId)?.name
-          : undefined;
-      model.setName(renamed ?? "");
+      prepareEditorDraft(model, next);
       setAnchor(next.kind === "create" ? "create" : "row");
+      setEditorFormKey((value) => value + 1);
       setEditor(next);
     },
     [model],
   );
   const closeEditor = useCallback(() => {
-    model.selectProfile(model.getState().selectedId);
-    setEditor(null);
-    setAnchor("row");
+    closeEditorIfIdle(model, () => {
+      model.selectProfile(model.getState().selectedId);
+      setEditor(null);
+      setAnchor("row");
+    });
   }, [model]);
   const submitEditor = useCallback(async () => {
-    if (!editor || model.getState().busy || !model.getState().name.trim()) return;
-    const before = model.getState().selectedId;
-    if (editor.kind === "create") await model.create();
-    else if (editor.kind === "rename") await model.rename();
-    else await model.clone(confirmProfileClone);
-    const after = model.getState();
-    // A failure, or a declined clone, leaves the field open with its draft.
-    if (after.error) return;
-    if (editor.kind === "clone" && after.selectedId === before) return;
-    setEditor(null);
-    setAnchor("row");
+    if (!editor) return;
+    await submitEditorChanges(model, editor, () => {
+      setEditor(null);
+      setAnchor("row");
+    });
   }, [editor, model]);
   // An open rename or copy field belongs to one profile, so acting on another closes it.
   // The new-profile draft is not tied to a profile and stays.
@@ -200,8 +267,9 @@ function OpenBrowserProfilesPanel({
   const empty = state.profiles.length === 0;
   const hasRow = state.profiles.some((item) => item.id === state.selectedId);
   const feedback = <ProfileFeedback state={state} />;
-  const rowFeedback = anchor === "row" && hasRow;
-  const createFeedback = anchor === "create" && editor?.kind === "create";
+  const modal = resolveProfileEditor(editor, state.profiles, editorFormKey);
+  const modalOpen = modal.editor !== null;
+  const rowFeedback = anchor === "row" && hasRow && !modalOpen;
   return (
     <View style={styles.panel}>
       <SettingsSection
@@ -222,7 +290,7 @@ function OpenBrowserProfilesPanel({
                 state={state}
                 profile={item}
                 action={item.id === "default" ? defaultAction : undefined}
-                editor={editor && editor.kind !== "create" ? editor : null}
+                editor={editor?.kind === "clone" ? editor : null}
                 inTab={currentTarget ? item.id === currentTarget.currentProfileId : null}
                 canUse={presented}
                 onUse={useInTab}
@@ -236,20 +304,7 @@ function OpenBrowserProfilesPanel({
                 {rowFeedback && item.id === state.selectedId ? feedback : null}
               </ProfileRow>
             ))}
-            {editor?.kind === "create" ? (
-              <View style={styles.row}>
-                <NameEditor
-                  key="create"
-                  model={model}
-                  state={state}
-                  label="New profile name"
-                  submitLabel="Create profile"
-                  onCancel={closeEditor}
-                  onSubmit={submitEditor}
-                />
-                {createFeedback ? feedback : null}
-              </View>
-            ) : !editor && !state.review && !state.busy ? (
+            {!editor && !state.review && !state.busy ? (
               <SettingsAddRow
                 label={t("workspace.browser.profiles.newProfile")}
                 onPress={create}
@@ -258,14 +313,124 @@ function OpenBrowserProfilesPanel({
             ) : null}
           </SettingsCard>
         )}
-        {!rowFeedback && !createFeedback ? feedback : null}
+        {!rowFeedback && !modalOpen ? feedback : null}
         {empty && !state.loading ? (
           <Button variant="outline" onPress={refresh} style={styles.start}>
             Try again
           </Button>
         ) : null}
       </SettingsSection>
+      <BrowserProfileEditorModal
+        editor={modal.editor}
+        profile={modal.profile}
+        state={state}
+        model={model}
+        resetKey={modal.resetKey}
+        onClose={closeEditor}
+        onSubmit={submitEditor}
+      />
     </View>
+  );
+}
+
+function BrowserProfileEditorModal({
+  editor,
+  profile,
+  state,
+  model,
+  resetKey,
+  onClose,
+  onSubmit,
+}: {
+  editor: ModalEditor | null;
+  profile?: BrowserIdentity;
+  state: BrowserProfilesFormState;
+  model: BrowserProfilesFormModel;
+  resetKey: string;
+  onClose(): void;
+  onSubmit(): void;
+}) {
+  const { t } = useTranslation();
+  const mode = editor?.kind;
+  const trimmed = state.name.trim();
+  const dirty =
+    mode === "rename" && profile
+      ? trimmed !== profile.name || (state.color ?? null) !== (profile.color ?? null)
+      : trimmed.length > 0;
+  const header = useMemo<SheetHeader>(
+    () => ({
+      title:
+        mode === "rename"
+          ? t("settings.general.browserData.editProfileTitle")
+          : t("workspace.browser.profiles.newProfile"),
+    }),
+    [mode, t],
+  );
+  const footer = useMemo(
+    () => (
+      <View style={styles.modalFooter}>
+        <Button
+          variant="secondary"
+          disabled={state.busy}
+          onPress={onClose}
+          testID="settings-browser-profile-modal-cancel"
+        >
+          {t("common.actions.cancel")}
+        </Button>
+        <Button
+          variant="default"
+          disabled={state.busy || !dirty}
+          loading={state.busy}
+          onPress={onSubmit}
+          testID="settings-browser-profile-modal-submit"
+        >
+          {mode === "rename" ? t("common.actions.save") : t("workspace.browser.profiles.create")}
+        </Button>
+      </View>
+    ),
+    [dirty, mode, onClose, onSubmit, state.busy, t],
+  );
+  return (
+    <AdaptiveModalSheet
+      visible={editor !== null}
+      onClose={onClose}
+      header={header}
+      footer={footer}
+      testID="settings-browser-profile-modal"
+    >
+      <View style={styles.modalBody}>
+        <Field
+          label={t("settings.general.browserData.nameLabel")}
+          error={state.error}
+          testID="settings-browser-profile-name-field"
+        >
+          <FormTextInput
+            initialValue={state.name}
+            resetKey={resetKey}
+            onChangeText={model.setName}
+            onSubmitEditing={onSubmit}
+            placeholder={t("workspace.browser.profiles.namePlaceholder")}
+            editable={!state.busy}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={80}
+            accessibilityLabel={t("settings.general.browserData.nameLabel")}
+            testID="settings-browser-profile-name-input"
+          />
+        </Field>
+        <Field
+          label={t("settings.general.browserData.colorLabel")}
+          testID="settings-browser-profile-color-field"
+        >
+          <WorkspaceLabelSwatchRow
+            value={state.color}
+            onChange={model.setColor}
+            disabled={state.busy}
+            testID="settings-browser-profile-color-swatches"
+          />
+        </Field>
+      </View>
+    </AdaptiveModalSheet>
   );
 }
 
@@ -353,13 +518,14 @@ function ProfileRow({
         ? t("settings.general.browserData.defaultWithTabsHint", { count: profile.activeTabs })
         : t("settings.general.browserData.defaultHint")
       : describeProfile(profile);
+  const profileColor = profile.color ?? null;
   const leading = useMemo(
     () => (
       <View style={styles.leadingSlot}>
-        <IdentityIconBadge icon={UserRound} color={null} size="md" />
+        <IdentityIconBadge icon={UserRound} color={profileColor} size="md" />
       </View>
     ),
-    [],
+    [profileColor],
   );
   return (
     <View testID={`browser-profile-row-${profile.id}`}>
@@ -706,6 +872,14 @@ const styles = StyleSheet.create((theme) => ({
   },
   blockedText: { flexShrink: 1, marginTop: 0 },
   stack: { gap: theme.spacing[2] },
+  modalBody: { gap: theme.spacing[4] },
+  modalFooter: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+  },
   start: { alignSelf: "flex-start" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   review: {
