@@ -151,6 +151,7 @@ export function BotConnectorEvents({
         </SettingsCard>
       </SettingsSection>
     );
+  // oxlint-disable-next-line react-perf/jsx-no-jsx-as-prop -- the button follows `busy`.
   const refresh = (
     <Button
       size="sm"

@@ -344,7 +344,10 @@ for (const width of [1200, 390]) {
         {
           width,
           height: 1400,
-          shown: { ...dot, computerBinding: { serverId: "host", workspaceId: "w" } },
+          shown: {
+            ...dot,
+            computerBinding: { serverId: "host", workspaceId: "w", source: null },
+          },
           saved: {
             ...data,
             spaces: [{ id: "launch", name: "Launch", pages: [] }] as unknown as DotsData["spaces"],

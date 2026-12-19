@@ -115,7 +115,7 @@ export function SpaceElsewhereRow({
 
 /** Whether a ticked Space has anything left to say, so a caller can leave no gap when it has not. */
 export function spaceNeedsReach(
-  space: { hostBinding?: { serverId: string } },
+  space: { hostBinding?: { serverId: string } | null },
   serverId: string | null,
 ): boolean {
   const home = space.hostBinding?.serverId;
@@ -128,7 +128,7 @@ export function SpaceReachRow({
   serverId,
   actions,
 }: {
-  space: { id: string; hostBinding?: { serverId: string } };
+  space: { id: string; hostBinding?: { serverId: string } | null };
   /** The computer the Bot runs on, when known. */
   serverId: string | null;
   actions: DotsWorkspaceActions;
