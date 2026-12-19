@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   createClientChannel,
@@ -12,7 +12,13 @@ import { attachOwnerLanChannel } from "./owner-lan-transport.js";
 // The owner LAN host must admit the previous-release Amble client (endpoint protocol v2,
 // ADR-0123) as well as legacy v1 and Noise clients, without relaxing the pinned host key.
 const servers: WebSocketServer[] = [];
+// These peers are admitted only before the v2 retirement date, so the date is pinned.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+});
 afterEach(() => {
+  vi.useRealTimers();
   for (const server of servers.splice(0)) {
     for (const client of server.clients) client.terminate();
     server.close();
