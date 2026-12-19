@@ -262,6 +262,7 @@ a9fdfe898204e7e1a781371245a9bee0a9dece028a9e77e890b8ecee820583c9  app/packages/a
 3892b776355793ea7bc4c930209a75d13a56f2e8fe1af3ac6f7ab5304683065b  app/packages/app/e2e/mobile/markdown-formatting/README.md
 dac50cc68898403f8e9b43e54d7756039870ef8aa216b9c682bb99831018cccf  app/packages/app/e2e/mobile/markdown-formatting/android.mjs
 2d22567392254dd70e571d6639ce7670459353f7c7b65b2fb8002ff9ab3c192c  app/packages/app/e2e/mobile/markdown-formatting/native.tsx
+a54027f4e984651a88a2558fac566ad4a085342e8575d356ceb9f63c955c0677  app/packages/app/e2e/mobile/mermaid-preview/android.mjs
 4e3f0bdbec1c42401788766bba85c60e7b594cf2afbbfaba323495ad33fc7afd  app/packages/app/e2e/mobile/modal-sheet/README.md
 8ecbd2b6e8cd2832e28016c650576b9051e61e15e8e5c8572fcbaea0d6f59e0b  app/packages/app/e2e/mobile/modal-sheet/assert-sheet-footer-keyboard.mjs
 1e47c8df2c89cc108623270925669ba3def6dc8b8d74d10d5a7138a17b124b6f  app/packages/app/e2e/mobile/modal-sheet/evidence/android-after.mp4
@@ -909,7 +910,6 @@ f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/a
 f61664e24d6aeb8da7f3be067b5567c29d5d3a48106d6467e6cba79eeacb32d1  app/packages/app/src/components/markdown/block-stack.tsx
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
-b2b8d679b3eec70c5d5a6c4fa1ab16e5cac2c527caf850a56eb3973a467a4830  app/packages/app/src/components/markdown/fence/mermaid/host.native.tsx
 8957c1ba3ee4a1632f3a6b174a20fd5081a76ef97dbf591d583127596d471105  app/packages/app/src/components/markdown/fence/mermaid/host.tsx
 61677d08053f04d3f2d047f1ad77995645a981ea08006143c8f356ec05663bd0  app/packages/app/src/components/markdown/fence/mermaid/index.tsx
 cb7d6b0ba2b9040f3ec870a585e4c56ad466b75b227c23235a305e207629e294  app/packages/app/src/components/markdown/fence/mermaid/presentation.ts

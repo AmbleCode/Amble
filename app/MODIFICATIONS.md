@@ -488,6 +488,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.web.tsx`
 - `packages/app/src/components/markdown/block-copy-button.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.web.tsx`
+- `packages/app/src/components/markdown/fence/mermaid/host.native.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`

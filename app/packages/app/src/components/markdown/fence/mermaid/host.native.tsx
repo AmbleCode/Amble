@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Modal } from "@/components/ui/modal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -307,10 +308,14 @@ function MermaidFenceHostImpl({
   const closeViewer = useCallback(() => setViewerOpen(false), []);
   const visible = state.visible;
   const canShowDiagram = visible !== null && hasRuntimeContent;
-  const previewInnerStyle = useMemo(
+  const previewInnerStyle = useMemo<ViewStyle>(
     () =>
       canShowDiagram && visible
-        ? { height: Math.min(visible.height, MAX_PREVIEW_HEIGHT) }
+        ? {
+            width: "100%",
+            aspectRatio: Math.max(visible.width, 1) / Math.max(visible.height, 1),
+            maxHeight: Math.min(visible.height, MAX_PREVIEW_HEIGHT),
+          }
         : previewStyles.measuringInner,
     [canShowDiagram, visible],
   );
