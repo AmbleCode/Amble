@@ -58,7 +58,9 @@ jobs:
   publish:
     name: Publish to GHCR
     needs: check
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    if: >-
+      github.repository == 'AmbleCode/Amble' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
