@@ -64,7 +64,7 @@ describe("When this Bot calls", () => {
     expect(view.getByText(/Amble must be open/)).toBeTruthy();
   });
 
-  it("rings for this Bot only, and Don't ring removes the saved choice", () => {
+  it("rings for this Bot only, and Don't ring is saved as a choice", () => {
     const view = render(<IncomingCallSettingField botId="writer" />);
     act(() => void fireEvent.click(view.getByTestId("bot-settings-incoming-call-ring")));
     expect(useIncomingCallPrefsStore.getState().settings).toEqual({ writer: "ring" });
@@ -74,7 +74,16 @@ describe("When this Bot calls", () => {
     expect(other.getAllByTestId("selected")[1]!.textContent).toBe("Don't ring");
 
     act(() => void fireEvent.click(view.getAllByTestId("bot-settings-incoming-call-off")[0]!));
-    expect(useIncomingCallPrefsStore.getState().settings).toEqual({});
+    expect(useIncomingCallPrefsStore.getState().settings).toEqual({ writer: "off" });
+  });
+
+  it("rings a Bot with call rules until the person chooses Don't ring", () => {
+    const view = render(
+      <IncomingCallSettingField botId="writer" callRules={["the build fails"]} />,
+    );
+    expect(view.getByTestId("selected").textContent).toBe("Ring");
+    act(() => void fireEvent.click(view.getByTestId("bot-settings-incoming-call-off")));
+    expect(view.getByTestId("selected").textContent).toBe("Don't ring");
   });
 
   it("is saved on this device and ignores unknown saved values", async () => {

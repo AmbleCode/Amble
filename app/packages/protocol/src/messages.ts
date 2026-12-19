@@ -6766,6 +6766,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
         // reject a bot carrying it, so the note stays on the device that wrote it.
         botHandoffNote: z.boolean().optional(),
+        // COMPAT(botCallRules): the host keeps each Bot's "call me when" rules, offers `call_rules`
+        // and reminds the Bot of them each turn.
+        botCallRules: z.boolean().optional(),
         // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.

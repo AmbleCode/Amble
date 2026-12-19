@@ -190,6 +190,7 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
+import { callRulesContext } from "../call-request/index.js";
 import { createBotChatTitler } from "../chat-title/index.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
@@ -839,6 +840,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         },
         agentId,
       );
+    },
+    callRules: async (agentId) => {
+      const dotId =
+        readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
+        (await botsRuntime.enrolledDotId(agentId));
+      if (!dotId) return null;
+      const { document } = await chordsBotAssignmentStore.read();
+      return callRulesContext(document.bots.find((bot) => bot.id === dotId)?.callRules ?? []);
     },
     firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
