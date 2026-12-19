@@ -2,6 +2,7 @@ import { createExpoPreviewDriver } from "./expo-driver.js";
 import path from "node:path";
 import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
+import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
@@ -9,6 +10,7 @@ import { createFlutterPreviewDriver } from "./flutter-driver.js";
 import type { FlutterPreviewDriverOptions } from "./flutter-driver.js";
 import type { FlutterBuildStorage } from "./flutter-device.js";
 import { runNativeCommand } from "./command.js";
+import { nativeToolEnvironment } from "./environment.js";
 import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
 import { createExpoProjectPreparation, inspectExpoProject } from "./expo-project.js";
 import { watchPreviewEnabled, wearPreviewEnabled } from "./experimental-flags.js";
@@ -39,11 +41,20 @@ export function createSystemNativePreviewDriver(options: {
     ipcRoot: path.join(options.managedRoot, "xctest-sessions-v1"),
     prepare: build.prepare,
   });
+  const baguette = resolveBaguette(options.environment);
   const ios = createSystemIosPreviewDriver({
     ...options,
     watchEnabled: watchPreviewEnabled(options.environment),
     managedRoot: path.join(options.managedRoot, "ios-v1"),
     inputBridge,
+    ...(baguette
+      ? {
+          carPlay: createCarPlayScreen({
+            executable: baguette,
+            environment: nativeToolEnvironment(options.environment),
+          }),
+        }
+      : {}),
   });
   const driver = createExpoPreviewDriver({
     native: composeNativePreviewDrivers(android, ios),

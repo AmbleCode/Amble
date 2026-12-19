@@ -139,6 +139,8 @@ test("beforePack selects the generated helper paths while retaining prerequisite
     "../../server/src/server/speech/providers/local/sherpa/native-runtime/check-package.cjs": {
       verifyPreparedSpeechTarget: () => calls.push("speech-admission"),
     },
+    // Downloads a pinned release; its own test covers what is packaged.
+    "./vendor-baguette.cjs": { vendorBaguette: async () => {} },
     // Building the Mac development tools needs macOS (osacompile); this test is about order.
     "./development-tools/index.cjs": {
       buildMacDevelopmentTools: () => calls.push("mac-development-tools"),

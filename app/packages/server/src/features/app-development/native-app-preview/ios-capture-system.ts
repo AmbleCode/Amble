@@ -12,6 +12,8 @@ export interface IosCaptureSystemOptions {
   env: NodeJS.ProcessEnv;
   runCommand?: typeof runNativeCommand;
   platform?: NodeJS.Platform;
+  /** The attached car's screen instead of the phone's. */
+  external?: boolean;
 }
 
 const INVALID = "IOS_CAPTURE_SYSTEM_INVALID";
@@ -89,6 +91,7 @@ export async function createSystemIosCaptureOperations(options: IosCaptureSystem
         ["simctl", "io", simulatorId, "screenshot", "--type=png", ...display, framePath],
         { cwd: directory, env: { ...env }, signal, timeoutMs, maxOutputBytes: 64 * 1024 },
       );
+    if (options.external) return capture(["--display=external"]);
     let command = await capture([]);
     const primary = command.exitCode !== 0 && PRIMARY_DISPLAY.exec(command.stderr)?.[1];
     if (primary && !signal.aborted) {

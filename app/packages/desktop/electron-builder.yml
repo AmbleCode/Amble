@@ -53,6 +53,7 @@ files:
   # Staged helper for this target; shipped as the computer-use extraResource,
   # never duplicated inside app.asar.
   - "!dist/computer-use/**"
+  - "!dist/baguette-*/**"
   # Compiled add-ons ship as an extraResource beside the app, not inside app.asar.
   - "!dist/bundled-addons/**"
   - "!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*"
@@ -248,6 +249,9 @@ mac:
     # containing app. The DMG also exposes a copy after app signing.
     - from: dist/development-tools-${arch}
       to: development-tools
+    # CarPlay Simulator preview; staged for Apple silicon only.
+    - from: dist/baguette-${arch}
+      to: baguette
     - from: dist/native-desktop-audio
       to: native-desktop-audio
       filter:

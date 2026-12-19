@@ -194,6 +194,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
 vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolvePackagedFastlaneToolchainDir: mocks.resolvePackagedFastlaneToolchainDir,
+  resolvePackagedBaguetteDir: vi.fn(() => null),
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
     entryPath: path.join(mocks.paseoHome, "daemon.js"),
     execArgv: [],
