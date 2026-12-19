@@ -19,3 +19,9 @@ b08a7b98f5381989a7a53627a4404de591de8854:app/packages/server/src/features/chat-a
 9267a7904d91ecaa068f0a1ba4eade94c9cf6126:app/packages/app/src/features/navigation/notifications/sound/choice.ts:generic-api-key:11
 # Reviewed 2026-12-16: a made-up password in a daemon test, on the branch of PR #302.
 1ad57105585415affe9f1bff3984440a1dcf2e28:app/packages/server/src/server/websocket-server.daemon-password.test.ts:generic-api-key:439
+
+# Reviewed 2026-12-19: RFC 6238 test secret/base32 vector strings in site-login and TOTP tests. Four single fingerprints.
+6dcb7c75fbae532a3c57e00dc68adae2975d125f:app/packages/app/src/features/navigation/pending-input/site-login.test.ts:generic-api-key:70
+6dcb7c75fbae532a3c57e00dc68adae2975d125f:app/packages/app/src/features/navigation/pending-input/site-login.test.ts:generic-api-key:73
+6dcb7c75fbae532a3c57e00dc68adae2975d125f:app/packages/server/src/features/browser-access/site-logins/service.test.ts:generic-api-key:205
+6dcb7c75fbae532a3c57e00dc68adae2975d125f:app/packages/server/src/features/browser-access/site-logins/totp.test.ts:generic-api-key:5
