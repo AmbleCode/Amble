@@ -382,9 +382,9 @@
     "id": "amble-design",
     "category": "addon",
     "name": "Amble Design",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "directory": "extensions/amble-design",
-    "releaseTag": "amble-design-v0.2.0",
+    "releaseTag": "amble-design-v0.2.1",
     "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
     "overview": [
@@ -400,7 +400,7 @@
       "Bundled design systems, craft rulebooks, templates, skills and scaffolds come from OpenDesign (Apache-2.0) and Open CoDesign (MIT) at pinned commits, plus templates converted from Amble Marketplace listings. Full notices and licence texts are in the package."
     ],
     "status": "source",
-    "reason": "Release 0.2.0 is prepared from AmbleCode/amble-design; package checks and packaged desktop tests on Linux, Windows and macOS pass.",
+    "reason": "Release 0.2.1 is published from AmbleCode/amble-design on the latest Open CoDesign source; package checks and packaged desktop tests on Linux, Windows and macOS pass.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.1.9 <1.0.0. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected computer is required to install, enable and use it. The live preview runs in Amble desktop or a browser; phones show an availability state. The desktop app's isolated preview frame is needed for design scripts in previews."
