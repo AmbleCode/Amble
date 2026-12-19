@@ -99,6 +99,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "git",
   "autoArchiveAfterMerge",
   "enableTerminalAgentHooks",
+  // Whether terminals outlive the host; it grants nothing, so an older host may safely ignore it.
+  "terminalSurvival",
   "autoUpdateProviderClis",
   "autoContextHandoff",
   "autoArchiveFinishedSubagents",

@@ -135,6 +135,8 @@ export interface LocalTerminalManager extends TerminalManager {
   getTerminal(id: string): LocalTerminalSession | undefined;
   getTerminalProcessId(id: string): number | null;
   getTerminalActivityToken(id: string): string | null;
+  /** Kills and waits for every terminal this manager owns. */
+  killAllAndWait(): Promise<void>;
 }
 
 function createActivityToken(): string {
@@ -530,6 +532,11 @@ export function createTerminalManager(
       for (const id of Array.from(terminalsById.keys())) {
         removeSessionById(id, { kill: true });
       }
+    },
+
+    async killAllAndWait(): Promise<void> {
+      const ids = Array.from(terminalsById.keys());
+      await Promise.all(ids.map((id) => this.killTerminalAndWait(id).catch(() => undefined)));
     },
 
     subscribeTerminalsChanged(listener: TerminalsChangedListener): () => void {
