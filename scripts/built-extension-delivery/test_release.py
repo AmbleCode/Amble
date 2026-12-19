@@ -429,6 +429,17 @@ class PublishedElsewhereTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):
             release.verify_addon(self.root, "own", archive, self.root / "again", accepts=lambda *_: True)
 
+    def test_verify_addon_accepts_the_legacy_paseo_manifest(self):
+        self.files = {"paseo-plugin.json": self.files["amble-plugin.json"], **{
+            name: content for name, content in self.files.items() if name != "amble-plugin.json"}}
+        self.pin()
+        archive = self.root / "own-2.0.0.zip"
+        archive.write_bytes(self.content)
+        with patch("builtins.print"):
+            release.verify_addon(self.root, "own", archive, self.root / "unpacked", accepts=lambda *_: True)
+        self.assertEqual((self.root / "unpacked/paseo-plugin.json").read_bytes(),
+                         self.files["paseo-plugin.json"])
+
 
 if __name__ == "__main__":
     unittest.main()

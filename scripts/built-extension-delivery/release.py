@@ -73,8 +73,9 @@ def published_files(root, content, product, target, accepts):
                     "Unexpected member type: " + info.filename)
             require(name.casefold() not in {other.casefold() for other in files}, "Duplicate member: " + name)
             files[name] = archive.read(info)
-    require("amble-plugin.json" in files and "package.json" in files, "Package manifest is missing: " + identity)
-    manifest = json.loads(files["amble-plugin.json"])
+    manifest_name = "amble-plugin.json" if "amble-plugin.json" in files else "paseo-plugin.json"
+    require(manifest_name in files and "package.json" in files, "Package manifest is missing: " + identity)
+    manifest = json.loads(files[manifest_name])
     metadata = json.loads(files["package.json"])
     require(manifest.get("id") == identity and metadata.get("version") == product["version"],
             "Package identity differs: " + identity)
