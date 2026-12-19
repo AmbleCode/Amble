@@ -4568,6 +4568,8 @@ cb09735a57f70bf57cae5f0b4eb5fd8d0cba41dce8f608b0070cdcad81bf08e0  app/packages/s
 d1f4321908f28368902f0db51574aa4dc637808ab54bce96a6ca9e5c57248e60  app/packages/server/src/server/file-observer/internal/service.ts
 e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/server/src/server/file-observer/native-recursive.test.ts
 a5f1759e0e16dac97826c93eedcdc9a802dcd4bf92f3d361b645fd54f7854ec9  app/packages/server/src/server/forge-web.ts
+3a31dbb40c7d3a6584447451b5993c9b07c33666c612432424a4d552329d54a5  app/packages/server/src/server/git-config-sections.test.ts
+7e566591d27d88a12437fc93df8351b68a9834b96c359baeea27966254b9ea67  app/packages/server/src/server/git-config-sections.ts
 3dc27cbb90ce19e22f8421a86801141434e02e09f6dd373be17855be81356742  app/packages/server/src/server/git-filename-diffs.e2e.test.ts
 03c9948ecec5e6616167779ef57b8b5ed6183036b35111d5a7cdc5c106baa993  app/packages/server/src/server/git-metadata-event-rules.test.ts
 7cffc9acde8cbd54c7d04db0c9424e109fda877f2bc1c7331bdcf05312272c88  app/packages/server/src/server/git-metadata-event-rules.ts
@@ -4772,6 +4774,7 @@ f3ced96653c634c6672f68bd9cd53aa80410027be3ac2b7cc1ff50787e35d8fd  app/packages/s
 cff32e0cc7f50c86b56984bee49a92352ba02c3bae380eb47e407401270fe9e0  app/packages/server/src/server/workspace-git-metadata.test.ts
 a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/server/src/server/workspace-git-metadata.ts
 24f904647e1041c266880463d99dd572755fa1a02b9430e88f7af2aa6aca861f  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
+bfc41d22c712b8adcf363191199a35605e5db7ffab0ed2828af87e9e27b92fe1  app/packages/server/src/server/workspace-git-remote-ref-routing.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
 dba61a26dbb4054325017c90300ff406cbba3ca96349d4bc7ce758507f9b9b19  app/packages/server/src/server/workspace-reconciliation-service.test.ts
