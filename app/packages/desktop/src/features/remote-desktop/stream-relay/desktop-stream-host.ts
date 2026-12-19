@@ -1,6 +1,7 @@
 import { clipboard, desktopCapturer, systemPreferences } from "electron";
 import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
+import { createAgentInput } from "./agent-input.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
 import { DesktopStreamEngine } from "./engine.js";
 import { EngineCommandSinkAdapter } from "./engine-command-sink.js";
@@ -154,6 +155,19 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       (!isHostLocked() || (platform === "darwin" && allowLockedDesktop)) &&
       options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
     clipboard: createNativeClipboardAdapter(options.clipboard ?? clipboard),
+    // ADR-0165: agent keys and pointer. Native screens on Windows and macOS only, and never on a locked
+    // host: the unattended setting is for a person working remotely, not for an agent at a lock screen.
+    ...(nativeInputAllowed && (platform === "win32" || platform === "darwin")
+      ? {
+          agentInput: createAgentInput({
+            sink: routedInput,
+            resolveTarget: (sourceId) => options.registry.resolveTarget(sourceId),
+            allowed: (sourceId) =>
+              !isHostLocked() &&
+              options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+          }),
+        }
+      : {}),
     // ADR-0158: still frames for Owner-approved agent sessions. Native screens on Windows and macOS only,
     // under the same host lock check as clipboard; a locked or secure desktop is never captured here.
     ...(platform === "win32" || platform === "darwin"

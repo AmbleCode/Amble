@@ -17,7 +17,10 @@ import {
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
 import { z } from "zod";
-import { ComputerUseBotsRequestSchema } from "./computer-use-bots.js";
+import {
+  ComputerUseBotsRequestSchema,
+  ComputerUseRemoteDesktopRequestSchema,
+} from "./computer-use-bots.js";
 import { createHash } from "node:crypto";
 import { ownerRequest } from "./owner-channel.js";
 import {
@@ -451,6 +454,14 @@ export function registerRemoteOwnerIpc(
   });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");
+    const remote = ComputerUseRemoteDesktopRequestSchema.safeParse(input);
+    if (remote.success) {
+      if ("readRemoteDesktop" in remote.data)
+        return requestLocalOwner("computer-use", "/remote-desktop");
+      return requestLocalOwner("computer-use", "/remote-desktop", {
+        enabled: remote.data.remoteDesktopEnabled,
+      });
+    }
     const bots = ComputerUseBotsRequestSchema.safeParse(input);
     if (bots.success) {
       if ("listBots" in bots.data) return requestLocalOwner("computer-use", "/bots");

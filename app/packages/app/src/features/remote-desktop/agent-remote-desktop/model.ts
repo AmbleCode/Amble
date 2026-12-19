@@ -1,5 +1,5 @@
 /**
- * View-state for ADR-0158 on the client: which note to show, and what an approval prompt says.
+ * View-state for ADR-0158 and ADR-0165 on the client: which note to show, and what an approval prompt says.
  * Pure and transport-free. The rows mirror the host's `ActiveAgentSession`; nothing here can approve,
  * start or capture anything. Approval and stop go through the host, which re-checks Owner authority.
  */
@@ -12,6 +12,8 @@ export interface AgentDesktopSessionRow {
   screenLabel?: string;
   state: "pending" | "active";
   requestedAtMs: number;
+  /** The session may click and type, or approving it would allow that. */
+  control?: boolean;
 }
 
 /** The host expires an unanswered request after this long (see the host README). */
@@ -45,7 +47,7 @@ export function activeSessions(rows: readonly AgentDesktopSessionRow[]): AgentDe
   return rows.filter((row) => row.state === "active");
 }
 
-/** The always-visible indication that an agent is looking at this computer's screen. */
+/** The always-visible indication that an agent is looking at or using this computer's screen. */
 export function agentDesktopCalloutText(
   rows: readonly AgentDesktopSessionRow[],
   computerName: string,
@@ -53,6 +55,20 @@ export function agentDesktopCalloutText(
   const active = activeSessions(rows);
   if (active.length === 0) return undefined;
   const first = active[0]!;
+  const controlling = active.filter((row) => row.control);
+  if (controlling.length > 0) {
+    if (active.length === 1) {
+      return {
+        title: `${agentLabel(first)} is controlling ${computerName}`,
+        description: `It can see ${screenLabel(first)}, click and type. You can stop it at any time.`,
+      };
+    }
+    return {
+      title: `${active.length} agents are using ${computerName}`,
+      description:
+        "They can see the screen, and at least one can click and type. You can stop any of them.",
+    };
+  }
   if (active.length === 1) {
     return {
       title: `${agentLabel(first)} is viewing ${computerName}`,
@@ -78,6 +94,17 @@ export function agentDesktopApprovalCopy(
   row: AgentDesktopSessionRow,
   computerName: string,
 ): AgentDesktopApprovalCopy {
+  if (row.control) {
+    return {
+      title: `Let ${agentSubject(row)} control ${computerName}?`,
+      body:
+        `It will be able to see ${screenLabel(row)}, click and type as you for up to 30 minutes. ` +
+        "This approval covers this one session only. " +
+        "If you do nothing, the request expires in 2 minutes.",
+      approveLabel: "Allow control",
+      denyLabel: "Don't allow",
+    };
+  }
   return {
     title: `Let ${agentSubject(row)} view ${computerName}?`,
     body:

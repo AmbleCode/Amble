@@ -1,7 +1,26 @@
-# Agent remote desktop (ADR-0158, view scope)
+# Agent remote desktop (ADR-0158 view, ADR-0165 control)
 
-Lets an agent see a paired computer's screen through Owner-approved, bounded still frames. **Host side only:**
-the Owner approval prompt and Stop are in the client feature. The host service is built at start and reachable only through the Owner-only wire below, so no agent can reach it.
+Lets an agent see a paired computer's screen through bounded still frames and, when that computer's owner allows
+it, click and type on it. The approval prompt, Stop and the settings switch are in the client feature.
+
+## Control (owner, 2026-12-19)
+
+The host switch `daemon.agentRemoteDesktop.enabled` ("Agents can control this computer") is off by default and is
+written only through the local-owner `/api/computer-use/remote-desktop` route.
+
+- **On:** a session starts active with control, with no per-session prompt. The switch is the approval.
+- **Off:** as before: view only, each session approved by a person. Turning it off ends every controlling session.
+- **Stop** ends a session, and that agent's next request waits for Allow even with the switch on (until the host
+  restarts or a person allows it).
+
+The owner chose "switch only" over ADR-0165's separate switch plus per-session control approval. Also not built from
+that record: frame ids and staleness, Take over / hand back / Pause, the 10-minute and idle limits, the key chord
+denylist and Virtual Screens first.
+
+`actions.ts` turns one tool action into host events. Pointer coordinates are pixels of the agent's last screenshot.
+The engine applies one whole action per request (`stream.engine.agent-input.*`): it binds the OS input sink, applies,
+and unbinds, so nothing stays held. Windows and macOS only, never on a locked computer. Audit entries record the kind
+of action and its outcome, never text, keys or coordinates.
 
 `index.ts` is the public entry. `AgentRemoteDesktopService` owns the host-side rules and takes every dependency
 as an argument (clock, ids, plan, desktop policy, screen list, capture, audit), so each refusal is testable.
@@ -58,7 +77,7 @@ the lifecycle and outcome by name and never include image content.
 
 ## Tools (step 4)
 
-`tools.ts` builds `remote_desktop_list_screens`, `_request_session`, `_status`, `_screenshot` and `_end_session`, registered by one call site in `paseo-tools.ts` when the host built the service. The caller is proved by `createAgentCallerResolver` from the host's own records (no stored owner, or a live Owner device; Bots refused), never from arguments. A request only prepares a session; the person approves in the app. A screenshot returns an image plus the untrusted-screen notice. There are no input tools.
+`tools.ts` builds `remote_desktop_list_screens`, `_request_session`, `_status`, `_screenshot` and `_end_session`, plus `_click`, `_move`, `_drag`, `_scroll`, `_type` and `_key`, registered by one call site in `paseo-tools.ts` when the host built the service. The caller is proved by `createAgentCallerResolver` from the host's own records (no stored owner, or a live Owner device; Bots refused), never from arguments. With the switch off a request only prepares a session and the person approves in the app. A screenshot returns an image plus the untrusted-screen notice.
 
 ## Plan
 
@@ -66,10 +85,10 @@ Stills never leave this computer, so Free keeps local, direct-LAN and overlay us
 
 ## Cross-host
 
-An agent on computer A can name computer B with `serverId` on any `remote_desktop_*` tool. A applies its own caller checks (Owner-level, not Bots-managed), then sends `stream.desktop.agent.request` (`agent-*` actions) to B through the existing host-to-host Owner route (`hosts().use`). B names the caller `peerServerId:agentId`, so it cannot collide with or reach a local agent's session, and the session still needs a person's approval on B. B does not verify the agent beyond the Owner route A holds: A is a paired Owner host and could approve its own request anyway, so the per-session prompt is a user-experience control, not a defense against a compromised paired host. An unreachable or older B is reported as `ARD_NOT_AVAILABLE`.
+An agent on computer A can name computer B with `serverId` on any `remote_desktop_*` tool. A applies its own caller checks (Owner-level, not Bots-managed), then sends `stream.desktop.agent.request` (`agent-*` actions, including `agent-input`) to B through the existing host-to-host Owner route (`hosts().use`). B names the caller `peerServerId:agentId`, so it cannot collide with or reach a local agent's session, and B's own switch and approval rules apply. B does not verify the agent beyond the Owner route A holds: A is a paired Owner host and could approve its own request anyway, so B's prompt and switch are not a defense against a compromised paired host. An unreachable or older B is reported as `ARD_NOT_AVAILABLE`.
 
 ## Not done
 
 - A mounted-browser test of the client prompt in the full app harness (jsdom tests cover it; see the client README). Take control / hand back belongs to the phase-two control scope.
-- Input tools and the `agentDesktopControl` switch (phase two).
+- No input has been injected on hardware. Punctuation chords such as `ctrl+/` type the character on Windows instead of chording.
 - Real-device latency, size and permission behavior: see the spike record. No frame has been captured on hardware.

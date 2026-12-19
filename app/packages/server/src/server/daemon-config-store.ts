@@ -1027,6 +1027,19 @@ export class DaemonConfigStore {
     });
   }
 
+  /** Agent control of this computer through remote desktop (ADR-0165). Only an explicit `true` allows. */
+  public getAgentDesktopControl(): boolean {
+    return this.readPersisted().daemon?.agentRemoteDesktop?.enabled === true;
+  }
+
+  public saveAgentDesktopControl(enabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      daemon: { ...current.daemon, agentRemoteDesktop: { enabled } },
+    });
+  }
+
   public patch(
     partial:
       | MutableDaemonConfigPatch

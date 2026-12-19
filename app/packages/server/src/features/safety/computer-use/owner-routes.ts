@@ -20,6 +20,8 @@ const SetBotSchema = z
   .object({ agentId: z.string().min(1).max(160), enabled: z.boolean() })
   .strict();
 
+const SetRemoteDesktopSchema = z.object({ enabled: z.boolean() }).strict();
+
 export const COMPUTER_USE_BOT_SAVE_FAILED = "COMPUTER_USE_BOT_SAVE_FAILED";
 export const COMPUTER_USE_BOT_LIST_FAILED = "COMPUTER_USE_BOT_LIST_FAILED";
 export const COMPUTER_USE_REQUEST_INVALID = "COMPUTER_USE_REQUEST_INVALID";
@@ -40,6 +42,13 @@ export interface ComputerUseRouteDependencies {
    * answerable. The next request from that Bot is refused before it reaches the prompt.
    */
   onBotSwitchedOff?: (agentId: string) => void;
+  /** Agent control of this computer through remote desktop (ADR-0165); the same local-owner rule applies. */
+  remoteDesktop?: {
+    enabled(): boolean;
+    /** False when this computer's desktop engine cannot apply agent input. */
+    available(): boolean;
+    save(enabled: boolean): void;
+  };
 }
 
 /**
@@ -98,6 +107,24 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
         return sendBots(res, botAgentIds);
       })
       .catch(() => res.status(500).json({ code: COMPUTER_USE_BOT_SAVE_FAILED }));
+  });
+  const sendRemoteDesktop = (res: Response) => {
+    const remoteDesktop = dependencies.remoteDesktop;
+    if (!remoteDesktop) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    res.json({ enabled: remoteDesktop.enabled(), available: remoteDesktop.available() });
+  };
+  router.get("/remote-desktop", (_req, res) => sendRemoteDesktop(res));
+  router.post("/remote-desktop", (req, res) => {
+    const parsed = SetRemoteDesktopSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    dependencies.remoteDesktop?.save(parsed.data.enabled);
+    sendRemoteDesktop(res);
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);

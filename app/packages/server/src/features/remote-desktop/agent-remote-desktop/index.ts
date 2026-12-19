@@ -22,6 +22,7 @@ export type {
   SnapshotResult,
   StatusResult,
 } from "./service.js";
+export { toInputEvents } from "./actions.js";
 export { createAgentRemoteDesktopToolBindings, AGENT_REMOTE_DESKTOP_TOOL_NAMES } from "./tools.js";
 export type {
   AgentDesktopPeerClient,
