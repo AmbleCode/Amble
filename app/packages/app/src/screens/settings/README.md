@@ -1,5 +1,26 @@
 # Settings navigation
 
+## Grouping and duplicate cleanup (2026-12-18)
+
+- **One destination catalog.** `settings-catalog.ts` owns the app and computer row labels, icons
+  and visibility flags; `task-groups.ts` owns the rail scope and task groups. `settings-destinations.ts`
+  is reduced to the presentation access action so a section cannot be listed from two different
+  registries. `task-groups.test.ts` guards unique slugs, unique catalog ids and every grouped id.
+- **Tools & prompts is the single owner** of Agent configuration: Instructions (append system
+  prompt), Enable Amble tools (master switch and groups), Browser tools, Orchestration skills, saved
+  MCP tools, Amble Tools, Sandboxed tools and Usage limits (Auto Restart). **AI & agents >
+  Orchestration > On this computer** keeps Model orchestration and Subagent replies; it no longer
+  repeats the Enable Amble tools switch or the instruction editor. The unused duplicate
+  `paseo-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
+- **Sidebar owns Sidebar and tabs.** The built-in rows toggles for CPU/memory/disk, Reply costs and
+  Git history moved out of Appearance into `sidebar/built-in-tools-section.tsx`, next to the
+  sidebar's own visibility and order controls.
+- **Search follows ownership.** Show thinking, Always expand reasoning, Detail level and Chat
+  outline index under Chat; Sidebar and tabs index under Sidebar; command-line installation indexes
+  under General (desktop only); Sandboxed agent tools index under Tools & prompts.
+- Dead duplicate host-section branches in `settings-body.tsx` were removed. AI & agents, Tools &
+  prompts and their aliases render through `host-section-content.tsx` once.
+
 ## Shared chats (2026-12-06)
 
 **This device > Shared chats** (`/settings/shared-chats`, slug `shared-chats`, rail position right

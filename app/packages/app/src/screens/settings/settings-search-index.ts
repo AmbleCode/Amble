@@ -12,6 +12,11 @@ const OPEN_LOCATION_ROW_KEYS = [
   "settings.layout.openInSidePane.sources.pullRequests.label",
 ] as const;
 
+export const COMMAND_LINE_ROW_KEYS = [
+  "settings.integrations.commandLine.title",
+  "settings.integrations.docs.cli",
+] as const;
+
 export const DESKTOP_BROWSER_ROW_KEYS = [
   "settings.general.serviceUrls.label",
   "settings.general.serviceUrls.description",
@@ -39,6 +44,7 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.general.sidebarHaptics.label",
     "settings.general.sidebarHaptics.description",
     "settings.general.syncSection",
+    ...COMMAND_LINE_ROW_KEYS,
   ],
   watch: [
     "watchCompanion.status.paired",
@@ -56,6 +62,9 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     ...DESKTOP_BROWSER_ROW_KEYS,
     "settings.editor.vimKeybindings",
     "settings.editor.vimHint",
+    "settings.appearance.detailLevel.title",
+    "settings.general.showThinking.label",
+    "settings.general.autoExpandReasoning.label",
     "settings.general.chatDisplay.label",
     "settings.appearance.chatOutline.title",
     "replySpeed.setting",
@@ -64,8 +73,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   appearance: [
     "settings.appearance.theme.title",
     "settings.appearance.composerIndicator.title",
-    "settings.general.showThinking.label",
-    "settings.appearance.detailLevel.title",
     "settings.appearance.layout.contentWidth",
     "settings.appearance.fonts.interfaceFont",
     "settings.appearance.fonts.title",
@@ -75,7 +82,13 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.appearance.fonts.codeSize",
     "settings.appearance.syntax.highlightTheme",
   ],
-  integrations: ["settings.integrations.commandLine.title", "settings.integrations.docs.cli"],
+  sidebar: [
+    "settings.sections.sidebar",
+    "builtInTools.section",
+    "builtInTools.computer.title",
+    "builtInTools.replyCosts.title",
+    "builtInTools.gitHistory.title",
+  ],
   shortcuts: ["settings.shortcuts.dialogTitle"],
   notifications: [
     "settings.permissions.microphone",
@@ -195,7 +208,6 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "agentLimit.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
-    "sandboxTools.title",
     "agentProtections.title",
     "settings.hostSections.webAccess.label",
     "browserAgentAccess.label",
@@ -232,12 +244,13 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.aiAgents.tools.title",
     "settings.aiAgents.tools.add",
     "settings.aiAgents.tools.pasteAConfig",
-    // Amble Tools, composed below the saved tool list.
+    // Amble Tools and sandboxed tools, composed below the saved tool list.
     "settings.metadataGeneration.title",
     "settings.metadataGeneration.selection",
     "settings.ambleTools.browserAccess",
     "settings.ambleTools.computerUse.label",
     "settings.ambleTools.computerUse.allowlistLabel",
+    "sandboxTools.title",
   ],
   providers: [
     "settings.providers.title",

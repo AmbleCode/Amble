@@ -59,7 +59,6 @@ import { markSettingsBody } from "@/features/navigation/settings-timing";
 import { useReferralCode } from "@/features/account-billing/subscriptions";
 import { AccountSettingsPage } from "@/screens/settings/account-page";
 import { BillingSettingsPage } from "@/screens/settings/billing-page";
-import { HostAiAgentsPage } from "@/screens/settings/ai-agents-page";
 import {
   renderAiAgentsSection,
   renderAmbleHostSection,
@@ -76,11 +75,8 @@ import {
 } from "@/i18n/locales";
 import {
   HostRemoteDesktopPage,
-  HostToolsPage,
   HostAgentProfilesPage,
   HostDaemonPage,
-  HostProvidersPage,
-  HostUsagePage,
   HostTerminalsPage,
 } from "@/screens/settings/host-page";
 import { HostPairDeviceAdminPage } from "@/screens/settings/amble-host-pages";
@@ -123,24 +119,18 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
   if (ambleSection !== undefined) return ambleSection;
   const aiSection = renderAiAgentsSection(view);
   if (aiSection !== undefined) return aiSection;
+  // AI & agents and Tools & prompts compose their own pages through the host-settings
+  // section renderers above. This switch owns the host pages that are not part of either.
   switch (view.section) {
-    case "providers":
-      return <HostProvidersPage serverId={view.serverId} />;
-    case "ai":
-      return <HostAiAgentsPage serverId={view.serverId} initialTab="agentSoftware" />;
     case "agent-profiles":
       // Rendered directly by SettingsDetailPane so AgentProfilesPage owns its wide PageLayout + drawer split.
       return null;
-    case "tools":
-      return <HostToolsPage serverId={view.serverId} />;
     case "projects":
       return <ProjectsScreen serverId={view.serverId} canManageHost />;
     case "workspaces":
       return <ProjectsScreen serverId={view.serverId} canManageHost revealWorkspaces />;
     case "voice":
       return <HostVoicePage serverId={view.serverId} />;
-    case "usage":
-      return <HostUsagePage serverId={view.serverId} />;
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
     case "plugins":
@@ -149,7 +139,6 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return <HostRemoteDesktopPage serverId={view.serverId} canManageHost />;
     case "devices":
       return <HostPairDeviceAdminPage serverId={view.serverId} />;
-    case "experiments":
     case "daemon":
     default:
       return <HostDaemonPage serverId={view.serverId} />;

@@ -1,9 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StyleProp, TextStyle } from "react-native";
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { settingsStyles } from "@/styles/settings";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import {
+  EditingTextInput as TextInput,
+  type EditingTextInputHandle,
+} from "@/components/ui/text-input";
 
 interface SettingsTextAreaProps {
   accessibilityLabel: string;
@@ -12,6 +16,7 @@ interface SettingsTextAreaProps {
   placeholder?: string;
   testID?: string;
   style?: StyleProp<TextStyle>;
+  inputRef?: Ref<EditingTextInputHandle>;
 }
 
 export function SettingsTextArea({
@@ -21,12 +26,14 @@ export function SettingsTextArea({
   placeholder,
   testID,
   style,
+  inputRef,
 }: SettingsTextAreaProps) {
   const { theme } = useUnistyles();
   const inputStyle = useMemo(() => [styles.input, style], [style]);
 
   return (
     <TextInput
+      ref={inputRef}
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       multiline

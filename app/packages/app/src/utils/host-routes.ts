@@ -585,11 +585,6 @@ export const HOST_SECTION_SLUGS = [
   "remote-desktop",
   "devices",
   "daemon",
-  "providers",
-
-  "usage",
-  "terminals",
-  "plugins",
 ] as const;
 
 export type HostSectionSlug = (typeof HOST_SECTION_SLUGS)[number];

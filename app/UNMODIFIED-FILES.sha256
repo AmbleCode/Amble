@@ -972,7 +972,6 @@ e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/a
 f29ed6ebf85b83b68ee0f006d96af5511fcfd249c6a89e1b7aadecc44ef2f12c  app/packages/app/src/components/rewind/use-rewind-capabilities.ts
 7935b5625fea24c31b4cfb0e2b611fa1617d6431de247755de1637d095d09fd7  app/packages/app/src/components/root-error-details.test.ts
 452e730d40ef2995910a9af86bcf9af833548d03f6e3ed877e00e0e438fe4917  app/packages/app/src/components/root-error-details.ts
-9ae48da257bfa0609b085ae2ac6037672d1252d128d445759c90eb5598a11856  app/packages/app/src/components/settings-textarea.tsx
 1f86dc18b1c37772495eca693a5de608eaa57437b8a88c4564fbd9d838763e63  app/packages/app/src/components/settings/add-row.tsx
 c801d6cf884a57332e1065cf0b99bcee20aa77d9d6b91293482e3a819fea2ab8  app/packages/app/src/components/settings/collapsible-row.tsx
 be74d6be16668343e41a07863de37a8eb41c260295a57d04481fe2f4c960f5bf  app/packages/app/src/components/settings/detail-header.tsx
