@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
 import AsyncStorage from "@/storage/legacy-key-storage";
-import { BotDocumentSchema } from "@getpaseo/protocol/bots";
+import { BotCapabilityPolicySchema, BotDocumentSchema } from "@getpaseo/protocol/bots";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -10,6 +10,7 @@ import {
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { DotsRepository } from "../repository";
+import { sendCapabilityDefaults } from "./capability-defaults";
 import { createHostSyncController, type HostSyncCache } from "./controller";
 import { useHostLinks, type HostLink } from "./links";
 import { adoptionPorts, loadOwnership, ownerFor } from "./ownership-storage";
@@ -52,6 +53,20 @@ function storagePorts(serverId: string, repository: DotsRepository) {
   };
 }
 
+/** What this device last told this computer about the Bots defaults. */
+function defaultsPorts(serverId: string) {
+  const key = `amble-bot-capability-defaults-v1:${serverId}`;
+  return {
+    async loadSent() {
+      const raw = await AsyncStorage.getItem(key);
+      const parsed = raw ? BotCapabilityPolicySchema.safeParse(JSON.parse(raw)) : null;
+      return parsed?.success ? parsed.data : null;
+    },
+    saveSent: (policy: z.infer<typeof BotCapabilityPolicySchema>) =>
+      AsyncStorage.setItem(key, JSON.stringify(policy)),
+  };
+}
+
 type HostClient = NonNullable<ReturnType<typeof useHostRuntimeSnapshot>>["client"];
 
 /** Whether this exact connection is still live, owned by this person and advertising Bots sync. */
@@ -78,6 +93,30 @@ function linkKind(input: {
   if (!input.online) return "offline";
   if (!input.hasPermissions) return "checking";
   return input.owner ? "unsupported" : "viewer";
+}
+
+/** Tells a computer that applies them which Bots defaults this device chose. */
+function useCapabilityDefaults({
+  repository,
+  serverId,
+  client,
+  epoch,
+}: {
+  repository: DotsRepository;
+  serverId: string;
+  /** Null while the computer is away, not this person's, or too old to take them. */
+  client: HostClient | null;
+  epoch: number;
+}) {
+  useEffect(() => {
+    if (!client) return undefined;
+    return sendCapabilityDefaults({
+      source: repository,
+      ...defaultsPorts(serverId),
+      current: () => linkIsCurrent(serverId, client, epoch),
+      request: (input) => client.bots(input),
+    });
+  }, [client, epoch, repository, serverId]);
 }
 
 /** Decides what this device can do with one computer, and runs the sync when it can. */
@@ -117,6 +156,13 @@ function HostLinkRunner({
     void controller.start();
     return () => controller.close();
   }, [controller]);
+
+  useCapabilityDefaults({
+    repository,
+    serverId,
+    client: linkable && info?.features?.botCapabilityDefaults === true ? client : null,
+    epoch,
+  });
 
   const kind = linkKind({ linkable, online, hasPermissions: !!info?.permissions, owner });
 

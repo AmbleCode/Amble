@@ -157,6 +157,11 @@ import {
 } from "../handoff-recovery/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
+import {
+  BotCapabilityDefaultsService,
+  createCapabilityFollow,
+  FileBotCapabilityDefaultsStore,
+} from "../capability-defaults/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
 import {
   BotHandoffRuleService,
@@ -1691,7 +1696,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         }
       }
       await botSpaceAccess.afterOwnerSave(previous.document, next.document);
+      await botCapabilities.afterOwnerSave(previous.document, next.document);
     },
+  );
+  const botsCapabilityDefaults = new BotCapabilityDefaultsService(
+    new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
+    (previous, next) => void botCapabilities.afterDefaults(previous, next),
   );
   // The global look follows this computer, beside its Bots document in the same feature directory.
   const botsBotLookService = new BotLookService(
@@ -1827,6 +1837,20 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot Space page access"),
   });
+  const botCapabilities = createCapabilityFollow({
+    pages: botsPagesHost.service,
+    knowledge: botsKnowledgeHost.service,
+    access: {
+      ownerId: "owner",
+      actor: "owner",
+      authorize: async () => true,
+      authorizeAgent: botsPagesHost.authorizeAgent,
+    },
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+    defaults: () => botsCapabilityDefaults.current(),
+    hasOwnGrant: async (agentId) => !!(await botsSlackTools?.knowledgeCeiling(agentId)),
+    diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot capability switches"),
+  });
   const botsRecordedChats = () =>
     readRecordedBots({
       serverId,
@@ -1834,7 +1858,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       enrollments: () => botsRuntime.enrollments(),
     });
   const stopSpaceAccessWatch = watchTurnEnds(agentManager, (agentId) => {
-    void botSpaceAccess.follow(agentId);
+    void botSpaceAccess.follow(agentId).then(() => botCapabilities.follow(agentId));
   });
   const chordsOwnerApprovals = new OwnerApprovalService({
     appliers: {
@@ -2228,6 +2252,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       diagnose: (detail) => logger.warn(detail, "Bot Space request could not be raised"),
     }),
     botLook: botsBotLookService,
+    botCapabilityDefaults: botsCapabilityDefaults,
     botRunSchedules: botsRunSchedules,
     botHandoffRules: botsHandoffRules,
     costHistory: {
@@ -2371,6 +2396,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopBotsComputerJournal();
     stopSpaceAccessWatch();
     botSpaceAccess.dispose();
+    botCapabilities.dispose();
     stopBotCheckpoints();
     stopBotDailyCopies();
     stopLiveBrowserSweep();
@@ -2392,7 +2418,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsResponsibilityDelivery.dispose();
   };
   // Everything a binding change touches now exists. Startup does not wait for this.
-  void botSpaceAccess.followAll();
+  void botSpaceAccess.followAll().then(() => botCapabilities.followAll());
   // Every record that makes a conversation a Bot's, for guards such as shared chat.
   const isBotChat = createBotChatCheck({
     enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),

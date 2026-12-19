@@ -14,7 +14,7 @@ export interface BotsPolicyActions {
 function capabilityHelp(ready: boolean | undefined, specialist: boolean): string {
   if (!ready) return "Not available yet. Choices are kept.";
   return specialist
-    ? "New chats only. Bots defaults also apply."
+    ? "Applies to this bot's chats in its Spaces. Connected apps start with a new chat. Bots defaults also apply."
     : "Defaults for new bots. Each bot can be stricter.";
 }
 const capabilityLabels = {

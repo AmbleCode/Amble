@@ -155,6 +155,7 @@ test.each([false, true])(
       botCostHistory: false,
       botHandoffRules: false,
       botLook: false,
+      botCapabilityDefaults: false,
       botOwnerApprovals: false,
       botChordsMemory: false,
       botHostBrowser: false,
