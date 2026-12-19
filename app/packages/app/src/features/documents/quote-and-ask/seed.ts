@@ -50,6 +50,7 @@ export function chooseQuoteAndAskModel(input: {
   workspaceId: string;
   defaults: { provider?: string; model?: string };
 }): QuoteAndAskModel | null {
+  // Hermes has no `toSorted`; filter already returns a fresh array to sort in place.
   const recent = input.agents
     .filter(
       (agent) =>
@@ -58,7 +59,7 @@ export function chooseQuoteAndAskModel(input: {
         !agent.background &&
         !agent.internal,
     )
-    .toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0];
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0];
   if (recent)
     return { provider: recent.provider, ...(recent.model ? { model: recent.model } : {}) };
   if (input.defaults.provider) {
