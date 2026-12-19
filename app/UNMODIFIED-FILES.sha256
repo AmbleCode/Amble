@@ -11,7 +11,7 @@ f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-
 155c8a068a150dce3fa6993c106186add4fc921e2d789e7f14ce222762923b03  app/docs/forms.md
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
-57218ecbe5419741d772699a9e47d6c0194d37cd77015377f528709b5557fa4c  app/docs/native-text-selection.md
+b0c08129cadec02e75def2232ba5c441006f7ea25912e5fbad0758b6394d9fd2  app/docs/native-text-selection.md
 24b954f22b36e9c4828c985a330840af8226d07d0373018f8b52e5b9b7d2970e  app/docs/opencode-global-event-baseline.md
 190900733437d083a7d092f2c24f08e71aa28887e70348a000b101dac5f7be88  app/docs/protocol-compatibility.md
 78761a0ecde0f2d719b91551a9268975ddb80b8716c49e825afd2da7c3b7155d  app/docs/protocol-validation.md
@@ -3115,7 +3115,7 @@ f053293e115e90554ff17691056684529c177b329d2e1080fc720550e9dd017f  app/packages/r
 bfe643676c7bfecf2683b1ad8044a754bc53141c9e4fc6714ad58c1530937b6d  app/packages/react-native-enriched-markdown/android/src/main/AndroidManifest.xml
 a67f5bfa1a7f2626fad7552877bc69cc6c5b3c7def9646b24a4f56eb39f174d8  app/packages/react-native-enriched-markdown/android/src/main/baseline-prof.txt
 452278d014f5af0372de5acec01a7a91b399c42685cba6494c6fcb353922249b  app/packages/react-native-enriched-markdown/android/src/main/cpp/jni-adapter.cpp
-c3bf2cdd83bc1b924653f6814093bcacda8641e2dc1e2cb6e58e2d3ab324818a  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdown.kt
+a2584f86be786b341b9e26feea4dc58614010c8f5684077a65ff675f9cf914e5  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdown.kt
 390c3260f29f6fa17243e5c310b0e1ac4beb8c3b51a8dc82f012360f5120f915  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdownInternalText.kt
 f3a005a6b1f2fd022745bb45ada0d35909d66d8e9fa653a3656190ab679962d2  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdownManager.kt
 26d3fd440408ffe3f9941e1060de85e901bbe0aa7e92adc010d98011d7db437a  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/EnrichedMarkdownText.kt
@@ -3249,9 +3249,8 @@ e6fd042ad822da41b42888af76d32381136ee2e9cd66b4ac73c29003c53b7a96  app/packages/r
 a798414ad30b5dfde73bb3e48295acdb3457dfc1a012c0669ab048107cd9e967  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentHeightMeasurer.kt
 c4cc13b3f666b514d12c6aceacf0785ce967380e1cd32b61d5dee0e6ab3ec05f  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentReconciler.kt
 87e5a2cd6f20dc3ee5cf9e194bc3a3a74ece6dccecccd199e2b002a5445ab02a  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentSignature.kt
-846c9e15f8486a9a99b7b45c93274afa61e1733ba201768a04dd1f2baeaf1a11  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt
 448263f5f76e3b65f4a2639e445a12c49c35fcd2f794339e2a227e901025bfb2  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewFactory.kt
-e8d6f083434778c749761688763a9d2c5c38fd79e0cdc706cf37f57ff58f0ae9  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt
+0ba899fa81e06854c5421d748ea22ce5f4c6f2013eafe6e5b3ae131d97287eee  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt
 dc66c5f40925247a83c2b26653ae5d769471165d19eb0f2fe69b3dc83bfb796d  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/BaseListSpan.kt
 7dc34e931f2863616bd4fdda8c76f82ccc89ccdbdd3e997c471c1fd59687a45e  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/BaselineShiftSpan.kt
 5c0b08db1f787bede1b4e8e7fc212f7b4e08c0b095dc54d915dc8345509a824b  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/spans/BlockquoteSpan.kt
@@ -3396,7 +3395,7 @@ f79e851c94b12a2480b104c776b4db6801ca412d254b559741cfed41440a5f69  app/packages/r
 ce3cd5dfaf724026fda9f118d8ab204ddf321cdff10d1a7fe0e92e7595301e27  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/CodeBlockCopyButtonConstructionTest.kt
 b74a5ce9e0f96dd61e3df537f493b0e0f9bea1ccdc64c37370e709a4fa8a8ece  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListBlockquoteMeasurementTest.kt
 d586c0feb4053827f6ad56b8c2dd679decd885a5c566c7a39243408798a22e0d  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListRenderingTest.kt
-8793d6d1f315fb86fa21fed252b3df782bf120c1e156af54f8efaab2e1ccab1e  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/LongPressSelectionInterceptTest.kt
+0ad55722e4448957b76397f4374c59ca73957a2440a700021af2153c3ebc0de9  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/LongPressSelectionInterceptTest.kt
 709a2792a34528f9760df10885d57ee45cb1fd2c047a66f76f396505376c3ed4  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/MarkdownRenderDispatchTest.kt
 a7d6a739645c311e5d36585e2af6e8280838e34936123877573f12560bfd64e6  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/MeasurementSizeCacheTest.kt
 5bce8c9d9d88895995fac577cce3cf3e5fb1dcb5adba2e090bf9fb3ac9b8625f  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/TaskListInteractionTest.kt
