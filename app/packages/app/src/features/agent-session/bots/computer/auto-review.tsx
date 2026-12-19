@@ -5,13 +5,16 @@ import { useTranslation } from "react-i18next";
 import type { AgentProvider, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { Button } from "@/components/ui/button";
-import { Field, FormTextInput } from "@/components/ui/form-field";
+import { FormTextInput } from "@/components/ui/form-field";
 import { SelectFieldTrigger } from "@/components/ui/select-field";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import {
   buildSelectableProviderSelectorProviders,
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
+import { SettingsCard, SettingsRow } from "@/components/settings";
+import { PaneText } from "../settings/pane-fields";
+import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
 import {
   AUTOREVIEW_ACK,
@@ -263,7 +266,7 @@ export function BotAutoReview({ serverId, port, active }: Props) {
       accessibilityLabel={t("botsStanding.autoReview.title")}
       testID="auto-review"
     >
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.title")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.autoReview.hint")}</Text>
@@ -311,26 +314,31 @@ export function BotAutoReview({ serverId, port, active }: Props) {
               {t("botsStanding.autoReview.noModels")}
             </Text>
           )}
-          <Field label={t("Model")} hint={t("botsStanding.autoReview.modelHint")}>
-            <CombinedModelSelector
-              providers={providers}
-              selectedProvider={provider}
-              selectedModel={model}
-              onSelect={choose}
-              isLoading={catalog.isLoading || catalog.isFetching}
-              onOpen={handleSelectorOpen}
-              onRetryProvider={handleRetryProvider}
-              isRetryingProvider={catalog.isRefreshing}
-              renderTrigger={renderModelTrigger}
-              triggerFill
-              disabled={busy || status.models.length === 0}
-              serverId={serverId}
-              desktopPlacement="bottom-start"
-            />
-          </Field>
-          <Field label={t("botsStanding.autoReview.guidanceLabel")}>
-            <FormTextInput
-              accessibilityLabel={t("botsStanding.autoReview.guidanceLabel")}
+          <SettingsCard>
+            <SettingsRow
+              label={t("Model")}
+              hint={t("botsStanding.autoReview.modelHint")}
+              layout="stacked"
+            >
+              <CombinedModelSelector
+                providers={providers}
+                selectedProvider={provider}
+                selectedModel={model}
+                onSelect={choose}
+                isLoading={catalog.isLoading || catalog.isFetching}
+                onOpen={handleSelectorOpen}
+                onRetryProvider={handleRetryProvider}
+                isRetryingProvider={catalog.isRefreshing}
+                renderTrigger={renderModelTrigger}
+                triggerFill
+                disabled={busy || status.models.length === 0}
+                serverId={serverId}
+                desktopPlacement="bottom-start"
+              />
+            </SettingsRow>
+            <PaneText
+              label={t("botsStanding.autoReview.guidanceLabel")}
+              hint={t("botsStanding.autoReview.guidanceHint")}
               onChangeText={(text) => {
                 setGuidance(text);
                 setChecked(null);
@@ -339,8 +347,7 @@ export function BotAutoReview({ serverId, port, active }: Props) {
               multiline
               editable={!busy}
             />
-          </Field>
-          <Text style={styles.muted}>{t("botsStanding.autoReview.guidanceHint")}</Text>
+          </SettingsCard>
           <View style={styles.row}>
             <Button variant="outline" disabled={busy || !guidance.trim()} onPress={check}>
               {t("botsStanding.autoReview.checkGuidance")}
@@ -393,7 +400,7 @@ export function BotAutoReview({ serverId, port, active }: Props) {
           {notice.text}
         </Text>
       )}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.replayTitle")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.autoReview.replayHint")}</Text>
@@ -432,7 +439,7 @@ export function BotAutoReview({ serverId, port, active }: Props) {
           ))}
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
         {t("botsStanding.autoReview.recentTitle")}
       </Text>
       {status.recent.length === 0 ? (

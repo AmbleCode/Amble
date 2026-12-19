@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
 import type { BotConnectionMode } from "@getpaseo/protocol/bot-connections";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
@@ -199,11 +198,7 @@ export function BotOverridesSheet({
         ) : null}
         {dot && admin ? (
           <SettingsSection title={t("botsSettings.newChats")}>
-            <SettingsCard>
-              <View style={styles.block}>
-                <BotsPolicyControls data={data} actions={policy} dot={dot} />
-              </View>
-            </SettingsCard>
+            <BotsPolicyControls data={data} actions={policy} dot={dot} />
           </SettingsSection>
         ) : null}
         {dot ? (
@@ -220,7 +215,3 @@ export function BotOverridesSheet({
     </AdaptiveModalSheet>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  block: { padding: theme.spacing[4] },
-}));

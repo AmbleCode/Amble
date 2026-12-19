@@ -4,14 +4,15 @@ import { useBotsStrings } from "../kit/strings";
 import { StyleSheet } from "react-native-unistyles";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
-import { SettingsSection } from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { Button } from "@/components/ui/button";
-import { Field, FormTextInput } from "@/components/ui/form-field";
+import { FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { assignProjectBot } from "../actions";
 import type { BotsProject, DotsData } from "../model";
 import { coordinatedProject } from "../project-board/model";
+import { PaneNote } from "../settings/pane-fields";
 import { addBotToNewProject } from "./model";
 
 const PROJECT_LIMIT = 64;
@@ -30,16 +31,13 @@ function ProjectRow({
   const name = project.name.trim() || t("Untitled project");
   const toggle = useCallback((value: boolean) => change(project.id, value), [change, project.id]);
   return (
-    <View style={styles.row}>
-      <Text style={styles.name} numberOfLines={2}>
-        {name}
-      </Text>
+    <SettingsRow label={name}>
       <Switch
         accessibilityLabel={t("botsHeadings.inProject", { name })}
         value={member}
         onValueChange={toggle}
       />
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -54,11 +52,11 @@ function NewProject({ full, create }: { full: boolean; create(name: string): boo
     setName("");
     setRound((value) => value + 1);
   }, [create, name]);
-  if (full) return <Text style={styles.muted}>{t("botsHeadings.limit")}</Text>;
+  if (full) return <PaneNote>{t("botsHeadings.limit")}</PaneNote>;
   return (
-    <View style={styles.add}>
-      <View style={styles.addField}>
-        <Field label={t("botsHeadings.newProject")}>
+    <SettingsRow label={t("botsHeadings.newProject")} layout="stacked">
+      <View style={styles.add}>
+        <View style={styles.addField}>
           <FormTextInput
             key={round}
             accessibilityLabel={t("botsHeadings.newProject")}
@@ -68,17 +66,17 @@ function NewProject({ full, create }: { full: boolean; create(name: string): boo
             onSubmitEditing={submit}
             testID="bots-new-project-name"
           />
-        </Field>
+        </View>
+        <Button
+          variant="outline"
+          onPress={submit}
+          disabled={!name.trim()}
+          testID="bots-new-project-add"
+        >
+          {t("botsHeadings.add")}
+        </Button>
       </View>
-      <Button
-        variant="outline"
-        onPress={submit}
-        disabled={!name.trim()}
-        testID="bots-new-project-add"
-      >
-        {t("botsHeadings.add")}
-      </Button>
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -119,15 +117,17 @@ export function EditBotProjects({
   if (coordinatedProject(data, dotId)) return null;
   const fields = (
     <View style={styles.body}>
-      {projects.map((project) => (
-        <ProjectRow
-          key={project.id}
-          project={project}
-          member={project.dotIds.includes(dotId)}
-          change={assign}
-        />
-      ))}
-      <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
+      <SettingsCard>
+        {projects.map((project) => (
+          <ProjectRow
+            key={project.id}
+            project={project}
+            member={project.dotIds.includes(dotId)}
+            change={assign}
+          />
+        ))}
+        <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
+      </SettingsCard>
       <Text style={styles.muted}>{t("botsHeadings.hint")}</Text>
     </View>
   );
@@ -154,14 +154,7 @@ export function EditBotProjects({
 
 const styles = StyleSheet.create((theme) => ({
   body: { gap: theme.spacing[3] },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[3],
-  },
-  name: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.base },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  add: { flexDirection: "row", alignItems: "flex-end", gap: theme.spacing[2] },
+  add: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   addField: { flex: 1, minWidth: 0 },
 }));
