@@ -61,9 +61,9 @@ export function cloudWakeFailureMessage(code: CloudClientCode): string {
     CLOUD_CONFLICT:
       "The cloud computer changed since it was listed. Refresh cloud computers, then try again.",
     CLOUD_QUOTA_EXCEEDED:
-      "The account's cloud allowance or monthly spending limit was reached. Review Cloud usage and limits below, raise the limit if needed, then try again.",
+      "The account's cloud allowance or monthly spending limit was reached. Review Usage and limits below, raise the limit if needed, then try again.",
     CLOUD_SUBSCRIPTION_REQUIRED: isAmbleCloudPurchaseAvailable()
-      ? "Amble Cloud is not active on this account. Add Amble Cloud in the Cloud subscription section above, then try again. Your computer and its data are kept."
+      ? "Amble Cloud is not active on this account. Check your plan under Cloud subscription below, then try again. Your computer and its data are kept."
       : "Amble Cloud is not active on this account, so this computer cannot start. Your computer and its data are kept.",
     CLOUD_UNAVAILABLE: "The cloud computer could not start. Check your connection, then try again.",
     CLOUD_RESPONSE_INVALID:

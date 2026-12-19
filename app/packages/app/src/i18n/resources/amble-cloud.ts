@@ -20,13 +20,35 @@ export const byocEnglish = {
   copy: "Copy",
 };
 
+// Untranslated: every locale falls back to the English copy until translated.
+const setupEnglish = {
+  intro:
+    "A computer in the cloud that we run for you. Agents on it keep working while your own computer is off, and you can reach them from your phone.",
+  hoursValue: "100 running hours",
+  hoursLabel: "Every 31 days",
+  storageValue: "10 GiB of storage",
+  storageLabel: "Kept while it is off",
+  planValue: "Included",
+  planLabel: "With Amble Pro and above",
+  done: "done",
+  signIn: "Sign in to Amble",
+  signInHint: "Your cloud computer belongs to your Amble account, not to this device.",
+  signInAction: "Sign in",
+  plan: "Amble Pro plan",
+  planHint: "Amble Cloud is included with Amble Pro and above.",
+  turnOn: "Turn on your cloud computer",
+  turnOnHint: "Amble creates and starts it for you. There is no server to set up.",
+  phone: "Use it from your phone",
+  phoneHint: "Sign in to the same account on your phone to open it there.",
+};
+
 export const ambleCloudResources = {
   en: {
+    setup: setupEnglish,
+    notInBusiness: "Amble Business doesn't include Amble Cloud",
+    notInBusinessHint: "You can still use your own cloud below.",
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
-    upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint:
-      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Web Access is required for Amble Cloud",
     webAccessHint:
       "On this computer, open Settings > Computer > Permissions and turn on Web Access, then check again.",
@@ -34,9 +56,6 @@ export const ambleCloudResources = {
     byoc: byocEnglish,
     instances: "Cloud instances",
     subscription: "Cloud subscription",
-    allowance:
-      "100 running hours and 10 GiB of storage per paid term, with outbound data metered fairly (allowance announced when metering ships).",
-    includedInPro: "Included with Amble Pro and above.",
     planName: "Amble Cloud",
     upgradeToPro: "Upgrade to Amble Pro",
     opening: "Opening…",
@@ -71,9 +90,6 @@ export const ambleCloudResources = {
     checkWebAccess: "التحقق من الوصول إلى الويب",
     instances: "الأجهزة السحابية",
     subscription: "الاشتراك السحابي",
-    allowance:
-      "100 ساعة تشغيل و10 غيغابايت تخزين لكل فترة دفع (نافذة متحركة مدتها 31 يومًا)، مع قياس البيانات الصادرة بإنصاف وسيُعلن عن الحصة عند بدء القياس.",
-    includedInPro: "مضمّن مع Amble Pro وما فوقه.",
     planName: "Amble Cloud",
     upgradeToPro: "الترقية إلى Amble Pro",
     opening: "جارٍ الفتح…",
@@ -106,9 +122,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Comprobar acceso web",
     instances: "Instancias en la nube",
     subscription: "Suscripción a la nube",
-    allowance:
-      "100 horas de ejecución por periodo de pago (ventana móvil de 31 días) y 10 GiB de almacenamiento; los datos salientes se miden de forma justa (la cuota se anunciará cuando llegue la medición).",
-    includedInPro: "Incluido con Amble Pro y planes superiores.",
     planName: "Amble Cloud",
     upgradeToPro: "Mejorar a Amble Pro",
     opening: "Abriendo…",
@@ -146,9 +159,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Vérifier l’accès web",
     instances: "Instances cloud",
     subscription: "Abonnement cloud",
-    allowance:
-      "100 heures d’exécution et 10 Gio de stockage par période payée (fenêtre glissante de 31 jours) ; les données sortantes sont mesurées équitablement, le quota sera annoncé à l’arrivée de la mesure.",
-    includedInPro: "Inclus avec Amble Pro et les offres supérieures.",
     planName: "Amble Cloud",
     upgradeToPro: "Passer à Amble Pro",
     opening: "Ouverture…",
@@ -186,9 +196,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Web アクセスを確認",
     instances: "クラウドインスタンス",
     subscription: "クラウドのサブスクリプション",
-    allowance:
-      "支払い期間ごとに100時間の実行時間（直近31日間のローリング集計）と10 GiBのストレージが含まれます。送信データは公平に計測され、上限は計測開始時にお知らせします。",
-    includedInPro: "Amble Pro 以上に含まれます。",
     planName: "Amble Cloud",
     upgradeToPro: "Amble Proにアップグレード",
     opening: "開いています…",
@@ -224,9 +231,6 @@ export const ambleCloudResources = {
     checkWebAccess: "웹 액세스 확인",
     instances: "클라우드 인스턴스",
     subscription: "클라우드 구독",
-    allowance:
-      "결제 기간당 실행 100시간(최근 31일 기준)과 저장 공간 10GiB가 포함됩니다. 외부 전송 데이터는 공정하게 측정되며, 제공량은 측정이 시작될 때 안내됩니다.",
-    includedInPro: "Amble Pro 이상에 포함되어 있습니다.",
     planName: "Amble Cloud",
     upgradeToPro: "Amble Pro로 업그레이드",
     opening: "여는 중…",
@@ -262,9 +266,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Verificar acesso à web",
     instances: "Instâncias na nuvem",
     subscription: "Assinatura da nuvem",
-    allowance:
-      "100 horas de execução por período pago (janela móvel de 31 dias) e 10 GiB de armazenamento; os dados de saída são medidos de forma justa (a franquia será anunciada quando a medição estiver disponível).",
-    includedInPro: "Incluído no Amble Pro e em planos superiores.",
     planName: "Amble Cloud",
     upgradeToPro: "Fazer upgrade para o Amble Pro",
     opening: "Abrindo…",
@@ -302,9 +303,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Проверить веб-доступ",
     instances: "Облачные экземпляры",
     subscription: "Облачная подписка",
-    allowance:
-      "100 часов работы и 10 ГиБ хранилища за оплаченный период (скользящее окно в 31 день); исходящие данные измеряются честно, лимит объявим, когда появится учёт.",
-    includedInPro: "Входит в Amble Pro и выше.",
     planName: "Amble Cloud",
     upgradeToPro: "Перейти на Amble Pro",
     opening: "Открываем…",
@@ -341,9 +339,6 @@ export const ambleCloudResources = {
     checkWebAccess: "Перевірити вебдоступ",
     instances: "Хмарні екземпляри",
     subscription: "Хмарна підписка",
-    allowance:
-      "100 годин роботи й 10 ГіБ сховища за оплачений період (ковзне вікно в 31 день); вихідні дані вимірюються чесно, ліміт оголосимо, коли з’явиться облік.",
-    includedInPro: "Входить до Amble Pro і вище.",
     planName: "Amble Cloud",
     upgradeToPro: "Перейти на Amble Pro",
     opening: "Відкриваємо…",
@@ -379,9 +374,6 @@ export const ambleCloudResources = {
     checkWebAccess: "检查网页访问",
     instances: "云实例",
     subscription: "云订阅",
-    allowance:
-      "每个付费周期包含 100 小时运行时间（按最近 31 天滚动计算）和 10 GiB 存储空间。出站流量将公平计量，额度将在计量上线时公布。",
-    includedInPro: "包含在 Amble Pro 及更高套餐中。",
     planName: "Amble Cloud",
     upgradeToPro: "升级到 Amble Pro",
     opening: "正在打开…",
