@@ -343,10 +343,10 @@ function resolveWorkerExecArgv(): string[] {
   ];
 }
 
-function spawnPluginChild(): PluginChild {
+export function spawnPluginChild(forkChild: typeof fork = fork): PluginChild {
   // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
   const hiddenWindow = { windowsHide: true };
-  return fork(fileURLToPath(resolveWorkerUrl()), [], {
+  return forkChild(fileURLToPath(resolveWorkerUrl()), [], {
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -438,7 +438,7 @@ export class PluginRuntime {
     private readonly dependencies: PluginRuntimeDependencies = {},
   ) {
     this.logger = logger.child({ module: "plugins" });
-    this.spawnChild = dependencies.spawnChild ?? spawnPluginChild;
+    this.spawnChild = dependencies.spawnChild ?? (() => spawnPluginChild());
     this.sessionHost = dependencies.sessionHost ?? null;
     this.notifications = new PluginNotificationDispatcher({
       deliver: (notification) => this.requireSessionHost().sendPluginNotification(notification),

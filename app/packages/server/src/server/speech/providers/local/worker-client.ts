@@ -96,12 +96,12 @@ function resolveWorkerExecArgv(): string[] {
   ];
 }
 
-function forkLocalSpeechWorker(): LocalSpeechWorkerProcess {
+export function forkLocalSpeechWorker(forkChild: typeof fork = fork): LocalSpeechWorkerProcess {
   const env = { ...process.env };
   applySherpaLoaderEnv(env);
   // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
   const hiddenWindow = { windowsHide: true };
-  return fork(fileURLToPath(resolveWorkerUrl()), [], {
+  return forkChild(fileURLToPath(resolveWorkerUrl()), [], {
     env,
     execArgv: resolveWorkerExecArgv(),
     serialization: "advanced",
@@ -207,7 +207,7 @@ export class LocalSpeechWorkerClient {
     this.logger = options.logger.child({ component: "local-speech-worker-client" });
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.idleTtlMs = options.idleTtlMs ?? DEFAULT_IDLE_TTL_MS;
-    this.forkWorker = options.forkWorker ?? forkLocalSpeechWorker;
+    this.forkWorker = options.forkWorker ?? (() => forkLocalSpeechWorker());
   }
 
   async synthesizeSpeech(
