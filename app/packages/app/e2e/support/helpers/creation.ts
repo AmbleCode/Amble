@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceCreateRequest } from "@getpaseo/protocol/messages";
 import { expect, type Page } from "@playwright/test";
-import { daemonWsRoutePattern } from "./daemon-port";
+import { daemonWsRoutePattern, getE2EDaemonPort } from "./daemon-port";
 import { gotoAppShell } from "./app";
 import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { gotoWorkspace } from "./launcher";
@@ -20,6 +20,7 @@ import {
   workspaceDeckEntryLocator,
 } from "./workspace-ui";
 import { getServerId } from "./server-id";
+import { waitForConnectedHost } from "./hosts";
 import { revealSidebarProjectWorkspaces } from "./sidebar";
 import { WORKSPACE_DECK_MAX_MOUNTED_WORKSPACES } from "@/screens/workspace/workspace-deck-retention";
 import type { installDaemonWebSocketGate } from "./daemon-websocket-gate";
@@ -223,6 +224,10 @@ export async function createCreationScenario(page: Page) {
     },
     async reloadAgent() {
       await page.reload();
+      await waitForConnectedHost(page, {
+        serverId: getServerId(),
+        endpoint: `localhost:${getE2EDaemonPort()}`,
+      });
       await expect(page.getByText("Updating messages", { exact: true })).toHaveCount(0);
       await this.expectCreatedAgentError();
     },
