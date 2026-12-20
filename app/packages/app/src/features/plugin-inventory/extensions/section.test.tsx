@@ -525,11 +525,10 @@ test("the video editor lists only the agent operations its package declares", as
     await view.click("View details: Video editor");
     const text = view.container.textContent ?? "";
     expect(text).toContain("What agents can do");
-    for (const operation of builtExtensions.find((entry) => entry.id === "video-editor")!
-      .agentOperations!)
-      expect(text).toContain(operation.title);
-    // Not bundled: the add-on is downloaded when someone asks for it.
-    expect(text).toContain("Downloaded on demand from Settings > Plugins");
+    const video = builtExtensions.find((entry) => entry.id === "video-editor")!;
+    for (const operation of video.agentOperations!) expect(text).toContain(operation.title);
+    // The detail says where the listed release comes from.
+    expect(text).toContain(video.reason);
     // The catalogue ships a validated recording of the real extension, labelled as such.
     expect(text).toContain("Demo");
     expect(text).toContain("Recorded from Video editor");
@@ -548,10 +547,12 @@ test("a validated demo leads the detail and an invalid one falls back cleanly", 
     throw new Error("offline");
   });
   const entry = builtExtensions.find((candidate) => candidate.id === "video-editor") as {
+    version: string;
     demo?: unknown;
   };
+  // Recorded from the listed version, so the label carries no "listed version is" note.
   entry.demo = {
-    recordedVersion: "0.1.0",
+    recordedVersion: entry.version,
     steps: [
       { image: "video-editor/import.png", caption: "Import footage.", alt: "Media bin" },
       { image: "video-editor/edit.png", caption: "Ask an agent to trim.", alt: "Timeline" },
@@ -562,7 +563,9 @@ test("a validated demo leads the detail and an invalid one falls back cleanly", 
     await view.click("View details: Video editor");
     const text = () => view.container.textContent ?? "";
     expect(text()).toContain("Demo");
-    expect(text()).toContain("Recorded from Video editor 0.1.0. Viewing it installs nothing.");
+    expect(text()).toContain(
+      `Recorded from Video editor ${entry.version}. Viewing it installs nothing.`,
+    );
     expect(text()).toContain("Step 1 of 2");
     await view.click("Next step");
     expect(text()).toContain("Ask an agent to trim.");
