@@ -704,6 +704,15 @@ async function maybeRemoveDirectory(
     throw error;
   }
 
+  // A record the list cannot include may still use this directory. Asked before listing, so a
+  // registry that only becomes readable in between cannot pass an empty list as complete.
+  if (await dependencies.hasSkippedWorkspaceRecords()) {
+    dependencies.sessionLogger?.warn(
+      { targetPath: backing.path, requestId: request.requestId },
+      "Worktree directory retained: the workspace registry has records that could not be read",
+    );
+    return { removedDirectory: false };
+  }
   const remainingActive = await dependencies.listActiveWorkspaces();
   if (
     !(await isDirectoryUnreferenced(
@@ -713,14 +722,6 @@ async function maybeRemoveDirectory(
       dependencies,
     ))
   ) {
-    return { removedDirectory: false };
-  }
-  // A skipped record may still use this directory, so the list above cannot prove it is unused.
-  if (await dependencies.hasSkippedWorkspaceRecords()) {
-    dependencies.sessionLogger?.warn(
-      { targetPath: backing.path, requestId: request.requestId },
-      "Worktree directory retained: the workspace registry has records that could not be read",
-    );
     return { removedDirectory: false };
   }
 

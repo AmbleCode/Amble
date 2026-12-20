@@ -2,6 +2,7 @@
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { constants as fsConstants, promises as fs } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { basename, dirname } from "node:path";
 
 import type { Logger } from "pino";
 import { z } from "zod";
@@ -348,6 +349,8 @@ export interface WorkspaceRegistry {
 
 type RegistryRecord = PersistedProjectRecord | PersistedWorkspaceRecord;
 
+const UNPARSED_SUFFIX = "-unparsed";
+
 function placementIdentity(record: RegistryRecord | undefined): string {
   if (!record) return "missing";
   return "workspaceId" in record
@@ -372,6 +375,10 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
   private readError: unknown = null;
   /** Some of the file could not be parsed; copy it aside before the first write replaces it. */
   private damaged = false;
+  /** The file as a whole could not be parsed, so its copy is the only trace of its records. */
+  private unparsed = false;
+  /** An earlier run replaced a file it could not parse, and that copy is still there. */
+  private replacedUnparsed = false;
   /** Entries that failed the schema, written back as they were so no write loses them. */
   private skipped: unknown[] = [];
   private readonly cache = new Map<string, TRecord>();
@@ -426,10 +433,10 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     return Array.from(this.cache.values());
   }
 
-  /** The lists are missing records, so absence from them does not prove a record is gone. */
+  /** The lists may be missing records, so absence from them does not prove a record is gone. */
   async hasSkippedRecords(): Promise<boolean> {
     await this.load();
-    return this.skipped.length > 0;
+    return !this.loaded || this.skipped.length > 0 || this.unparsed || this.replacedUnparsed;
   }
 
   async listActive(): Promise<TRecord[]> {
@@ -570,10 +577,24 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
       } catch (error) {
         this.logger.error({ err: error, filePath: this.filePath }, "Failed to load registry file");
         this.damaged = true;
+        this.unparsed = true;
       }
     }
+    this.replacedUnparsed = await this.hasUnparsedCopy();
     this.rebuildActiveIndex();
     this.loaded = true;
+  }
+
+  /** Read from disk so that a replaced file is still known about after a restart. */
+  private async hasUnparsedCopy(): Promise<boolean> {
+    const prefix = `${basename(this.filePath)}.corrupt-`;
+    try {
+      const names = await fs.readdir(dirname(this.filePath));
+      return names.some((name) => name.startsWith(prefix) && name.endsWith(UNPARSED_SUFFIX));
+    } catch (error) {
+      // Only a missing directory proves there is no copy.
+      return (error as NodeJS.ErrnoException).code !== "ENOENT";
+    }
   }
 
   private async loadForMutation(): Promise<void> {
@@ -584,7 +605,8 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
 
   private async keepDamagedCopy(replacing: boolean): Promise<void> {
     if (!replacing || !this.damaged) return;
-    const copy = `${this.filePath}.corrupt-${Date.now()}`;
+    const suffix = this.unparsed ? UNPARSED_SUFFIX : "";
+    const copy = `${this.filePath}.corrupt-${Date.now()}${suffix}`;
     await fs.copyFile(this.filePath, copy, fsConstants.COPYFILE_EXCL);
     this.damaged = false;
     this.logger.warn(

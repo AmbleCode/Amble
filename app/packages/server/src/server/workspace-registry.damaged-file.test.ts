@@ -124,6 +124,32 @@ describe.each(registries)("damaged $name registry", ({ name, open, add, ids, rec
     await expect(open(file()).hasSkippedRecords()).resolves.toBe(false);
   });
 
+  test("remembers across restarts that a file it could not parse was replaced", async () => {
+    await fs.writeFile(file(), "[{");
+    const store = open(file());
+    await expect(store.hasSkippedRecords()).resolves.toBe(true);
+
+    await add(store as never, "new");
+
+    await expect(store.hasSkippedRecords()).resolves.toBe(true);
+    await expect(open(file()).hasSkippedRecords()).resolves.toBe(true);
+
+    // Removing the kept copy is how the records are declared dealt with.
+    const kept = (await fs.readdir(directory)).filter((entry) => entry.includes(".corrupt-"));
+    await Promise.all(kept.map((entry) => fs.rm(path.join(directory, entry))));
+    await expect(open(file()).hasSkippedRecords()).resolves.toBe(false);
+  });
+
+  test("reports records as missing while the file cannot be read", async () => {
+    // Reading a directory fails with something other than "not found".
+    await fs.mkdir(file());
+    const store = open(file());
+
+    await expect(store.hasSkippedRecords()).resolves.toBe(true);
+    await fs.rmdir(file());
+    await expect(store.hasSkippedRecords()).resolves.toBe(false);
+  });
+
   test.each([
     ["truncated", () => "[{"],
     ["partly invalid", partlyInvalid],
