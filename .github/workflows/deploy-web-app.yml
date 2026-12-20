@@ -70,6 +70,8 @@ jobs:
           export_dir="$(find output/amble-browser -maxdepth 1 -mindepth 1 -type d | sort | tail -1)"
           node scripts/verify-amble-browser.mjs "$export_dir"
           cp deploy/browser/_headers "$export_dir/_headers"
+          # The release channel check reads which release the hosted app serves.
+          cp app/packages/app/amble-version.json "$export_dir/version.json"
           largest="$(find "$export_dir" -type f -printf '%s %p\n' | sort -nr | head -1)"
           echo "Largest asset: $largest"
           if (( ${largest%% *} > 25 * 1024 * 1024 )); then
