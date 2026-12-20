@@ -496,6 +496,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/fence/mermaid/runtime/runtime-html.test.ts`
 - `packages/app/src/components/markdown/html-ish.test.ts`
 - `packages/app/src/components/markdown/html-ish.ts`
+- `packages/app/src/components/markdown/html.ts`
 - `packages/app/src/components/markdown/image-source.test.ts`
 - `packages/app/src/components/markdown/image-source.ts`
 - `packages/app/src/components/markdown/images.test.tsx`

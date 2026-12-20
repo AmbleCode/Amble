@@ -927,7 +927,6 @@ cff532ee83350dcaa73a87f613e3f7967666b9411048b92d2483eb0ddcdb36b7  app/packages/a
 359fd878512b3bbf707be459d0dde6a4d4b96018fb4e3ae495991b5aaa0ea625  app/packages/app/src/components/markdown/fence/mermaid/source-policy.ts
 a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/app/src/components/markdown/fence/mermaid/types.ts
 68c1bf49566e0192acb5b716462d4cd4fef9ad430b33dc2e267fcc2dd5b9cde7  app/packages/app/src/components/markdown/fence/mermaid/use-render-model.ts
-db8a38e2c92c428ebf1e82d70edd173890fde65d8374ec8372a41d67805c7642  app/packages/app/src/components/markdown/html.ts
 96a434a00ddb635a45ea7431a57e00721eed71369987277d7dd1f2997709a2e3  app/packages/app/src/components/markdown/image-decoding.ts
 5c9c5c7eb27e1282ac1148f081214960049cfe832e0446ee1be7e53f9806be42  app/packages/app/src/components/markdown/list-items.browser.test.tsx
 1a746ec0e7181bec62e5f9642d1e92631387296368b8ee853fef44c4a2ec9188  app/packages/app/src/components/markdown/parser-ready.ts
