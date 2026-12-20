@@ -4128,7 +4128,7 @@ a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/s
 fc8849497486fd3eb5e062ea0a04fd672eb56da7e1cd14914999d2f6a6d76e09  app/packages/server/src/server/agent/providers/claude/agent.progress-updates.real.e2e.test.ts
 442d8aff49329ca6585acec4dec9b3ded5d3ed9b9f1bb37dadbf081989dbce6f  app/packages/server/src/server/agent/providers/claude/agent.real.e2e.test.ts
 de53d56be14e3864fe101cddcb34ae167df34e54c412a84146374c6844fce64f  app/packages/server/src/server/agent/providers/claude/agent.request-journal.test.ts
-597f090e33ab389e26203251f255021211972d52d3245ee1d4ca2dc22a2ce9b7  app/packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts
+dd33022ef7a54fb8bfe988298d364f369efb42716770079b55f30f7a39233f17  app/packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts
 5b8eab8f03d76460e92a3438c5775344e0e7a7124486e05bb686bc1a6f0bbc96  app/packages/server/src/server/agent/providers/claude/agent.runtime-info.test.ts
 109b078ac4c29591ddeeed4193f811824e72716db35acb520e0eba83333c66a0  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-sidechain.test.ts
 ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/server/src/server/agent/providers/claude/agent.subagent-handback.real.e2e.test.ts

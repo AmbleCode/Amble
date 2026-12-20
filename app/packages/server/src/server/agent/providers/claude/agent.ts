@@ -4704,6 +4704,7 @@ class ClaudeAgentSession implements AgentSession {
       this.dispatchEvents([{ type: "background_work", provider: "claude", items: null }]);
       // A fresh Claude process has no turn of its own in flight.
       this.mainTurnInFlight = false;
+      this.clearRecentStderr();
       this.resultMeter.queryStarted();
       query = observeClaudeQueryOperations(
         claudeQuery(
@@ -5235,15 +5236,66 @@ class ClaudeAgentSession implements AgentSession {
     }
     const exitCodeMatch = normalized.match(/\bcode\s+(\d+)\b/i);
     const code = exitCodeMatch ? exitCodeMatch[1] : undefined;
-    const diagnostic = accountContinuation ? undefined : this.getRecentStderrDiagnostic();
+    // A cross-account continuation never passes provider output through, so no path is added.
+    const rawDiagnostic = accountContinuation ? undefined : this.getRecentStderrDiagnostic();
+    const formatted = accountContinuation
+      ? { error: normalized, diagnostic: undefined, matchedMissingSession: false }
+      : this.formatTurnFailedContent(normalized, rawDiagnostic);
+    if (formatted.matchedMissingSession) {
+      this.clearRecentStderr();
+    }
     return {
       type: "turn_failed",
       provider: "claude",
-      error: normalized,
+      error: formatted.error,
       ...(code ? { code } : {}),
-      ...(diagnostic ? { diagnostic } : {}),
+      ...(formatted.diagnostic ? { diagnostic: formatted.diagnostic } : {}),
       ...(this.rejectedRateLimit ? { limit: this.rejectedRateLimit } : {}),
     };
+  }
+
+  private formatTurnFailedContent(
+    normalized: string,
+    diagnostic: string | undefined,
+  ): { error: string; diagnostic: string | undefined; matchedMissingSession: boolean } {
+    const errorLine = this.readMissingResumedConversationLine(normalized);
+    if (errorLine !== null) {
+      const cleanedDiagnostic = diagnostic
+        ? this.stripMissingResumedConversationLine(diagnostic, errorLine)
+        : undefined;
+      return {
+        error: `${normalized}${this.formatMissingResumedConversationSuffix()}`,
+        diagnostic: cleanedDiagnostic,
+        matchedMissingSession: true,
+      };
+    }
+
+    if (!diagnostic) {
+      return { error: normalized, diagnostic: undefined, matchedMissingSession: false };
+    }
+
+    const stderrLine = this.readMissingResumedConversationLine(diagnostic);
+    if (stderrLine === null) {
+      return { error: normalized, diagnostic, matchedMissingSession: false };
+    }
+
+    return {
+      error: `${stderrLine}${this.formatMissingResumedConversationSuffix()}`,
+      diagnostic: this.stripMissingResumedConversationLine(diagnostic, stderrLine),
+      matchedMissingSession: true,
+    };
+  }
+
+  private stripMissingResumedConversationLine(
+    diagnostic: string,
+    matchedLine: string,
+  ): string | undefined {
+    const remaining = diagnostic
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== matchedLine)
+      .join("\n")
+      .trim();
+    return remaining || undefined;
   }
 
   private captureStderr(data: string): void {
@@ -5897,7 +5949,9 @@ class ClaudeAgentSession implements AgentSession {
     // recovery source, and its path never reaches logs.
     this.logger.warn(
       {
-        error: this.continuationPath ? "CLAUDE_ACCOUNT_CONTINUATION_UNAVAILABLE" : staleResumeError,
+        error: this.continuationPath
+          ? "CLAUDE_ACCOUNT_CONTINUATION_UNAVAILABLE"
+          : `${staleResumeError}${this.formatMissingResumedConversationSuffix()}`,
       },
       this.continuationPath
         ? "Claude resumed session no longer exists"
@@ -6782,6 +6836,19 @@ class ClaudeAgentSession implements AgentSession {
     return changed;
   }
 
+  private readMissingResumedConversationLine(text: string): string | null {
+    if (!this.claudeSessionId) {
+      return null;
+    }
+    const match = text.match(/(?:^|:\s*|\n)(No conversation found with session ID:\s*([^\r\n;]+))/);
+    return match?.[2]?.trim() === this.claudeSessionId ? (match[1]?.trim() ?? null) : null;
+  }
+
+  private formatMissingResumedConversationSuffix(): string {
+    const configDir = claudeConfigDir(this.harnessEnvironment);
+    return configDir ? ` (Claude config dir: ${configDir})` : "";
+  }
+
   private readMissingResumedConversationError(message: SDKMessage): string | null {
     if (message.type !== "result" || message.subtype !== "error_during_execution") {
       return null;
@@ -6794,13 +6861,13 @@ class ClaudeAgentSession implements AgentSession {
       if (typeof entry !== "string") {
         continue;
       }
-      const match = entry.match(/^No conversation found with session ID:\s*(.+)$/);
-      if (!match) {
+      if (!/^No conversation found with session ID:\s*(.+)$/.test(entry)) {
         continue;
       }
+      const match = entry.match(/^No conversation found with session ID:\s*(.+)$/);
       if (
-        match[1]?.trim() === this.claudeSessionId ||
-        (this.continuationPath && match[1]?.trim() === this.continuationPath)
+        this.readMissingResumedConversationLine(entry) !== null ||
+        (this.continuationPath && match?.[1]?.trim() === this.continuationPath)
       ) {
         return entry.trim();
       }
