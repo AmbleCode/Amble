@@ -1789,6 +1789,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
+- `packages/server/src/server/agent/create-agent-lifecycle-dispatch.test.ts`
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
 - `packages/server/src/server/agent/create-agent-mode.test.ts`
 - `packages/server/src/server/agent/create-agent-mode.ts`
@@ -1995,6 +1996,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/authorization/index.test.ts`
 - `packages/server/src/server/authorization/index.ts`
 - `packages/server/src/server/authorization/operation-permissions.ts`
+- `packages/server/src/server/auto-archive-on-merge/archive-if-safe.test.ts`
+- `packages/server/src/server/auto-archive-on-merge/archive-if-safe.ts`
 - `packages/server/src/server/bootstrap-auth.test.ts`
 - `packages/server/src/server/bootstrap-managed-processes.test.ts`
 - `packages/server/src/server/bootstrap-provider-availability.test.ts`
@@ -2290,6 +2293,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket/secure-relay-ingress.ts`
 - `packages/server/src/server/wire-compat.test.ts`
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
+- `packages/server/src/server/workspace-archive-service.test.ts`
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-create-worktree-source.e2e.test.ts`
