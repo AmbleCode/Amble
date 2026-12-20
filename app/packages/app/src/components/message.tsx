@@ -111,6 +111,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { presentNotificationMessage } from "./schedule-receipt-message";
 import {
   AccessibilityInfo,
   Alert,
@@ -1792,7 +1793,7 @@ export const Notification = memo(function Notification({
           </View>
           <View style={notificationStylesheet.textContainer}>
             <Text style={notificationStylesheet.messageText} selectable>
-              {message}
+              {presentNotificationMessage(message)}
             </Text>
           </View>
         </View>
