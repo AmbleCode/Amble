@@ -11,6 +11,7 @@ import {
   resolveBaseRefInput,
   resolveRepositoryDefaultBaseRef,
 } from "./worktree-base-ref.js";
+import type { RunGitCommand } from "./run-git-command.js";
 
 function allowConnectionReset(error: NodeJS.ErrnoException): void {
   if (error.code !== "ECONNRESET") throw error;
@@ -51,6 +52,24 @@ describe("worktree base refs", () => {
     ]) {
       await expect(resolveBaseRefInput(repo, input)).rejects.toThrow("Base branch not found");
     }
+  });
+
+  it("fails only after every git read it started has finished", async () => {
+    let finishRemote = () => {};
+    const events: string[] = [];
+    const failingRefs: RunGitCommand = async (args) => {
+      if (args[0] !== "remote") throw new Error("refs failed");
+      await new Promise<void>((resolve) => (finishRemote = resolve));
+      events.push("remote finished");
+      return { stdout: "", stderr: "", exitCode: 0, signal: null, truncated: false };
+    };
+    const failed = resolveRepositoryDefaultBaseRef(repo, failingRefs).catch((error: Error) => {
+      events.push(error.message);
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    finishRemote();
+    await failed;
+    expect(events).toEqual(["remote finished", "refs failed"]);
   });
 
   it("accepts tags and commit IDs after branch resolution", async () => {

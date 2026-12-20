@@ -21,7 +21,9 @@ async function readRemotes(cwd: string, git: RunGitCommand): Promise<string[]> {
 }
 
 async function readRefs(cwd: string, git: RunGitCommand): Promise<Snapshot> {
-  const [refsResult, remotes] = await Promise.all([
+  // Settled, not all: a failed read must not return while the other git process still runs in cwd.
+  // Windows cannot remove a directory that a running process works in.
+  const [refsRead, remotesRead] = await Promise.allSettled([
     git(
       [
         "for-each-ref",
@@ -33,6 +35,10 @@ async function readRefs(cwd: string, git: RunGitCommand): Promise<Snapshot> {
     ),
     readRemotes(cwd, git),
   ]);
+  if (refsRead.status === "rejected") throw refsRead.reason;
+  if (remotesRead.status === "rejected") throw remotesRead.reason;
+  const refsResult = refsRead.value;
+  const remotes = remotesRead.value;
   const refs = new Set<string>();
   const upstreams = new Map<string, string>();
   const symrefs = new Map<string, string>();
