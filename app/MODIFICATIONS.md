@@ -372,6 +372,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.test.tsx`
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.ts`
 - `packages/app/src/agent-stream/history-row-revision.ts`
+- `packages/app/src/agent-stream/history-start-pagination.test.ts`
+- `packages/app/src/agent-stream/history-start-pagination.ts`
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/strategy-native.tsx`

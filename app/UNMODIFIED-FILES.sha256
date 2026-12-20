@@ -590,10 +590,8 @@ f0e3d827175fb6455dc09d1a14a24c456c746d02fbe2149c98059153276d4fc3  app/packages/a
 08994e87fa1f5f75547b2c2d5ffe34b84c0c2eac6c46df5fa6c0a720c8cff044  app/packages/app/src/agent-stream/disclosure.browser.test.tsx
 1903a04464acd9947cc862e7d343dec1eb95b0050e5dd227e18bfea083e0fe2e  app/packages/app/src/agent-stream/disclosure.tsx
 edeb7919ac32d8188242655a33791760ae1d81a9631aabc37ce1c5292971500f  app/packages/app/src/agent-stream/footer-spacing.test.ts
-48b43946f88d489fd65151600e21b9aabab17b7c552c675b786e02ab1364660d  app/packages/app/src/agent-stream/history-start-pagination.test.ts
-1f96701ce740ddfbb9f6fb7403a38baa1aefc0927695e43907536d0e851867a4  app/packages/app/src/agent-stream/history-start-pagination.ts
-e74106356e170c4f5304faad588373615c9e40d05ca295da6c11461909b2230e  app/packages/app/src/agent-stream/history-start-settle-scheduler.test.ts
-a09ff9f526fbce4f403c6bbcd63139d3bb90689c17aba852ff75dd40e03f587c  app/packages/app/src/agent-stream/history-start-settle-scheduler.ts
+fedf85c0d1edff41b641dfb0aaf852006dfb43a181a02159e52927a874b95915  app/packages/app/src/agent-stream/history-start-settle-scheduler.test.ts
+c2ced61c718e45900deeb5754377c509c297629431283ce96a1e5a2659fac72b  app/packages/app/src/agent-stream/history-start-settle-scheduler.ts
 4ff39ed833a5288b4fed640b60859a0a6bfe06c00a750eff88355c1709c8c997  app/packages/app/src/agent-stream/history-window.ts
 e440fa49c0c1e50cd337a577ef8da54d499d10118f6041d31f4ddd56ef2044aa  app/packages/app/src/agent-stream/initial-draw-distance.test.ts
 f27a6c059533432432a2a9d94d913c2a5833d30f41737e7d6fa4e12124756dce  app/packages/app/src/agent-stream/initial-draw-distance.ts
