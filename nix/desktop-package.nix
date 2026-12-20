@@ -16,6 +16,13 @@ in
 upstream.overrideAttrs (old: {
   pname = "amble-desktop";
 
+  # The packaging hook reads helpers from the repository's scripts folder, which
+  # sits beside app/, outside this derivation's source.
+  preBuild = (old.preBuild or "") + ''
+    mkdir -p ../scripts
+    cp -r ${../scripts/lib} ../scripts/lib
+  '';
+
   # The upstream installPhase names the bundle `Paseo.app` and the launcher
   # `paseo-desktop`. electron-builder now writes productName "Amble", so the
   # bundle and executable are Amble.app/Amble. Replace only install-time names;
