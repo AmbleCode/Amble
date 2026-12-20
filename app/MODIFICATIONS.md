@@ -2109,6 +2109,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/real-provider-test-config.ts`
 - `packages/server/src/server/daemon-e2e/relay-transport.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/terminal-worker-lifecycle.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/terminal.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/wait-for-idle.e2e.test.ts`
 - `packages/server/src/server/daemon-files.ts`
 - `packages/server/src/server/daemon-instance.test.ts`
 - `packages/server/src/server/daemon-instance.ts`

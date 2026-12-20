@@ -4496,7 +4496,6 @@ acdf5558a7d4e3a9b4d245c41042dc6cdba75934270dced84609356293702126  app/packages/s
 fead8ba2b0aec8d576ea5ba0d70cc40de6d3ba6881326de69c6de34a626508f5  app/packages/server/src/server/daemon-e2e/streaming.e2e.test.ts
 422b62fc133b1846481ece881ec22741322db4ab476a17cd60ba2170d269d3d2  app/packages/server/src/server/daemon-e2e/terminal-byte-headless-parity.e2e.test.ts
 014f9327d940634fcb179867c69a65f6ddba225436c1ec029ad083d4f53a70b2  app/packages/server/src/server/daemon-e2e/terminal-workspace-sdk.e2e.test.ts
-f45f35235e90b700b0e20917e6aafa336360ca19399e728945a5c07add0dd5f6  app/packages/server/src/server/daemon-e2e/terminal.e2e.test.ts
 4596fc91c6fcd70d8a7cc5ce22c12ca247b9e16689b12e4e7b26bc96bd62dc7b  app/packages/server/src/server/daemon-e2e/test-utils/github-watch-fixture.ts
 24033f9f462c00fa4b11e6968c172fb824dc9e653b664f2e7ae2a7ba8568c891  app/packages/server/src/server/daemon-e2e/test-utils/rewind-helpers.ts
 cc307fa42e3ff1eafb8721af89c31b7a66c81e021dfbffe4ffc39765210d2d50  app/packages/server/src/server/daemon-e2e/timeline-reconnect-contract.e2e.test.ts
@@ -4505,7 +4504,6 @@ cc307fa42e3ff1eafb8721af89c31b7a66c81e021dfbffe4ffc39765210d2d50  app/packages/s
 99673769391e77fbe7f85f559e662724a1d20dafae0dadfa91f5dc9ae553da9d  app/packages/server/src/server/daemon-e2e/two-cycle-resume.e2e.test.ts
 6eaa7189ad4ab9180c567fd81134b0173c66f6015a5c32a1a4c0ffbf907e009c  app/packages/server/src/server/daemon-e2e/ui-action-stress.real.e2e.test.ts
 03efd8e402a95c3f5b4623a4b8f44668308d0ad9b19b5ab35fb445e7cc0c55b7  app/packages/server/src/server/daemon-e2e/user-message-contract.real.e2e.test.ts
-01150c18e37145092326c17e9a7ad649ad0fee95fe36bb8fa587fbe4f7cb2f67  app/packages/server/src/server/daemon-e2e/wait-for-idle.e2e.test.ts
 15fb21c297e22c33b7ca7ff45657ce8e55276750dbeece12544f8eaa8d68c868  app/packages/server/src/server/database/index.ts
 4809249e307d0e5d66e1363e2535b3f5be64017a26c0f67d37392d79417a10ce  app/packages/server/src/server/dictation/dictation-stream-manager.test.ts
 8f52d383775778ce50d9d1d16a56c617aa60a17af83312ca34ce813e8897f85b  app/packages/server/src/server/diff/batches.ts
