@@ -379,6 +379,12 @@ class PublishedElsewhereTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "pins changed"):
             self.check()
 
+    def test_an_add_on_that_releases_itself_is_taken_from_its_own_repository(self):
+        self.write("release/addon-repositories.json",
+                   {"addons": {"own": {"repository": "AmbleCode/own", "releasesItself": True}}})
+        self.assertEqual(release.pinned_url(self.root, self.product, "own-2.0.0.zip"),
+                         "https://github.com/AmbleCode/own/releases/download/v2.0.0/own-2.0.0.zip")
+
     def test_different_published_bytes_are_denied(self):
         self.content += b"x"
         with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):

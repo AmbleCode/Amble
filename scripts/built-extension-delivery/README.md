@@ -101,7 +101,8 @@ Amble Design (`AmbleCode/amble-design`) and Video Editor (`AmbleCode/amble-video
 their own repository as the only source. Their entries in `inventory.json` carry `publishedFrom`
 (release tag, SHA-256, size and source commit) instead of a file list. `delivery.py` neither audits
 nor packages them; `release.py prepare`, `check` and `carry` take the pinned archive from
-`AmbleCode/amble-releases`, refuse any other bytes and check its contents. Their folders under
+`AmbleCode/amble-releases`, or from the add-on's own repository (tag `vX`) when
+`release/addon-repositories.json` says it releases itself, refuse any other bytes and check its contents. Their folders under
 `app/extensions` are no longer read by any release step.
 
 To release version `X`:

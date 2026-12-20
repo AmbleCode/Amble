@@ -110,7 +110,6 @@ test("agent operations are declared only by the packages that advertise them", (
     "video-editor",
     "amble-design",
     "amble-notebooks",
-    "craft-anything",
   ]);
   for (const entry of withOperations) {
     const methods = entry.agentOperations!.map((operation) => operation.method);

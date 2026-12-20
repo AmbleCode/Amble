@@ -441,28 +441,22 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.2.7",
+      "version": "0.1.1",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
-        "NOTICE.md",
         "THIRD_PARTY_NOTICES.md",
-        "LICENSE-craft-anything-MIT",
-        "LICENSE-craft-anything-APACHE",
         "assets/ICONS-LICENSE.txt"
       ],
       "members": [
         "LICENSE",
-        "LICENSE-craft-anything-APACHE",
-        "LICENSE-craft-anything-MIT",
-        "NOTICE.md",
         "README.md",
         "THIRD_PARTY_NOTICES.md",
-        "UPSTREAM.json",
-        "UPSTREAM.md",
         "assets/ICONS-LICENSE.txt",
         "assets/icon.png",
+        "client/inspector.tsx",
         "client/panel.tsx",
+        "client/parts.tsx",
         "index.client.tsx",
         "index.server.ts",
         "package.json",
@@ -470,10 +464,12 @@
         "server/cli.ts",
         "server/inspect.ts",
         "server/install.ts",
-        "server/panel.ts",
+        "server/mcp.ts",
         "server/paths.ts",
         "shared/actions.ts",
-        "shared/release.ts"
+        "shared/prompt.ts",
+        "shared/release.ts",
+        "shared/settings.ts"
       ],
       "inspectionOnly": [],
       "blockers": [],
@@ -520,13 +516,7 @@
     "app/plugin-examples/worktree-placement",
     "app/plugin-examples/worktrunk"
   ],
-  "withheldFromRelease": [
-    {
-      "id": "research-marimo",
-      "releaseVersion": "0.2.4",
-      "reason": "Owner decision 2026-12-06: left out of the 0.2.4 downloads. The package requires foundation >=0.11.2 <0.12.0 and does not meet this release's compatibility target. It stays shown as held in the catalog; compatibility and installed acceptance are tracked for 0.2.5."
-    }
-  ],
+  "withheldFromRelease": [],
   "nonShippedExamples": [],
   "preparedElsewhere": [],
   "withdrawn": [

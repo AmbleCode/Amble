@@ -96,13 +96,23 @@ def published_files(root, content, product, target, accepts):
     return files
 
 
+def pinned_url(root, product, name):
+    """An add-on that releases itself keeps its archive in its own repository, tagged v<version>."""
+    listing = root / "release/addon-repositories.json"
+    addon = read_json(listing)["addons"].get(product["id"], {}) if listing.is_file() else {}
+    if addon.get("releasesItself"):
+        tag = delivery.safe_name("v" + product["version"])
+        return f"https://github.com/{addon['repository']}/releases/download/{tag}/{name}"
+    tag = delivery.safe_name(product["publishedFrom"]["tag"])
+    return f"https://github.com/{REPOSITORY}/releases/download/{tag}/{name}"
+
+
 def pinned_package(root, product, target, fetch, accepts):
     """The exact published bytes a product is pinned to, or a refusal."""
     pin = product["publishedFrom"]
     require(not product["blockers"] and product["delivery"] == "candidate", "Pinned product is held: " + product["id"])
     name = delivery.safe_name(f"{product['id']}-{product['version']}.zip")
-    tag = delivery.safe_name(pin["tag"])
-    content = fetch(f"https://github.com/{REPOSITORY}/releases/download/{tag}/{name}")
+    content = fetch(pinned_url(root, product, name))
     require(len(content) == pin["bytes"] and hashlib.sha256(content).hexdigest() == pin["sha256"],
             "Published package differs from its pin: " + name)
     published_files(root, content, product, target, accepts)
