@@ -1,18 +1,19 @@
-// Git for Windows follows NTFS junctions while removing a worktree and deletes the files they
-// point to, with or without --force. Shared directories are junctions into the primary checkout,
-// so every link is taken out of a worktree before anything is asked to remove it.
+// Git for Windows follows NTFS junctions and deletes or overwrites the files they point to, when
+// removing a worktree and in every command that writes the working tree. So every link is taken out
+// of a checkout before Git, or anything else, is asked to change its files.
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { Dirent } from "node:fs";
 import { lstat, mkdir, readdir, readlink, stat, symlink, unlink } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { runGitCommand } from "./run-git-command.js";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import type { RunGitCommand } from "./run-git-command.js";
 
 interface WorktreeLink {
   path: string;
   target: string;
 }
 
-/** A link could not be read or removed, so the worktree must not be removed. */
+/** A link is in the way and cannot be dealt with safely, so nothing may change the checkout. */
 export class WorktreeLinkError extends Error {}
 
 function isMissing(error: unknown): boolean {
@@ -23,12 +24,12 @@ function isMissing(error: unknown): boolean {
 async function findDirectoryLinks(root: string): Promise<WorktreeLink[]> {
   const links: WorktreeLink[] = [];
   const pending = [root];
-  for (let directory = pending.pop(); directory !== undefined; directory = pending.pop()) {
+  const visit = async (directory: string) => {
     let entries: Dirent[];
     try {
       entries = await readdir(directory, { withFileTypes: true });
     } catch (error) {
-      if (isMissing(error)) continue;
+      if (isMissing(error)) return;
       throw error;
     }
     for (const entry of entries) {
@@ -48,6 +49,9 @@ async function findDirectoryLinks(root: string): Promise<WorktreeLink[]> {
       if (targetStats && !targetStats.isDirectory()) continue;
       links.push({ path, target: await readlink(path) });
     }
+  };
+  while (pending.length > 0) {
+    await Promise.all(pending.splice(-32).map(visit));
   }
   return links;
 }
@@ -56,7 +60,10 @@ async function findDirectoryLinks(root: string): Promise<WorktreeLink[]> {
  * Committed symlinks that Git still sees as unchanged. Git unlinks these without following them,
  * and removing them here would make a clean worktree look modified.
  */
-async function readUnchangedTrackedLinks(worktreePath: string): Promise<Set<string>> {
+async function readUnchangedTrackedLinks(
+  worktreePath: string,
+  runGit: RunGitCommand,
+): Promise<Set<string>> {
   if (!(await lstat(join(worktreePath, ".git")).catch(() => null))) return new Set();
   const options = {
     cwd: worktreePath,
@@ -64,7 +71,7 @@ async function readUnchangedTrackedLinks(worktreePath: string): Promise<Set<stri
     maxOutputBytes: 256 * 1024 * 1024,
   };
   try {
-    const index = await runGitCommand(["ls-files", "--stage", "-z"], options);
+    const index = await runGit(["ls-files", "--stage", "-z"], options);
     const tracked = new Set(
       index.stdout
         .split("\0")
@@ -72,7 +79,7 @@ async function readUnchangedTrackedLinks(worktreePath: string): Promise<Set<stri
         .map((entry) => entry.slice(entry.indexOf("\t") + 1)),
     );
     if (tracked.size === 0) return tracked;
-    const status = await runGitCommand(
+    const status = await runGit(
       ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=no"],
       options,
     );
@@ -84,10 +91,17 @@ async function readUnchangedTrackedLinks(worktreePath: string): Promise<Set<stri
   }
 }
 
-async function findRemovableLinks(worktreePath: string): Promise<WorktreeLink[]> {
-  const links = await findDirectoryLinks(worktreePath);
+async function findRemovableLinks(
+  worktreePath: string,
+  runGit: RunGitCommand,
+): Promise<WorktreeLink[]> {
+  const links = await findDirectoryLinks(worktreePath).catch((error: unknown) => {
+    throw new WorktreeLinkError(`Could not check for links: ${(error as Error).message}`, {
+      cause: error,
+    });
+  });
   if (links.length === 0) return links;
-  const tracked = await readUnchangedTrackedLinks(worktreePath);
+  const tracked = await readUnchangedTrackedLinks(worktreePath, runGit);
   return links.filter(
     (link) => !tracked.has(relative(worktreePath, link.path).split(sep).join("/")),
   );
@@ -97,10 +111,11 @@ async function findRemovableLinks(worktreePath: string): Promise<WorktreeLink[]>
 async function restoreLinks(
   worktreePath: string,
   links: WorktreeLink[],
+  marker: string,
   cause?: unknown,
 ): Promise<void> {
   if (links.length === 0) return;
-  if (!(await lstat(join(worktreePath, ".git")).catch(() => null))) return;
+  if (!(await lstat(join(worktreePath, marker)).catch(() => null))) return;
   const failed: string[] = [];
   for (const { path, target } of links) {
     try {
@@ -115,47 +130,227 @@ async function restoreLinks(
   throw new Error(`${reason}Could not restore worktree links: ${failed.join(", ")}`, { cause });
 }
 
+const heldCheckouts = new AsyncLocalStorage<ReadonlySet<string>>();
+const checkoutQueues = new Map<string, Promise<unknown>>();
+
 /**
- * Run a worktree removal with the worktree's directory links unlinked, never their targets.
- * `remove` does not run when a link cannot be removed. Links come back if the checkout remains.
+ * One link-sensitive operation per checkout at a time. Without this, one operation could restore
+ * the links while another is still writing files.
+ */
+function withCheckoutLock<T>(root: string, run: () => Promise<T>): Promise<T> {
+  const key = resolve(root).toLowerCase();
+  const held = heldCheckouts.getStore();
+  if (held?.has(key)) return run();
+  const enter = () => heldCheckouts.run(new Set([...(held ?? []), key]), run);
+  const next = (checkoutQueues.get(key) ?? Promise.resolve()).then(enter, enter);
+  const settled = next.catch(() => undefined);
+  checkoutQueues.set(key, settled);
+  void settled.then(() => {
+    if (checkoutQueues.get(key) === settled) checkoutQueues.delete(key);
+    return undefined;
+  });
+  return next;
+}
+
+async function removeLink(link: WorktreeLink): Promise<boolean> {
+  try {
+    await unlink(link.path);
+    return true;
+  } catch (error) {
+    if (isMissing(error)) return false;
+    throw new WorktreeLinkError(
+      `Could not remove the link ${link.path}; nothing else was changed: ${(error as Error).message}`,
+      { cause: error },
+    );
+  }
+}
+
+interface LinksRemovedOptions {
+  runGit: RunGitCommand;
+  /** Refusals that must happen while the links are still in place. */
+  beforeUnlink?: () => Promise<void>;
+  /** What must still exist for links to be restored. Removal uses `.git`; other writes use ".". */
+  restoreMarker?: string;
+}
+
+/**
+ * Run an operation on a checkout with its directory links unlinked, never their targets.
+ * `run` does not start when a link cannot be removed. Links come back if the checkout remains and
+ * the operation did not put something else in their place.
  * Only Windows needs this: elsewhere Git unlinks symlinks without following them.
  */
 export async function withWorktreeLinksRemoved<T>(
   worktreePath: string,
-  remove: () => Promise<T>,
-  /** Refusals that must happen while the links are still in place. */
-  beforeUnlink?: () => Promise<void>,
+  run: () => Promise<T>,
+  { runGit, beforeUnlink, restoreMarker = ".git" }: LinksRemovedOptions,
 ): Promise<T> {
-  if (process.platform !== "win32") return remove();
-  const links = await findRemovableLinks(worktreePath).catch((error: unknown) => {
-    throw new WorktreeLinkError(
-      `Could not check the worktree for links: ${(error as Error).message}`,
-      { cause: error },
-    );
-  });
-  if (links.length === 0) return remove();
-  await beforeUnlink?.();
+  if (process.platform !== "win32") return run();
+  return withCheckoutLock(worktreePath, async () => {
+    const links = await findRemovableLinks(worktreePath, runGit);
+    if (links.length === 0) return run();
+    await beforeUnlink?.();
 
-  const unlinked: WorktreeLink[] = [];
-  let result: T;
-  try {
-    for (const link of links) {
-      try {
-        await unlink(link.path);
-      } catch (error) {
-        if (isMissing(error)) continue;
-        throw new WorktreeLinkError(
-          `Could not remove the link ${link.path}; the worktree was not removed: ${(error as Error).message}`,
-          { cause: error },
-        );
+    const unlinked: WorktreeLink[] = [];
+    let result: T;
+    try {
+      for (const link of links) {
+        if (await removeLink(link)) unlinked.push(link);
       }
-      unlinked.push(link);
+      result = await run();
+    } catch (error) {
+      // A Git process that may still be running must not get its links back.
+      if ((error as NodeJS.ErrnoException)?.code !== "GIT_PROCESS_CLEANUP_UNCONFIRMED") {
+        await restoreLinks(worktreePath, unlinked, restoreMarker, error);
+      }
+      throw error;
     }
-    result = await remove();
-  } catch (error) {
-    await restoreLinks(worktreePath, unlinked, error);
-    throw error;
+    await restoreLinks(worktreePath, unlinked, restoreMarker);
+    return result;
+  });
+}
+
+interface GitInvocation {
+  command: string;
+  args: string[];
+  workTree: string | null;
+}
+
+function parseGitInvocation(argv: readonly string[]): GitInvocation {
+  let workTree: string | null = null;
+  let index = 0;
+  for (; index < argv.length && argv[index].startsWith("-"); index++) {
+    const option = argv[index];
+    if (option === "--work-tree") workTree = argv[index + 1];
+    if (option.startsWith("--work-tree=")) workTree = option.slice("--work-tree=".length);
+    if (["-c", "-C", "--git-dir", "--work-tree", "--namespace"].includes(option)) index++;
   }
-  await restoreLinks(worktreePath, unlinked);
-  return result;
+  return { command: argv[index] ?? "", args: argv.slice(index + 1), workTree };
+}
+
+type HasFlag = (long: string, short?: string) => boolean;
+
+const always = () => true;
+
+/** For each command that writes files, whether these arguments make it do so. */
+const WORKING_TREE_WRITERS = new Map<string, (has: HasFlag, args: string[]) => boolean>([
+  ["am", always],
+  ["checkout", always],
+  ["checkout-index", always],
+  ["cherry-pick", always],
+  ["merge", always],
+  ["mv", always],
+  ["pull", always],
+  ["rebase", always],
+  ["revert", always],
+  ["switch", always],
+  ["apply", (has) => !has("--cached") && !has("--check")],
+  ["clean", (has) => !has("--dry-run", "n")],
+  ["read-tree", (has) => has("-u")],
+  ["reset", (has) => has("--hard") || has("--merge") || has("--keep")],
+  ["restore", (has) => !has("--staged", "S") || has("--worktree", "W")],
+  ["rm", (has) => !has("--cached") && !has("--dry-run", "n")],
+  ["sparse-checkout", (_has, args) => args[0] !== "list"],
+  [
+    "stash",
+    (_has, args) => !["list", "show", "drop", "store", "create", "clear"].includes(args[0] ?? ""),
+  ],
+  ["submodule", (_has, args) => args.some((arg) => arg === "update" || arg === "deinit")],
+]);
+
+/** Whether a Git command can delete or overwrite working-tree files. */
+export function gitCommandWritesWorkingTree(argv: readonly string[]): boolean {
+  const { command, args } = parseGitInvocation(argv);
+  const end = args.indexOf("--");
+  const flags = (end === -1 ? args : args.slice(0, end)).filter((arg) => arg.startsWith("-"));
+  const has: HasFlag = (long, short) =>
+    flags.some(
+      (flag) =>
+        flag === long || (short !== undefined && new RegExp(`^-[a-zA-Z]*${short}`).test(flag)),
+    );
+  return WORKING_TREE_WRITERS.get(command)?.(has, args) ?? false;
+}
+
+async function findCheckoutRoot(cwd: string): Promise<string | null> {
+  for (let directory = resolve(cwd); ; directory = dirname(directory)) {
+    if (await lstat(join(directory, ".git")).catch(() => null)) return directory;
+    if (dirname(directory) === directory) return null;
+  }
+}
+
+/** Refuse a path that reaches through a link below `root`. The path may itself be a link. */
+async function assertNotBeneathLink(root: string, path: string): Promise<void> {
+  const segments = relative(root, resolve(root, path)).split(sep);
+  if (segments[0] === "..") return;
+  for (let length = 1; length < segments.length; length++) {
+    const ancestor = join(root, ...segments.slice(0, length));
+    const stats = await lstat(ancestor).catch((error: unknown) => {
+      if (isMissing(error)) return null;
+      throw new WorktreeLinkError(`Could not check ${path} for links`, { cause: error });
+    });
+    if (!stats) return;
+    if (stats.isSymbolicLink()) {
+      const link = segments.slice(0, length).join("/");
+      throw new WorktreeLinkError(
+        `${path} is inside the link ${link}, so it was not changed. Remove the link ${link} itself instead.`,
+      );
+    }
+  }
+}
+
+/** Run one Git command so that it cannot reach through a link in the checkout. Windows only. */
+export async function runGitWithoutFollowingLinks<T>(
+  argv: readonly string[],
+  options: { cwd: string; workTree?: string; runGit: RunGitCommand },
+  run: () => Promise<T>,
+): Promise<T> {
+  const invocation = parseGitInvocation(argv);
+  const workTree = invocation.workTree ?? options.workTree;
+  const root = workTree ? resolve(options.cwd, workTree) : await findCheckoutRoot(options.cwd);
+  if (!root) return run();
+  // A move takes a directory's links with it, so they stay in place and reaching through one is
+  // refused instead.
+  if (invocation.command === "mv") {
+    for (const path of invocation.args.filter((arg) => !arg.startsWith("-"))) {
+      await assertNotBeneathLink(root, resolve(options.cwd, path));
+    }
+    return run();
+  }
+  return withWorktreeLinksRemoved(root, run, { runGit: options.runGit, restoreMarker: "." });
+}
+
+/**
+ * Prepare a discard of `paths`, relative to the checkout root. A path reaching through a link is
+ * refused. A link that is itself discarded, or sits in a discarded directory, is removed without
+ * touching its target. Ignored links that hold no tracked files are not changes and stay.
+ */
+export async function discardLinks(
+  root: string,
+  paths: readonly string[],
+  runGit: RunGitCommand,
+): Promise<void> {
+  if (process.platform !== "win32") return;
+  await withCheckoutLock(root, async () => {
+    for (const path of paths) await assertNotBeneathLink(root, path);
+    const selected = paths.map((path) => resolve(root, path).toLowerCase());
+    const links = (await findRemovableLinks(root, runGit)).filter(({ path }) => {
+      const link = path.toLowerCase();
+      return selected.some((entry) => link === entry || link.startsWith(join(entry, sep)));
+    });
+    for (const link of links) {
+      const name = relative(root, link.path).split(sep).join("/");
+      const options = { cwd: root };
+      const ignored = await runGit(["check-ignore", "-q", "--", name], {
+        ...options,
+        acceptExitCodes: [0, 1],
+      });
+      if (ignored.exitCode === 0) {
+        const tracked = await runGit(
+          ["--literal-pathspecs", "ls-files", "-z", "--", name],
+          options,
+        );
+        if (!tracked.stdout) continue;
+      }
+      await removeLink(link);
+    }
+  });
 }

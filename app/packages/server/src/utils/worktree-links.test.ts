@@ -146,7 +146,7 @@ describe.skipIf(process.platform !== "win32")("worktree removal with junctions",
     addWorktree();
     unlinkFailure.suffix = "shared";
 
-    await expect(remove()).rejects.toThrow("the worktree was not removed");
+    await expect(remove()).rejects.toThrow("nothing else was changed");
 
     expect(existsSync(join(worktree, ".git"))).toBe(true);
     expect(isLink(linkPath("shared"))).toBe(true);

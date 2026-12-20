@@ -1739,7 +1739,7 @@ async function removeCleanWorktree(
     withWorktreeLinksRemoved(
       worktreePath,
       () => runGitCommand(["worktree", "remove", ...args, worktreePath], options),
-      () => assertCleanWorktree(worktreePath),
+      { runGit: executeGitCommand, beforeUnlink: () => assertCleanWorktree(worktreePath) },
     );
   try {
     await gitRemove([]);
@@ -1814,7 +1814,12 @@ async function removeRegisteredWorktree({
     await withWorktreeLinksRemoved(
       worktreePath,
       () => runGitCommand(args, { cwd, timeout: 120_000, signal, beforeSpawn: assertCurrent }),
-      preserveUncommittedChanges ? () => assertCleanWorktree(worktreePath) : undefined,
+      {
+        runGit: executeGitCommand,
+        beforeUnlink: preserveUncommittedChanges
+          ? () => assertCleanWorktree(worktreePath)
+          : undefined,
+      },
     );
     return preserveUncommittedChanges === true;
   } catch (error) {
@@ -1902,18 +1907,21 @@ async function prepareAndTryPluginWorktreeRemove(options: {
     return false;
   }
   // A manager may run Git itself, so it gets the same link-free worktree.
-  const removedByPlugin = await withWorktreeLinksRemoved(resolvedWorktree, () =>
-    worktreeManagers.removeWorktree(
-      {
-        repoRoot: cwd,
-        path: resolvedWorktree,
-        branch,
-        reason: removeReason,
-        force,
-        untrusted,
-      },
-      { preferredPluginId: effectiveManagerPluginId, signal },
-    ),
+  const removedByPlugin = await withWorktreeLinksRemoved(
+    resolvedWorktree,
+    () =>
+      worktreeManagers.removeWorktree(
+        {
+          repoRoot: cwd,
+          path: resolvedWorktree,
+          branch,
+          reason: removeReason,
+          force,
+          untrusted,
+        },
+        { preferredPluginId: effectiveManagerPluginId, signal },
+      ),
+    { runGit: executeGitCommand },
   );
   if (removedByPlugin === null) {
     return false;
