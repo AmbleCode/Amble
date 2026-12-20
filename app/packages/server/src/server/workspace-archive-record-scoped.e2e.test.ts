@@ -9,7 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -90,6 +90,12 @@ async function runCli(args: string[], cwd: string): Promise<string> {
     },
   );
   return result.stdout;
+}
+
+// `worktree ls` shows paths under the home directory as `~`; Windows keeps its temp dir there.
+function listedPath(target: string): string {
+  const home = process.env.HOME || homedir();
+  return target.startsWith(home + path.sep) ? `~${target.slice(home.length)}` : target;
 }
 
 async function createLocalWorkspace(cwd: string, title: string): Promise<string> {
@@ -425,22 +431,25 @@ test.each([
   expect(status()).toBe("?? late-untracked.txt\n");
 
   const target = command === "workspace" ? workspace.id : path.basename(cwd);
-  const archived = JSON.parse(
-    await runCli([command, "archive", target, "--json", ...(force ? ["--force"] : [])], repoDir),
+  const archive = runCli(
+    [command, "archive", target, "--json", ...(force ? ["--force"] : [])],
+    repoDir,
   );
+  if (!force) {
+    // A dirty worktree is refused before any side effect; the CLI cannot ask when not a TTY.
+    await expect(archive).rejects.toThrow("1 uncommitted changes");
+    expect(await activeWorkspaceIds()).toContain(workspace.id);
+    expect(await activeWorkspaceIds()).toContain(sibling.workspace.id);
+    expect(readFileSync(lateFile, "utf8")).toBe("disposable fixture\n");
+    return;
+  }
+  const archived = JSON.parse(await archive);
   expect(archived.status).toBe("archived");
   expect(await activeWorkspaceIds()).not.toContain(workspace.id);
   expect(await activeWorkspaceIds()).toContain(sibling.workspace.id);
   expect(existsSync(sibling.workspace.workspaceDirectory)).toBe(true);
-  expect(existsSync(lateFile)).toBe(!force);
-  expect(archived.removedDirectory).toBe(force);
-  if (!force) {
-    expect(readFileSync(lateFile, "utf8")).toBe("disposable fixture\n");
-    expect(archived.directoryLeftBehind).toEqual({
-      path: cwd,
-      reason: "The worktree has uncommitted changes.",
-    });
-  }
+  expect(existsSync(lateFile)).toBe(false);
+  expect(archived.removedDirectory).toBe(true);
 });
 
 test("worktree archive by absolute path keeps an orphaned directory until forced", async () => {
@@ -494,7 +503,7 @@ test.each(["worktree", "workspace"] as const)(
     const worktreePath = workspace.workspaceDirectory;
     const name = path.basename(worktreePath);
     const before = JSON.parse(await runCli(["worktree", "ls", "--json"], repoDir));
-    expect(before).toEqual([expect.objectContaining({ name, cwd: worktreePath })]);
+    expect(before).toEqual([expect.objectContaining({ name, cwd: listedPath(worktreePath) })]);
 
     await runCli(
       [command, "archive", command === "worktree" ? name : workspace.id, "--json"],
@@ -503,7 +512,7 @@ test.each(["worktree", "workspace"] as const)(
     expect(existsSync(worktreePath)).toBe(false);
     expect(
       execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: repoDir }).toString(),
-    ).not.toContain(worktreePath);
+    ).not.toContain(worktreePath.replaceAll(path.sep, "/"));
     const after = JSON.parse(await runCli(["worktree", "ls", "--json"], repoDir));
     console.log(
       `${command} archive: warm listing=${JSON.stringify(before)}\nimmediate listing=${JSON.stringify(after)}`,
@@ -533,13 +542,13 @@ test("archiving an unregistered worktree in a bare repo clears the main checkout
   expect(await activeWorkspaceIds()).toEqual(new Set());
   const name = path.basename(worktreePath);
   const before = JSON.parse(await runCli(["worktree", "ls", "--json"], mainCheckout));
-  expect(before).toEqual([expect.objectContaining({ name, cwd: worktreePath })]);
+  expect(before).toEqual([expect.objectContaining({ name, cwd: listedPath(worktreePath) })]);
 
   await runCli(["worktree", "archive", name, "--json"], mainCheckout);
   expect(existsSync(worktreePath)).toBe(false);
   expect(
     execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: mainCheckout }).toString(),
-  ).not.toContain(worktreePath);
+  ).not.toContain(worktreePath.replaceAll(path.sep, "/"));
   const after = JSON.parse(await runCli(["worktree", "ls", "--json"], mainCheckout));
   console.log(
     `bare repo archive: warm listing=${JSON.stringify(before)}\nimmediate listing=${JSON.stringify(after)}`,

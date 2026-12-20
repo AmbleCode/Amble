@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { execFileSync } from "node:child_process";
 import {
@@ -473,6 +474,8 @@ test.skipIf(process.platform === "win32")(
 
 test("restoring an archived workspace and project delivers all agent upserts before workspace upsert without removals", async () => {
   const tempRoot = mkdtempSync(path.join(tmpdir(), "paseo-atomic-restore-"));
+  // Removed after the daemon stops: Windows cannot delete a directory the daemon still holds.
+  tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "multi-agent-atomic-restore");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repoDir });
@@ -563,7 +566,6 @@ test("restoring an archived workspace and project delivers all agent upserts bef
     unsubAgent();
     unsubWorkspace();
     await observer.close();
-    rmSync(tempRoot, { recursive: true, force: true });
   }
 }, 60000);
 

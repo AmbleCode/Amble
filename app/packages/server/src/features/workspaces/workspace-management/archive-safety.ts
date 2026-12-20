@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
 import { WORKSPACE_ARCHIVE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 
+import { runWithRepositoryRoot } from "../../../utils/git-repository-discovery.js";
 import { parseGitRevParsePath } from "../../../utils/git-rev-parse-path.js";
 import { createRealpathAwarePathMatcher } from "../../../utils/path.js";
 import { runGitCommandBytes } from "../../../utils/run-git-command.js";
@@ -216,13 +217,14 @@ export async function inspectOwnedWorktreeIdentity(
   const [topLevel, commonDir, gitDir] = await Promise.all(values.map((value) => realpath(value!)));
   if (!createRealpathAwarePathMatcher(await realpath(backing.path))(topLevel!))
     throw new Error("Git selected another worktree root");
-  const main = await runGitCommandBytes(
-    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    {
-      cwd: backing.mainRepoRoot,
+  // A bare repository root has no `.git` to discover, so it has to be named to git.
+  const mainRepoRoot = backing.mainRepoRoot;
+  const main = await runWithRepositoryRoot(mainRepoRoot, () =>
+    runGitCommandBytes(["rev-parse", "--path-format=absolute", "--git-common-dir"], {
+      cwd: mainRepoRoot,
       envOverlay: { GIT_OPTIONAL_LOCKS: "0" },
       maxOutputBytes: MAX_GIT_IDENTITY_BYTES,
-    },
+    }),
   );
   const mainCommonDir = parseGitRevParsePath(main.stdout.toString("utf8"));
   if (

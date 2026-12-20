@@ -2290,7 +2290,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket/secure-relay-ingress.ts`
 - `packages/server/src/server/wire-compat.test.ts`
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
+- `packages/server/src/server/workspace-archive-service.test.ts`
 - `packages/server/src/server/workspace-archive-service.ts`
+- `packages/server/src/server/workspace-archive-undo.e2e.test.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-create-worktree-source.e2e.test.ts`
 - `packages/server/src/server/workspace-directory.ts`
