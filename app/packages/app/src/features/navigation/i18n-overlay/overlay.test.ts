@@ -122,17 +122,19 @@ import { mergeResources } from "./merge";
 // request), which deleted its four strings in every locale. No other string changed.
 // Re-pinned 2026-12-17 for all ten locales: the Help & support guides were rewritten for 0.2.6. Only
 // helpCenter strings changed.
+// Re-pinned 2026-12-18 for all ten locales: the This device only hint was removed from Appearance >
+// Background. Restoring only that deviceOnly string reproduces every previous pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b5186d931232d856bbe3c7a38c6887c173b281e18204f982d3822080d3d867c3",
-  en: "264929e7a22f96259c285146fd0dc759e15bdd4ee9fdbd53cc648a0f8e776a5c",
-  es: "7fd70e9e8e756f332b80f8406159ffb283e449968fde8f49bb97615fc2a954f4",
-  fr: "05997a4dcdc8d1b4aad7d9cf7e0af0febcc52e221858950c54dd47ece383d174",
-  ja: "7b143b14c4a92687ff9beb4c4a9cd873f6695ad723be12f461cb7251024b77c7",
-  ko: "76bfcb03e07eaea2ebd0a10504d8d2e695e561843dae5934d2083817f83cfba6",
-  "pt-BR": "9b8690f5ff84e62864ee216040e55c31d75da591a2a24c0f4e36bca5b00469b4",
-  ru: "19d0cc70434bd935ac15096c1feb59eab98ea43ce888328a1b74d3c0dbfb99d9",
-  "zh-CN": "b08b3da233659367507b249f463452dcf6fdf8ac383e5b710b0191aa04bb6a79",
-  uk: "0996af1c55ad8e55863f03545aa13ed25994083694f4795c69c0223ac9736e86",
+  ar: "420e0f4c91d0a5773d2b6689eb0c21b933245410a695dd28319fda0bc6fa0b76",
+  en: "cf826775844c74fa9b39be7e3cacafce4aa982ad4cdfc21328a4f2d6d2aeb95e",
+  es: "c019720512671f76e8087da2c121048b1db10f522acc07fd9ad2e42291f93163",
+  fr: "e4673e7cebfd4980595129508bdf30f4e2a6ca18fa62cf4274652d0e025ede26",
+  ja: "5e2ca60242e6113605d970b3649f615b3f75aeb8213f5d384bbe25af120d527e",
+  ko: "620c7882fec5cb420b9dd01243129be916b21db531938240689dd7d8e0e463fa",
+  "pt-BR": "6131c670b869d000177c623023809157fefdeb4e6d2a9e716988f9b9bb513b4f",
+  ru: "72e27d7a1ee9e9d9cec8bc9fc1feb44772ab295453184c1ac623592e52f0ba40",
+  "zh-CN": "ca3caba8ae3350ec672ff5c54b73d22a625118792ac914e152a140d7f9585c03",
+  uk: "aedfb7a6100a159ce2cb7f136f49dcffcc3aa82c17a6dbdc124ad352c8f1d879",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

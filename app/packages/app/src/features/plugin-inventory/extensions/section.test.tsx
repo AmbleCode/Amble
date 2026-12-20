@@ -529,7 +529,7 @@ test("the video editor lists only the agent operations its package declares", as
       .agentOperations!)
       expect(text).toContain(operation.title);
     // Not bundled: the add-on is downloaded when someone asks for it.
-    expect(text).toContain("Downloaded on demand from Settings > Plugins");
+    expect(text).toContain("Release 0.2.1 is published from AmbleCode/amble-video-editor");
     // The catalogue ships a validated recording of the real extension, labelled as such.
     expect(text).toContain("Demo");
     expect(text).toContain("Recorded from Video editor");
@@ -551,7 +551,7 @@ test("a validated demo leads the detail and an invalid one falls back cleanly", 
     demo?: unknown;
   };
   entry.demo = {
-    recordedVersion: "0.1.0",
+    recordedVersion: "0.2.1",
     steps: [
       { image: "video-editor/import.png", caption: "Import footage.", alt: "Media bin" },
       { image: "video-editor/edit.png", caption: "Ask an agent to trim.", alt: "Timeline" },
@@ -562,12 +562,12 @@ test("a validated demo leads the detail and an invalid one falls back cleanly", 
     await view.click("View details: Video editor");
     const text = () => view.container.textContent ?? "";
     expect(text()).toContain("Demo");
-    expect(text()).toContain("Recorded from Video editor 0.1.0. Viewing it installs nothing.");
+    expect(text()).toContain("Recorded from Video editor 0.2.1. Viewing it installs nothing.");
     expect(text()).toContain("Step 1 of 2");
     await view.click("Next step");
     expect(text()).toContain("Ask an agent to trim.");
     await view.click("Back to extensions");
-    entry.demo = { recordedVersion: "0.1.0", steps: [{ image: "https://evil.invalid/x.png" }] };
+    entry.demo = { recordedVersion: "0.2.1", steps: [{ image: "https://evil.invalid/x.png" }] };
     await view.click("View details: Video editor");
     expect(text()).not.toContain("Recorded from");
     expect(text()).toContain("What agents can do");
@@ -603,9 +603,9 @@ test("wide containers keep the list beside the detail and offer no Back", async 
 });
 
 const entry = builtExtensions.find((item) => item.id === "video-editor")!;
-const base = "https://github.com/AmbleCode/amble-releases/releases/download/video-editor-v0.1.0/";
+const base = "https://github.com/AmbleCode/amble-releases/releases/download/video-editor-v0.2.1/";
 const published = {
-  url: `${base}video-editor-0.1.0.zip`,
+  url: `${base}video-editor-0.2.1.zip`,
   sha256: "a".repeat(64),
   checksums: `${base}SHA256SUMS-video-editor.txt`,
 };

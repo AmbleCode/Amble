@@ -407,15 +407,15 @@ test.describe("Composer queue", () => {
         ratio: 1,
       });
 
-      // The queue scroll viewport must keep a readable slice (>= 90px) above the restored image pill,
-      // not collapse to a sliver inside a 0.6*viewport slot clamp.
+      // The queue scroll viewport must keep a whole readable row above the restored image pill,
+      // under the computer's name, not collapse to a sliver inside a 0.6*viewport slot clamp.
       const scrollFrameHeight = await page
         .getByRole("list", { name: "Queued messages" })
         .evaluate((list) => {
           const scrollView = list.parentElement?.parentElement;
           return scrollView ? scrollView.getBoundingClientRect().height : 0;
         });
-      expect(scrollFrameHeight).toBeGreaterThanOrEqual(90);
+      expect(scrollFrameHeight).toBeGreaterThanOrEqual(60);
     } finally {
       await agent.cleanup();
     }
