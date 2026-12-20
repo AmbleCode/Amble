@@ -161,7 +161,7 @@ async function makeVideo(width: number, height: number) {
   context.fillText(`${width} × ${height}`, width / 2, height / 2);
   context.fillText("Bottom of video", width / 2, height * 0.9);
   const stream = canvas.captureStream(0);
-  const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
+  const captureTrack = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
   const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (event) => chunks.push(event.data);
@@ -172,7 +172,7 @@ async function makeVideo(width: number, height: number) {
   for (let frame = 0; frame < 5; frame++) {
     context.fillStyle = frame % 2 ? "#10324a" : "#ffffff";
     context.fillRect(0, height - 4, width, 4);
-    track.requestFrame();
+    captureTrack.requestFrame();
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   recorder.stop();
