@@ -5109,6 +5109,7 @@ function createToolCatalog(
           ? (routed.models ?? [])
           : await providerSnapshotManager.listModels({
               provider,
+              cwd: resolveCallerAgent()?.cwd,
               wait: true,
             });
       return {
