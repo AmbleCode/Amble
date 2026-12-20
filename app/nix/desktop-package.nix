@@ -114,6 +114,7 @@ buildNpmPackage {
 
     # App workspace deps not covered by build:server
     npm run build --workspace=@getpaseo/expo-two-way-audio
+    npm run build:document-readers
 
     # Expo web export for the Electron renderer
     ( cd packages/app && PASEO_WEB_PLATFORM=electron npx expo export --platform web )

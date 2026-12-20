@@ -107,7 +107,14 @@ buildNpmPackage rec {
 
     # Build all server packages in dependency order (defined in package.json)
     npm run build:server
-    npm run build:daemon-web-ui
+
+    # A plain web export: build:daemon-web-ui fingerprints its sources with git,
+    # which the sandbox does not have.
+    npm run build:document-readers
+    npm run build --workspace=@getpaseo/expo-two-way-audio
+    ( cd packages/app && PASEO_WEB_PLATFORM=web npx expo export --platform web )
+    mkdir -p packages/server/dist/server/web-ui
+    cp -r packages/app/dist/. packages/server/dist/server/web-ui/
 
     runHook postBuild
   '';
