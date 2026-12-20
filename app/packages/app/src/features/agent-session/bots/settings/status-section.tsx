@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  SettingsCard,
   SettingsDetailRow,
   SettingsRow,
   SettingsSection,
@@ -8,7 +9,6 @@ import {
 } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
 import type { BotSettingsCapabilities, BotSettingsHostPort } from "./bot-settings-host";
-import { PaneRows } from "./pane-rows";
 import { countLabel } from "./summaries";
 
 /**
@@ -42,7 +42,7 @@ export function BotStatusSection({
 
   return (
     <SettingsSection title={t("Status")} testID="bot-settings-status">
-      <PaneRows>
+      <SettingsCard>
         {pause ? (
           <SettingsRow
             label={t("Active")}
@@ -89,7 +89,7 @@ export function BotStatusSection({
             testID="bot-settings-activity"
           />
         ) : null}
-      </PaneRows>
+      </SettingsCard>
     </SettingsSection>
   );
 }

@@ -28,6 +28,11 @@ export interface ChatRoutingState {
    * host list on a failover; starting and creating a chat still use the host list.
    */
   backupEntryIds?: readonly string[];
+  /**
+   * Entries this chat recently failed to start on. A new request does not return to them yet; a
+   * failover uses one only when nothing else is left.
+   */
+  pausedEntryIds?: ReadonlySet<string>;
 }
 
 /** Drop every `lyre.routing.*` label, except the Bot's own backup list (ids that only narrow it). */

@@ -89,11 +89,60 @@ function joinModelIds(modelIds: LocalSpeechModelId[]): string {
   return modelIds.join(", ");
 }
 
+interface LocalModelReadinessBlock {
+  missingModelIds: readonly LocalSpeechModelId[];
+  downloadInProgress: boolean;
+  downloadError: string | null;
+}
+
+/**
+ * A feature whose local services exist is still unusable while the model that backs it is
+ * missing, downloading, or failed. Report that per feature instead of saying "service not
+ * ready", so a phone or CarPlay call asks for a download rather than an unexplained failure.
+ */
+function localModelReadinessBlock(params: {
+  feature: string;
+  block?: LocalModelReadinessBlock;
+}): SpeechReadinessState | null {
+  const block = params.block;
+  if (!block || block.missingModelIds.length === 0) return null;
+  const missingModelIds = [...block.missingModelIds];
+  if (block.downloadInProgress) {
+    return {
+      enabled: true,
+      available: false,
+      reasonCode: "model_download_in_progress",
+      message: `${params.feature} is unavailable while models download in the background (${joinModelIds(missingModelIds)}).`,
+      retryable: true,
+      missingModelIds,
+    };
+  }
+  if (block.downloadError) {
+    return {
+      enabled: true,
+      available: false,
+      reasonCode: "model_download_failed",
+      message: `${params.feature} is unavailable: model download failed (${block.downloadError}).`,
+      retryable: false,
+      missingModelIds,
+    };
+  }
+  return {
+    enabled: true,
+    available: false,
+    reasonCode: "models_missing",
+    message: `${params.feature} is unavailable: missing local models (${joinModelIds(missingModelIds)}).`,
+    retryable: true,
+    missingModelIds,
+  };
+}
+
 function buildRealtimeVoiceReadiness(params: {
   providers: RequestedSpeechProviders;
   turnDetectionService: TurnDetectionProvider | null;
   sttService: SpeechToTextProvider | null;
   ttsService: TextToSpeechProvider | null;
+  localModels?: LocalModelReadinessBlock;
 }): SpeechReadinessState {
   const voiceTurnDetectionEnabled = params.providers.voiceTurnDetection.enabled !== false;
   const voiceSttEnabled = params.providers.voiceStt.enabled !== false;
@@ -109,6 +158,11 @@ function buildRealtimeVoiceReadiness(params: {
       missingModelIds: [],
     };
   }
+  const modelsBlocked = localModelReadinessBlock({
+    feature: "Realtime voice",
+    block: params.localModels,
+  });
+  if (modelsBlocked) return modelsBlocked;
   if (voiceTurnDetectionEnabled && !params.turnDetectionService) {
     return {
       enabled: true,
@@ -152,6 +206,7 @@ function buildRealtimeVoiceReadiness(params: {
 function buildDictationReadiness(params: {
   providers: RequestedSpeechProviders;
   dictationSttService: SpeechToTextProvider | null;
+  localModels?: LocalModelReadinessBlock;
 }): SpeechReadinessState {
   const enabled = params.providers.dictationStt.enabled !== false;
   if (!enabled) {
@@ -164,6 +219,11 @@ function buildDictationReadiness(params: {
       missingModelIds: [],
     };
   }
+  const modelsBlocked = localModelReadinessBlock({
+    feature: "Dictation",
+    block: params.localModels,
+  });
+  if (modelsBlocked) return modelsBlocked;
   if (!params.dictationSttService) {
     return {
       enabled: true,
@@ -403,6 +463,8 @@ export function createSpeechService(
   let localModelConfig: {
     modelsDir: string;
     defaultModelIds: LocalSpeechModelId[];
+    dictationModelIds?: LocalSpeechModelId[];
+    voiceModelIds?: LocalSpeechModelId[];
   } | null = null;
   let localCleanup = () => {};
   let localVoiceTtsProvider: TextToSpeechProvider | null = null;
@@ -428,15 +490,26 @@ export function createSpeechService(
   });
 
   const computeReadinessSnapshot = (): SpeechReadinessSnapshot => {
+    const missingFor = (modelIds: readonly LocalSpeechModelId[] | undefined) =>
+      modelIds ? missingLocalModelIds.filter((id) => modelIds.includes(id)) : [];
+    const modelBlock = (
+      modelIds: readonly LocalSpeechModelId[] | undefined,
+    ): LocalModelReadinessBlock => ({
+      missingModelIds: missingFor(modelIds),
+      downloadInProgress: backgroundDownloadInProgress,
+      downloadError: backgroundDownloadError,
+    });
     const realtimeVoice = buildRealtimeVoiceReadiness({
       providers,
       turnDetectionService,
       sttService,
       ttsService,
+      localModels: modelBlock(localModelConfig?.voiceModelIds),
     });
     const dictation = buildDictationReadiness({
       providers,
       dictationSttService,
+      localModels: modelBlock(localModelConfig?.dictationModelIds),
     });
     const voiceFeature = buildVoiceFeatureReadiness({
       realtimeVoice,
@@ -519,6 +592,7 @@ export function createSpeechService(
       providers: initializationProviders,
       speechConfig,
       logger,
+      voiceSttUsesLocalDictation: Boolean(params.inputOverride && params.retainLocalInput),
     });
     const nextOpenAiSpeech = initializeOpenAiSpeechServices({
       providers: initializationProviders,

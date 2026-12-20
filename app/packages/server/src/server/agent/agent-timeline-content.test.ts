@@ -1,8 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentTimelineItemPayloadSchema } from "@getpaseo/protocol/messages";
 import { describe, expect, test } from "vitest";
 
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
-import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
+import {
+  isCutImage,
+  limitAgentTimelineItemContent,
+  limitTimelinePageImages,
+} from "./agent-timeline-content.js";
 
 function serializedBytes(item: AgentTimelineItem): number {
   return Buffer.byteLength(JSON.stringify(item), "utf8");
@@ -136,6 +141,48 @@ describe("agent timeline content", () => {
     expect(item.items.length).toBeLessThan(20_000);
     expect(AgentTimelineItemPayloadSchema.safeParse(item).success).toBe(true);
     expect(serializedBytes(item)).toBeLessThanOrEqual(256 * 1024);
+  });
+
+  test("never cuts a sent image, and still cuts the text beside it", () => {
+    const images = [
+      { data: "A".repeat(616_180), mimeType: "image/png", id: "one" },
+      { data: "B".repeat(388_368), mimeType: "image/png", id: "two" },
+    ];
+    const pictures: AgentTimelineItem = { type: "user_message", text: "", images };
+    expect(limitAgentTimelineItemContent(pictures)).toBe(pictures);
+
+    const item = limitAgentTimelineItemContent({
+      type: "user_message",
+      text: "t".repeat(1024 * 1024),
+      images,
+    });
+    if (item.type !== "user_message") throw new Error("shape");
+    expect(item.images).toEqual(images);
+    expect(item.text).toMatch(/^t+…\[truncated \d{3}\.\d KB\]$/);
+    expect(limitAgentTimelineItemContent(item)).toBe(item);
+  });
+
+  test("recognizes an image an earlier host cut short", () => {
+    expect(isCutImage({ data: "iVBORw0KGgo…[truncated 482.1 KB]" })).toBe(true);
+    expect(isCutImage({ data: "iVBORw0KGgo=" })).toBe(false);
+  });
+
+  test("a page keeps its newest images whole and leaves out the oldest beyond its budget", () => {
+    const row = (seq: number, size: number) => ({
+      seq,
+      item: {
+        type: "user_message" as const,
+        text: `message ${seq}`,
+        images: [{ data: "A".repeat(size), mimeType: "image/png" }],
+      },
+    });
+    const mib = 1024 * 1024;
+    const rows = [row(1, 6 * mib), row(2, 6 * mib), row(3, 8 * mib)];
+    const limited = limitTimelinePageImages(rows);
+    expect(limited.map(({ item }) => item.images[0]!.data.length)).toEqual([0, 6 * mib, 8 * mib]);
+    expect(limited.map(({ item }) => item.text)).toEqual(["message 1", "message 2", "message 3"]);
+    const largest = [row(1, 16 * mib)];
+    expect(limitTimelinePageImages(largest)[0]).toBe(largest[0]);
   });
 
   test("is stable on an already-limited item", () => {

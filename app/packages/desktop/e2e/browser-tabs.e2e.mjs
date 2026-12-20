@@ -294,6 +294,13 @@ async function startTargetPage() {
             <h1>Upload fixture</h1>
             <label for="file-upload">File upload</label>
             <input id="file-upload" type="file" />
+            <button>Browse files</button>
+            <input type="file" hidden aria-label="Direct upload" />
+            <div hidden>
+              <input id="attachment" type="file" aria-label="Attachment" />
+              <input type="file" disabled aria-label="Disabled upload" />
+              <button>Hidden action</button>
+            </div>
           </body>
         </html>`);
       return;
@@ -322,6 +329,14 @@ async function startTargetPage() {
           <button id="bridge-target" onclick="this.textContent = 'Clicked'">Bridge target</button>
           <label for="typing-target">Typing target</label>
           <input id="typing-target" />
+          <button id="selector-target" onclick="this.textContent = 'Clicked'">Selector target</button>
+          <div style="position: relative">
+            <button id="covered-target" onclick="this.textContent = 'Clicked'">Covered target</button>
+            <div style="position: absolute; inset: 0; pointer-events: none">Decoration</div>
+          </div>
+          <fieldset disabled>
+            <p id="disabled-group-status">Address validation pending</p>
+          </fieldset>
         </body>
       </html>`);
   });
@@ -617,6 +632,28 @@ async function verifyLocalUploadContainment({ client, targetUrl, workspaceDir, r
       timeoutMs: 15_000,
     });
     const snapshot = await callBrowserTool(client, "browser_snapshot", { browserId });
+    const attachment = snapshot.snapshot.match(/"Attachment"[^\n]*ref=(@e\d+)/);
+    assert(attachment, `Missing attachment ref:\n${snapshot.snapshot}`);
+    assert(
+      /"Direct upload" \[type=file hidden ref=@e\d+/.test(snapshot.snapshot),
+      "Missing hidden input ref",
+    );
+    assert(!/Disabled upload|Hidden action/.test(snapshot.snapshot), "Unexpected hidden controls");
+    assert(
+      snapshot.snapshot.match(/"File upload"[^\n]*ref=/g)?.length === 1,
+      "Duplicate visible input",
+    );
+    await callBrowserTool(client, "browser_upload", {
+      browserId,
+      ref: attachment[1],
+      filePaths: ["allowed-upload.txt"],
+    });
+    const attached = await callBrowserTool(client, "browser_evaluate", {
+      browserId,
+      function: "async () => document.getElementById('attachment').files[0]?.text()",
+    });
+    assert(JSON.parse(attached.resultJson) === "workspace-upload-ok", "Missing attachment bytes");
+
     const refMatch = snapshot.snapshot.match(/File upload"[^\n]*ref=(@e\d+)/);
     assert(
       refMatch,
@@ -769,17 +806,21 @@ async function readViewport(client, browserId) {
   return JSON.parse(evaluated.resultJson);
 }
 
-async function clickGuestElement(page, client, browserId, selector) {
+async function readSelectorFixture(client, browserId, selector) {
   const evaluated = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: `() => {
-      const element = document.querySelector(${JSON.stringify(selector)});
-      if (!(element instanceof HTMLElement)) return null;
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-    }`,
+    function: `() => Object.fromEntries(
+      Array.from(document.querySelectorAll("#selector-target, #covered-target, #disabled-group-status"), element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return ["#" + element.id, { x, y, width, height, text: element.textContent }];
+      }),
+    )`,
   });
-  const elementRect = JSON.parse(evaluated.resultJson);
+  return JSON.parse(evaluated.resultJson)[selector];
+}
+
+async function clickGuestElement(page, client, browserId, selector) {
+  const elementRect = await readSelectorFixture(client, browserId, selector);
   assert(elementRect, `Guest element ${selector} was unavailable`);
   await page.locator(`[data-paseo-browser-id="${browserId}"]`).click({
     position: {
@@ -787,6 +828,37 @@ async function clickGuestElement(page, client, browserId, selector) {
       y: elementRect.y + elementRect.height / 2,
     },
   });
+}
+
+async function assertGuestElementText(client, browserId, selector, expected) {
+  const elementText = (await readSelectorFixture(client, browserId, selector))?.text;
+  assert(elementText === expected, `Picking ${expected} changed its text to ${elementText}`);
+}
+
+async function copyGuestElementScreenshot({ page, client, browserId, selector, name }) {
+  await clickGuestElement(page, client, browserId, selector);
+  await page.getByText("Copied screenshot to clipboard", { exact: true }).waitFor({
+    state: "visible",
+    timeout: timeoutMs,
+  });
+  await assertGuestElementText(client, browserId, selector, name);
+}
+
+async function annotateGuestElement({ page, client, browserId, deck, selector, tag, name }) {
+  await deck.getByRole("button", { name: "Annotate element" }).click();
+  assert(await waitForGuestSelector(client, browserId), "Element selector did not start");
+  await clickGuestElement(page, client, browserId, selector);
+  const annotation = page.getByRole("textbox", {
+    name: "Message to the agent about this element…",
+  });
+  await annotation.waitFor({ state: "visible", timeout: timeoutMs });
+  await page.getByText(`${tag} · ${name}`, { exact: true }).waitFor({
+    state: "visible",
+    timeout: timeoutMs,
+  });
+  await assertGuestElementText(client, browserId, selector, name);
+  await page.keyboard.press("Escape");
+  await annotation.waitFor({ state: "hidden", timeout: timeoutMs });
 }
 
 async function selectDeviceSize(page, label) {
@@ -1449,7 +1521,33 @@ async function runRegression({
     failures.push("a previous selector timeout does not destroy the current selector session");
   }
   await page.screenshot({ path: path.join(artifactDir, "local-page-screenshot-selector.png") });
-  await originalDeck.getByRole("button", { name: "Cancel element selector" }).click();
+  await copyGuestElementScreenshot({
+    page,
+    client,
+    browserId,
+    selector: "#covered-target",
+    name: "Covered target",
+  });
+
+  const annotationContext = { page, client, browserId, deck: originalDeck };
+  await annotateGuestElement({
+    ...annotationContext,
+    selector: "#selector-target",
+    tag: "button",
+    name: "Selector target",
+  });
+  await annotateGuestElement({
+    ...annotationContext,
+    selector: "#covered-target",
+    tag: "button",
+    name: "Covered target",
+  });
+  await annotateGuestElement({
+    ...annotationContext,
+    selector: "#disabled-group-status",
+    tag: "p",
+    name: "Address validation pending",
+  });
 
   // This journey selects tabs from both pane rails. Keep both columns above the compact-header
   // breakpoint; narrow panes deliberately replace their rail with a tab dropdown.

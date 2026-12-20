@@ -88,6 +88,8 @@ const en = {
   statusOffline: "Not connected. Retrying...",
   you: "You",
   owner: "Owner",
+  fromSource: "from {{source}}",
+  fromComputer: "from {{source}} ({{computer}})",
   agent: "Agent",
   thinking: "Thinking",
   todo: "To-do",

@@ -683,8 +683,11 @@ function SettingsSidebar({
               {hostGroups.map((group) => (
                 <View key={group.id} style={sidebarStyles.hostSectionGroup}>
                   {/* A group heading that repeats one of its own destination labels names the
-                      same thing twice; the row already names it, so the heading is omitted. */}
-                  {shouldShowGroupLabel(
+                      same thing twice; the row already names it, so the heading is omitted. The
+                      Computer group sits directly under the host picker, which already says which
+                      computer these rows are for; its heading would be a third "computer" line. */}
+                  {group.id !== "computer" &&
+                  shouldShowGroupLabel(
                     t(group.labelKey),
                     group.items.map((item) => t(item.labelKey)),
                   ) ? (
@@ -748,7 +751,16 @@ function SettingsSidebar({
       {railItems.account.length > 0 ? (
         <>
           <SidebarSeparator />
-          <SidebarGroup label={t("settings.sections.account")}>
+          <SidebarGroup
+            label={
+              shouldShowGroupLabel(
+                t("settings.sections.account"),
+                railItems.account.map((item) => t(item.labelKey)),
+              )
+                ? t("settings.sections.account")
+                : undefined
+            }
+          >
             {renderAppButtons(railItems.account)}
           </SidebarGroup>
         </>

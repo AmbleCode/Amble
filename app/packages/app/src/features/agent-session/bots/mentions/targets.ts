@@ -16,9 +16,10 @@ export interface TagSource {
 }
 
 function chatOfBot(data: DotsData, botId: string) {
+  // Hermes has no `toSorted`; filter already returns a fresh array to sort in place.
   return data.chats
     .filter((chat) => chat.dotId === botId && chat.serverId && chat.agentId && !chat.archivedAt)
-    .toSorted((a, b) => b.createdAt - a.createdAt)[0];
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
 }
 
 /** The Bot whose chat or new-chat draft this composer is, if any. */
@@ -49,6 +50,7 @@ export function tagTargets(
       name: bot.name.trim(),
       kind: "bot",
       botId: bot.id,
+      ...(bot.mascot ? { mascot: bot.mascot } : {}),
       serverId: chat?.serverId ?? null,
       agentId: chat?.agentId ?? null,
     });

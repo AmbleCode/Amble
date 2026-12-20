@@ -277,8 +277,10 @@ function ResearchForm({
               multiline
             />
           </Field>
-          <View style={styles.row}>
-            <Text style={styles.text}>{t("Include enabled specialist memories")}</Text>
+          <View style={styles.switchRow}>
+            <Text style={[styles.text, styles.switchLabel]}>
+              {t("Include enabled specialist memories")}
+            </Text>
             <Switch
               accessibilityLabel={t("Include enabled specialist memories")}
               value={includeMemories}
@@ -422,6 +424,8 @@ function ResearchSource({
 const styles = StyleSheet.create((theme) => ({
   root: { gap: theme.spacing[3] },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  switchLabel: { flex: 1, minWidth: 0 },
   title: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: "600" },
   text: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },

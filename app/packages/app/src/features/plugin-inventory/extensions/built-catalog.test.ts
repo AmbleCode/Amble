@@ -14,6 +14,9 @@ test("every built product stays discoverable without host compatibility or regis
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
+    "code-safety",
+    "computer-health",
+    "git-history",
   ]);
   expect(new Set(builtExtensions.map((entry) => entry.id)).size).toBe(builtExtensions.length);
 });
@@ -45,6 +48,9 @@ test("product search and desktop platform filters retain package identity and li
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
+    "code-safety",
+    "computer-health",
+    "git-history",
   ]);
   expect(filterBuiltExtensions("reactive python", "macos").map((entry) => entry.id)).toEqual([
     "research-marimo",
@@ -104,6 +110,7 @@ test("agent operations are declared only by the packages that advertise them", (
     "video-editor",
     "amble-design",
     "amble-notebooks",
+    "craft-anything",
   ]);
   for (const entry of withOperations) {
     const methods = entry.agentOperations!.map((operation) => operation.method);

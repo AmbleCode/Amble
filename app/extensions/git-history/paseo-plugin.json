@@ -1,0 +1,10 @@
+{
+  "id": "git-history",
+  "name": "Git History",
+  "category": "plugin",
+  "description": "A workspace tab with the project's commit graph, commit diffs and branch actions.",
+  "icon": "assets/icon.png",
+  "requirements": {
+    "paseo": ">=0.14.0"
+  }
+}

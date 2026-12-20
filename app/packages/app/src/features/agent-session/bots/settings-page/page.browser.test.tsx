@@ -80,6 +80,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostMutations: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
   useHostRuntimeConnectionStatuses: () => new Map(),
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
   getHostRuntimeStore: () => ({
     getClient: () => null,
     getSnapshot: () => null,
@@ -295,6 +296,19 @@ test("a Bot with no chats has its tools and skills in Settings", async () => {
   await show();
   await expect.element(page.getByTestId("bot-sheet-review-tools")).toBeInTheDocument();
   await expect.element(page.getByTestId("bot-sheet-skills")).toBeInTheDocument();
+});
+
+test("a connection this Bot has not set up opens the tool review that sets it up", async () => {
+  await page.viewport(390, 1600);
+  fixture.link = { bot: "writer" };
+  await show();
+  const row = page.getByTestId("bot-connection-calendar");
+  await expect.element(row).toBeVisible();
+  await expect.element(page.getByTestId("bot-connection-calendar-switch")).not.toBeInTheDocument();
+  const conversation = page.getByText("Choose a conversation");
+  expect(conversation.elements()).toHaveLength(0);
+  await row.click();
+  await expect.element(conversation.first()).toBeVisible();
 });
 
 test("an older computer says to update and is sent nothing", async () => {

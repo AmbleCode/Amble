@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hexToHsv, hsvToHex } from "./color-math";
+import { hexToHsv, hsvToHex } from "@/utils/color-hsv";
 
 describe("hex and HSV", () => {
   it.each(["#000000", "#FFFFFF", "#FF0000", "#00FF00", "#0000FF", "#7048E8", "#1D2540", "#E9EDF7"])(

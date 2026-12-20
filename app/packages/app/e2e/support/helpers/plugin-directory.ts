@@ -429,7 +429,7 @@ export async function expectStillBrowsing(page: Page) {
 }
 
 export async function openListingPage(page: Page) {
-  await listingRow(page).getByText(LISTING.name, { exact: true }).click();
+  await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
   await expect(pluginPageName(page)).toHaveText(LISTING.name);
   await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
 }
@@ -591,7 +591,7 @@ function assertOverviewNeverCollapsed(
 export async function expectStableUncachedListingOpen(page: Page) {
   const frames = await sampleFramesDuring(page, {
     action: async () => {
-      await listingRow(page).getByText(LISTING.name, { exact: true }).click();
+      await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
     },
     waitUntilSettled: async () => {
       await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
@@ -676,7 +676,7 @@ export async function expectStackedFirstFrameOnNarrowDesktop(page: Page) {
       await page
         .getByTestId("plugin-listing-acme/commit-diff")
         .filter({ visible: true })
-        .getByText("Commit Diff", { exact: true })
+        .getByRole("button", { name: "Commit Diff", exact: true })
         .click();
     },
     waitUntilSettled: async () => {

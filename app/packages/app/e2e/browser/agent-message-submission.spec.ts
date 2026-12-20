@@ -1111,8 +1111,13 @@ test.describe("Agent message submission", () => {
       await expectComposerVisible(page);
       await submitMessage(page, "Keep running until the queued turn is ready.");
       await expectRunningAgentChrome(page, title);
-      await queueMessage(page, secondPrompt);
-      await expect(page.getByRole("button", { name: "Send queued message now" })).toBeVisible();
+      // The queue shortcut does nothing while the first prompt is still being accepted.
+      await expect(async () => {
+        await queueMessage(page, secondPrompt);
+        await expect(page.getByRole("button", { name: "Send queued message now" })).toBeVisible({
+          timeout: 1_000,
+        });
+      }).toPass({ timeout: 10_000 });
 
       gate.holdNextServerMessage("cancel_agent_response");
       await page.getByRole("button", { name: "Stop agent", exact: true }).click();

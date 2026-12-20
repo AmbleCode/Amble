@@ -58,8 +58,20 @@ Bots has three places. Put new things where they belong instead of adding a four
   holds Spaces, projects, sharing, chats and schedules. Runs on holds the computer, model and
   profile. Each page shows its controls in one scroll body. Back returns to the overview, Done
   closes the pane, and Delete bot is separate at the foot of the overview.
+- **Every input in Bot settings is a row in a titled card.** A switch or button sits at the row's
+  end; a text field or picker sits under its label at the row's full width. Build from
+  `settings/pane-fields.tsx` and `@/components/settings`, never from a bare input or a hand-made row.
+  `settings/bot-settings-pane.browser.test.tsx` checks the edges on every page and leaves a
+  screenshot of each in `.vitest-screenshots/bot-settings-pages/`; look at them after a change.
 - **The right pane shows one thing at a time:** the computer, the Bot panel or a detail. It follows
   the workspace pane width rule and keeps the chat readable. With nothing to show it is not drawn, and the chat takes the width.
+- **The chat has companion views, never a workspace jump.** Inside the chat's own place, beside the
+  conversation on a wide window and under it on a phone, the chat opens one companion at a time:
+  **Computer** (its screen/browser and terminal) or the Bot workspace's **Files** sidebar. They are
+  closed until asked for, toggled from the chat header, and the Files sidebar only opens when the
+  person chooses it. Choosing a browser, Files or terminal in the Bot's Computer settings opens the
+  companion there too. Linked files open over the chat in the Bots file viewer. No Bot action takes
+  the person to the Workspaces section just to see the Bot's workspace or its computer.
 
 ### The eight things a Bot has
 
@@ -120,7 +132,10 @@ for, and never contains a hex, `rgb()` or palette value.
   `SHARED_SOURCE_COLORS` in the same file. Two of them mean something else there: `accent` is the
   main action (`primary`) and `muted` is a text color (`muted-foreground`); the quiet fill is `fill`.
 - **Scoped add-on themes** (`bots/extensions/theme.tsx`) override theme keys the roles read; a role
-  never bypasses them.
+  never bypasses them. Any screen outside the Bots route that mounts Bots UI (Settings > Bots,
+  Connections, timeline cards, floating windows, a chat's Bot persona) wraps it in
+  `BotsStyleScope` (`bots/style-scope.tsx`), which supplies the add-on environment, scoped theme
+  and shared palette so an imported Bots view never falls back to an unscoped theme.
 
 ### Scales
 
@@ -162,7 +177,7 @@ until one exists, use the app primitive it wraps.
 | A text field, text area, label, description            | The kit's form controls (wrap the app's form primitives)                              |
 | A button                                               | `<Button>`; `PrimaryButton` is `variant="default"`, once per surface                  |
 | An icon action                                         | `IconButton` (wraps `<ToolbarButton>`)                                                |
-| A Bot's face                                           | `BotFace` (the pet, or the chosen look; never a generated orb)                        |
+| A Bot's face                                           | `BotFace` (the chosen gradient ball or pet; a seeded ball by default)                 |
 | A Bot's tile on Home                                   | `BotTile` (face, name, status icon, roster menu)                                      |
 | A choice list or picker                                | `<DropdownMenu>` under ten, `<Combobox>` to search, `<AdaptiveModalSheet>` for a task |
 | A destructive confirm                                  | `confirmDialog`                                                                       |
@@ -302,7 +317,7 @@ with Interface size.
 | `bots/next/quick-actions.browser.test.tsx`                 | Quick actions in the new layout: an installed extension's actions sit under the start composer and only fill the draft, once; a draft over 16,000 characters is refused with a notice and the current draft stays; the frame's own request wins while it is open                                                                                                                                                                                            |
 | `bots/next/needs-you.browser.test.tsx` (check-ins)         | Needs you lists what the newest run of each check-in said needs the person; Start stages the text in the Bot's unsent message and sends nothing; Hide is remembered on this device only; a run that needs nothing lists nothing                                                                                                                                                                                                                             |
 | `bots/next/needs-you.browser.test.tsx` (four answers)      | Needs you: Allow once and Deny lead, the two standing answers open under More choices and say what they keep, Tab reaches them in order and Enter answers once, and a host refusal keeps the request                                                                                                                                                                                                                                                        |
-| `bots/next/bot-panel.browser.test.tsx` (look and pet)      | The Bot panel holds the real look and pet chooser: a character is saved at once and Automatic undoes it at both widths; the pets gallery and sheet import sit in the same chooser and a catalog pet is saved for that Bot; Change pet in a tile's menu opens this panel (bots-list)                                                                                                                                                                         |
+| `bots/next/bot-panel.browser.test.tsx` (look and pet)      | The Bot panel holds the real look and pet chooser: a preset gradient ball and custom colours save at once, Default returns to the seeded ball, and the pets gallery and sheet import sit in the same chooser and save a catalog pet for that Bot (bots-list)                                                                                                                                                                                                |
 | `bots/settings-page/advanced.browser.test.tsx`             | Advanced in Settings > Bots: Backup & restore opening with nothing changed, Clear chat links asking first, and the computer Spaces import for the computer chosen                                                                                                                                                                                                                                                                                           |
 | `bots/next/responsibilities-place.browser.test.tsx`        | Responsibilities and tracked pages open from Routines in this layout on the Bot's newest chat on a computer, hand a conversation to the frame only while current, go to the computer's Connections page, and say what is needed when there is no such chat                                                                                                                                                                                                  |
 | `bots/next/needs-you.browser.test.tsx` (team chats)        | Home's Team chats: a project's card opens its team chat, sending and answering nothing; none without a project                                                                                                                                                                                                                                                                                                                                              |

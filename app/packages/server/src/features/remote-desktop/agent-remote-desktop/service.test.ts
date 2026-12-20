@@ -63,6 +63,9 @@ function build(
         captures.push(request);
         return image;
       }),
+    controlEnabled: () => false,
+    controlAvailable: () => false,
+    sendInput: async () => ({ status: "applied" }),
     audit: (entry) => audit.push(entry),
     changed: () => {
       changes += 1;

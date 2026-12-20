@@ -353,6 +353,8 @@ export const ja: Readonly<Record<Source, string>> = {
   Back: "戻る",
   "Hide computer view": "コンピュータの画面を隠す",
   "Watch computer": "コンピュータを見る",
+  Files: "ファイル",
+  "Hide files": "ファイルを隠す",
   "Open computer": "コンピュータを開く",
   "Bot settings": "Bot の設定",
   Close: "閉じる",
@@ -407,7 +409,6 @@ export const ja: Readonly<Record<Source, string>> = {
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
   More: "その他",
   Spaces: "スペース",
-  "Close Spaces": "スペースを閉じる",
   Space: "スペース",
   "New Space": "新しいスペース",
   Projects: "プロジェクト",
@@ -598,7 +599,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Resume {{name}}'s schedule": "{{name}} の予定を再開",
   "Pause {{name}}'s schedule": "{{name}} の予定を一時停止",
   "More actions for {{name}}": "{{name}} のその他の操作",
-  "View {{name}}'s workspace": "{{name}} のワークスペースを表示",
   "Projects for {{name}}": "{{name}} のプロジェクト",
   "Edit {{name}} settings": "{{name}} の設定を編集",
   "No bots yet": "Bot はまだありません",
@@ -628,4 +628,25 @@ export const ja: Readonly<Record<Source, string>> = {
     '"{0}" は {1} 件の Bot に一致します。名前をもう少し入力してください。何も送信されていません。DOTS_MENTION_AMBIGUOUS',
   "Add a message after @{0}. Nothing was sent. DOTS_MENTION_EMPTY":
     "@{0} の後にメッセージを入力してください。何も送信されていません。DOTS_MENTION_EMPTY",
+  Templates: "テンプレート",
+  "Browse templates": "テンプレートを見る",
+  "Change template": "テンプレートを変更",
+  "Start from scratch": "ゼロから始める",
+  "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
+    "テンプレートを選ぶと、Bot の名前、役割、指示が入力されます。作成前に変更できます。",
+  "Business Intelligence": "ビジネスインテリジェンス",
+  "Plan My Day": "1日の計画",
+  "Meeting Briefing": "会議ブリーフィング",
+  "Status Update": "ステータス更新",
+  "Deep Research": "深掘りリサーチ",
+  "Watches competitors and your market, and reports what changed.":
+    "競合と市場をウォッチし、変化をレポートします。",
+  "Turns your calendar, tasks and messages into a clear plan for the day.":
+    "カレンダー、タスク、メッセージからその日の明確な計画を立てます。",
+  "Prepares a short briefing before a meeting so you walk in ready.":
+    "会議前に短いブリーフィングを用意し、万全の状態で臨めるようにします。",
+  "Drafts a clear status update from the work you have shared.":
+    "共有された作業から明確なステータス更新を作成します。",
+  "Researches a question across sources and returns cited findings.":
+    "複数の情報源から疑問を調べ、出典付きの調査結果を返します。",
 };

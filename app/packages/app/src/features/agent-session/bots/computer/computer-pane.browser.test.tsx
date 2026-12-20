@@ -21,6 +21,7 @@ const botTerminal = vi.hoisted(() => ({
     workspaceDirectory: "/work/bot" as string | null,
     retry: () => undefined as void,
   },
+  preferred: [] as (string | null | undefined)[],
 }));
 
 const watching = vi.hoisted(() => ({
@@ -34,7 +35,12 @@ vi.mock("../../agent-browser-preview", () => ({
   },
 }));
 vi.mock("./use-computer-activity", () => ({ useComputerActivity: () => activityRows.current }));
-vi.mock("./use-bot-terminal", () => ({ useBotTerminal: () => botTerminal.current }));
+vi.mock("./use-bot-terminal", () => ({
+  useBotTerminal: (input?: { preferredTerminalId?: string | null }) => {
+    botTerminal.preferred.push(input?.preferredTerminalId);
+    return botTerminal.current;
+  },
+}));
 // The real terminal renderer needs the whole app stack; here it is a stand-in that shows what it is given.
 vi.mock("./bot-terminal-view", () => ({
   BotTerminalView: (props: { terminalId: string; typing: boolean }) => (
@@ -176,6 +182,7 @@ afterEach(async () => {
   activityRows.current = [];
   watching.view = null;
   watching.wanted = [];
+  botTerminal.preferred = [];
   botTerminal.current = { ...botTerminal.current, list: "ready", terminalId: "term1" };
 });
 
@@ -285,6 +292,17 @@ test("a passive channel is honest about screenshots", async () => {
   const { ports } = fakePorts({ interactive: false });
   await mount({ ports });
   await expect.element(page.getByText(/You are viewing screenshots/)).toBeVisible();
+});
+
+test("opens on the Terminal tab when asked and prefers the named terminal", async () => {
+  const onTabChange = vi.fn();
+  await mount({ tab: "terminal", preferredTerminalId: "term-2", onTabChange });
+  await expect
+    .element(page.getByTestId("bot-computer-pane-terminal-view"))
+    .toHaveAttribute("data-terminal", "term1");
+  expect(botTerminal.preferred.at(-1)).toBe("term-2");
+  await page.getByRole("button", { name: "Screen", exact: true }).click();
+  expect(onTabChange).toHaveBeenCalledWith("screen");
 });
 
 test("on this computer the real Browser tab replaces frames while you have control", async () => {

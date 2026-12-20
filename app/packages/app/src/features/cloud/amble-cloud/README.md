@@ -11,6 +11,15 @@ That feature owns configuration, authentication, account generation, polling,
 drafts, lifecycle confirmations, uncertain outcomes, pairing, checkpoints and
 spending limits. This page does not create infrastructure or grant access.
 
+Update 2026-12-19: until the account has a cloud computer, hosted Cloud is one guide
+(`hosted-guide.tsx`): what is included, then Sign in, Amble Pro plan, Turn on, Use it from your
+phone. Only the current step has a control, and that control belongs to its existing owner: the
+account sign-in, `subscription.tsx` (`placement="step"`) or the Cloud switch, which
+`cloud-workspaces` hands over through `renderSetup`. A plan is marked done only when billing
+confirmed it. With a computer, the page leads with one card holding the switch and the computers,
+then usage, GitHub, environments and the plan. The guide shares `setup-steps.tsx` with
+bring-your-own cloud.
+
 Update 2026-11-17: Cloud is included with Amble Pro and above and is no longer a separate
 $15 add-on. `subscription.tsx` shows "Included in Amble Pro" for Pro and above, and a single
 "Upgrade to Amble Pro" action for Free (checkout) and Premium (in-place upgrade); a legacy

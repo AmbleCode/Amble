@@ -1,0 +1,40 @@
+name: Craft Anything panel build
+
+# Builds the stripped Craft Anything native panel from the pinned upstream source.
+# Used while reviewing and by the add-on release workflow.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/craft-anything-full-app-027]
+    paths:
+      - ".github/workflows/craft-anything-panel.yml"
+      - "app/extensions/craft-anything/tools/panel/**"
+      - "app/extensions/craft-anything/upstream/**"
+      - "app/extensions/craft-anything/UPSTREAM.json"
+
+permissions:
+  contents: read
+
+jobs:
+  check-linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Craft Anything UI system libraries and stable Rust
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libgtk-3-dev mesa-vulkan-drivers libvulkan1
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Check the stripped panel crate
+        env:
+          WGPU_BACKEND: vulkan
+        run: node app/extensions/craft-anything/tools/panel/build.mjs --work "$RUNNER_TEMP/craft-panel-src" --check-only

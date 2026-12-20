@@ -63,8 +63,16 @@ test("owner invitations persist explicit permissions and hashed credentials, and
   try {
     const revoked: string[] = [];
     const access = new RemoteAccess(new PairingSnapshot(home), (id) => revoked.push(id));
+    // The owner may grant any nonempty subset of the owner set; app.share stays outside it.
+    expect(
+      access.validateOwnerApproval({ label: "Chosen subset", permissions: ["workspace.read"] })
+        .permissions,
+    ).toEqual(["workspace.read"]);
     expect(() =>
-      access.approve({ label: "Incomplete review", permissions: ["workspace.read"] }),
+      access.validateOwnerApproval({ label: "Empty review", permissions: [] }),
+    ).toThrow();
+    expect(() =>
+      access.validateOwnerApproval({ label: "Out of set", permissions: ["app.share"] }),
     ).toThrow("OWNER_PERMISSION_REVIEW_REQUIRED");
     const invitation = access.approve({
       permissions: [...OWNER_PERMISSIONS],

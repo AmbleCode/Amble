@@ -8,7 +8,6 @@ export type NewTabSelection =
   | { kind: "agent" }
   | { kind: "terminal"; profile?: TerminalProfile }
   | { kind: "browser" }
-  | { kind: "preview" }
   | { kind: "native_preview" };
 
 export function createNewWorkspaceTab(): WorkspaceTab {

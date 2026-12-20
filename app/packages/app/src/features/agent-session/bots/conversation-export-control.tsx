@@ -21,6 +21,8 @@ export function BotsConversationExportControl({
   manageSpaces,
   selectSpace,
   openLibrary,
+  showLabel,
+  hideLabel,
 }: {
   model: BotsConversationExportModel;
   chat: DotChat;
@@ -30,6 +32,10 @@ export function BotsConversationExportControl({
   manageSpaces(): void;
   selectSpace(id: string): void;
   openLibrary(): void;
+  /** Force the text label, for a menu row. */
+  showLabel?: boolean;
+  /** Hide the text label where the header has no room for it. */
+  hideLabel?: boolean;
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
@@ -200,7 +206,7 @@ export function BotsConversationExportControl({
         disabled={!interactive}
         onPress={handlers.open}
       >
-        {compact ? undefined : t("Save to Space")}
+        {showLabel || (!compact && !hideLabel) ? t("Save to Space") : undefined}
       </Button>
       <AdaptiveModalSheet
         visible={interactive && !!form?.open}

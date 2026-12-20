@@ -13,7 +13,11 @@ import UIKit
 struct AmbleWatchWidgets: WidgetBundle {
   @WidgetBundleBuilder var body: some Widget {
     AmbleComplication()
-    if #available(watchOS 26.0, *) { AmbleControl() }
+    AmbleTalkComplication()
+    if #available(watchOS 26.0, *) {
+      AmbleControl()
+      AmbleTalkControl()
+    }
   }
 }
 
@@ -170,5 +174,82 @@ struct AmbleControl: ControlWidget {
     }
     .displayName("Amble agents")
     .description("Opens Amble to see which agents need you.")
+  }
+}
+
+/// A watch face complication that opens Amble into a call.
+struct AmbleTalkComplication: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "amble.watch.talk", provider: AmbleTalkProvider()) { _ in
+      AmbleTalkComplicationView()
+        .widgetURL(URL(string: "amble-watch://talk"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+    .configurationDisplayName("Talk to Amble")
+    .description("Starts a call with your assistant in Amble.")
+    .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+  }
+}
+
+struct AmbleTalkEntry: TimelineEntry {
+  let date: Date
+}
+
+/// Nothing on it changes: one entry, never reloaded.
+struct AmbleTalkProvider: TimelineProvider {
+  func placeholder(in context: Context) -> AmbleTalkEntry { AmbleTalkEntry(date: .now) }
+
+  func getSnapshot(in context: Context, completion: @escaping (AmbleTalkEntry) -> Void) {
+    completion(AmbleTalkEntry(date: .now))
+  }
+
+  func getTimeline(in context: Context, completion: @escaping (Timeline<AmbleTalkEntry>) -> Void) {
+    completion(Timeline(entries: [AmbleTalkEntry(date: .now)], policy: .never))
+  }
+}
+
+struct AmbleTalkComplicationView: View {
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    switch family {
+    case .accessoryCorner:
+      Image(systemName: "waveform")
+        .font(.title2.weight(.semibold))
+        .widgetLabel { Text("Talk to Amble") }
+    case .accessoryRectangular:
+      HStack(spacing: 6) {
+        Image(systemName: "waveform")
+          .font(.title3.weight(.semibold))
+        VStack(alignment: .leading, spacing: 0) {
+          Text("Amble").font(.headline)
+          Text("Talk to your agent").font(.caption)
+        }
+        Spacer(minLength: 0)
+      }
+    case .accessoryInline:
+      Label("Talk to Amble", systemImage: "waveform")
+    default:
+      ZStack {
+        AccessoryWidgetBackground()
+        Image(systemName: "waveform")
+          .font(.title3.weight(.semibold))
+      }
+      .accessibilityLabel(Text("Talk to Amble"))
+    }
+  }
+}
+
+/// Control for the Action button, Control Center and the Smart Stack that starts a call.
+@available(watchOS 26.0, *)
+struct AmbleTalkControl: ControlWidget {
+  var body: some ControlWidgetConfiguration {
+    StaticControlConfiguration(kind: "amble.watch.talk.control") {
+      ControlWidgetButton(action: OpenAmbleTalkIntent()) {
+        Label("Talk to Amble", systemImage: "waveform")
+      }
+    }
+    .displayName("Talk to Amble")
+    .description("Starts a call with your assistant in Amble.")
   }
 }

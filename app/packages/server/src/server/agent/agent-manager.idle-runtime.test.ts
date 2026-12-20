@@ -172,13 +172,14 @@ test("a Cloud Bot denies a native permission request and reports it without wait
     ),
   );
   expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(0);
-  expect(
-    (await h.manager.getTimeline(h.agent.id)).some(
-      (item) =>
-        item.type === "notification" &&
-        item.message.includes("Cloud run refused a native permission request"),
-    ),
-  ).toBe(true);
+  await vi.waitFor(async () => {
+    expect(await h.manager.getTimeline(h.agent.id)).toContainEqual(
+      expect.objectContaining({
+        type: "notification",
+        message: expect.stringContaining("Cloud run refused a native permission request"),
+      }),
+    );
+  });
 });
 
 test("a Cloud Bot policy that allows keeps the ordinary pending prompt", async () => {

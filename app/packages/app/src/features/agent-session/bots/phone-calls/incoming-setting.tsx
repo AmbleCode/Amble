@@ -1,14 +1,27 @@
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
-import { INCOMING_CALL_SETTINGS, type IncomingCallSetting } from "./incoming";
+import type { SelectFieldOption } from "@/components/ui/select-field";
+import { PaneSelect } from "../settings/pane-fields";
+import {
+  INCOMING_CALL_SETTINGS,
+  incomingCallSettingFor,
+  type IncomingCallSetting,
+} from "./incoming";
 import { useIncomingCallPrefsStore } from "./incoming-store";
 
 /** "When this Bot calls": Off by default, kept on this device only. */
-export function IncomingCallSettingField({ botId }: { botId: string }) {
+export function IncomingCallSettingField({
+  botId,
+  callRules,
+}: {
+  botId: string;
+  callRules?: readonly string[];
+}) {
   const { t } = useTranslation();
-  const value = useIncomingCallPrefsStore((state) => state.settings[botId] ?? "off");
+  const value = useIncomingCallPrefsStore((state) =>
+    incomingCallSettingFor(state.settings, { id: botId, callRules }),
+  );
   const setSetting = useIncomingCallPrefsStore((state) => state.setSetting);
   const options = useMemo<SelectFieldOption<IncomingCallSetting>[]>(() => {
     const labels: Record<IncomingCallSetting, string> = {
@@ -30,7 +43,7 @@ export function IncomingCallSettingField({ botId }: { botId: string }) {
   );
   return (
     <View testID="bot-settings-incoming-call">
-      <SelectField
+      <PaneSelect
         label={t("When this Bot calls")}
         value={value}
         selectedDisplay={selectedDisplay}

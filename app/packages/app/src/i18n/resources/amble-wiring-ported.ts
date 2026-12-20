@@ -82,6 +82,33 @@ export const enWiringPorted = {
         saveFailed: "Could not save this setting. Your edits are kept; try again.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "{{name}} actions",
         title: "Connections",
         description: "Connect the model accounts agents can use",
@@ -113,6 +140,9 @@ export const enWiringPorted = {
         saveError: "Could not save this tool. {{diagnostic}}",
         retry: "Retry",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Local command · {{command}}",
           remoteSubtitle: "Remote · {{host}}",
           oauthSignIn: "Sign in…",
@@ -148,6 +178,13 @@ export const enWiringPorted = {
           remoteBody: "Connects to a URL (HTTP or SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Name",
           nameHint: "Agents see this name.",
           namePlaceholder: "github",
@@ -179,6 +216,16 @@ export const enWiringPorted = {
           alwaysLoadLabel: "Always load this tool's functions",
           alwaysLoadHint: "Claude only. Skips tool search; uses more context.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "This command runs on {{computer}} with your user account whenever an agent starts. Only add tools you trust.",
@@ -194,6 +241,8 @@ export const enWiringPorted = {
           urlInsecure: "Use HTTPS. Plain HTTP is only allowed for localhost.",
           secretKeyInvalid: "Enter a valid name for this entry.",
           secretValueRequired: "Enter a value, or remove the row.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Add tool",
@@ -333,6 +382,33 @@ export const arWiringPorted = {
         saveFailed: "تعذّر حفظ هذا الإعداد. تم الاحتفاظ بتعديلاتك؛ حاول مرة أخرى.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "إجراءات {{name}}",
         title: "الاتصالات",
         description: "اربط حسابات النماذج التي يمكن للوكلاء استخدامها",
@@ -364,6 +440,9 @@ export const arWiringPorted = {
         saveError: "تعذّر حفظ هذه الأداة. {{diagnostic}}",
         retry: "إعادة المحاولة",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "أمر محلي · {{command}}",
           remoteSubtitle: "بعيد · {{host}}",
           oauthSignIn: "تسجيل الدخول…",
@@ -399,6 +478,13 @@ export const arWiringPorted = {
           remoteBody: "يتصل بعنوان URL (HTTP أو SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "الاسم",
           nameHint: "يرى الوكلاء هذا الاسم.",
           namePlaceholder: "github",
@@ -430,6 +516,16 @@ export const arWiringPorted = {
           alwaysLoadLabel: "تحميل وظائف هذه الأداة دائمًا",
           alwaysLoadHint: "لـ Claude فقط. يتخطى بحث الأدوات ويستهلك سياقًا أكبر.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "يُشغَّل هذا الأمر على {{computer}} بحساب المستخدم الخاص بك كلما بدأ وكيل. أضف فقط الأدوات التي تثق بها.",
@@ -445,6 +541,8 @@ export const arWiringPorted = {
           urlInsecure: "استخدم HTTPS. يُسمح بـ HTTP على localhost فقط.",
           secretKeyInvalid: "أدخل اسمًا صالحًا لهذا الإدخال.",
           secretValueRequired: "أدخل قيمة أو احذف الصف.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "إضافة الأداة",
@@ -585,6 +683,33 @@ export const esWiringPorted = {
         saveFailed: "No se pudo guardar este ajuste. Tus cambios se conservan; inténtalo de nuevo.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Acciones de {{name}}",
         title: "Conexiones",
         description: "Conecta las cuentas de modelo que pueden usar los agentes",
@@ -617,6 +742,9 @@ export const esWiringPorted = {
         saveError: "No se pudo guardar esta herramienta. {{diagnostic}}",
         retry: "Reintentar",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Comando local · {{command}}",
           remoteSubtitle: "Remoto · {{host}}",
           oauthSignIn: "Iniciar sesión…",
@@ -652,6 +780,13 @@ export const esWiringPorted = {
           remoteBody: "Se conecta a una URL (HTTP o SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Nombre",
           nameHint: "Los agentes ven este nombre.",
           namePlaceholder: "github",
@@ -683,6 +818,16 @@ export const esWiringPorted = {
           alwaysLoadLabel: "Cargar siempre las funciones de esta herramienta",
           alwaysLoadHint: "Solo Claude. Omite la búsqueda de herramientas; usa más contexto.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Este comando se ejecuta en {{computer}} con tu cuenta de usuario cada vez que se inicia un agente. Añade solo herramientas de confianza.",
@@ -698,6 +843,8 @@ export const esWiringPorted = {
           urlInsecure: "Usa HTTPS. HTTP solo se permite para localhost.",
           secretKeyInvalid: "Escribe un nombre válido para esta entrada.",
           secretValueRequired: "Escribe un valor o elimina la fila.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Añadir herramienta",
@@ -838,6 +985,33 @@ export const frWiringPorted = {
           "Impossible d’enregistrer ce réglage. Vos modifications sont conservées ; réessayez.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Actions pour {{name}}",
         title: "Connexions",
         description: "Connectez les comptes de modèle que les agents peuvent utiliser",
@@ -870,6 +1044,9 @@ export const frWiringPorted = {
         saveError: "Impossible d'enregistrer cet outil. {{diagnostic}}",
         retry: "Réessayer",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Commande locale · {{command}}",
           remoteSubtitle: "Distant · {{host}}",
           oauthSignIn: "Se connecter…",
@@ -905,6 +1082,13 @@ export const frWiringPorted = {
           remoteBody: "Se connecte à une URL (HTTP ou SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Nom",
           nameHint: "Les agents voient ce nom.",
           namePlaceholder: "github",
@@ -937,6 +1121,16 @@ export const frWiringPorted = {
           alwaysLoadHint:
             "Claude uniquement. Contourne la recherche d'outils ; utilise plus de contexte.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Cette commande s'exécute sur {{computer}} avec votre compte utilisateur chaque fois qu'un agent démarre. N'ajoutez que des outils de confiance.",
@@ -952,6 +1146,8 @@ export const frWiringPorted = {
           urlInsecure: "Utilisez HTTPS. HTTP n'est autorisé que pour localhost.",
           secretKeyInvalid: "Saisissez un nom valide pour cette entrée.",
           secretValueRequired: "Saisissez une valeur ou supprimez la ligne.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Ajouter l'outil",
@@ -1093,6 +1289,33 @@ export const jaWiringPorted = {
           "この設定を保存できませんでした。編集内容は保持されています。もう一度お試しください。",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "{{name}} の操作",
         title: "接続",
         description: "エージェントが使用するモデルアカウントを接続します",
@@ -1125,6 +1348,9 @@ export const jaWiringPorted = {
         saveError: "このツールを保存できませんでした。{{diagnostic}}",
         retry: "再試行",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "ローカルコマンド · {{command}}",
           remoteSubtitle: "リモート · {{host}}",
           oauthSignIn: "サインイン…",
@@ -1160,6 +1386,13 @@ export const jaWiringPorted = {
           remoteBody: "URL に接続します (HTTP または SSE)。",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "名前",
           nameHint: "エージェントはこの名前を見ます。",
           namePlaceholder: "github",
@@ -1191,6 +1424,16 @@ export const jaWiringPorted = {
           alwaysLoadLabel: "このツールの関数を常に読み込む",
           alwaysLoadHint: "Claude のみ。ツール検索を省略しますが、使用するコンテキストが増えます。",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "このコマンドは、エージェントを開始するたびに {{computer}} であなたのユーザーアカウントとして実行されます。信頼できるツールのみを追加してください。",
@@ -1206,6 +1449,8 @@ export const jaWiringPorted = {
           urlInsecure: "HTTPS を使用してください。HTTP は localhost のみ許可されます。",
           secretKeyInvalid: "この項目に有効な名前を入力してください。",
           secretValueRequired: "値を入力するか、行を削除してください。",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "ツールを追加",
@@ -1341,6 +1586,33 @@ export const koWiringPorted = {
         saveFailed: "이 설정을 저장하지 못했습니다. 수정 내용은 유지됩니다. 다시 시도하세요.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "{{name}} 작업",
         title: "연결",
         description: "에이전트가 사용할 수 있는 모델 계정을 연결하세요",
@@ -1372,6 +1644,9 @@ export const koWiringPorted = {
         saveError: "이 도구를 저장하지 못했습니다. {{diagnostic}}",
         retry: "다시 시도",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "로컬 명령 · {{command}}",
           remoteSubtitle: "원격 · {{host}}",
           oauthSignIn: "로그인…",
@@ -1407,6 +1682,13 @@ export const koWiringPorted = {
           remoteBody: "URL에 연결합니다(HTTP 또는 SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "이름",
           nameHint: "에이전트가 이 이름을 봅니다.",
           namePlaceholder: "github",
@@ -1438,6 +1720,16 @@ export const koWiringPorted = {
           alwaysLoadLabel: "이 도구의 함수를 항상 불러오기",
           alwaysLoadHint: "Claude 전용. 도구 검색을 건너뛰며 더 많은 컨텍스트를 사용합니다.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "이 명령은 에이전트가 시작될 때마다 {{computer}}에서 사용자 계정으로 실행됩니다. 신뢰할 수 있는 도구만 추가하세요.",
@@ -1453,6 +1745,8 @@ export const koWiringPorted = {
           urlInsecure: "HTTPS를 사용하세요. HTTP는 localhost에만 허용됩니다.",
           secretKeyInvalid: "이 항목의 올바른 이름을 입력하세요.",
           secretValueRequired: "값을 입력하거나 행을 삭제하세요.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "도구 추가",
@@ -1593,6 +1887,33 @@ export const ptBRWiringPorted = {
           "Não foi possível salvar esta configuração. Suas alterações foram mantidas; tente novamente.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Ações de {{name}}",
         title: "Conexões",
         description: "Conecte as contas de modelo que os agentes podem usar",
@@ -1625,6 +1946,9 @@ export const ptBRWiringPorted = {
         saveError: "Não foi possível salvar esta ferramenta. {{diagnostic}}",
         retry: "Tentar novamente",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Comando local · {{command}}",
           remoteSubtitle: "Remoto · {{host}}",
           oauthSignIn: "Entrar…",
@@ -1660,6 +1984,13 @@ export const ptBRWiringPorted = {
           remoteBody: "Conecta a uma URL (HTTP ou SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Nome",
           nameHint: "Os agentes veem este nome.",
           namePlaceholder: "github",
@@ -1691,6 +2022,16 @@ export const ptBRWiringPorted = {
           alwaysLoadLabel: "Sempre carregar as funções desta ferramenta",
           alwaysLoadHint: "Somente Claude. Ignora a busca de ferramentas; usa mais contexto.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Este comando é executado em {{computer}} com sua conta de usuário sempre que um agente inicia. Adicione apenas ferramentas em que você confia.",
@@ -1706,6 +2047,8 @@ export const ptBRWiringPorted = {
           urlInsecure: "Use HTTPS. HTTP só é permitido para localhost.",
           secretKeyInvalid: "Informe um nome válido para esta entrada.",
           secretValueRequired: "Informe um valor ou remova a linha.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Adicionar ferramenta",
@@ -1848,6 +2191,33 @@ export const ruWiringPorted = {
           "Не удалось сохранить эту настройку. Ваши изменения сохранены; попробуйте снова.",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "Действия: {{name}}",
         title: "Подключения",
         description: "Подключите учётные записи моделей, которые могут использовать агенты",
@@ -1880,6 +2250,9 @@ export const ruWiringPorted = {
         saveError: "Не удалось сохранить этот инструмент. {{diagnostic}}",
         retry: "Повторить",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "Локальная команда · {{command}}",
           remoteSubtitle: "Удалённый · {{host}}",
           oauthSignIn: "Войти…",
@@ -1915,6 +2288,13 @@ export const ruWiringPorted = {
           remoteBody: "Подключается к URL (HTTP или SSE).",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "Название",
           nameHint: "Агенты видят это название.",
           namePlaceholder: "github",
@@ -1947,6 +2327,16 @@ export const ruWiringPorted = {
           alwaysLoadHint:
             "Только Claude. Пропускает поиск инструментов; расходует больше контекста.",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "Эта команда запускается на {{computer}} под вашей учётной записью при каждом старте агента. Добавляйте только те инструменты, которым доверяете.",
@@ -1962,6 +2352,8 @@ export const ruWiringPorted = {
           urlInsecure: "Используйте HTTPS. HTTP разрешён только для localhost.",
           secretKeyInvalid: "Введите корректное название для этой записи.",
           secretValueRequired: "Введите значение или удалите строку.",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "Добавить инструмент",
@@ -2095,6 +2487,33 @@ export const zhCNWiringPorted = {
         saveFailed: "无法保存此设置。你的修改已保留，请重试。",
       },
       connections: {
+        openRouterRouting: {
+          title: "OpenRouter routing",
+          hint: "Optional provider preferences and per-model pins saved with this key. Applied only to OpenRouter requests.",
+          sortBy: "Sort by",
+          default: "Default",
+          price: "Price",
+          throughput: "Throughput",
+          latency: "Latency",
+          partition: "Partition",
+          model: "Per model",
+          none: "No partition",
+          only: "Only use providers",
+          listHint: "One provider slug per line or comma separated.",
+          ignore: "Ignore providers",
+          order: "Provider order",
+          requireParameters: "Require provider parameters",
+          require: "Require",
+          doNotRequire: "Don't require",
+          dataCollection: "Data collection",
+          allow: "Allow",
+          deny: "Deny",
+          allowFallbacks: "Allow fallbacks",
+          doNotAllow: "Don't allow",
+          modelOverrides: "Per-model overrides (optional)",
+          modelOverridesHint:
+            "One model per line: model-id: only=provider; sort=price; data_collection=deny.",
+        },
         actions: "{{name}} 操作",
         title: "连接",
         description: "连接代理可以使用的模型账户",
@@ -2126,6 +2545,9 @@ export const zhCNWiringPorted = {
         saveError: "无法保存此工具。{{diagnostic}}",
         retry: "重试",
         row: {
+          toolFilter: "Tools: {{filter}}",
+          toolFilterInclude: "Only {{tools}}",
+          toolFilterExclude: "Excludes {{tools}}",
           localSubtitle: "本地命令 · {{command}}",
           remoteSubtitle: "远程 · {{host}}",
           oauthSignIn: "登录…",
@@ -2160,6 +2582,13 @@ export const zhCNWiringPorted = {
           remoteBody: "连接到 URL（HTTP 或 SSE）。",
         },
         field: {
+          toolFilterInclude: "Only include tools (optional)",
+          toolFilterExclude: "Exclude tools (optional)",
+          toolFilterHint:
+            "One tool name or glob per line, up to 64 patterns. Use * as a wildcard, for example search_*.",
+          toolFilterExcludeHint:
+            "Excluded tools stay hidden even when they match the include list.",
+          toolFilterPlaceholder: "search_*\nread_file",
           name: "名称",
           nameHint: "智能体看到的就是这个名称。",
           namePlaceholder: "github",
@@ -2191,6 +2620,16 @@ export const zhCNWiringPorted = {
           alwaysLoadLabel: "始终加载此工具的功能",
           alwaysLoadHint: "仅适用于 Claude。跳过工具搜索，会占用更多上下文。",
         },
+        launchDiff: {
+          title: "This changes how the next launch connects",
+          hint: "Saved servers and agents already running keep their current connection until the next launch.",
+          transport: "Connection type: {{before}} -> {{after}}",
+          command: "Command: {{before}} -> {{after}}",
+          url: "Server URL: {{before}} -> {{after}}",
+          alwaysLoad: "Always load: {{before}} -> {{after}}",
+          toolFilter: "Tool filter: {{before}} -> {{after}}",
+          secret: "{{action}} {{field}}: {{name}}",
+        },
         trust: {
           local:
             "每当智能体启动时，此命令都会以你的用户账户在 {{computer}} 上运行。请只添加你信任的工具。",
@@ -2206,6 +2645,8 @@ export const zhCNWiringPorted = {
           urlInsecure: "请使用 HTTPS。HTTP 仅允许用于 localhost。",
           secretKeyInvalid: "请输入该项的有效名称。",
           secretValueRequired: "请输入值，或删除该行。",
+          toolFilterInvalid:
+            "Use one short tool name or glob per line, at most 64 lines and 100 characters each, with no spaces.",
         },
         actions: {
           add: "添加工具",

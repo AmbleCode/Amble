@@ -10,6 +10,11 @@ import type { LibraryArtifact } from "@/features/agent-session/artifacts-library
 import type { VerificationRunJournal } from "./persistence";
 import type { VerificationRun, VerificationScope } from "./model";
 import { sanitizeVerificationRun } from "./model";
+import { normalizeWorkspacePath } from "@/utils/workspace-identity";
+
+// A Windows host names one folder with either slash, so paths are compared, not spelled.
+const samePath = (left: string, right: string) =>
+  normalizeWorkspacePath(left) === normalizeWorkspacePath(right);
 
 export type VerificationClient = Pick<
   DaemonClient,
@@ -57,7 +62,7 @@ export async function authorizeVerificationScope(
     const found = page.entries.find(
       (item) =>
         item.id === scope.workspaceId &&
-        item.workspaceDirectory === scope.cwd &&
+        samePath(item.workspaceDirectory, scope.cwd) &&
         (!scope.projectId || item.projectId === scope.projectId),
     );
     if (found) {
@@ -92,7 +97,7 @@ export async function authorizeVerificationConversation(
     !current() ||
     !detail ||
     detail.agent.id !== agentId ||
-    detail.agent.cwd !== scope.cwd ||
+    !samePath(detail.agent.cwd, scope.cwd) ||
     detail.agent.workspaceId !== scope.workspaceId
   )
     throw new Error("VERIFICATION_RUNS_REFERENCE_UNAVAILABLE");
@@ -217,7 +222,7 @@ export async function readAuthorizedVerificationRuns(
           detail &&
           detail.agent.id === row.conversationId &&
           detail.agent.workspaceId === scope.workspaceId &&
-          detail.agent.cwd === scope.cwd,
+          samePath(detail.agent.cwd, scope.cwd),
         ),
       );
     } catch {

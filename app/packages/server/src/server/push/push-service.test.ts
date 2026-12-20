@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { describe, expect, test } from "vitest";
 
@@ -38,4 +39,48 @@ describe("PushService", () => {
       })),
     );
   });
+});
+
+test("a device's chosen tone names its bundled file and Android channel", async () => {
+  const requests: Record<string, unknown>[][] = [];
+  const sendRequest: typeof fetch = async (_url, init) => {
+    const messages = JSON.parse(String(init?.body)) as Record<string, unknown>[];
+    requests.push(messages);
+    return new Response(JSON.stringify({ data: messages.map(() => ({ status: "ok" })) }));
+  };
+  const service = new PushService({
+    logger: pino({ level: "silent" }),
+    revokeToken: () => undefined,
+    sendRequest,
+  });
+  await service.sendPush(
+    ["phone-a", "phone-b"],
+    { title: "Finished", body: "Done", categoryId: "agent" },
+    undefined,
+    undefined,
+    new Map([
+      ["phone-a", "marimba" as const],
+      ["phone-b", "system" as const],
+    ]),
+  );
+  expect(requests.flat()).toEqual([
+    {
+      to: "phone-a",
+      title: "Finished",
+      body: "Done",
+      sound: "notification_marimba.wav",
+      priority: "high",
+      categoryId: "agent",
+      channelId: "amble-notification-marimba",
+    },
+    {
+      to: "phone-b",
+      title: "Finished",
+      body: "Done",
+      sound: "default",
+      priority: "high",
+      categoryId: "agent",
+      channelId: "default",
+    },
+  ]);
 });

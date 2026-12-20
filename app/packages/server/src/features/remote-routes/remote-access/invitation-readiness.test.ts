@@ -77,9 +77,9 @@ test.each([false, true])(
       const malformed = await request("/approve", { permissions: "invalid" });
       expect(malformed.status).toBe(403);
       expect(guard).not.toHaveBeenCalled();
-      const incomplete = await request("/approve", { permissions: ["daemon.read"] });
-      expect(incomplete.status).toBe(403);
-      expect(incomplete.body).toEqual({ code: "OWNER_APPROVAL_DENIED" });
+      const outside = await request("/approve", { permissions: ["app.share"] });
+      expect(outside.status).toBe(403);
+      expect(outside.body).toEqual({ code: "OWNER_APPROVAL_DENIED" });
       expect(guard).not.toHaveBeenCalled();
       expect(ownerApprove).not.toHaveBeenCalled();
       const owner = await request("/approve", { permissions: [...OWNER_PERMISSIONS] });

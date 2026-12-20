@@ -24,10 +24,12 @@ extension Color {
   }
 }
 
-/// The orb look: the same eight palettes the iPhone draws, chosen by the number it sends.
-private let watchOrbPalettes: [(body: UInt32, highlight: UInt32)] = [
-  (0x5B8DEF, 0xB9D0FF), (0x8B6FE0, 0xD4C6FF), (0xD46AA5, 0xFFC4E1), (0xE0745C, 0xFFCDBD),
-  (0xD9A23C, 0xFFE3A3), (0x5FB26B, 0xC3EFC9), (0x2FB0A6, 0xB2ECE6), (0x6C7A96, 0xCDD5E6),
+/// The ball look: the same eight palettes the iPhone draws, chosen by the number it sends.
+private let watchOrbPalettes: [(bright: UInt32, mid: UInt32, deep: UInt32)] = [
+  (0xA8F5E3, 0x17D6A8, 0x5A66E8), (0xCBD5FF, 0x7EA6FF, 0x3F4BC7),
+  (0xBDE8FF, 0x4DA9FF, 0x2E56C9), (0xB5FFF4, 0x12D5D0, 0x1973B8),
+  (0xFFF0A1, 0xFFB13D, 0xD96B1F), (0xFFC6D3, 0xFF6A86, 0x9E2F6E),
+  (0xE6CBFF, 0xB97AFF, 0x5A46D4), (0xD9F99D, 0x47D98A, 0x0E8B74),
 ]
 
 private func watchRGB(_ value: UInt32) -> Color {
@@ -35,7 +37,13 @@ private func watchRGB(_ value: UInt32) -> Color {
         blue: Double(value & 0xFF) / 255)
 }
 
-/// A Bot's face. Never a blank: a missing picture shows the Bot's initial.
+private func watchHexColor(_ hex: String) -> Color? {
+  let body = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+  guard body.count == 6, let value = UInt32(body, radix: 16) else { return nil }
+  return watchRGB(value)
+}
+
+/// A Bot's face. Never a blank: a missing picture shows its ball, or the Bot's initial.
 struct WatchBotFace: View {
   let look: WatchBotLook
   let initial: String
@@ -51,12 +59,20 @@ struct WatchBotFace: View {
   }
 
   @ViewBuilder private var face: some View {
-    if look.kind == "orb" {
+    if let rev = watchPictureRev(look.rev), let image = BotPictures.image(rev) {
+      Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
+    } else if look.kind == "orb" || look.color != nil {
       let palette = watchOrbPalettes[abs(look.color ?? 0) % watchOrbPalettes.count]
+      let stops = (look.colors ?? []).compactMap { watchHexColor($0) }
+      let fills = stops.count >= 2
+        ? stops
+        : [watchRGB(palette.bright), watchRGB(palette.mid), watchRGB(palette.deep)]
       ZStack(alignment: .topLeading) {
-        Circle().fill(watchRGB(palette.body))
+        Circle().fill(
+          LinearGradient(colors: fills, startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
         Ellipse()
-          .fill(watchRGB(palette.highlight).opacity(0.8))
+          .fill(Color.white.opacity(0.28))
           .frame(width: size * 0.34, height: size * 0.24)
           .offset(x: size * 0.2, y: size * 0.14)
       }
@@ -65,10 +81,6 @@ struct WatchBotFace: View {
           Circle().strokeBorder(Color.watchBotState(state), lineWidth: max(2, size / 16))
         }
       }
-    } else if let rev = watchPictureRev(look.rev), let image = BotPictures.image(rev) {
-      Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
-    } else if let id = look.id ?? look.fallback, let image = UIImage(named: "face-\(id)") {
-      Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
     } else {
       Circle().fill(Color.white.opacity(0.16))
         .overlay { Text(initial).font(.system(size: size * 0.5, weight: .semibold)) }
@@ -153,7 +165,7 @@ struct BotRows: View {
     }
     if bots.isEmpty {
       VStack(spacing: 6) {
-        WatchBotFace(look: WatchBotLook(kind: "character", id: "purple"), initial: "B",
+        WatchBotFace(look: WatchBotLook(kind: "orb", color: 2), initial: "B",
                      state: "idle", size: 56)
         Text("No Bots yet").font(.headline)
         Text("Make one in Amble on your iPhone, then refresh.")

@@ -210,7 +210,7 @@ const previewSource = [
 
 async function openTestsControl(page: Page) {
   await page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first().click();
-  await page.getByTestId("workspace-new-tab-menu-preview").filter({ visible: true }).click();
+  await page.getByTestId("workspace-new-tab-menu-native-preview").filter({ visible: true }).click();
   await expect(page.getByTestId("preview-start-panel")).toBeVisible();
   await page.getByRole("button", { name: "Start preview", exact: true }).click();
   // Metro's existing enhanceMiddleware installs createBrowserPreviewGateway at

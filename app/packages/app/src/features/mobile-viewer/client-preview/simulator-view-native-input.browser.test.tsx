@@ -158,7 +158,17 @@ async function drag(
       }),
     );
   });
-  await expect.poll(() => channelInputCount()).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      vi
+        .mocked(current.input)
+        .mock.calls.some(
+          ([input]) =>
+            (input as { kind?: string; action?: string }).kind === "touch" &&
+            (input as { action?: string }).action === "up",
+        ),
+    )
+    .toBe(true);
 }
 
 let current: NativeSimulatorChannel;
@@ -261,21 +271,25 @@ test("a real click in the letterbox margin belongs to the panel", async () => {
   }
 });
 
-test("a real mouse drag becomes one scoped swipe", async () => {
+test("a real mouse drag streams a scoped touch from press through release", async () => {
   const channel = channelFixture();
   current = channel;
   const { viewport, dispose } = await mount(channel);
   try {
     await drag(viewport, { x: 250, y: 400 }, { x: 250, y: 100 });
-    const input = channel.input.mock.calls[0]![0] as {
+    const calls = channel.input.mock.calls.map(([input]) => input) as Array<{
       kind: string;
-      y1: number;
-      y2: number;
-    };
-    expect(input.kind).toBe("swipe");
+      action?: string;
+      y?: number;
+      y1?: number;
+      y2?: number;
+    }>;
+    expect(calls[0]).toMatchObject({ kind: "touch", action: "down" });
+    expect(calls.at(-1)).toMatchObject({ kind: "touch", action: "up" });
     // Target y for 400 CSS px is 320; for 100 CSS px it is 80.
-    expect(Math.abs(input.y1 - 320)).toBeLessThanOrEqual(2);
-    expect(Math.abs(input.y2 - 80)).toBeLessThanOrEqual(2);
+    expect(Math.abs((calls[0] as { y: number }).y - 320)).toBeLessThanOrEqual(2);
+    expect(Math.abs((calls.at(-1) as { y: number }).y - 80)).toBeLessThanOrEqual(2);
+    expect(calls.some((input) => input.action === "move")).toBe(true);
   } finally {
     await dispose();
   }
@@ -593,8 +607,19 @@ test("a drag survives a re-render while the button is down", async () => {
         new PointerEvent("pointerup", { ...mouse, ...pointAt(viewport, 250, 350) }),
       );
     });
-    await expect.poll(() => channelInputCount()).toBe(1);
-    expect(channel.input).toHaveBeenCalledWith(expect.objectContaining({ kind: "swipe" }));
+    await expect
+      .poll(() =>
+        channel.input.mock.calls.some(([input]) => (input as { action?: string }).action === "up"),
+      )
+      .toBe(true);
+    const calls = channel.input.mock.calls.map(([input]) => input) as Array<{
+      kind: string;
+      action?: string;
+      y?: number;
+    }>;
+    expect(calls[0]).toMatchObject({ kind: "touch", action: "down" });
+    expect(calls.at(-1)).toMatchObject({ kind: "touch", action: "up" });
+    expect(calls.at(-1)?.y).toBeGreaterThan(calls[0]?.y ?? 0);
   } finally {
     await dispose();
   }

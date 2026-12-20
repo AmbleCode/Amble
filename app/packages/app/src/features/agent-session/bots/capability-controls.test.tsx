@@ -13,6 +13,18 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./styles", () => ({ useChordsStyles: () => ({}) }));
+vi.mock("@/components/settings", () => ({
+  SettingsCard: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  SettingsRow: ({ label, children }: { label: string; children?: ReactNode }) => (
+    <div>
+      <span>{label}</span>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("./settings/pane-fields", () => ({
+  PaneNote: ({ children }: { children: string }) => <span>{children}</span>,
+}));
 vi.mock("@/components/ui/switch", () => ({
   Switch: (props: {
     accessibilityLabel: string;
@@ -74,7 +86,11 @@ describe("capability switches", () => {
     const { actions, read } = harness(base);
     const view = render(<BotsPolicyControls data={base} actions={actions} dot={base.dots[0]} />);
     expect(view.queryByText("Capabilities")).toBeNull();
-    expect(view.getByText("New chats only. Bots defaults also apply.")).toBeTruthy();
+    expect(
+      view.getByText(
+        "Applies to this bot's chats in its Spaces. Connected apps start with a new chat. Bots defaults also apply.",
+      ),
+    ).toBeTruthy();
     fireEvent.click(view.getByLabelText("Specialist Memories"));
     expect(read().dots[0]!.policy).toEqual({ ...emptyBotsPolicy(), memory: true });
     expect(read().dots[1]!.policy).toBeUndefined();

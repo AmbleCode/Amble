@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  BOT_HANDOFF_ATTACHMENT_MAX_BYTES,
+  BOT_HANDOFF_MAX_ATTACHMENTS,
   BotHandoffChain,
   BotHandoffError,
   BotHandoffRequestSchema,
   BotHandoffService,
+  decodeBotHandoffAttachments,
   evaluateBotHandoff,
   parseBotHandoffMaxDepth,
   type BotHandoffPolicy,
@@ -84,6 +87,71 @@ describe("BotHandoffRequestSchema", () => {
       ).toBe(false);
     }
   });
+
+  it("accepts bounded inline attachments and refuses unknown fields or too many files", () => {
+    const file = { fileName: "report.md", mimeType: "text/markdown", content: "# Report" };
+    expect(
+      BotHandoffRequestSchema.safeParse({ targetAgentId: "b", task: "t", attachments: [file] })
+        .success,
+    ).toBe(true);
+    expect(
+      BotHandoffRequestSchema.safeParse({
+        targetAgentId: "b",
+        task: "t",
+        attachments: [{ ...file, path: "/etc/passwd" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      BotHandoffRequestSchema.safeParse({
+        targetAgentId: "b",
+        task: "t",
+        attachments: Array.from({ length: BOT_HANDOFF_MAX_ATTACHMENTS + 1 }, () => file),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("decodeBotHandoffAttachments", () => {
+  it("decodes text and base64 files without truncation", () => {
+    const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(
+      decodeBotHandoffAttachments([
+        { fileName: "note.txt", mimeType: "TEXT/PLAIN", content: "hello" },
+        {
+          fileName: "shot.png",
+          mimeType: "image/png",
+          encoding: "base64",
+          content: bytes.toString("base64"),
+        },
+      ]),
+    ).toEqual([
+      { fileName: "note.txt", mimeType: "text/plain", bytes: Buffer.from("hello") },
+      { fileName: "shot.png", mimeType: "image/png", bytes },
+    ]);
+  });
+
+  it("refuses unsupported types, bad base64, and files over the byte limits", () => {
+    const bad = (input: Parameters<typeof decodeBotHandoffAttachments>[0]) =>
+      expect(() => decodeBotHandoffAttachments(input)).toThrow("BOT_HANDOFF_ATTACHMENT_REJECTED");
+    bad([{ fileName: "x.svg", mimeType: "image/svg+xml", content: "<svg/>" }]);
+    bad([
+      { fileName: "x.txt", mimeType: "text/plain", encoding: "base64", content: "not base64!" },
+    ]);
+    bad([
+      {
+        fileName: "big.txt",
+        mimeType: "text/plain",
+        content: "x".repeat(BOT_HANDOFF_ATTACHMENT_MAX_BYTES + 1),
+      },
+    ]);
+    bad(
+      Array.from({ length: BOT_HANDOFF_MAX_ATTACHMENTS }, (_, index) => ({
+        fileName: `big-${index}.txt`,
+        mimeType: "text/plain",
+        content: "x".repeat(BOT_HANDOFF_ATTACHMENT_MAX_BYTES),
+      })),
+    );
+  });
 });
 
 function ports(over: Partial<BotHandoffPorts> = {}): BotHandoffPorts {
@@ -127,6 +195,46 @@ describe("BotHandoffService", () => {
       null,
     );
     expect(p.recordHop).toHaveBeenCalledWith("run-1");
+  });
+
+  it("delivers decoded attachments in the host-stamped envelope", async () => {
+    const p = ports();
+    await new BotHandoffService(p).handoff("bot-a", {
+      ...request,
+      attachments: [
+        { fileName: "draft.md", mimeType: "text/markdown", content: "# Draft" },
+        {
+          fileName: "shot.png",
+          mimeType: "image/png",
+          encoding: "base64",
+          content: Buffer.from("png").toString("base64"),
+        },
+      ],
+    });
+    expect(p.deliver).toHaveBeenCalledWith(
+      "bot-b",
+      expect.objectContaining({
+        attachments: [
+          { fileName: "draft.md", mimeType: "text/markdown", bytes: Buffer.from("# Draft") },
+          { fileName: "shot.png", mimeType: "image/png", bytes: Buffer.from("png") },
+        ],
+      }),
+      null,
+    );
+  });
+
+  it("refuses rejected attachments before reserving the chain or delivering", async () => {
+    const chain = { admit: vi.fn(() => ({ type: "allow" as const, release: () => undefined })) };
+    const p = ports({ chain });
+    await expect(
+      new BotHandoffService(p).handoff("bot-a", {
+        ...request,
+        attachments: [{ fileName: "svg", mimeType: "image/svg+xml", content: "<svg/>" }],
+      }),
+    ).rejects.toMatchObject({ code: "BOT_HANDOFF_ATTACHMENT_REJECTED" });
+    expect(chain.admit).not.toHaveBeenCalled();
+    expect(p.deliver).not.toHaveBeenCalled();
+    expect(p.announce).toHaveBeenCalledWith("conv-a", expect.stringContaining("attachments"));
   });
 
   it("removes an echoed memory block from the task before delivery", async () => {

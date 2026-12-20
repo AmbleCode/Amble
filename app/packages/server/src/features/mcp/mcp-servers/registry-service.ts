@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { McpServerRegistrySchema, type McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import {
+  McpServerRegistrySchema,
+  type McpServerRegistry,
+  type McpToolFilter,
+} from "@getpaseo/protocol/mcp-registry";
 
 import {
   RESERVED_MCP_SERVER_NAME,
@@ -28,6 +32,8 @@ export interface McpServerSummary {
   /** Full remote URL without `user:password@`, so an edit round-trips. */
   url: string | null;
   alwaysLoad: boolean;
+  /** Per-server include/exclude tool-name patterns, omitted when no filter is saved. */
+  toolFilter?: McpToolFilter;
   /** Secret variable or header names, with values masked. */
   secretNames: string[];
   envNames: string[];
@@ -75,6 +81,12 @@ export function summarizeMcpServer(name: string, server: McpServerConfig): McpSe
   const envNames = server.type === "stdio" ? Object.keys(server.env ?? {}).sort() : [];
   const headerNames =
     server.type === "http" || server.type === "sse" ? Object.keys(server.headers ?? {}).sort() : [];
+  const toolFilter = server.toolFilter
+    ? {
+        ...(server.toolFilter.include?.length ? { include: [...server.toolFilter.include] } : {}),
+        ...(server.toolFilter.exclude?.length ? { exclude: [...server.toolFilter.exclude] } : {}),
+      }
+    : null;
   return {
     name,
     transport: transportOf(server),
@@ -82,6 +94,7 @@ export function summarizeMcpServer(name: string, server: McpServerConfig): McpSe
     host: remote.host,
     url: remote.url,
     alwaysLoad: server.alwaysLoad === true,
+    ...(toolFilter && Object.keys(toolFilter).length > 0 ? { toolFilter } : {}),
     secretNames: [],
     envNames,
     headerNames,

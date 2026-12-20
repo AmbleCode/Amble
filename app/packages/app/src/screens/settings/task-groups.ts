@@ -102,7 +102,6 @@ export const HOST_SLUG_HOME: Readonly<Partial<Record<HostSectionSlug, HostSectio
   usage: "ai",
   "model-connections": "ai",
   omniroute: "ai",
-  extensions: "plugins",
   addons: "plugins",
   "service-connections": "integrations",
 };

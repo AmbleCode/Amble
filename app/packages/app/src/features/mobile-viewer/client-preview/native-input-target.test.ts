@@ -155,10 +155,9 @@ describe("mouse", () => {
   test("a click on the frame becomes one pointer's press and release", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent());
     target.element.emitFromFrame("pointerup", pointerEvent());
-    expect(target.dispatched).toHaveLength(1);
-    expect(target.dispatched[0]).toEqual([
-      { kind: "touch", action: "down", pointerId: 0, x: 100, y: 200 },
-      { kind: "touch", action: "up", pointerId: 0, x: 100, y: 200 },
+    expect(target.dispatched).toEqual([
+      [{ kind: "touch", action: "down", pointerId: 0, x: 100, y: 200 }],
+      [{ kind: "touch", action: "up", pointerId: 0, x: 100, y: 200 }],
     ]);
     expect(target.element.focus).toHaveBeenCalledOnce();
     expect(target.element.setPointerCapture).toHaveBeenCalledWith(1);
@@ -177,19 +176,41 @@ describe("mouse", () => {
       target.element.emitFromFrame("pointerdown", pointerEvent());
       target.element.emitFromFrame("pointerup", pointerEvent());
     }
-    expect(target.dispatched).toHaveLength(2);
+    expect(target.dispatched).toHaveLength(4);
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up", "down", "up"],
+    );
   });
 
-  test("a drag becomes one swipe from the press point to the release point", () => {
+  test("a drag streams pointer moves and ends at the release point", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent({ clientY: 400 }));
+    target.element.emitFromFrame("pointermove", pointerEvent({ clientY: 250 }));
+    target.element.emitFromFrame("pointermove", pointerEvent({ clientY: 100 }));
     target.element.emitFromFrame("pointerup", pointerEvent({ clientY: 100 }));
-    expect(target.dispatched).toHaveLength(1);
-    const [input] = target.dispatched[0]!;
-    expect(input?.kind).toBe("swipe");
-    if (input?.kind !== "swipe") throw new Error("expected a swipe");
-    expect(input.y1).toBe(320);
-    expect(input.y2).toBe(80);
-    expect(input.durationMs).toBe(250);
+    expect(target.dispatched).toEqual([
+      [{ kind: "touch", action: "down", pointerId: 0, x: 100, y: 320 }],
+      [{ kind: "touch", action: "move", pointerId: 0, x: 100, y: 200 }],
+      [{ kind: "touch", action: "move", pointerId: 0, x: 100, y: 80 }],
+      [{ kind: "touch", action: "up", pointerId: 0, x: 100, y: 80 }],
+    ]);
+  });
+
+  test("a drag that leaves the frame clamps to the edge and still releases", () => {
+    target.element.emitFromFrame("pointerdown", pointerEvent());
+    target.element.emitFromFrame("pointermove", pointerEvent({ clientX: 499, clientY: 250 }));
+    target.element.emitFromFrame("pointerup", pointerEvent({ clientX: 1000, clientY: 250 }));
+    expect(target.dispatched).toEqual([
+      [{ kind: "touch", action: "down", pointerId: 0, x: 100, y: 200 }],
+      [{ kind: "touch", action: "move", pointerId: 0, x: 199, y: 200 }],
+      [{ kind: "touch", action: "up", pointerId: 0, x: 199, y: 200 }],
+    ]);
+  });
+
+  test("a stationary move sends no duplicate point", () => {
+    target.element.emitFromFrame("pointerdown", pointerEvent());
+    target.element.emitFromFrame("pointermove", pointerEvent());
+    target.element.emitFromFrame("pointerup", pointerEvent());
+    expect(target.dispatched.flat()).toHaveLength(2);
   });
 
   test("a click in the letterbox margin claims no target pixel", () => {
@@ -204,11 +225,23 @@ describe("mouse", () => {
     expect(target.dispatched).toEqual([]);
   });
 
-  test("a cancelled pointer abandons the gesture instead of dispatching", () => {
+  test("a cancelled pointer releases the held touch instead of leaving it down", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent());
-    target.element.emitFromFrame("pointercancel", {});
+    target.element.emitFromFrame("pointercancel", { pointerId: 1 });
     target.element.emitFromFrame("pointerup", pointerEvent());
-    expect(target.dispatched).toEqual([]);
+    expect(target.dispatched.flat()).toEqual([
+      { kind: "touch", action: "down", pointerId: 0, x: 100, y: 200 },
+      { kind: "touch", action: "up", pointerId: 0, x: 100, y: 200 },
+    ]);
+  });
+
+  test("losing pointer capture releases the held touch", () => {
+    target.element.emitFromFrame("pointerdown", pointerEvent());
+    target.element.emitFromFrame("lostpointercapture", { pointerId: 1 });
+    target.element.emitFromFrame("pointerup", pointerEvent());
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up"],
+    );
   });
 
   test("a secondary button and a secondary pointer are not the primary press", () => {
@@ -222,23 +255,33 @@ describe("mouse", () => {
   test("another pointer's release never completes this gesture", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent({ pointerId: 1 }));
     target.element.emitFromFrame("pointerup", pointerEvent({ pointerId: 7 }));
-    expect(target.dispatched).toEqual([]);
+    expect(target.dispatched).toEqual([
+      [{ kind: "touch", action: "down", pointerId: 0, x: 100, y: 200 }],
+    ]);
+    target.element.emitFromFrame("pointerup", pointerEvent({ pointerId: 1 }));
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up"],
+    );
   });
 
-  test("a press that began visible but released while hidden dispatches nothing", () => {
+  test("a press released while hidden still releases the held touch", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent());
     target.document.visibilityState = "hidden";
     target.element.emitFromFrame("pointerup", pointerEvent());
-    expect(target.dispatched).toEqual([]);
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up"],
+    );
   });
 
-  test("becoming hidden abandons a gesture in progress", () => {
+  test("becoming hidden releases a gesture in progress exactly once", () => {
     target.element.emitFromFrame("pointerdown", pointerEvent());
     target.document.visibilityState = "hidden";
     target.document.emit("visibilitychange");
     target.document.visibilityState = "visible";
     target.element.emitFromFrame("pointerup", pointerEvent());
-    expect(target.dispatched).toEqual([]);
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up"],
+    );
   });
 
   test("an event that did not land on the frame is ignored", () => {
@@ -469,7 +512,7 @@ describe("clipboard and IME composition", () => {
 
 describe("disposal", () => {
   test("releases every listener it registered on the element and the document", () => {
-    expect(target.element.countListeners()).toBe(8);
+    expect(target.element.countListeners()).toBe(10);
     expect(target.document.listeners.get("visibilitychange")?.size).toBe(1);
     target.dispose();
     expect(target.element.countListeners()).toBe(0);
@@ -490,6 +533,15 @@ describe("disposal", () => {
     });
     expect(() => target.element.emitFromFrame("pointerdown", pointerEvent())).not.toThrow();
     target.element.emitFromFrame("pointerup", pointerEvent());
-    expect(target.dispatched).toHaveLength(1);
+    expect(target.dispatched).toHaveLength(2);
+  });
+
+  test("disposal releases a held touch before removing its listeners", () => {
+    target.element.emitFromFrame("pointerdown", pointerEvent());
+    target.dispose();
+    expect(target.dispatched.flat().map((input) => input.kind === "touch" && input.action)).toEqual(
+      ["down", "up"],
+    );
+    expect(target.element.countListeners()).toBe(0);
   });
 });

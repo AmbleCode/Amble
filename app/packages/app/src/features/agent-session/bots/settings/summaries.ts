@@ -38,14 +38,10 @@ export function voiceSummary(input: {
   voiceLabel: string;
   ring: boolean;
 }): string {
-  if (!input.speechAvailable) return "Not available on this device";
+  // Only the ringing setting is offered on a device that cannot speak.
+  if (!input.speechAvailable) return input.ring ? "Rings" : "Doesn't ring";
   const voice = input.readAloud ? `On · ${input.voiceLabel}` : "Off";
   return input.ring ? `${voice} · Rings` : `${voice} · Doesn't ring`;
-}
-
-/** The agent address behind a connected (AG-UI) Bot, and whether a key is set. */
-export function connectionSummary(input: { host: string; hasKey: boolean }): string {
-  return input.hasKey ? `${input.host} · Key set` : `${input.host} · No key`;
 }
 
 /** The model or profile this Bot starts on, with its computer when one is known. */

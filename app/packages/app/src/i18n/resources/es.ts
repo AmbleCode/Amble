@@ -184,6 +184,10 @@ export const es: TranslationResources = {
       interruptBeforeVoice: "Interrumpir al agente antes de iniciar el modo de voz.",
     },
     queue: {
+      retryAt: "Se reintentará a las {{time}}",
+      retryExhausted: "Te necesita: no se pudo enviar tras 3 intentos",
+      retryUnclear: "Te necesita: no se pudo confirmar si se envió",
+      retryApproval: "Te necesita: retíralo y vuelve a enviarlo",
       title: "Mensajes en cola",
       edit: "Editar mensaje en cola",
       sendNow: "Enviar ahora el mensaje en cola",
@@ -1620,6 +1624,9 @@ export const es: TranslationResources = {
     errors: {
       hostDisconnected: "Hostno está conectado",
       createWorktreeFailed: "No se pudo crear el árbol de trabajo",
+      lowDiskBlocked:
+        "No hay suficiente espacio libre en disco para un nuevo ?rbol de trabajo. Libera espacio o cr?alo de todos modos.",
+      createAnyway: "Crear de todos modos",
       composerStateRequired: "Se requiere el estado del compositor",
       selectModel: "Selecciona un modelo",
       branchInProjectDirectory:
@@ -3156,7 +3163,7 @@ export const es: TranslationResources = {
           off: "Desactivado",
         },
         descriptions: {
-          automatic: "Buscar y descargar actualizaciones en segundo plano",
+          automatic: "Buscar, descargar e instalar actualizaciones automáticamente",
           notify: "Buscar actualizaciones, pero descargar solo cuando lo elijas",
           off: "No buscar automáticamente. Solo buscar al hacer clic en Comprobar",
         },

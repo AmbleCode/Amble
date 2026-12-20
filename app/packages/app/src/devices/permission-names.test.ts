@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { deviceListResources } from "@/i18n/resources/device-list";
-import { permissionItems, permissionName } from "./permission-names";
+import { permissionChoices, permissionItems, permissionName } from "./permission-names";
 
 describe("permissionName", () => {
   it.each(DAEMON_PERMISSIONS)("%s reads as words", (permission) => {
@@ -51,5 +51,34 @@ describe("permissionItems", () => {
       raw: "app.share",
       allowed: true,
     });
+  });
+
+  it("lists a newer computer's permission instead of dropping it", () => {
+    expect(permissionItems(["daemon.read", "future.thing"], i18n.t)).toContainEqual({
+      label: "Something newer than this app",
+      raw: "future.thing",
+      allowed: true,
+    });
+  });
+});
+
+describe("permissionChoices", () => {
+  it("lists the host's permissions in order and ticks the chosen ones", () => {
+    const items = permissionChoices(
+      ["workspace.write", "daemon.read", "future.thing"],
+      ["daemon.read", "future.thing"],
+      i18n.t,
+    );
+    expect(items).toEqual([
+      { label: "See settings", raw: "daemon.read", allowed: true },
+      { label: "Change files", raw: "workspace.write", allowed: false },
+      { label: "Something newer than this app", raw: "future.thing", allowed: true },
+    ]);
+  });
+
+  it("does not offer a permission the host does not list", () => {
+    expect(permissionChoices(["daemon.read"], ["daemon.read"], i18n.t).map((i) => i.raw)).toEqual([
+      "daemon.read",
+    ]);
   });
 });

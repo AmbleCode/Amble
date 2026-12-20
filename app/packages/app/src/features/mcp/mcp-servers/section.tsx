@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { hostDisplayName } from "@/hosts/host-display-name";
+import { useHosts } from "@/runtime/host-runtime";
 
 import { McpServerSheet, type McpSheetTarget } from "./server-sheet";
 import { McpPasteSheet } from "./paste-sheet";
@@ -29,10 +31,15 @@ export function McpToolsSection({ serverId }: { serverId: string }) {
 
 function ScopedMcpToolsSection({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
-  const computerName = useSessionStore((state) => {
+  const hostname = useSessionStore((state) => {
     const info = state.sessions[serverId]?.serverInfo;
     return info?.hostname?.trim() || "";
   });
+  const hosts = useHosts();
+  const savedHost = hosts.find((host) => host.serverId === serverId);
+  // Prefer the person's name for this computer; the OS hostname is only a fallback for a host
+  // that is not saved on this device.
+  const computerName = savedHost ? hostDisplayName(savedHost) : hostname;
   const canManage = useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,

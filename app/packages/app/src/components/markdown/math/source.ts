@@ -211,7 +211,8 @@ export function replaceMarkdownMath(
   if (edits.length === 0) return { markdown, formulas };
 
   let result = document.source;
-  for (const edit of edits.toSorted((a, b) => b.start - a.start)) {
+  // Hermes has no `toSorted`; copy before sorting edits from the end.
+  for (const edit of [...edits].sort((a, b) => b.start - a.start)) {
     result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
   }
   return { markdown: result, formulas };

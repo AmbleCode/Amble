@@ -42,7 +42,7 @@ test("Preview in the New tab menu opens the chooser without starting a service",
   try {
     await gotoWorkspace(page, workspace.workspaceId);
     await page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first().click();
-    await page.getByTestId("workspace-new-tab-menu-preview").click();
+    await page.getByTestId("workspace-new-tab-menu-native-preview").click();
     await expect(page.getByTestId("preview-start-panel")).toBeVisible();
     await expect(page.getByRole("button", { name: "Start preview", exact: true })).toBeEnabled();
     await page.getByTestId("preview-start-script-trigger").click();

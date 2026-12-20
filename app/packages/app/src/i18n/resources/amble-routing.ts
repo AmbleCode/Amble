@@ -34,6 +34,39 @@ const modeEn = {
     "This provider has no permission modes. Off, Amble will not switch a chat onto it. On, the chat runs with the provider's own default approvals.",
 };
 
+const healthUk: typeof healthEn = {
+  running: "Amble Routing працює",
+  runningOn: "Amble Routing працює · {{name}}",
+  movedTo: "Amble Routing перейшов на {{name}} · {{reason}}",
+  moved: "Amble Routing перейшов на наступний обліковий запис · {{reason}}",
+  exhausted: "Amble Routing: усі облікові записи досягли ліміту",
+  paused: "Amble Routing вимкнено",
+  reason: {
+    usage: "досягнуто ліміту сеансу",
+    rate: "досягнуто ліміту запитів",
+    authentication: "потрібен вхід",
+    error: "помилка провайдера",
+  },
+  unavailable: {
+    unsupported: "Стан Amble Routing недоступний на цьому комп’ютері",
+    stale: "Стан Amble Routing застарів",
+    unreachable: "Стан Amble Routing недоступний",
+    error: "Amble Routing потребує уваги",
+  },
+};
+
+const modeUk: typeof modeEn = {
+  short: "Починає в режимі",
+  label: "Початковий режим для {{model}}",
+  providerDefault: "Типовий для провайдера",
+  unknown: "{{mode}} (не пропонується)",
+  acceptDefault: "Дозволити власні підтвердження",
+  acceptDefaultLabel:
+    "Дозволити {{model}} використовувати власні підтвердження, коли Amble переносить сюди чат",
+  acceptDefaultHint:
+    "Цей провайдер не має режимів дозволів. Якщо вимкнено, Amble не перенесе чат на нього. Якщо ввімкнено, чат працює з типовими підтвердженнями провайдера.",
+};
+
 const pickerEn = {
   unavailable: "Amble Routing can't run yet.",
   openSettings: "Open Routing settings",
@@ -783,8 +816,8 @@ export const ambleRoutingResources = {
   },
   uk: {
     tab: "Amble Routing",
-    health: healthEn,
-    mode: modeEn,
+    health: healthUk,
+    mode: modeUk,
     loading: "Завантаження маршрутизації…",
     emptyTitle: "Додайте першу модель",
     emptyBody:

@@ -37,6 +37,7 @@ test("a Mac App Store host does not advertise what its edition refuses", () => {
     serverInfo(
       createServerInfoSessionStub({
         isDeveloperSession: false,
+        supports: () => true,
         getPermissions: () => ["daemon.manage"],
         allowsPermission: (permission: string) => permission === "daemon.manage",
       }),

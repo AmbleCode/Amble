@@ -57,6 +57,16 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var call: WatchCallInfo?
   @Published private(set) var incomingCall: WatchCallInfo?
   @Published private(set) var endedCall: WatchEndedCall?
+  /// What was said during the call, from the note the person sent and the newest Bot replies.
+  /// In memory only; no audio or transcript is stored.
+  @Published private(set) var callTurns: [WatchCallTurn] = []
+  /// Why a call asked for could not start, shown on the home screen until the next request.
+  @Published private(set) var callNotice: String?
+  private var callReplyBaseline: String?
+  /// The app has been in front since launch, so Call on open runs at most once.
+  private var hasBeenActive = false
+  private var pendingCallOnOpen = false
+  private var pendingCallRequest: (source: String, at: Date)?
   private var onScreen = false
   private var refreshWaiters: [() -> Void] = []
   private var connectivityTasks: [WKWatchConnectivityRefreshBackgroundTask] = []
@@ -104,6 +114,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       .flatMap { try? JSONDecoder().decode([String: WatchDraft].self, from: $0) } ?? [:]
     talkMode = defaults.bool(forKey: "amble.watch.talk.v1")
     backgroundEnabled = defaults.bool(forKey: "amble.watch.background.v1")
+    startsOnOpen = defaults.bool(forKey: "amble.watch.callonopen.v1")
     super.init()
     speaker.onChange = { [weak self] value in self?.speaking = value }
     audio.onChange = { [weak self] event in self?.handleAudio(event) }
@@ -134,6 +145,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
+  /// Off by default. When on, opening the watch app starts a call with the first agent once
+  /// the watch has a current snapshot and may act. Turning it off leaves every call to a tap.
+  @Published var startsOnOpen: Bool {
+    didSet { defaults.set(startsOnOpen, forKey: "amble.watch.callonopen.v1") }
+  }
+
   /// Whether this build can show counts on the watch face.
   var watchFaceCountsAvailable: Bool { glances != nil }
   /// Off unless the person turns it on: a Bot's name and picture on the watch face.
@@ -153,12 +170,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     return glances.writeFace(WatchGlanceFace(name: bot.name, count: waiting.count, image: faceImage(bot)))
   }
 
-  /// The Bot's picture at watch face size. Orb and missing pictures show the name alone.
+  /// The Bot's picture at watch face size. A ball and missing pictures show the name alone.
   private func faceImage(_ bot: WatchBot) -> Data? {
     let pet = watchPictureRev(bot.look.rev).flatMap { BotPictures.image($0) }
-    guard bot.look.kind != "orb",
-          let image = pet ?? (bot.look.id ?? bot.look.fallback).flatMap({ UIImage(named: "face-\($0)") })
-    else { return nil }
+    guard bot.look.kind != "orb", let image = pet else { return nil }
     let longest = max(image.size.width, image.size.height)
     guard longest > 0 else { return nil }
     let scale = min(1, WatchGlanceFace.maxPixels / longest)
@@ -191,6 +206,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     foreground = state == .active
     onScreen = state != .background
     if state == .active {
+      if !hasBeenActive {
+        hasBeenActive = true
+        if startsOnOpen { pendingCallOnOpen = true }
+      }
+      if pendingCallOnOpen || pendingCallRequest != nil { maybeStartPendingCall() }
       flushProblems()
       return
     }
@@ -353,6 +373,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       askOutcomes = [:]
       askFeedback = [:]
       contentHidden = true
+      callTurns = []
+      callReplyBaseline = nil
+      callNotice = nil
+      pendingCallOnOpen = false
+      pendingCallRequest = nil
       clearGlance()
     case .replace:
       contentHidden = false
@@ -363,6 +388,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       checkQueues()
       checkReplies()
       fetchPictures()
+      recordCallReply(value)
+      maybeStartPendingCall()
     }
   }
 
@@ -443,9 +470,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       awaitedQueue.remove(conversation)
       switch agent.queueResult {
       case "sent":
+        let sentText = drafts[conversation]?.text ?? ""
         drafts[conversation]?.sent = true
         drafts[conversation]?.text = ""
         feedback[conversation] = "Sent to agent"
+        appendCallTurn(.init(person: sentText), conversation: conversation)
       case "expired":
         drafts[conversation]?.attempted = false
         feedback[conversation] = "The wait expired. Your note is still here."
@@ -606,6 +635,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.feedback[conversation] = "Sent to agent"
           self.haptic(.success)
           self.problem("send", code: "SENT")
+          self.appendCallTurn(.init(person: note.text), conversation: conversation)
           // The reply to an ended call's request is not read aloud.
           if self.talkMode && !(duringCall && self.call == nil) {
             self.awaitingReply[conversation] = (baseline: agent.latestReply, since: Date())
@@ -674,6 +704,79 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     incomingCall != nil || connectingCall != nil || call != nil || failedCall != nil || endedCall != nil
   }
 
+  // MARK: Call lifecycle
+
+  /// Starts a call with the first agent. Used by Call on open, Siri, controls and the
+  /// complication; a request expires rather than starting a call later on its own.
+  func requestCall(source: String) {
+    pendingCallRequest = (source: source, at: Date())
+    callNotice = nil
+    if foreground { maybeStartPendingCall() }
+    if snapshot == nil || snapshot?.isFresh() != true { refresh() }
+  }
+
+  private func maybeStartPendingCall() {
+    if let pending = pendingCallRequest, Date().timeIntervalSince(pending.at) > 60 {
+      pendingCallRequest = nil
+      problem("call", code: "REQUEST_EXPIRED")
+    }
+    guard pendingCallOnOpen || pendingCallRequest != nil else { return }
+    guard foreground, let snapshot, snapshot.isFresh(), canAct else { return }
+    if call != nil || incomingCall != nil || connectingCall != nil {
+      pendingCallOnOpen = false
+      pendingCallRequest = nil
+      return
+    }
+    let source = pendingCallRequest?.source ?? "on_open"
+    pendingCallOnOpen = false
+    pendingCallRequest = nil
+    guard canLiveCall else {
+      callNotice = snapshot.capabilities?.liveCalls.reason.flatMap(watchCapabilityReason)
+        ?? "Calls are unavailable right now."
+      problem("call", code: "REQUEST_UNAVAILABLE")
+      return
+    }
+    var target = snapshot.ordered.first(where: { snapshot.holds($0) })
+    if target == nil {
+      for bot in snapshot.bots ?? [] {
+        if let conversation = bot.chat?.conversationId,
+           let found = snapshot.conversation(conversation) {
+          target = found
+          break
+        }
+      }
+    }
+    guard let agent = target else {
+      callNotice = "Open a Bot and start a chat before calling."
+      problem("call", code: "NO_TARGET")
+      return
+    }
+    callNotice = nil
+    problem("call", code: source == "on_open" ? "ON_OPEN" : "REQUESTED")
+    startCall(for: agent)
+  }
+
+  private func appendCallTurn(_ turn: WatchCallTurn, conversation: String? = nil) {
+    guard call != nil, let active = callConversation else { return }
+    if let conversation, conversation != active { return }
+    callTurns = watchCallTranscript(callTurns, appending: turn)
+  }
+
+  /// Adds what the agent said while the call is on, once per new reply.
+  private func recordCallReply(_ value: WatchSnapshot) {
+    guard call != nil || connectingCall != nil, let conversation = callConversation,
+          let agent = value.conversation(conversation) else { return }
+    let reply = agent.latestReply.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !reply.isEmpty else { return }
+    guard let baseline = callReplyBaseline else {
+      callReplyBaseline = reply
+      return
+    }
+    guard reply != baseline else { return }
+    callReplyBaseline = reply
+    appendCallTurn(.init(agent: reply))
+  }
+
   func startCall(for agent: WatchAgent, botKey: String? = nil) {
     guard call == nil, incomingCall == nil, connectingCall == nil, canLiveCall, canAct,
           let snapshot, snapshot.holds(agent) else { return }
@@ -683,6 +786,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     failedCall = nil
     failure = nil
     endedCall = nil
+    callNotice = nil
+    callTurns = []
+    callReplyBaseline = nil
     problem("call", code: "START")
     request(["version": 1, "action": "callStart", "sessionId": snapshot.sessionId,
              "targetId": agent.id]) { [weak self] reply in
@@ -712,6 +818,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
                                 startedAt: active ? Date().timeIntervalSince1970 * 1000 : 0,
                                 botKey: botKey)
       self.callConversation = agent.conversationId
+      self.callReplyBaseline = agent.latestReply
       if active {
         self.haptic(.start)
         self.speaker.speak("Call connected.")
@@ -720,16 +827,30 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   }
 
   func cancelConnecting() {
+    let wasConnecting = connectingCall != nil
     connectingCall = nil
     call = nil
+    callTurns = []
+    callConversation = nil
+    callReplyBaseline = nil
+    callNotice = nil
+    if wasConnecting { problem("call", code: "CANCELLED") }
   }
 
-  func dismissFailedCall() { failedCall = nil }
+  func dismissFailedCall() {
+    failedCall = nil
+    callTurns = []
+    callConversation = nil
+    callReplyBaseline = nil
+  }
 
   func answerCall() {
     guard let incoming = incomingCall, canAct, let snapshot else { return }
     ringExpiry?.cancel()
     ringExpiry = nil
+    callTurns = []
+    callReplyBaseline = nil
+    callNotice = nil
     request(["version": 1, "action": "callAnswer", "sessionId": snapshot.sessionId,
              "callId": incoming.id]) { [weak self] reply in
       guard let self else { return }
@@ -746,6 +867,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       self.callConversation = incoming.botKey.flatMap { key in
         self.snapshot?.bots?.first { $0.key == key }?.chat?.conversationId
       } ?? self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
+      if let conversation = self.callConversation {
+        self.callReplyBaseline = snapshot.conversation(conversation)?.latestReply
+      }
       self.haptic(.start)
       self.speaker.speak("Call connected.")
       self.problem("call", code: "ANSWERED")
@@ -757,18 +881,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     ringExpiry?.cancel()
     ringExpiry = nil
     incomingCall = nil
+    callTurns = []
     request(["version": 1, "action": "callDecline", "sessionId": snapshot?.sessionId ?? "",
              "callId": incoming.id]) { _ in }
     problem("call", code: "DECLINED")
-  }
-
-  func toggleMute() {
-    guard var active = call else { return }
-    active.muted.toggle()
-    call = active
-    speaker.stop()
-    // Muted means the microphone is not used.
-    if active.muted { cancelVoice() }
   }
 
   /// Ends the call. A note the person already sent that is waiting for the chat stays waiting
@@ -794,7 +910,22 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     callConversation = nil
   }
 
-  func dismissEndedCall() { endedCall = nil }
+  func dismissEndedCall() {
+    endedCall = nil
+    callTurns = []
+    callConversation = nil
+    callReplyBaseline = nil
+  }
+
+  /// The newest call events from the watch's own metadata-only log, newest first.
+  func recentCallProblems() -> [WatchProblemEvent] {
+    recentProblems().filter { $0.kind == "call" }
+  }
+
+  /// Removes only this watch's call events; the rest of the problem log stays.
+  func clearCallLog() {
+    problems.clear(kind: "call")
+  }
 
   private func handleCallEvent(_ info: WatchCallInfo) {
     if info.state == "ringing" {
@@ -832,7 +963,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   // failure discards the recording and the person records again. The text only fills the draft.
 
   func startVoice(for agent: WatchAgent) {
-    guard !voiceState.isBusy, canAct, call?.muted != true, let snapshot, snapshot.holds(agent),
+    guard !voiceState.isBusy, canAct, let snapshot, snapshot.holds(agent),
           !draft(agent.conversationId).attempted, !draft(agent.conversationId).sent else { return }
     // Talking over the reply: starting to record cuts the speech off first.
     speaker.stop()

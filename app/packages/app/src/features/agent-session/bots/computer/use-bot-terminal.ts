@@ -15,6 +15,8 @@ export function useBotTerminal(input: {
   serverId: string;
   workspaceId: string | null;
   enabled: boolean;
+  /** Prefer this terminal when the workspace still lists it; else the newest Bot terminal. */
+  preferredTerminalId?: string | null;
 }): {
   list: BotTerminalList;
   terminalId: string | null;
@@ -46,7 +48,13 @@ export function useBotTerminal(input: {
       );
     },
   });
-  const terminalId = useMemo(() => pickBotTerminal(query.data?.terminals ?? []), [query.data]);
+  const terminalId = useMemo(() => {
+    const terminals = query.data?.terminals ?? [];
+    const preferred = input.preferredTerminalId;
+    if (preferred && terminals.some((terminal) => terminal.id === preferred && !terminal.isScript))
+      return preferred;
+    return pickBotTerminal(terminals);
+  }, [input.preferredTerminalId, query.data]);
   let list: BotTerminalList = "ready";
   if (query.data === undefined) list = query.isError ? "failed" : "loading";
   return { list, terminalId, workspaceDirectory, retry: () => void query.refetch() };

@@ -63,3 +63,15 @@ test("import is denied without owner permission before any data is read", async 
     "SHARED_CONFIGURATION_DENIED",
   );
 });
+
+test("profile imports cannot set the orchestration permission level", async () => {
+  const store = createStore(config);
+  const service = new SharedConfigurationService(store);
+  const patch = {
+    ...importPatch(profileRevision(config)),
+    orchestration: { workerPermissionLevel: "full" },
+  };
+  await expect(service.applyPatch(patch, false)).rejects.toThrow("SHARED_CONFIGURATION_DENIED");
+  await expect(service.applyPatch(patch, true)).rejects.toThrow("SHARED_CONFIGURATION_INVALID");
+  expect(store.get().orchestration).toBeUndefined();
+});

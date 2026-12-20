@@ -49,13 +49,13 @@ export function PetCommandCenter({
         group: GROUP,
         groupRank: 5,
         rank: 0,
-        keywords: [...BASE_KEYWORDS, "built-in", "default", "character"],
+        keywords: [...BASE_KEYWORDS, "default", "ball"],
         visibility: "query",
         run: () => setMascot(dotId, undefined),
         presentation: {
           kind: "choice",
-          path: [pet, t("Built-in character")],
-          selected: !current?.startsWith("pet:"),
+          path: [pet, t("Default ball")],
+          selected: !current?.startsWith("pet:") && !current?.startsWith("ball:"),
         },
       },
     ];

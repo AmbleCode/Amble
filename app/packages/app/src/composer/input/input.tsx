@@ -18,6 +18,7 @@ import {
   TextInputSelectionChangeEventData,
   type LayoutChangeEvent,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import {
   useState,
   useRef,
@@ -199,6 +200,11 @@ export interface MessageInputProps {
   /** Dictation start gate from host runtime (socket connected + directory ready). */
   isReadyForDictation?: boolean;
   placeholder?: string;
+  /** Suffix shown as dim ghost text: a next-prompt suggestion in an empty composer or a past-prompt completion. */
+  ghostSuffix?: string;
+  ghostKind?: "suggestion" | "completion";
+  onGhostAccept?: () => void;
+  ghostAccessibilityLabel?: string;
   autoFocus?: boolean;
   autoFocusKey?: string;
   disabled?: boolean;
@@ -742,6 +748,10 @@ interface ComposerTextSurfaceProps {
   textInputStyle: EditingTextInputProps["style"];
   readOnlyTextStyle: React.ComponentProps<typeof Text>["style"];
   placeholder: string;
+  ghostSuffix: string | undefined;
+  ghostKind: "suggestion" | "completion" | undefined;
+  onGhostAccept: (() => void) | undefined;
+  ghostAccessibilityLabel: string | undefined;
   accessibilityLabel: string;
   onChangeText: (text: string) => void;
   onFocus: () => void;
@@ -759,6 +769,60 @@ interface ComposerTextSurfaceProps {
   focusHintVisible: boolean;
   focusInputKeys: ShortcutChord | null | undefined;
   focusHintLabel: string;
+}
+
+function showsSuggestionGhost(
+  value: string,
+  kind: "suggestion" | "completion" | undefined,
+  suffix: string | undefined,
+): boolean {
+  return kind === "suggestion" && value.length === 0 && Boolean(suffix);
+}
+
+function resolveGhostPlaceholder(
+  placeholder: string,
+  value: string,
+  kind: "suggestion" | "completion" | undefined,
+  suffix: string | undefined,
+): string {
+  return showsSuggestionGhost(value, kind, suffix) ? "" : placeholder;
+}
+
+/** Inline next-prompt ghost text and past-prompt completion overlay. */
+function ComposerGhostOverlay(props: {
+  value: string;
+  suffix: string | undefined;
+  kind: "suggestion" | "completion" | undefined;
+  textInputStyle: ComposerTextSurfaceProps["textInputStyle"];
+  onGhostAccept?: () => void;
+  accessibilityLabel?: string;
+}) {
+  if (showsSuggestionGhost(props.value, props.kind, props.suffix)) {
+    return (
+      <Pressable
+        onPress={props.onGhostAccept}
+        accessibilityRole="button"
+        accessibilityLabel={props.accessibilityLabel ?? props.suffix}
+        testID="composer-ghost-suggestion"
+        style={styles.ghostSurface}
+      >
+        <Text style={[props.textInputStyle, styles.ghostText]} numberOfLines={2}>
+          {props.suffix}
+        </Text>
+      </Pressable>
+    );
+  }
+  if (props.kind !== "completion" || props.value.length === 0 || !props.suffix) return null;
+  return (
+    <Text
+      pointerEvents="none"
+      testID="composer-history-completion"
+      style={[props.textInputStyle, styles.ghostOverlay]}
+    >
+      <Text style={styles.ghostHidden}>{props.value}</Text>
+      <Text style={styles.ghostText}>{props.suffix}</Text>
+    </Text>
+  );
 }
 
 /**
@@ -836,7 +900,12 @@ function ComposerTextSurface(props: ComposerTextSurfaceProps): React.ReactElemen
         dataSet={COMPOSER_INPUT_DATASET}
         initialValue={props.value}
         onChangeText={handleTextChange}
-        placeholder={props.placeholder}
+        placeholder={resolveGhostPlaceholder(
+          props.placeholder,
+          props.value,
+          props.ghostKind,
+          props.ghostSuffix,
+        )}
         accessibilityLabel={props.accessibilityLabel}
         onFocus={props.onFocus}
         onBlur={props.onBlur}
@@ -849,6 +918,14 @@ function ComposerTextSurface(props: ComposerTextSurfaceProps): React.ReactElemen
         onPasteImages={props.onPasteImages}
         onPasteError={props.onPasteError}
         autoFocus={props.autoFocus}
+      />
+      <ComposerGhostOverlay
+        value={props.value}
+        suffix={props.ghostSuffix}
+        kind={props.ghostKind}
+        textInputStyle={props.textInputStyle}
+        onGhostAccept={props.onGhostAccept}
+        accessibilityLabel={props.ghostAccessibilityLabel}
       />
       {shouldShowFocusHint ? (
         <Text
@@ -1272,6 +1349,10 @@ interface ResolvedMessageInputProps {
   client: DaemonClient | null;
   isReadyForDictation: boolean | undefined;
   placeholder: string | undefined;
+  ghostSuffix: string | undefined;
+  ghostKind: "suggestion" | "completion" | undefined;
+  onGhostAccept: (() => void) | undefined;
+  ghostAccessibilityLabel: string | undefined;
   autoFocus: boolean;
   autoFocusKey: string | undefined;
   disabled: boolean;
@@ -1321,6 +1402,10 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     client: props.client,
     isReadyForDictation: props.isReadyForDictation,
     placeholder: props.placeholder,
+    ghostSuffix: props.ghostSuffix,
+    ghostKind: props.ghostKind,
+    onGhostAccept: props.onGhostAccept,
+    ghostAccessibilityLabel: props.ghostAccessibilityLabel,
     autoFocus: props.autoFocus ?? false,
     autoFocusKey: props.autoFocusKey,
     disabled: props.disabled ?? false,
@@ -1412,6 +1497,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       client,
       isReadyForDictation,
       placeholder,
+      ghostSuffix,
+      ghostKind,
+      onGhostAccept,
+      ghostAccessibilityLabel,
       autoFocus,
       autoFocusKey,
       disabled,
@@ -2341,6 +2430,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             textInputStyle={textInputStyle}
             readOnlyTextStyle={readOnlyTextStyle}
             placeholder={placeholder ?? t("composer.placeholders.fallback")}
+            ghostSuffix={ghostSuffix}
+            ghostKind={ghostKind}
+            onGhostAccept={onGhostAccept}
+            ghostAccessibilityLabel={ghostAccessibilityLabel}
             accessibilityLabel={t(mode.accessibilityLabelKey)}
             onChangeText={handleInputChange}
             onFocus={handleInputFocus}
@@ -2376,6 +2469,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         textInputStyle,
         readOnlyTextStyle,
         placeholder,
+        ghostSuffix,
+        ghostKind,
+        onGhostAccept,
+        ghostAccessibilityLabel,
         t,
         mode.accessibilityLabelKey,
         handleInputChange,
@@ -2679,6 +2776,25 @@ const styles = StyleSheet.create((theme: Theme) => ({
     maxHeight: undefined,
     minHeight: undefined,
     height: undefined,
+  },
+  ghostSurface: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  ghostOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  ghostHidden: {
+    color: "transparent",
+  },
+  ghostText: {
+    color: theme.colors.foregroundExtraMuted,
   },
   textInputScrollWrapper: {
     flexShrink: 1,

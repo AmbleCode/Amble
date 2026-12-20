@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
@@ -11,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { access, readdir, rm } from "node:fs/promises";
+import { access, copyFile, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -31,6 +32,11 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 // Written last into a finished copy; a directory without it is an interrupted copy.
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
+// Copies this process is still writing, which pruning must leave alone.
+const copiesInProgress = new Set<string>();
+// An Electron executable does not start on its own: it loads ICU data and V8 snapshots from its
+// own directory, so they are copied with it. Its DLLs are delay-loaded and unused run as node.
+const EXECUTABLE_COMPANIONS = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
 
 export class TerminalWorkerRuntimeError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -45,6 +51,11 @@ export interface TerminalWorkerEntry {
   execArgv: string[];
   /** The copy's directory name under terminal-worker/, or null when run from source. */
   runtime: string | null;
+  /**
+   * The executable in the copy to run the worker with. Set on Windows desktop builds so the
+   * worker does not hold open the installed Electron executable an update replaces.
+   */
+  executablePath?: string;
 }
 
 function sourceExecArgv(): string[] {
@@ -65,10 +76,10 @@ function sourceExecArgv(): string[] {
  * The entry a daemon launches its worker from: the source file in dev, otherwise a copy of the
  * built bundle in this home, prepared on demand.
  */
-export function resolveTerminalWorkerEntry(input: {
+export async function resolveTerminalWorkerEntry(input: {
   paseoHome: string;
   paseoVersion: string;
-}): TerminalWorkerEntry {
+}): Promise<TerminalWorkerEntry> {
   if (import.meta.url.endsWith(".ts")) {
     return {
       scriptPath: fileURLToPath(new URL("./terminal-worker-process.ts", import.meta.url)),
@@ -89,6 +100,14 @@ export function resolveTerminalWorkerEntry(input: {
     paseoVersion: input.paseoVersion,
     bundleDirectory,
     nodePtyDirectory,
+    // Windows locks a running .exe, and an NSIS update replaces everything under the install
+    // directory. A desktop worker therefore runs from a copy of the Electron executable in its
+    // own home runtime directory; macOS and Linux can unlink the running binary and keep using
+    // the installed one. Only Electron needs this: a standalone daemon's node.exe is not part
+    // of the package an npm update replaces.
+    ...(process.platform === "win32" && process.versions.electron
+      ? { executableSource: process.execPath }
+      : {}),
   });
 }
 
@@ -139,34 +158,57 @@ function copyNodePty(source: string, destination: string): void {
   }
 }
 
-function isCompleteRuntime(directory: string): boolean {
-  return existsSync(path.join(directory, RUNTIME_MARKER));
+/** The files a copy needs to run the executable, as [source, name inside the copy]. */
+function executableFiles(source: string | undefined, name: string | null): [string, string][] {
+  if (!source || !name) return [];
+  const companions = EXECUTABLE_COMPANIONS.map((companion): [string, string] => [
+    path.join(path.dirname(source), companion),
+    companion,
+  ]).filter(([companion]) => existsSync(companion));
+  return [[source, name], ...companions];
+}
+
+function isCompleteRuntime(directory: string, files: [string, string][] = []): boolean {
+  return (
+    existsSync(path.join(directory, RUNTIME_MARKER)) &&
+    files.every(([, name]) => existsSync(path.join(directory, name)))
+  );
 }
 
 /**
  * Copies the worker bundle, its shell integration and node-pty into this home, unless a finished
  * copy of the same content is already there. Returns the entry to launch from the copy.
  */
-export function prepareTerminalWorkerRuntime(input: {
+export async function prepareTerminalWorkerRuntime(input: {
   paseoHome: string;
   paseoVersion: string;
   bundleDirectory: string;
   nodePtyDirectory: string;
-}): TerminalWorkerEntry {
+  /** An executable to copy into the runtime copy (Windows desktop, see resolveTerminalWorkerEntry). */
+  executableSource?: string;
+  /** Name inside the copy; defaults to the source file's name. */
+  executableName?: string;
+}): Promise<TerminalWorkerEntry> {
   const root = terminalWorkerDirectory(input.paseoHome);
   ensurePrivateDirectory(root);
   const name = runtimeName(input);
   const directory = path.join(root, name);
-  const entry = {
+  const executableName = input.executableSource
+    ? (input.executableName ?? path.basename(input.executableSource))
+    : null;
+  const entry: TerminalWorkerEntry = {
     scriptPath: path.join(directory, TERMINAL_WORKER_BUNDLE_NAME),
     execArgv: [],
     runtime: name,
+    ...(executableName ? { executablePath: path.join(directory, executableName) } : {}),
   };
-  if (isCompleteRuntime(directory)) return entry;
+  const files = executableFiles(input.executableSource, executableName);
+  if (isCompleteRuntime(directory, files)) return entry;
 
   // An interrupted copy left behind: no worker can be running from it.
   rmSync(directory, { recursive: true, force: true });
   const temporary = path.join(root, `${TEMP_PREFIX}${name}-${randomUUID()}`);
+  copiesInProgress.add(path.basename(temporary));
   try {
     mkdirSync(temporary, { recursive: true });
     copyTree(
@@ -178,6 +220,10 @@ export function prepareTerminalWorkerRuntime(input: {
       path.join(temporary, "shell-integration"),
     );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
+    for (const [source, fileName] of files) {
+      // Asynchronous: the executable is large enough to stall the daemon.
+      await copyFile(source, path.join(temporary, fileName));
+    }
     writeFileSync(
       path.join(temporary, RUNTIME_MARKER),
       `${JSON.stringify({ paseoVersion: input.paseoVersion, copiedAt: new Date().toISOString() })}\n`,
@@ -185,11 +231,13 @@ export function prepareTerminalWorkerRuntime(input: {
     renameSync(temporary, directory);
   } catch (error) {
     rmSync(temporary, { recursive: true, force: true });
-    if (isCompleteRuntime(directory)) return entry;
+    if (isCompleteRuntime(directory, files)) return entry;
     throw new TerminalWorkerRuntimeError(
       `Cannot copy the terminal worker into ${directory}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
+  } finally {
+    copiesInProgress.delete(path.basename(temporary));
   }
   return entry;
 }
@@ -205,11 +253,14 @@ const TRANSIENT_REMOVE_ERRORS = new Set<string>(
 const TRANSIENT_REMOVE_WINDOW_MS = 3_000;
 const TRANSIENT_REMOVE_PAUSE_MS = 100;
 
-async function removeCopy(directory: string): Promise<void> {
-  const deadline = Date.now() + TRANSIENT_REMOVE_WINDOW_MS;
+async function retryTransientRemoveError(options: {
+  deadline: number;
+  attempt: () => Promise<void>;
+}): Promise<void> {
+  const { deadline, attempt } = options;
   for (;;) {
     try {
-      await rm(directory, { recursive: true, force: true });
+      await attempt();
       return;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
@@ -217,6 +268,30 @@ async function removeCopy(directory: string): Promise<void> {
       await delay(TRANSIENT_REMOVE_PAUSE_MS);
     }
   }
+}
+
+// rm deletes the marker in the copy root before it reaches a file that is still locked deeper
+// down, and prune skips a directory with neither the marker nor the temporary prefix. So the copy
+// first gets a temporary name: a delete that then fails partway leaves a directory the next prune
+// deletes. A rename that fails leaves the copy and its marker as they were.
+async function removeCopy(directory: string): Promise<void> {
+  const deadline = Date.now() + TRANSIENT_REMOVE_WINDOW_MS;
+  const name = path.basename(directory);
+  let doomed = directory;
+  if (!name.startsWith(TEMP_PREFIX)) {
+    doomed = path.join(path.dirname(directory), `${TEMP_PREFIX}${name}-${randomUUID()}`);
+    try {
+      await retryTransientRemoveError({ deadline, attempt: () => rename(directory, doomed) });
+    } catch (error) {
+      // Another prune can move the same copy after we read its marker.
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+      throw error;
+    }
+  }
+  await retryTransientRemoveError({
+    deadline,
+    attempt: () => rm(doomed, { recursive: true, force: true }),
+  });
 }
 
 export interface PruneTerminalWorkerRuntimesResult {
@@ -251,19 +326,20 @@ export async function pruneTerminalWorkerRuntimes(
     throw error;
   }
   for (const name of names) {
-    if (inUse.has(name)) continue;
+    if (inUse.has(name) || copiesInProgress.has(name)) continue;
     const directory = path.join(root, name);
-    if (
-      !name.startsWith(TEMP_PREFIX) &&
-      !(await access(path.join(directory, RUNTIME_MARKER)).then(
-        () => true,
-        (error: NodeJS.ErrnoException) => {
-          if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
-          throw error;
-        },
-      ))
-    )
-      continue;
+    // A temporary copy can be renamed into place after it was listed, so look for it again.
+    const required = name.startsWith(TEMP_PREFIX)
+      ? directory
+      : path.join(directory, RUNTIME_MARKER);
+    const present = await access(required).then(
+      () => true,
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+        throw error;
+      },
+    );
+    if (!present) continue;
     try {
       await removeCopy(directory);
       result.removed.push(directory);

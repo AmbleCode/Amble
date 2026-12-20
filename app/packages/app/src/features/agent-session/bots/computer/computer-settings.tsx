@@ -18,7 +18,7 @@ import { BotComputerRules } from "./rules-editor";
 import { BotAutoReview } from "./auto-review";
 import type { BotAutoReviewPort } from "./autoreview-model";
 import type { BotComputerRulesPort } from "./rules-model";
-import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import type { BotsCompanionView } from "./companion-view";
 import { hostDisplayName } from "@/types/host-connection";
 import { getIsElectron } from "@/constants/platform";
 import type { Dot, DotChat, DotsData, BotsComputerBinding } from "../model";
@@ -68,6 +68,8 @@ export interface BotsComputerSettingsProps {
   onChange(binding: BotsComputerBinding | null): void;
   save(): Promise<void>;
   onClose(): void;
+  /** Shows one companion view beside the Bot chat: browser/computer, the Files sidebar or a terminal. */
+  onOpenCompanion?(view: BotsCompanionView): void;
 }
 const catalogKey = (binding: BotsComputerBinding) =>
   JSON.stringify([binding.serverId, binding.workspaceId]);
@@ -106,13 +108,34 @@ function useComputerSettings({
   onChange,
   save,
   onClose,
+  onOpenCompanion,
 }: BotsComputerSettingsProps) {
   const { t } = useTranslation();
   const hosts = useHosts();
   const statuses = useHostRuntimeConnectionStatuses(hosts.map((host) => host.serverId));
   const active = useRetainedPanelActive();
-  const state = useRef({ active, dot, getDot, getChats, save, onClose, hosts, runsOn });
-  state.current = { active, dot, getDot, getChats, save, onClose, hosts, runsOn };
+  const state = useRef({
+    active,
+    dot,
+    getDot,
+    getChats,
+    save,
+    onClose,
+    onOpenCompanion,
+    hosts,
+    runsOn,
+  });
+  state.current = {
+    active,
+    dot,
+    getDot,
+    getChats,
+    save,
+    onClose,
+    onOpenCompanion,
+    hosts,
+    runsOn,
+  };
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -203,23 +226,21 @@ function useComputerSettings({
         },
         save: () => state.current.save(),
         browsers: botsDeviceBrowsers,
-        openSource: (value, source) => {
+        openSource: (_value, source) => {
           state.current.onClose();
           if (source.kind !== "device-browser") return;
-          navigateToWorkspace({
-            serverId: value.binding.serverId,
-            workspaceId: value.binding.workspaceId!,
-            target: { kind: "browser", browserId: source.browserId },
-            preserveFocusedTab: true,
-          });
+          state.current.onOpenCompanion?.({ kind: "computer", tab: "screen" });
         },
-        openWorkspace: (value, destination) => {
+        openCompanion: (_value, destination) => {
           state.current.onClose();
-          navigateToWorkspace({
-            serverId: value.binding.serverId,
-            workspaceId: value.binding.workspaceId!,
-            target: destination,
-            preserveFocusedTab: true,
+          if (destination.kind === "files") {
+            state.current.onOpenCompanion?.({ kind: "files" });
+            return;
+          }
+          state.current.onOpenCompanion?.({
+            kind: "computer",
+            tab: "terminal",
+            terminalId: destination.terminalId,
           });
         },
       }),
@@ -495,7 +516,11 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
             />
           )}
           {desktopServerId && props.autoReviewPort && (
-            <BotAutoReview port={props.autoReviewPort(desktopServerId)} active={model.active} />
+            <BotAutoReview
+              serverId={desktopServerId}
+              port={props.autoReviewPort(desktopServerId)}
+              active={model.active}
+            />
           )}
           {staleBinding && (
             <Text accessibilityRole="alert" style={styles.muted}>

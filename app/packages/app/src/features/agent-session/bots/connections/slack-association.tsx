@@ -15,6 +15,7 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { effectiveBotsPolicy, type Dot, type DotsData } from "../model";
 import { styles } from "../styles";
 import { BotsSlackToolsReview } from "../slack-tools";
+import { ChannelRoomEditor, roomChoices } from "../../../chat-agents/channel-rooms";
 
 interface BotsWorkflowsClient {
   botWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult>;
@@ -396,23 +397,13 @@ function SlackAssociationDetails({ state }: { state: SlackAssociationState }) {
         </Text>
       )}
       {selectedRecovery && (
-        <View style={styles.section}>
-          <Text style={styles.error}>
-            {selectedRecovery.reason === "uncertain_change"
-              ? "Execution stays blocked until you explicitly save a paused state. Refreshing does not restore the old grant."
-              : "A previous creation is uncertain and still reserves capacity. Inspect its original Slack receipt before retiring associations."}
-          </Text>
-          {selectedRecovery.reason === "uncertain_change" && (
-            <Button
-              size={size}
-              variant="outline"
-              disabled={busy || uncertain}
-              onPress={recoverSelected}
-            >
-              Save paused state
-            </Button>
-          )}
-        </View>
+        <SlackSelectedRecovery
+          recovery={selectedRecovery}
+          size={size}
+          busy={busy}
+          uncertain={uncertain}
+          onRecover={recoverSelected}
+        />
       )}
       {loaded.capacity && (
         <Text style={styles.muted}>
@@ -456,8 +447,76 @@ function SlackAssociationDetails({ state }: { state: SlackAssociationState }) {
           </Button>
         </View>
       )}
+      {binding?.enabled && !selectedRecovery && (
+        <SlackChannelBots state={state} binding={binding} />
+      )}
       <SlackAssociations state={state} />
     </>
+  );
+}
+
+function SlackSelectedRecovery({
+  recovery,
+  size,
+  busy,
+  uncertain,
+  onRecover,
+}: {
+  recovery: NonNullable<BotWorkflowsResult["recovery"]>[number];
+  size: "sm" | "md";
+  busy: boolean;
+  uncertain: boolean;
+  onRecover: () => void;
+}) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.error}>
+        {recovery.reason === "uncertain_change"
+          ? "Execution stays blocked until you explicitly save a paused state. Refreshing does not restore the old grant."
+          : "A previous creation is uncertain and still reserves capacity. Inspect its original Slack receipt before retiring associations."}
+      </Text>
+      {recovery.reason === "uncertain_change" && (
+        <Button size={size} variant="outline" disabled={busy || uncertain} onPress={onRecover}>
+          Save paused state
+        </Button>
+      )}
+    </View>
+  );
+}
+
+/** More Bots for the chosen channel; the associated Bot stays its default. */
+function SlackChannelBots({
+  state,
+  binding,
+}: {
+  state: SlackAssociationState;
+  binding: BotSlackBinding;
+}) {
+  const { data, serverId, busy, uncertain, enabled } = state;
+  const choices = useMemo(
+    () =>
+      roomChoices(
+        data.dots.filter((entry) => effectiveBotsPolicy(data, entry).connectedApps),
+        binding.specialist.name,
+      ),
+    [data, binding.specialist.name],
+  );
+  return (
+    <View style={styles.section}>
+      <Text style={styles.title}>Other Bots in this channel</Text>
+      <Text style={styles.muted}>
+        {binding.specialist.name} answers when no Bot is named. A channel with reviewed tools keeps
+        only {binding.specialist.name}.
+      </Text>
+      <ChannelRoomEditor
+        serverId={serverId}
+        surface="slack"
+        connectionId={binding.connectionId}
+        channelId={binding.channelId}
+        choices={choices}
+        disabled={busy || uncertain || !enabled}
+      />
+    </View>
   );
 }
 

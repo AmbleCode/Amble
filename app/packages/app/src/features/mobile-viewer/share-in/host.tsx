@@ -4,9 +4,10 @@ import { ShareIntentProvider, useShareIntentContext } from "expo-share-intent";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isNative } from "@/constants/platform";
 import { useSidebarWorkspacesList } from "@/hooks/use-sidebar-workspaces-list";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { listShareDestinations, type ShareDestination } from "./destinations";
-import { extractSharedImages, type SharedImageSelection } from "./model";
+import { extractSharedContent, type SharedSelection } from "./model";
 import { parseNewChatLink, type NewChatLinkRequest } from "./new-chat-link";
 import { seedShareDraft } from "./seed";
 import { ShareInSheet } from "./share-in-sheet";
@@ -42,20 +43,27 @@ function useNewChatLink(): [NewChatLinkRequest | null, () => void] {
   return [request, clear];
 }
 
-const NO_IMAGES: SharedImageSelection = { images: [], skippedCount: 0 };
+const EMPTY_SELECTION: SharedSelection = {
+  images: [],
+  documents: [],
+  text: null,
+  skippedCount: 0,
+};
 
 function ShareInReceiver() {
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
   const [link, clearLink] = useNewChatLink();
   const shared = useMemo(
-    () => (hasShareIntent ? extractSharedImages(shareIntent) : null),
+    () => (hasShareIntent ? extractSharedContent(shareIntent) : null),
     [hasShareIntent, shareIntent],
   );
-  // Shared images come first; a link waits behind them and opens once they are handled.
-  const fromLink = !shared || shared.images.length === 0;
-  const linkSelection = link ? NO_IMAGES : null;
+  // A link waits behind shared content and opens once that content is handled.
+  const fromLink =
+    !shared ||
+    (shared.images.length === 0 && shared.documents.length === 0 && shared.text === null);
+  const linkSelection = link ? EMPTY_SELECTION : null;
   const selection = fromLink ? linkSelection : shared;
-  const linkText = fromLink && link?.kind === "text" ? link.text : null;
+  const text = fromLink ? (link?.kind === "text" ? link.text : "") : (shared?.text ?? "");
   const reset = useCallback(() => {
     if (fromLink) clearLink();
     else resetShareIntent();
@@ -76,7 +84,8 @@ function ShareInReceiver() {
       setBusy(true);
       setFailed(false);
       try {
-        const { draftId } = await seedShareDraft(selection.images, linkText ?? "");
+        const client = getHostRuntimeStore().getClient(destination.serverId);
+        const { draftId } = await seedShareDraft(selection, text, client);
         reset();
         router.push(
           buildNewWorkspaceRoute({
@@ -94,17 +103,16 @@ function ShareInReceiver() {
         setBusy(false);
       }
     },
-    [busy, linkText, reset, selection],
+    [busy, reset, selection, text],
   );
 
-  if (!selection) {
-    // Shared text, links and documents are not accepted yet; nothing is shown.
-    return null;
-  }
+  if (!selection) return null;
   return (
     <ShareInSheet
       images={selection.images}
-      linkText={linkText}
+      documents={selection.documents}
+      text={text || null}
+      fromLink={fromLink}
       linkTooLong={fromLink && link?.kind === "tooLong"}
       skippedCount={selection.skippedCount}
       destinations={destinations}
@@ -117,8 +125,8 @@ function ShareInReceiver() {
 }
 
 /**
- * Receives images from the system share sheet, and a new chat link's text, and offers where to
- * continue them.
+ * Receives text, links, images and files from the system share sheet, and a new chat link's text,
+ * and offers where to continue them.
  */
 export function ShareInHost() {
   if (!isNative) return null;

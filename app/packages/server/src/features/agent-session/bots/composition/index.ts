@@ -43,23 +43,31 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
+import { createChannelRoomStore } from "../../../chat-agents/channel-rooms/index.js";
 import {
   FileBotsPlaybooksPersistence,
   FileBotsMemoryHistoryPersistence,
   FileBotsSkillGrantsPersistence,
 } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
+import {
+  FileBotsConnectorEventsStore,
+  type ConnectorEventInput,
+} from "../connector-events/service.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
   createSlackAgentService,
   createSlackPromptApps,
+  createSlackReplyClassifier,
   type SlackAgentConnectionStatus,
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import { coordinatorHandoffScope } from "../bot-escalation/index.js";
+import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
+import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
+import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-history-recorder.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
 import {
@@ -135,10 +143,32 @@ import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.j
 import { createPersonMemory } from "../person-memory/index.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
-import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/index.js";
+import {
+  createReplyHandoff,
+  createRoomShared,
+  createRoomTranscript,
+  watchReplies,
+} from "../room/index.js";
+import {
+  BotHandoffRecoveryService,
+  FileBotHandoffLedgerStore,
+  watchHandoffTargets,
+  type HandoffRecoveryLive,
+} from "../handoff-recovery/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
+import {
+  BotCapabilityDefaultsService,
+  createCapabilityFollow,
+  FileBotCapabilityDefaultsStore,
+} from "../capability-defaults/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
+import {
+  BotHandoffRuleService,
+  FileBotHandoffRuleStore,
+  botHandoffGate,
+  createBotHandoffToolGuard,
+} from "../handoff-rules/index.js";
 import { FileBotsPetsStore, BotsPetsService } from "../pet-library/index.js";
 import { createIsolationPreferenceReader } from "../bot-isolation-setting/index.js";
 import {
@@ -165,12 +195,14 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
+import { callRulesContext } from "../call-request/index.js";
 import { createBotChatTitler } from "../chat-title/index.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
 import { createHostAccountAuthorization } from "../../../host-presence/host-account/index.js";
 import { sendPromptToAgent, startAgentRun } from "../../../../server/agent/agent-prompt.js";
+import { resolveAgentPrompt } from "../../../../server/agent/prompt-attachments.js";
 import type { AgentMessageDelivery } from "../../../../server/agent/agent-messages/index.js";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -235,6 +267,15 @@ export interface BotsCompositionInput {
   skillAuthoring?: () => SkillAuthoringService | undefined;
   /** ADR-0350: chat execution is built first; this composition supplies its Bot checks. */
   channelBotTarget?: ChannelBotTargetBinding;
+  /** Pushed to a closed phone for `request_call`; absent: only an open app rings. */
+  ringPhone?(input: {
+    requestId: string;
+    expiresAt: number;
+    conversationId: string;
+    agentId: string;
+    botId: string;
+    name: string;
+  }): Promise<void>;
 }
 
 /** The daemon's own TCP port, kept closed to Bots under the BASIC computer policy (ADR-0250). */
@@ -580,10 +621,23 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return rows;
     },
   });
+  const slackReplyClassifier = createSlackReplyClassifier({
+    providers: providerSnapshotManager,
+    store: daemonConfigStore,
+    resolveModel: (agentId, request) => {
+      const agent = agentManager.getAgent(agentId);
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model ?? request.modelHint;
+      const provider = agent?.provider ?? request.providerHint;
+      return provider && model ? { provider, model } : null;
+    },
+  });
   const botsWorkflows: BotsWorkflowsService = new BotsWorkflowsService({
     runtime: botsRuntime,
     persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "bot", "workflows")),
     listSlackConnections: () => botsSlackConnections(),
+    // Read-only here; the chat service that answers the Owner's RPC writes this file.
+    rooms: createChannelRoomStore(path.join(config.paseoHome, "channel-agent")),
+    classifyReply: (request) => slackReplyClassifier.shouldReply(request),
   });
   const slackEndpoint =
     config.accountAccess &&
@@ -629,6 +683,18 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           }),
         ),
         onDiagnostic: (code) => logger.warn({ code }, "Slack integration requires attention"),
+        onAdmittedMessage: (job) => {
+          void botsConnectorEvents
+            .ingest({
+              platform: "slack",
+              messageId: job.messageTs || job.id,
+              senderId: job.userId,
+              chatId: job.channelId,
+              threadId: job.threadTs,
+              text: job.text,
+            })
+            .catch(() => undefined);
+        },
       })
     : undefined;
   botsSlackConnections = async () => (await slackAgentService?.list()) ?? [];
@@ -663,6 +729,34 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       };
     },
   });
+  const botsConnectorEvents = new FileBotsConnectorEventsStore(
+    path.join(config.paseoHome, "bot", "connector-events"),
+    {
+      notice: async (agentId, text) => {
+        await agentManager.appendTimelineItem(agentId, {
+          type: "notification",
+          level: "info",
+          message: text,
+        });
+      },
+      wake: async (agentId, text) => {
+        // The event's words stay framed outside content; the Bot keeps its own tools,
+        // permission mode and budgets. This never grants anything.
+        const result = await startAgentRun(agentManager, agentId, text, logger, {
+          replaceRunning: false,
+          runOptions: {
+            goalUserRequest: false,
+            personRequest: false,
+            personMessage: false,
+            clientMessageId: `connector-event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          },
+        });
+        if (result.disposition !== "turn_started" && result.disposition !== "steered")
+          throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
+      },
+    },
+  );
+  botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
   const botsLearning = new BotsLearningService({
     persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "bot", "learning")),
     knowledge: botsKnowledgeHost.tools,
@@ -751,6 +845,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         },
         agentId,
       );
+    },
+    callRules: async (agentId) => {
+      const dotId =
+        readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
+        (await botsRuntime.enrolledDotId(agentId));
+      if (!dotId) return null;
+      const { document } = await chordsBotAssignmentStore.read();
+      return callRulesContext(document.bots.find((bot) => bot.id === dotId)?.callRules ?? []);
     },
     firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
@@ -874,7 +976,52 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config.paseoHome,
     (code) => logger.warn({ code }, "Published Bot record needs attention"),
   );
+  // The Owner's "Can hand work to" rule per Bot, applied to hand-offs and to the tool catalog.
+  const botsHandoffRules = new BotHandoffRuleService(
+    new FileBotHandoffRuleStore(path.join(config.paseoHome, "bot", "bots")),
+  );
+  const handoffGate = (callerAgentId: string) => {
+    // One document read per decision, however long the lineage.
+    let documentRead: ReturnType<typeof chordsBotAssignmentStore.read> | undefined;
+    return botHandoffGate(
+      {
+        rules: () => botsHandoffRules.rules(),
+        agents: async () =>
+          (await agentStorage.listAll()).map((agent) => ({
+            agentId: agent.id,
+            labels: agent.labels,
+          })),
+        botIds: async (agent) => {
+          const { document } = await (documentRead ??= chordsBotAssignmentStore.read());
+          const ids = [
+            readBotAgentDescriptor(agent.labels as Record<string, string>)?.dotId,
+            ...document.chats
+              .filter((chat) => chat.agentId === agent.agentId)
+              .map((chat) => chat.dotId),
+            await botsRuntime.enrolledDotId(agent.agentId),
+            (await botsCoordinator.identify(agent.agentId))?.dotId,
+          ];
+          return [...new Set(ids.filter((id): id is string => !!id))];
+        },
+      },
+      callerAgentId,
+    );
+  };
+  const assertBotHandoffRule = createBotHandoffToolGuard({
+    serverId,
+    gate: handoffGate,
+    agentIds: async () => [
+      ...new Set([
+        ...(await agentStorage.listAll()).map((agent) => agent.id),
+        ...agentManager.listAgents().map((agent) => agent.id),
+      ]),
+    ],
+    scheduleTarget: async (scheduleId) =>
+      (await scheduleService.list()).find((schedule) => schedule.id === scheduleId)?.target ?? null,
+  });
+  let botsHandoffRecovery: BotHandoffRecoveryService | undefined;
   const chordsHardening = createChordsBotHardening({
+    handoffGate,
     cloudRuntime: flyBots.ok ? flyBots.runtime : undefined,
     paseoHome: config.paseoHome,
     readIsolationPreference: createIsolationPreferenceReader(daemonConfigStore),
@@ -889,6 +1036,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     isWebAccessOn: () => webAccess.state().enabled,
     onHandoffDelivered: (handoff) =>
       botsCoordinator.tracker?.recordHandoff(handoff) ?? Promise.resolve(),
+    handoffLedger: {
+      delivered: async (event) => {
+        const runToken = agentManager.getBotRunIdentity(event.targetAgentId)?.runToken ?? null;
+        await botsHandoffRecovery?.recordDelivered({ ...event, runToken });
+      },
+      failed: async (event) => {
+        await botsHandoffRecovery?.recordDeliveryFailed(event);
+      },
+    },
     coordinatorDotId: async (agentId) =>
       (await botsCoordinator.identify(agentId).catch(() => null))?.dotId ?? null,
     enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
@@ -922,13 +1078,36 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       });
     },
     currentRunId: (agentId) => agentManager.getAgent(agentId)?.activeForegroundTurnId ?? null,
-    sendPrompt: async ({ askerAgentId, targetAgentId, prompt }) => {
+    sendPrompt: async ({ askerAgentId, targetAgentId, prompt, attachments }) => {
+      const files = attachments ?? [];
+      const resolved =
+        files.length > 0
+          ? await resolveAgentPrompt({
+              paseoHome: config.paseoHome,
+              text: prompt,
+              attachments: [...files],
+              logger,
+            })
+          : null;
+      const displayAttachments = files.filter((file) => file.role !== "image");
       await sendPromptToAgent({
         agentMessages: agentMessages(),
         agentManager,
         agentStorage,
         agentId: targetAgentId,
-        prompt,
+        prompt: resolved ? resolved.prompt : prompt,
+        ...(files.length > 0
+          ? {
+              text: prompt,
+              attachments: files,
+              ...(resolved?.uploadedImages.length
+                ? { uploadedImages: resolved.uploadedImages }
+                : {}),
+              ...(displayAttachments.length > 0
+                ? { runOptions: { submittedAttachments: displayAttachments } }
+                : {}),
+            }
+          : {}),
         source: { kind: "agent-message", agentId: askerAgentId },
         activeTurnBehavior: "steer",
         taskMode: "multitask",
@@ -955,6 +1134,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     writeCallRequestLabel: async (conversationId, value) => {
       await agentManager.updateLabels(conversationId, () => ({ [BOT_CALL_REQUEST_LABEL]: value }));
     },
+    // The same request rings a closed phone, when one registered a PushKit token.
+    ...(input.ringPhone ? { ringPhone: input.ringPhone } : {}),
     // The asking bot gets the target's result through the existing finish-subscription owner.
     // Peer mode keeps the notice informational and never tells the asker to approve the
     // target's permission request.
@@ -962,6 +1143,90 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       finishSubscriptions.register({ callerAgentId, childAgentId, peer: true }, true),
     log: (entry, message) => logger.info(entry, message),
   });
+  // COMPAT(botHandoffRecovery): Owner view and recovery of Bot-to-Bot handoffs. The ledger is
+  // host-owned; retry/reassign goes back through chordsHardening.recoverHandoff, never around it.
+  const handoffRecoveryLedger = new FileBotHandoffLedgerStore(
+    path.join(config.paseoHome, "bot", "handoff-recovery"),
+  );
+  const describeHandoffAgents = async (agentIds: readonly string[]) => {
+    const { document } = await chordsBotAssignmentStore.read();
+    const found = new Map<
+      string,
+      { agentId: string; botId: string | null; name: string; projectIds: readonly string[] }
+    >();
+    const projectsOf = (botId: string | null) =>
+      botId
+        ? document.projects
+            .filter(
+              (project) => project.dotIds.includes(botId) || `coordinator-${project.id}` === botId,
+            )
+            .map((project) => project.id)
+        : [];
+    for (const agentId of agentIds) {
+      const stored = await agentStorage.get(agentId).catch(() => null);
+      const live = agentManager.getAgent(agentId);
+      const labels = (live?.labels ?? stored?.labels ?? {}) as Record<string, string>;
+      const linked = document.chats.find((chat) => chat.agentId === agentId)?.dotId ?? null;
+      const coordinator = await botsCoordinator.identify(agentId).catch(() => null);
+      const botId = readBotAgentDescriptor(labels)?.dotId ?? linked ?? coordinator?.dotId ?? null;
+      const storedName = botId ? document.bots.find((bot) => bot.id === botId)?.name.trim() : "";
+      found.set(agentId, {
+        agentId,
+        botId,
+        name: storedName || live?.config.title || stored?.title || "Bot",
+        projectIds: projectsOf(botId),
+      });
+    }
+    return found;
+  };
+  const handoffTargetState = async (agentId: string): Promise<HandoffRecoveryLive> => {
+    const live = agentManager.getAgent(agentId);
+    if (!live) {
+      const stored = await agentStorage.get(agentId).catch(() => null);
+      if (!stored) return { state: "unknown" };
+      return { state: stored.lastStatus === "error" ? "failed" : "idle" };
+    }
+    if (live.pendingPermissions.size > 0) return { state: "waiting_for_you" };
+    if (
+      live.lifecycle === "running" ||
+      live.lifecycle === "initializing" ||
+      agentManager.hasInFlightRun(agentId)
+    )
+      return { state: "working" };
+    if (live.lifecycle === "error" || live.lastError) return { state: "failed" };
+    return { state: "idle" };
+  };
+  const handoffRecoveryService = new BotHandoffRecoveryService({
+    store: handoffRecoveryLedger,
+    describe: describeHandoffAgents,
+    live: handoffTargetState,
+    targets: (askerAgentId, targetAgentId) =>
+      chordsHardening.handoffTargets(askerAgentId, targetAgentId),
+    deliver: async (delivery) => {
+      await chordsHardening.recoverHandoff(delivery);
+      return { runToken: agentManager.getBotRunIdentity(delivery.targetAgentId)?.runToken ?? null };
+    },
+    stopRun: (targetAgentId, runToken) =>
+      agentManager.cancelBotRunIfCurrent(targetAgentId, runToken).then((result) => result.status),
+    log: (entry, message) => logger.info(entry, message),
+  });
+  botsHandoffRecovery = handoffRecoveryService;
+  const stopHandoffTargetWatch = watchHandoffTargets(
+    (callback, options) => agentManager.subscribe(callback, options),
+    (result) => {
+      void handoffRecoveryService
+        .recordTargetFinished(result.agentId, {
+          outcome: result.outcome,
+          progress: result.progress,
+        })
+        .catch((error) =>
+          logger.warn(
+            { code: "BOT_HANDOFF_RECOVERY_WATCH_FAILED", error: String(error) },
+            "A handoff target finish was not recorded",
+          ),
+        );
+    },
+  );
   const stopChordsIsolationSweeper = chordsHardening.startIsolationSweeper();
   const isChordsBusy = (agentId: string) => {
     const agent = agentManager.getAgent(agentId);
@@ -1406,6 +1671,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     deleteForAgent: (agentId) => scheduleService.deleteForAgent(agentId),
     listAgents: () => agentStorage.listAll(),
   });
+  const botsCostHistory = createBotCostHistoryStore(
+    path.join(config.paseoHome, "reply-costs", "bots"),
+  );
   const botsBotsService = new BotsService(
     new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
     {
@@ -1415,7 +1683,25 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         return botsScheduleRemoval.deleteForDot(dotId);
       },
     },
-    (previous, next) => botSpaceAccess.afterOwnerSave(previous.document, next.document),
+    async (previous, next) => {
+      const kept = new Set(next.document.bots.map((bot) => bot.id));
+      const removed = previous.document.bots
+        .map((bot) => bot.id)
+        .filter((botId) => !kept.has(botId));
+      for (const botId of removed) {
+        try {
+          await botsCostHistory.remove(botId);
+        } catch (error) {
+          logger.warn({ err: error, botId }, "Could not delete Bot cost history");
+        }
+      }
+      await botSpaceAccess.afterOwnerSave(previous.document, next.document);
+      await botCapabilities.afterOwnerSave(previous.document, next.document);
+    },
+  );
+  const botsCapabilityDefaults = new BotCapabilityDefaultsService(
+    new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
+    (previous, next) => void botCapabilities.afterDefaults(previous, next),
   );
   // The global look follows this computer, beside its Bots document in the same feature directory.
   const botsBotLookService = new BotLookService(
@@ -1461,6 +1747,22 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { type: "saved", generation: result.generation, document: result.document };
     },
   };
+  const recordedBotDotId = createRecordedBotLookup({
+    serverId,
+    enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+  });
+  const stopBotCostHistory = startBotCostHistory({
+    store: botsCostHistory,
+    agentManager,
+    resolveBotId: async (agentId) => {
+      const labelled = readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels)?.dotId;
+      if (labelled && !labelled.startsWith(COORDINATOR_DOT_PREFIX)) return labelled;
+      const dotId = await recordedBotDotId(agentId);
+      return dotId && !dotId.startsWith(COORDINATOR_DOT_PREFIX) ? dotId : null;
+    },
+    warn: (error, message) => logger.warn({ err: error }, message),
+  });
   const chordsSpaceCreators = createFileSpaceCreatorStore(
     path.join(config.paseoHome, "bot", "space-creators.json"),
   );
@@ -1535,6 +1837,20 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot Space page access"),
   });
+  const botCapabilities = createCapabilityFollow({
+    pages: botsPagesHost.service,
+    knowledge: botsKnowledgeHost.service,
+    access: {
+      ownerId: "owner",
+      actor: "owner",
+      authorize: async () => true,
+      authorizeAgent: botsPagesHost.authorizeAgent,
+    },
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+    defaults: () => botsCapabilityDefaults.current(),
+    hasOwnGrant: async (agentId) => !!(await botsSlackTools?.knowledgeCeiling(agentId)),
+    diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot capability switches"),
+  });
   const botsRecordedChats = () =>
     readRecordedBots({
       serverId,
@@ -1542,7 +1858,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       enrollments: () => botsRuntime.enrollments(),
     });
   const stopSpaceAccessWatch = watchTurnEnds(agentManager, (agentId) => {
-    void botSpaceAccess.follow(agentId);
+    void botSpaceAccess.follow(agentId).then(() => botCapabilities.follow(agentId));
   });
   const chordsOwnerApprovals = new OwnerApprovalService({
     appliers: {
@@ -1832,45 +2148,79 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       labels: agent.labels,
       archived: !!agent.archivedAt,
     }));
+  // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
+  // read from the host's disposable history snapshot (the same one chat search reads, bound to the
+  // agent's current identity), then from the canonical store. With neither, the answer is
+  // "unavailable", never an empty conversation.
+  const readRoomTail = async (agentId: string, limit: number) => {
+    const live = agentManager.getAgent(agentId)
+      ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
+      : null;
+    let page = live;
+    let unavailable = false;
+    if (!page) {
+      const cached = await readCachedAgentHistoryPage({
+        agentId,
+        cache: agentHistoryCache,
+        readRecord: (id) => agentStorage.get(id),
+        resolveProjectId: async (id) =>
+          id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
+        isActive: () => true,
+      }).catch(() => null);
+      if (cached?.isCurrent()) page = cached.snapshot;
+    }
+    if (!page) {
+      page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
+      unavailable = page.rows.length === 0;
+    }
+    const rows = page.rows.slice(-limit);
+    return {
+      rows: rows.map((row) => ({
+        seq: row.seqEnd,
+        timestamp: row.timestamp,
+        item: row.item,
+      })),
+      hasOlder: page.hasOlder || page.rows.length > rows.length,
+      ...(unavailable ? { unavailable: true } : {}),
+    };
+  };
   const botsRoomTranscript = createRoomTranscript({
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
     authorizeAgent: (agentId) => authorizeBotsAgentSetup(agentId),
-    // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
-    // read from the host's disposable history snapshot (the same one chat search reads, bound to the
-    // agent's current identity), then from the canonical store. With neither, the answer is
-    // "unavailable", never an empty conversation.
-    readTail: async (agentId, limit) => {
-      const live = agentManager.getAgent(agentId)
-        ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
-        : null;
-      let page = live;
-      let unavailable = false;
-      if (!page) {
-        const cached = await readCachedAgentHistoryPage({
-          agentId,
-          cache: agentHistoryCache,
-          readRecord: (id) => agentStorage.get(id),
-          resolveProjectId: async (id) =>
-            id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
-          isActive: () => true,
-        }).catch(() => null);
-        if (cached?.isCurrent()) page = cached.snapshot;
-      }
-      if (!page) {
-        page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
-        unavailable = page.rows.length === 0;
-      }
-      const rows = page.rows.slice(-limit);
-      return {
-        rows: rows.map((row) => ({
-          seq: row.seqEnd,
-          timestamp: row.timestamp,
-          item: row.item,
-        })),
-        hasOlder: page.hasOlder || page.rows.length > rows.length,
-        ...(unavailable ? { unavailable: true } : {}),
-      };
+    readTail: readRoomTail,
+  });
+  // COMPAT(botRoom): the shared Project room. One Owner message is delivered to each member Bot's
+  // own conversation through the existing send path. Each target is authorized again, receives
+  // only the Owner's text and a fixed room frame, and keeps its own permissions, memory, connected
+  // accounts and budget. Bot replies never trigger another room send.
+  const botsRoom = createRoomShared({
+    readDocument: async () => (await chordsBotAssignmentStore.read()).document,
+    agents: roomAgentRecords,
+    authorizeAgent: (agentId) => authorizeBotsAgentSetup(agentId),
+    readTail: readRoomTail,
+    isWorking: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return (
+        agentManager.hasInFlightRun(agentId) ||
+        agent?.lifecycle === "initializing" ||
+        agent?.lifecycle === "running" ||
+        !!agent?.pendingPermissions.size
+      );
+    },
+    sendToAgent: async ({ agentId, prompt, messageId }) => {
+      await sendPromptToAgent({
+        agentMessages: agentMessages(),
+        agentManager,
+        agentStorage,
+        agentId,
+        prompt,
+        messageId,
+        activeTurnBehavior: "steer",
+        clearPendingPermissions: false,
+        unarchive: false,
+        logger,
+      });
     },
   });
   // ADR-0186: `@Name, ...` in a Bot's finished reply is the existing hand-off to that Bot of the same
@@ -1902,8 +2252,21 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       diagnose: (detail) => logger.warn(detail, "Bot Space request could not be raised"),
     }),
     botLook: botsBotLookService,
+    botCapabilityDefaults: botsCapabilityDefaults,
     botRunSchedules: botsRunSchedules,
+    botHandoffRules: botsHandoffRules,
+    costHistory: {
+      read: async (access, request) => {
+        if (!access.ownerAllowed()) throw new Error("BOT_COST_HISTORY_DENIED");
+        return botsCostHistory.read(request.botId, {
+          days: request.days,
+          today: request.today,
+        });
+      },
+    },
     roomTranscript: botsRoomTranscript,
+    room: botsRoom,
+    handoffRecovery: handoffRecoveryService,
     tracking: botsTracking.service,
     pets: botsPetsService,
     runAudit: createBotsRunAuditRpc(
@@ -1929,6 +2292,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ownerApprovals: createBotsOwnerApprovalsRpc(chordsOwnerApprovals),
     personMemory: botsPersonMemory,
     standingIntents: input.standingIntents,
+    reports: botsKnowledgeHost.reports,
+    connectorEvents: botsConnectorEvents,
     memorySource: botsMemorySource,
     ...(chordsMemory && chordsMemoryReview
       ? {
@@ -2031,11 +2396,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopBotsComputerJournal();
     stopSpaceAccessWatch();
     botSpaceAccess.dispose();
+    botCapabilities.dispose();
     stopBotCheckpoints();
     stopBotDailyCopies();
     stopLiveBrowserSweep();
     stopChordsBusyTracking();
     stopReplyHandoff();
+    stopHandoffTargetWatch();
+    stopBotCostHistory();
     stopChordsIsolationSweeper();
     chordsMemoryLifetime.abort();
     chordsMemory?.dispose();
@@ -2050,7 +2418,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsResponsibilityDelivery.dispose();
   };
   // Everything a binding change touches now exists. Startup does not wait for this.
-  void botSpaceAccess.followAll();
+  void botSpaceAccess.followAll().then(() => botCapabilities.followAll());
   // Every record that makes a conversation a Bot's, for guards such as shared chat.
   const isBotChat = createBotChatCheck({
     enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
@@ -2061,7 +2429,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     coordinator: (agentId) => botsCoordinator.identify(agentId),
   });
   return {
+    assertBotHandoffRule,
     isBotChat,
+    ingestConnectorEvent: (event: ConnectorEventInput) => botsConnectorEvents.ingest(event),
     botsPagesHost,
     botsRuntime,
     botsRunSchedules,

@@ -13,6 +13,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botLook): the host stores the global Bot look in the Bots feature directory.
     // Viewer and agent sessions never see it; absent hosts keep the device cache.
     botLook: session.allowsBotCapability("bots"),
+    // COMPAT(botCapabilityDefaults): the host applies a Bot's switches to its existing chats.
+    botCapabilityDefaults: session.allowsBotCapability("botCapabilityDefaults"),
     // COMPAT(botPetLibrary): the host stores imported Bot sprite sheets and syncs the Bot icon.
     botPetLibrary: session.allowsBotCapability("pets"),
     // COMPAT(botHandoffNote): the host stores the Bot's one-line hand-off note with its document.
@@ -21,12 +23,19 @@ export function botsSessionFeatureFlags(session: {
     botHandoffNote:
       session.allowsBotCapability("bots") &&
       session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
+    // COMPAT(botCallRules): the host stores "call me when" rules and reminds the Bot of them.
+    botCallRules:
+      session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,
     // COMPAT(botTracking, ADR-0179): the host keeps the Owner's page Trackings.
     botTracking: session.allowsBotCapability("tracking"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.
     agUiProviders: session.allowsBotCapability("agUi"),
     // COMPAT(botRoomTranscript, ADR-0186): the host reads one attributed transcript for a Project room.
     botRoomTranscript: session.allowsBotCapability("roomTranscript"),
+    // COMPAT(botRoom): the host runs the shared Project room with per-Bot delivery and status.
+    botRoom: session.allowsBotCapability("room"),
+    // COMPAT(botHandoffRecovery): the host keeps the handoff ledger and Owner recovery actions.
+    botHandoffRecovery: session.allowsBotCapability("handoffRecovery"),
     // COMPAT(eventTriggers, ADR-0184): the host manages the Owner's event triggers.
     eventTriggers: session.allowsBotCapability("eventTriggers"),
     // COMPAT(eventTriggerSenders): added in 0.2.6. The same service holds and enforces the list.
@@ -101,6 +110,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botChatCreation, ADR-0360): this host connects a new Bot chat before its first prompt
     // and creates its chosen run schedule. The same condition the creation step requires.
     botChatCreation: createsBotChats(session),
+    // COMPAT(botHandoffRules): the host keeps and enforces who each Bot may hand work to.
+    botHandoffRules: session.allowsBotCapability("botHandoffRules"),
     // COMPAT(botIsolation): the host honors the chordsBotsOnOwnComputer placement setting.
     // Describes this host build, not the caller, so restricted sessions are not told to update.
     botIsolation: true,
@@ -125,6 +136,8 @@ export function botsSessionFeatureFlags(session: {
     botCurator: session.allowsBotCapability("botCurator"),
     // COMPAT(botImport, ADR-0319): the host previews Bot packages without creating anything.
     botImport: session.allowsBotCapability("botImport"),
+    // COMPAT(botCostHistory): optional owner-only per-Bot daily cost totals.
+    botCostHistory: session.allowsBotCapability("costHistory"),
   };
 }
 

@@ -9,6 +9,7 @@ import type {
   AgentStreamEvent,
 } from "../../../agent-sdk-types.js";
 import { splitMultiSelectAnswer } from "../../question-card-answer.js";
+import type { SessionMcp } from "./session-mcp.js";
 import { isOpenCodeNotFound } from "../http-error.js";
 
 // OpenCode drops a pending request without a reply event when the tool call that asked is
@@ -28,6 +29,7 @@ export class SessionPermissions {
     private readonly id: string,
     private readonly config: AgentSessionConfig,
     private readonly emit: (event: AgentStreamEvent) => void,
+    private readonly mcp?: Pick<SessionMcp, "identify">,
   ) {}
   observe(event: import("@opencode/client").OpenCodeEvent) {
     if (event.type === "permission.replied") {
@@ -124,11 +126,13 @@ export class SessionPermissions {
         continue;
       }
       if (this.pending.has(request.id)) continue;
+      const mcp = this.mcp?.identify(request.action);
       const pending: AgentPermissionRequest = {
         id: request.id,
         provider: "opencode",
         kind: "tool",
         name: request.action,
+        ...(mcp ? { mcp } : {}),
         description: request.message ?? request.resources.join("\n"),
         actions: [
           { id: "once", label: "Allow once", behavior: "allow" },

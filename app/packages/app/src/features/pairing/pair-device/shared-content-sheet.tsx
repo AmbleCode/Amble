@@ -696,7 +696,9 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
     borderColor: theme.colors.border,
   },
-  lifetime: { flexGrow: 1, flexShrink: 1 },
+  // The minimum width moves the buttons below on a phone; native layout otherwise
+  // keeps them on this line and squeezes the text into a few letters' width.
+  lifetime: { flexGrow: 1, flexShrink: 1, minWidth: 220 },
   linkInput: { flexGrow: 1, flexBasis: 160, minWidth: 0 },
   linkCard: {
     gap: theme.spacing[2],

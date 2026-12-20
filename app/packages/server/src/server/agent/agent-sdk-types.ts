@@ -9,6 +9,7 @@ import {
   type AgentProviderNotice,
   type AgentTaskItem,
   type JsonValue,
+  type McpToolIdentity,
   type ProviderOptions,
   type ProviderSwitchContextSummary,
   type ProviderSwitchTimelineItem,
@@ -39,6 +40,7 @@ export type {
   AgentOptionToggleControl,
   AgentProviderNotice,
   AgentTaskItem,
+  McpToolIdentity,
   ProviderSwitchContextSummary,
   ProviderSwitchTimelineItem,
 };
@@ -47,6 +49,11 @@ export type AgentProvider = string;
 
 export interface AgentMetadata {
   [key: string]: unknown;
+}
+
+export interface McpToolFilter {
+  include?: string[];
+  exclude?: string[];
 }
 
 /**
@@ -62,6 +69,8 @@ export interface McpStdioServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -76,6 +85,8 @@ export interface McpHttpServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -90,6 +101,8 @@ export interface McpSseServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -342,6 +355,8 @@ export interface AgentRunOptions {
   assertRemoteExecutionAuthority?: () => Promise<void>;
   /** Host-stamped current caller for execution-host terminal authorization; never a wire field. */
   remoteExecutionActor?: { kind: "owner" };
+  /** Host-only run metadata: file attachments a peer message carried; never forwarded to providers. */
+  submittedAttachments?: readonly AgentAttachment[];
   /** Cancels pending image validation, not an independently running provider turn. */
   imageValidationSignal?: AbortSignal;
   /** Session/revocation lifetime for admitted image files, independent of socket attachment. */
@@ -382,6 +397,8 @@ export interface AgentUsage {
   totalCostUsd?: number;
   contextWindowMaxTokens?: number;
   contextWindowUsedTokens?: number;
+  /** Epoch seconds until which the prompt cache holds the chat's prompt (0: cold). */
+  promptCacheWarmUntil?: number;
 }
 
 export const TOOL_CALL_ICON_NAMES = [
@@ -506,6 +523,7 @@ interface ToolCallBase {
   type: "tool_call";
   callId: string;
   name: string;
+  mcp?: McpToolIdentity;
   detail: ToolCallDetail;
   metadata?: Record<string, unknown>;
   /** Set when the row is a delivered agent message rather than a provider tool call. */
@@ -711,6 +729,7 @@ export interface AgentPermissionRequest {
   id: string;
   provider: AgentProvider;
   name: string;
+  mcp?: McpToolIdentity;
   kind: AgentPermissionRequestKind;
   title?: string;
   description?: string;
@@ -1315,6 +1334,12 @@ export interface AgentClient {
     options: FetchCatalogOptions,
     context?: ProviderRefreshContext,
   ): Promise<ProviderCatalog>;
+  /**
+   * The permission modes, for a provider whose modes never depend on its runtime, account or
+   * project. Reading them starts nothing, so a caller that needs only modes can skip model
+   * discovery. Omit it when any mode has to be discovered.
+   */
+  readonly fixedModes?: readonly AgentMode[];
   /** Apply provider-owned defaults to a model supplied through provider configuration. */
   resolveConfiguredModel?(model: AgentModelDefinition): AgentModelDefinition;
   resolveDefaultModeId?(input: ResolveAgentDefaultModeInput): Promise<string | undefined>;

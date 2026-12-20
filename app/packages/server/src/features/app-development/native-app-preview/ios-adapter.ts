@@ -89,6 +89,8 @@ export interface IosPreviewLaunchRequest {
   /** Expo previews embed JavaScript in a simulator Release build. No store publication. */
   bundleJavaScript?: boolean;
   simulatorPlatform?: "ios" | "watchos";
+  /** CarPlay entitlements reach a simulator only in a locally signed build. */
+  carPlay?: boolean;
   signal?: AbortSignal;
   timeoutMs?: number;
   phase?(value: "building" | "installing" | "launching"): void;
@@ -202,6 +204,14 @@ function parseBuildSettings(
   }
 }
 
+/** "-" is Xcode's ad-hoc "Sign to Run Locally"; it needs no team or certificate. */
+function simulatorSigning(carPlay = false) {
+  const env = { CODE_SIGNING_ALLOWED: carPlay ? "YES" : "NO", CODE_SIGNING_REQUIRED: "NO" };
+  const signingArgs = Object.entries(env).map(([name, value]) => `${name}=${value}`);
+  if (carPlay) signingArgs.push("CODE_SIGN_IDENTITY=-");
+  return { env, signingArgs };
+}
+
 async function prepareIosBuildRequest(
   request: IosPreviewLaunchRequest,
   pathGateway: IosPreviewPathGateway,
@@ -257,7 +267,7 @@ async function prepareIosBuildRequest(
     watchos: { label: "watchOS", sdk: "watchsimulator" },
   }[request.simulatorPlatform ?? "ios"];
   const destination = `platform=${simulator.label} Simulator,id=${request.simulatorId}`;
-  const env = { CODE_SIGNING_ALLOWED: "NO", CODE_SIGNING_REQUIRED: "NO" };
+  const { env, signingArgs } = simulatorSigning(request.carPlay);
   const commonArgs = [
     project.flag,
     path.resolve(request.projectRoot, project.path),
@@ -271,8 +281,7 @@ async function prepareIosBuildRequest(
     destination,
     "-derivedDataPath",
     request.artifactRoot,
-    "CODE_SIGNING_ALLOWED=NO",
-    "CODE_SIGNING_REQUIRED=NO",
+    ...signingArgs,
   ];
   return { signal, timeoutMs, abort, env, commonArgs };
 }

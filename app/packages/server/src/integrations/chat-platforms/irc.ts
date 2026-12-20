@@ -5,6 +5,7 @@ import {
   createLifecycle,
   defaultDelay,
   stripMarkdown,
+  survivesStripMarkdown,
   type ExtraPlatformFactory,
 } from "./extra-common.js";
 import { createAddressBook } from "./address-book.js";
@@ -100,6 +101,11 @@ export function ircChunks(value: string, limit = CHUNK_BYTES): string[] {
   return out;
 }
 
+/** One message is cut after {@link MAX_LINES}; an approval card adds its title and reply lines. */
+export function ircShowsWhole(detail: string): boolean {
+  return survivesStripMarkdown(detail) && ircChunks(detail).length <= MAX_LINES - 4;
+}
+
 /**
  * IRC over TLS (ADR-0218). Portions Copyright (c) 2025 Nous Research (MIT):
  * TLS connect, optional PASS, NICK and USER, NickServ identify, join the
@@ -117,7 +123,7 @@ export const createIrcTransport: ExtraPlatformFactory = (options, deps) => {
   const connect = deps.irc?.connectTls ?? connectIrcTls;
   const wait = deps.sleep ?? defaultDelay;
   const now = deps.now ?? Date.now;
-  const life = createLifecycle(options);
+  const life = createLifecycle(options, { shows: ircShowsWhole });
   const signal = life.signal;
   const startedAt = now();
   // Channel names compare without regard to case.

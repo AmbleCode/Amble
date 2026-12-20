@@ -1,7 +1,8 @@
-// The new Bots layout (`DESIGN.md` §2): on a wide window the Bot selector and the chat, with the
-// right pane (the shown Bot's panel) beside them only while it has something to show; between 600 and
-// 1099 points the selector and the chat; on a phone the tabs Bots, Chats and Needs you, with a Bot's
-// chat pushed over them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
+// The new Bots layout (`DESIGN.md` §2): on a wide frame the Bot selector and the chat, with the
+// right pane (the shown Bot's panel) beside them only while it has something to show; on a medium
+// frame the selector and the chat; when the frame is too narrow for that (a phone, or a docked app
+// sidebar leaving too little room) the tabs Bots, Chats and Needs you, with a Bot's chat pushed over
+// them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
 // Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
 // composer and agent panel. Beside the selector, Home (`home.tsx`) takes the chat's place while no
 // Bot is open, and opens from the "Messages" heading; a notification's link opens Needs you there.
@@ -19,7 +20,7 @@ import {
 } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { useQueryClient } from "@tanstack/react-query";
-import { useWindowDimensions, View } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { HandoffRecoveryBoard } from "../handoff-recovery";
+import { useMarkBotsSeen } from "../use-bots-unread";
 import { useLinkedChat, type LinkedChat } from "./linked-chat";
 import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
@@ -57,6 +60,7 @@ import { ChatsPlace } from "./chats-place";
 import { BotsHome, BotsHomePage, type BotsHomePageProps } from "./home";
 import { botsColor } from "../kit/tokens";
 import type { SpecialistSettingsGroup } from "../dot-home";
+import type { BotsCompanionRequest, BotsCompanionView } from "../computer/companion-view";
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
@@ -236,14 +240,20 @@ function NeedsYouScreen({
       />
     );
   }
-  return <HostNeedsYou params={params}>{empty}</HostNeedsYou>;
+  return (
+    <HostNeedsYou hostId={hostId} params={params}>
+      {empty}
+    </HostNeedsYou>
+  );
 }
 
 /** Needs you on a host; `children` is what the shared screen shows when it cannot read. */
 function HostNeedsYou({
+  hostId,
   params,
   children,
 }: {
+  hostId: string | null;
   params?: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
@@ -251,6 +261,14 @@ function HostNeedsYou({
   return (
     <View style={styles.fill}>
       <AnswerInChat enabled />
+      {hostId ? (
+        <ScrollView
+          style={styles.needsHandoffs}
+          contentContainerStyle={styles.needsHandoffsContent}
+        >
+          <HandoffRecoveryBoard serverId={hostId} active />
+        </ScrollView>
+      ) : null}
       {shared.only ? null : (
         <View style={styles.fill}>
           <Place view="notifications" params={params}>
@@ -276,17 +294,17 @@ function RightPane({ children }: { children: ReactNode }) {
 }
 
 /** Back from the Bot panel to the chat, where the panel takes the chat's place. */
-function BackToChat({ onPress }: { onPress(): void }) {
+function BackToChat({
+  onPress,
+  testID = "bots-next-bot-panel-back",
+}: {
+  onPress(): void;
+  testID?: string;
+}) {
   const { t } = useBotsStrings();
   return (
     <View style={styles.back}>
-      <Button
-        size="sm"
-        variant="ghost"
-        leftIcon={BACK}
-        onPress={onPress}
-        testID="bots-next-bot-panel-back"
-      >
+      <Button size="sm" variant="ghost" leftIcon={BACK} onPress={onPress} testID={testID}>
         {t("Back to chat")}
       </Button>
     </View>
@@ -306,15 +324,17 @@ function FrameBotPanel({
   hosts,
   shownDraftId,
   size,
+  openCompanion,
   ...rest
 }: Omit<
   ComponentProps<typeof BotPanel>,
-  "hosts" | "shownDraftId" | "group" | "groupKey" | "compact"
+  "hosts" | "shownDraftId" | "group" | "groupKey" | "compact" | "openCompanion"
 > & {
   open: { group?: SpecialistSettingsGroup; key: number } | null;
   hosts?: readonly FrameSettingsHost[];
   shownDraftId?: string | null;
   size: FrameWidth;
+  openCompanion?(view: BotsCompanionView): void;
 }) {
   if (!open) return null;
   return (
@@ -325,6 +345,7 @@ function FrameBotPanel({
       group={open.group}
       groupKey={open.key}
       compact={size === "compact"}
+      openCompanion={openCompanion}
     />
   );
 }
@@ -493,8 +514,15 @@ function FrameBody({
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  const { width } = useWindowDimensions();
-  const size: FrameWidth = frameWidth(width, compact);
+  const { width: windowWidth } = useWindowDimensions();
+  // The app's own sidebar is not part of the frame's width. Measure the frame itself: a 800px
+  // window with the docked Projects sidebar only gives Bots about 420px, not 800.
+  const [frameWidthPx, setFrameWidthPx] = useState(windowWidth);
+  const onFrameLayout = useCallback((event: { nativeEvent: { layout: { width: number } } }) => {
+    const next = Math.round(event.nativeEvent.layout.width);
+    if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
+  }, []);
+  const size: FrameWidth = frameWidth(frameWidthPx, compact);
   const { stack } = useSharedNavigation();
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
@@ -528,6 +556,9 @@ function FrameBody({
   }, []);
   /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
   const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
+  /** A companion view the Bot panel or settings asked the chat beside it to show. */
+  const [companionRequest, setCompanionRequest] = useState<BotsCompanionRequest | null>(null);
+  const companionSequence = useRef(0);
   const dataRef = useRef(data);
   dataRef.current = data;
   useEffect(() => {
@@ -650,6 +681,25 @@ function FrameBody({
     }
     setChatsOpen(false);
   }, []);
+  const requestCompanion = useCallback(
+    (id: string, view: BotsCompanionView) => {
+      leaveRoutines();
+      setBotId(id);
+      setChatPushed(true);
+      setHome(null);
+      setPanel(null);
+      companionSequence.current += 1;
+      setCompanionRequest({
+        key: `companion:${companionSequence.current}`,
+        dotId: id,
+        view,
+      });
+    },
+    [leaveRoutines],
+  );
+  const consumeCompanionRequest = useCallback((key: string) => {
+    setCompanionRequest((current) => (current?.key === key ? null : current));
+  }, []);
   const showBot = useCallback(
     (id: string) => {
       leaveRoutines();
@@ -723,6 +773,26 @@ function FrameBody({
     panel,
     uncover: closePanel,
   });
+  useMarkBotsSeen(data, home ? null : shownDotId, room.project?.id ?? null);
+  // The chat header's sidebar button closes the project settings when they are the sidebar shown,
+  // and closes both when the Bot panel sits over them.
+  const showChatSettings = useCallback(
+    (dotId: string, group?: SpecialistSettingsGroup) => {
+      if (!group && room.project && dot && dotId === dot.id) {
+        if (panel?.dotId === dotId) {
+          closePanel();
+          room.close();
+          return;
+        }
+        if (room.shown) {
+          room.close();
+          return;
+        }
+      }
+      showBotPanel(dotId, group);
+    },
+    [closePanel, dot, panel, room, showBotPanel],
+  );
   const openRoom = useCallback(
     (projectId: string) => showChatRoute({ kind: "open-room", projectId }),
     [showChatRoute],
@@ -881,13 +951,15 @@ function FrameBody({
       loading={loading}
       size={size}
       onBack={onBack}
-      showBotPanel={showBotPanel}
+      showBotPanel={showChatSettings}
       panelOpen={Boolean(panelFor(target))}
       chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
       onChatRequestApplied={consumeChatRequest}
       onShownChat={showShownChat}
       textRequest={textRequest?.dotId === target.id ? textRequest : undefined}
       onTextRequestApplied={consumeTextRequest}
+      companionRequest={companionRequest?.dotId === target.id ? companionRequest : undefined}
+      onCompanionRequestApplied={consumeCompanionRequest}
     />
   );
   // The shown Bot's panel: beside the chat on a wide window, else in its place with Back to chat.
@@ -907,10 +979,12 @@ function FrameBody({
       showUpkeep={showUpkeep}
       notify={setNotice}
       top={top}
+      openCompanion={(view) => requestCompanion(target.id, view)}
     />
   );
   const backToChat = <BackToChat onPress={closePanel} />;
-  const roomPaneFor = () =>
+  const backFromRoom = <BackToChat onPress={room.close} testID="bots-next-room-back" />;
+  const roomPaneFor = (top?: ReactNode) =>
     room.project && room.shown ? (
       <RoomPane
         data={data}
@@ -922,6 +996,7 @@ function FrameBody({
         openRoom={openRoom}
         openChat={openBotChat}
         notify={setNotice}
+        top={top}
         close={room.close}
       />
     ) : null;
@@ -961,7 +1036,7 @@ function FrameBody({
   const chatWithPanel = (target: Dot, onBack?: () => void) => {
     let shown: ReactNode = null;
     if (size !== "wide") {
-      shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor();
+      shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor(backFromRoom);
     }
     const chat = chatPlace(target, onBack);
     return (
@@ -983,7 +1058,7 @@ function FrameBody({
       if (newChatOpen) place = newChatPlace;
       else if (upkeepOpen) place = upkeepPlace;
       return (
-        <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
           <WindowControlsStrip testID={PLACE_STRIP} />
           {noticeRow}
           <View style={styles.fill}>{place}</View>
@@ -992,7 +1067,7 @@ function FrameBody({
     }
     if (chatPushed && dot) {
       return (
-        <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
           <BotSettingsSwipeSurface enabled={!panelFor(dot) && !room.shown} onOpen={swipeOpenPanel}>
             {chatWithPanel(dot, back)}
           </BotSettingsSwipeSurface>
@@ -1000,7 +1075,7 @@ function FrameBody({
       );
     }
     return (
-      <View style={styles.root} testID={`bots-next-frame-${size}`}>
+      <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         <WindowControlsStrip testID={PLACE_STRIP} />
         {noticeRow}
         <View style={styles.fill}>
@@ -1034,7 +1109,7 @@ function FrameBody({
   const besideBody = () => {
     const beside = size === "wide" ? besideChat() : null;
     return (
-      <View style={styles.root} testID={`bots-next-frame-${size}`}>
+      <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         {noticeRow}
         <View style={styles.row}>
           <BotsColumn {...column} />
@@ -1132,6 +1207,8 @@ const styles = StyleSheet.create((theme) => ({
   row: { flex: 1, minHeight: 0, flexDirection: "row" },
   fill: { flex: 1, minHeight: 0 },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
+  needsHandoffs: { flexGrow: 0, maxHeight: 360 },
+  needsHandoffsContent: { paddingHorizontal: theme.spacing[4], paddingTop: theme.spacing[4] },
   place: { flex: 1, minWidth: 0, minHeight: 0 },
   hidden: { display: "none" },
   back: {

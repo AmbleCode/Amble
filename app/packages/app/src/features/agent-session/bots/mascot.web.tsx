@@ -1,29 +1,33 @@
-import { Asset } from "expo-asset";
-import { mascotAssetForIdentity } from "./mascot-characters";
+import type { SharedValue } from "react-native-reanimated";
 import { useMascotChoice } from "./mascot-choice";
 import { useMascotState } from "./mascot-status";
 import {
   AnimatedPet,
-  OrbMascot,
+  GradientBall,
   useBotLookSource,
   type DrawableBotLookId,
 } from "@/features/agent-session/bots/pets";
 
-const mascotStyle = { objectFit: "contain" as const };
 export function DotMascot({
   identity,
   small = false,
   size,
   choice,
   look,
+  still = false,
+  voiceLevel,
 }: {
   identity: string;
   small?: boolean;
   size?: number;
-  /** An explicit character id; otherwise the bot's saved choice, then the automatic pick. */
+  /** An explicit saved choice; otherwise the bot's saved choice, then its default ball. */
   choice?: string;
-  /** Draw with this look instead of the global one (the picker previews pets, never orbs). */
+  /** Draw with this look instead of the global one (the picker previews the Bot's own look). */
   look?: DrawableBotLookId;
+  /** Hold the resting frame: for small icons in long lists. */
+  still?: boolean;
+  /** Live voice amplitude (0–1) during a call, forwarded to the gradient ball. */
+  voiceLevel?: SharedValue<number>;
 }) {
   const saved = useMascotChoice(identity);
   const chosen = choice ?? saved;
@@ -32,25 +36,23 @@ export function DotMascot({
   const dimension = size ?? (small ? 28 : 68);
   if (source.kind === "sheet" || source.kind === "catalog") {
     const { pet } = source;
-    return <AnimatedPet spritesheetUrl={pet.spritesheetUrl} state={petState} size={dimension} />;
+    return (
+      <AnimatedPet
+        spritesheetUrl={pet.spritesheetUrl}
+        state={petState}
+        size={dimension}
+        still={still}
+      />
+    );
   }
-  if (source.kind === "orb") {
-    return <OrbMascot paletteIndex={source.paletteIndex} size={dimension} state={petState} />;
-  }
-  // A pet that is not on the offered list shows the automatic character, never a blank.
-  const asset = mascotAssetForIdentity(
-    identity,
-    source.kind === "character" ? source.choice : undefined,
-  ) as number | string;
-  const uri = typeof asset === "string" ? asset : Asset.fromModule(asset).uri;
   return (
-    <img
-      src={uri}
-      alt=""
-      width={dimension}
-      height={dimension}
-      draggable={false}
-      style={mascotStyle}
+    <GradientBall
+      colors={source.colors}
+      size={dimension}
+      seed={source.seed}
+      state={petState}
+      still={still}
+      voiceLevel={voiceLevel}
     />
   );
 }

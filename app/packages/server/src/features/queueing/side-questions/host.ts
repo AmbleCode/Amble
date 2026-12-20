@@ -8,6 +8,9 @@ import {
 } from "../../agent-session/agent-goals/index.js";
 import type { SourceWorkerDependencies } from "../../models/remote-models/index.js";
 import { SideQuestions } from "./service.js";
+import { SuggestedReplies } from "../suggested-replies/index.js";
+import { DraftGuesses } from "../draft-guesses/index.js";
+import { PromptSuggestions } from "../prompt-suggestions/index.js";
 import type { BusyBehaviorStore } from "./preferences.js";
 
 export interface AgentAssistsOptions {
@@ -25,29 +28,44 @@ export function createAgentAssists(
     if (!options.source) throw new Error("SIDE_QUESTION_UNAVAILABLE");
     return options.source(principalId);
   };
+  const readAssistAgent = (id: string) => {
+    const agent = manager.getAgent(id);
+    return agent &&
+      (agent.lifecycle === "running" || agent.lifecycle === "idle") &&
+      !agent.internal &&
+      !agent.config.remoteInference &&
+      agent.config.model &&
+      agent.workspaceId
+      ? {
+          identity: agent.session,
+          provider: agent.provider,
+          model: agent.config.model,
+          cwd: agent.cwd,
+          workspaceId: agent.workspaceId,
+        }
+      : null;
+  };
+  const recentAssistRows = async (id: string) =>
+    (await manager.fetchTimeline(id, { direction: "tail", limit: 80 })).rows.map((row) => row.item);
   const sideQuestions = new SideQuestions({
     source,
-    read: (id) => {
-      const agent = manager.getAgent(id);
-      return agent &&
-        (agent.lifecycle === "running" || agent.lifecycle === "idle") &&
-        !agent.internal &&
-        !agent.config.remoteInference &&
-        agent.config.model &&
-        agent.workspaceId
-        ? {
-            identity: agent.session,
-            provider: agent.provider,
-            model: agent.config.model,
-            cwd: agent.cwd,
-            workspaceId: agent.workspaceId,
-          }
-        : null;
-    },
-    recent: async (id) =>
-      (await manager.fetchTimeline(id, { direction: "tail", limit: 80 })).rows.map(
-        (row) => row.item,
-      ),
+    read: readAssistAgent,
+    recent: recentAssistRows,
+  });
+  const suggestedReplies = new SuggestedReplies({
+    source,
+    read: readAssistAgent,
+    recent: recentAssistRows,
+  });
+  const draftGuesses = new DraftGuesses({
+    source,
+    read: readAssistAgent,
+    recent: recentAssistRows,
+  });
+  const promptSuggestions = new PromptSuggestions({
+    source,
+    read: readAssistAgent,
+    recent: recentAssistRows,
   });
   const principalId = (callerAgentId?: string, explicit?: string) => {
     if (explicit) return explicit;
@@ -130,7 +148,95 @@ export function createAgentAssists(
   };
   return {
     hasBusyPreferences: Boolean(options.preferences),
-    close: () => sideQuestions.close(),
+    close: () => {
+      sideQuestions.close();
+      suggestedReplies.close();
+      draftGuesses.close();
+      promptSuggestions.close();
+    },
+    async suggestReplies(
+      agentId: string,
+      admission?: AgentRunOptions,
+      callerAgentId?: string,
+      signal?: AbortSignal,
+    ) {
+      const pid = principalId(callerAgentId, admission?.restartPrincipalId);
+      const target = manager.getAgent(agentId);
+      if (!target || !options.authorizeGoal) throw new Error("SUGGESTED_REPLIES_UNAVAILABLE");
+      const guard = await options.authorizeGoal(target, pid);
+      const original = authority(agentId, callerAgentId, admission);
+      const assertCurrent = async () => {
+        await original();
+        await guard.assertAdmissionCurrent?.();
+        guard.assertCanRun?.();
+      };
+      return suggestedReplies.ask({
+        agentId,
+        principalId: pid,
+        assertCurrent,
+        assertCurrentSync: () => {
+          admission?.assertCanRun?.();
+          guard.assertCanRun?.();
+        },
+        signal,
+      });
+    },
+    async guessDraft(
+      agentId: string,
+      draft: string,
+      admission?: AgentRunOptions,
+      callerAgentId?: string,
+      signal?: AbortSignal,
+    ) {
+      const pid = principalId(callerAgentId, admission?.restartPrincipalId);
+      const target = manager.getAgent(agentId);
+      if (!target || !options.authorizeGoal) throw new Error("DRAFT_GUESSES_UNAVAILABLE");
+      const guard = await options.authorizeGoal(target, pid);
+      const original = authority(agentId, callerAgentId, admission);
+      const assertCurrent = async () => {
+        await original();
+        await guard.assertAdmissionCurrent?.();
+        guard.assertCanRun?.();
+      };
+      return draftGuesses.guess({
+        agentId,
+        draft,
+        principalId: pid,
+        assertCurrent,
+        assertCurrentSync: () => {
+          admission?.assertCanRun?.();
+          guard.assertCanRun?.();
+        },
+        signal,
+      });
+    },
+    async suggestPrompt(
+      agentId: string,
+      admission?: AgentRunOptions,
+      callerAgentId?: string,
+      signal?: AbortSignal,
+    ) {
+      const pid = principalId(callerAgentId, admission?.restartPrincipalId);
+      const target = manager.getAgent(agentId);
+      if (!target || !options.authorizeGoal) throw new Error("PROMPT_SUGGESTIONS_UNAVAILABLE");
+      const guard = await options.authorizeGoal(target, pid);
+      const original = authority(agentId, callerAgentId, admission);
+      const assertCurrent = async () => {
+        await original();
+        await guard.assertAdmissionCurrent?.();
+        guard.assertCanRun?.();
+      };
+      return promptSuggestions.suggest({
+        agentId,
+        principalId: pid,
+        assertCurrent,
+        assertCurrentSync: () => {
+          admission?.assertCanRun?.();
+          guard.assertCanRun?.();
+        },
+        signal,
+      });
+    },
     async ask(
       agentId: string,
       question: string,

@@ -45,6 +45,14 @@ export interface EngineBridgeSession {
   onMessage(listener: (message: EngineBridgeInbound) => void): () => void;
 }
 
+type AgentDesktopCommand =
+  | import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest
+  | import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest;
+
+const isAgentDesktopCommand = (message: EngineBridgeInbound): message is AgentDesktopCommand =>
+  message.type === "stream.engine.snapshot.request" ||
+  message.type === "stream.engine.agent-input.request";
+
 /** Runs daemon commands against the local engine. Owns daemon-id mapping. */
 export interface EngineCommandSink {
   updateBitrate?(
@@ -55,6 +63,9 @@ export interface EngineCommandSink {
   clipboard?(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineClipboardRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeClipboardResult>;
+  agentInput?(
+    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeAgentInputResult>;
   snapshot?(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult>;
@@ -228,8 +239,8 @@ export class StreamEngineBridge {
       await this.handleClipboard(message);
       return;
     }
-    if (message.type === "stream.engine.snapshot.request") {
-      await this.handleSnapshot(message);
+    if (isAgentDesktopCommand(message)) {
+      await this.handleAgentDesktop(message);
       return;
     }
     if (message.type === "stream.engine.bitrate.request") {
@@ -292,6 +303,30 @@ export class StreamEngineBridge {
       this.session.send({
         type: "stream.engine.bitrate.response",
         payload: { requestId: message.requestId, sessionId: message.sessionId, result },
+      });
+  }
+
+  /** The two commands of an agent's screen session: one still frame, or one action. */
+  private handleAgentDesktop(message: AgentDesktopCommand): Promise<void> {
+    return message.type === "stream.engine.snapshot.request"
+      ? this.handleSnapshot(message)
+      : this.handleAgentInput(message);
+  }
+
+  private async handleAgentInput(
+    message: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<void> {
+    const generation = this.generation;
+    const result = (await this.engine
+      .agentInput?.(message)
+      .catch(() => ({ status: "unavailable" as const, reason: "failed" as const }))) ?? {
+      status: "unavailable" as const,
+      reason: "unsupported" as const,
+    };
+    if (this.unsubscribe && generation === this.generation)
+      this.session.send({
+        type: "stream.engine.agent-input.response",
+        payload: { requestId: message.requestId, sourceId: message.sourceId, result },
       });
   }
 

@@ -82,6 +82,16 @@ final class WatchProblemLogTests: XCTestCase {
     XCTAssertNil(log.nextBatch())
   }
 
+  func testClearingOneKindLeavesOthers() {
+    let file = temporaryFile()
+    defer { try? FileManager.default.removeItem(at: file) }
+    let log = WatchProblemLog(fileURL: file)
+    log.record("call", code: "START")
+    log.record("voice", code: "START")
+    log.clear(kind: "call")
+    XCTAssertEqual(log.recent(limit: 10).map(\.kind), ["voice"])
+  }
+
   func testALineOnItsWayIsNeverPutInASecondBatch() throws {
     let file = temporaryFile()
     defer { try? FileManager.default.removeItem(at: file) }

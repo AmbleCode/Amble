@@ -2,7 +2,6 @@ import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { getServerId } from "../support/helpers/server-id";
-import { chooseFromAccountMenu } from "../support/helpers/quick-access";
 
 test.use({ e2eSidebarRows: ["activity"] });
 
@@ -95,7 +94,7 @@ test("Activity exposes its filters and is reachable from both Guided and Develop
   // The real sidebar Activity row reaches the same screen in Developer.
   await page.goto("/");
   await gotoAppShell(page);
-  await chooseFromAccountMenu(page, "sidebar-activity");
+  await visible(page, "sidebar-activity").click();
   await expect(page).toHaveURL(/\/activity/);
   await expect(visible(page, "activity-screen")).toBeVisible();
 });

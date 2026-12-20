@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { isIncomingCallSetting, type IncomingCallSetting } from "./incoming";
 
 interface IncomingCallPrefsState {
-  /** By Bot id. A missing Bot is Off. */
+  /** By Bot id. A missing Bot follows its call rules: Ring with any, else Off. */
   settings: Record<string, IncomingCallSetting>;
   setSetting(botId: string, setting: IncomingCallSetting): void;
 }
@@ -15,14 +15,8 @@ export const useIncomingCallPrefsStore = create<IncomingCallPrefsState>()(
     (set) => ({
       settings: {},
       setSetting: (botId, setting) =>
-        set((current) => {
-          if (setting === "off") {
-            if (!(botId in current.settings)) return current;
-            const { [botId]: _removed, ...rest } = current.settings;
-            return { settings: rest };
-          }
-          return { settings: { ...current.settings, [botId]: setting } };
-        }),
+        // Off is kept too: it outranks the Bot's call rules.
+        set((current) => ({ settings: { ...current.settings, [botId]: setting } })),
     }),
     {
       name: "bot-incoming-calls",
@@ -34,7 +28,7 @@ export const useIncomingCallPrefsStore = create<IncomingCallPrefsState>()(
         const settings: Record<string, IncomingCallSetting> = {};
         if (raw && typeof raw === "object")
           for (const [botId, value] of Object.entries(raw as Record<string, unknown>))
-            if (isIncomingCallSetting(value) && value !== "off") settings[botId] = value;
+            if (isIncomingCallSetting(value)) settings[botId] = value;
         return { ...current, settings };
       },
     },

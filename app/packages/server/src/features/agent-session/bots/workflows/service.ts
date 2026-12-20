@@ -18,6 +18,8 @@ import {
   slackPrivatePrincipal,
   type SlackChatPreparation,
 } from "../../../chat-agents/slack-agent/index.js";
+import { botReply, namedBot } from "../../../chat-agents/channel-rooms/index.js";
+import type { ChannelRoom } from "@getpaseo/protocol/channel-rooms";
 import {
   MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,
@@ -825,6 +827,90 @@ export class BotsWorkflowsService {
     }
   }
 
+  private replyBinding(connection: SlackAgentConnectionConfig, job: SlackInboundJob) {
+    return this.serial(async () => {
+      await this.load();
+      return this.binding(connection, job);
+    });
+  }
+  /** Unmentioned messages only reach a classifier for an enabled, approved owner message. */
+  private unmentionedDecisionEligible(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+  ): boolean {
+    return (
+      connection.enabled &&
+      connection.chatEnabled &&
+      connection.userId === job.userId &&
+      connection.installationId === job.installationId &&
+      connection.teamId === job.teamId &&
+      job.operation === "message" &&
+      (job.source ?? "message") === "message" &&
+      (job.actorKind ?? "user") === "user" &&
+      connection.channels.some((channel) => channel.channelId === job.channelId)
+    );
+  }
+  private async whenToSpeakRoom(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+  ): Promise<ChannelRoom | null> {
+    try {
+      return (
+        (await this.ports.rooms?.get({
+          surface: "slack",
+          connectionId: connection.connectionId,
+          channelId: job.channelId,
+        })) ?? null
+      );
+    } catch {
+      return null;
+    }
+  }
+  private assertReplyCurrent(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    binding: Binding | undefined,
+    signal: AbortSignal,
+  ) {
+    signal.throwIfAborted();
+    if (
+      this.blocked(connection.connectionId, job.channelId) ||
+      (binding && !this.live(connection, job, binding, conversation)) ||
+      (!binding && this.state.enrollments.some((entry) => entry.agentId === conversation.agentId))
+    )
+      throw new SlackHostError("SLACK_RESOURCE_DENIED");
+  }
+  private async classifyWhenNeeded(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    binding: Binding | undefined,
+    room: ChannelRoom,
+    classify: NonNullable<BotsWorkflowsPorts["classifyReply"]>,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    const specialist = binding
+      ? (namedBot(job.text, [binding.specialist, ...room.bots]) ?? binding.specialist)
+      : undefined;
+    try {
+      const decided = await classify({
+        agentId: conversation.agentId,
+        botName: specialist?.name ?? "Amble",
+        text: job.text,
+        guidance: room.whenToSpeak?.guidance ?? "",
+        providerHint: connection.provider,
+        ...(connection.model ? { modelHint: connection.model } : {}),
+        signal,
+        assertCurrent: () =>
+          this.assertReplyCurrent(connection, job, conversation, binding, signal),
+      });
+      return decided === true;
+    } catch {
+      return false;
+    }
+  }
+
   wrapSlackExecution(base: SlackExecution): SlackExecution {
     const wrapped: SlackExecution = {
       supportsChat: (provider) => base.supportsChat(provider),
@@ -958,9 +1044,20 @@ export class BotsWorkflowsService {
         try {
           await runtime?.assertCurrent();
           check();
+          // A channel with a tools review keeps its one Bot: the grant names that Bot.
+          const room = binding.toolGrant
+            ? null
+            : ((await this.ports.rooms?.get({
+                surface: "slack",
+                connectionId: connection.connectionId,
+                channelId: job.channelId,
+              })) ?? null);
+          const extras = room?.bots ?? [];
+          const named = namedBot(job.text, [binding.specialist, ...extras]);
+          const specialist = named ?? binding.specialist;
           const text = [
-            `Bot: ${binding.specialist.name}`,
-            `Owner-shared specialist instructions:\n${binding.specialist.instructions}`,
+            `Bot: ${specialist.name}`,
+            `Owner-shared specialist instructions:\n${specialist.instructions}`,
             `Slack message (user content):\n${job.text}`,
           ].join("\n\n");
           const result = await base.run.call(
@@ -975,7 +1072,9 @@ export class BotsWorkflowsService {
           );
           await runtime?.assertCurrent();
           check();
-          return result;
+          return extras.length
+            ? { ...result, text: botReply(specialist.name, result.text) }
+            : result;
         } finally {
           this.active.delete(activeKey);
           signal.removeEventListener("abort", stop);
@@ -983,6 +1082,82 @@ export class BotsWorkflowsService {
           runtime?.release();
         }
       },
+      shouldReply: async (connection, job, conversation, signal) => {
+        if (base.shouldReply && !(await base.shouldReply(connection, job, conversation, signal)))
+          return false;
+        const binding = await this.replyBinding(connection, job);
+        if (
+          this.blocked(connection.connectionId, job.channelId) ||
+          (await this.ports.persistence.loadRetirement("agent", conversation.agentId))
+        )
+          return false;
+        if (binding && !this.live(connection, job, binding, conversation)) return false;
+        // Mentioned messages, and channels with the default off setting, keep existing behavior.
+        if (job.mentioned !== false) return true;
+        if (!this.unmentionedDecisionEligible(connection, job)) return false;
+        const room = await this.whenToSpeakRoom(connection, job);
+        if (room?.whenToSpeak?.mode !== "when-needed") return false;
+        const classify = this.ports.classifyReply;
+        if (!classify) return false;
+        return this.classifyWhenNeeded(
+          connection,
+          job,
+          conversation,
+          binding,
+          room,
+          classify,
+          signal,
+        );
+      },
+      ...(base.steer
+        ? {
+            steer: async (
+              connection: SlackAgentConnectionConfig,
+              job: SlackInboundJob,
+              conversation: SlackConversation,
+              targetJobId: string,
+              signal: AbortSignal,
+              assertLive: () => void,
+            ) => {
+              const binding = await this.serial(async () => {
+                await this.load();
+                return this.binding(connection, job);
+              });
+              if (
+                this.blocked(connection.connectionId, job.channelId) ||
+                (await this.ports.persistence.loadRetirement("agent", conversation.agentId))
+              )
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+              if (!binding) {
+                if (this.state.enrollments.some((entry) => entry.agentId === conversation.agentId))
+                  throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+                return base.steer!(connection, job, conversation, targetJobId, signal, assertLive);
+              }
+              if (!this.live(connection, job, binding, conversation))
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
+              const active = this.active.get(key(connection.connectionId, targetJobId));
+              if (!active || active.agentId !== conversation.agentId)
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
+              await this.assertRuntime(binding);
+              const outcome = await base.steer!(
+                connection,
+                job,
+                conversation,
+                targetJobId,
+                signal,
+                () => {
+                  assertLive();
+                  if (!this.live(connection, job, binding, conversation))
+                    throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+                },
+              );
+              await this.assertRuntime(binding);
+              if (!this.live(connection, job, binding, conversation))
+                throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
+              return outcome;
+            },
+          }
+        : {}),
       cancel: (conversation, expectedJobId) => {
         if (
           !expectedJobId ||

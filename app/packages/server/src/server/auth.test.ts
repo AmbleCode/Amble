@@ -11,6 +11,7 @@ import {
   extractWsBearerToken,
   hashDaemonPassword,
   isAgentMcpRequestAuthorized,
+  isLocalSocketRequest,
   isBearerTokenValidAsync,
   shouldBypassBearerAuth,
 } from "./auth.js";
@@ -119,6 +120,7 @@ describe("agent MCP request authorizer", () => {
         password: undefined,
         capabilityToken: CAPABILITY_TOKEN,
         localCredential: "local-credential",
+        allowLocalCredential: true,
         authorizationHeader,
       });
     expect(await authorize(undefined)).toBe(false);
@@ -146,10 +148,33 @@ describe("agent MCP request authorizer", () => {
           password,
           capabilityToken: CAPABILITY_TOKEN,
           localCredential: "local-credential",
+          allowLocalCredential: true,
           authorizationHeader: "Bearer local-credential",
         }),
       ).toBe(true);
     }
+  });
+
+  test("refuses the local credential from a request that is not local", async () => {
+    expect(
+      await isAgentMcpRequestAuthorized({
+        password: undefined,
+        capabilityToken: CAPABILITY_TOKEN,
+        localCredential: "local-credential",
+        allowLocalCredential: false,
+        authorizationHeader: "Bearer local-credential",
+      }),
+    ).toBe(false);
+  });
+
+  test("treats network peers and forwarded remote clients as not local", () => {
+    const from = (remoteAddress: string, headers: Record<string, string> = {}) =>
+      isLocalSocketRequest({ headers, socket: { remoteAddress } });
+    expect(from("127.0.0.1")).toBe(true);
+    expect(from("::1")).toBe(true);
+    expect(from("192.168.1.20")).toBe(false);
+    expect(from("127.0.0.1", { "x-forwarded-for": "203.0.113.9" })).toBe(false);
+    expect(from("127.0.0.1", { forwarded: "for=203.0.113.9" })).toBe(false);
   });
 
   test("accepts the injected capability token", async () => {
@@ -197,6 +222,7 @@ describe("hello admission", () => {
         credential: { kind: "localCredential", token: "stale" },
         passwordHash: undefined,
         localCredential: "current",
+        allowLocalCredential: true,
       }),
     ).toMatchObject({ admission: { principalId: "owner", authMethod: "unprotected" } });
   });
@@ -207,9 +233,21 @@ describe("hello admission", () => {
         credential: { kind: "localCredential", token: "current" },
         passwordHash: undefined,
         localCredential: "current",
+        allowLocalCredential: true,
       }),
     ).toMatchObject({ admission: { principalId: "owner", authMethod: "local_credential" } });
   });
+  test("refuses a local credential from a relayed or network connection", async () => {
+    expect(
+      await resolveSessionAdmission({
+        credential: { kind: "localCredential", token: "current" },
+        passwordHash: undefined,
+        localCredential: "current",
+        allowLocalCredential: false,
+      }),
+    ).toEqual({ rejection: "incorrect_password" });
+  });
+
   test("accepts a password and current local credential, but rejects old and wrong credentials", async () => {
     const home = await mkdtemp(join(tmpdir(), "paseo-local-auth-"));
     try {
@@ -218,6 +256,7 @@ describe("hello admission", () => {
       const input = {
         passwordHash: CORRECT_PASSWORD_HASH,
         localCredential: second,
+        allowLocalCredential: true,
       };
       expect(
         await resolveSessionAdmission({

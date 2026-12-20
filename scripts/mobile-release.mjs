@@ -139,6 +139,38 @@ export async function iosBuildNumber(client) {
   return nextIosBuildNumber(builds.map((build) => String(build.attributes?.version ?? '')));
 }
 
+// App Store Connect keeps one unreleased version per platform. An older one that is in review or
+// still editable has to be withdrawn and renamed before this version can be submitted.
+const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
+const UNRELEASED_STATES = [...EDITABLE_STATES, 'READY_FOR_REVIEW', 'WAITING_FOR_REVIEW', 'IN_REVIEW'];
+
+async function takeOverStoreVersion(client, app, { version, wait, attempts }) {
+  const submissions = await client.list(
+    `/v1/reviewSubmissions?filter%5Bapp%5D=${app}&filter%5Bplatform%5D=IOS&filter%5Bstate%5D=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10`,
+  );
+  for (const { id } of submissions) {
+    await client.api('PATCH', `/v1/reviewSubmissions/${id}`, {
+      data: { type: 'reviewSubmissions', id, attributes: { canceled: true } },
+    });
+  }
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const versions = await client.list(`/v1/apps/${app}/appStoreVersions?filter%5Bplatform%5D=IOS&limit=20`);
+    const state = (item) => item.attributes?.appVersionState ?? item.attributes?.appStoreState;
+    const pending = versions.find((item) => UNRELEASED_STATES.includes(state(item)));
+    if (!pending) return;
+    if (EDITABLE_STATES.includes(state(pending))) {
+      if (pending.attributes.versionString !== version) {
+        await client.api('PATCH', `/v1/appStoreVersions/${pending.id}`, {
+          data: { type: 'appStoreVersions', id: pending.id, attributes: { versionString: version } },
+        });
+      }
+      return;
+    }
+    await wait(30_000);
+  }
+  throw new Error('The App Store version that was in review did not become editable.');
+}
+
 export async function submitIos(client, { version, build, whatsNew, wait = sleep, attempts = 60 }) {
   const app = await client.appId();
   // Apple processes an upload before it can be attached; this is usually minutes.
@@ -154,6 +186,24 @@ export async function submitIos(client, { version, build, whatsNew, wait = sleep
     await wait(30_000);
   }
   assert.equal(found?.attributes?.processingState, 'VALID', `Build ${build} did not finish processing.`);
+  const betaNotes = await client.list(`/v1/builds/${found.id}/betaBuildLocalizations?limit=50`);
+  const englishBetaNotes = betaNotes.find((localization) => localization.attributes?.locale === 'en-US');
+  if (englishBetaNotes) {
+    await client.api('PATCH', `/v1/betaBuildLocalizations/${englishBetaNotes.id}`, {
+      data: { type: 'betaBuildLocalizations', id: englishBetaNotes.id, attributes: { whatsNew } },
+    });
+  } else {
+    await client.api('POST', '/v1/betaBuildLocalizations', {
+      data: {
+        type: 'betaBuildLocalizations',
+        attributes: { locale: 'en-US', whatsNew },
+        relationships: { build: { data: { type: 'builds', id: found.id } } },
+      },
+    });
+  }
+
+  await takeOverStoreVersion(client, app, { version, wait, attempts });
+
   const versions = await client.list(
     `/v1/apps/${app}/appStoreVersions?filter%5BversionString%5D=${version}&filter%5Bplatform%5D=IOS&limit=5`,
   );
@@ -173,11 +223,11 @@ export async function submitIos(client, { version, build, whatsNew, wait = sleep
     data: { type: 'builds', id: found.id },
   });
   const localizations = await client.list(`/v1/appStoreVersions/${storeVersion.id}/appStoreVersionLocalizations?limit=50`);
-  assert.ok(localizations.length > 0, 'The App Store version has no localizations to describe the update.');
-  for (const localization of localizations)
-    await client.api('PATCH', `/v1/appStoreVersionLocalizations/${localization.id}`, {
-      data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
-    });
+  const englishStoreNotes = localizations.find((localization) => localization.attributes?.locale === 'en-US');
+  assert.ok(englishStoreNotes, 'The App Store version has no en-US localization for the English release notes.');
+  await client.api('PATCH', `/v1/appStoreVersionLocalizations/${englishStoreNotes.id}`, {
+    data: { type: 'appStoreVersionLocalizations', id: englishStoreNotes.id, attributes: { whatsNew } },
+  });
   const submission = (
     await client.api('POST', '/v1/reviewSubmissions', {
       data: {

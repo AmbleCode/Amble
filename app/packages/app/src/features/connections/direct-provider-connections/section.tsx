@@ -33,6 +33,12 @@ import {
 import { assertKeyVerificationIdle, verifySavedProviderKey } from "./verify-key";
 import { useUnifiedAccounts } from "./unified-accounts";
 import { openCodeBucketForSource } from "./opencode-buckets";
+import {
+  emptyOpenRouterRoutingForm,
+  openRouterRoutingFormFromUnknown,
+  openRouterRoutingFromForm,
+  type OpenRouterRoutingFormState,
+} from "./open-router-routing-model";
 
 type NativeProvider = DirectKeyProvider;
 interface DirectProviderConnectionsProps {
@@ -103,7 +109,7 @@ export function DirectProviderConnections({
   );
   const { refresh } = useProvidersSnapshot(serverId);
   const queryClient = useQueryClient();
-  const { patchConfig } = useDaemonConfig(serverId);
+  const { config: daemonConfig, patchConfig } = useDaemonConfig(serverId, ["providers"]);
   const [entries, setEntries] = useState<ProviderKeyEntry[]>([]);
   const [sources, setSources] = useState<NativeProvider[]>(["claude", "codex"]);
   const [listedServerId, setListedServerId] = useState<string | null>(null);
@@ -124,6 +130,9 @@ export function DirectProviderConnections({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
+  const [routingDraft, setRoutingDraft] = useState<OpenRouterRoutingFormState>(() =>
+    emptyOpenRouterRoutingForm(),
+  );
   const [error, setError] = useState("");
   const [unverified, setUnverified] = useState(false);
   const generation = useRef(0);
@@ -169,6 +178,7 @@ export function DirectProviderConnections({
     setEditingId(null);
     setName("");
     setKey("");
+    setRoutingDraft(emptyOpenRouterRoutingForm());
     setUnverified(false);
     const uncertain = pendingKeySave(serverId);
     setUnknownSave(uncertain);
@@ -191,6 +201,7 @@ export function DirectProviderConnections({
     setEntries([]);
     setListedServerId(null);
     setError("");
+    setRoutingDraft(emptyOpenRouterRoutingForm());
     setUnverified(false);
     setLoading(false);
     void load();
@@ -198,6 +209,50 @@ export function DirectProviderConnections({
       generation.current += 1;
     };
   }, [load, serverId]);
+  const openRouterRoutingResult = useMemo(
+    () =>
+      provider === "openrouter"
+        ? openRouterRoutingFromForm(routingDraft)
+        : { config: null, error: null },
+    [provider, routingDraft],
+  );
+  const persistOpenRouterRouting = useCallback(
+    async (input: {
+      provider: NativeProvider | null;
+      savedId?: string;
+      editingExisting: boolean;
+      editingId: string | null;
+      diagnostic: boolean;
+      attempt: KeySaveAttempt;
+      isCurrent: () => boolean;
+    }): Promise<boolean> => {
+      const targetId = input.savedId ?? (input.editingExisting ? input.editingId : null);
+      if (input.provider !== "openrouter" || input.diagnostic || !targetId) return true;
+      try {
+        await patchConfig({
+          providers: {
+            [targetId]: {
+              // An empty object clears routing; the host normalizes no preferences to none.
+              openRouterRouting: openRouterRoutingResult.config ?? {},
+            },
+          },
+        });
+        return true;
+      } catch {
+        if (!input.isCurrent()) return false;
+        forgetKeySave(serverId, input.attempt);
+        setEditingId(targetId);
+        setUnknownSave(null);
+        setKey("");
+        setError(
+          "Key saved, but OpenRouter routing could not be saved. Try again. (PROVIDER_KEY_CHECK_FAILED)",
+        );
+        return false;
+      }
+    },
+    [openRouterRoutingResult, patchConfig, serverId],
+  );
+
   // A save owns its busy state and form close until the selected host changes or the
   // section unmounts. A connection/client identity change re-runs `load`, which must
   // not strand a confirmed save behind a spinner.
@@ -229,6 +284,10 @@ export function DirectProviderConnections({
       })
     )
       return;
+    if (openRouterRoutingResult.error) {
+      setError(openRouterRoutingResult.error);
+      return;
+    }
     if (unknownSave && !unknownSave.finished) {
       setError(
         "The save is still finishing on this computer. Check again when it finishes. (PROVIDER_KEY_CHECK_FAILED)",
@@ -337,6 +396,16 @@ export function DirectProviderConnections({
         const saved = findAttemptedKey(result.entries, attempt);
         if (saved) attempt.id = saved.id;
         persisted = !result.diagnostic;
+        const routed = await persistOpenRouterRouting({
+          provider,
+          ...(saved ? { savedId: saved.id } : {}),
+          editingExisting,
+          editingId,
+          diagnostic: Boolean(result.diagnostic),
+          attempt,
+          isCurrent,
+        });
+        if (!routed) return;
         const outcome = await completeKeySave(result, {
           provider: attempt.provider,
           name: attempt.name,
@@ -462,6 +531,8 @@ export function DirectProviderConnections({
     patchConfig,
     load,
     unknownSave,
+    openRouterRoutingResult,
+    persistOpenRouterRouting,
   ]);
   const keyActionsAvailable = canManage && connected && supported && !busy;
   const toggleKey = useCallback(
@@ -530,6 +601,7 @@ export function DirectProviderConnections({
       if (unknownSave) {
         setProvider(unknownSave.provider);
         setName(unknownSave.name);
+        setRoutingDraft(emptyOpenRouterRoutingForm());
         setForm(true);
         setFormServerId(serverId);
         return;
@@ -538,13 +610,18 @@ export function DirectProviderConnections({
       setName(entry?.name ?? "");
       setKey("");
       setError("");
+      const savedProvider =
+        entry && selected === "openrouter"
+          ? (daemonConfig?.providers?.[entry.id] as { openRouterRouting?: unknown } | undefined)
+          : undefined;
+      setRoutingDraft(openRouterRoutingFormFromUnknown(savedProvider?.openRouterRouting));
       setEditingId(entry?.id ?? null);
       setPickerOpen(selected === null);
       setProviderSearch("");
       setForm(true);
       setFormServerId(serverId);
     },
-    [serverId, unknownSave],
+    [daemonConfig?.providers, serverId, unknownSave],
   );
   const editKey = useCallback(
     (entry: ProviderKeyEntry) => openForm(entry.provider, entry),
@@ -557,6 +634,7 @@ export function DirectProviderConnections({
     setForm(false);
     setFormServerId(null);
     setKey("");
+    setRoutingDraft(emptyOpenRouterRoutingForm());
     setError("");
     setUnverified(false);
     setEditingId(null);
@@ -648,20 +726,22 @@ export function DirectProviderConnections({
             loading={loading}
             sourcesLoaded={listedServerId === serverId}
             checking={!!onKeyReady}
-            canSave={canSaveKey({
-              connected,
-              canManage,
-              formServerId,
-              serverId,
-              name,
-              key,
-              editingId,
-              busy,
-              pending: saving.current === epoch.current,
-              provider,
-              sources,
-              unknownSave: !!unknownSave,
-            })}
+            canSave={
+              canSaveKey({
+                connected,
+                canManage,
+                formServerId,
+                serverId,
+                name,
+                key,
+                editingId,
+                busy,
+                pending: saving.current === epoch.current,
+                provider,
+                sources,
+                unknownSave: !!unknownSave,
+              }) && !openRouterRoutingResult.error
+            }
             onPickerToggle={togglePicker}
             onSearch={setProviderSearch}
             onSource={chooseSource}
@@ -669,6 +749,11 @@ export function DirectProviderConnections({
             onKey={setKey}
             onSave={save}
             onCancel={resetForm}
+            openRouterRouting={provider === "openrouter" ? routingDraft : null}
+            onOpenRouterRoutingChange={setRoutingDraft}
+            openRouterRoutingError={
+              provider === "openrouter" ? openRouterRoutingResult.error : null
+            }
           />
         </AdaptiveModalSheet>
       ) : null}

@@ -80,6 +80,12 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     return null;
   }
 
+  agentInput(
+    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeAgentInputResult> {
+    return this.engine.agentInput(input);
+  }
+
   snapshot(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult> {

@@ -32,6 +32,7 @@ import { HighlightedCodeBlock } from "@/components/highlighted-code-block";
 import type { Theme } from "@/styles/theme";
 import { useOpenLinkMenu } from "./link-menu";
 import { MermaidFence } from "./fence/mermaid";
+import { SvgFence } from "./fence/svg";
 import { isRecognizedLink, markdownLinkSource } from "./source";
 import { PENDING_MARKDOWN_LINK } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
@@ -79,6 +80,7 @@ const ThemedMathBlock = withUnistyles(function MathBlockText({
 function WebCodeBlock({ code, language }: CodeBlockRendererProps) {
   const math = useContext(MarkdownMathContext);
   if (language?.toLowerCase() === "mermaid") return <MermaidFence code={code} />;
+  if (language?.toLowerCase() === "svg") return <SvgFence code={code} />;
   const formula =
     language === MATH_FENCE_LANGUAGE ? placeholderFormula(math, code.trim()) : undefined;
   if (formula) {

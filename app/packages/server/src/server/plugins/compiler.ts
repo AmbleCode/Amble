@@ -54,11 +54,13 @@ interface CompilerProcess {
 // Reuse the process during a build batch, then release TypeScript's heap.
 // esbuild starts a native child. Terminating a worker thread closes its libuv
 // loop before it can reap that child, leaving a zombie under the daemon PID.
-class PluginCompiler {
+export class PluginCompiler {
   private readonly queue = pLimit(1);
   private worker: CompilerProcess | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private stopping: Promise<unknown> = Promise.resolve();
+
+  constructor(private readonly forkWorker: typeof fork = fork) {}
 
   run<T extends CompilerTask>(
     task: T,
@@ -89,7 +91,7 @@ class PluginCompiler {
   private startWorker(): CompilerProcess {
     // Spread in: Node honours windowsHide for fork, but ForkOptions does not declare it.
     const hiddenWindow = { windowsHide: true };
-    const child = fork(workerUrl, [], {
+    const child = this.forkWorker(workerUrl, [], {
       execArgv: workerExecArgv,
       serialization: "advanced",
       stdio: ["ignore", "inherit", "inherit", "ipc"],

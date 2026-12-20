@@ -5,7 +5,6 @@ import { HostAiAgentsPage, aiAgentsTabForHostSection } from "@/screens/settings/
 import {
   HostConnectionsServicesPage,
   HostExperimentsPage,
-  HostExtensionsPage,
   HostTemporaryContainersPage,
   HostPerformancePage,
   HostToolsAndPromptsPage,
@@ -38,8 +37,6 @@ export function renderAmbleHostSection(view: Extract<SettingsView, { kind: "host
   switch (view.section) {
     case "addons":
       return <PluginGalleryPage serverId={view.serverId} />;
-    case "extensions":
-      return <HostExtensionsPage serverId={view.serverId} />;
     case "containers":
       return <HostTemporaryContainersPage serverId={view.serverId} />;
     case "bots":

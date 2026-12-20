@@ -33,7 +33,8 @@ export interface BotsComputerPorts {
   save(): Promise<void>;
   browsers(target: BotsComputerTarget): BotsComputerSourceChoice[];
   openSource(target: BotsComputerTarget, source: BotsComputerSource): void;
-  openWorkspace(
+  /** Opens the companion beside the Bot chat; never navigates to the Workspaces section. */
+  openCompanion(
     target: BotsComputerTarget,
     destination: { kind: "files" } | { kind: "terminal"; terminalId: string },
   ): void;
@@ -123,7 +124,7 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       const client = await saved(target);
       await workspace(target, client);
       check(target, client);
-      ports.openWorkspace(target, { kind: "files" });
+      ports.openCompanion(target, { kind: "files" });
     },
     async openTerminal(target: BotsComputerTarget, terminalId: string) {
       target = structuredClone(target);
@@ -132,7 +133,7 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       if (!terminals.some((terminal) => terminal.id === terminalId))
         throw new Error("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
       check(target, client);
-      ports.openWorkspace(target, { kind: "terminal", terminalId });
+      ports.openCompanion(target, { kind: "terminal", terminalId });
     },
   };
 }

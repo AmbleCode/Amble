@@ -53,7 +53,6 @@ import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
 import { useWatchLiveCallsSetting } from "./live-calls-setting";
-import { clearWatchRingSource, setWatchRingSource, type WatchRingTarget } from "./ring";
 
 /** Composition only; hosts retain all RPC, project and provider authority. */
 export function WatchCompanionHost() {
@@ -195,22 +194,6 @@ export function WatchCompanionHost() {
       },
       async stop() {},
     });
-    const ringHandler = (target: WatchRingTarget) =>
-      liveCall.ringIncoming(target.targetKey, target.identity) !== null;
-    const publishRingSource = () => {
-      const capabilities = readCapabilities();
-      setWatchRingSource(
-        readTargets().map((row) => ({
-          targetKey: JSON.stringify([row.serverId, row.agentId]),
-          identity: row.identity,
-          title: row.title,
-          label: `${row.title} · ${row.project} · ${row.computer}`,
-        })),
-        ringHandler,
-        capabilities.liveCalls.available,
-      );
-    };
-    publishRingSource();
     // The live connection still grants this computer's workspace to this device.
     const writableTarget = (serverId: string) => {
       const connection = connectionFor(serverId);
@@ -373,7 +356,6 @@ export function WatchCompanionHost() {
       accent: () => UnistylesRuntime.getTheme().colors.accent,
       capabilities: readCapabilities,
       liveCall,
-      onPublish: publishRingSource,
       heard: () => setWatchInUse(true),
       readRequests,
       routines,
@@ -571,7 +553,6 @@ export function WatchCompanionHost() {
     return () => {
       cleanup();
       liveCall.dispose();
-      clearWatchRingSource(ringHandler);
     };
   }, []);
   if (!watchInUse || !allowed) return null;

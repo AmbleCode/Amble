@@ -13,6 +13,15 @@ const labels = {
   error: "Could not check computer pages",
   ready: "Computer pages checked",
 };
+function needsAttention({ code, result }: ReturnType<typeof useBotsPageSync>["state"]): boolean {
+  return (
+    !!code ||
+    !!result?.conflictPageIds.length ||
+    !!result?.missingPageIds.length ||
+    !!result?.pendingPageIds.length
+  );
+}
+
 /** A read-only refresh never shares device text or resolves a conflict. */
 export function BotsPageSyncStatus({
   target,
@@ -35,6 +44,8 @@ export function BotsPageSyncStatus({
   });
   if (!target || !actions.reconcileSpace) return null;
   const result = state.result;
+  // Nothing to act on: the Space's own Refresh computer pages button is enough.
+  if (state.status === "ready" && !needsAttention(state)) return null;
   return (
     <View style={styles.section} testID="bot-page-sync-status">
       <View style={styles.between}>

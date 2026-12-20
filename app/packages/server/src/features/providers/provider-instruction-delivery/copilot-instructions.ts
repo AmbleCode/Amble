@@ -8,6 +8,8 @@ export interface PreparedProviderInstructions {
   env: Readonly<Record<string, string>>;
   /** Session launch arguments, appended after the configured command arguments. */
   args?: readonly string[];
+  /** ACP session request `_meta` for providers with a documented metadata channel. */
+  sessionMeta?: Readonly<Record<string, unknown>>;
   report: ProviderInstructionDelivery;
   dispose(): Promise<void>;
 }

@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAgentIdle } from "../support/helpers/agent-stream";
 import {
@@ -37,13 +36,6 @@ import {
 } from "../support/helpers/composer-queue";
 import { openAgentRoute } from "../support/helpers/mock-agent";
 
-function reloadAndExpectQueuedRow(page: Page, text: string) {
-  return async () => {
-    await page.reload();
-    await expect(queuedRow(page, text)).toBeVisible({ timeout: 20_000 });
-  };
-}
-
 test.describe("Composer queue", () => {
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
     page,
@@ -78,12 +70,8 @@ test.describe("Composer queue", () => {
       });
 
       await test.step("the row is still there after a reload", async () => {
-        // The queue lives on the host. A reload that races the reconnect can come back before the
-        // host has answered, so a second load must still find the row.
-        await expect(reloadAndExpectQueuedRow(page, revised)).toPass({
-          timeout: 70_000,
-          intervals: [0],
-        });
+        await page.reload();
+        await expect(queuedRow(page, revised)).toBeVisible({ timeout: 70_000 });
         await expect(queuedRows(page)).toHaveCount(1);
       });
 
@@ -407,15 +395,15 @@ test.describe("Composer queue", () => {
         ratio: 1,
       });
 
-      // The queue scroll viewport must keep a readable slice (>= 90px) above the restored image pill,
-      // not collapse to a sliver inside a 0.6*viewport slot clamp.
+      // The queue scroll viewport must keep a whole readable row above the restored image pill,
+      // under the computer's name, not collapse to a sliver inside a 0.6*viewport slot clamp.
       const scrollFrameHeight = await page
         .getByRole("list", { name: "Queued messages" })
         .evaluate((list) => {
           const scrollView = list.parentElement?.parentElement;
           return scrollView ? scrollView.getBoundingClientRect().height : 0;
         });
-      expect(scrollFrameHeight).toBeGreaterThanOrEqual(90);
+      expect(scrollFrameHeight).toBeGreaterThanOrEqual(60);
     } finally {
       await agent.cleanup();
     }

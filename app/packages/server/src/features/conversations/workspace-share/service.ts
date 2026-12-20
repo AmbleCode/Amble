@@ -21,6 +21,7 @@ import {
 } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
 import { normalizeGuestName, uniqueGuestName } from "@getpaseo/protocol/workspace-share-names";
+import { redactForArchive } from "../../safety/secret-redaction/index.js";
 import { formatGuestPrompt } from "./collab/guest-envelope.js";
 import { snapshotBatches } from "./collab/snapshot-batches.js";
 import { CODES, WorkspaceShareError, workspaceShareCode } from "./error.js";
@@ -68,6 +69,8 @@ export interface WorkspaceShareHost {
   agent(agentId: string): Promise<SharedAgentView | null>;
   /** The chat's whole history as guests see it, loading saved history if needed. */
   history(agentId: string): Promise<SharedHistory>;
+  /** The computer's user-visible name for the welcome. Older host builds omit it. */
+  computerName?(): string;
   /**
    * Sends a guest's message: starts a turn, or joins the one running. `admit` is called at the
    * last moment before delivery. `done` settles when the work holding the message is over.
@@ -404,10 +407,14 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     // Loading takes time: nothing is sent for a share that ended meanwhile.
     const current = await authorize(guest.shareId);
     guest.through = history.through;
+    const computerName = redactForArchive(host.computerName?.() ?? "")
+      .trim()
+      .slice(0, 200);
     emit(guest, {
       type: "amble.workspace-share.welcome",
-      workspaceLabel: current.workspaceLabel,
-      title: current.title,
+      workspaceLabel: redactForArchive(current.workspaceLabel),
+      title: redactForArchive(current.title),
+      ...(computerName ? { computerName } : {}),
       status,
       expiresAt: current.expiresAt,
       guestName: guest.name,

@@ -76,6 +76,64 @@ describe("bounded fixture session", () => {
       }),
     ).toBeNull();
   });
+  it("allows host-local dictation without opening other audio controls", () => {
+    for (const type of [
+      "dictation_stream_start",
+      "dictation_stream_chunk",
+      "dictation_stream_finish",
+      "dictation_stream_cancel",
+    ])
+      expect(fixtureRequestAllowed({ type })).toBe(true);
+    expect(fixtureRequestAllowed({ type: "set_voice_mode", enabled: true, agentId })).toBe(false);
+    expect(fixtureRequestAllowed({ type: "voice_audio_chunk", audio: "AAAA" })).toBe(false);
+  });
+  it("projects host voice readiness and strips debug-recording paths from dictation", () => {
+    const voice = {
+      dictation: { enabled: true, reason: "" },
+      voice: { enabled: false, reason: "Voice mode is off." },
+    };
+    const ambleVoice = { version: 1, code: "ready", usage: { tier: "guest" } };
+    const result = projectFixtureFrame({
+      type: "session",
+      message: {
+        type: "status",
+        payload: {
+          status: "server_info",
+          protocolVersion: 1,
+          serverId: "sample",
+          version: "0.2.7",
+          capabilities: {
+            voice,
+            ambleVoice,
+            accounts: ["private"],
+          },
+        },
+      },
+    });
+    expect(result?.message?.payload.capabilities).toEqual({
+      voice,
+      ambleVoice,
+      terminals: { enabled: false, reason: "PREVIEW_TEST_SCOPE" },
+    });
+    expect(JSON.stringify(result)).not.toContain("private");
+    for (const type of [
+      "dictation_stream_ack",
+      "dictation_stream_finish_accepted",
+      "dictation_stream_partial",
+      "dictation_stream_final",
+      "dictation_stream_error",
+    ]) {
+      const frame = projectFixtureFrame({
+        type: "session",
+        message: {
+          type,
+          payload: { dictationId: "d", text: "hi", debugRecordingPath: "C:\\private\\rec.wav" },
+        },
+      });
+      expect(frame?.message?.type).toBe(type);
+      expect(frame?.message?.payload).toEqual({ dictationId: "d", text: "hi" });
+    }
+  });
   it("filters non-fixture agents and removes script launch information", () => {
     const result = projectFixtureFrame({
       type: "session",

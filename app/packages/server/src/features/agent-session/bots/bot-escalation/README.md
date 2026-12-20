@@ -17,7 +17,11 @@ notification and Activity "Needs your input" owners. It records `escalated` or
 
 ## Handoff (`handoff-policy.ts`, `handoff-service.ts`)
 
-Model supplies `{targetAgentId, task, constraints?, expectedAnswerShape?}` only. The host owns:
+Model supplies `{targetAgentId, task, constraints?, expectedAnswerShape?, attachments?}` only. The
+optional files are inline content (text or base64): up to eight accepted image, PDF, Office or
+text files, 8 MB each and 16 MB total, stored under the host's uploads root and delivered as the
+addressed bot's message attachments. The host never reads a path on the sender's computer for a
+handoff. The host owns:
 the target allowlist (`BotHandoffPolicy.allowedTargetAgentIds`), `maxDepth`
 (`BOT_HANDOFF_MAX_DEPTH`, 0 disables, parse with `parseBotHandoffMaxDepth`), `maxPerRun`,
 asker identity (stamped into `BotHandoffEnvelope`), depth, and reply location (the addressed
@@ -29,6 +33,8 @@ the originating conversation. A hop counts toward the run cap only after deliver
 **Project Coordinators** (`coordinator-scope.ts`) delegate only to their project's member bots. The
 host narrows the allowlist from the saved Bots document; a Coordinator whose project cannot be
 read is refused every target. Other bots keep the ordinary allowlist.
+
+**The Owner's rule** (`../handoff-rules`) can narrow any Bot's allowlist further, never widen it.
 
 ### Exchange chain (`handoff-chain.ts`)
 
@@ -81,6 +87,15 @@ Do not register `ask_person` or the handoff tool outside that function.
 4. `context()` must derive depth/run counters from host state, never from tool arguments.
 
 Tests: `npx vitest run src/features/agent-session/bots/bot-escalation/escalation.test.ts` and `handoff.test.ts`.
+
+## Owner handoff recovery
+
+Every delivered or failed handoff is recorded in the host's handoff ledger
+(`../handoff-recovery/`), and the Owner gets a waiting list with **Retry**, **Pause/Continue** and
+**Give to another Bot**. Retry and reassign call `ChordsBotHardening.recoverHandoff`, which applies
+the same allowlist, Coordinator scope, authorization, depth and exchange cap; the Owner must
+acknowledge work the target already ran. A repeated action id or a stale revision never sends
+twice.
 
 ## `@Name` in a reply (Stage 9, ADR-0186)
 

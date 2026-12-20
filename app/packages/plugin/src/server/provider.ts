@@ -4,9 +4,12 @@ import {
   AGENT_MODE_PERMISSION_TIERS,
   type AgentModePermissionTier,
   type JsonValue,
+  type McpToolIdentity,
 } from "@getpaseo/protocol/agent-types";
 import { z } from "zod";
 import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
+
+export type { McpToolIdentity };
 
 export const PROVIDER_PROTOCOL_VERSION = 1 as const;
 
@@ -287,6 +290,11 @@ export interface ProviderPersistence {
   data: JsonValue;
 }
 
+export interface ProviderMcpToolFilter {
+  include?: string[];
+  exclude?: string[];
+}
+
 export type ProviderMcpServerConfig =
   | {
       type: "stdio";
@@ -294,12 +302,14 @@ export type ProviderMcpServerConfig =
       args?: string[];
       env?: Record<string, string>;
       alwaysLoad?: boolean;
+      toolFilter?: ProviderMcpToolFilter;
     }
   | {
       type: "http" | "sse";
       url: string;
       headers?: Record<string, string>;
       alwaysLoad?: boolean;
+      toolFilter?: ProviderMcpToolFilter;
     };
 
 export interface ProviderToolPolicy {
@@ -646,6 +656,8 @@ export interface ProviderPermissionAction {
 export interface ProviderPermissionRequest {
   id: string;
   name: string;
+  /** Set when the request is for an MCP tool. */
+  mcp?: McpToolIdentity;
   kind: "tool" | "plan" | "question" | "mode" | "other";
   title?: string;
   description?: string;
@@ -777,6 +789,8 @@ type ProviderToolCallItem = ProviderTimelineIdentity & {
   type: "tool_call";
   callId: string;
   name: string;
+  /** Set when the call is to an MCP tool. */
+  mcp?: McpToolIdentity;
   detail: ProviderToolCallDetail;
   metadata?: Readonly<Record<string, JsonValue>>;
 } & (
@@ -977,6 +991,12 @@ const providerErrorSchema = z
 const persistenceSchema = z
   .object({ version: z.number().int().nonnegative(), data: z.json() })
   .strip();
+const mcpToolFilterSchema = z
+  .object({
+    include: z.array(z.string()).optional(),
+    exclude: z.array(z.string()).optional(),
+  })
+  .strip();
 const mcpServerSchema = z.discriminatedUnion("type", [
   z
     .object({
@@ -985,6 +1005,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       args: z.array(z.string()).optional(),
       env: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
   z
@@ -993,6 +1014,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       url: z.string(),
       headers: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
   z
@@ -1001,6 +1023,7 @@ const mcpServerSchema = z.discriminatedUnion("type", [
       url: z.string(),
       headers: z.record(z.string(), z.string()).optional(),
       alwaysLoad: z.boolean().optional(),
+      toolFilter: mcpToolFilterSchema.optional(),
     })
     .strip(),
 ]);
@@ -1534,12 +1557,14 @@ const toolCallDetailSchema: z.ZodType<ProviderToolCallDetail> = z.discriminatedU
   z.object({ type: z.literal("plan"), text: z.string() }).strip(),
   z.object({ type: z.literal("unknown"), input: z.json(), output: z.json() }).strip(),
 ]);
+const mcpToolIdentitySchema = z.object({ server: z.string(), tool: z.string() }).strip();
 const timelineIdentityShape = { id: idSchema, revertToken: z.json().optional() };
 const toolCallBaseShape = {
   ...timelineIdentityShape,
   type: z.literal("tool_call"),
   callId: idSchema,
   name: z.string(),
+  mcp: mcpToolIdentitySchema.optional(),
   detail: toolCallDetailSchema,
   metadata: jsonObjectSchema.optional(),
 };
@@ -1625,6 +1650,7 @@ const providerPermissionRequestSchema: z.ZodType<ProviderPermissionRequest> = z
   .object({
     id: idSchema,
     name: z.string(),
+    mcp: mcpToolIdentitySchema.optional(),
     kind: z.enum(["tool", "plan", "question", "mode", "other"]),
     title: z.string().optional(),
     description: z.string().optional(),

@@ -161,6 +161,8 @@ import {
 import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
 import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
+import { registerDesktopFloatingLiveCard } from "./features/agent-session/floating-live-card/index.js";
+import { registerDesktopWorkOnThisComputer } from "./features/work-on-this-computer/desktop.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
   parseInvitationDeepLink,
@@ -1827,6 +1829,9 @@ async function bootstrap(): Promise<void> {
     virtualDisplaysAllowed: !isMacStoreHost,
   });
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
+  const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
+  app.once("will-quit", () => workOnThisComputer.close());
+  const forgetWorkOnThisComputer = (serverId: string) => workOnThisComputer.forget(serverId);
   // Also mounts the safety-reporting IPC (see features/account-billing/account/mount.ts).
   const accountIpc = registerAccountIpc(isTrustedAppWindow, {
     onProviderSignedIn: () => focusAmbleCode(),
@@ -1834,6 +1839,7 @@ async function bootstrap(): Promise<void> {
       forgetAccountOwnerHosts(
         closeRemotePreviewViewers,
         accountIpc.accountAuthorization()?.accessToken,
+        forgetWorkOnThisComputer,
       ),
   });
   registerRemoteOwnerIpc(
@@ -1841,6 +1847,7 @@ async function bootstrap(): Promise<void> {
     closeRemotePreviewViewers,
     accountIpc.accountAuthorization,
     accountIpc.authorizeHostAdmission,
+    forgetWorkOnThisComputer,
   );
   configureOwnerRelayTransport(createOwnerRelaySocket);
   registerWindowManager({
@@ -1940,6 +1947,17 @@ async function bootstrap(): Promise<void> {
 
   app.once("will-quit", registerScreenAsk());
   registerDesktopPetOverlay({
+    preloadPath: getPreloadPath,
+    additionalArguments: () => [
+      `--amble-host-edition=${hostDistribution.edition}`,
+      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+      appVersionArgument(resolveDesktopAppVersion()),
+    ],
+    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    requireAppRequest,
+    isQuitting: () => desktopRecovery.isQuitting(),
+  });
+  registerDesktopFloatingLiveCard({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
       `--amble-host-edition=${hostDistribution.edition}`,

@@ -1,11 +1,15 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SettingsCard } from "@/components/settings";
+import { BrowserPressGuardSettingsSection } from "@/features/browser-access/browser-press-guard";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import { ArtifactRetentionSettings } from "@/features/agent-session/agent-artifacts";
 import { ComputerUseSettingsSection } from "@/features/safety/computer-use";
+import { WorkOnThisComputerSettingsSection } from "@/features/work-on-this-computer";
+import { AgentRemoteDesktopSetting } from "@/features/remote-desktop/agent-remote-desktop/setting";
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import {
   CROSS_COMPUTER_CAPABILITIES,
@@ -18,6 +22,14 @@ import { settingsStyles } from "@/styles/settings";
 import { RealBrowserProfileCard } from "./real-browser-profile-card";
 import { ScreenAskCard } from "./screen-ask-card";
 import { MetadataGenerationPage } from "./metadata-generation-page";
+
+function pressGuardCard(rows: ReactNode) {
+  return rows ? (
+    <View style={settingsStyles.section}>
+      <SettingsCard testID="amble-tools-press-guard">{rows}</SettingsCard>
+    </View>
+  ) : null;
+}
 
 /**
  * The Amble Tools part of Tools & prompts: cross-computer access switches and tool setup. Agent
@@ -56,9 +68,12 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
           <View style={settingsStyles.section}>
             <ScreenAskCard />
           </View>
+          <WorkOnThisComputerSettingsSection serverId={serverId} />
           <View style={settingsStyles.section}>
             <ComputerUseSettingsSection serverId={serverId} />
           </View>
+          <BrowserPressGuardSettingsSection serverId={serverId} renderRows={pressGuardCard} />
+          <AgentRemoteDesktopSetting serverId={serverId} />
           <ContextHandoffSettings serverId={serverId} />
           <ArtifactRetentionSettings serverId={serverId} />
           <AgUiProvidersSection serverId={serverId} />

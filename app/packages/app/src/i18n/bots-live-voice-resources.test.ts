@@ -21,10 +21,15 @@ describe("Live call voice notes", () => {
   });
 
   it.each(locales)("%s has the same nonempty keys as English", (locale) => {
-    expect(Object.keys(botsLiveVoiceResources[locale])).toEqual(
-      Object.keys(botsLiveVoiceResources.en),
+    const entries = (value: object, prefix = ""): [string, string][] =>
+      Object.entries(value).flatMap(([key, child]) =>
+        typeof child === "string" ? [[prefix + key, child]] : entries(child, `${prefix}${key}.`),
+      );
+    const translated = entries(botsLiveVoiceResources[locale]);
+    expect(translated.map(([key]) => key)).toEqual(
+      entries(botsLiveVoiceResources.en).map(([key]) => key),
     );
-    for (const text of Object.values(botsLiveVoiceResources[locale])) {
+    for (const [, text] of translated) {
       expect(text.trim()).not.toBe("");
     }
   });

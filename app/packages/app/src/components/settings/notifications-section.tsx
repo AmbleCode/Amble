@@ -1,10 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppearanceText as Text } from "@/appearance/text";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { normalizeNotificationPreferences } from "@getpaseo/protocol/notification-preferences";
+import {
+  normalizeNotificationPreferences,
+  normalizeQuietHours,
+  type QuietHours,
+} from "@getpaseo/protocol/notification-preferences";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import {
   collectNotificationPlugins,
@@ -15,6 +19,7 @@ import {
 } from "@/components/settings/notifications-model";
 import { Alert } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
+import { EditingTextInput } from "@/components/ui/text-input";
 import { isNative } from "@/constants/platform";
 import { DesktopNotificationsSection } from "@/desktop/components/desktop-notifications-section";
 import { useAppSettings } from "@/hooks/use-settings";
@@ -192,6 +197,18 @@ export function NotificationsSection({
     [updateSettings],
   );
 
+  const handleQuietHoursChange = useCallback(
+    (quietHours: QuietHours | undefined) => {
+      void updateSettings((current) => ({
+        notifications: normalizeNotificationPreferences({
+          ...current.notifications,
+          ...(quietHours ? { quietHours } : { quietHours: undefined }),
+        }),
+      }));
+    },
+    [updateSettings],
+  );
+
   const handlePluginMutedChange = useCallback(
     (pluginId: string, muted: boolean) => {
       void updateSettings((current) => ({
@@ -268,6 +285,19 @@ export function NotificationsSection({
       </SettingsSection>
 
       <SettingsSection
+        title={t("settings.notifications.quietHours.section", { defaultValue: "Quiet hours" })}
+        testID="notifications-quiet-hours-section"
+      >
+        <View style={subCardStyle} testID="notifications-quiet-hours-card">
+          <QuietHoursRow
+            range={preferences.quietHours}
+            disabled={!preferences.enabled}
+            onChange={handleQuietHoursChange}
+          />
+        </View>
+      </SettingsSection>
+
+      <SettingsSection
         title={t("settings.notifications.plugins.title")}
         testID="notifications-plugins-section"
       >
@@ -318,8 +348,138 @@ export function NotificationsSection({
   );
 }
 
+function QuietHoursRow({
+  range,
+  disabled,
+  onChange,
+}: {
+  range: QuietHours | undefined;
+  disabled: boolean;
+  onChange: (next: QuietHours | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const enabled = range !== undefined;
+  const [start, setStart] = useState(range?.start ?? "22:00");
+  const [end, setEnd] = useState(range?.end ?? "08:00");
+  const startRef = useRef(start);
+  const endRef = useRef(end);
+  const [error, setError] = useState<string>();
+  const commit = useCallback(
+    (nextStart: string, nextEnd: string) => {
+      const normalized = normalizeQuietHours({ start: nextStart, end: nextEnd });
+      if (!normalized) {
+        setError(
+          t("settings.notifications.quietHours.invalid", {
+            defaultValue: "Use HH:MM times that are not equal, for example 22:00 and 08:00.",
+          }),
+        );
+        return;
+      }
+      setError(undefined);
+      onChange(normalized);
+    },
+    [onChange, t],
+  );
+  const toggle = useCallback(
+    (next: boolean) => {
+      if (!next) {
+        setError(undefined);
+        onChange(undefined);
+        return;
+      }
+      const normalized = normalizeQuietHours({ start: startRef.current, end: endRef.current }) ?? {
+        start: "22:00",
+        end: "08:00",
+      };
+      startRef.current = normalized.start;
+      endRef.current = normalized.end;
+      setStart(normalized.start);
+      setEnd(normalized.end);
+      setError(undefined);
+      onChange(normalized);
+    },
+    [onChange],
+  );
+  return (
+    <View style={settingsStyles.row} testID="notifications-quiet-hours-row">
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>
+          {t("settings.notifications.quietHours.label", { defaultValue: "Quiet hours" })}
+        </Text>
+        <Text style={settingsStyles.rowHint}>
+          {error ??
+            t("settings.notifications.quietHours.description", {
+              defaultValue:
+                "Hold routine notifications and self-started nudges between these local times. Permission prompts, errors and terminals waiting for input still come through.",
+            })}
+        </Text>
+      </View>
+      {enabled ? (
+        <View style={styles.quietTimes}>
+          <EditingTextInput
+            initialValue={start}
+            accessibilityLabel={t("settings.notifications.quietHours.start", {
+              defaultValue: "Quiet hours start",
+            })}
+            testID="notifications-quiet-hours-start"
+            placeholder="22:00"
+            maxLength={5}
+            onChangeText={(value) => {
+              startRef.current = value;
+              setStart(value);
+            }}
+            onBlur={() => commit(startRef.current, endRef.current)}
+            editable={!disabled}
+            style={styles.quietInput}
+          />
+          <Text style={settingsStyles.rowHint}>–</Text>
+          <EditingTextInput
+            initialValue={end}
+            accessibilityLabel={t("settings.notifications.quietHours.end", {
+              defaultValue: "Quiet hours end",
+            })}
+            testID="notifications-quiet-hours-end"
+            placeholder="08:00"
+            maxLength={5}
+            onChangeText={(value) => {
+              endRef.current = value;
+              setEnd(value);
+            }}
+            onBlur={() => commit(startRef.current, endRef.current)}
+            editable={!disabled}
+            style={styles.quietInput}
+          />
+        </View>
+      ) : null}
+      <Switch
+        value={enabled}
+        onValueChange={toggle}
+        disabled={disabled}
+        accessibilityLabel={t("settings.notifications.quietHours.label", {
+          defaultValue: "Quiet hours",
+        })}
+        testID="notifications-quiet-hours-switch"
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create((theme) => ({
   disabledCard: {
     opacity: theme.opacity[50],
+  },
+  quietTimes: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  quietInput: {
+    width: 76,
+    textAlign: "center",
+    borderRadius: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+    backgroundColor: theme.colors.surface2,
+    color: theme.colors.foreground,
   },
 }));

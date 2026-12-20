@@ -17,6 +17,7 @@ import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
+import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
@@ -24,6 +25,7 @@ import { selectBotsLocation } from "../model";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsRuntimeSettings } from "../runtime-settings";
+import { BotsStyleScope } from "../style-scope";
 import { BotsAdvancedSection } from "./advanced";
 import { BotOverridesSheet } from "./bot-sheet";
 import { BotConnectionsSection } from "./connections";
@@ -161,10 +163,8 @@ function ComputerBotsSettings({
       </SettingsSection>
       {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">
+          <BotsPolicyControls data={data} actions={policyActions} />
           <SettingsCard>
-            <View style={styles.block}>
-              <BotsPolicyControls data={data} actions={policyActions} />
-            </View>
             <View style={styles.block}>
               <HostBotLookProvider host={serverId}>
                 <BotLookChooser />
@@ -179,6 +179,7 @@ function ComputerBotsSettings({
         <>
           <PasswordManagers serverId={serverId} />
           <SavedSignIns serverId={serverId} />
+          <SavedCheckoutVault serverId={serverId} />
         </>
       )}
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
@@ -215,21 +216,23 @@ export function BotsSettingsPage({
 }) {
   const { t } = useTranslation();
   const host = useHosts().find((candidate) => candidate.serverId === serverId);
-  if (!host)
-    return (
-      <View style={settingsStyles.section}>
-        <SettingsCard>
-          <SettingsRow label={t("settings.host.notFound")} />
-        </SettingsCard>
-      </View>
-    );
   return (
-    <ComputerBotsSettings
-      key={serverId}
-      serverId={serverId}
-      hostName={hostDisplayName(host)}
-      admin={admin}
-    />
+    <BotsStyleScope serverId={serverId} visible>
+      {host ? (
+        <ComputerBotsSettings
+          key={serverId}
+          serverId={serverId}
+          hostName={hostDisplayName(host)}
+          admin={admin}
+        />
+      ) : (
+        <View style={settingsStyles.section}>
+          <SettingsCard>
+            <SettingsRow label={t("settings.host.notFound")} />
+          </SettingsCard>
+        </View>
+      )}
+    </BotsStyleScope>
   );
 }
 

@@ -14,7 +14,10 @@ describe("browser identity metadata storage", () => {
       const path = join(root, "identities.json");
       const store = createBrowserProfilesStore(path);
       expect(await store.load()).toBeNull();
-      const metadata = { version: 1 as const, profiles: [{ id: "test", name: "Customer" }] };
+      const metadata = {
+        version: 1 as const,
+        profiles: [{ id: "test", name: "Customer", color: "sky" as const }],
+      };
       await store.save(metadata);
       expect(await store.load()).toEqual(metadata);
       await writeFile(path, "malformed");

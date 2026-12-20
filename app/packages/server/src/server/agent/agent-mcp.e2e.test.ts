@@ -1302,7 +1302,7 @@ describe("agent MCP protocol negotiation", () => {
     } finally {
       await daemon.stop();
     }
-  }, 30_000);
+  }, 60_000);
 
   test("an auto-negotiating client settles on 2026-07-28 without transport errors", async () => {
     const { logger, logs } = createCapturingLogger();

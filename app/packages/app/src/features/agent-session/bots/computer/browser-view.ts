@@ -1,7 +1,7 @@
-// Showing a Bot's computer beside its own chat: whether the Bot has a browser to show, which
-// workspace browser a device Bot uses, how the pane opens and closes, and the lookups "open the
-// agent's browser" reads. One owner for the chat and the Bot panel, so both open the same
-// Computer pane the same way.
+// Showing a Bot's companion view beside its own chat: the Computer (screen/browser and terminal),
+// the workspace Files sidebar, or nothing. One pane at a time, hidden by default, and never a
+// navigation to the Workspaces section. `useBotsBrowserView` keeps the original Computer-only
+// names (`open`, `toggle`, `show`, `close`) for callers and tests that only open it.
 import { useCallback, useEffect, useState } from "react";
 import { setComputerBinding } from "../actions";
 import type { BotsConversationSelection } from "../conversation-panel";
@@ -9,6 +9,7 @@ import { dotsRepository } from "../device-store";
 import { supportsBotsLiveBrowser } from "../host-capabilities";
 import type { DotsSnapshot } from "../repository";
 import { botsDeviceBrowsers } from "./adapters";
+import type { BotsCompanionView } from "./companion-view";
 import type { OpenAgentBrowserPorts } from "./open-agent-browser";
 import { resolveDotComputerServerId } from "./resolve-computer";
 
@@ -39,40 +40,103 @@ export function deviceBrowserFor(
   };
 }
 
-/** Opens the bot's browser beside its own chat; it never takes the person to the workspace. */
+/** Opens the bot's computer beside its own chat; it never takes the person to the workspace. */
 export function useBotsBrowserView(
   selection: { dotId: string; draftId: string } | null,
   /** A page shown beside the chat; it and the Computer pane take turns on that side. */
   page?: { open: boolean; close(): void },
 ) {
-  const [browserDotId, setBrowserDotId] = useState<string | null>(null);
+  const [pane, setPane] = useState<{ dotId: string; view: BotsCompanionView } | null>(null);
   useEffect(() => {
-    setBrowserDotId(null);
+    setPane(null);
   }, [selection?.draftId]);
   const pageOpen = page?.open ?? false;
   const closePage = page?.close;
   useEffect(() => {
-    if (pageOpen) setBrowserDotId(null);
+    if (pageOpen) setPane((current) => (current?.view.kind === "computer" ? null : current));
   }, [pageOpen]);
+  const view = selection && pane?.dotId === selection.dotId ? pane.view : null;
+  const open = view?.kind === "computer";
+  const tab = view?.kind === "computer" ? view.tab : "screen";
+  const terminalId = view?.kind === "computer" ? (view.terminalId ?? null) : null;
+  const filesOpen = view?.kind === "files";
+  const openView = useCallback(
+    (dotId: string, next: BotsCompanionView) => {
+      closePage?.();
+      setPane({ dotId, view: next });
+    },
+    [closePage],
+  );
   const toggle = useCallback(
     (dotId: string) => {
       closePage?.();
-      // Always a side panel in this chat: the live view where the host has one, otherwise the
-      // workspace's browser itself. Opening it never navigates away from the Bots tab. Callers only
-      // offer it when the bot has a browser or a terminal.
-      setBrowserDotId((current) => (current === dotId ? null : dotId));
+      setPane((current) =>
+        current?.dotId === dotId && current.view.kind === "computer"
+          ? null
+          : { dotId, view: { kind: "computer", tab: "screen" } },
+      );
     },
     [closePage],
   );
-  const close = useCallback(() => setBrowserDotId(null), []);
   const show = useCallback(
     (dotId: string) => {
       closePage?.();
-      setBrowserDotId(dotId);
+      setPane((current) =>
+        current?.dotId === dotId && current.view.kind === "computer"
+          ? current
+          : { dotId, view: { kind: "computer", tab: "screen" } },
+      );
     },
     [closePage],
   );
-  return { open: browserDotId === selection?.dotId, toggle, show, close };
+  const toggleFiles = useCallback(
+    (dotId: string) => {
+      closePage?.();
+      setPane((current) =>
+        current?.dotId === dotId && current.view.kind === "files"
+          ? null
+          : { dotId, view: { kind: "files" } },
+      );
+    },
+    [closePage],
+  );
+  const showFiles = useCallback(
+    (dotId: string) => {
+      closePage?.();
+      setPane({ dotId, view: { kind: "files" } });
+    },
+    [closePage],
+  );
+  const close = useCallback(() => setPane(null), []);
+  const setTab = useCallback((next: "screen" | "terminal", nextTerminalId?: string) => {
+    setPane((current) =>
+      current?.view.kind === "computer"
+        ? {
+            ...current,
+            view: {
+              ...current.view,
+              tab: next,
+              ...(nextTerminalId ? { terminalId: nextTerminalId } : {}),
+            },
+          }
+        : current,
+    );
+  }, []);
+  return {
+    open,
+    tab,
+    terminalId,
+    filesOpen,
+    /** The current pane when this selection is the one showing it. */
+    view,
+    openView,
+    toggle,
+    show,
+    toggleFiles,
+    showFiles,
+    close,
+    setTab,
+  };
 }
 
 /** The lookups "open the agent's browser" needs for one chat; each reads the latest saved data. */

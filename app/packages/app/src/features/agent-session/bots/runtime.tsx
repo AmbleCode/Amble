@@ -10,6 +10,7 @@ import { dotsRepository } from "./device-store";
 import { observeArchivedBots, observeHostBotsAgents } from "./agent-discovery";
 import { PinnedPetWindows } from "./pinned-pet-windows";
 import { BotCallRequestHost } from "./phone-calls";
+import { CarPlayBridge } from "@/features/carplay";
 
 /**
  * Observe the existing creation owner across route changes; never create or replay work. Also keeps
@@ -42,11 +43,17 @@ export function DotsRuntime() {
     };
   }, [access]);
   // Pinned desktop pets live for the app window, not the Bots page. Bot calls
-  // (Siri requests and a Bot's own call request) are app-wide too.
-  return access === "allowed" ? (
+  // (Siri requests and a Bot's own call request) are app-wide too. CarPlay stays
+  // mounted when access is restricted so the car can name the reason.
+  return (
     <>
-      <PinnedPetWindows />
-      <BotCallRequestHost />
+      {access === "allowed" ? (
+        <>
+          <PinnedPetWindows />
+          <BotCallRequestHost />
+        </>
+      ) : null}
+      <CarPlayBridge />
     </>
-  ) : null;
+  );
 }

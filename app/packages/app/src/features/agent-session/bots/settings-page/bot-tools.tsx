@@ -1,7 +1,14 @@
 // One Bot's tools and skills in Settings > Bots: the existing tool review (per-tool Enabled and Ask
 // first, resource reads, waiting actions, receipts, standing permissions, the Slack association) and
 // the existing per-Bot skill switches. Both are mounted as they are; nothing here grants anything.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
@@ -85,21 +92,30 @@ function Skills({ botId }: { botId: string }) {
   );
 }
 
+export type BotSheetPart = "tools" | "skills";
+
 export function BotToolsAndSkills({
   data,
   dot,
   serverId,
+  open,
+  setOpen,
 }: {
   data: DotsData;
   dot: Dot;
   serverId: string;
+  /** The part shown under its row; the sheet keeps it, so a connection's row can open the review. */
+  open: BotSheetPart | null;
+  setOpen: Dispatch<SetStateAction<BotSheetPart | null>>;
 }) {
   const { t } = useBotsStrings();
-  const [open, setOpen] = useState<"tools" | "skills" | null>(null);
   const [notice, setNotice] = useState("");
-  const tools = useCallback(() => setOpen((now) => (now === "tools" ? null : "tools")), []);
-  const skills = useCallback(() => setOpen((now) => (now === "skills" ? null : "skills")), []);
-  const close = useCallback(() => setOpen(null), []);
+  const tools = useCallback(() => setOpen((now) => (now === "tools" ? null : "tools")), [setOpen]);
+  const skills = useCallback(
+    () => setOpen((now) => (now === "skills" ? null : "skills")),
+    [setOpen],
+  );
+  const close = useCallback(() => setOpen(null), [setOpen]);
   const skillsReady = useSkillsHost(serverId, open === "skills");
   return (
     <View style={styles.root} testID="bot-sheet-tools-and-skills">

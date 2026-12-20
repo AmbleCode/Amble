@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Copy, Link2 } from "lucide-react-native";
-import { useCallback, type ReactNode } from "react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -10,49 +10,11 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useAddHost } from "@/hosts/add-host";
+import { SetupStep } from "./setup-steps";
 
 const INSTALL_COMMAND = "npm install -g @amblecode/cli";
 const START_COMMAND = "amble onboard --relay";
 const APPROVE_COMMAND = 'amble daemon pair --full-host --relay --device-name "My computer"';
-
-function SetupStep({
-  number,
-  label,
-  hint,
-  children,
-  testID,
-}: {
-  number: number;
-  label: string;
-  hint: string;
-  children: ReactNode;
-  testID?: string;
-}) {
-  const last = number === 4;
-  return (
-    <View style={styles.step} testID={testID}>
-      <View style={styles.rail} aria-hidden>
-        {!last && <View style={styles.track} />}
-        <View style={[styles.marker, last && styles.lastMarker]}>
-          <Text style={[styles.markerText, last && styles.lastMarkerText]}>{number}</Text>
-        </View>
-      </View>
-      <View style={[styles.stepBody, last && styles.lastStepBody]}>
-        <View style={styles.stepHeading}>
-          <Text
-            accessibilityRole="header"
-            accessibilityLabel={`${number}. ${label}`}
-            style={styles.stepTitle}
-          >
-            {label}
-          </Text>
-          <Text style={styles.hint}>{hint}</Text>
-        </View>
-        {children}
-      </View>
-    </View>
-  );
-}
 
 function CommandBlock({ command }: { command: string }) {
   const { t } = useTranslation();
@@ -138,6 +100,8 @@ export function BringYourOwnCloud() {
           </SetupStep>
           <SetupStep
             number={4}
+            state="current"
+            last
             label={t("ambleCloud.byoc.stepConnect")}
             hint={t("ambleCloud.byoc.stepConnectHint")}
             testID="byoc-step-connect"
@@ -182,62 +146,6 @@ const styles = StyleSheet.create((theme) => ({
   warningEmphasis: {
     fontWeight: theme.fontWeight.semibold,
     color: theme.colors.palette.amber[500],
-  },
-  step: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    gap: theme.spacing[3],
-  },
-  rail: {
-    width: theme.spacing[6],
-    alignItems: "center",
-  },
-  track: {
-    position: "absolute",
-    top: theme.spacing[3],
-    bottom: 0,
-    width: theme.borderWidth[1],
-    backgroundColor: theme.colors.border,
-  },
-  marker: {
-    width: theme.spacing[6],
-    height: theme.spacing[6],
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.surface0,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.borderAccent,
-    borderRadius: theme.borderRadius.full,
-  },
-  markerText: {
-    fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-    color: theme.colors.foregroundMuted,
-  },
-  lastMarker: {
-    borderColor: theme.colors.accent,
-  },
-  lastMarkerText: {
-    color: theme.colors.accentBright,
-  },
-  stepBody: {
-    flex: 1,
-    minWidth: 0,
-    gap: theme.spacing[2],
-    paddingBottom: theme.spacing[6],
-  },
-  lastStepBody: {
-    paddingBottom: 0,
-  },
-  stepHeading: {
-    gap: theme.spacing[1],
-  },
-  stepTitle: {
-    fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.foreground,
   },
   hint: {
     fontFamily: theme.fontFamily.ui,

@@ -31,9 +31,11 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
   const onBack = useCallback(() => {
     const current = useNativeDesktopSessions.getState().byHost[session.serverId];
     if (!current?.visible || current.generation !== session.generation) return;
-    hide(session.serverId);
-    // Watching an agent ends with leaving: nothing keeps capturing behind the chat.
-    if (session.watchAgentId) stop(session.serverId, session.generation);
+    // Only an opened desktop is kept for later. Watching an agent ends with leaving:
+    // nothing keeps capturing behind the chat. A viewer that never opened a session is
+    // dropped, so the next visit shows the screen chooser, not its Start viewing prompt.
+    if (current.sessionId && !session.watchAgentId) hide(session.serverId);
+    else stop(session.serverId, session.generation);
     if (canReturnToDesktopAgent(session.serverId, session.returnTarget) && session.returnTarget) {
       const target = session.returnTarget;
       useWorkspaceLayoutStore

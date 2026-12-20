@@ -137,6 +137,23 @@ const list: CloudWorkspaceList = {
   },
 };
 
+const runningComputer: CloudWorkspaceList["computers"][number] = {
+  id: "cloud-one",
+  name: "Amble Cloud",
+  projectId: "home",
+  revision: 1,
+  status: "running",
+  region: "test",
+  sizeId: "small",
+  storageGiB: 10,
+  createdAt: "2026-10-22T00:00:00Z",
+  updatedAt: "2026-10-22T00:00:00Z",
+  lastActiveAt: null,
+  activeTasks: 0,
+  connectionReady: true,
+  lastCheckpoint: null,
+};
+
 let root: Root | undefined;
 let container: HTMLElement | undefined;
 afterEach(async () => {
@@ -341,7 +358,7 @@ test("Web Access blocking hides Cloud controls and restores them", async () => {
   const client = createCloudWorkspacesBridgeClient({
     request: async (input) => {
       if (!enabled) throw new Error("WEB_ACCESS_UNAVAILABLE");
-      return input.action === "catalog" ? catalog : list;
+      return input.action === "catalog" ? catalog : { ...list, computers: [runningComputer] };
     },
   });
   await mount(client);
@@ -442,8 +459,8 @@ test("a Free account is told Cloud is included with Pro and gets one upgrade act
   await mount(null, 1200);
   const upgradeToPro = page.getByRole("button", { name: "Upgrade to Amble Pro", exact: true });
   await expect.element(upgradeToPro).toBeVisible();
-  expect(document.body.textContent).toContain("100 running hours and 10 GiB of storage");
-  expect(document.body.textContent).toContain("Included with Amble Pro and above.");
+  expect(document.body.textContent).toContain("100 running hours");
+  expect(document.body.textContent).toContain("Amble Cloud is included with Amble Pro and above.");
   // The legacy add-on price the server may still report is never offered.
   expect(document.body.textContent).not.toContain("Add Amble Cloud");
   expect(document.body.textContent).not.toContain("$15");
@@ -605,3 +622,83 @@ test("signed in with Cloud shows hosted controls and no signed-out note", async 
     .element(page.getByRole("button", { name: "Manage subscription", exact: true }))
     .toBeVisible();
 });
+
+const step = (name: string) =>
+  document.querySelector(`[data-testid="amble-cloud-step-${name}"]`)?.textContent ?? "";
+const included = { ...noCloud, state: "included" as const, source: "ai" as const };
+const proBilling = () => billingStatus(included, { tier: "ai", status: "active" });
+const cloudClient = (computers: CloudWorkspaceList["computers"]) =>
+  createCloudWorkspacesBridgeClient({
+    request: async (input) => {
+      if (input.action === "catalog") return catalog;
+      if (input.action === "github") return { installations: [] };
+      if (input.action === "environments") return { environments: [] };
+      return { ...list, computers };
+    },
+  });
+
+test("the turn-on step marks the plan done only when billing confirmed it", async () => {
+  installBridge(proBilling);
+  await mount(cloudClient([]), 1200);
+  await expect.element(page.getByTestId("cloud-run-switch")).toBeVisible();
+  await vi.waitFor(() => expect(step("plan")).toContain("Amble Pro plan"));
+  await vi.waitFor(() => expect(step("plan")).not.toContain("included with Amble Pro"));
+  expect(step("sign-in")).not.toContain("belongs to your Amble account");
+  await act(async () => root?.unmount());
+  container?.remove();
+  fixture.bridge = null;
+  // Billing unreadable: the controls stay, but nothing claims a plan.
+  await mount(cloudClient([]), 1200);
+  await expect.element(page.getByTestId("cloud-run-switch")).toBeVisible();
+  await vi.waitFor(() => expect(step("plan")).toContain("included with Amble Pro"));
+});
+
+test("a Business account is told its plan has no Cloud, not that billing failed", async () => {
+  installBridge(() => billingStatus(noCloud, { tier: "business", status: "active" }));
+  await mount(null, 1200);
+  await expect.element(page.getByTestId("amble-cloud-not-in-plan")).toBeVisible();
+  expect(document.querySelector('[data-testid="amble-cloud-unavailable"]')).toBeNull();
+});
+
+// What a person sees at each point of the setup, at phone and desktop width in both themes.
+const SETUP_STATES = {
+  "signed-out": () => {
+    installBridge(() => billingStatus(noCloud), "signed-out");
+    return null;
+  },
+  plan: () => {
+    installBridge(() => billingStatus(noCloud));
+    return null;
+  },
+  "turn-on": () => {
+    installBridge(proBilling);
+    return cloudClient([]);
+  },
+  running: () => {
+    installBridge(proBilling);
+    return cloudClient([runningComputer]);
+  },
+};
+const SETTLED = {
+  "signed-out": "amble-cloud-sign-in",
+  plan: "amble-cloud-upgrade-pro",
+  "turn-on": "cloud-run-switch",
+  running: "amble-cloud-included",
+};
+for (const name of ["signed-out", "plan", "turn-on", "running"] as const) {
+  for (const mode of ["dark", "light"]) {
+    for (const width of [390, 1200]) {
+      test(`hosted setup: ${name} fits ${width}px in ${mode}`, async () => {
+        fixture.mode = mode;
+        fixture.scale = width === 390 ? 1.2 : 1;
+        await mount(SETUP_STATES[name](), width);
+        await expect.element(page.getByTestId(SETTLED[name])).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+        await page.screenshot({
+          path: `.vitest-screenshots/amble-cloud-setup/${name}-${mode}-${width}.png`,
+          fullPage: true,
+        });
+      });
+    }
+  }
+}

@@ -91,9 +91,10 @@ export class SessionAuthorization {
     private readonly additionalPermission?: (permission: DaemonPermission) => boolean,
     /**
      * Set for a limited device (ADR-0426), and read on every check so that a change the owner
-     * makes applies to the open connection. The lists decide; `permissions` is ignored.
+     * makes applies to the open connection. Returns null once the record has been upgraded to
+     * a full Owner grant, so the normal permission set decides again.
      */
-    private readonly toggles?: () => ReadonlySet<DeviceToggle>,
+    private readonly toggles?: () => ReadonlySet<DeviceToggle> | null,
   ) {
     this.permissions = new Set(permissions);
   }

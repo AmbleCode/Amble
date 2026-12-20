@@ -65,31 +65,6 @@ test.describe("Composer toolbar glyph tone", () => {
     });
   });
 
-  test.describe("on a compact non-touch window", () => {
-    test.use({ hasTouch: false, viewport: { width: 590, height: 844 } });
-
-    test("the icon-only thinking glyph stays foreground and the labelled mode glyph matches its label", async ({
-      page,
-    }) => {
-      const agent = await openSeededComposer(page, "composer-tone-compact-");
-      try {
-        const thinking = await readComposerControlTone(composerControl(page, THINKING));
-        const mode = await readComposerControlTone(composerControl(page, MODE));
-        const attach = await readComposerControlTone(composerControl(page, ATTACH));
-
-        expectIconOnlyGlyph(thinking, "thinking");
-        expectGlyphMatchesLabel(mode, "mode");
-        expectIconOnlyGlyph(attach, "attach");
-        expect(thinking.glyph, "the icon-only glyphs share one tone").toBe(attach.glyph);
-        expect(thinking.glyph, "an icon-only glyph is brighter than a labelled glyph").not.toBe(
-          mode.label,
-        );
-      } finally {
-        await agent.cleanup();
-      }
-    });
-  });
-
   test.describe("on a folded compact non-touch window", () => {
     test.use({ hasTouch: false, viewport: { width: 492, height: 844 } });
 

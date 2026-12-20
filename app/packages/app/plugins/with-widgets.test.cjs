@@ -74,7 +74,7 @@ test("adds one widget extension, built once however often prebuild runs", () => 
   for (const settings of configs(project, target)) {
     assert.equal(settings.PRODUCT_BUNDLE_IDENTIFIER, '"net.lyrestudio.lyre.debug.widgets"');
     assert.equal(settings.IPHONEOS_DEPLOYMENT_TARGET, "17.0");
-    assert.equal(settings.CODE_SIGN_ENTITLEMENTS, undefined);
+    assert.equal(settings.CODE_SIGN_ENTITLEMENTS, '"AmbleWidgets/AmbleWidgets.entitlements"');
   }
 });
 
@@ -89,15 +89,26 @@ test("lists the extension for EAS beside any other extension", () => {
     config.extra.eas.build.experimental.ios.appExtensions.map((entry) => entry.targetName),
     ["Other", TARGET],
   );
+  assert.deepEqual(config.extra.eas.build.experimental.ios.appExtensions[1].entitlements, {
+    "com.apple.security.application-groups": ["group.net.lyrestudio.lyre.debug"],
+  });
 });
 
 test("writes the extension sources with every language compiled in", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "amble-widgets-ios-"));
-  writeExtensionSources(root, appRoot);
+  writeExtensionSources(root, appRoot, options.bundleIdentifier);
   const strings = fs.readFileSync(path.join(root, TARGET, "WidgetStrings.swift"), "utf8");
   assert.match(strings, /"zh-CN": \["newChat": /);
+  assert.match(strings, /"planLimits": "Plan limits"/);
   assert.match(strings, /static var newChat: String/);
+  assert.match(strings, /static var planLimits: String/);
   assert.ok(fs.existsSync(path.join(root, TARGET, "AmbleReplyAttributes.swift")));
+  assert.ok(fs.existsSync(path.join(root, TARGET, "PlanLimitsWidget.swift")));
+  const entitlements = fs.readFileSync(
+    path.join(root, TARGET, "AmbleWidgets.entitlements"),
+    "utf8",
+  );
+  assert.match(entitlements, /group\.net\.lyrestudio\.lyre\.debug/);
   fs.rmSync(root, { recursive: true, force: true });
 });
 

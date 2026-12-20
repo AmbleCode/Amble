@@ -64,6 +64,7 @@ import {
   mapClaudeCompletedToolCall,
   mapClaudeFailedToolCall,
   mapClaudeRunningToolCall,
+  readClaudeMcpTool,
 } from "./tool-call-mapper.js";
 import {
   mapTaskNotificationSystemRecordToToolCall,
@@ -2023,6 +2024,8 @@ export class ClaudeAgentClient implements AgentClient {
     }
   }
 
+  readonly fixedModes = DEFAULT_MODES;
+
   async getCatalogCacheKey(_options: FetchCatalogOptions): Promise<string> {
     // This client discovers through host configuration, independent of project cwd.
     return "host";
@@ -2710,7 +2713,10 @@ class ClaudeContextUsageState {
     return {
       type: "usage_updated",
       provider: "claude",
-      usage,
+      usage: {
+        ...usage,
+        promptCacheWarmUntil: 0,
+      },
     };
   }
 }
@@ -2853,6 +2859,7 @@ class ClaudeAgentSession implements AgentSession {
     }
   >();
   private readonly sidechainTracker = new ClaudeSidechainTracker({
+    getMcpServerNames: () => this.mcpServerNames(),
     getToolInput: (toolUseId) =>
       this.toolUseCache.get(toolUseId)?.input ??
       this.settledSubagentToolCalls.get(toolUseId)?.input ??
@@ -2916,6 +2923,7 @@ class ClaudeAgentSession implements AgentSession {
    * limit", "API Error: 529 ..."), held back until the result says whether the turn failed: a
    * failed turn shows the same text as its error, so showing both would repeat it.
    */
+  private pendingErrorCode?: { turnId: string; code: string };
   private withheldErrorReply: AgentTimelineItem[] = [];
   private readonly contextUsage: ClaudeContextUsageState;
   private userMessageIds: string[] = [];
@@ -3578,6 +3586,10 @@ class ClaudeAgentSession implements AgentSession {
       this.planResumeMode = normalized;
     }
     this.currentMode = normalized;
+    this.config.modeId = normalized;
+    this.cachedRuntimeInfo = null;
+    // Mode is part of persistence metadata, so invalidate cached handle.
+    this.persistence = null;
   }
 
   async setModel(modelId: string | null): Promise<{ model: string | null }> {
@@ -3783,6 +3795,7 @@ class ClaudeAgentSession implements AgentSession {
             request.id,
           input: request.input ?? null,
           output: null,
+          mcpServerNames: this.mcpServerNames(),
           error: { message: response.message ?? "Permission denied" },
         }),
       );
@@ -4735,10 +4748,14 @@ class ClaudeAgentSession implements AgentSession {
     const fastMode = this.resolveFastModeSetting();
     const ultracode = this.independentUltracode ? this.resolveUltracodeSetting() : undefined;
     if (fastMode !== null || ultracode !== undefined) {
-      await query.applyFlagSettings({
-        ...(fastMode === null ? {} : { fastMode }),
-        ...(ultracode === undefined ? {} : { ultracode }),
-      });
+      try {
+        await query.applyFlagSettings({
+          ...(fastMode === null ? {} : { fastMode }),
+          ...(ultracode === undefined ? {} : { ultracode }),
+        });
+      } catch (error) {
+        throw normalizeClaudeSdkError(error);
+      }
     }
     // Do not kick off background control-plane queries here. Methods like
     // supportedCommands()/setPermissionMode() may execute immediately after
@@ -5799,6 +5816,31 @@ class ClaudeAgentSession implements AgentSession {
     this.dispatchEvents(events);
   }
 
+  // Claude reports the reason before the result. A retry can still recover.
+  private trackTurnError(
+    message: SDKMessage,
+    turnId: string | null,
+    events: AgentStreamEvent[],
+  ): void {
+    if (message.type === "result") {
+      const pending = this.pendingErrorCode;
+      this.pendingErrorCode = undefined;
+      const failure = events.find((event) => event.type === "turn_failed");
+      if (failure && pending && pending.turnId === turnId) failure.code ??= pending.code;
+    } else if (
+      turnId &&
+      message.type === "rate_limit_event" &&
+      message.rate_limit_info.status === "rejected"
+    ) {
+      this.pendingErrorCode = { turnId, code: "rate_limit" };
+    } else if (message.type === "assistant" || message.type === "user") {
+      this.pendingErrorCode =
+        turnId && message.type === "assistant" && message.error
+          ? { turnId, code: message.error }
+          : undefined;
+    }
+  }
+
   private async buildPumpedMessageEvents(
     message: SDKMessage,
     messageIdHint: string | null,
@@ -5833,6 +5875,7 @@ class ClaudeAgentSession implements AgentSession {
           );
 
     if (!readClaudeParentToolUseId(message)) {
+      this.trackTurnError(message, turnId, messageEvents);
       if (message.type === "assistant" && message.error) {
         this.withheldErrorReply.push(...assistantTimelineEvents.map((event) => event.item));
         return messageEvents;
@@ -6736,8 +6779,14 @@ class ClaudeAgentSession implements AgentSession {
   private observePermissionMode(mode: PermissionMode): boolean {
     const changed = this.currentMode !== mode;
     this.currentMode = mode;
+    this.config.modeId = mode;
     if (mode !== "plan") {
       this.planResumeMode = mode;
+    }
+    if (changed) {
+      this.cachedRuntimeInfo = null;
+      // Mode is part of persistence metadata, so invalidate cached handle.
+      this.persistence = null;
     }
     return changed;
   }
@@ -6766,6 +6815,10 @@ class ClaudeAgentSession implements AgentSession {
       }
     }
     return null;
+  }
+
+  private mcpServerNames(): string[] {
+    return Object.keys(this.config.mcpServers ?? {});
   }
 
   private convertUsage(message: SDKResultMessage): AgentUsage | undefined {
@@ -6809,10 +6862,15 @@ class ClaudeAgentSession implements AgentSession {
           })?.detail
         : undefined;
 
+    const mcp = readClaudeMcpTool(
+      toolName,
+      options.mcpServer ? [options.mcpServer.name] : this.mcpServerNames(),
+    );
     const request: AgentPermissionRequest = {
       id: requestId,
       provider: "claude",
       name: toolName,
+      ...(mcp ? { mcp } : {}),
       kind,
       description: readNonEmptyString(stripAnsi(options.decisionReason ?? ""))?.trim(),
       ...buildClaudeQuestionPermissionSummary(toolName, input),
@@ -6890,6 +6948,7 @@ class ClaudeAgentSession implements AgentSession {
       if (entry.started) {
         this.pushToolCall(
           mapClaudeCanceledToolCall({
+            mcpServerNames: this.mcpServerNames(),
             name: entry.name,
             callId: id,
             input: entry.input ?? null,
@@ -7466,6 +7525,7 @@ class ClaudeAgentSession implements AgentSession {
         callId: entry.id,
         input: entry.input ?? this.normalizeToolInput(block.input) ?? null,
         output: null,
+        mcpServerNames: this.mcpServerNames(),
       }),
       items,
     );
@@ -7498,6 +7558,7 @@ class ClaudeAgentSession implements AgentSession {
           callId,
           input: entry?.input ?? null,
           output: output ?? null,
+          mcpServerNames: this.mcpServerNames(),
           error: { ...normalizedBlock, content: text },
         })
       : mapClaudeCompletedToolCall({
@@ -7506,6 +7567,7 @@ class ClaudeAgentSession implements AgentSession {
           input: entry?.input ?? null,
           output: output ?? null,
           toolUseResult,
+          mcpServerNames: this.mcpServerNames(),
         });
     this.pushToolCall(settledToolCall, items);
     this.rememberSettledSubagentToolCall(settledToolCall, entry);
@@ -7830,6 +7892,7 @@ class ClaudeAgentSession implements AgentSession {
         callId: toolId,
         input: normalized,
         output: null,
+        mcpServerNames: this.mcpServerNames(),
       }),
     );
   }
@@ -8695,7 +8758,8 @@ function applyClaudeSessionEntryToAccumulator(
     acc.aiTitle = normalizeClaudeSessionTitle(entry.aiTitle);
     return;
   }
-  if (entry.type === "user" && entry.message) {
+  // Claude writes notifications as user messages. Check the origin so quoted XML stays visible.
+  if (entry.type === "user" && toObjectRecord(entry.origin)?.kind !== "task-notification") {
     const text = extractClaudeUserText(entry.message);
     if (text) {
       acc.firstPromptTitle ??= text;

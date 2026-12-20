@@ -65,25 +65,28 @@ const sizes = [
   { name: "desktop", width: 1280, height: 800 },
 ];
 
-test.each(sizes)("$name: the selector lists the computers and reports the pick", async (size) => {
-  await page.viewport(size.width, size.height);
-  const picked: string[] = [];
-  await show(
-    <ChatComputerSelector
-      hosts={hosts}
-      serverId="laptop"
-      disabled={false}
-      onSelect={(id) => picked.push(id)}
-    />,
-  );
-  await expect.element(page.getByTestId("bot-chat-computer")).toHaveTextContent("Laptop");
-  await page.screenshot({ path: `${OUT}/${size.name}-1-selector.png` });
-  await page.getByTestId("bot-chat-computer").click();
-  await expect.element(page.getByTestId("bot-computer-option-studio")).toBeVisible();
-  await page.screenshot({ path: `${OUT}/${size.name}-2-computers.png` });
-  await page.getByTestId("bot-computer-option-studio").click();
-  expect(picked).toEqual(["studio"]);
-});
+test.each(sizes)(
+  "$name: the header selector lists the computers and reports the pick",
+  async (size) => {
+    await page.viewport(size.width, size.height);
+    const picked: string[] = [];
+    await show(
+      <ChatComputerSelector
+        hosts={hosts}
+        serverId="laptop"
+        disabled={false}
+        onSelect={(id) => picked.push(id)}
+      />,
+    );
+    await expect.element(page.getByTestId("bot-chat-computer")).toHaveTextContent("Laptop");
+    await page.screenshot({ path: `${OUT}/${size.name}-1-selector.png` });
+    await page.getByTestId("bot-chat-computer").click();
+    await expect.element(page.getByTestId("bot-computer-option-studio")).toBeVisible();
+    await page.screenshot({ path: `${OUT}/${size.name}-2-computers.png` });
+    await page.getByTestId("bot-computer-option-studio").click();
+    expect(picked).toEqual(["studio"]);
+  },
+);
 
 test.each(sizes)("$name: the notice says what goes along and what stays", async (size) => {
   await page.viewport(size.width, size.height);

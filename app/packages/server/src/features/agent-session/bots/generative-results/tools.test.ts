@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "../agent-tools/tools.js";
-import { GENERATIVE_RESULT_INVALID, showGenerativeResult } from "./tools.js";
+import { GENERATIVE_RESULT_INVALID, showGenerativeResult, showImageResult } from "./tools.js";
+import { mkdir, mkdtemp, realpath, rm, symlink, truncate, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 const descriptor = {
   version: 1,
@@ -282,4 +285,87 @@ test("cards and the report are bounded", () => {
       link: "https://example.com",
     }),
   ).toThrow(GENERATIVE_RESULT_INVALID);
+});
+
+test("an image card accepts only an allowed local image and stamps its host mtime", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "amble-card-image-"));
+  const previous = process.env.AMBLE_HOME;
+  process.env.AMBLE_HOME = root;
+  try {
+    await mkdir(path.join(root, "images"), { recursive: true });
+    await mkdir(path.join(root, "uploads"), { recursive: true });
+    const image = path.join(root, "images", "shot.png");
+    await writeFile(image, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const canonical = await realpath(image);
+    const result = await tools("bot-a")
+      .get("show_image")!
+      .handler({ path: image, title: "Preview", mtime: 1 }, {});
+    expect(result.structuredContent).toMatchObject({
+      type: "shown",
+      component: "show_image",
+      value: { path: canonical, title: "Preview" },
+    });
+    const value = (result.structuredContent as { value: { mtime: number } }).value;
+    expect(value.mtime).toBeGreaterThan(1);
+
+    await expect(
+      tools("bot-a")
+        .get("show_image")!
+        .handler({ path: path.join(root, "images", "missing.png") }, {}),
+    ).rejects.toThrow(`${GENERATIVE_RESULT_INVALID}: path: image file not found`);
+    await expect(
+      tools("bot-a").get("show_image")!.handler({ path: "../../etc/passwd.png" }, {}),
+    ).rejects.toThrow("invalid local image path");
+    await expect(
+      tools("bot-a")
+        .get("show_image")!
+        .handler({ path: path.join(root, "images", "shot.gif") }, {}),
+    ).rejects.toThrow("image file not found");
+    await expect(
+      tools("bot-a")
+        .get("show_image")!
+        .handler({ path: path.join(root, "images", "note.txt") }, {}),
+    ).rejects.toThrow("not an allowed image type");
+
+    const outside = await mkdtemp(path.join(tmpdir(), "amble-card-outside-"));
+    try {
+      const secret = path.join(outside, "secret.png");
+      await writeFile(secret, Buffer.from([1, 2, 3]));
+      await expect(tools("bot-a").get("show_image")!.handler({ path: secret }, {})).rejects.toThrow(
+        "outside this computer's",
+      );
+      const linked = path.join(root, "images", "link.png");
+      try {
+        await symlink(secret, linked);
+        await expect(
+          tools("bot-a").get("show_image")!.handler({ path: linked }, {}),
+        ).rejects.toThrow("outside this computer's");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EPERM") throw error;
+      }
+      const upload = path.join(root, "uploads", "upload.png");
+      await writeFile(upload, Buffer.from([1]));
+      await expect(
+        tools("bot-a").get("show_image")!.handler({ path: upload }, {}),
+      ).resolves.toMatchObject({ structuredContent: { component: "show_image" } });
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+
+    const empty = path.join(root, "cache", "empty.png");
+    await mkdir(path.dirname(empty), { recursive: true });
+    await writeFile(empty, "");
+    await expect(showImageResult({ path: empty })).rejects.toThrow("empty image file");
+    const huge = path.join(root, "cache", "huge.png");
+    await writeFile(huge, Buffer.from([1]));
+    await truncate(huge, 16 * 1024 * 1024 + 1);
+    await expect(showImageResult({ path: huge })).rejects.toThrow("over 16 MB");
+    const folder = path.join(root, "cache", "folder.png");
+    await mkdir(folder, { recursive: true });
+    await expect(showImageResult({ path: folder })).rejects.toThrow("not a regular file");
+  } finally {
+    if (previous === undefined) delete process.env.AMBLE_HOME;
+    else process.env.AMBLE_HOME = previous;
+    await rm(root, { recursive: true, force: true });
+  }
 });

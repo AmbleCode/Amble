@@ -1,4 +1,5 @@
 import { assertHostAnswered } from "./host-answered.js";
+import type { AgentDesktopAction } from "@getpaseo/protocol/whole-desktop";
 import {
   isValidNativeClipboardText,
   type DesktopGatewayConfig,
@@ -194,13 +195,20 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   /** ADR-0158 cross-host: an agent on another computer acts on this host through its Owner route. */
   async agentDesktopAgentCall(params: {
-    action: "agent-screens" | "agent-request" | "agent-status" | "agent-snapshot" | "agent-end";
+    action:
+      | "agent-screens"
+      | "agent-request"
+      | "agent-status"
+      | "agent-snapshot"
+      | "agent-end"
+      | "agent-input";
     agentId: string;
     peerServerId: string;
     sessionId?: string;
     screenId?: string;
     maxWidth?: number;
     maxHeight?: number;
+    input?: AgentDesktopAction;
   }): Promise<CorrelatedResponsePayload<"stream.desktop.agent.response">> {
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.agent.response">({
       message: { type: "stream.desktop.agent.request", ...params },
@@ -2162,6 +2170,20 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
+  /** Reads (room omitted), removes (null) or replaces the Bots of one chat channel. */
+  async channelRoom(input: {
+    surface: "slack" | "chat";
+    connectionId: string;
+    channelId: string;
+    room?: import("@getpaseo/protocol/channel-rooms").ChannelRoom | null;
+  }): Promise<CorrelatedResponsePayload<"channel.agent.rooms.response">> {
+    if (this.lastServerInfoMessage?.features?.channelRooms !== true)
+      throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
+    return this.sendNamespacedCorrelatedSessionRequest<"channel.agent.rooms.response">({
+      message: { type: "channel.agent.rooms.request", ...input },
+    });
+  }
+
   async listChannelPairing(
     connectionId: string,
   ): Promise<CorrelatedResponsePayload<"channel.agent.pairing.list.response">> {
@@ -2248,6 +2270,25 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected assertA2ASupported(): void {
     if (!this.supportsA2A()) throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
+  }
+
+  supportsExternalBots(): boolean {
+    return this.lastServerInfoMessage?.features?.externalBots === true;
+  }
+
+  protected assertExternalBotsSupported(): void {
+    if (!this.supportsExternalBots()) throw new Error("EXTERNAL_BOTS_UNAVAILABLE");
+  }
+
+  async requestExternalBots(
+    request: import("@getpaseo/protocol/external-bots").ExternalBotsRequest,
+  ): Promise<CorrelatedResponsePayload<"external-bots.response">> {
+    this.assertExternalBotsSupported();
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"external-bots.response">({
+      message: { type: "external-bots.request", request },
+    });
+    if (response.error) throw new Error(response.error);
+    return response;
   }
 
   async getA2AStatus(): Promise<CorrelatedResponsePayload<"a2a.status.response">> {

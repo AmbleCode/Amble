@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  withLegacyPermissionsManage,
+  withoutPermissionsManage,
+} from "@getpaseo/protocol/permissions-manage-compat";
 import { hideProductCodes, isProductCode } from "@getpaseo/protocol/visible-text";
 import {
   DiffStreamRouter,
@@ -728,6 +732,7 @@ export interface CreatePaseoWorktreeInput extends Pick<
   | "action"
   | "checkoutSource"
   | "githubPrNumber"
+  | "allowLowDisk"
 > {}
 
 type CheckoutStatusPayload = CheckoutStatusResponse["payload"];
@@ -2253,6 +2258,19 @@ export class DaemonClientCore extends AmbleClientHost {
     this.disposeTransport(1000, "Client closed");
     this.providerSnapshotUpdates.clear();
     this.clearWaiters(new Error("Daemon client closed"));
+    this.lastServerInfoMessage = null;
+    if (this.runtimeMetricsInterval) {
+      clearInterval(this.runtimeMetricsInterval);
+      this.runtimeMetricsInterval = null;
+      this.runtimeMetrics?.flush({ final: true });
+      this.runtimeMetrics = null;
+    }
+    // Transition out of "connected" synchronously when the transport is dropped, before
+    // async teardown yields, so listeners/heartbeats never observe status="connected" with a null transport.
+    this.updateConnectionState(
+      { status: "disposed" },
+      { event: "DISPOSE", reason: "Client closed", reasonCode: "disposed" },
+    );
     await this.diffStreams.close();
     this.syncStores.clear();
     await this.owned.close();
@@ -2261,17 +2279,6 @@ export class DaemonClientCore extends AmbleClientHost {
     this.rejectPingProbe(new Error("Daemon client closed"));
     this.rejectPongWaiters(new Error("Daemon client closed"));
     this.terminalStreams.clearSlots();
-    this.lastServerInfoMessage = null;
-    if (this.runtimeMetricsInterval) {
-      clearInterval(this.runtimeMetricsInterval);
-      this.runtimeMetricsInterval = null;
-      this.runtimeMetrics?.flush({ final: true });
-      this.runtimeMetrics = null;
-    }
-    this.updateConnectionState(
-      { status: "disposed" },
-      { event: "DISPOSE", reason: "Client closed", reasonCode: "disposed" },
-    );
   }
 
   ensureConnected(options?: { verify?: boolean }): Promise<void> | void {
@@ -2675,7 +2682,10 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
   private sendSessionPayload(payload: SessionInboundMessage): Promise<void> {
-    const prepared = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    let prepared = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    // COMPAT(permissionsManage): an older host rejects a request that names the permission.
+    if (this.lastServerInfoMessage?.features?.permissionsManage !== true)
+      prepared = withoutPermissionsManage(prepared);
     // COMPAT(botsWireNames): a host that does not advertise the Bots names is sent the 0.2.3 names.
     const wire =
       this.lastServerInfoMessage?.features?.botsWireNames === true
@@ -3057,6 +3067,17 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
 
+  async markAgentUnread(agentId: string, requestId?: string): Promise<void> {
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"agent.mark_unread.response">({
+        requestId,
+        message: { type: "agent.mark_unread.request", agentId },
+      });
+    if (!response.success) {
+      throw new Error(response.error ?? "Failed to mark agent unread");
+    }
+  }
+
   sendHeartbeat(params: {
     deviceType: "web" | "mobile";
     focusedAgentId: string | null;
@@ -3066,6 +3087,7 @@ export class DaemonClientCore extends AmbleClientHost {
     appVisible: boolean;
     appVisibilityChangedAt?: string;
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
+    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
   }): void {
     this.sendSessionMessage({
@@ -3079,6 +3101,7 @@ export class DaemonClientCore extends AmbleClientHost {
       appVisibilityChangedAt: params.appVisibilityChangedAt,
       notificationMode: params.notificationMode,
       workspaceNotificationMutes: params.workspaceNotificationMutes,
+      agentNotificationMutes: params.agentNotificationMutes,
     });
   }
   async unregisterPushToken(token: string): Promise<void> {
@@ -6224,6 +6247,25 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.stats;
   }
 
+  /** Local agent transcript usage history for the requested window, from this host. */
+  async getUsageHistory(input: {
+    since: string;
+    until: string;
+    resolution: "day" | "hour";
+    timeZone: string;
+    refresh?: boolean;
+  }) {
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"usage.history.get.response">(
+      {
+        message: { type: "usage.history.get.request", ...input },
+        timeout: 120000,
+      },
+    );
+    if (payload.error || !payload.summary)
+      throw new Error(payload.error ?? "No usage history available");
+    return payload.summary;
+  }
+
   /** What the host's agents' replies cost since `since` (ISO time), as providers reported it. */
   async getReplyCosts(since: string) {
     const payload =
@@ -6575,6 +6617,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.action !== undefined ? { action: input.action } : {}),
         ...(input.checkoutSource !== undefined ? { checkoutSource: input.checkoutSource } : {}),
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
+        ...(input.allowLowDisk === true ? { allowLowDisk: true } : {}),
       },
       responseType: "create_paseo_worktree_response",
       // Every daemon stage (before hooks, shared 120s manager budget, Git, after hooks) enforces
@@ -7880,6 +7923,7 @@ export class DaemonClientCore extends AmbleClientHost {
     source: string;
     id?: string;
     ref?: string;
+    enabled?: boolean;
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginSourceInstallation): added in v0.8.0; remove after 2027-03-16 once daemon floor supports source identifiers.
@@ -7894,6 +7938,7 @@ export class DaemonClientCore extends AmbleClientHost {
         source: input.source,
         ...(input.id ? { id: input.id } : {}),
         ...(input.ref ? { ref: input.ref } : {}),
+        ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
       timeout: 5 * 60 * 1000,
@@ -8733,7 +8778,13 @@ export class DaemonClientCore extends AmbleClientHost {
       this.sendJsonMessage("hello", "hello", {
         type: "hello",
         ...(this.config.sessionPermissions
-          ? { sessionPermissions: this.config.sessionPermissions }
+          ? // COMPAT(permissionsManage): the host's version is unknown here; leaving the name
+            // out only narrows this session, and an older host would reject the whole hello.
+            {
+              sessionPermissions: this.config.sessionPermissions.filter(
+                (permission) => permission !== "permissions.manage",
+              ),
+            }
           : {}),
         clientId: this.config.clientId,
         clientType: this.config.clientType ?? "cli",
@@ -9434,6 +9485,7 @@ export class DaemonClientCore extends AmbleClientHost {
     msg = this.owned.normalize(msg);
     msg = this.legacyProviderOptions()?.normalize(msg) ?? msg;
     msg = withVisibleError(msg);
+    msg = this.withPermissionsFromOlderHost(msg);
     if (
       msg.type === "providers_snapshot_update" &&
       this.config.providerSnapshots !== "wire" &&
@@ -9444,6 +9496,20 @@ export class DaemonClientCore extends AmbleClientHost {
       return;
     }
     this.deliverSessionMessage(msg);
+  }
+
+  // COMPAT(permissionsManage): an older host lets `access.manage` change device permissions.
+  private withPermissionsFromOlderHost(msg: SessionOutboundMessage): SessionOutboundMessage {
+    if (msg.type === "status") {
+      const info = this.codec.parseServerInfo(msg.payload);
+      return info && info.features?.permissionsManage !== true
+        ? { ...msg, payload: withLegacyPermissionsManage(msg.payload) }
+        : msg;
+    }
+    return msg.type === "paired.devices.response" &&
+      this.lastServerInfoMessage?.features?.permissionsManage !== true
+      ? withLegacyPermissionsManage(msg)
+      : msg;
   }
 
   private deliverSessionMessage(msg: SessionOutboundMessage): void {

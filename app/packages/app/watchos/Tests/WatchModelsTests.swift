@@ -295,7 +295,7 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertNil(try JSONDecoder().decode(WatchSnapshot.self, from: Data(older.utf8)).bots)
     let newer = """
     {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"botsTotal":30,"agents":[],
-     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"character","id":"mint"},"state":"needsYou",
+     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"orb","color":1,"colors":["#85ECCE","#23D5A2","#7480F1"]},"state":"needsYou",
               "waiting":1,"computer":"Mac","chat":{"targetId":"t","conversationId":"c"}},
              {"id":"b","key":"bot-b","name":"","look":{"kind":"later","extra":true},"state":"later",
               "waiting":0,"computer":""}]}
@@ -387,5 +387,37 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertNil(try JSONDecoder().decode(WatchCallInfo.self, from: Data(old.utf8)).botKey)
     let new = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1,"botKey":"scout"}"#
     XCTAssertEqual(try JSONDecoder().decode(WatchCallInfo.self, from: Data(new.utf8)).botKey, "scout")
+  }
+
+  func testCallCaptionKeepsTheNewestWords() {
+    XCTAssertEqual(watchCallNewestWords("  one two three  ", limit: 40), "one two three")
+    XCTAssertEqual(watchCallNewestWords("one two three four", limit: 12), "...three four")
+    XCTAssertEqual(watchCallNewestWords("abcdefghij", limit: 4), "...ghij")
+    XCTAssertEqual(watchCallNewestWords("anything", limit: 0), "anything")
+  }
+
+  func testCallTranscriptTrimsRepeatsAndKeepsNewestTurns() {
+    var turns: [WatchCallTurn] = []
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "  hello  "))
+    XCTAssertEqual(turns, [WatchCallTurn(person: "hello")])
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "hello"))
+    XCTAssertEqual(turns.count, 1)
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(person: "   "))
+    XCTAssertEqual(turns.count, 1)
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(agent: "hi there"))
+    XCTAssertEqual(turns, [WatchCallTurn(person: "hello"), WatchCallTurn(agent: "hi there")])
+    turns = watchCallTranscript(turns, appending: WatchCallTurn(agent: "three"), limit: 2)
+    XCTAssertEqual(turns, [WatchCallTurn(agent: "hi there"), WatchCallTurn(agent: "three")])
+  }
+
+  func testCallLogOnlyDescribesCallEventsFromMetadata() {
+    let started = WatchProblemEvent(at: 1, kind: "call", code: "START")
+    XCTAssertEqual(watchCallLogText(started), "Call started")
+    let ended = WatchProblemEvent(at: 2, kind: "call", code: "ENDED", durationMs: 12_000)
+    XCTAssertEqual(watchCallLogText(ended), "Call ended after 12 seconds")
+    let other = WatchProblemEvent(at: 3, kind: "voice", code: "START")
+    XCTAssertNil(watchCallLogText(other))
+    let idle = WatchProblemEvent(at: 4, kind: "call", code: "ON_OPEN")
+    XCTAssertEqual(watchCallLogText(idle), "Call started when Amble opened")
   }
 }

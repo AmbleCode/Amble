@@ -91,6 +91,8 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
   /** Playbooks kept for this Bot, matched once against its first message. Failures add nothing. */
   playbooks?(agentId: string): Promise<BotsPlaybook[]>;
+  /** The Bot's "call me when" rules, already worded. Read fresh each turn; failures add nothing. */
+  callRules?(agentId: string): Promise<string | null>;
   /** Called once, after a chat's first message is admitted. Must not block the turn. */
   firstMessage?(agentId: string, text: string): void;
   promptText?(prompt: Prompt): string;
@@ -172,6 +174,8 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           const skillContext = botsGrantedSkillContext(granted);
           context = joinContext(context, skillContext);
         }
+        if (ports.callRules)
+          context = joinContext(context, await ports.callRules(agentId).catch(() => null));
         if (ports.playbooks && !playbookSeen.has(agentId)) {
           // Fail open for the turn: unreadable playbooks simply add nothing. Match only once.
           const available = await ports.playbooks(agentId).catch(() => []);

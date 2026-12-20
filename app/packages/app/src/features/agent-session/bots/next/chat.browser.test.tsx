@@ -156,8 +156,8 @@ vi.mock("../conversation-panel", () => ({
       target: { kind: "agent"; agentId: string };
     }): void;
     onClose(): void;
-    browserOpen?: boolean;
-    onCloseBrowser?(): void;
+    companion?: { kind: string; tab?: string } | null;
+    onCloseCompanion?(): void;
   }) => {
     panel.dot = props.selection.dotId;
     panel.draftId = props.selection.draftId;
@@ -178,10 +178,24 @@ vi.mock("../conversation-panel", () => ({
       React.createElement("span", { "data-testid": "panel-server" }, panel.serverId),
       React.createElement("span", { "data-testid": "panel-workspace" }, panel.workspaceId ?? ""),
       React.createElement("span", { "data-testid": "panel-target" }, panel.target),
-      React.createElement("span", { "data-testid": "panel-computer" }, String(props.browserOpen)),
+      React.createElement(
+        "span",
+        { "data-testid": "panel-computer" },
+        String(props.companion?.kind === "computer"),
+      ),
+      React.createElement(
+        "span",
+        { "data-testid": "panel-files" },
+        String(props.companion?.kind === "files"),
+      ),
+      React.createElement(
+        "span",
+        { "data-testid": "panel-companion-view" },
+        JSON.stringify(props.companion ?? null),
+      ),
       React.createElement(
         "button",
-        { "data-testid": "panel-computer-close", type: "button", onClick: props.onCloseBrowser },
+        { "data-testid": "panel-computer-close", type: "button", onClick: props.onCloseCompanion },
         "Close computer",
       ),
       React.createElement(
@@ -227,6 +241,12 @@ async function mount(input: {
   hostId?: string | null;
   textRequest?: { key: string; text: string };
   chatRequest?: BotsChatRequest;
+  companionRequest?: {
+    key: string;
+    dotId: string;
+    view: { kind: "computer"; tab: "screen" | "terminal"; terminalId?: string } | { kind: "files" };
+  };
+  onCompanionRequestApplied?: (key: string) => void;
   /** The desktop window around the chat: its button style and whether the chat ends it. */
   desktop?: { mode: "custom-windows" | "native-mac"; rightPane?: boolean };
 }) {
@@ -268,6 +288,8 @@ async function mount(input: {
             onChatRequestApplied={onChatRequestApplied}
             onShownChat={onShownChat}
             textRequest={input.textRequest}
+            companionRequest={input.companionRequest}
+            onCompanionRequestApplied={input.onCompanionRequestApplied}
           />
         </InWindow>
       </SharedScreenTheme>
@@ -523,10 +545,77 @@ describe("a Bot's chat in the new layout", () => {
     await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
   });
 
+  it("opens the Files sidebar beside the chat, switching from the computer view", async () => {
+    await mount({
+      data: device({
+        chats: [
+          {
+            draftId: "writer-chat",
+            dotId: "writer",
+            pageId: null,
+            title: "Writer",
+            createdAt: 1,
+            serverId: "host",
+            workspaceId: "workspace",
+            agentId: "agent-1",
+          },
+        ],
+      }),
+    });
+    await expect.element(page.getByTestId("panel-files")).toHaveTextContent("false");
+    await page.getByTestId("bots-next-chat-files").click();
+    await expect.element(page.getByTestId("panel-files")).toHaveTextContent("true");
+    await expect
+      .element(page.getByTestId("bots-next-chat-files"))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
+    // One companion view at a time: Watch computer replaces Files, and Files replaces it back.
+    await page.getByTestId("bots-next-chat-watch").click();
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("true");
+    await expect.element(page.getByTestId("panel-files")).toHaveTextContent("false");
+    await page.getByTestId("bots-next-chat-files").click();
+    await expect.element(page.getByTestId("panel-files")).toHaveTextContent("true");
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
+    await page.getByTestId("bots-next-chat-files").click();
+    await expect.element(page.getByTestId("panel-files")).toHaveTextContent("false");
+  });
+
+  it("shows the companion view the Bot panel asks for", async () => {
+    const applied = vi.fn();
+    await mount({
+      data: device({
+        chats: [
+          {
+            draftId: "writer-chat",
+            dotId: "writer",
+            pageId: null,
+            title: "Writer",
+            createdAt: 1,
+            serverId: "host",
+            workspaceId: "workspace",
+            agentId: "agent-1",
+          },
+        ],
+      }),
+      companionRequest: {
+        key: "companion:1",
+        dotId: "writer",
+        view: { kind: "computer", tab: "terminal", terminalId: "term-9" },
+      },
+      onCompanionRequestApplied: applied,
+    });
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("true");
+    await expect
+      .element(page.getByTestId("panel-companion-view"))
+      .toHaveTextContent('{"kind":"computer","tab":"terminal","terminalId":"term-9"}');
+    expect(applied).toHaveBeenCalledWith("companion:1");
+  });
+
   it("offers no computer view before a chat has started", async () => {
     await mount({});
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
     expect(testId("bots-next-chat-watch")).toBeNull();
+    expect(testId("bots-next-chat-files")).toBeNull();
   });
 
   it("R13 hands the panel the exact conversation, follows its retarget and closes back to the composer", async () => {

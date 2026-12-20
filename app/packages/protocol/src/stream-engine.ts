@@ -25,6 +25,7 @@ import {
   NativeClipboardTextSchema,
   NativeClipboardResultSchema,
   NativeSnapshotResultSchema,
+  NativeAgentInputResultSchema,
   StreamVirtualDisplayCapabilitySchema,
   StreamVirtualDisplayCreateResultSchema,
   StreamVirtualDisplaySelectionSchema,
@@ -316,7 +317,31 @@ export const StreamEngineSnapshotResponseSchema = z.object({
 });
 export type StreamEngineSnapshotResponse = z.infer<typeof StreamEngineSnapshotResponseSchema>;
 
+/**
+ * Input for an agent that controls a native screen (ADR-0165). Like the snapshot it names a host source
+ * and opens no capture session. One batch is one whole action: the engine binds the input sink, applies
+ * the events in order and unbinds, so no key or button can stay held between requests.
+ */
+export const StreamEngineAgentInputRequestSchema = z.object({
+  type: z.literal("stream.engine.agent-input.request"),
+  requestId: z.string().min(1).max(200),
+  sourceId: z.string().min(1).max(200),
+  authorized: z.literal(true),
+  events: z.array(StreamInputEventSchema).min(1).max(128),
+});
+export type StreamEngineAgentInputRequest = z.infer<typeof StreamEngineAgentInputRequestSchema>;
+export const StreamEngineAgentInputResponseSchema = z.object({
+  type: z.literal("stream.engine.agent-input.response"),
+  payload: z.object({
+    requestId: z.string().min(1).max(200),
+    sourceId: z.string().min(1).max(200),
+    result: NativeAgentInputResultSchema,
+  }),
+});
+export type StreamEngineAgentInputResponse = z.infer<typeof StreamEngineAgentInputResponseSchema>;
+
 export const StreamEngineHostMessageSchema = z.union([
+  StreamEngineAgentInputResponseSchema,
   StreamEngineBitrateResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
@@ -337,6 +362,7 @@ export const StreamEngineDaemonMessageSchema = z.union([
   StreamEngineBitrateRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
+  StreamEngineAgentInputRequestSchema,
   StreamEngineLaunchRequestSchema,
   StreamEngineRegisterResponseSchema,
   StreamEngineOpenRequestSchema,

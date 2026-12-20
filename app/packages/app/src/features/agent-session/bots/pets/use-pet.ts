@@ -5,7 +5,7 @@ import { useCustomPetsStore } from "./custom-pets-store";
 import { useHostPetsStore } from "./host-pets";
 import { petForChoice, petSlugOfChoice, type PetEntry } from "./petdex";
 
-/** Whether an icon choice names a pet (catalog or imported) rather than a built-in character. */
+/** Whether a saved look names a pet (catalog or imported) rather than a ball or legacy character id. */
 export function isPetChoice(choice: string | undefined): boolean {
   return petSlugOfChoice(choice) !== null || customIdOfChoice(choice) !== null;
 }

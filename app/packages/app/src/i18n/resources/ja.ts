@@ -184,6 +184,10 @@ export const ja: TranslationResources = {
       interruptBeforeVoice: "音声モードを開始する前にエージェントを中断してください",
     },
     queue: {
+      retryAt: "{{time}}に再試行します",
+      retryExhausted: "対応が必要です: 3回試しても送信できませんでした",
+      retryUnclear: "対応が必要です: 送信されたか確認できませんでした",
+      retryApproval: "対応が必要です: 取り下げて再送してください",
       title: "キュー内のメッセージ",
       edit: "キュー内のメッセージを編集",
       sendNow: "キュー内のメッセージを今すぐ送信",
@@ -1598,6 +1602,9 @@ export const ja: TranslationResources = {
     errors: {
       hostDisconnected: "ホストが接続されていません",
       createWorktreeFailed: "ワークツリーの作成に失敗しました",
+      lowDiskBlocked:
+        "新しい worktree を作成するためのディスク空き容量が足りません。容量を空けるか、このまま作成してください。",
+      createAnyway: "このまま作成",
       composerStateRequired: "コンポーザーの状態が必要です",
       selectModel: "モデルを選択してください",
       branchInProjectDirectory:
@@ -3117,7 +3124,7 @@ export const ja: TranslationResources = {
           off: "オフ",
         },
         descriptions: {
-          automatic: "バックグラウンドで更新を確認してダウンロードします",
+          automatic: "更新を確認し、ダウンロードとインストールを自動で行います",
           notify: "更新を確認しますが、選択したときだけダウンロードします",
           off: "自動で更新を確認しません。「確認」をクリックしたときだけ確認します",
         },

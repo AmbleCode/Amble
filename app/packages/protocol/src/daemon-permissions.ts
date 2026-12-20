@@ -41,6 +41,22 @@ export const DAEMON_PERMISSIONS = [
   // must tolerate an unknown permission string. Remove this annotation once the
   // supported client floor includes it.
   "deploy.admin",
+  // COMPAT(permissionsManage): added in Amble v0.2.7 staging; gates changing a
+  // paired device's permissions. A daemon advertises it in
+  // `server_info.permissions`, so a client predating this member must tolerate an
+  // unknown permission string. Remove this annotation once the supported client
+  // floor includes it.
+  "permissions.manage",
 ] as const;
 export const DaemonPermissionSchema = z.enum(DAEMON_PERMISSIONS);
 export type DaemonPermission = z.infer<typeof DaemonPermissionSchema>;
+
+/**
+ * The permissions a host grants a Full Access Owner device: every permission except
+ * `app.share`, which stays a separate app-invitation permission (owners share through
+ * `access.manage`). Kept beside the permission list so server admission, the CLI and the
+ * app all list and import the same set.
+ */
+export const FULL_ACCESS_PERMISSIONS: readonly DaemonPermission[] = DAEMON_PERMISSIONS.filter(
+  (permission) => permission !== "app.share",
+);

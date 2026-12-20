@@ -70,6 +70,14 @@ export function createQuickAskWindow(input: QuickAskWindowDependencies) {
     return created;
   }
 
+  const present = (payload?: { botTitle?: string }): void => {
+    const target = ensure();
+    target.setBounds(quickAskBounds(input.pointerWorkArea()));
+    target.show();
+    target.focus();
+    target.webContents.send(QUICK_ASK_SHOWN_EVENT, payload ?? {});
+  };
+
   return {
     /** Shows it, or hides it when it is already in front. */
     toggle(): void {
@@ -78,10 +86,11 @@ export function createQuickAskWindow(input: QuickAskWindowDependencies) {
         target.hide();
         return;
       }
-      target.setBounds(quickAskBounds(input.pointerWorkArea()));
-      target.show();
-      target.focus();
-      target.webContents.send(QUICK_ASK_SHOWN_EVENT);
+      present();
+    },
+    /** Opens it for a targeted pet question, carrying the Bot name for the window. */
+    show(payload?: { botTitle?: string }): void {
+      present(payload);
     },
     hide: () => alive()?.hide(),
     owns: (webContentsId: number) => alive()?.webContents.id === webContentsId,

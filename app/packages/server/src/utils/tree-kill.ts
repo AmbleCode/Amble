@@ -24,6 +24,12 @@ export interface TerminateWithTreeKillOptions {
   ownsProcessGroup?: boolean;
   /** Signal only the owned POSIX process group, without enumerating descendants. */
   processGroupOnly?: boolean;
+  /**
+   * Scope of the graceful signal. `"tree"` (the default) walks descendants;
+   * `"process"` signals only the direct child, for a launcher that shares
+   * descendants with other owners. The force path still kills the tree.
+   */
+  gracefulSignalScope?: "tree" | "process";
 }
 
 export type TerminateWithTreeKillResult =
@@ -54,7 +60,9 @@ export async function terminateWithTreeKill(
   const waitForExit = createExitWaiter(child, processGroupId);
 
   const gracefulSignal = options.gracefulSignal ?? "SIGTERM";
-  if ((launcherExited || options.processGroupOnly) && processGroupId !== undefined) {
+  if (options.gracefulSignalScope === "process") {
+    signalDirectChild(child, gracefulSignal);
+  } else if ((launcherExited || options.processGroupOnly) && processGroupId !== undefined) {
     signalGroup(processGroupId, gracefulSignal);
   } else {
     await signalProcessTree(child, gracefulSignal);

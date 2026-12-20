@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   type AgentHookActivityInput,
   type AgentHookActivityState,
@@ -11,6 +12,7 @@ import {
 } from "./agent-hook-installer.js";
 import { claudeAgentHookProvider } from "./claude/claude.js";
 import { codexAgentHookProvider } from "./codex/codex.js";
+import { grokAgentHookProvider } from "./grok/grok.js";
 import { opencodeAgentHookProvider } from "./opencode/opencode.js";
 
 export type {
@@ -22,6 +24,7 @@ export type {
 export const AGENT_HOOK_PROVIDERS = {
   [claudeAgentHookProvider.id]: claudeAgentHookProvider,
   [codexAgentHookProvider.id]: codexAgentHookProvider,
+  [grokAgentHookProvider.id]: grokAgentHookProvider,
   [opencodeAgentHookProvider.id]: opencodeAgentHookProvider,
 } satisfies Record<string, AgentHookProvider>;
 

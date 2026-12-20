@@ -87,6 +87,9 @@ test("declares background modes only for a CallKit build", () => {
 test("is not part of a build unless asked for", () => {
   const { applyAmbleIdentity } = require("../amble-product.cjs");
   const withBotCalls = require("./with-bot-calls");
+  const withCallPlatform = require("./with-call-platform");
+  const withoutCarPlay = (plugins) =>
+    plugins.filter((entry) => !(Array.isArray(entry) && entry[0] === withCallPlatform));
   const input = () => ({
     expo: {
       name: "Amble",
@@ -97,17 +100,18 @@ test("is not part of a build unless asked for", () => {
     },
   });
   const plain = applyAmbleIdentity(input(), {}).expo;
-  assert.deepEqual(plain.plugins, ["expo-router"]);
+  assert.deepEqual(withoutCarPlay(plain.plugins), ["expo-router"]);
   assert.equal(plain.extra.ambleBotCallsEnabled, false);
   const siri = applyAmbleIdentity(input(), { LYRE_BOT_CALLS: "1" }).expo;
-  assert.deepEqual(siri.plugins.at(-1), [withBotCalls, { callKit: false }]);
+  assert.deepEqual(withoutCarPlay(siri.plugins).at(-1), [withBotCalls, { callKit: false }]);
   assert.equal(siri.extra.ambleBotCallsEnabled, true);
   const callKit = applyAmbleIdentity(input(), { LYRE_BOT_CALLS: "1", LYRE_BOT_CALLKIT: "1" }).expo;
-  assert.deepEqual(callKit.plugins.at(-1), [withBotCalls, { callKit: true }]);
+  assert.deepEqual(withoutCarPlay(callKit.plugins).at(-1), [withBotCalls, { callKit: true }]);
   // CallKit alone does nothing.
-  assert.deepEqual(applyAmbleIdentity(input(), { LYRE_BOT_CALLKIT: "1" }).expo.plugins, [
-    "expo-router",
-  ]);
+  assert.deepEqual(
+    withoutCarPlay(applyAmbleIdentity(input(), { LYRE_BOT_CALLKIT: "1" }).expo.plugins),
+    ["expo-router"],
+  );
   // The default build links no CallKit.
   assert.doesNotMatch(source("AmbleCallBotIntent.swift"), /import CallKit/);
   assert.doesNotMatch(

@@ -10,7 +10,7 @@ import { UpdateCalloutSource } from "./update-callout-source";
 const updater = vi.hoisted(() => ({
   state: {
     isDesktopApp: true,
-    updateMode: "automatic" as const,
+    updateMode: "automatic" as "automatic" | "notify" | "off",
     isLoadingSettings: false,
     status: "available" as "available" | "pending" | "installing" | "error",
     availableUpdate: { latestVersion: "0.2.3", readyToInstall: false } as {
@@ -47,11 +47,14 @@ const root = createRoot(calloutHost);
 
 afterEach(() => {
   flushSync(() => root.render(null));
+  updater.state.updateMode = "automatic";
   updater.state.status = "available";
   updater.state.availableUpdate = { latestVersion: "0.2.3", readyToInstall: false };
   updater.state.downloadProgress = null;
   updater.state.errorMessage = null;
   updater.state.isInstalling = false;
+  updater.state.checkForUpdates.mockClear();
+  updater.state.installUpdate.mockClear();
 });
 
 afterAll(() => root.unmount());
@@ -83,6 +86,7 @@ test("available update uses the callout wording and actions", async () => {
     .toBeVisible();
   await expect.element(page.getByRole("button", { name: "What's new" })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Download", exact: true })).toBeEnabled();
+  expect(updater.state.installUpdate).not.toHaveBeenCalled();
   await page.screenshot({ path: "./.vitest-screenshots/update-callout-available.png" });
 });
 
@@ -101,9 +105,10 @@ test("downloading update shows the progress bar and disables the action", async 
   await page.screenshot({ path: "./.vitest-screenshots/update-callout-downloading.png" });
 });
 
-test("downloaded update says it is ready to install", async () => {
+test("downloaded update says it is ready to install in notify mode", async () => {
   await page.viewport(390, 700);
   await i18n.changeLanguage("en");
+  updater.state.updateMode = "notify";
   updater.state.availableUpdate = { latestVersion: "0.2.3", readyToInstall: true };
   renderCallout();
 
@@ -111,7 +116,21 @@ test("downloaded update says it is ready to install", async () => {
     .element(page.getByText("v0.2.3 is ready to install.", { exact: true }))
     .toBeVisible();
   await expect.element(page.getByRole("button", { name: "Install & restart" })).toBeEnabled();
+  expect(updater.state.installUpdate).not.toHaveBeenCalled();
   await page.screenshot({ path: "./.vitest-screenshots/update-callout-ready.png" });
+});
+
+test("automatic mode installs a downloaded update without a click", async () => {
+  await page.viewport(390, 700);
+  await i18n.changeLanguage("en");
+  updater.state.updateMode = "automatic";
+  updater.state.availableUpdate = { latestVersion: "0.2.3", readyToInstall: true };
+  renderCallout();
+
+  await vi.waitFor(() => {
+    expect(updater.state.installUpdate).toHaveBeenCalledTimes(1);
+  });
+  await expect.element(page.getByText("Update available", { exact: true })).toBeVisible();
 });
 
 test("failed update keeps the error visible and offers retry", async () => {

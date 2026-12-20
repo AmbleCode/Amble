@@ -53,8 +53,9 @@ with separators or `(+48)` are recognised and compared by digits (`619e0c81d`, `
 Not applicable: the per-fill stamp attribute (`3f5068c4a`, `9ee2507d9`), because the broker
 addresses fields by snapshot ref and stamps nothing on the page.
 
-Not ported yet: 1Password service-account tokens, TOTP codes, cards and addresses, and the
-read-only "your browser's saved logins" source.
+Not ported yet: 1Password service-account tokens, cards and addresses, and the read-only
+"your browser's saved logins" source. TOTP authenticator keys are saved with a remembered site login
+in `../site-logins/` and fill the code field automatically; password-manager TOTP items are not read.
 
 Reviewed on 2026-11-23: `base.py`,
 `bitwarden.py` and `onepassword.py` are unchanged. `unlock.py` only lets a caller name the prompt callback

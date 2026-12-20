@@ -456,6 +456,48 @@ export const PageArgsSchema = z.strictObject({
     .describe("One line above the page saying what the reader should do with it"),
 });
 
+/** Images a local card may show, checked by extension and again by the host. */
+export const GENERATIVE_IMAGE_EXTENSIONS = [
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".bmp",
+  ".ico",
+] as const;
+export const GENERATIVE_IMAGE_PATH_MAX = 1000;
+export const GENERATIVE_IMAGE_MAX_BYTES = 16 * 1024 * 1024;
+
+/**
+ * A local image from the host's images, screenshots, cache or attachments folders, such as a
+ * screenshot path from a tool result. The host checks the file is an allowed image inside those
+ * folders before returning this card, stamps its modification time so the app can refresh a
+ * changed file, and the app loads the bytes through its own host session.
+ */
+export const ImageArgsSchema = z.strictObject({
+  path: z
+    .string()
+    .trim()
+    .min(1)
+    .max(GENERATIVE_IMAGE_PATH_MAX)
+    .describe(
+      "Path to a local image file (absolute or ~/) in this computer's images, screenshots, cache, paseo-attachments, desktop-attachments or uploads folder. Supported: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB.",
+    ),
+  title: generativeLine(GENERATIVE_TITLE_MAX).optional().describe("A short title for the image"),
+  caption: generativeParagraph(GENERATIVE_CAPTION_MAX)
+    .optional()
+    .describe("One line under the image saying what the reader should see"),
+  mtime: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      "When the file last changed, in milliseconds since 1970. Set by the host; leave it out.",
+    ),
+});
+
 export const GENERATIVE_CHOICES_MAX = 8;
 export const ChoicesArgsSchema = z
   .strictObject({
@@ -587,6 +629,39 @@ export const FormArgsSchema = z
     },
   );
 
+export const GENERATIVE_REVIEW_OPTIONS_MAX = 8;
+const ReviewImageSchema = z
+  .string()
+  .max(200_000)
+  .regex(
+    /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/,
+    "Use a small PNG, JPEG or WebP data address",
+  )
+  .describe("A small inline picture of this option, as a data address; never a remote address");
+export const ReviewOptionSchema = z.strictObject({
+  label: generativeLine(80).describe("The option's name, in the words shown and sent back"),
+  description: generativeLine(200).optional().describe("One line saying what this option is"),
+  image: ReviewImageSchema.optional(),
+});
+export type ReviewOption = z.infer<typeof ReviewOptionSchema>;
+export const ReviewArgsSchema = z
+  .strictObject({
+    title: generativeLine(200).describe("What is being reviewed"),
+    summary: generativeParagraph(600)
+      .optional()
+      .describe("Any context the person needs to review the options"),
+    options: z
+      .array(ReviewOptionSchema)
+      .min(1)
+      .max(GENERATIVE_REVIEW_OPTIONS_MAX)
+      .describe("The options to review, in the order they should appear"),
+  })
+  .refine((card) => safe(() => unique(card.options.map((option) => option.label))), {
+    message: "Option labels must be unique",
+    path: ["options"],
+    when: always,
+  });
+
 export const GENERATIVE_REPORT_DAYS_MAX = 90;
 export const ActivityReportArgsSchema = z.strictObject({
   title: generativeLine(GENERATIVE_TITLE_MAX).optional().describe("A heading, in a few words"),
@@ -610,9 +685,11 @@ export type ChecklistArgs = z.infer<typeof ChecklistArgsSchema>;
 export type NoticeArgs = z.infer<typeof NoticeArgsSchema>;
 export type QuoteArgs = z.infer<typeof QuoteArgsSchema>;
 export type ChoicesArgs = z.infer<typeof ChoicesArgsSchema>;
+export type ReviewArgs = z.infer<typeof ReviewArgsSchema>;
 export type FormArgs = z.infer<typeof FormArgsSchema>;
 export type PlacesArgs = z.infer<typeof PlacesArgsSchema>;
 export type PageArgs = z.infer<typeof PageArgsSchema>;
+export type ImageArgs = z.infer<typeof ImageArgsSchema>;
 export type ActivityReportArgs = z.infer<typeof ActivityReportArgsSchema>;
 
 /**
@@ -631,9 +708,11 @@ export const GENERATIVE_RESULT_SCHEMAS = {
   show_notice: NoticeArgsSchema,
   show_quote: QuoteArgsSchema,
   show_choices: ChoicesArgsSchema,
+  show_review: ReviewArgsSchema,
   show_form: FormArgsSchema,
   show_places: PlacesArgsSchema,
   show_page: PageArgsSchema,
+  show_image: ImageArgsSchema,
   show_activity_report: ActivityReportArgsSchema,
 } as const;
 export type GenerativeResultTool = keyof typeof GENERATIVE_RESULT_SCHEMAS;
@@ -652,9 +731,11 @@ export type GenerativeResult =
   | { component: "show_notice"; value: NoticeArgs }
   | { component: "show_quote"; value: QuoteArgs }
   | { component: "show_choices"; value: ChoicesArgs }
+  | { component: "show_review"; value: ReviewArgs }
   | { component: "show_form"; value: FormArgs }
   | { component: "show_places"; value: PlacesArgs }
   | { component: "show_page"; value: PageArgs }
+  | { component: "show_image"; value: ImageArgs }
   | { component: "show_activity_report"; value: ActivityReportArgs };
 
 /** What a drawing tool returns: the checked arguments, and a line for the Bot. */

@@ -1,6 +1,6 @@
-// New Bot in the new layout. The form is the shared New Bot screen in a modal; Create makes the Bot
-// with the name, title line and instructions typed, the look and computer picked, and no access to
-// anything.
+// New Bot in the new layout. The form is Amble's template-aware New Bot screen in a modal; Create
+// makes the Bot with the name, title line and instructions typed or filled from a template, the
+// look and computer picked, and no access to anything.
 // Opening or closing the form makes nothing.
 import { generateDraftId } from "@/stores/draft-keys";
 import { addDot } from "../actions";

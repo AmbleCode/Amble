@@ -10,8 +10,8 @@ import {
   createStringCommandShellEnv,
 } from "./string-command-shell.js";
 
-function hasBashOnPath(): boolean {
-  const result = spawnSync("bash", ["-c", "true"], { stdio: "ignore" });
+function hasSystemBash(): boolean {
+  const result = spawnSync("/bin/bash", ["-c", "true"], { stdio: "ignore" });
   return !result.error && result.status === 0;
 }
 
@@ -37,7 +37,7 @@ describe("buildStringCommandShellInvocation", () => {
     });
   });
 
-  it.skipIf(process.platform === "win32" || !hasBashOnPath())(
+  it.skipIf(process.platform === "win32" || !hasSystemBash())(
     "preserves the supplied PATH when login profiles rewrite it",
     () => {
       const home = mkdtempSync(join(tmpdir(), "paseo-shell-home-"));
@@ -61,7 +61,8 @@ describe("buildStringCommandShellInvocation", () => {
         BASH_ENV: "bash-env",
       };
 
-      const stdout = execFileSync(invocation.shell, invocation.args, {
+      expect(invocation.shell).toBe("bash");
+      const stdout = execFileSync("/bin/bash", invocation.args, {
         encoding: "utf8",
         cwd: home,
         env: createStringCommandShellEnv(env),

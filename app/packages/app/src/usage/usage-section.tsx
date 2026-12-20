@@ -12,6 +12,7 @@ import { useUsageSetting } from "./setting";
 import { UsageControls } from "./controls";
 import { UsageOverview } from "./usage-overview";
 import type { UsageView } from "./types";
+import { useUsageWidgetSnapshot } from "./usage-widget/sync";
 
 export function UsageSection({
   serverId,
@@ -80,6 +81,10 @@ export function UsageBody({
         : [],
     [display, view],
   );
+  useUsageWidgetSnapshot({
+    serverId,
+    reports: view.kind === "ready" ? visibleReports : null,
+  });
   if (view.kind === "off")
     return (
       <View>

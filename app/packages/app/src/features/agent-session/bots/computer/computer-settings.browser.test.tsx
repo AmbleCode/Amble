@@ -12,7 +12,6 @@ const runtime = vi.hoisted(() => ({
   clients: new Map<string, unknown>(),
   hosts: [{ serverId: "host-a" }, { serverId: "host-b" }],
   push: vi.fn(),
-  navigate: vi.fn(),
   location: null as { kind: "local" | "cloud" } | null,
 }));
 const computerSheetHeader = { title: "Computer regression" };
@@ -20,10 +19,14 @@ vi.mock("@/features/agent-session/execution-location/use-execution-location", ()
   useExecutionLocation: () => runtime.location,
 }));
 vi.mock("@/runtime/host-runtime", () => ({
+  useHostRuntimeSnapshot: () => undefined,
+  useHostRuntimeConnectionStatus: () => "online",
   useHosts: () => runtime.hosts,
   useHostRuntimeConnectionStatuses: () =>
     new Map(runtime.hosts.map((host) => [host.serverId, true])),
   isHostRuntimeConnected: () => true,
+  useHostRuntimeClient: (serverId: string) => runtime.clients.get(serverId) ?? null,
+  useHostRuntimeIsConnected: () => true,
   getHostRuntimeStore: () => ({
     getSnapshot: () => ({ connected: true }),
     getClient: (serverId: string) => runtime.clients.get(serverId),
@@ -44,6 +47,8 @@ vi.mock("@/stores/session-store", () => {
     ),
   });
   return {
+    selectAgentTimelineState: () => undefined,
+    getSessionAgentBase: () => undefined,
     useSessionStore: Object.assign(
       (select: (s: ReturnType<typeof getState>) => unknown) => select(getState()),
       { getState },
@@ -51,10 +56,11 @@ vi.mock("@/stores/session-store", () => {
   };
 });
 vi.mock("expo-router", () => ({ router: { push: runtime.push } }));
-vi.mock("@/stores/navigation-active-workspace-store", () => ({
-  navigateToWorkspace: runtime.navigate,
-}));
 vi.mock("@/types/host-connection", () => ({
+  isLoopbackDirectTcpConnection: () => undefined,
+  normalizeHostLabel: () => undefined,
+  hostConnectionUri: () => undefined,
+  resolveHostDisplayName: () => undefined,
   hostDisplayName: (host: { serverId: string }) => host.serverId,
 }));
 vi.mock("@/constants/platform", () => ({
@@ -65,12 +71,22 @@ vi.mock("@/constants/platform", () => ({
   getIsElectronMac: () => false,
 }));
 vi.mock("@/desktop/browser/store", () => ({
+  createWorkspaceBrowser: () => undefined,
+  resolveBrowserRoutingMode: () => undefined,
   useBrowserStore: {
     persist: { hasHydrated: () => true },
     getState: () => ({ browsersById: { browser: { title: "Browser" } } }),
   },
 }));
 vi.mock("@/stores/workspace-layout-store", () => ({
+  collectAllPanes: () => undefined,
+  findPaneContainingTab: () => undefined,
+  createWorkspaceLayoutWithExplorerSidebar: () => undefined,
+  selectIsExplorerSidebarVisible: () => undefined,
+  selectExplorerSidebarPaneId: () => undefined,
+  findPaneById: () => undefined,
+  collectAllTabs: () => undefined,
+  canDismissPaneInLayout: () => undefined,
   useWorkspaceLayoutStore: {
     persist: { hasHydrated: () => true },
     getState: () => ({
@@ -89,6 +105,7 @@ vi.mock("react-i18next", async () => {
         botsComputerPane: botsComputerPaneResources.en,
       });
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string> = {}) => {
         if (key === "common.actions.close") return "Close";
@@ -112,6 +129,10 @@ vi.mock("react-native-svg", async () => {
     "Ellipse",
     "Defs",
     "ClipPath",
+    "LinearGradient",
+    "RadialGradient",
+    "Stop",
+    "SvgXml",
   ].map((name) => {
     const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
     const Component = ({
@@ -201,7 +222,6 @@ test.each(scenarios)(
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     await page.viewport(1440, 1000);
     runtime.push.mockClear();
-    runtime.navigate.mockClear();
     runtime.clients.clear();
     const oldDirectory = deferred<ReturnType<typeof directory>>();
     const oldEntered = deferred<void>();
@@ -246,6 +266,7 @@ test.each(scenarios)(
     };
     const save = vi.fn(async () => undefined);
     const close = vi.fn();
+    const openCompanion = vi.fn();
     const changed = vi.fn();
     function Fixture({ visible }: { visible: boolean }) {
       const getCurrentDot = useCallback(() => dot, []);
@@ -264,6 +285,7 @@ test.each(scenarios)(
             save={save}
             onChange={changed}
             onClose={close}
+            onOpenCompanion={openCompanion}
           />
         </AdaptiveModalSheet>
       );
@@ -310,7 +332,7 @@ test.each(scenarios)(
       await settleOld();
       expect(readCounts()).toEqual(beforeOldCompletion);
       expect(runtime.push).not.toHaveBeenCalled();
-      expect(runtime.navigate).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       expect(document.querySelector('[role="alert"]')).toBeNull();
       expect(retained!.textContent).not.toContain("Old result");
@@ -344,17 +366,12 @@ test.each(scenarios)(
       save.mockRejectedValueOnce(new Error("DOTS_SAVE_REQUIRED"));
       await openButton().click();
       await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet");
-      expect(runtime.navigate).not.toHaveBeenCalled();
+      expect(openCompanion).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       await expect.element(openButton()).toBeEnabled();
       await openButton().click();
-      await expect.poll(() => runtime.navigate.mock.calls.length).toBe(1);
-      expect(runtime.navigate).toHaveBeenCalledWith({
-        serverId: selectedHost,
-        workspaceId: `${selectedHost}-workspace`,
-        target: { kind: "browser", browserId: "browser" },
-        preserveFocusedTab: true,
-      });
+      await expect.poll(() => openCompanion.mock.calls.length).toBe(1);
+      expect(openCompanion).toHaveBeenCalledWith({ kind: "computer", tab: "screen" });
       expect(runtime.push).not.toHaveBeenCalled();
       expect(close).toHaveBeenCalledOnce();
       expect(changed).not.toHaveBeenCalled();

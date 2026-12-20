@@ -26,7 +26,7 @@ import type {
 } from "@getpaseo/plugin/server/provider";
 import { sendPreparedPromptToAgent, startAgentRun } from "./agent-prompt.js";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   RewindNotAppliedError,
@@ -295,6 +295,48 @@ function createProviderHarness(options: ProviderHarnessOptions = {}) {
 function eventsOfType(events: AgentStreamEvent[], type: AgentStreamEvent["type"]) {
   return events.filter((event) => event.type === type);
 }
+
+test("forwards the MCP identity on a plugin's tool call and permission request", async () => {
+  const harness = createProviderHarness();
+  const registry = new PluginAgentClientRegistry(createTestLogger());
+  registry.replace([harness.registration]);
+  const session = await registry.clients()[harness.registration.id]!.createSession({
+    provider: harness.registration.id,
+    cwd: tmpdir(),
+  });
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+  const mcp = { server: "test_mcp", tool: "echo_ping" };
+  try {
+    const open = harness.inputs.find((input) => input.type === "session.open")!;
+    harness.emit({
+      type: "timeline.item",
+      sessionId: open.sessionId,
+      item: {
+        id: "call-1",
+        type: "tool_call",
+        callId: "call-1",
+        name: "mcp_test_mcp_echo_ping",
+        mcp,
+        detail: { type: "unknown", input: {}, output: null },
+        status: "running",
+        error: null,
+      },
+    });
+    harness.emit({
+      type: "session.permission",
+      sessionId: open.sessionId,
+      request: { id: "permission-mcp", name: "mcp_test_mcp_echo_ping", kind: "tool", mcp },
+    });
+
+    await vi.waitFor(() => {
+      expect(eventsOfType(events, "timeline")).toMatchObject([{ item: { mcp } }]);
+      expect(eventsOfType(events, "permission_requested")).toMatchObject([{ request: { mcp } }]);
+    });
+  } finally {
+    await session.close();
+  }
+});
 
 test("preserves skills in a plugin session's command list", async () => {
   const harness = createProviderHarness();
@@ -2688,6 +2730,54 @@ describe("PluginAgentClientRegistry", () => {
     });
     try {
       expect(session.steerActiveTurn).toBeUndefined();
+    } finally {
+      await session.close();
+      registry.replace([]);
+    }
+  });
+
+  const OUTPUT_SCHEMA = {
+    type: "object",
+    properties: { answer: { type: "string" } },
+    required: ["answer"],
+  };
+
+  test("runs a structured-output turn on a provider without prompt.output_schema, sending no schema", async () => {
+    const harness = createProviderHarness({ capabilities: CAPABILITIES });
+    const registry = new PluginAgentClientRegistry(createTestLogger());
+    registry.replace([harness.registration]);
+    const session = await registry.clients()[harness.registration.id]!.createSession({
+      provider: harness.registration.id,
+      cwd: "/workspace",
+    });
+    try {
+      await expect(
+        session.startTurn("answer as JSON", { outputSchema: OUTPUT_SCHEMA }),
+      ).resolves.toEqual({ turnId: "turn-1" });
+      const prompt = harness.inputs.find((input) => input.type === "session.prompt");
+      expect(prompt).toMatchObject({ prompt: { input: { type: "message" } } });
+      expect(prompt).not.toMatchObject({ prompt: { outputSchema: expect.anything() } });
+    } finally {
+      await session.close();
+      registry.replace([]);
+    }
+  });
+
+  test("hands the schema to a provider that negotiated prompt.output_schema", async () => {
+    const harness = createProviderHarness({
+      capabilities: [...CAPABILITIES, "prompt.output_schema"],
+    });
+    const registry = new PluginAgentClientRegistry(createTestLogger());
+    registry.replace([harness.registration]);
+    const session = await registry.clients()[harness.registration.id]!.createSession({
+      provider: harness.registration.id,
+      cwd: "/workspace",
+    });
+    try {
+      await session.startTurn("answer as JSON", { outputSchema: OUTPUT_SCHEMA });
+      expect(harness.inputs.find((input) => input.type === "session.prompt")).toMatchObject({
+        prompt: { outputSchema: OUTPUT_SCHEMA },
+      });
     } finally {
       await session.close();
       registry.replace([]);

@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";
 import type { Theme } from "@/styles/theme";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useTileGrid } from "@/features/remote-desktop/remote-app/tile-grid";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -215,6 +216,51 @@ const ThemedMonitor = withUnistyles(Monitor);
 const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 const foregroundIcon = (theme: Theme) => ({ color: theme.colors.foreground });
 
+function VirtualSummary({ active, onAdd }: { active: boolean; onAdd?(): void }) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const toggleDetails = useCallback(() => setDetailsOpen((open) => !open), []);
+  const detailsState = useMemo(() => ({ expanded: detailsOpen }), [detailsOpen]);
+  const compact = useIsCompactFormFactor();
+  const addButton = onAdd ? (
+    <Button leftIcon={Plus} onPress={onAdd} testID="add-virtual-screen">
+      Add virtual screen
+    </Button>
+  ) : null;
+  return (
+    <>
+      <View style={styles.virtualSummary} testID="virtual-screen-summary">
+        <View style={styles.glyphTile}>
+          <ThemedLayers size={18} uniProps={mutedIcon} />
+        </View>
+        <View style={styles.virtualSummaryCopy}>
+          <Text style={styles.cardTitle}>
+            {active
+              ? "A virtual screen is already active on this computer."
+              : "Add a screen for remote work"}
+          </Text>
+          <Text style={styles.note}>{VIRTUAL_SCREEN_SUMMARY}</Text>
+          <View style={styles.disclosureRow}>
+            <Button
+              size="sm"
+              variant="ghost"
+              accessibilityState={detailsState}
+              onPress={toggleDetails}
+              style={styles.disclosureButton}
+            >
+              {detailsOpen ? "Show less" : "Learn more"}
+            </Button>
+          </View>
+          {detailsOpen ? <Text style={styles.note}>{VIRTUAL_SCREEN_DETAILS}</Text> : null}
+        </View>
+        {compact ? null : addButton}
+      </View>
+      {/* Outside the wrapping row on phones: native layout can keep the button beside the
+          copy and squeeze the text into a few characters per line instead of wrapping. */}
+      {compact ? addButton : null}
+    </>
+  );
+}
+
 function VirtualScreenChoice({
   capability,
   hostPlatform,
@@ -241,7 +287,6 @@ function VirtualScreenChoice({
 }) {
   const [confirmRemoveForId, setConfirmRemoveForId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const status = virtualDisplayStatus(capability, hostPlatform, Boolean(setup));
   const activeScreenId = capability.activeScreenId;
   useEffect(() => {
@@ -258,8 +303,6 @@ function VirtualScreenChoice({
   }, [activeScreenId, onRemove]);
   const startAdding = useCallback(() => setAdding(true), []);
   const stopAdding = useCallback(() => setAdding(false), []);
-  const toggleDetails = useCallback(() => setDetailsOpen((open) => !open), []);
-  const detailsState = useMemo(() => ({ expanded: detailsOpen }), [detailsOpen]);
   const canAdd = capability.state === "ready" && !activeScreenId;
   const creating = canAdd && (adding || startOpen);
   const removeControl: ReactNode = (
@@ -282,36 +325,10 @@ function VirtualScreenChoice({
     >
       <View style={settingsStyles.card}>
         <View style={styles.virtualChoice}>
-          <View style={styles.virtualSummary}>
-            <View style={styles.glyphTile}>
-              <ThemedLayers size={18} uniProps={mutedIcon} />
-            </View>
-            <View style={styles.virtualSummaryCopy}>
-              <Text style={styles.cardTitle}>
-                {activeScreenId
-                  ? "A virtual screen is already active on this computer."
-                  : "Add a screen for remote work"}
-              </Text>
-              <Text style={styles.note}>{VIRTUAL_SCREEN_SUMMARY}</Text>
-              <View style={styles.disclosureRow}>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  accessibilityState={detailsState}
-                  onPress={toggleDetails}
-                  style={styles.disclosureButton}
-                >
-                  {detailsOpen ? "Show less" : "Learn more"}
-                </Button>
-              </View>
-              {detailsOpen ? <Text style={styles.note}>{VIRTUAL_SCREEN_DETAILS}</Text> : null}
-            </View>
-            {canAdd && !creating ? (
-              <Button leftIcon={Plus} onPress={startAdding} testID="add-virtual-screen">
-                Add virtual screen
-              </Button>
-            ) : null}
-          </View>
+          <VirtualSummary
+            active={Boolean(activeScreenId)}
+            onAdd={canAdd && !creating ? startAdding : undefined}
+          />
           {status && <Text style={styles.note}>{status}</Text>}
           {setup && hostPlatform === "windows" && capability.state === "setup-required" && (
             <>

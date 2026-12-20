@@ -170,6 +170,97 @@ describe("createSpeechService readiness", () => {
     await runtime.stop();
   });
 
+  it("reports a missing voice model even when the local speech services exist", async () => {
+    const voiceStt = createStubStt("voice-local");
+    const voiceTts = createStubTts("tts-local");
+    const turnDetection = createStubTurnDetection("turn-local");
+    ensureSherpaOnnxModelMock.mockImplementation(({ signal }) => rejectWhenAborted(signal));
+    initializeLocalSpeechServicesMock.mockResolvedValue({
+      turnDetectionService: turnDetection,
+      sttService: voiceStt,
+      ttsService: voiceTts,
+      dictationSttService: null,
+      localVoiceTtsProvider: voiceTts,
+      localReadAloudTtsProvider: voiceTts,
+      localModelConfig: {
+        modelsDir: "/tmp/missing-local-speech-models",
+        defaultModelIds: ["kokoro-en-v0_19"],
+        dictationModelIds: [],
+        voiceModelIds: ["kokoro-en-v0_19"],
+      },
+      availability: {
+        configured: true,
+        modelsDir: "/tmp/missing-local-speech-models",
+      },
+      cleanup: () => {},
+    });
+
+    const runtime = createSpeechService({
+      logger: pino({ level: "silent" }),
+      speechConfig: createSpeechConfig({
+        dictationStt: { provider: "local", enabled: false, explicit: true },
+        voiceTurnDetection: { provider: "local", enabled: true, explicit: true },
+        voiceStt: { provider: "local", enabled: true, explicit: true },
+        voiceTts: { provider: "local", enabled: true, explicit: true },
+      }),
+    });
+    runtime.start();
+    await runtime.ready;
+
+    const readiness = runtime.getReadiness();
+    expect(readiness.realtimeVoice.available).toBe(false);
+    expect(readiness.realtimeVoice.reasonCode).toBe("model_download_in_progress");
+    expect(readiness.realtimeVoice.missingModelIds).toContain("kokoro-en-v0_19");
+    expect(readiness.realtimeVoice.message).toContain("kokoro-en-v0_19");
+    expect(readiness.voiceFeature.available).toBe(false);
+
+    await runtime.stop();
+  });
+
+  it("reports a missing dictation model even when the local speech service exists", async () => {
+    const dictationStt = createStubStt("dictation-local");
+    ensureSherpaOnnxModelMock.mockImplementation(({ signal }) => rejectWhenAborted(signal));
+    initializeLocalSpeechServicesMock.mockResolvedValue({
+      turnDetectionService: null,
+      sttService: null,
+      ttsService: null,
+      dictationSttService: dictationStt,
+      localVoiceTtsProvider: null,
+      localReadAloudTtsProvider: null,
+      localModelConfig: {
+        modelsDir: "/tmp/missing-local-speech-models",
+        defaultModelIds: ["parakeet-tdt-0.6b-v2-int8"],
+        dictationModelIds: ["parakeet-tdt-0.6b-v2-int8"],
+        voiceModelIds: [],
+      },
+      availability: {
+        configured: true,
+        modelsDir: "/tmp/missing-local-speech-models",
+      },
+      cleanup: () => {},
+    });
+
+    const runtime = createSpeechService({
+      logger: pino({ level: "silent" }),
+      speechConfig: createSpeechConfig({
+        dictationStt: { provider: "local", enabled: true, explicit: true },
+        voiceTurnDetection: { provider: "local", enabled: false, explicit: true },
+        voiceStt: { provider: "local", enabled: false, explicit: true },
+        voiceTts: { provider: "local", enabled: false, explicit: true },
+      }),
+    });
+    runtime.start();
+    await runtime.ready;
+
+    const readiness = runtime.getReadiness();
+    expect(readiness.dictation.available).toBe(false);
+    expect(readiness.dictation.reasonCode).toBe("model_download_in_progress");
+    expect(readiness.dictation.missingModelIds).toContain("parakeet-tdt-0.6b-v2-int8");
+    expect(readiness.realtimeVoice.reasonCode).toBe("disabled");
+
+    await runtime.stop();
+  });
+
   it("aborts and joins an in-flight model download when stopped", async () => {
     let downloadSignal: AbortSignal | undefined;
     ensureSherpaOnnxModelMock.mockImplementation(({ signal }: { signal?: AbortSignal }) => {

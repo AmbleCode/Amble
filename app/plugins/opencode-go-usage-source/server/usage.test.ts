@@ -689,7 +689,12 @@ test("reads a key's usage within the refresh deadline when the Console does not 
 
 test("session discovery matches opencode-go models on opencode and ignores other models and providers", async () => {
   await openCode2([goKey("session-go-key")]);
-  const baseEnv = { ...process.env };
+  const baseEnv = {
+    ...process.env,
+    LYRE_DIRECT_OPENCODE_PROVIDER: "",
+    LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+    OPENCODE_API_KEY: "",
+  };
   const accounts = await discoverSession(
     {
       kind: "session",
@@ -731,7 +736,14 @@ test("session discovery carries custom XDG_DATA_HOME so fetchUsage reads the ses
     join(customData, "opencode", "auth.json"),
     JSON.stringify({ "opencode-go": { type: "api", key: "custom-xdg-key" } }),
   );
-  const env = { ...process.env, XDG_DATA_HOME: customData, PATH: "" };
+  const env = {
+    ...process.env,
+    XDG_DATA_HOME: customData,
+    PATH: "",
+    LYRE_DIRECT_OPENCODE_PROVIDER: "",
+    LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+    OPENCODE_API_KEY: "",
+  };
   const accounts = await discoverSession({
     kind: "session",
     provider: "opencode",
@@ -749,4 +761,31 @@ test("session discovery carries custom XDG_DATA_HOME so fetchUsage reads the ses
     return Response.json(upstreamResponse);
   });
   expect(report.status).toBe("available");
+});
+
+test("session discovery returns a chat's saved key account instead of the CLI login", async () => {
+  const env = {
+    ...process.env,
+    OPENCODE_API_KEY: "saved-session-key",
+    LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+    LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+  };
+  const scope = {
+    kind: "session" as const,
+    provider: "opencode",
+    model: "opencode-go/deepseek-v4.1-flash",
+    env,
+  };
+  const accounts = await discoverSession(scope, install);
+  expect(accounts).toEqual([
+    {
+      key: expect.stringMatching(/^[a-f0-9]{64}$/),
+      input: { apiKey: "saved-session-key" },
+    },
+  ]);
+  expect(accounts[0]?.input).not.toEqual({ store: "file" });
+
+  await expect(
+    discoverSession({ ...scope, env: { ...env, OPENCODE_API_KEY: "" } }, install),
+  ).resolves.toEqual([]);
 });

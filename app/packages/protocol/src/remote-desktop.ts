@@ -136,6 +136,8 @@ export const StreamHostCapabilitiesSchema = z.object({
   nativeClipboard: z.boolean().optional(),
   /** COMPAT(nativeSnapshot): absent engines cannot return a still frame (ADR-0158). */
   nativeSnapshot: z.boolean().optional(),
+  /** COMPAT(agentDesktopControl): absent engines cannot apply agent input (ADR-0165). */
+  nativeAgentInput: z.boolean().optional(),
   /** COMPAT(projectTools): absent engines cannot receive resolved document launches. */
   appDocumentLaunch: z.boolean().optional(),
   maxWidth: z.number().int().min(320).max(7680).optional(),

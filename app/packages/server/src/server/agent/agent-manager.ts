@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
   mayReachChat,
@@ -123,6 +123,8 @@ import {
   ManagedGoalController,
   restoreManagedGoal,
   hasNativeGoalRuntime,
+  carriedManagedGoal,
+  nativeGoalCommands,
   withGoalCommand,
   parseManagedGoalCommand,
   type GoalAdmission,
@@ -239,6 +241,7 @@ import {
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
 import { toStoredAgentRecord } from "./agent-projections.js";
+import { markPromptCacheCold, resolvePromptCacheWarmUntil } from "./prompt-cache.js";
 import { sanitizeAgentMetrics, withModelMetric } from "./agent-metrics.js";
 import {
   applyProviderOptionsPatch,
@@ -292,7 +295,11 @@ import {
   AGENT_STREAM_COALESCE_DEFAULT_WINDOW_MS,
   AgentStreamCoalescer,
 } from "./agent-stream-coalescer.js";
-import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
+import {
+  isCutImage,
+  limitAgentTimelineItemContent,
+  limitTimelinePageImages,
+} from "./agent-timeline-content.js";
 import {
   AgentRunState,
   type ForegroundPromptStart,
@@ -924,6 +931,8 @@ export interface AgentManagerOptions {
   onAgentClosedOrArchived?: (agentId: string) => Promise<void> | void;
   timeline?: AgentTimeline;
   sentAttachmentArchive?: SentAttachmentArchive;
+  /** Base64 of an image a client uploaded to this host. Rejects when the file is gone. */
+  readUploadedImage?: (image: UploadedImage) => Promise<string>;
   /** Regenerable chat snapshot sink; never delays the canonical timeline. */
   onTimelineSnapshot?: (agent: ManagedAgent, page: AgentTimelineFetchResult) => void;
   onTimelineInvalidated?: (agentId: string) => void;
@@ -1766,6 +1775,7 @@ export class AgentManager {
   private readonly managedGoals: ManagedGoalController;
   private readonly authorizeManagedGoal: AgentManagerOptions["authorizeManagedGoal"];
   private readonly sentAttachmentArchive?: SentAttachmentArchive;
+  private readonly readUploadedImage?: AgentManagerOptions["readUploadedImage"];
   private attachmentRetentionAgentCursor = 0;
   private agentStateDeletedListener?: (agentId: string) => Promise<void>;
   private readonly timelineGuarantees = new TimelineGuarantees();
@@ -1929,6 +1939,7 @@ export class AgentManager {
     this.idFactory = options.idFactory ?? (() => randomUUID());
     this.registry = options?.registry;
     this.sentAttachmentArchive = options?.sentAttachmentArchive;
+    this.readUploadedImage = options?.readUploadedImage;
     this.onTimelineSnapshot = options?.onTimelineSnapshot;
     this.onTimelineInvalidated = options?.onTimelineInvalidated;
     this.configureHostIntegrations(options);
@@ -3600,7 +3611,33 @@ export class AgentManager {
     options?: AgentTimelineFetchOptions,
   ): Promise<AgentTimelineFetchResult> {
     await this.requireHistory(id);
-    return await this.timeline.fetch({ agentId: id }, options);
+    const page = await this.timeline.fetch({ agentId: id }, options);
+    const rows: AgentTimelineFetchResult["rows"] = [];
+    for (const row of page.rows) {
+      const item = await this.withWholeSentImages(row.item);
+      rows.push(item === row.item ? row : { ...row, item });
+    }
+    return { ...page, rows: limitTimelinePageImages(rows) };
+  }
+
+  /**
+   * COMPAT(cutSentImages): hosts before 0.2.7 stored large sent images cut short. The uploaded file
+   * is still whole, so it replaces the cut copy. Remove after 2027-06-19.
+   */
+  private async withWholeSentImages(item: AgentTimelineItem): Promise<AgentTimelineItem> {
+    const read = this.readUploadedImage;
+    if (!read || item.type !== "user_message" || !item.images?.some(isCutImage)) return item;
+    const images: typeof item.images = [];
+    for (const image of item.images) {
+      const { id, fileName, mimeType, size, path } = image;
+      if (!isCutImage(image) || !id || !fileName || size === undefined || !path) {
+        images.push(image);
+        continue;
+      }
+      const data = await read({ id, fileName, mimeType, size, path }).catch(() => image.data);
+      images.push(Object.assign({}, image, { data }));
+    }
+    return { ...item, images };
   }
 
   getToolConnectionLaunch(agentId: string, name: string) {
@@ -5206,6 +5243,7 @@ export class AgentManager {
         }
       }
 
+      this.carryGoalAcrossFork(existing, options);
       // Preserve existing labels and timeline during reload.
       handedToRegistration = true;
       const registered = this.registerSession(session, storedConfig, agentId, {
@@ -5230,9 +5268,10 @@ export class AgentManager {
         managerContext: options?.managerContextTransition?.context ?? existing.managerContext,
         retainedIdentity: options?.freshContext || options?.accountFork ? existing : undefined,
       });
+      const settled = this.handGoalAfterFork(registered, agentId, options);
       return settleRewind
-        ? registered.then((snapshot) => this.settleRewindAfterResume(snapshot))
-        : registered.then((agent) => ({ agent, rewind: "none" as const }));
+        ? settled.then((snapshot) => this.settleRewindAfterResume(snapshot))
+        : settled.then((agent) => ({ agent, rewind: "none" as const }));
     } catch (error) {
       const canceledRenewal =
         Boolean(options?.freshContext) &&
@@ -5262,6 +5301,54 @@ export class AgentManager {
           await this.closeUnregisteredSession(session);
         }
       }
+    }
+  }
+
+  /**
+   * The goal belongs to the chat: a native goal on the provider being left is kept as the host's
+   * goal, so the next provider carries on with it.
+   */
+  private carryGoalAcrossFork(existing: ActiveManagedAgent, options?: AgentReloadOptions): void {
+    if (!options?.accountFork) return;
+    const carried = carriedManagedGoal(existing);
+    if (!carried || carried === existing.managedGoal) return;
+    existing.managedGoal = carried;
+    existing.managedGoalObserved = true;
+  }
+
+  private handGoalAfterFork<T>(
+    registered: Promise<T>,
+    agentId: string,
+    options?: AgentReloadOptions,
+  ): Promise<T> {
+    if (!options?.accountFork) return registered;
+    return registered.then(async (agent) => {
+      await this.handGoalToNativeProvider(agentId);
+      return agent;
+    });
+  }
+
+  /**
+   * A provider that keeps goals natively cannot run the host's goal, so the chat's goal is set
+   * on it with the provider's own goal command and the host's copy is dropped. If that fails the
+   * host keeps the goal, and it resumes on the next provider that does not keep one itself.
+   */
+  private async handGoalToNativeProvider(agentId: string): Promise<void> {
+    const live = this.agents.get(agentId);
+    const goal = live?.managedGoal;
+    if (!live || !goal || !hasNativeGoalRuntime(live.runtimeInfo)) return;
+    try {
+      for (const command of nativeGoalCommands(goal)) {
+        const handler = live.session.tryHandleOutOfBand?.(command);
+        if (!handler) return;
+        await handler.run({ emit: () => undefined });
+      }
+      if (this.agents.get(agentId) === live && live.managedGoal === goal) {
+        live.managedGoal = undefined;
+        live.managedGoalObserved = false;
+      }
+    } catch (error) {
+      this.logger.warn({ agentId, err: error }, "agent.goal_native_handoff_failed");
     }
   }
 
@@ -5627,6 +5714,14 @@ export class AgentManager {
         manager.isOwnerHeld(agent.owner) && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
+      reopenAgent: async (agentId) => {
+        await ensureAgentLoaded(agentId, {
+          agentManager: manager,
+          agentStorage: manager.requireRegistry(),
+          logger: manager.logger,
+        });
+        return manager.requireSessionAgent(agentId);
+      },
       requireAgent: (id) => manager.requireAgent(id),
       requireClient: (provider) => manager.requireClient(provider),
       requireEnabledProvider: (provider) => manager.requireEnabledProvider(provider),
@@ -6222,7 +6317,7 @@ export class AgentManager {
     const { archivedAt } = archivedRecord;
     agent.updatedAt = new Date(archivedRecord.updatedAt);
     await this.closeAgentRuntime(agentId);
-    await this.syncNativeArchiveState(stored.provider, stored.persistence, "archive");
+    await this.syncNativeArchiveState(stored, "archive");
     // The history and provider children stay: an archived chat reads them without its provider.
     this.currentTurnRows.delete(agentId);
     this.paseoToolPolicies.delete(agentId);
@@ -6460,6 +6555,7 @@ export class AgentManager {
           if (agent.runtimeInfo) {
             agent.runtimeInfo = { ...agent.runtimeInfo, modeId: currentMode };
           }
+          this.refreshSessionPersistence(agent);
           this.touchUpdatedAt(agent);
           this.emitState(agent);
           return notice;
@@ -7103,7 +7199,7 @@ export class AgentManager {
       updatedAt: archivedAt,
     });
 
-    await this.syncNativeArchiveState(record.provider, record.persistence, "archive");
+    await this.syncNativeArchiveState(record, "archive");
 
     this.paseoToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
@@ -7144,7 +7240,7 @@ export class AgentManager {
 
     let nextRecord: StoredAgentRecord;
     try {
-      await this.syncNativeArchiveState(record.provider, record.persistence, "restore");
+      await this.syncNativeArchiveState(record, "restore");
 
       nextRecord = {
         ...record,
@@ -7185,6 +7281,32 @@ export class AgentManager {
     }
 
     await this.unarchiveSnapshot(matched.id);
+  }
+
+  /**
+   * Replaces the prompt kept for a closed agent, so its next open starts from them.
+   * A reload that fails after closing the old session leaves the agent closed with the config it had
+   * before the reload. A live agent is left alone: its config is the one its session runs with.
+   */
+  async rewriteClosedAgentConfig(options: {
+    agentId: string;
+    config: Pick<AgentSessionConfig, "systemPrompt">;
+  }): Promise<void> {
+    const { agentId, config } = options;
+    await this.runLifecycleMutation(agentId, async () => {
+      if (this.agents.has(agentId)) return;
+      const registry = this.requireRegistry();
+      const record = await registry.get(agentId);
+      if (!record) return;
+      const { systemPrompt: _systemPrompt, ...rest } = record.config ?? {};
+      await registry.upsert({
+        ...record,
+        config: {
+          ...rest,
+          ...(config.systemPrompt ? { systemPrompt: config.systemPrompt } : {}),
+        },
+      });
+    });
   }
 
   async updateAgentMetadata(
@@ -7501,6 +7623,7 @@ export class AgentManager {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
         taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
+        submittedAttachments: options.submittedAttachments,
       });
       this.emitState(agent);
     }
@@ -7595,7 +7718,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
-    this.rememberTurnRow(agentId, result.row);
+    if (agent) this.rememberTurnRow(agentId, result.row);
     if (agent) {
       await this.persistSnapshot(agent);
     } else if (stored) {
@@ -7740,6 +7863,7 @@ export class AgentManager {
                 messageId: options.clientMessageId,
                 taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
+                submittedAttachments: options.submittedAttachments,
               },
             );
           }
@@ -7802,6 +7926,7 @@ export class AgentManager {
             {
               messageId: options.clientMessageId,
               uploadedImages: options.uploadedImages,
+              submittedAttachments: options.submittedAttachments,
             },
           );
         }
@@ -8398,6 +8523,7 @@ export class AgentManager {
             turnId,
             taskMode: options.taskMode,
             uploadedImages: options.uploadedImages,
+            submittedAttachments: options.submittedAttachments,
             providerMessageId:
               stagedSubmittedPromptEcho?.item.type === "user_message"
                 ? stagedSubmittedPromptEcho.item.messageId
@@ -8634,6 +8760,7 @@ export class AgentManager {
             admission.providerMessageId,
             options?.taskMode,
             options?.uploadedImages,
+            options?.submittedAttachments,
           );
           await this.persistSnapshot(agent);
         }
@@ -8807,6 +8934,7 @@ export class AgentManager {
                 admission.providerMessageId,
                 options?.taskMode,
                 options?.uploadedImages,
+                options?.submittedAttachments,
               );
             }
             return admission;
@@ -9042,6 +9170,7 @@ export class AgentManager {
     providerMessageId: string | undefined,
     taskMode?: PromptTaskMode,
     uploadedImages?: readonly UploadedImage[],
+    submittedAttachments?: readonly AgentAttachment[],
   ): Promise<void> {
     if (!clientMessageId) {
       return;
@@ -9052,6 +9181,7 @@ export class AgentManager {
       turnId: expectedTurnId,
       ...(providerMessageId ? { providerMessageId } : {}),
       ...(uploadedImages?.length ? { uploadedImages } : {}),
+      ...(submittedAttachments?.length ? { submittedAttachments } : {}),
     });
     this.emitState(agent);
   }
@@ -9752,7 +9882,7 @@ export class AgentManager {
   }
 
   private siteLoginAdmin: {
-    list(): Array<{ origin: string; username: string; savedAt: string }>;
+    list(): Array<{ origin: string; username: string; savedAt: string; hasTotp?: boolean }>;
     forget(origin: string): void;
   } | null = null;
 
@@ -9761,12 +9891,67 @@ export class AgentManager {
   }
 
   /** Saved site sign-ins for Settings. Never includes passwords. */
-  listSiteLogins(): Array<{ origin: string; username: string; savedAt: string }> {
+  listSiteLogins(): Array<{
+    origin: string;
+    username: string;
+    savedAt: string;
+    hasTotp?: boolean;
+  }> {
     return this.siteLoginAdmin?.list() ?? [];
   }
 
   forgetSiteLogin(origin: string): void {
     this.siteLoginAdmin?.forget(origin);
+  }
+
+  private checkoutVaultAdmin: {
+    listCards(): Promise<
+      Array<{
+        id: string;
+        label: string;
+        brand: string;
+        holder: string;
+        last4: string;
+        expMonth: number;
+        expYear: number;
+        savedAt: string;
+      }>
+    >;
+    listAddresses(): Promise<
+      Array<{
+        id: string;
+        label: string;
+        name: string;
+        line1: string;
+        line2?: string;
+        city: string;
+        region?: string;
+        postalCode: string;
+        country: string;
+        savedAt: string;
+      }>
+    >;
+    forgetCard(id: string): Promise<void>;
+    forgetAddress(id: string): Promise<void>;
+  } | null = null;
+
+  setCheckoutVaultAdmin(admin: AgentManager["checkoutVaultAdmin"]): void {
+    this.checkoutVaultAdmin = admin;
+  }
+
+  /** Saved cards (last 4 only) and delivery addresses for Settings. Never a full number or CVV. */
+  async listCheckoutVault() {
+    const admin = this.checkoutVaultAdmin;
+    const [cards, addresses] = await Promise.all([
+      admin?.listCards() ?? [],
+      admin?.listAddresses() ?? [],
+    ]);
+    return { cards, addresses };
+  }
+
+  async forgetCheckoutVaultItem(kind: "card" | "address", id: string): Promise<void> {
+    if (kind === "card") await this.checkoutVaultAdmin?.forgetCard(id);
+    else await this.checkoutVaultAdmin?.forgetAddress(id);
   }
 
   private apiKeysAdmin: ApiKeys | null = null;
@@ -11882,8 +12067,10 @@ export class AgentManager {
     flags: StreamEventFlags;
   }): void {
     const { agent, patch, flags } = params;
+    const modelChanged = Object.prototype.hasOwnProperty.call(patch, "model");
     this.storeOptionsPatch({ agent, patch });
     this.updateEffectiveOptions({ agent, sent: {}, reported: patch });
+    if (modelChanged) agent.lastUsage = markPromptCacheCold(agent.lastUsage);
     flags.shouldDispatchEvent = false;
     this.emitState(agent);
   }
@@ -11938,10 +12125,19 @@ export class AgentManager {
       case "thread_started":
         this.onStreamThreadStarted(agent);
         return undefined;
-      case "usage_updated":
-        agent.lastUsage = event.usage;
+      case "usage_updated": {
+        const warmUntil = resolvePromptCacheWarmUntil({
+          provider: agent.provider,
+          usage: event.usage,
+          previous: agent.lastUsage?.promptCacheWarmUntil,
+        });
+        agent.lastUsage =
+          warmUntil === undefined
+            ? event.usage
+            : { ...event.usage, promptCacheWarmUntil: warmUntil };
         this.emitState(agent);
         return undefined;
+      }
       case "session_metrics_updated":
         // Clients read these from the agent snapshot; the event itself is not on the wire.
         agent.sessionMetrics = sanitizeAgentMetrics(event.metrics);
@@ -11954,6 +12150,7 @@ export class AgentManager {
         if (agent.runtimeInfo) {
           agent.runtimeInfo = { ...agent.runtimeInfo, modeId: event.currentModeId };
         }
+        this.refreshSessionPersistence(agent);
         flags.shouldDispatchEvent = false;
         this.emitState(agent);
         return undefined;
@@ -11971,6 +12168,7 @@ export class AgentManager {
           );
         }
         this.applyObservedMode(agent, event.runtimeInfo.modeId ?? agent.currentModeId);
+        agent.lastUsage = markPromptCacheCold(agent.lastUsage);
         flags.shouldDispatchEvent = false;
         this.emitState(agent);
         return undefined;
@@ -12110,7 +12308,16 @@ export class AgentManager {
     agent.restartRecovery = undefined;
     this.releaseImageInputs(agent.id, eventTurnId ?? agent.activeForegroundTurnId ?? undefined);
     if (event.usage) {
-      agent.lastUsage = { ...agent.lastUsage, ...event.usage };
+      const warmUntil = resolvePromptCacheWarmUntil({
+        provider: agent.provider,
+        usage: event.usage,
+        previous: agent.lastUsage?.promptCacheWarmUntil,
+      });
+      agent.lastUsage = {
+        ...agent.lastUsage,
+        ...event.usage,
+        ...(warmUntil === undefined ? {} : { promptCacheWarmUntil: warmUntil }),
+      };
     }
     // If no usage on turn_completed, keep lastUsage as-is so context window
     // data accumulated during streaming isn't lost when the provider omits
@@ -12663,6 +12870,7 @@ export class AgentManager {
       turnId?: string;
       taskMode?: PromptTaskMode;
       uploadedImages?: readonly UploadedImage[];
+      submittedAttachments?: readonly AgentAttachment[];
     },
   ): Promise<void> {
     // The row shows the prompt's own inline images, with the uploaded file's identity when known.
@@ -12679,7 +12887,7 @@ export class AgentManager {
         : image;
     });
     // Prompt blocks carry exactly the attachment shapes a user row records.
-    const attachments = (
+    const promptAttachments = (
       typeof prompt === "string"
         ? []
         : prompt.filter(
@@ -12687,6 +12895,18 @@ export class AgentManager {
               block.type !== "image" && "mimeType" in block && !isProviderSwitchHandoff(block),
           )
     ) as Extract<AgentTimelineItem, { type: "user_message" }>["attachments"];
+    const submitted = options?.submittedAttachments ?? [];
+    const attachments =
+      submitted.length > 0
+        ? [
+            ...new Map(
+              [...(promptAttachments ?? []), ...submitted].map((attachment) => [
+                JSON.stringify(attachment),
+                attachment,
+              ]),
+            ).values(),
+          ]
+        : promptAttachments;
     const items = projectAgentMessages({
       type: "user_message",
       text: submittedPromptText(prompt),
@@ -13208,6 +13428,7 @@ export class AgentManager {
         !this.hostMcpServers.lyre &&
         !this.hostMcpServers.amble &&
         !config.remoteInference &&
+        !config.internal &&
         !!(this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken)) &&
         this.shouldInjectRuntimeMcp(
           this.isRemoteModelProvider(config.provider),
@@ -13673,7 +13894,27 @@ export class AgentManager {
     return client;
   }
 
+  /** Archives or restores every native session the chat used, including those from before provider switches. */
   private async syncNativeArchiveState(
+    record: Pick<StoredAgentRecord, "provider" | "persistence" | "previousSessions">,
+    state: "archive" | "restore",
+  ): Promise<void> {
+    await this.syncNativeSessionArchiveState(record.provider, record.persistence, state);
+    for (const previous of record.previousSessions ?? []) {
+      // The current session decides whether the chat restores. An old session whose
+      // native files are gone must not keep the whole chat archived.
+      try {
+        await this.syncNativeSessionArchiveState(previous.provider, previous, state);
+      } catch (error) {
+        this.logger.warn(
+          { error, provider: previous.provider, sessionId: previous.sessionId },
+          `Failed to ${state} previous native session (best-effort)`,
+        );
+      }
+    }
+  }
+
+  private async syncNativeSessionArchiveState(
     provider: AgentProvider,
     persistence: AgentPersistenceHandle | null | undefined,
     state: "archive" | "restore",

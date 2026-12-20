@@ -1,20 +1,31 @@
 import { computerUseBotsResources } from "./computer-use-bots";
+import { talkControlResources } from "./talk-control";
+import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { quotesResources } from "./quotes";
+import { promptSuggestionsResources } from "./prompt-suggestions";
+import { restartRecoveryResources } from "./restart-recovery";
+import { turnWorkLogResources } from "./turn-work-log";
+import { promptCacheResources } from "./prompt-cache";
+import { draftGuessesResources } from "./draft-guesses";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
+import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
+import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -37,8 +48,11 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 export const enPorted = {
   botsComputerPane: botsComputerPaneResources["en"],
   computerUseBots: computerUseBotsResources["en"],
+  talkControl: talkControlResources["en"],
+  agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["en"],
   botsApprovalCard: botsApprovalCardResources["en"],
   botsHandoffCard: botsHandoffCardResources["en"],
+  botsHandoffRules: botsHandoffRulesResources["en"],
   botsStanding: botsStandingResources["en"],
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
@@ -48,11 +62,19 @@ export const enPorted = {
   botsCheckIns: botsCheckInsResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],
   chatExport: chatExportResources["en"],
+  quotes: quotesResources["en"],
+  promptSuggestions: promptSuggestionsResources["en"],
+  restartRecovery: restartRecoveryResources["en"],
+  turnWorkLog: turnWorkLogResources["en"],
+  promptCache: promptCacheResources["en"],
+  draftGuesses: draftGuessesResources["en"],
   activityAnswer: activityAnswerResources["en"],
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],
   botsGenerative: botsGenerativeResources["en"],
+  workOnThisComputer: workOnThisComputerResources["en"],
   botsRoomTranscript: botsRoomTranscriptResources["en"],
+  botsHandoffRecovery: botsHandoffRecoveryResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
   botsTracking: botsTrackingResources["en"],
   botCheckpoints: botsHermesResources["en"].checkpoints,
@@ -340,6 +362,10 @@ export const enPorted = {
       actions: {
         menu: "Group actions for {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "Computers",
+      all: "All computers",
     },
     project: {
       attentionCount_one: "{{count}} workspace needs attention",
@@ -938,6 +964,10 @@ export const arPorted = {
       actions: {
         menu: "إجراءات مجموعة {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "الأجهزة",
+      all: "كل الأجهزة",
     },
     project: {
       attentionCount_one: "مساحة عمل {{count}} بحاجة إلى انتباهك",
@@ -1541,6 +1571,10 @@ export const esPorted = {
       actions: {
         menu: "Acciones del grupo {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "Computadoras",
+      all: "Todas las computadoras",
     },
     project: {
       attentionCount_one: "{{count}} área de trabajo necesita atención",
@@ -2150,6 +2184,10 @@ export const frPorted = {
         menu: "Actions du groupe {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Ordinateurs",
+      all: "Tous les ordinateurs",
+    },
     project: {
       attentionCount_one: "{{count}} espace de travail nécessite votre attention",
       attentionCount_other: "{{count}} espaces de travail nécessitent votre attention",
@@ -2757,6 +2795,10 @@ export const jaPorted = {
         menu: "{{name}} のグループ操作",
       },
     },
+    chatHostFilter: {
+      label: "コンピューター",
+      all: "すべてのコンピューター",
+    },
     project: {
       attentionCount_one: "{{count}} 件のワークスペースが対応を待っています",
       attentionCount_other: "{{count}} 件のワークスペースが対応を待っています",
@@ -3358,6 +3400,10 @@ export const koPorted = {
       actions: {
         menu: "{{name}} 그룹 작업",
       },
+    },
+    chatHostFilter: {
+      label: "컴퓨터",
+      all: "모든 컴퓨터",
     },
     project: {
       attentionCount_one: "워크스페이스 {{count}}개가 확인을 기다립니다",
@@ -3962,6 +4008,10 @@ export const ptBRPorted = {
       actions: {
         menu: "Ações do grupo {{name}}",
       },
+    },
+    chatHostFilter: {
+      label: "Computadores",
+      all: "Todos os computadores",
     },
     project: {
       attentionCount_one: "{{count}} área de trabalho precisa de atenção",
@@ -4568,6 +4618,10 @@ export const ruPorted = {
         menu: "Действия группы {{name}}",
       },
     },
+    chatHostFilter: {
+      label: "Компьютеры",
+      all: "Все компьютеры",
+    },
     project: {
       attentionCount_one: "{{count}} рабочая область требует внимания",
       attentionCount_other: "{{count}} рабочих областей требуют внимания",
@@ -5163,6 +5217,10 @@ export const zhCNPorted = {
       actions: {
         menu: "{{name}} 的分组操作",
       },
+    },
+    chatHostFilter: {
+      label: "电脑",
+      all: "所有电脑",
     },
     project: {
       attentionCount_one: "{{count}} 个工作区需要处理",

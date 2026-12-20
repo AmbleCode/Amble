@@ -8,9 +8,46 @@
   </a>
 </p>
 
-# Your agent says it's done. See if it is.
+<h1 align="center">Your agent says it's done. See if it is.</h1>
 
-Amble puts the app Claude Code or Codex is building on your phone, live, so you can try it before you merge it.
+<p align="center">
+  Amble puts the app Claude Code or Codex is building on your phone, live, so you can try it before you merge it.
+</p>
+
+<p align="center">
+  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><img src="https://img.shields.io/github/v/release/AmbleCode/amble-releases?style=flat&logo=github&label=Release&color=3B3B3B&labelColor=1A1A1A" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
+  <a href="https://amblecode.com" target="_blank"><img src="https://img.shields.io/badge/Website-amblecode.com-3B3B3B?labelColor=1A1A1A" alt="Website"></a>
+  <a href="https://discord.gg/2DvqFBDa2V" target="_blank"><img src="https://img.shields.io/badge/Discord-Join-3B3B3B?logo=discord&logoColor=white&labelColor=1A1A1A" alt="Discord"></a>
+  <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><b>Download</b></a> ·
+  <a href="#-on-your-phone">On your phone</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-getting-started">Build from source</a> ·
+  <a href="#-community-and-support">Community</a>
+</p>
+
+<p align="center">
+  <img src=".github/assets/workspace-agent-preview.webp" alt="Two Amble windows showing a live web app preview and agent conversations across a Mac and a Windows PC" width="100%">
+</p>
+
+## 📱 On your phone
+
+<p align="center">
+  <img src=".github/assets/phones-work.webp" alt="Amble on a phone: agents running in parallel, two saved computers, a terminal and the Publish screen" width="100%">
+</p>
+
+<p align="center">
+  <img src=".github/assets/phones-tools.webp" alt="Amble on a phone: a live app preview, the Remote Desktop menu and Bots" width="100%">
+</p>
+
+<p align="center"><sub>Demo projects and Bots. Screens are from the iPhone app and the web app at phone size.</sub></p>
+
+## Why Amble
 
 You ask for a fix. The agent says checkout works. You read the diff and it looks right. Then a customer taps Pay and nothing happens, because nobody ever tapped Pay.
 
@@ -33,25 +70,6 @@ You ask for a fix. The agent says checkout works. You read the diff and it looks
 - It's best for web apps today. Native app preview is experimental
 
 Free and open source. **[amblecode.com](https://amblecode.com)**
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
-  <a href="https://amblecode.com" target="_blank"><img src="https://img.shields.io/badge/Website-amblecode.com-3B3B3B?labelColor=1A1A1A" alt="Website"></a>
-  <a href="https://discord.gg/2DvqFBDa2V" target="_blank"><img src="https://img.shields.io/badge/Discord-Join-3B3B3B?logo=discord&logoColor=white&labelColor=1A1A1A" alt="Discord"></a>
-  <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><b>Download</b></a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-getting-started">Build from source</a> ·
-  <a href="#-community-and-support">Community</a>
-</p>
-
-<p align="center">
-  <img src=".github/assets/workspace-agent-preview.webp" alt="Two Amble windows showing a live web app preview and agent conversations across a Mac and a Windows PC" width="100%">
-</p>
 
 ## ✨ Features
 
@@ -87,16 +105,6 @@ Free and open source. **[amblecode.com](https://amblecode.com)**
   </tr>
   <tr>
     <td valign="middle">
-      <h3>📱 From your phone</h3>
-      The same projects and agents in a phone layout. Answer a question or open a review while you
-      are away from your desk.
-    </td>
-    <td align="center">
-      <img src=".github/assets/phone.webp" alt="Activity and Projects in the phone layout" width="80%">
-    </td>
-  </tr>
-  <tr>
-    <td valign="middle">
       <h3>🤖 Bots</h3>
       Specialist Bots for background work, grouped in projects, that you can hand tasks to.
     </td>
@@ -106,7 +114,7 @@ Free and open source. **[amblecode.com](https://amblecode.com)**
   </tr>
 </table>
 
-<sub>Screenshots use demo projects and Bots. Phone screens are the web app at phone size.</sub>
+<sub>Screenshots use demo projects and Bots.</sub>
 
 ### 🧩 And more
 
@@ -126,6 +134,18 @@ each agent and sign in to it yourself; Amble includes no model access. See
 Agents, plugins, extensions and project scripts run code on your computer. Read
 [SECURITY.md](SECURITY.md) before you expose a daemon to a network or install code you did not
 write.
+
+## 🌐 Host it on a server
+
+Run Amble on a VPS or home server and use the full app from any browser, with no desktop app:
+
+```bash
+docker run -d --name amble -p 127.0.0.1:6767:6767 \
+  -e AMBLE_PASSWORD=a-long-password -v amble-home:/home/paseo \
+  ghcr.io/amblecode/amble:latest-agents
+```
+
+For HTTPS and hosting providers, see [running Amble in Docker](app/docs/docker.md).
 
 ## ⚙️ How it works
 

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
 import type { InitializeResponse } from "@agentclientprotocol/sdk";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type {
@@ -7,6 +8,7 @@ import type {
   ProviderCatalogOptions,
   ProviderCatalogRefreshMode,
   ProviderCommand,
+  McpToolIdentity,
   ProviderConfigState,
   ProviderError,
   ProviderMode,
@@ -17,6 +19,8 @@ import type {
   ProviderToolCallDetail,
 } from "./provider.js";
 import { createAcpProviderConnection } from "./acp-internal/connection.js";
+
+export { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
 
 interface RunAcpProviderBaseOptions {
   id: string;
@@ -144,6 +148,11 @@ export type AcpConfigChange =
 export interface AcpToolCallSnapshot {
   id: string;
   name?: string;
+  /**
+   * The MCP tool this call goes to. Amble reads it from a `name` spelled `mcp__server__tool`,
+   * `mcp_server_tool` or `server.tool` for a server it supplied to the session.
+   */
+  mcp?: McpToolIdentity;
   title: string;
   kind?: string;
   status: "pending" | "in_progress" | "completed" | "failed";
@@ -233,6 +242,14 @@ export function runAcpProvider(options: RunAcpProviderOptions): ProviderRegistra
       ? {}
       : {
           async getCatalogCacheKey(catalogOptions) {
+            // Command probes spawn in the workspace. Fail key resolution locally before
+            // a missing directory can turn a shared catalog into a launch error.
+            if (hasCommand && catalogOptions.scope === "workspace") {
+              const directory = await stat(catalogOptions.cwd);
+              if (!directory.isDirectory()) {
+                throw new Error(`Not a directory: ${catalogOptions.cwd}`);
+              }
+            }
             return buildDefaultAcpCatalogCacheKey(catalogOptions);
           },
         }),

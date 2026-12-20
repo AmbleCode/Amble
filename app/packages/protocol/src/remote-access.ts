@@ -119,6 +119,19 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       label: z.string().trim().min(1).max(80),
       // A limited device. An older host refuses the field, so it can never become Full Access.
       toggles: DeviceTogglesSchema.optional(),
+      // COMPAT(deviceInvitationPermissions): added in v0.2.7, keep optional until 2027-06-30.
+      // The owner set this new device should get; sent only to a host that advertises
+      // `deviceInvitationPermissions`, because an older host refuses the field. Without it
+      // the invitation grants Full Access.
+      permissions: DevicePermissionsSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("permissions"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
     })
     .strict(),
   z
@@ -212,6 +225,15 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
       type: z.literal("lyre.owner.managed"),
       action: z.literal("approve"),
       invitation: OwnerInvitationSchema,
+    })
+    .strict(),
+  // COMPAT(deviceInvitationPermissions): added in v0.2.7, keep optional until 2027-06-30.
+  // Only a host that advertises `deviceInvitationPermissions` answers this action.
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("permissions"),
+      permissions: z.array(z.string().max(80)).min(1).max(32),
     })
     .strict(),
   z

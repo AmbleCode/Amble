@@ -82,7 +82,7 @@ describe("first-run add-on downloads", () => {
   });
 
   test("installs the feed's newer accepted release when the feed offers one", () => {
-    const newer = download("video-editor", "0.2.0");
+    const newer = download("video-editor", "0.2.2");
     const feed = parsePublicAddons({
       schemaVersion: 1,
       revision: 7,
@@ -91,7 +91,7 @@ describe("first-run add-on downloads", () => {
           id: "video-editor",
           category: "addon",
           name: "Video editor",
-          version: "0.2.0",
+          version: "0.2.2",
           license: "MIT",
           summary: "Edit footage in a workspace panel.",
           reason: "Downloaded on demand from Settings > Plugins.",
@@ -110,7 +110,7 @@ describe("first-run add-on downloads", () => {
     const video = decisions.find((decision) => decision.id === "video-editor");
     expect(video?.action).toBe("install");
     if (video?.action !== "install") return;
-    expect(video.entry.version).toBe("0.2.0");
+    expect(video.entry.version).toBe("0.2.2");
     expect(video.download.url).toBe(newer.url);
   });
 });

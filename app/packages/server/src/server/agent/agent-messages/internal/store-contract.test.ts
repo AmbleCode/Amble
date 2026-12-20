@@ -771,9 +771,60 @@ describe.each(adapters)("AgentMessageQueueStore contract ($name)", (adapter) => 
       await expect(store.clearRecipient(badId)).rejects.toThrow(/Invalid agent queue recipient/);
     }
   });
+
+  test("keeps a queued message's retry state until it is promoted or the queue reopens", async () => {
+    const { store } = await adapter.create();
+    const retry = {
+      attempt: 2,
+      nextAt: "2026-12-17T10:00:20.000Z",
+      refused: true,
+    } as const;
+    await store.enqueue(makeInput({ id: "r1", held: true }));
+
+    await store.setRetry("agent-1", ["r1"], retry);
+    expect((await store.listByRecipient("agent-1"))[0]?.retry).toEqual(retry);
+
+    await store.setRetry("agent-1", ["r1"], null);
+    expect((await store.listByRecipient("agent-1"))[0]?.retry).toBeUndefined();
+
+    await store.setRetry("agent-1", ["r1"], retry);
+    await store.clearHeld("agent-1");
+    expect((await store.listByRecipient("agent-1"))[0]?.retry).toBeUndefined();
+
+    await store.markHeld("agent-1");
+    await store.setRetry("agent-1", ["r1"], { attempt: 1, nextAt: new Date().toISOString() });
+    const promoted = await store.promote("agent-1", "r1", "steer");
+    expect(promoted.status).toBe("promoted");
+    if (promoted.status === "promoted") expect(promoted.items[0]?.retry).toBeUndefined();
+    expect((await store.listByRecipient("agent-1"))[0]?.retry).toBeUndefined();
+  });
+
+  test("does not give retry state to a message already dispatching", async () => {
+    const { store } = await adapter.create();
+    await store.enqueue(makeInput({ id: "d1", held: true }));
+    await store.markDispatching("agent-1", ["d1"], "2026-12-17T10:00:00.000Z");
+
+    await store.setRetry("agent-1", ["d1"], { attempt: 1, nextAt: "2026-12-17T10:00:05.000Z" });
+    expect((await store.listByRecipient("agent-1"))[0]?.retry).toBeUndefined();
+  });
 });
 
 describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
+  test("keeps a saved retry wait across database reopen", async () => {
+    const home = await createTempHome();
+    const db1 = openQueueDatabase(home);
+    const store1 = createSqliteAgentMessageQueueStore(db1);
+    await store1.enqueue(makeInput({ id: "r1", held: true }));
+    const retry = { attempt: 2, nextAt: "2026-12-17T10:00:20.000Z", refused: true };
+    await store1.setRetry("agent-1", ["r1"], retry);
+    db1.close();
+
+    const db2 = openQueueDatabase(home);
+    const store2 = createSqliteAgentMessageQueueStore(db2);
+    expect((await store2.listByRecipient("agent-1"))[0]?.retry).toEqual(retry);
+    db2.close();
+  });
+
   test("persists items, states, payloads, and monotonic nextSeq across database reopen", async () => {
     const home = await createTempHome();
     const db1 = openQueueDatabase(home);
@@ -920,7 +971,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
             agentMessageQueueSchema.name,
           ),
         ),
-      ).toEqual({ version: 3 });
+      ).toEqual({ version: 4 });
       database.close();
       openDatabases.pop();
     }
@@ -991,7 +1042,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
         "agent_message_queues",
       ),
     );
-    expect(version).toEqual({ version: 3, min_reader_version: 1 });
+    expect(version).toEqual({ version: 4, min_reader_version: 1 });
 
     const store = createSqliteAgentMessageQueueStore(database);
     expect(await store.listByRecipient("agent-1")).toEqual([]);

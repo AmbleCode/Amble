@@ -464,6 +464,7 @@ function canonicalToolTimeline(params: {
   error?: unknown;
   metadata?: Record<string, unknown>;
   detail?: ToolCallDetail;
+  mcp?: { server: string; tool: string };
 }): AgentStreamEventPayload {
   const detail: ToolCallDetail = params.detail ?? {
     type: "unknown",
@@ -478,6 +479,7 @@ function canonicalToolTimeline(params: {
     status: params.status,
     detail,
     metadata: params.metadata,
+    ...(params.mcp ? { mcp: params.mcp } : {}),
   };
 
   const item =
@@ -2478,6 +2480,57 @@ describe("notification timeline items", () => {
     ]);
   });
 
+  it("keeps one live assistant row when a notification lands between chunks", () => {
+    let state: StreamItem[] = [];
+    state = reduceStreamUpdate(
+      state,
+      {
+        type: "timeline",
+        provider: "pi",
+        turnId: "turn-1",
+        item: { type: "assistant_message", text: "First", messageId: "m1" },
+      },
+      new Date(1),
+      { source: "live" },
+    );
+    state = reduceStreamUpdate(
+      state,
+      {
+        type: "timeline",
+        provider: "pi",
+        item: { type: "notification", level: "info", message: "Working" },
+      },
+      new Date(2),
+      { source: "live" },
+    );
+    state = reduceStreamUpdate(
+      state,
+      {
+        type: "timeline",
+        provider: "pi",
+        turnId: "turn-1",
+        item: { type: "assistant_message", text: " second", messageId: "m1" },
+      },
+      new Date(3),
+      { source: "live" },
+    );
+
+    expect(
+      state.map((item) => {
+        if (item.kind === "assistant_message") {
+          return { kind: item.kind, text: item.text, messageId: item.messageId };
+        }
+        if (item.kind === "notification") {
+          return { kind: item.kind, message: item.message };
+        }
+        return { kind: item.kind };
+      }),
+    ).toEqual([
+      { kind: "assistant_message", text: "First second", messageId: "m1" },
+      { kind: "notification", message: "Working" },
+    ]);
+  });
+
   it("keeps repeated notifications with the same text in the same millisecond", () => {
     const timestamp = new Date("2026-07-26T10:00:00.000Z");
     const state = hydrateStreamState(
@@ -2603,4 +2656,21 @@ it("keeps host-recorded images on canonical user messages, including image-only 
     messageId: "provider-1",
     images: [localMeta],
   });
+});
+
+it("keeps a tool call's MCP identity across its updates", () => {
+  const mcp = { server: "test_mcp", tool: "echo_ping" };
+  const call = { provider: "pi" as const, callId: "mcp-1", name: "test_mcp.echo_ping" };
+  const running = reduceStreamUpdate(
+    [],
+    canonicalToolTimeline({ ...call, status: "running", mcp }),
+    new Date(1),
+  );
+  const completed = reduceStreamUpdate(
+    running,
+    canonicalToolTimeline({ ...call, status: "completed" }),
+    new Date(2),
+  );
+
+  expect(completed).toMatchObject([{ payload: { data: { status: "completed", mcp } } }]);
 });

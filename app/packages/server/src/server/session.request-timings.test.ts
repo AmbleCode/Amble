@@ -110,6 +110,7 @@ test.each([
       });
       const context = {
         delivery: { requestSignal: signal, requestTimings: timings },
+        monthlySpendRefusal: async () => null,
         imageValidationSignal: () => signal,
         resolveAgentIdentifier: async () => ({ ok: true, agentId: "fixture" }),
         // Structural base: the send handler reads these Session members. Developer

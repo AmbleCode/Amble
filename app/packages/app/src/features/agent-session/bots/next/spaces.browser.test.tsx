@@ -176,24 +176,23 @@ function Place(props: { openChat(chat: unknown): void; notify(message: string): 
       (store.snapshot ??= { data: store.data, status: "saved", ready: true }) as { data: DotsData },
   );
   return (
-    <SpacesPlace
-      data={snapshot.data}
-      hosts={[]}
-      notify={props.notify}
-      openChat={props.openChat}
-      close={noClose}
-    />
+    <SpacesPlace data={snapshot.data} hosts={[]} notify={props.notify} openChat={props.openChat} />
   );
 }
 
-async function mount() {
+async function mount(width = 960) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  await page.viewport(1200, 900);
+  await page.viewport(width < 600 ? width : 1200, 900);
   store.data = device();
   store.snapshot = null;
   const calls = { openChat: vi.fn(), notify: vi.fn() };
   const container = document.createElement("div");
-  Object.assign(container.style, { height: "900px", width: "960px", display: "flex" });
+  Object.assign(container.style, {
+    height: "900px",
+    width: `${width}px`,
+    display: "flex",
+    flexDirection: "column",
+  });
   document.body.append(container);
   const root = createRoot(container);
   await act(async () =>
@@ -215,7 +214,6 @@ const inNotes = (row: { spaceId: string }) => row.spaceId === "notes";
 const data = () => store.data as DotsData;
 const notifyStore = () => store.listeners.forEach((listener) => listener());
 const notesPages = () => data().pages.filter(inNotes).length;
-const noClose = () => undefined;
 
 describe("Spaces in the new layout", () => {
   it("shows the selected Space's library and switches Space from the bar", async () => {
@@ -236,7 +234,7 @@ describe("Spaces in the new layout", () => {
     await expect.poll(() => data().spaces.length).toBe(3);
   });
 
-  it("keeps New Space and Close out of the Space tabs: buttons after the tabs, right of a divider", async () => {
+  it("keeps New Space out of the Space tabs, after them, and leaves Close to the sheet", async () => {
     await mount();
     const tablist = document.querySelector<HTMLElement>('[role="tablist"]')!;
     const tabs = [...tablist.querySelectorAll<HTMLElement>('[role="tab"]')];
@@ -244,20 +242,51 @@ describe("Spaces in the new layout", () => {
       ["Notes", "Ideas"].map((n) => expect.stringContaining(n)),
     );
     const add = document.querySelector<HTMLElement>('[data-testid="bots-next-space-new"]')!;
-    const close = document.querySelector<HTMLElement>('[data-testid="bots-next-spaces-close"]')!;
-    for (const action of [add, close]) {
-      expect(action.getAttribute("role")).toBe("button");
-      expect(tablist.contains(action)).toBe(false);
-      expect(
-        tabs.every((tab) => tab.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING),
-      ).toBe(true);
-    }
-    expect(add.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(add.getAttribute("role")).toBe("button");
+    expect(tablist.contains(add)).toBe(false);
+    expect(
+      tabs.every((tab) => tab.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
     expect(tabs.filter((tab) => tab.getAttribute("aria-selected") === "true")).toHaveLength(1);
     expect(add.getBoundingClientRect().left).toBeGreaterThan(
       tabs[tabs.length - 1].getBoundingClientRect().right,
     );
-    await expect.element(page.getByRole("button", { name: "Close Spaces" })).toBeVisible();
+    expect(document.querySelector('[aria-label^="Close"]')).toBeNull();
+  });
+
+  it("on a phone gives search its own line and keeps the pages clear of the controls", async () => {
+    await mount(342);
+    const box = (element: Element) => element.getBoundingClientRect();
+    const search = box(page.getByRole("textbox", { name: "Search pages" }).element());
+    const sort = box(page.getByRole("button", { name: /Sort pages/ }).element());
+    const grid = box(page.getByRole("button", { name: "Grid" }).element());
+    const heading = box(page.getByText("All pages", { exact: true }).element());
+    expect(search.bottom).toBeLessThanOrEqual(sort.top);
+    expect(sort.right).toBeLessThanOrEqual(grid.left);
+    // The chosen order can be read, not only its arrow.
+    expect(sort.width).toBeGreaterThan(120);
+    expect(heading.top).toBeGreaterThanOrEqual(Math.max(sort.bottom, grid.bottom));
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(342);
+  });
+
+  it("on a phone stacks a page, its outline and its chat at full width", async () => {
+    await mount(342);
+    await page.getByRole("button", { name: "Open page: Launch plan" }).click();
+    await page.getByRole("button", { name: "Toggle page outline" }).click();
+    await page.getByRole("button", { name: "Chat about this page", exact: true }).click();
+    const title = page.getByRole("textbox", { name: "Page title" });
+    const question = page.getByLabelText("Page question");
+    await expect.element(question).toBeVisible();
+    const article = title.element().getBoundingClientRect();
+    const chat = question.element().getBoundingClientRect();
+    expect(article.width).toBeGreaterThan(280);
+    expect(chat.width).toBeGreaterThan(280);
+    // The whole page, its editor included, ends before the chat begins.
+    const editor = document.querySelector('[contenteditable="true"]')!.getBoundingClientRect();
+    const talk = page.getByText("Page conversation").element().getBoundingClientRect();
+    expect(editor.bottom).toBeLessThanOrEqual(talk.top);
+    expect(chat.top).toBeGreaterThan(article.bottom);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(342);
   });
 
   it("moves between Space tabs with the arrow keys", async () => {

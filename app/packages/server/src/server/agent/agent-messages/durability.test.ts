@@ -983,7 +983,7 @@ test("a mode change queued behind a boundary keeps the actor that asked for it",
   await daemon.delivery.close();
 });
 
-test("a restored queue batch keeps a non-owner connection's routing restriction", async () => {
+test("a restored queue keeps a non-owner connection's routing restriction", async () => {
   const home = await createHome();
   const first = openDaemon(home, { running: true });
   await first.delivery.enqueue({
@@ -1002,6 +1002,10 @@ test("a restored queue batch keeps a non-owner connection's routing restriction"
   const second = openDaemon(home);
   await second.delivery.start();
   await second.tick();
-  expect(second.sent[0]).toMatchObject({ ids: ["guest", "owner"], routingEntryBlocked: true });
+  expect(second.sent[0]).toMatchObject({ ids: ["guest"], routingEntryBlocked: true });
+  await second.endTurn();
+  await second.tick();
+  expect(second.sent[1]).toMatchObject({ ids: ["owner"] });
+  expect(second.sent[1]?.routingEntryBlocked).not.toBe(true);
   await second.delivery.close();
 });

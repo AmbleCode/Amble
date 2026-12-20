@@ -3,11 +3,13 @@
 
 import { expect, test, vi } from "vitest";
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { crc32, deflateSync } from "node:zlib";
 
+import { readUploadedImageFile, writeUploadedImage } from "../file-upload/index.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 
 import { AgentManager } from "./agent-manager.js";
@@ -1002,6 +1004,101 @@ test("pictures steered into a running turn survive a host restart", async () => 
     expect(await sentImages(restarted.manager, agentId)).toEqual([images]);
     await restarted.manager.closeAgent(agentId);
     await restarted.manager.flushForShutdown();
+  } finally {
+    rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
+/** A square PNG whose pixels do not compress, so its size is close to that of its raw pixels. */
+function noisePng(side: number): string {
+  const chunk = (type: string, body: Buffer) => {
+    const content = Buffer.concat([Buffer.from(type, "latin1"), body]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(body.length);
+    const checksum = Buffer.alloc(4);
+    checksum.writeUInt32BE(crc32(content));
+    return Buffer.concat([length, content, checksum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(side, 0);
+  header.writeUInt32BE(side, 4);
+  header.set([8, 2], 8);
+  const rows = Array.from({ length: side }, () =>
+    Buffer.concat([Buffer.alloc(1), randomBytes(side * 3)]),
+  );
+  return Buffer.concat([
+    Buffer.from("89504e470d0a1a0a", "hex"),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]).toString("base64");
+}
+
+test("a phone screenshot is stored whole, and one cut by an earlier host is repaired", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-large-images-"));
+  const images = [noisePng(400), noisePng(300)].map((data) => ({ data, mimeType: "image/png" }));
+  // Like two real phone screenshots: together well past the limit for one row's text.
+  expect(images[0]!.data.length).toBeGreaterThan(600_000);
+  const session = new SteeringTestSession({ provider: "codex", cwd: workdir });
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    imageValidator: new HostImageValidator({ validate: async () => undefined }),
+    readUploadedImage: async (uploadedImage) =>
+      (await readUploadedImageFile({ paseoHome: workdir, uploadedImage })).bytes.toString("base64"),
+    logger,
+  });
+  const agentId = randomUUID();
+  const sentImages = async (clientMessageId: string) =>
+    (await manager.fetchTimeline(agentId)).rows.flatMap(({ item }) =>
+      item.type === "user_message" && item.clientMessageId === clientMessageId ? [item.images] : [],
+    );
+  try {
+    await manager.createAgent({ provider: "codex", cwd: workdir }, agentId, {
+      workspaceId: undefined,
+    });
+    const live: unknown[] = [];
+    manager.subscribe((event) => {
+      if (event.type !== "agent_stream" || event.event.type !== "timeline") return;
+      const { item } = event.event;
+      if (item.type === "user_message" && item.clientMessageId === "phone-1")
+        live.push(item.images);
+    });
+    const run = drainAsyncGenerator(manager.streamAgent(agentId, "initial text"));
+    void run.catch(() => undefined);
+    await manager.waitForAgentRunStart(agentId);
+    const prompt: AgentPromptInput = images.map((image) => ({ type: "image" as const, ...image }));
+    await manager.steerAgentRun(agentId, prompt, { clientMessageId: "phone-1" });
+    expect(live).toEqual([images]);
+    expect(await sentImages("phone-1")).toEqual([images]);
+
+    const older = { type: "user_message" as const, text: "", clientMessageId: "phone-0" };
+    const cut = [];
+    for (const { data, mimeType } of images) {
+      const { id, fileName, size, path } = await writeUploadedImage({
+        paseoHome: workdir,
+        data,
+        mimeType,
+      });
+      const start = `${data.slice(0, 122_527)}…[truncated 482.1 KB]`;
+      cut.push({ data: start, mimeType, id, fileName, size, path });
+    }
+    // A file outside the uploads folder is never read, and one image failing leaves the others.
+    const outside = { ...cut[0]!, path: join(workdir, "elsewhere.png") };
+    writeFileSync(outside.path, "not an upload");
+    await manager.appendTimelineItem(agentId, { ...older, images: [...cut, outside] });
+    const [repaired] = await sentImages("phone-0");
+    expect(repaired?.map((image) => image.data)).toEqual([
+      images[0]!.data,
+      images[1]!.data,
+      outside.data,
+    ]);
+    await manager.closeAgent(agentId);
+    await manager.flushForShutdown();
   } finally {
     rmSync(workdir, { recursive: true, force: true });
   }

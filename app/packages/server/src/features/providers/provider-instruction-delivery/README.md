@@ -1,11 +1,22 @@
 # Provider instruction delivery
 
-The public `index.ts` exposes native Copilot instruction and AGY history preparation
-with a small runtime transport report. Copilot consumes the existing runtime-only
-`systemPrompt` and `daemonAppendSystemPrompt` fields; AGY consumes only
-`accountForkContext`. The caller retains document
+The public `index.ts` exposes native Copilot instruction, AGY history and Grok Build
+ACP session-meta preparation with a small runtime transport report. Copilot and Grok
+consume the existing runtime-only `systemPrompt` and `daemonAppendSystemPrompt` fields;
+AGY consumes only `accountForkContext`. The caller retains document
 validation, current host guidance, capability/runtime map composition and project
 authorization. No optional skill is required by this transport.
+
+Native Grok Build CLI launches (`grok agent ... stdio`) receive the exact combined
+`systemPrompt` and `daemonAppendSystemPrompt` in the documented ACP session
+`_meta.rules` field on `session/new`, `session/load` and `session/resume`. The rules
+append to Grok's own system prompt and never enter user prompts, workspace files or
+the environment. Wrappers, scripts and non-native commands remain unsupported. The
+runtime report uses `channel: "native-session-meta"`; as with every channel, native
+model consumption and same-turn compaction remain explicitly `unverified`. MCP servers
+are still delivered on the same ACP session request (`session/new`, `session/load`
+or `session/resume`) in the standard ACP `mcpServers` array, including HTTP header and
+stdio environment arrays for strict Grok validation.
 
 Copilot's default/append launch receives an exclusive session-owned temporary
 `AGENTS.md` through `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`. Existing instruction

@@ -117,6 +117,21 @@ describe("parsePastedMcpConfig", () => {
     });
   });
 
+  test("preserves a valid tool filter and rejects a malformed one", () => {
+    const good = parsePastedMcpConfig(
+      JSON.stringify({
+        github: { command: "npx", toolFilter: { include: ["search_*"], exclude: ["delete_*"] } },
+      }),
+    );
+    expect(good.ok && good.items[0]?.config).toMatchObject({
+      toolFilter: { include: ["search_*"], exclude: ["delete_*"] },
+    });
+    const bad = parsePastedMcpConfig(
+      JSON.stringify({ github: { command: "npx", toolFilter: { include: ["bad pattern"] } } }),
+    );
+    expect(bad.ok && bad.items[0]?.issue).toBe("unknownShape");
+  });
+
   test("rejects a name the host would not accept", () => {
     const result = parsePastedMcpConfig(JSON.stringify({ "has space": { command: "npx" } }));
 

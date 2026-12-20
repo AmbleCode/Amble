@@ -1752,6 +1752,26 @@ function createStoredAgentRecord(
   };
 }
 
+test("a plugin connection with daemon management cannot set orchestration permissions", async () => {
+  const messages: SessionOutboundMessage[] = [];
+  const session = createSessionForTest({
+    clientId: "plugin:review",
+    permissions: ["daemon.manage"],
+    messages,
+  });
+  await session.handleMessage({
+    type: "set_daemon_config_request",
+    requestId: "plugin-permissions",
+    config: { orchestration: { workerPermissionLevel: "full" } },
+  });
+  expect(messages).toContainEqual(
+    expect.objectContaining({
+      type: "rpc_error",
+      payload: expect.objectContaining({ requestId: "plugin-permissions" }),
+    }),
+  );
+});
+
 describe("plugin timeline append RPC", () => {
   test("stamps the plugin identity and returns the timeline position", async () => {
     const messages: SessionOutboundMessage[] = [];
@@ -2343,6 +2363,40 @@ test("push token registration and heartbeats keep the device's notification mode
     { token: "ExponentPushToken[mode-device]", mode: "mine" },
     { token: "ExponentPushToken[mode-device]", mode: "off" },
   ]);
+});
+
+test("a push registration carries the notification sound through heartbeats", async () => {
+  const renewed: unknown[] = [];
+  const session = createSessionForTest({
+    pushNotifications: asPushNotifications({
+      renew: (
+        _token: string,
+        _preferences: unknown,
+        subscriber?: { notificationSound?: unknown },
+      ) => renewed.push(subscriber?.notificationSound),
+    }),
+  });
+  const heartbeat = {
+    type: "client_heartbeat",
+    deviceType: "mobile",
+    focusedAgentId: null,
+    lastActivityAt: "2026-11-28T00:00:00.000Z",
+    appVisible: false,
+  } as const;
+
+  await session.handleMessage({
+    type: "register_push_token",
+    token: "ExponentPushToken[sound-device]",
+    notificationSound: "marimba",
+  });
+  await session.handleMessage(heartbeat);
+  await session.handleMessage({
+    type: "register_push_token",
+    token: "ExponentPushToken[sound-device]",
+  });
+  await session.handleMessage(heartbeat);
+
+  expect(renewed).toEqual(["marimba", "marimba", undefined, undefined]);
 });
 
 test("a push registration carries the app icon choice through heartbeats", async () => {

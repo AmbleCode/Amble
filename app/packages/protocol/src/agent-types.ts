@@ -22,6 +22,11 @@ export type AgentProviderNotice =
   | { type: "warning"; message: string }
   | { type: "error"; message: string };
 
+export interface McpToolFilter {
+  include?: string[];
+  exclude?: string[];
+}
+
 /**
  * Stdio-based MCP server (spawns a subprocess).
  */
@@ -35,6 +40,8 @@ export interface McpStdioServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -49,6 +56,8 @@ export interface McpHttpServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -63,6 +72,8 @@ export interface McpSseServerConfig {
    * and never deferred behind tool search. Honored by the Claude provider.
    */
   alwaysLoad?: boolean;
+  /** Optional tool-name globs; include keeps matching tools, exclude removes matching tools. */
+  toolFilter?: McpToolFilter;
 }
 
 /**
@@ -292,6 +303,11 @@ export interface AgentUsage {
   totalCostUsd?: number;
   contextWindowMaxTokens?: number;
   contextWindowUsedTokens?: number;
+  /**
+   * Epoch seconds until which the provider's prompt cache holds this chat's prompt
+   * (0 when known cold). Absent while the host has not reported a deadline.
+   */
+  promptCacheWarmUntil?: number;
 }
 
 export type AgentMetricTone = "default" | "ok" | "warning" | "danger";
@@ -426,7 +442,10 @@ interface ToolCallBase {
   [key: string]: unknown;
   type: "tool_call";
   callId: string;
+  /** The provider's own name for the tool. */
   name: string;
+  /** Set when the call is to an MCP tool. */
+  mcp?: McpToolIdentity;
   detail: ToolCallDetail;
   metadata?: Record<string, unknown>;
 }
@@ -621,6 +640,8 @@ export interface AgentPermissionRequest {
   id: string;
   provider: AgentProvider;
   name: string;
+  /** Set when the request is for an MCP tool. */
+  mcp?: McpToolIdentity;
   kind: AgentPermissionRequestKind;
   title?: string;
   description?: string;
@@ -663,10 +684,17 @@ export type JsonValue =
 
 export type ProviderOptions = Record<string, unknown>;
 
-export interface McpToolRef {
-  kind: "mcp";
+/**
+ * Which MCP server and tool a call goes to. Providers spell this differently in tool names, so each
+ * one reads it at its own edge. `server` is the name the server is configured under.
+ */
+export interface McpToolIdentity {
   server: string;
   tool: string;
+}
+
+export interface McpToolRef extends McpToolIdentity {
+  kind: "mcp";
 }
 
 export interface ToolPolicy {

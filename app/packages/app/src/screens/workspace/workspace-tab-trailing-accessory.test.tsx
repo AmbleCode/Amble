@@ -45,6 +45,13 @@ vi.mock("lucide-react-native", () => {
   };
 });
 
+// The agent rows need the whole theme and a host; these tests use tabs without an agent.
+vi.mock("@/screens/workspace/workspace-agent-menu", () => ({
+  useWorkspaceAgentMenu: () => null,
+  withAgentMenuItems: (_menu: unknown, _entry: unknown, row: unknown) => row,
+  withAgentMenuPages: (pages: unknown[] | undefined) => pages ?? [],
+}));
+
 vi.mock("react-native-unistyles", () => ({
   StyleSheet: {
     create: (factory: unknown) =>

@@ -106,6 +106,29 @@
                       },
                       "alwaysLoad": {
                         "type": "boolean"
+                      },
+                      "toolFilter": {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "exclude": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          }
+                        }
                       }
                     },
                     "required": ["type", "command"]
@@ -131,6 +154,29 @@
                       },
                       "alwaysLoad": {
                         "type": "boolean"
+                      },
+                      "toolFilter": {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "exclude": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          }
+                        }
                       }
                     },
                     "required": ["type", "url"]
@@ -156,6 +202,29 @@
                       },
                       "alwaysLoad": {
                         "type": "boolean"
+                      },
+                      "toolFilter": {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "exclude": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          }
+                        }
                       }
                     },
                     "required": ["type", "url"]
@@ -403,7 +472,19 @@
           },
           "additionalProperties": false
         },
+        "agentRemoteDesktop": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "enableTerminalAgentHooks": {
+          "type": "boolean"
+        },
+        "terminalSurvival": {
           "type": "boolean"
         },
         "chordsBotsOnOwnComputer": {
@@ -874,10 +955,26 @@
         "notifyActiveClientFirst": {
           "type": "boolean"
         },
+        "monthlyApiLimitUsd": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "maxRunningAgents": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1000
+        },
+        "worktreeDirectory": {
+          "type": "string",
+          "maxLength": 1024
         },
         "whenUsageRunsOut": {
           "type": "object",
@@ -933,7 +1030,9 @@
               "previewLan",
               "webAccess",
               "computerUse",
+              "agentRemoteDesktop",
               "enableTerminalAgentHooks",
+              "terminalSurvival",
               "chordsBotsOnOwnComputer",
               "appendSystemPrompt",
               "terminalProfiles",
@@ -958,7 +1057,9 @@
               "autoRestart",
               "codeWarnings",
               "notifyActiveClientFirst",
+              "monthlyApiLimitUsd",
               "maxRunningAgents",
+              "worktreeDirectory",
               "whenUsageRunsOut",
               "auth"
             ]
@@ -1325,6 +1426,142 @@
                   }
                 }
               },
+              "openRouterRouting": {
+                "type": "object",
+                "properties": {
+                  "sort": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["price", "throughput", "latency"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "by": {
+                            "type": "string",
+                            "enum": ["price", "throughput", "latency"]
+                          },
+                          "partition": {
+                            "type": "string",
+                            "enum": ["model", "none"]
+                          }
+                        },
+                        "required": ["by"]
+                      }
+                    ]
+                  },
+                  "only": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "ignore": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "order": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "require_parameters": {
+                    "type": "boolean"
+                  },
+                  "data_collection": {
+                    "type": "string",
+                    "enum": ["allow", "deny"]
+                  },
+                  "allow_fallbacks": {
+                    "type": "boolean"
+                  },
+                  "models": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "sort": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": ["price", "throughput", "latency"]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": ["price", "throughput", "latency"]
+                                },
+                                "partition": {
+                                  "type": "string",
+                                  "enum": ["model", "none"]
+                                }
+                              },
+                              "required": ["by"]
+                            }
+                          ]
+                        },
+                        "only": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "ignore": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "order": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "require_parameters": {
+                          "type": "boolean"
+                        },
+                        "data_collection": {
+                          "type": "string",
+                          "enum": ["allow", "deny"]
+                        },
+                        "allow_fallbacks": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
               "enabled": {
                 "type": "boolean"
               },
@@ -1429,6 +1666,17 @@
         "orchestration": {
           "type": "object",
           "properties": {
+            "workerPermissionLevel": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["ask", "auto", "full"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "enabled": {
               "type": "boolean"
             },

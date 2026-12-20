@@ -31,6 +31,7 @@ function payloadFor(streamControlPlane: unknown): {
   return server.buildServerInfoStatusPayload(
     createServerInfoConnectionStub({
       isDeveloperSession: false,
+      supports: () => true,
       getPermissions: () => [],
       allowsPermission: () => false,
     }),

@@ -82,6 +82,7 @@ function createService(
 
 function bindTestSessionHost(service: PluginService): PluginService {
   service.bindPaseoSessionHost({
+    sendPluginNotification: () => ({ status: "delivered" }),
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise<void>((resolve) => socket.once("close", resolve));
       socket.on("message", (data) => {
@@ -1210,6 +1211,34 @@ export default function contribute(server: PluginServerContext) {
         }),
       ]);
     }, 30_000);
+  });
+
+  it("installs a Git plugin turned off without starting it", async () => {
+    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    roots.push(home);
+    const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+    roots.push(repository);
+    await runGitCommand(["init", "-b", "main"], { cwd: repository });
+    await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
+    await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+    await writeFile(path.join(repository, "amble-plugin.json"), JSON.stringify({ id: "off" }));
+    await writeFile(path.join(repository, "index.server.ts"), "export default () => () => {};\n");
+    await runGitCommand(["add", "-A"], { cwd: repository });
+    await runGitCommand(["commit", "-m", "initial"], { cwd: repository });
+    const service = bindTestSessionHost(
+      new PluginService(pino({ level: "silent" }), createStore(home), "0.4.0", {
+        managedSources: new ManagedPluginSources(home),
+      }),
+    );
+    await service.start();
+
+    const installed = await service.installSource({
+      source: pathToFileURL(repository).href,
+      enabled: false,
+    });
+
+    expect(installed).toMatchObject({ id: "off", enabled: false, status: "disabled" });
+    expect(catalogIds(service)).toEqual([]);
   });
 
   it("runs Git build commands in staging before validation and activation on install and update", async () => {

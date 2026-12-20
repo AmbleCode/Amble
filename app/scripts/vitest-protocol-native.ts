@@ -232,6 +232,18 @@ export const protocolValidationNativeFiles = [
   "workspace-notifications.js",
   "workspace-share.js",
   "worktree-relationships.js",
+  "agent-notifications.js",
+  "bot-cost-history.js",
+  "bot-handoff-recovery.js",
+  "bot-handoff-rules.js",
+  "bot-room.js",
+  "channel-rooms.js",
+  "checkout-vault.js",
+  "cross-host-computer.js",
+  "external-bots.js",
+  "notification-sound.js",
+  "openrouter-routing.js",
+  "usage-history.js",
 ] as const;
 
 /** Match only the reviewed compiled files, never source, tests or arbitrary subpaths. */

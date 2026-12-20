@@ -80,7 +80,7 @@ export interface AgentCallerPolicy {
   assertLineage(target: LineageTarget, scope: AgentLineageScope, action: string): Promise<void>;
 
   /** Enforces the caller's mode and unattended-option ceiling against a target agent or config. */
-  assertWithinCeiling(target: CeilingTarget): Promise<void>;
+  assertWithinCeiling(target: CeilingTarget, ownerSelectedMode?: string): Promise<void>;
 }
 
 export function isReservedAgentLabel(label: string): boolean {
@@ -372,7 +372,10 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
     return { modeId: resolvedModeId, providerOptions: resolvedOptions };
   }
 
-  async function assertWithinCeiling(target: CeilingTarget): Promise<void> {
+  async function assertWithinCeiling(
+    target: CeilingTarget,
+    ownerSelectedMode?: string,
+  ): Promise<void> {
     if ("agentId" in target) {
       await assertExistingAgentCeiling(target);
       return;
@@ -415,8 +418,20 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
         ? effectiveOptions(target.provider, providerOptions)
         : providerOptions;
 
+    // Only the trusted host-selected startup mode replaces the parent's ceiling.
+    // The effective options must still fit within that mode's own privilege.
+    const ceiling =
+      ownerSelectedMode === undefined
+        ? callerPrivilege
+        : providerSnapshotManager.classifyMode({
+            provider: target.provider,
+            cwd,
+            modeId: ownerSelectedMode,
+            providerOptions: resolvedOptions,
+            availableModes: target.availableModes,
+          });
     await assertTargetWithinCeiling(
-      callerPrivilege,
+      ceiling,
       {
         provider: target.provider,
         cwd,

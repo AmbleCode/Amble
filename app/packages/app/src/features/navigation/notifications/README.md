@@ -1,5 +1,12 @@
 # Notifications
 
+## Per-agent attention
+
+An agent tab menu (and the Activity agent menu) can mark the agent unread, mute its
+notifications, or give it its own notification sound. Mute and sound are choices of this
+device, stored with the other notification preferences; muted agents are also sent with the
+push registration so the host skips them. Mark unread is host state.
+
 ## Native response consumption (2026-10-14)
 
 The UI-free `responses/index.ts` entry owns the native response listener and
@@ -176,6 +183,9 @@ device (`amble-notification-sound-v1`). With a tone picked, `sendOsNotification`
 notification silent and plays the tone itself. The desktop app's **Play sound** switch
 mutes the tone too, and a browser keeps its own sound until the page has been used once.
 
-The tones are synthesized in `sound/tones.ts`; no audio files ship. Phone pushes still use
-the system sound: a push can only name a sound bundled in the installed app, which waits
-for the encrypted-push work on the same payload.
+The tones are synthesized in `sound/tones.ts` and shipped as short WAV files under
+`assets/notifications/` for APNs and Android raw resources. Phones keep the same pick in
+AsyncStorage, announce it with push registration (`notificationSound` on hosts that advertise
+`features.pushNotificationSound`), and the host names the bundled file and Android channel in
+each Expo push message for that device. Android creates one channel per tone before asking for
+a push token; iOS bundles the six files through the `expo-notifications` config plugin.

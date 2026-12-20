@@ -110,6 +110,38 @@ describe("request_call", () => {
     ]);
     expect(results.map((result) => result.outcome).sort()).toEqual(["call_refused", "ringing"]);
   });
+
+  it("also rings a closed phone for an accepted request, and never because of a refusal", async () => {
+    const rings: unknown[] = [];
+    const h = harness({
+      ring: async (request) => {
+        rings.push(request);
+      },
+    });
+    const result = await h.service.requestCall("bot-1", { reason: "a" });
+    expect(result.outcome).toBe("ringing");
+    if (result.outcome !== "ringing") return;
+    expect(rings).toEqual([
+      {
+        requestId: result.requestId,
+        expiresAt: h.now() + CALL_REQUEST_RING_MS,
+        conversationId: "bot-1",
+        agentId: "bot-1",
+      },
+    ]);
+    await h.service.requestCall("bot-1", { reason: "b" });
+    expect(rings).toHaveLength(1);
+  });
+
+  it("keeps the request when the phone push fails", async () => {
+    const h = harness({
+      ring: async () => {
+        throw new Error("relay down");
+      },
+    });
+    expect((await h.service.requestCall("bot-1", { reason: "a" })).outcome).toBe("ringing");
+    expect(h.labels.get("bot-1")).toMatch(/^1:/);
+  });
 });
 
 describe("call request labels from agents and clients", () => {

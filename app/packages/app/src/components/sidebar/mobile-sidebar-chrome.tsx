@@ -24,7 +24,6 @@ import type { BottomSheetBackgroundProps } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import {
   Archive,
-  ChevronRight,
   CircleGauge,
   CircleHelp,
   FolderPlus,
@@ -40,14 +39,8 @@ import {
 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import {
-  MenuItem,
-  MenuLabel,
-  MenuRoot,
-  MenuSubTrigger,
-  MenuSurface,
-  MenuTrigger,
-} from "@/components/ui/menu";
+import { MenuItem, MenuLabel, MenuRoot, MenuSubTrigger, MenuSurface } from "@/components/ui/menu";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
@@ -139,9 +132,11 @@ function GlassPill({
   target: RefObject<View | null>;
 }) {
   const dark = useColorScheme() === "dark";
+  const panelActive = useRetainedPanelActive();
   const solidColor = accent ? theme.colors.accent : theme.colors.surface2;
   const tint = hexColorWithAlpha(solidColor, accent ? 0.96 : 0.94);
   const material = resolvePillMaterial(reduceTransparency);
+  const usesGlassBackdrop = material === "glass" && panelActive;
   const tintStyle = useMemo(
     () => [
       NativeStyleSheet.absoluteFill,
@@ -151,7 +146,7 @@ function GlassPill({
     [material, solidColor, tint],
   );
   let backdrop: ReactNode = null;
-  if (material === "glass") {
+  if (usesGlassBackdrop) {
     backdrop = (
       <GlassView
         pointerEvents="none"
@@ -175,6 +170,9 @@ function GlassPill({
   return (
     <View style={styles.pillShadow}>
       <View style={[styles.pillClip, !accent && styles.pillOutline]}>
+        {/* Keep the pill's fill beneath a GlassView so it still paints while the retained
+            sidebar is hidden or sliding in, before the native effect can install. */}
+        {material === "glass" ? <View pointerEvents="none" style={tintStyle} /> : null}
         {backdrop}
         {material === "glass" ? null : <View pointerEvents="none" style={tintStyle} />}
         <View style={styles.pillContents}>{children}</View>
@@ -198,7 +196,7 @@ export function MobileSidebarDock({
   target,
   theme,
   onOpenMore,
-}: ChromeProps & { onOpenMore?: () => void }) {
+}: ChromeProps & { onOpenMore: () => void }) {
   const { t } = useTranslation();
   const actions = useSidebarNavActions();
   const { items } = useSidebarNavItems("header");
@@ -253,18 +251,16 @@ export function MobileSidebarDock({
         >
           <Settings size={21} color={theme.colors.foreground} />
         </PressHighlight>
-        {onOpenMore ? (
-          <PressHighlight
-            accessibilityRole="button"
-            accessibilityLabel={t("sidebar.mobile.more", { defaultValue: "More" })}
-            testID="sidebar-dock-more"
-            onPress={onOpenMore}
-            style={iconStyle}
-            highlightStyle={styles.pillPressed}
-          >
-            <MoreHorizontal size={21} color={theme.colors.foreground} />
-          </PressHighlight>
-        ) : null}
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityLabel={t("sidebar.mobile.more", { defaultValue: "More" })}
+          testID="sidebar-more"
+          onPress={onOpenMore}
+          style={iconStyle}
+          highlightStyle={styles.pillPressed}
+        >
+          <MoreHorizontal size={21} color={theme.colors.foreground} />
+        </PressHighlight>
       </GlassPill>
       {showNew && (
         <RecentProjectsHold onBeforeNavigate={closeSidebar}>
@@ -301,12 +297,12 @@ export function MobileSidebarNavigation({
   handleAddHost,
   handleOpenHostSettings,
   hostsLabel,
-  moreOpen: controlledMoreOpen,
-  onMoreOpenChange,
+  moreOpen,
+  onMoreOpenChange: setMoreOpen,
 }: Pick<ChromeProps, "closeSidebar" | "target" | "theme"> & {
-  /** The dock's More button and the More row open the same sheet when the parent holds the state. */
-  moreOpen?: boolean;
-  onMoreOpenChange?: (open: boolean) => void;
+  /** The dock's More button opens this sheet, so the parent holds the state. */
+  moreOpen: boolean;
+  onMoreOpenChange: (open: boolean) => void;
   handleOpenProject: () => void;
   handleImportSession: () => void;
   handleAddHost: () => void;
@@ -314,9 +310,6 @@ export function MobileSidebarNavigation({
   hostsLabel: string;
 }) {
   const { t } = useTranslation();
-  const [localMoreOpen, setLocalMoreOpen] = useState(false);
-  const moreOpen = controlledMoreOpen ?? localMoreOpen;
-  const setMoreOpen = onMoreOpenChange ?? setLocalMoreOpen;
   // A plugin row's popover lands here once the More sheet holding the row has gone.
   const navigationRef = useRef<View | null>(null);
   const [displayOpen, setDisplayOpen] = useState(false);
@@ -457,11 +450,6 @@ export function MobileSidebarNavigation({
         </PressHighlight>
       ) : null}
       <MenuRoot compactMode="sheet" open={moreOpen} onOpenChange={setMoreOpen}>
-        <MenuTrigger accessibilityLabel={moreLabel} testID="sidebar-more" style={moreTriggerStyle}>
-          <MoreHorizontal size={24} color={theme.colors.foreground} />
-          <Text style={styles.primaryLabel}>{moreLabel}</Text>
-          <ChevronRight size={18} color={theme.colors.foregroundMuted} />
-        </MenuTrigger>
         <MenuSurface
           sheetTitle={moreLabel}
           sheetBackgroundComponent={sheetBackground}
@@ -617,10 +605,6 @@ function MobileMoreBackground({ style, theme }: BottomSheetBackgroundProps & { t
       {backdrop}
     </View>
   );
-}
-
-function moreTriggerStyle({ pressed }: { pressed: boolean }) {
-  return [styles.primaryRow, pressed && styles.rowPressed];
 }
 
 const styles = StyleSheet.create((theme) => ({

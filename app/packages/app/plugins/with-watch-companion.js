@@ -1,6 +1,5 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
 const { withXcodeProject } = require("expo/config-plugins");
 
 const TARGET = "AmbleWatch";
@@ -26,39 +25,6 @@ const sources = [
   "RoutineView.swift",
   "CallView.swift",
 ];
-// The bundled Bot characters, by the id a Bot saves, to their picture in assets/dots.
-const characters = require("./watch-characters.json");
-/** A watch row is small, so the pictures are shipped at this size. */
-const CHARACTER_PIXELS = 120;
-
-function copyCharacter(from, to) {
-  fs.copyFileSync(from, to);
-  // sips ships with macOS, the only place the watch app is built.
-  if (process.platform === "darwin")
-    execFileSync("sips", ["-Z", String(CHARACTER_PIXELS), to], { stdio: "ignore" });
-}
-
-function writeCharacters(catalog, appRoot) {
-  for (const [id, file] of Object.entries(characters)) {
-    const imageset = path.join(catalog, `face-${id}.imageset`);
-    fs.mkdirSync(imageset, { recursive: true });
-    copyCharacter(
-      path.join(appRoot, "assets", "dots", `${file}.png`),
-      path.join(imageset, "face.png"),
-    );
-    fs.writeFileSync(
-      path.join(imageset, "Contents.json"),
-      JSON.stringify(
-        {
-          images: [{ filename: "face.png", idiom: "universal" }],
-          info: { author: "xcode", version: 1 },
-        },
-        null,
-        2,
-      ),
-    );
-  }
-}
 const WIDGETS = "AmbleWatchWidgets";
 // The intent and the shared counts are compiled into both; the Siri shortcuts provider stays
 // in the app only.
@@ -190,7 +156,7 @@ function configureWatchTarget(project, { bundleIdentifier, version, buildNumber,
       INFOPLIST_KEY_CFBundleDisplayName: '"Amble"',
       INFOPLIST_KEY_WKApplication: "YES",
       INFOPLIST_KEY_NSMicrophoneUsageDescription:
-        '"Record a voice note that your iPhone turns into text. Nothing is sent to an agent until you review it."',
+        '"Record voice notes and talk in calls. Your iPhone turns voice notes into text. Nothing is sent to an agent until you review it."',
       INFOPLIST_KEY_WKCompanionAppBundleIdentifier: `"${bundleIdentifier}"`,
       INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: "NO",
       MARKETING_VERSION: `"${version}"`,
@@ -402,7 +368,6 @@ function writeWatchSources(iosRoot, appRoot, { appGroup } = {}) {
   writeAppGroupEntitlements(destination, TARGET, appGroup);
   writeAppGroupEntitlements(widgets, WIDGETS, appGroup);
   const catalog = path.join(destination, "AmbleWatchAssets.xcassets");
-  writeCharacters(catalog, appRoot);
   const icons = path.join(catalog, "AppIcon.appiconset");
   fs.mkdirSync(icons, { recursive: true });
   fs.copyFileSync(path.join(appRoot, "assets", "images", "icon.png"), path.join(icons, "icon.png"));

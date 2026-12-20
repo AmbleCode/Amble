@@ -9,6 +9,7 @@ export {
   type ManagedGoal,
 } from "./state.js";
 export { parseManagedGoalCommand, withGoalCommand } from "./commands.js";
+export { carriedManagedGoal, nativeGoalCommands } from "./carry.js";
 export { hasNativeGoalRuntime, projectGoalRuntimeInfo } from "./runtime.js";
 export {
   ManagedGoalController,

@@ -72,6 +72,26 @@ describe("server config", () => {
     expect(standaloneConfig.desktopManaged).toBe(false);
   });
 
+  test("terminal survival defaults on and supports config and environment off switches", async () => {
+    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-terminal-survival-"));
+    roots.push(paseoHome);
+    expect(loadConfig(paseoHome, { env: {} }).terminalSurvival).toBe(true);
+    expect(loadConfig(paseoHome, { env: { AMBLE_TERMINAL_SURVIVAL: "0" } }).terminalSurvival).toBe(
+      false,
+    );
+    expect(
+      loadConfig(paseoHome, { env: { PASEO_TERMINAL_SURVIVAL: "false" } }).terminalSurvival,
+    ).toBe(false);
+    await writeFile(
+      path.join(paseoHome, "config.json"),
+      JSON.stringify({ daemon: { terminalSurvival: false } }),
+    );
+    expect(loadConfig(paseoHome, { env: {} }).terminalSurvival).toBe(false);
+    expect(loadConfig(paseoHome, { env: { PASEO_TERMINAL_SURVIVAL: "1" } }).terminalSurvival).toBe(
+      true,
+    );
+  });
+
   test("idle runtime cleanup defaults on and supports a host-wide opt-out", async () => {
     const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-idle-cleanup-"));
     roots.push(paseoHome);

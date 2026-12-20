@@ -21,7 +21,7 @@ const NEW_BOT: SharedLocation = { view: "new-bot", params: {} };
 /** As many projects as one device holds. */
 export const PROJECT_LIMIT = 64;
 
-/** The shared New Bot form: a look, a name, what it does and how it should work. */
+/** New Bot's form: templates, a look, a name, what it does and how it should work. */
 export function NewBotModal({ close }: { close(): void }) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
