@@ -45,6 +45,12 @@ prompt; state generations, current access and shutdown fence late answers.
 Native provider goal commands keep priority and do not gain this managed receipt
 gate. There is no protocol/client schema change or renderer control in this change.
 
+A goal follows the chat, not the provider. When Amble Routing or an account switch forks a chat
+onto another service, a native goal on the provider being left (for example Codex, even one
+stopped by its usage limit) is rebuilt as the host's managed goal and keeps working on the next
+provider. If the next provider keeps goals natively, the goal is set there with its own `/goal`
+command and the host's copy is dropped; if that fails the host keeps it. See `carry.ts`.
+
 Every continuation retains its original scope across asynchronous admission and
 rechecks current write permission, principal/role, model, exact project/workspace
 placement and remote execution authority. Goal-generated restart intent requires
