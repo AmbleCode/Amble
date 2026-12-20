@@ -127,6 +127,7 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
     createPaseoWorktreeWorkflow: vi.fn(),
     archiveAgentForClose: vi.fn(async () => undefined),
     findWorkspaceIdForCwd: async () => workspace.workspaceId,
+    hasSkippedWorkspaceRecords: async () => false,
     listActiveWorkspaces: async () => activeWorkspaces.filter((w) => !archived.has(w.workspaceId)),
     archiveWorkspaceRecord: async (id) => {
       archived.add(id);

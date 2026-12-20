@@ -77,6 +77,8 @@ export interface ArchiveDependencies {
   // break a same-cwd tie in favor of the worktree-kind record when archiving by
   // path (no explicit workspaceId).
   listActiveWorkspaces: () => Promise<ActiveWorkspaceRef[]>;
+  // True when the registry holds records the list above cannot include.
+  hasSkippedWorkspaceRecords: () => Promise<boolean>;
   archiveWorkspaceRecord: (workspaceId: string, archivedAt: string) => Promise<void>;
   emitWorkspaceUpdatesForWorkspaceIds: (workspaceIds: Iterable<string>) => Promise<void>;
   markWorkspaceArchiving: (workspaceIds: Iterable<string>, archivingAt: string) => void;
@@ -711,6 +713,14 @@ async function maybeRemoveDirectory(
       dependencies,
     ))
   ) {
+    return { removedDirectory: false };
+  }
+  // A skipped record may still use this directory, so the list above cannot prove it is unused.
+  if (await dependencies.hasSkippedWorkspaceRecords()) {
+    dependencies.sessionLogger?.warn(
+      { targetPath: backing.path, requestId: request.requestId },
+      "Worktree directory retained: the workspace registry has records that could not be read",
+    );
     return { removedDirectory: false };
   }
 

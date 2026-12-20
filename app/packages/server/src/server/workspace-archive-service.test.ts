@@ -214,6 +214,7 @@ function createArchiveDeps(input: ArchiveDepsInput): ArchiveTestDependencies {
     killTerminalsForWorkspace: vi.fn(async () => {}),
     assertWorkspaceAutomationAllowed: async () => {},
     isCheckoutUntrusted: async () => false,
+    hasSkippedWorkspaceRecords: async () => false,
     sessionLogger: createLogger(),
     activeWorkspaces: active,
     archivedAgentIds,
@@ -233,6 +234,59 @@ function assertArchiveResult(
 }
 
 describe("archiveByScope", () => {
+  test.each(["workspace", "worktree"] as const)(
+    "%s archive keeps a worktree directory a skipped registry record may still use",
+    async (kind) => {
+      const { tempDir, repoDir } = createGitRepo();
+      const paseoHome = path.join(tempDir, ".paseo");
+      const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "shared-with-skipped");
+      const timestamp = "2026-01-01T00:00:00.000Z";
+      const saved = createPersistedWorkspaceRecord({
+        workspaceId: "readable",
+        projectId: "project",
+        cwd: worktree.worktreePath,
+        kind: "worktree",
+        displayName: "readable",
+        worktreeRoot: worktree.worktreePath,
+        mainRepoRoot: repoDir,
+        isPaseoOwnedWorktree: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      const file = path.join(tempDir, "workspaces.json");
+      // The second record shares the directory but no longer matches the schema.
+      writeFileSync(
+        file,
+        JSON.stringify([saved, { ...saved, workspaceId: "skipped", kind: "unknown-kind" }]),
+      );
+      const registry = new FileBackedWorkspaceRegistry(file, createLogger());
+      const deps: ArchiveDependencies = {
+        ...createArchiveDeps({ paseoHome, activeWorkspaces: [] }),
+        listActiveWorkspaces: () => registry.listActive(),
+        getWorkspace: (workspaceId) => registry.get(workspaceId),
+        archiveWorkspaceRecord: async (workspaceId, archivedAt) => {
+          await registry.archive(workspaceId, archivedAt);
+        },
+        hasSkippedWorkspaceRecords: () => registry.hasSkippedRecords(),
+      };
+
+      const result = await archiveByScope(deps, {
+        scope:
+          kind === "workspace"
+            ? { kind, workspaceId: "readable" }
+            : { kind, targetPath: worktree.worktreePath },
+        requestId: "request",
+        force: true,
+      });
+
+      assertArchiveResult(result, {
+        archivedWorkspaceIds: ["readable"],
+        removedDirectory: false,
+      });
+      expect(existsSync(worktree.worktreePath)).toBe(true);
+    },
+  );
+
   test.each(["workspace", "worktree"] as const)(
     "%s archive preserves a restored external worktree despite its marker",
     async (kind) => {

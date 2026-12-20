@@ -84,7 +84,7 @@ describe.each(registries)("damaged $name registry", ({ name, open, add, ids, rec
   test.each([
     ["truncated", () => JSON.stringify([record("kept")]).slice(0, -20)],
     ["zero-filled", () => "\0".repeat(64)],
-    ["partly invalid", () => JSON.stringify([record("kept"), { broken: true }])],
+    ["not a list", () => JSON.stringify({ records: [record("kept")] })],
   ])("keeps a copy of a %s file before writing over it", async (_label, contents) => {
     const damaged = contents();
     await fs.writeFile(file(), damaged);
@@ -98,17 +98,51 @@ describe.each(registries)("damaged $name registry", ({ name, open, add, ids, rec
     await expect(copies(name)).resolves.toEqual([damaged]);
   });
 
-  test("reading a damaged file changes nothing on disk", async () => {
-    await fs.writeFile(file(), "[{");
+  const partlyInvalid = () =>
+    JSON.stringify([record("kept"), { broken: true }, null, record("also-kept")]);
+
+  test("loads the valid records and keeps the invalid ones through writes", async () => {
+    const damaged = partlyInvalid();
+    await fs.writeFile(file(), damaged);
+    const store = registry();
+
+    await expect(ids(store)).resolves.toEqual(["kept", "also-kept"]);
+    await add(store, "new");
+    await add(store, "newer");
+
+    const reopened = open(file());
+    await expect(ids(reopened as never)).resolves.toEqual(["kept", "also-kept", "new", "newer"]);
+    await expect(reopened.hasSkippedRecords()).resolves.toBe(true);
+    const saved: unknown[] = JSON.parse(await fs.readFile(file(), "utf8"));
+    expect(saved.slice(-2)).toEqual([{ broken: true }, null]);
+    await expect(copies(name)).resolves.toEqual([damaged]);
+  });
+
+  test("reports no skipped records for a sound or missing file", async () => {
+    await expect(open(file()).hasSkippedRecords()).resolves.toBe(false);
+    await add(registry(), "kept");
+    await expect(open(file()).hasSkippedRecords()).resolves.toBe(false);
+  });
+
+  test.each([
+    ["truncated", () => "[{"],
+    ["partly invalid", partlyInvalid],
+  ])("reading a %s file changes nothing on disk", async (_label, contents) => {
+    const damaged = contents();
+    await fs.writeFile(file(), damaged);
 
     await ids(registry());
 
     await expect(fs.readdir(directory)).resolves.toEqual([`${name}.json`]);
-    await expect(fs.readFile(file(), "utf8")).resolves.toBe("[{");
+    await expect(fs.readFile(file(), "utf8")).resolves.toBe(damaged);
   });
 
-  test("leaves the damaged file alone when it cannot be copied", async () => {
-    await fs.writeFile(file(), "[{");
+  test.each([
+    ["truncated", () => "[{"],
+    ["partly invalid", partlyInvalid],
+  ])("leaves a %s file alone when it cannot be copied", async (_label, contents) => {
+    const damaged = contents();
+    await fs.writeFile(file(), damaged);
     const store = registry();
     vi.spyOn(fs, "copyFile").mockRejectedValue(
       Object.assign(new Error("disk full"), { code: "ENOSPC" }),
@@ -116,7 +150,7 @@ describe.each(registries)("damaged $name registry", ({ name, open, add, ids, rec
 
     await expect(add(store, "new")).rejects.toThrow("disk full");
 
-    await expect(fs.readFile(file(), "utf8")).resolves.toBe("[{");
+    await expect(fs.readFile(file(), "utf8")).resolves.toBe(damaged);
   });
 
   test("does not replace a file it could not read, and recovers once it can", async () => {

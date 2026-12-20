@@ -3300,6 +3300,7 @@ export class Session {
       archiveAgentForClose: (agentId) => this.archiveAgentForClose(agentId),
       findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
       listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+      hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
       archiveWorkspaceRecord: (workspaceId) => this.archiveWorkspaceRecord(workspaceId),
       emit: (message) => this.emit(message),
       emitAgentRemove: (agentId) => this.agentUpdates.removeAgent(agentId),
@@ -5690,6 +5691,7 @@ export class Session {
                 findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
                 getWorkspace: (id) => this.workspaceRegistry.get(id),
                 listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+                hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
                 archiveWorkspaceRecord: async (id) => {
                   await this.archiveWorkspaceRecord(id);
                   const record = await this.workspaceRegistry.get(id);
@@ -11347,6 +11349,7 @@ export class Session {
         findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
         getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
         listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+        hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
         archiveWorkspaceRecord: (workspaceId, archivedAt) =>
           this.archiveWorkspaceRecord(workspaceId, archivedAt),
         emit: (message) => this.emit(message),
@@ -12316,6 +12319,10 @@ export class Session {
         worktreeManagerPluginId: workspace.worktreeManagerPluginId,
         untrustedSource: workspace.untrustedSource,
       }));
+  }
+
+  private async hasSkippedWorkspaceRecords(): Promise<boolean> {
+    return (await this.workspaceRegistry.hasSkippedRecords?.()) ?? false;
   }
 
   private async archiveWorkspaceRecord(workspaceId: string, archivedAt?: string): Promise<void> {
@@ -14317,6 +14324,7 @@ export class Session {
               findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
               getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
               listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+              hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
               archiveWorkspaceRecord: (workspaceId, archivedAt) =>
                 this.archiveWorkspaceRecord(workspaceId, archivedAt),
               emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,

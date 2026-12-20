@@ -288,6 +288,8 @@ export interface WorkspaceRegistry {
   existsOnDisk(): Promise<boolean>;
   listAll(): Promise<PersistedWorkspaceRecord[]>;
   listActive(): Promise<PersistedWorkspaceRecord[]>;
+  /** True when the file holds records these lists leave out. Optional for legacy registries. */
+  hasSkippedRecords?(): Promise<boolean>;
   get(workspaceId: string): Promise<PersistedWorkspaceRecord | null>;
   /** Invalidated before a placement-changing write, including held or uncertain writes. */
   capturePlacement?(workspaceId: string): Promise<RegistryPlacementGuard<PersistedWorkspaceRecord>>;
@@ -368,8 +370,10 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
   private loaded = false;
   private loading: Promise<void> | null = null;
   private readError: unknown = null;
-  /** The file on disk could not be parsed; copy it aside before the first write replaces it. */
+  /** Some of the file could not be parsed; copy it aside before the first write replaces it. */
   private damaged = false;
+  /** Entries that failed the schema, written back as they were so no write loses them. */
+  private skipped: unknown[] = [];
   private readonly cache = new Map<string, TRecord>();
   private mutationQueue: Promise<void> = Promise.resolve();
   private mutationsBlockedUntilRestart = false;
@@ -420,6 +424,12 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
   async listAll(): Promise<TRecord[]> {
     await this.load();
     return Array.from(this.cache.values());
+  }
+
+  /** The lists are missing records, so absence from them does not prove a record is gone. */
+  async hasSkippedRecords(): Promise<boolean> {
+    await this.load();
+    return this.skipped.length > 0;
   }
 
   async listActive(): Promise<TRecord[]> {
@@ -526,6 +536,7 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
 
   private async readFromDisk(): Promise<void> {
     this.cache.clear();
+    this.skipped = [];
     let raw: string | null = null;
     try {
       raw = await fs.readFile(this.filePath, "utf8");
@@ -539,8 +550,22 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     }
     if (raw !== null) {
       try {
-        for (const record of z.array(this.schema).parse(JSON.parse(raw))) {
-          this.cache.set(this.getId(record), record);
+        let invalid: z.ZodError | undefined;
+        for (const entry of z.array(z.unknown()).parse(JSON.parse(raw))) {
+          const record = this.schema.safeParse(entry);
+          if (record.success) {
+            this.cache.set(this.getId(record.data), record.data);
+          } else {
+            this.skipped.push(entry);
+            invalid ??= record.error;
+          }
+        }
+        if (invalid) {
+          this.damaged = true;
+          this.logger.error(
+            { err: invalid, filePath: this.filePath, skipped: this.skipped.length },
+            "Skipped invalid records in registry file",
+          );
         }
       } catch (error) {
         this.logger.error({ err: error, filePath: this.filePath }, "Failed to load registry file");
@@ -645,8 +670,9 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     records: readonly TRecord[],
     assertCurrent?: () => void,
   ): Promise<void> {
-    if (assertCurrent) await this.writeRecords(this.filePath, records, { assertCurrent });
-    else await this.writeRecords(this.filePath, records);
+    const contents = [...records, ...(this.skipped as TRecord[])];
+    if (assertCurrent) await this.writeRecords(this.filePath, contents, { assertCurrent });
+    else await this.writeRecords(this.filePath, contents);
   }
 
   protected freezeMutationsUntilRestart(): void {
