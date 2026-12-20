@@ -599,6 +599,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/menu/menu-context.test.tsx`
 - `packages/app/src/components/ui/menu/menu-context.ts`
 - `packages/app/src/components/ui/menu/menu-item.tsx`
+- `packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx`
 - `packages/app/src/components/ui/menu/menu-overlay.tsx`
 - `packages/app/src/components/ui/menu/menu-root.test.tsx`
 - `packages/app/src/components/ui/menu/menu-root.tsx`
@@ -977,6 +978,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/tab-title.ts`
 - `packages/app/src/performance/native-trace.ts`
 - `packages/app/src/plugins/buttons/model.test.ts`
+- `packages/app/src/plugins/buttons/view.tsx`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`

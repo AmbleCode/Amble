@@ -1131,7 +1131,6 @@ b78532910476dc227089d7479b2ac1054fe3fbf74e7e75c2712bb80f91b9d71b  app/packages/a
 9a2e5ac5296d9a94013856173fe6aa10074af9404508f5e2116d228991a21e73  app/packages/app/src/components/ui/menu/menu-geometry.ts
 7580d4ba2b197d97db80fc195ebe8813c88ff413dde45bd78fdc405b3ff88551  app/packages/app/src/components/ui/menu/menu-navigation.test.ts
 977749bac6562fab320288df3e20b7d698b899869cf117f0de29865187b411ad  app/packages/app/src/components/ui/menu/menu-navigation.ts
-f2bc948e2b265249b2d9626f024eb17836e4422ff729f2ca0a6ddb2504a6329e  app/packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx
 b7e763d0a76243a58707a66dffc6bb77beae73c0caf301c3dd9654f75dbb393e  app/packages/app/src/components/ui/menu/menu-pointer.ts
 1986ed50b2bbc41a87a600fce860c0a909459727a32e9ef962d4296510efaad8  app/packages/app/src/components/ui/menu/menu-sheet-layout.test.ts
 1d9dca50f9b969f93a0008ce91f8a25bdaa126ba60c8a91b281c00dd39c1290c  app/packages/app/src/components/ui/menu/menu-sheet-layout.ts
@@ -1170,7 +1169,7 @@ c55fb9c802bae92b34e742527db8093ac384328cf2cac021cc25739a4f76dbb7  app/packages/a
 731287ac2f3130cafa268454c02e5779045dead4d8a1bc0c92c0f833994aaa0d  app/packages/app/src/components/ui/text-input/text-input.tsx
 d4170428cc24d5169da98975a2cdffd012cbdfcd80f28a974f77ef4227d45227  app/packages/app/src/components/ui/text-input/text-input.web.tsx
 4fe965a4d3330af53602219dbdc32fef10b2cb6440bcabb6f1aabc0b300d60d9  app/packages/app/src/components/ui/text-input/types.ts
-66693f102c027dacaafbe6d68b3c9020c6e8025d271e36772b6eac61a58c1877  app/packages/app/src/components/ui/tooltip.browser.test.tsx
+e184da970977dd04f085e79fea9ac5f891efbd6047019acc29b6733b1c3af8ff  app/packages/app/src/components/ui/tooltip.browser.test.tsx
 b7ed278653074b9f3537d10738ef4b84a08687a2344458ecbd63a3a8ef7f6291  app/packages/app/src/components/ui/trailing-action-scrim.tsx
 57cc99dd14e616d585ce87c04bd8e622b16b8a11455c60f55466db44866ca2d5  app/packages/app/src/components/user-message/expansion-context.tsx
 67615789dc4deacbeaea98708c086c11a5827b835e8dd771cd25583f178dee5f  app/packages/app/src/components/user-message/expansion.test.ts
@@ -1822,7 +1821,6 @@ b1ca375297f3d4aab73a05ca8b92b81167768662ae1c558cbed6a58f5610a74f  app/packages/a
 e7e303fddb7a7a711a1aba96cea989b0cf647f4e0ed47183a3a6c365a05c2e8b  app/packages/app/src/plugins/buttons/model.ts
 7bf58fd3a24a06418bff58f1e521dc17973d7f0551752c57c795f4d4f98e5387  app/packages/app/src/plugins/buttons/store.ts
 f7b47e87c360167302c3cb8c805222e8e6867845a5f88ee48df23b35b0ced991  app/packages/app/src/plugins/buttons/validation.ts
-601f035a53bfe21c7ef7422de13117258d7b94262cef96ba5087cf98a1224a04  app/packages/app/src/plugins/buttons/view.tsx
 9ee7726d85bb56674e2f8d3017baa04610a57f6bd38f183a98e1299bba4971a4  app/packages/app/src/plugins/client-bundles/index.ts
 696fcacbf608c2148053c779b0d82b684a4ea3c1a4f04dd04c0ec6e1b3f4e9ec  app/packages/app/src/plugins/client-bundles/index.web.ts
 abeb73e2c8db1047d569ec907345458110af50e5d4e4b9d15dc816d9d8019d74  app/packages/app/src/plugins/client-bundles/sha256.test.ts
