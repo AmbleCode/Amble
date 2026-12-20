@@ -123,6 +123,8 @@ import {
   ManagedGoalController,
   restoreManagedGoal,
   hasNativeGoalRuntime,
+  carriedManagedGoal,
+  nativeGoalCommands,
   withGoalCommand,
   parseManagedGoalCommand,
   type GoalAdmission,
@@ -5206,6 +5208,7 @@ export class AgentManager {
         }
       }
 
+      this.carryGoalAcrossFork(existing, options);
       // Preserve existing labels and timeline during reload.
       handedToRegistration = true;
       const registered = this.registerSession(session, storedConfig, agentId, {
@@ -5230,9 +5233,10 @@ export class AgentManager {
         managerContext: options?.managerContextTransition?.context ?? existing.managerContext,
         retainedIdentity: options?.freshContext || options?.accountFork ? existing : undefined,
       });
+      const settled = this.handGoalAfterFork(registered, agentId, options);
       return settleRewind
-        ? registered.then((snapshot) => this.settleRewindAfterResume(snapshot))
-        : registered.then((agent) => ({ agent, rewind: "none" as const }));
+        ? settled.then((snapshot) => this.settleRewindAfterResume(snapshot))
+        : settled.then((agent) => ({ agent, rewind: "none" as const }));
     } catch (error) {
       const canceledRenewal =
         Boolean(options?.freshContext) &&
@@ -5262,6 +5266,54 @@ export class AgentManager {
           await this.closeUnregisteredSession(session);
         }
       }
+    }
+  }
+
+  /**
+   * The goal belongs to the chat: a native goal on the provider being left is kept as the host's
+   * goal, so the next provider carries on with it.
+   */
+  private carryGoalAcrossFork(existing: ActiveManagedAgent, options?: AgentReloadOptions): void {
+    if (!options?.accountFork) return;
+    const carried = carriedManagedGoal(existing);
+    if (!carried || carried === existing.managedGoal) return;
+    existing.managedGoal = carried;
+    existing.managedGoalObserved = true;
+  }
+
+  private handGoalAfterFork<T>(
+    registered: Promise<T>,
+    agentId: string,
+    options?: AgentReloadOptions,
+  ): Promise<T> {
+    if (!options?.accountFork) return registered;
+    return registered.then(async (agent) => {
+      await this.handGoalToNativeProvider(agentId);
+      return agent;
+    });
+  }
+
+  /**
+   * A provider that keeps goals natively cannot run the host's goal, so the chat's goal is set
+   * on it with the provider's own goal command and the host's copy is dropped. If that fails the
+   * host keeps the goal, and it resumes on the next provider that does not keep one itself.
+   */
+  private async handGoalToNativeProvider(agentId: string): Promise<void> {
+    const live = this.agents.get(agentId);
+    const goal = live?.managedGoal;
+    if (!live || !goal || !hasNativeGoalRuntime(live.runtimeInfo)) return;
+    try {
+      for (const command of nativeGoalCommands(goal)) {
+        const handler = live.session.tryHandleOutOfBand?.(command);
+        if (!handler) return;
+        await handler.run({ emit: () => undefined });
+      }
+      if (this.agents.get(agentId) === live && live.managedGoal === goal) {
+        live.managedGoal = undefined;
+        live.managedGoalObserved = false;
+      }
+    } catch (error) {
+      this.logger.warn({ agentId, err: error }, "agent.goal_native_handoff_failed");
     }
   }
 
