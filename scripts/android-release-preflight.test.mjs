@@ -1057,7 +1057,7 @@ test("a version bump keeps the Watch app and leaves App Review to an explicit op
     );
   assert.ok(
     text.includes(
-      "      - name: Submit the TestFlight build for App Review\n        if: vars.IOS_APP_REVIEW == 'submit'\n",
+      "      - name: Submit the TestFlight build for App Review\n        if: vars.IOS_APP_REVIEW == 'submit' && inputs.skip_ios_review != true\n",
     ),
   );
 });

@@ -75,6 +75,7 @@ test('iOS submission waits for processing, attaches the build, sets What\'s New 
         return [{ id: 'b1', attributes: { version: '18000050', processingState: polls < 2 ? 'PROCESSING' : 'VALID' } }];
       }
       if (url.includes('/betaBuildLocalizations')) return [];
+      if (url.startsWith('/v1/reviewSubmissions?')) return [];
       if (url.includes('/appStoreVersions?')) return [];
       if (url.includes('appStoreVersionLocalizations'))
         return [{ id: 'l1', attributes: { locale: 'en-US' } }, { id: 'l2', attributes: { locale: 'fr-FR' } }];
@@ -106,6 +107,30 @@ test('iOS submission waits for processing, attaches the build, sets What\'s New 
   });
   const submitted = client.calls.find(([method, url]) => method === 'PATCH' && url === '/v1/reviewSubmissions/s1');
   assert.equal(submitted[2].data.attributes.submitted, true);
+});
+
+test('iOS submission withdraws an older version from review and renames it', async () => {
+  let checks = 0;
+  const older = (appVersionState) => [{ id: 'v0', attributes: { versionString: '0.2.3', appVersionState } }];
+  const client = recordingClient({
+    list: (url) => {
+      if (url.startsWith('/v1/builds')) return [{ id: 'b1', attributes: { version: '18000050', processingState: 'VALID' } }];
+      if (url.includes('/betaBuildLocalizations')) return [];
+      if (url.startsWith('/v1/reviewSubmissions?')) return [{ id: 's0' }];
+      if (url.includes('filter%5BversionString%5D')) return [{ id: 'v0' }];
+      if (url.includes('/appStoreVersions?')) return older((checks += 1) < 2 ? 'WAITING_FOR_REVIEW' : 'DEVELOPER_REJECTED');
+      if (url.includes('appStoreVersionLocalizations')) return [{ id: 'l1', attributes: { locale: 'en-US' } }];
+      throw new Error(url);
+    },
+    api: (method, url) => (method === 'POST' && url === '/v1/reviewSubmissions' ? { data: { id: 's1' } } : {}),
+  });
+  await submitIos(client, { version: '0.2.4', build: 18000050, whatsNew: 'New', wait: async () => {} });
+  const writes = client.calls.filter(([method]) => method !== 'LIST');
+  assert.deepEqual(writes[1].slice(0, 2), ['PATCH', '/v1/reviewSubmissions/s0']);
+  assert.equal(writes[1][2].data.attributes.canceled, true);
+  assert.deepEqual(writes[2].slice(0, 2), ['PATCH', '/v1/appStoreVersions/v0']);
+  assert.equal(writes[2][2].data.attributes.versionString, '0.2.4');
+  assert.ok(!writes.some(([method, url]) => method === 'POST' && url === '/v1/appStoreVersions'));
 });
 
 test('iOS submission stops on a failed build and never submits', async () => {

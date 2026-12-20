@@ -139,6 +139,38 @@ export async function iosBuildNumber(client) {
   return nextIosBuildNumber(builds.map((build) => String(build.attributes?.version ?? '')));
 }
 
+// App Store Connect keeps one unreleased version per platform. An older one that is in review or
+// still editable has to be withdrawn and renamed before this version can be submitted.
+const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
+const UNRELEASED_STATES = [...EDITABLE_STATES, 'READY_FOR_REVIEW', 'WAITING_FOR_REVIEW', 'IN_REVIEW'];
+
+async function takeOverStoreVersion(client, app, { version, wait, attempts }) {
+  const submissions = await client.list(
+    `/v1/reviewSubmissions?filter%5Bapp%5D=${app}&filter%5Bplatform%5D=IOS&filter%5Bstate%5D=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10`,
+  );
+  for (const { id } of submissions) {
+    await client.api('PATCH', `/v1/reviewSubmissions/${id}`, {
+      data: { type: 'reviewSubmissions', id, attributes: { canceled: true } },
+    });
+  }
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const versions = await client.list(`/v1/apps/${app}/appStoreVersions?filter%5Bplatform%5D=IOS&limit=20`);
+    const state = (item) => item.attributes?.appVersionState ?? item.attributes?.appStoreState;
+    const pending = versions.find((item) => UNRELEASED_STATES.includes(state(item)));
+    if (!pending) return;
+    if (EDITABLE_STATES.includes(state(pending))) {
+      if (pending.attributes.versionString !== version) {
+        await client.api('PATCH', `/v1/appStoreVersions/${pending.id}`, {
+          data: { type: 'appStoreVersions', id: pending.id, attributes: { versionString: version } },
+        });
+      }
+      return;
+    }
+    await wait(30_000);
+  }
+  throw new Error('The App Store version that was in review did not become editable.');
+}
+
 export async function submitIos(client, { version, build, whatsNew, wait = sleep, attempts = 60 }) {
   const app = await client.appId();
   // Apple processes an upload before it can be attached; this is usually minutes.
@@ -169,6 +201,8 @@ export async function submitIos(client, { version, build, whatsNew, wait = sleep
       },
     });
   }
+
+  await takeOverStoreVersion(client, app, { version, wait, attempts });
 
   const versions = await client.list(
     `/v1/apps/${app}/appStoreVersions?filter%5BversionString%5D=${version}&filter%5Bplatform%5D=IOS&limit=5`,
