@@ -58,7 +58,6 @@ jobs:
 
   build:
     name: Build daemon
-    if: github.event_name != 'pull_request'
     needs: hash
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -126,7 +125,6 @@ jobs:
 
   build-desktop-darwin:
     name: Build desktop (macOS)
-    if: github.event_name != 'pull_request'
     needs: hash
     runs-on: macos-latest
     timeout-minutes: 90
