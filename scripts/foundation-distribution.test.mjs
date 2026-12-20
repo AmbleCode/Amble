@@ -1105,9 +1105,9 @@ test('both distribution entry points require shared qualification and desktop pu
   }
   assert.ok(desktop.jobs.distribution.needs.includes('publish'));
   assert.ok(desktop.jobs.distribution.if.includes('inputs.publish'));
-  // Off until the package lane moves to the public repository (docs/releases/public-actions-releases.md).
-  assert.equal(desktop.on.workflow_dispatch.inputs.update_npm.default, false);
-  assert.equal(desktop.on.workflow_dispatch.inputs.update_vscode.default, false);
+  // On: the package lane runs from the public repository and releases go to every channel.
+  assert.equal(desktop.on.workflow_dispatch.inputs.update_npm.default, true);
+  assert.equal(desktop.on.workflow_dispatch.inputs.update_vscode.default, true);
   assert.equal(manual.on.workflow_dispatch.inputs.publish.default, false);
   assert.equal(manual.on.workflow_dispatch.inputs.protocol_base.required, true);
 });
@@ -1199,6 +1199,8 @@ test('the npm producer prepares the qualified web UI after compilation and befor
   );
   const pack = steps.findIndex((step) => step.run?.includes('scripts/package-foundation-cli.mjs'));
   assert.ok(compile >= 0 && prepare > compile && pack > prepare);
+  assert.match(steps[pack].run, /amble-version\.json/);
+  assert.match(steps[pack].run, /--release-version "\$release_version"/);
   assert.match(steps[prepare].run, /--foundation app --output "\$RUNNER_TEMP\/npm-cli-web-ui"/);
   assert.equal(steps[prepare].env?.NODE_AUTH_TOKEN, undefined);
   const uploaded = steps.find((step) => step.uses?.startsWith('actions/upload-artifact@'));

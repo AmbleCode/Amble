@@ -83,7 +83,11 @@ jobs:
       - name: Prepare or reuse the strictly qualified daemon web UI before npm staging
         run: node scripts/prepare-foundation-cli-web-ui.mjs --foundation app --output "$RUNNER_TEMP/npm-cli-web-ui"
       - name: Prepare the eight Amble npm archives without publishing upstream packages
-        run: node scripts/package-foundation-cli.mjs --foundation app --output "$RUNNER_TEMP/npm-cli" --source-commit "$GITHUB_SHA"
+        run: |
+          set -euo pipefail
+          # The npm packages follow the Amble product version, not the workspace version.
+          release_version="$(node -p "require('./app/packages/app/amble-version.json').version")"
+          node scripts/package-foundation-cli.mjs --foundation app --output "$RUNNER_TEMP/npm-cli" --source-commit "$GITHUB_SHA" --release-version "$release_version"
       - name: Verify an isolated installation and dependency audit of the exact candidate archives
         run: node scripts/smoke-foundation-cli.mjs --manifest "$RUNNER_TEMP/npm-cli/npm-cli-manifest.json" --output "$RUNNER_TEMP/npm-cli/acceptance"
       - name: Refuse changed contents under any existing npm version
