@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -1250,6 +1251,56 @@ describe("archiveByScope", () => {
       expect(invalidateWorktrees).toHaveBeenCalledTimes(Number(removed));
     },
   );
+
+  test("worktree scope removes a worktree that belongs to a bare repository", async () => {
+    const { tempDir, repoDir } = createGitRepo();
+    const bareRepo = path.join(tempDir, "bare.git");
+    execFileSync("git", ["clone", "--bare", repoDir, bareRepo], { stdio: "pipe" });
+    const paseoHome = path.join(tempDir, ".paseo");
+    const worktree = await createPaseoOwnedWorktree(bareRepo, paseoHome, "from-bare");
+    const dependencies = createArchiveDeps({ paseoHome, activeWorkspaces: [] });
+
+    const result = await archiveByScope(dependencies, {
+      scope: { kind: "worktree", targetPath: worktree.worktreePath },
+      requestId: "req-bare",
+    });
+
+    expect(result).toMatchObject({ removedDirectory: true });
+    expect(existsSync(worktree.worktreePath)).toBe(false);
+  });
+
+  test("worktree scope with missing Git administration archives records and keeps the directory", async () => {
+    const { tempDir, repoDir } = createGitRepo();
+    const paseoHome = path.join(tempDir, ".paseo");
+    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "unreadable");
+    const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], {
+      cwd: worktree.worktreePath,
+    })
+      .toString()
+      .trim();
+    rmSync(gitDir, { recursive: true, force: true });
+    const dependencies = createArchiveDeps({
+      paseoHome,
+      activeWorkspaces: [
+        { workspaceId: "ws-unreadable", cwd: worktree.worktreePath, kind: "worktree" },
+      ],
+    });
+
+    const result = await archiveByScope(dependencies, {
+      scope: { kind: "worktree", targetPath: worktree.worktreePath },
+      requestId: "req-unreadable",
+    });
+
+    expect(result).toMatchObject({
+      archivedWorkspaceIds: ["ws-unreadable"],
+      removedDirectory: false,
+      directoryLeftBehind: {
+        path: worktree.worktreePath,
+        reason: "Git could not check the worktree for uncommitted changes.",
+      },
+    });
+    expect(existsSync(worktree.worktreePath)).toBe(true);
+  });
 
   test("marks archiving, emits an upsert carrying the archiving state, then clears it and emits a remove", async () => {
     const { tempDir, repoDir } = createGitRepo();

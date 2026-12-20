@@ -226,6 +226,7 @@ async function archiveByScopeWithPriority(
     const retainBackingDirectory = request.retainBackingDirectory === true;
 
     let validatedGitDir: string | null;
+    let unreadableBacking = false;
     try {
       validatedGitDir = retainBackingDirectory
         ? null
@@ -235,21 +236,7 @@ async function archiveByScopeWithPriority(
       // the directory decision changes. A workspace scope refuses outright so its record stays.
       if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
       if (request.scope.kind !== "worktree") throw error;
-      if (request.force !== true) {
-        return {
-          archivedAgentIds: [],
-          archivedWorkspaceIds: [],
-          removedDirectory: false,
-          ...(target.backing
-            ? {
-                directoryLeftBehind: {
-                  path: target.backing.path,
-                  reason: "Git could not check the worktree for uncommitted changes.",
-                },
-              }
-            : {}),
-        };
-      }
+      unreadableBacking = request.force !== true;
       validatedGitDir = null;
     }
 
@@ -293,7 +280,12 @@ async function archiveByScopeWithPriority(
         }
       }
 
-      if (target.backing !== null && !retainBackingDirectory) {
+      if (unreadableBacking && target.backing) {
+        directoryLeftBehind = {
+          path: target.backing.path,
+          reason: "Git could not check the worktree for uncommitted changes.",
+        };
+      } else if (target.backing !== null && !retainBackingDirectory) {
         const removal = await maybeRemoveDirectory(
           dependencies,
           {
