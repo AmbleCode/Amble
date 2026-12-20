@@ -826,10 +826,18 @@ async function clickGuestElement(page, client, browserId, selector) {
   });
 }
 
+// JSON leaves characters that can end a script block or a line; escape them too.
+function toCodeLiteral(value) {
+  return JSON.stringify(value).replace(
+    /[<>/\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 async function assertGuestElementText(client, browserId, selector, expected) {
   const guestText = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: `() => document.querySelector(${JSON.stringify(selector)}).textContent`,
+    function: `() => document.querySelector(${toCodeLiteral(selector)}).textContent`,
   });
   const elementText = JSON.parse(guestText.resultJson);
   assert(elementText === expected, `Picking ${expected} changed its text to ${elementText}`);
