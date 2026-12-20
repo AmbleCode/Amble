@@ -142,8 +142,13 @@ export async function scrollChatAwayFromBottom(
     const measured = await scroll.boundingBox();
     return measured && measured.width > 0 && measured.height > 0 ? measured : null;
   };
-  await expect.poll(async () => (await readBounds()) !== null).toBe(true);
-  const bounds = await readBounds();
+  let bounds = await readBounds();
+  await expect
+    .poll(async () => {
+      bounds = await readBounds();
+      return bounds !== null;
+    })
+    .toBe(true);
   if (!bounds) {
     throw new Error("Agent chat scroll container is not visible");
   }
