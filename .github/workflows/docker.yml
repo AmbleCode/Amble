@@ -11,6 +11,14 @@ on:
   push:
     tags:
       - "v*"
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:

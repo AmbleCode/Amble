@@ -490,6 +490,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  android-apk:
+    name: Direct-download APK
+    needs: [plan, android-build]
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
+    uses: ./.github/workflows/foundation-android-apk-release.yml
+    with:
+      public_tag: v${{ needs.plan.outputs.version }}
+      artifact_name: ${{ needs.android-build.outputs.artifact_name }}
+      attach: true
+    secrets: inherit
+
   android-internal:
     name: Upload to Play internal testing
     needs: [plan, android-sign]

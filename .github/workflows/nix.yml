@@ -1,0 +1,151 @@
+name: Nix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/nix/**'
+      - 'app/package.json'
+      - 'app/package-lock.json'
+      - 'flake.nix'
+      - 'flake.lock'
+      - 'nix/**'
+      - 'scripts/update-nix-hash.mjs'
+      - '.github/workflows/nix.yml'
+  pull_request:
+    paths:
+      - 'app/nix/**'
+      - 'app/package.json'
+      - 'app/package-lock.json'
+      - 'flake.nix'
+      - 'flake.lock'
+      - 'nix/**'
+      - 'scripts/update-nix-hash.mjs'
+      - '.github/workflows/nix.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: nix-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hash:
+    name: Dependency hash
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+
+      - name: Check nix/npm-deps.hash
+        run: node scripts/update-nix-hash.mjs --check
+
+      - name: Evaluate flake packages
+        run: |
+          set -euo pipefail
+          nix eval --raw .#packages.x86_64-linux.amble.version
+          nix eval --raw .#packages.x86_64-linux.amble-desktop.version
+
+  build:
+    name: Build daemon
+    if: github.event_name != 'pull_request'
+    needs: hash
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Build Amble package
+        run: nix build .#amble -o result
+
+      - name: Smoke Amble daemon
+        run: |
+          set -euo pipefail
+
+          test -x result/bin/amble
+          test -x result/bin/paseo-server
+          result/bin/amble --version
+
+          export PASEO_HOME
+          PASEO_HOME="$(mktemp -d)"
+          export PASEO_LISTEN=127.0.0.1:6767
+          export PASEO_WEB_UI_ENABLED=true
+          export PASEO_RELAY_ENABLED=false
+
+          DAEMON_LOG="$PASEO_HOME/daemon-stdout.log"
+
+          cleanup() {
+            if [[ -n "${DAEMON_PID:-}" ]] && kill -0 "$DAEMON_PID" 2>/dev/null; then
+              kill "$DAEMON_PID"
+              wait "$DAEMON_PID" || true
+            fi
+            rm -rf "$PASEO_HOME"
+          }
+          trap cleanup EXIT
+
+          result/bin/amble daemon run >"$DAEMON_LOG" 2>&1 &
+          DAEMON_PID=$!
+
+          deadline=$((SECONDS + 45))
+          while (( SECONDS < deadline )); do
+            if STATUS_JSON="$(result/bin/amble daemon status --json)" \
+              && jq -e '.connectedDaemon == "reachable"' <<<"$STATUS_JSON" >/dev/null; then
+              curl --fail --silent --show-error http://127.0.0.1:6767/ >/dev/null
+              echo "Amble Nix daemon reached and served its web UI."
+              exit 0
+            fi
+            if ! kill -0 "$DAEMON_PID" 2>/dev/null; then
+              echo "Amble Nix daemon exited before becoming reachable."
+              break
+            fi
+            sleep 1
+          done
+
+          echo "::group::daemon.log"
+          cat "$PASEO_HOME/daemon.log" 2>/dev/null || echo "<missing>"
+          echo "::endgroup::"
+          echo "::group::amble daemon run stdout/stderr"
+          cat "$DAEMON_LOG" 2>/dev/null || echo "<missing>"
+          echo "::endgroup::"
+          result/bin/amble daemon status || true
+          exit 1
+
+  build-desktop-darwin:
+    name: Build desktop (macOS)
+    if: github.event_name != 'pull_request'
+    needs: hash
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399 # v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Build Amble desktop package
+        run: nix build .#amble-desktop -o result-desktop
+
+      - name: Verify macOS application bundle
+        run: |
+          set -euo pipefail
+
+          app="result-desktop/Applications/Amble.app"
+          test -x "$app/Contents/MacOS/Amble"
+          test -L result-desktop/bin/amble-desktop
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "net.lyrestudio.lyre.desktop"
+          find "$app" -name Info.plist -print0 | xargs -0 -n 1 plutil -lint
