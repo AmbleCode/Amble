@@ -208,16 +208,16 @@
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
       "Edit imported footage in a workspace panel. The full desktop editor covers a multitrack timeline, titles, captions, colour, audio mixing, motion graphics, keyframes, effects, transitions and local export, while Amble agents use the same editor's operations through its tools.",
-      "Automatic captions, background removal, face-reaction multicam switching, stabilisation and 3D text use bundled files, with no network access while the editor runs. Browsers, phones and older desktop apps keep the previous editor."
+      "In the full desktop editor, automatic captions, background removal, face-reaction multicam switching, stabilisation and 3D text use bundled files, with no network access while it runs. Browsers, phones and older desktop apps keep the previous editor."
     ],
     "dataAccess": [
       "Imported media and saved projects live in the plugin's data directory on the host computer. Earlier projects are copied into the new editor when opened and the originals stay unchanged. Recording asks for the camera, microphone or screen in the desktop app each time.",
-      "The bundled models and editor files are downloaded only as part of the add-on package; the editor makes no network request for them. No account, cloud service or provider key is used."
+      "The full desktop editor uses the models and files in the add-on package and makes no network request for them. The previous editor downloads Whisper tiny English for auto-captions from huggingface.co after you press Download. No account, cloud service or provider key is used."
     ],
     "credits": [
       "The full desktop editor interface includes OpenReel v2.0.2 (MIT, Copyright (c) 2024-2026 Augustus Otu and Contributors), adapted for Amble. The editor includes mediabunny (MPL-2.0), @mediabunny/aac-encoder with FFmpeg's AAC encoder (LGPL-2.1-or-later), Eigen in WebAssembly (MPL-2.0) and other bundled packages and notices.",
       "The previous editor, project model, history and Amble agent tools are original Amble code except where their NOTICE.md credits adapted MIT work. Full licences and source offers are in the package's THIRD-PARTY-NOTICES.md and NOTICE.md.",
-      "Optional local auto-captions use a vendored browser build of Transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (Microsoft, MIT), running the Whisper tiny English model (OpenAI Whisper, converted by Xenova, Apache-2.0); the package's NOTICE.md carries every licence."
+      "Local auto-captions use Transformers.js (Hugging Face, Apache-2.0), ONNX Runtime Web (Microsoft, MIT) and OpenAI Whisper converted by Xenova (Apache-2.0): Whisper tiny in the full desktop editor, Whisper tiny English in the previous one. The package's notice files carry the licences."
     ],
     "status": "source",
     "reason": "Release 0.2.1 is published from AmbleCode/amble-video-editor on OpenReel 2.0.2; package checks and packaged desktop tests on Linux, Windows and macOS pass. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
