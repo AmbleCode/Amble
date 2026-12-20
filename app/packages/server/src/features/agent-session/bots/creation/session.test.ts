@@ -3,7 +3,8 @@
  * and agent manager: the create request's `bot` field connects the new conversation to the Owner's
  * Bot connections, or no prompt is sent.
  */
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -38,6 +39,8 @@ import {
   createProviderSnapshotManagerStub,
   createTestCreationService,
 } from "../../../../server/test-utils/session-stubs.js";
+import { createTestLogger } from "../../../../test-utils/test-logger.js";
+import { WorkspaceGitServiceImpl } from "../../../../server/workspace-git-service.js";
 import { createWorkspaceRuntimeStore } from "../../../../server/workspace-runtime-store/index.js";
 import type { BotsSessionServices } from "../session/index.js";
 import { createBotsThreadStampReader } from "../knowledge-host/index.js";
@@ -64,21 +67,44 @@ const intent: BotCreationIntent = {
 };
 
 const roots: string[] = [];
-afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+const gitServices: WorkspaceGitServiceImpl[] = [];
+afterEach(async () => {
+  for (const service of gitServices.splice(0)) await service.dispose();
+  for (const root of roots.splice(0))
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
+
+function git(cwd: string, ...args: string[]): string {
+  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+}
+
+/** A real repository with one commit, and the real Git service, so a worktree can be cut. */
+function gitProject(project: string, paseoHome: string): WorkspaceGitServiceImpl {
+  git(project, "init", "-b", "main");
+  git(project, "config", "user.email", "test@getpaseo.local");
+  git(project, "config", "user.name", "Paseo Test");
+  git(project, "config", "commit.gpgsign", "false");
+  writeFileSync(path.join(project, "README.md"), "hello\n");
+  git(project, "add", "README.md");
+  git(project, "commit", "-m", "initial");
+  const service = new WorkspaceGitServiceImpl({ logger: createTestLogger(), paseoHome });
+  gitServices.push(service);
+  return service;
+}
 
 async function fixture(
   options: {
     creation?: boolean;
     failAt?: "reserve" | "admit";
     readStamp?: boolean;
+    git?: boolean;
   } = {},
 ) {
   const root = mkdtempSync(path.join(tmpdir(), "amble-bot-creation-"));
   roots.push(root);
   const project = path.join(root, "project");
   mkdirSync(project, { recursive: true });
+  const gitService = options.git ? gitProject(project, path.join(root, "home")) : null;
   const events: string[] = [];
   const provider: AgentClient = {
     provider: "codex",
@@ -149,7 +175,7 @@ async function fixture(
     createPersistedProjectRecord({
       projectId: "project-one",
       rootPath: project,
-      kind: "non_git",
+      kind: gitService ? "git" : "non_git",
       displayName: "project",
       createdAt: now,
       updatedAt: now,
@@ -160,7 +186,7 @@ async function fixture(
       workspaceId: "workspace-one",
       projectId: "project-one",
       cwd: project,
-      kind: "directory",
+      kind: gitService ? "local_checkout" : "directory",
       displayName: "project",
       createdAt: now,
       updatedAt: now,
@@ -201,6 +227,7 @@ async function fixture(
     projectRegistry,
     workspaceRegistry,
     scheduleService: asScheduleService(),
+    workspaceAutoName: { scheduleForWorktree: () => {}, scheduleForDirectory: () => {} },
     checkoutDiffManager: asCheckoutDiffManager({
       subscribe: async () => ({
         initial: { cwd: project, files: [], error: null },
@@ -217,7 +244,7 @@ async function fixture(
       }),
       dispose: () => {},
     }),
-    workspaceGitService: createNoopWorkspaceGitService(),
+    workspaceGitService: gitService ?? createNoopWorkspaceGitService(),
     daemonConfigStore: asDaemonConfigStore({
       get: () => ({ mcp: { injectIntoAgents: false }, providers: {} }),
       onChange: () => () => {},
@@ -247,7 +274,19 @@ async function fixture(
     const message = emitted.find((entry) => entry.type === "status");
     return message?.type === "status" ? message.payload : undefined;
   };
-  return { events, reserve, admit, create, status, agentManager, agentStorage, stamps };
+  return {
+    events,
+    reserve,
+    admit,
+    create,
+    status,
+    agentManager,
+    agentStorage,
+    stamps,
+    root,
+    project,
+    workspaceRegistry,
+  };
 }
 
 describe("a Bot chat started in the app", () => {
@@ -320,6 +359,40 @@ describe("a Bot chat started in the app", () => {
     expect(f.status()).toMatchObject({ status: "agent_create_failed" });
     expect(f.events).toEqual([]);
     expect(f.agentManager.listAgents()).toEqual([]);
+  });
+
+  const cut = { worktree: { mode: "branch-off", newBranch: "bot-branch" } };
+  const branches = (project: string) => git(project, "branch", "--format=%(refname:short)");
+  const worktrees = (project: string) =>
+    git(project, "worktree", "list", "--porcelain")
+      .split("\n")
+      .filter((line) => line.startsWith("worktree "));
+
+  test("can cut a worktree for an ordinary chat in a Git project", async () => {
+    const f = await fixture({ git: true });
+    await f.create(cut);
+    expect(f.status()).toMatchObject({ status: "agent_created" });
+    expect(branches(f.project).split("\n")).toContain("bot-branch");
+    expect(worktrees(f.project)).toHaveLength(2);
+  });
+
+  test("leaves nothing behind when a Bot chat asks to cut a worktree in a Git project", async () => {
+    const f = await fixture({ git: true });
+    await f.create({ bot: intent, ...cut });
+    expect(f.status()).toMatchObject({
+      status: "agent_create_failed",
+      error: "BOT_CREATION_DENIED",
+    });
+    expect(f.events).toEqual([]);
+    const home = path.join(f.root, "home", "worktrees");
+    expect({
+      branches: branches(f.project),
+      worktrees: worktrees(f.project).length,
+      files: existsSync(home)
+        ? readdirSync(home, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+        : [],
+      workspaces: (await f.workspaceRegistry.listAll()).map((w) => w.workspaceId),
+    }).toEqual({ branches: "main", worktrees: 1, files: [], workspaces: ["workspace-one"] });
   });
 
   test("leaves an ordinary chat alone", async () => {
