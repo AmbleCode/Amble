@@ -88,6 +88,9 @@ buildNpmPackage rec {
   # Don't use the default npm build hook — we need a custom build sequence
   dontNpmBuild = true;
 
+  # The server type-check exceeds Node's default heap, as in the other release builds.
+  env.NODE_OPTIONS = "--max-old-space-size=8192";
+
   buildPhase = ''
     runHook preBuild
 

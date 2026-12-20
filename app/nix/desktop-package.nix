@@ -94,7 +94,7 @@ buildNpmPackage {
     # 2 GB on machines with less than 15 GB of memory, such as GitHub's 7 GB
     # macOS runners, and 4 GB above that. 4096 MB is that 4 GB ceiling, so this
     # only raises the limit on smaller builders, like desktop-release.yml does.
-    NODE_OPTIONS = "--max-old-space-size=4096";
+    NODE_OPTIONS = "--max-old-space-size=8192";
   };
 
   buildPhase = ''
