@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { withXcodeProject } = require("expo/config-plugins");
+const PBXFile = require("xcode/lib/pbxFile");
 
 const TARGET = "AmbleWatch";
 const sources = [
@@ -69,6 +70,23 @@ function applyAppGroup(settings, target, appGroup) {
   else delete settings.CODE_SIGN_ENTITLEMENTS;
 }
 
+/**
+ * A resource file in the target's group. addFile refuses a path another target already references,
+ * such as the share extension's PrivacyInfo.xcprivacy, so this gives the file its own reference.
+ */
+function addResource(project, resource, group, target) {
+  let file = project.addFile(resource, group.uuid, { target });
+  if (!file) {
+    file = new PBXFile(resource, { target });
+    file.fileRef = project.generateUuid();
+    project.addToPbxFileReferenceSection(file);
+    project.addToPbxGroup(file, group.uuid);
+  }
+  file.uuid = project.generateUuid();
+  file.target = target;
+  return file;
+}
+
 function configureWatchTarget(project, { bundleIdentifier, version, buildNumber, appGroup }) {
   if (!/^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(bundleIdentifier ?? ""))
     throw new Error("WATCH_BUILD_CONFIGURATION: A companion iOS bundle identifier is required.");
@@ -103,10 +121,8 @@ function configureWatchTarget(project, { bundleIdentifier, version, buildNumber,
     project.addToPbxGroup(group.uuid, project.getFirstProject().firstProject.mainGroup);
     for (const source of sources)
       project.addSourceFile(source, { target: created.uuid }, group.uuid);
-    for (const resource of ["AmbleWatchAssets.xcassets", "PrivacyInfo.xcprivacy"]) {
-      const file = project.addFile(resource, group.uuid, { target: created.uuid });
-      file.uuid = project.generateUuid();
-      file.target = created.uuid;
+    for (const resource of ["AmbleWatchAssets.xcassets", PRIVACY]) {
+      const file = addResource(project, resource, group, created.uuid);
       project.addToPbxBuildFileSection(file);
       project.addToPbxResourcesBuildPhase(file);
     }
