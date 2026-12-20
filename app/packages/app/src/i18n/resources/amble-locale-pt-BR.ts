@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -56,6 +57,7 @@ export const ptBRLocalePorted = {
   computerUseBots: computerUseBotsResources["pt-BR"],
   talkControl: talkControlResources["pt-BR"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["pt-BR"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["pt-BR"],
   botsApprovalCard: botsApprovalCardResources["pt-BR"],
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsHandoffRules: botsHandoffRulesResources["pt-BR"],
