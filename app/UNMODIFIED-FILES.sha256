@@ -4857,7 +4857,7 @@ af961424e1832f0795522e963db53592afa037876757219cfb6eb20b3f45b45c  app/packages/s
 5eefbde5e7f29680ef059a3380ad9eb4dc6df5bca719c0ad8d9115c550b820ca  app/packages/server/src/terminal/terminal-restore.ts
 e60cd1845671a25a001e23d5e2c88149961bec79862266c4947521075b1278a7  app/packages/server/src/terminal/terminal-serializer.ts
 3f6b42fd5e89cc26bb3167033ce3011d3479f8a47d090502a255e206efccc593  app/packages/server/src/terminal/terminal-session-controller.resize.test.ts
-f621d96689099ba9b246960d12eea408dbf7b511acae0546647c1c05dcc3a830  app/packages/server/src/terminal/terminal-session-controller.test.ts
+501ab8369a9790f2f03efba47be4986df34b643fd51507f91b27bf0dc93180be  app/packages/server/src/terminal/terminal-session-controller.test.ts
 e5b82022a1bdc472b9c724b6bde2411b39dacc56a8504e80c1e5c5f3e22cd0ec  app/packages/server/src/terminal/terminal-size-ownership.test.ts
 a3e6c5b67bac81bbeb6b5945e1468f40339e556d2ddbc82eb838073af516808e  app/packages/server/src/terminal/terminal-size-ownership.ts
 b0c72b4d30636de85341932841cf026962637b2ff3f6d58265f17c3e18681258  app/packages/server/src/terminal/terminal-ts-loader.mjs
