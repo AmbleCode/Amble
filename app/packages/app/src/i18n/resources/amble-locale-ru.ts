@@ -4541,7 +4541,7 @@ export const ruLocalePorted = {
         description: "Read GitHub issue and pull-request discussions from links you share.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
+          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. To let Bots open issues and comment after you approve each one, set Issues to read and write. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
       },
       notion: {
         description: "Read Notion project briefs and reference pages from links you share.",

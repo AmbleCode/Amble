@@ -3152,7 +3152,7 @@ export const esLocalePorted = {
           "Lee conversaciones de incidencias y solicitudes de extracción de GitHub desde los enlaces que compartas.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Usa un token de grano fino para los repositorios que necesites, con Issues y Pull requests en solo lectura. Puede requerirse la aprobación de la organización. Esta conexión es independiente del inicio de sesión de GitHub CLI.",
+          "Usa un token de grano fino para los repositorios que necesites, con Issues y Pull requests en solo lectura. Para que los Bots abran issues y comenten después de que apruebes cada acción, pon Issues en lectura y escritura. Puede requerirse la aprobación de la organización. Esta conexión es independiente del inicio de sesión de GitHub CLI.",
       },
       notion: {
         description:
