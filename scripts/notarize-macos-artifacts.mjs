@@ -38,8 +38,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const DEFAULT_RCODESIGN =
-  "/Users/robinson/.local/share/lyre/toolchains/rcodesign-0.29.0/rcodesign";
+const DEFAULT_RCODESIGN = "/Users/robinson/.local/share/lyre/toolchains/rcodesign-0.29.0/rcodesign";
 
 // rcodesign's own uploader to S3 occasionally drops a connection or stalls on large
 // uploads. Apple still issues a submission ID, so a bounded retry is safe; a rejected
@@ -50,22 +49,16 @@ const TRANSIENT_UPLOAD =
   /connection reset by peer|unexpected end of file|connection closed|broken pipe|eof occurred|failed to upload|error sending request|connection refused|stream error|s3 upload error|dispatch failure|minimum throughput|throughput of 0|throughput below/i;
 
 function firstDefined(...values) {
-  return values.find(
-    (value) => typeof value === "string" && value.trim().length > 0
-  );
+  return values.find((value) => typeof value === "string" && value.trim().length > 0);
 }
 
 function shellQuote(value) {
-  return /^[A-Za-z0-9_./:=+@%-]+$/.test(value)
-    ? value
-    : `'${value.replaceAll("'", "'\\''")}'`;
+  return /^[A-Za-z0-9_./:=+@%-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
 }
 
 function display(argv, redactions = []) {
   return argv
-    .map((argument) =>
-      redactions.includes(argument) ? "<redacted>" : shellQuote(argument)
-    )
+    .map((argument) => (redactions.includes(argument) ? "<redacted>" : shellQuote(argument)))
     .join(" ");
 }
 
@@ -76,7 +69,7 @@ function run(argv) {
   });
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
   return {
-    status: result.error ? 1 : result.status ?? 1,
+    status: result.error ? 1 : (result.status ?? 1),
     output,
     error: result.error,
   };
@@ -88,9 +81,7 @@ function runChecked(label, argv, { redactions = [] } = {}) {
   if (result.output.trim()) process.stdout.write(`${result.output.trim()}\n`);
   if (result.status !== 0) {
     throw new Error(
-      `${label} failed (exit ${result.status})${
-        result.error ? `: ${result.error.message}` : ""
-      }.`
+      `${label} failed (exit ${result.status})${result.error ? `: ${result.error.message}` : ""}.`,
     );
   }
   return result.output;
@@ -100,8 +91,7 @@ function runExpecting(label, argv, markers) {
   process.stdout.write(`$ ${display(argv)}\n`);
   const result = run(argv);
   if (result.output.trim()) process.stdout.write(`${result.output.trim()}\n`);
-  if (result.status !== 0)
-    throw new Error(`${label} failed (exit ${result.status}).`);
+  if (result.status !== 0) throw new Error(`${label} failed (exit ${result.status}).`);
   for (const marker of markers) {
     if (!result.output.includes(marker)) {
       throw new Error(`${label} output did not contain "${marker}".`);
@@ -191,12 +181,10 @@ function parseArguments(args) {
     const argument = args[index];
     if (argument === "--help" || argument === "-h") options.help = true;
     else if (argument === "--dry-run") options.dryRun = true;
-    else if (argument === "--defer-distribution-check")
-      options.deferDistributionCheck = true;
+    else if (argument === "--defer-distribution-check") options.deferDistributionCheck = true;
     else if (valued.has(argument)) {
       const value = args[index + 1];
-      if (!value || value.startsWith("--"))
-        throw new Error(`Missing value for ${argument}.`);
+      if (!value || value.startsWith("--")) throw new Error(`Missing value for ${argument}.`);
       options[valued.get(argument)] = value;
       index += 1;
     } else if (argument.startsWith("--")) {
@@ -216,8 +204,7 @@ function parseArguments(args) {
 }
 
 function resolveInputs(options, env = process.env) {
-  const value = (option, ...names) =>
-    firstDefined(option, ...names.map((name) => env[name]));
+  const value = (option, ...names) => firstDefined(option, ...names.map((name) => env[name]));
   const path = (option, ...names) => {
     const selected = value(option, ...names);
     return selected ? resolve(selected) : undefined;
@@ -228,26 +215,11 @@ function resolveInputs(options, env = process.env) {
     zip: path(options.zip),
     dmg: path(options.dmg),
     p12: path(options.p12, "AMBLE_MAC_P12"),
-    p12PasswordFile: path(
-      options.p12PasswordFile,
-      "AMBLE_MAC_P12_PASSWORD_FILE"
-    ),
+    p12PasswordFile: path(options.p12PasswordFile, "AMBLE_MAC_P12_PASSWORD_FILE"),
     key: path(options.key, "AMBLE_ASC_KEY", "ASC_API_KEY_PATH"),
-    identity:
-      value(options.identity, "AMBLE_SIGNING_IDENTITY") ??
-      "Developer ID Application",
-    keyId: value(
-      options.keyId,
-      "AMBLE_ASC_KEY_ID",
-      "ASC_API_KEY_ID",
-      "APPLE_API_KEY_ID"
-    ),
-    issuer: value(
-      options.issuer,
-      "AMBLE_ASC_ISSUER_ID",
-      "ASC_API_ISSUER_ID",
-      "APPLE_API_ISSUER"
-    ),
+    identity: value(options.identity, "AMBLE_SIGNING_IDENTITY") ?? "Developer ID Application",
+    keyId: value(options.keyId, "AMBLE_ASC_KEY_ID", "ASC_API_KEY_ID", "APPLE_API_KEY_ID"),
+    issuer: value(options.issuer, "AMBLE_ASC_ISSUER_ID", "ASC_API_ISSUER_ID", "APPLE_API_ISSUER"),
   };
 }
 
@@ -258,8 +230,7 @@ function requireFile(path, description, extension) {
   } catch {
     throw new Error(`${description} not found: ${path}.`);
   }
-  if (!stat.isFile())
-    throw new Error(`${description} is not a regular file: ${path}.`);
+  if (!stat.isFile()) throw new Error(`${description} is not a regular file: ${path}.`);
   if (extension && !path.endsWith(extension)) {
     throw new Error(`${description} must end with ${extension}: ${path}.`);
   }
@@ -282,16 +253,13 @@ function validate(options) {
     throw new Error("Provide --app <Amble.app> or --zip <Amble.zip>.");
   }
   if (!options.dmg) throw new Error("Provide --dmg <Amble.dmg>.");
-  if (!options.p12)
-    throw new Error("Provide --p12 <DeveloperID.p12> or AMBLE_MAC_P12.");
+  if (!options.p12) throw new Error("Provide --p12 <DeveloperID.p12> or AMBLE_MAC_P12.");
   if (!options.p12PasswordFile) {
-    throw new Error(
-      "Provide --p12-password-file or AMBLE_MAC_P12_PASSWORD_FILE."
-    );
+    throw new Error("Provide --p12-password-file or AMBLE_MAC_P12_PASSWORD_FILE.");
   }
   if (!options.keyId || !options.issuer) {
     throw new Error(
-      "Provide the App Store Connect --key-id and --issuer (or the matching env vars)."
+      "Provide the App Store Connect --key-id and --issuer (or the matching env vars).",
     );
   }
   if (options.app) requireApp(options.app);
@@ -305,16 +273,14 @@ function validate(options) {
 function resolveRcodesign(explicit) {
   const override = firstDefined(
     explicit,
-    process.env.AMBLE_RCODESIGN ?? process.env.LYRE_RCODESIGN
+    process.env.AMBLE_RCODESIGN ?? process.env.LYRE_RCODESIGN,
   );
   if (override) {
     try {
       accessSync(override, constants.X_OK);
       return resolve(override);
     } catch {
-      throw new Error(
-        `rcodesign is not executable at the requested path: ${override}.`
-      );
+      throw new Error(`rcodesign is not executable at the requested path: ${override}.`);
     }
   }
   try {
@@ -326,7 +292,7 @@ function resolveRcodesign(explicit) {
   const found = spawnSync("which", ["rcodesign"], { encoding: "utf8" });
   if (found.status === 0 && found.stdout.trim()) return found.stdout.trim();
   throw new Error(
-    `rcodesign not found. Pass --rcodesign PATH or set AMBLE_RCODESIGN, or install the pinned toolchain at ${DEFAULT_RCODESIGN}.`
+    `rcodesign not found. Pass --rcodesign PATH or set AMBLE_RCODESIGN, or install the pinned toolchain at ${DEFAULT_RCODESIGN}.`,
   );
 }
 
@@ -362,11 +328,7 @@ function keyArgumentsFor(rco, { issuer, keyId, keyPath, workdir }) {
   return ["--api-key-file", encoded];
 }
 
-function notarySubmit(
-  rco,
-  artifact,
-  { keyArguments, maxWaitSeconds, retries }
-) {
+function notarySubmit(rco, artifact, { keyArguments, maxWaitSeconds, retries }) {
   const argv = [
     rco,
     "notary-submit",
@@ -383,20 +345,14 @@ function notarySubmit(
     if (result.status === 0) return result.output;
     const transient = TRANSIENT_UPLOAD.test(result.output);
     if (!transient || attempt === retries) {
-      const reason = transient
-        ? "transient upload errors persisted"
-        : "not a transient error";
+      const reason = transient ? "transient upload errors persisted" : "not a transient error";
       throw new Error(
-        `Notarization failed for ${basename(artifact)} (exit ${
-          result.status
-        }); ${reason}.`
+        `Notarization failed for ${basename(artifact)} (exit ${result.status}); ${reason}.`,
       );
     }
     const delay = Math.min(2 ** attempt, 16);
     process.stdout.write(
-      `Transient rcodesign upload failure; retry ${
-        attempt + 1
-      }/${retries} in ${delay}s.\n`
+      `Transient rcodesign upload failure; retry ${attempt + 1}/${retries} in ${delay}s.\n`,
     );
     sleepSeconds(delay);
   }
@@ -408,57 +364,34 @@ function staple(artifact) {
 }
 
 function verifyApp(label, app, { identity } = {}) {
-  runChecked(`${label} signature`, [
-    "codesign",
-    "--verify",
-    "--deep",
-    "--strict",
-    app,
-  ]);
-  process.stdout.write(
-    `$ ${display(["codesign", "-dv", "--verbose=4", app])}\n`
-  );
+  runChecked(`${label} signature`, ["codesign", "--verify", "--deep", "--strict", app]);
+  process.stdout.write(`$ ${display(["codesign", "-dv", "--verbose=4", app])}\n`);
   const info = run(["codesign", "-dv", "--verbose=4", app]);
   if (info.output.trim()) process.stdout.write(`${info.output.trim()}\n`);
   if (info.status !== 0) throw new Error(`${label} signature info failed.`);
   if (!info.output.includes("Authority=Developer ID Application")) {
     throw new Error(`${label} is not Developer ID Application signed.`);
   }
-  if (
-    identity !== "Developer ID Application" &&
-    !info.output.includes(identity)
-  ) {
+  if (identity !== "Developer ID Application" && !info.output.includes(identity)) {
     throw new Error(`${label} was not signed by ${identity}.`);
   }
-  runChecked(`${label} staple validation`, [
-    "xcrun",
-    "stapler",
-    "validate",
-    app,
-  ]);
+  runChecked(`${label} staple validation`, ["xcrun", "stapler", "validate", app]);
   runExpecting(
     `${label} Gatekeeper assessment`,
     ["spctl", "-a", "-vvv", "-t", "exec", app],
-    ["accepted", "source=Notarized Developer ID"]
+    ["accepted", "source=Notarized Developer ID"],
   );
 }
 
 function checkDistribution(dmg) {
-  process.stdout.write(
-    `$ ${display(["syspolicy_check", "distribution", dmg])}\n`
-  );
+  process.stdout.write(`$ ${display(["syspolicy_check", "distribution", dmg])}\n`);
   const syspolicy = run(["syspolicy_check", "distribution", dmg]);
-  if (syspolicy.output.trim())
-    process.stdout.write(`${syspolicy.output.trim()}\n`);
+  if (syspolicy.output.trim()) process.stdout.write(`${syspolicy.output.trim()}\n`);
   if (syspolicy.status !== 0) {
-    throw new Error(
-      `syspolicy_check distribution failed for the DMG (exit ${syspolicy.status}).`
-    );
+    throw new Error(`syspolicy_check distribution failed for the DMG (exit ${syspolicy.status}).`);
   }
   if (!syspolicy.output.includes("ready for distribution")) {
-    throw new Error(
-      "syspolicy_check did not report the DMG ready for distribution."
-    );
+    throw new Error("syspolicy_check did not report the DMG ready for distribution.");
   }
 }
 
@@ -467,36 +400,20 @@ function verifyDmg(dmg, { deferDistributionCheck = false } = {}) {
   runChecked("DMG signature", ["codesign", "--verify", dmg]);
   if (deferDistributionCheck) {
     process.stdout.write(
-      "syspolicy_check distribution: NOT RUN here. Publication requires it from a physical Mac.\n"
+      "syspolicy_check distribution: NOT RUN here. Publication requires it from a physical Mac.\n",
     );
   } else {
     checkDistribution(dmg);
   }
   runExpecting(
     "DMG Gatekeeper assessment",
-    [
-      "spctl",
-      "-a",
-      "-vvv",
-      "-t",
-      "open",
-      "--context",
-      "context:primary-signature",
-      dmg,
-    ],
-    ["accepted", "source=Notarized Developer ID"]
+    ["spctl", "-a", "-vvv", "-t", "open", "--context", "context:primary-signature", dmg],
+    ["accepted", "source=Notarized Developer ID"],
   );
 }
 
 function createZip(app, target) {
-  runChecked("create distribution zip", [
-    "ditto",
-    "-c",
-    "-k",
-    "--keepParent",
-    app,
-    target,
-  ]);
+  runChecked("create distribution zip", ["ditto", "-c", "-k", "--keepParent", app, target]);
 }
 
 function extractZip(zip, target) {
@@ -506,9 +423,7 @@ function extractZip(zip, target) {
 function findApp(directory) {
   const apps = readdirSync(directory).filter((name) => name.endsWith(".app"));
   if (apps.length !== 1) {
-    throw new Error(
-      `Expected exactly one .app in ${directory}, found ${apps.length}.`
-    );
+    throw new Error(`Expected exactly one .app in ${directory}, found ${apps.length}.`);
   }
   return join(directory, apps[0]);
 }
@@ -525,12 +440,12 @@ function signDmg(dmg, { identity, p12, password }) {
     runChecked(
       "create throwaway keychain",
       ["security", "create-keychain", "-p", keychainPassword, keychain],
-      { redactions: [keychainPassword, password] }
+      { redactions: [keychainPassword, password] },
     );
     runChecked(
       "unlock throwaway keychain",
       ["security", "unlock-keychain", "-p", keychainPassword, keychain],
-      { redactions: [keychainPassword, password] }
+      { redactions: [keychainPassword, password] },
     );
     runChecked(
       "import signing identity",
@@ -547,7 +462,7 @@ function signDmg(dmg, { identity, p12, password }) {
         "-T",
         "/usr/bin/security",
       ],
-      { redactions: [keychainPassword, password] }
+      { redactions: [keychainPassword, password] },
     );
     runChecked(
       "authorize codesign partition",
@@ -561,7 +476,7 @@ function signDmg(dmg, { identity, p12, password }) {
         keychainPassword,
         keychain,
       ],
-      { redactions: [keychainPassword, password] }
+      { redactions: [keychainPassword, password] },
     );
     runChecked("scope keychain search list", [
       "security",
@@ -573,25 +488,11 @@ function signDmg(dmg, { identity, p12, password }) {
       ...originalSearchList,
     ]);
     searchListChanged = true;
-    runChecked("sign DMG", [
-      "codesign",
-      "--sign",
-      identity,
-      "--timestamp",
-      "--force",
-      dmg,
-    ]);
+    runChecked("sign DMG", ["codesign", "--sign", identity, "--timestamp", "--force", dmg]);
   } finally {
     if (searchListChanged) {
       process.stdout.write(
-        `$ ${display([
-          "security",
-          "list-keychains",
-          "-d",
-          "user",
-          "-s",
-          ...originalSearchList,
-        ])}\n`
+        `$ ${display(["security", "list-keychains", "-d", "user", "-s", ...originalSearchList])}\n`,
       );
       const restored = run([
         "security",
@@ -603,7 +504,7 @@ function signDmg(dmg, { identity, p12, password }) {
       ]);
       if (restored.status !== 0) {
         process.stderr.write(
-          `Warning: could not restore the original keychain search list: ${restored.output.trim()}\n`
+          `Warning: could not restore the original keychain search list: ${restored.output.trim()}\n`,
         );
       }
     }
@@ -628,8 +529,7 @@ function runFlow(options, { rco, password }) {
       workdir,
     });
 
-    const appArchive =
-      options.zip ?? join(workdir, `${basename(app)}.notarize.zip`);
+    const appArchive = options.zip ?? join(workdir, `${basename(app)}.notarize.zip`);
     if (!options.zip) createZip(app, appArchive);
     notarySubmit(rco, appArchive, {
       keyArguments,
@@ -645,13 +545,9 @@ function runFlow(options, { rco, password }) {
       // the packaging step, not here.
       createZip(app, options.zip);
       extractZip(options.zip, join(workdir, "zip-inspect"));
-      verifyApp(
-        "App inside distribution zip",
-        findApp(join(workdir, "zip-inspect")),
-        {
-          identity: options.identity,
-        }
-      );
+      verifyApp("App inside distribution zip", findApp(join(workdir, "zip-inspect")), {
+        identity: options.identity,
+      });
     }
 
     signDmg(options.dmg, {
@@ -678,60 +574,48 @@ function sha256(file) {
 }
 
 export function distributionCheckLine(dmg, macosVersion) {
-  return `amble-dmg-check: ${sha256(dmg)} ${basename(
-    dmg
-  )} passed on macOS ${macosVersion}`;
+  return `amble-dmg-check: ${sha256(dmg)} ${basename(dmg)} passed on macOS ${macosVersion}`;
 }
 
 // Throws unless an approved desktop-release review carries a passing line for every image.
 export function requireDistributionCheck(approvals, images) {
-  if (images.length === 0)
-    throw new Error("No disk image was given to require a check for.");
+  if (images.length === 0) throw new Error("No disk image was given to require a check for.");
   const lines = new Set(
     approvals
       .filter(
         (review) =>
           review.state === "approved" &&
-          review.environments?.some(
-            (environment) => environment.name === "desktop-release"
-          )
+          review.environments?.some((environment) => environment.name === "desktop-release"),
       )
       .flatMap((review) => String(review.comment ?? "").split(/\r?\n/))
-      .map((line) => line.trim())
+      .map((line) => line.trim()),
   );
   const missing = images.filter((dmg) => {
     const expected = distributionCheckLine(dmg, "");
     return ![...lines].some(
       (line) =>
-        line.startsWith(expected) &&
-        /^[0-9]+(\.[0-9]+)*$/.test(line.slice(expected.length))
+        line.startsWith(expected) && /^[0-9]+(\.[0-9]+)*$/.test(line.slice(expected.length)),
     );
   });
   if (missing.length > 0) {
     throw new Error(
       `No passing distribution check from a physical Mac for: ${missing
         .map((dmg) => `${basename(dmg)} (${sha256(dmg)})`)
-        .join(", ")}.`
+        .join(", ")}.`,
     );
   }
 }
 
 function runDistributionCheck(images) {
-  if (images.length === 0)
-    throw new Error("Pass at least one disk image to check.");
-  const macosVersion = runChecked("macOS version", [
-    "sw_vers",
-    "-productVersion",
-  ]).trim();
+  if (images.length === 0) throw new Error("Pass at least one disk image to check.");
+  const macosVersion = runChecked("macOS version", ["sw_vers", "-productVersion"]).trim();
   const passed = images.map((image) => {
     const dmg = resolve(image);
     verifyDmg(dmg);
     return distributionCheckLine(dmg, macosVersion);
   });
   process.stdout.write(
-    `\nPaste these lines into the publish approval comment:\n${passed.join(
-      "\n"
-    )}\n`
+    `\nPaste these lines into the publish approval comment:\n${passed.join("\n")}\n`,
   );
 }
 
@@ -741,7 +625,7 @@ function runRequireDistributionCheck(argv) {
     throw new Error("Pass --approvals <file> and the images.");
   requireDistributionCheck(JSON.parse(readFileSync(approvals, "utf8")), images);
   process.stdout.write(
-    `Distribution check from a physical Mac recorded for ${images.length} image(s).\n`
+    `Distribution check from a physical Mac recorded for ${images.length} image(s).\n`,
   );
 }
 
@@ -751,17 +635,10 @@ function printPlan(options) {
   const dmg = options.dmg ?? "<dmg>";
   const keyArguments = options.key
     ? "<encode the .p8 to a temporary ASC key JSON>"
-    : [
-        "--api-issuer",
-        options.issuer ?? "<issuer>",
-        "--api-key",
-        options.keyId ?? "<key-id>",
-      ];
+    : ["--api-issuer", options.issuer ?? "<issuer>", "--api-key", options.keyId ?? "<key-id>"];
   const notary = (artifact) =>
     `$ rcodesign notary-submit ${
-      Array.isArray(keyArguments)
-        ? keyArguments.map(shellQuote).join(" ")
-        : keyArguments
+      Array.isArray(keyArguments) ? keyArguments.map(shellQuote).join(" ") : keyArguments
     } --wait --max-wait-seconds ${options.maxWaitSeconds} ${artifact}`;
   const lines = [
     `rcodesign: ${options.rcodesign}`,
@@ -775,7 +652,7 @@ function printPlan(options) {
   if (options.zip) {
     lines.push(
       `# 2. Rebuild ${options.zip} from the stapled app and re-verify the contained app`,
-      `$ ditto -c -k --keepParent ${app} ${options.zip}`
+      `$ ditto -c -k --keepParent ${app} ${options.zip}`,
     );
   }
   lines.push(
@@ -787,7 +664,7 @@ function printPlan(options) {
     "$ security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k <redacted> <throwaway.keychain-db>",
     "$ security list-keychains -d user -s <throwaway.keychain-db> <original search list>",
     `$ codesign --sign ${shellQuote(
-      options.identity ?? "Developer ID Application"
+      options.identity ?? "Developer ID Application",
     )} --timestamp --force ${dmg}`,
     "# finally: restore the original keychain search list, delete the throwaway keychain",
     notary(dmg),
@@ -798,7 +675,7 @@ function printPlan(options) {
     options.deferDistributionCheck
       ? "# syspolicy_check distribution is deferred to a physical Mac"
       : `$ syspolicy_check distribution ${dmg}`,
-    `$ spctl -a -vvv -t open --context context:primary-signature ${dmg}`
+    `$ spctl -a -vvv -t open --context context:primary-signature ${dmg}`,
   );
   process.stdout.write(`${lines.join("\n")}\n`);
 }
@@ -822,20 +699,14 @@ export function latestMacArtifacts(names) {
   }
   const missing = ["arm64", "x64"].filter((arch) => !latest.has(arch));
   if (missing.length)
-    throw new Error(
-      `The run has no signed disk image for: ${missing.join(", ")}`
-    );
+    throw new Error(`The run has no signed disk image for: ${missing.join(", ")}`);
   return [latest.get("arm64").name, latest.get("x64").name];
 }
 
 export function checkLines(output, count) {
-  const lines = output
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith("amble-dmg-check: "));
+  const lines = output.split(/\r?\n/).filter((line) => line.startsWith("amble-dmg-check: "));
   if (lines.length !== count)
-    throw new Error(
-      `Expected ${count} passing disk images, the Mac reported ${lines.length}.`
-    );
+    throw new Error(`Expected ${count} passing disk images, the Mac reported ${lines.length}.`);
   return lines;
 }
 
@@ -847,25 +718,18 @@ function capture(command, args, options = {}) {
   });
   if (result.status !== 0)
     throw new Error(
-      `${command} failed: ${
-        result.stderr || result.error?.message || result.status
-      }`
+      `${command} failed: ${result.stderr || result.error?.message || result.status}`,
     );
   return result.stdout ?? "";
 }
 
 function runRemoteDistributionCheck([runId, ...flags]) {
   const host = process.env.AMBLE_MAC_SSH;
-  if (
-    !/^[0-9]+$/.test(runId ?? "") ||
-    !host ||
-    flags.some((flag) => flag !== "--approve")
-  )
+  if (!/^[0-9]+$/.test(runId ?? "") || !host || flags.some((flag) => flag !== "--approve"))
     throw new Error(
-      "Usage: AMBLE_MAC_SSH=user@host node scripts/notarize-macos-artifacts.mjs remote-distribution-check <run-id> [--approve]"
+      "Usage: AMBLE_MAC_SSH=user@host node scripts/notarize-macos-artifacts.mjs remote-distribution-check <run-id> [--approve]",
     );
-  const ssh = (command) =>
-    capture("ssh", ["-o", "BatchMode=yes", host, command]);
+  const ssh = (command) => capture("ssh", ["-o", "BatchMode=yes", host, command]);
   // Reach the Mac before downloading anything large.
   const node = ssh('command -v node || ls "$HOME/.local/bin/node"').trim();
   const names = latestMacArtifacts(
@@ -875,12 +739,10 @@ function runRemoteDistributionCheck([runId, ...flags]) {
       "--paginate",
       "--jq",
       ".artifacts[].name",
-    ]).split("\n")
+    ]).split("\n"),
   );
   const local = mkdtempSync(join(tmpdir(), "amble-dmg-"));
-  const remote = ssh(
-    'cd "$(mktemp -d /tmp/amble-dmg.XXXXXX)" && pwd -P'
-  ).trim();
+  const remote = ssh('cd "$(mktemp -d /tmp/amble-dmg.XXXXXX)" && pwd -P').trim();
   try {
     const images = names.map((name, index) => {
       const folder = join(local, String(index));
@@ -895,9 +757,7 @@ function runRemoteDistributionCheck([runId, ...flags]) {
         "-D",
         folder,
       ]);
-      const file = readdirSync(folder, { recursive: true }).find((entry) =>
-        entry.endsWith(".dmg")
-      );
+      const file = readdirSync(folder, { recursive: true }).find((entry) => entry.endsWith(".dmg"));
       if (!file) throw new Error(`${name} holds no disk image.`);
       return { path: join(folder, file), name: file.split(/[\\/]/).pop() };
     });
@@ -911,10 +771,8 @@ function runRemoteDistributionCheck([runId, ...flags]) {
     ]);
     const files = images.map((image) => `'${remote}/${image.name}'`).join(" ");
     const lines = checkLines(
-      ssh(
-        `'${node}' '${remote}/notarize-macos-artifacts.mjs' distribution-check ${files}`
-      ),
-      images.length
+      ssh(`'${node}' '${remote}/notarize-macos-artifacts.mjs' distribution-check ${files}`),
+      images.length,
     );
     process.stdout.write(`${lines.join("\n")}\n`);
     if (!flags.includes("--approve")) return;
@@ -924,8 +782,7 @@ function runRemoteDistributionCheck([runId, ...flags]) {
       "--jq",
       `.[] | select(.environment.name == "${RELEASE_ENVIRONMENT}") | .environment.id`,
     ]).trim();
-    if (!id)
-      throw new Error(`The run is not waiting on ${RELEASE_ENVIRONMENT}.`);
+    if (!id) throw new Error(`The run is not waiting on ${RELEASE_ENVIRONMENT}.`);
     capture(
       "gh",
       [
@@ -942,7 +799,7 @@ function runRemoteDistributionCheck([runId, ...flags]) {
           state: "approved",
           comment: lines.join("\n"),
         }),
-      }
+      },
     );
     process.stdout.write(`Approved ${RELEASE_ENVIRONMENT} on run ${runId}.\n`);
   } finally {
@@ -952,12 +809,9 @@ function runRemoteDistributionCheck([runId, ...flags]) {
 }
 
 function main(argv) {
-  if (argv[0] === "distribution-check")
-    return runDistributionCheck(argv.slice(1));
-  if (argv[0] === "require-distribution-check")
-    return runRequireDistributionCheck(argv.slice(1));
-  if (argv[0] === "remote-distribution-check")
-    return runRemoteDistributionCheck(argv.slice(1));
+  if (argv[0] === "distribution-check") return runDistributionCheck(argv.slice(1));
+  if (argv[0] === "require-distribution-check") return runRequireDistributionCheck(argv.slice(1));
+  if (argv[0] === "remote-distribution-check") return runRemoteDistributionCheck(argv.slice(1));
   const options = parseArguments(argv);
   if (options.help) {
     process.stdout.write(`${usage()}\n`);
@@ -970,17 +824,12 @@ function main(argv) {
     return;
   }
   validate(inputs);
-  const password = readFileSync(inputs.p12PasswordFile, "utf8")
-    .split(/\r?\n/)[0]
-    .trim();
+  const password = readFileSync(inputs.p12PasswordFile, "utf8").split(/\r?\n/)[0].trim();
   if (!password) throw new Error("The p12 password file is empty.");
   runFlow(inputs, { rco: inputs.rcodesign, password });
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     main(process.argv.slice(2));
   } catch (error) {

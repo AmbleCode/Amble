@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import {
-  mkdtemp,
-  mkdir,
-  readFile,
-  rename,
-  writeFile,
-  rm,
-} from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rename, writeFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
@@ -30,20 +23,12 @@ import {
   validateNpmEntries,
 } from "./foundation-distribution.mjs";
 
-const requireApp = createRequire(
-  new URL("../app/package.json", import.meta.url)
-);
+const requireApp = createRequire(new URL("../app/package.json", import.meta.url));
 const { load } = requireApp("js-yaml");
 const workflow = (name) =>
-  load(
-    readFileSync(
-      new URL(`../.github/workflows/${name}.yml`, import.meta.url),
-      "utf8"
-    )
-  );
+  load(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8"));
 const sourceCommit = "a".repeat(40);
-const integrity = (bytes) =>
-  `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
+const integrity = (bytes) => `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
 const entries = () =>
   NPM_PACKAGES.map((name, index) => ({
     name,
@@ -60,10 +45,7 @@ const metadata = (entry) => ({
 
 function registry(store) {
   return async (url) => {
-    assert.ok(
-      url.startsWith(`${NPM_REGISTRY}/`),
-      "Only the public npm registry is queried."
-    );
+    assert.ok(url.startsWith(`${NPM_REGISTRY}/`), "Only the public npm registry is queried.");
     const name = decodeURIComponent(new URL(url).pathname.split("/")[1]);
     const value = store.get(name);
     return {
@@ -92,34 +74,24 @@ test("only the eight canonical organization packages are admitted, with no perso
       index === NPM_PACKAGES.length - 1
         ? "@retiredowner/amble-studio"
         : `@retiredowner/amble-studio-${
-            [
-              "protocol",
-              "relay",
-              "highlight",
-              "client",
-              "plugin",
-              "document-readers",
-              "server",
-            ][index]
+            ["protocol", "relay", "highlight", "client", "plugin", "document-readers", "server"][
+              index
+            ]
           }`,
   }));
   for (const changed of [
     personal,
-    candidates.map((entry, index) =>
-      index === NPM_PACKAGES.length - 1 ? personal[index] : entry
-    ),
+    candidates.map((entry, index) => (index === NPM_PACKAGES.length - 1 ? personal[index] : entry)),
   ]) {
     await assert.rejects(
       distributeNpm(changed, {
         publish: true,
         tokenAvailable: true,
         fetchImpl: () =>
-          assert.fail(
-            "Retired personal scope must be denied before registry access."
-          ),
+          assert.fail("Retired personal scope must be denied before registry access."),
         run: () => assert.fail("No personal PUT."),
       }),
-      /approved scope/
+      /approved scope/,
     );
   }
   await assert.rejects(
@@ -133,13 +105,10 @@ test("only the eight canonical organization packages are admitted, with no perso
         tag: "beta",
         result: "accepted",
       })),
-      fetchImpl: () =>
-        assert.fail(
-          "Historic personal receipts cannot resume org publication."
-        ),
+      fetchImpl: () => assert.fail("Historic personal receipts cannot resume org publication."),
       run: () => assert.fail("Receipt migration cannot submit archives."),
     }),
-    /different archive contents/
+    /different archive contents/,
   );
 });
 
@@ -149,7 +118,7 @@ test("organization candidate loader rejects retired personal roots and mixed com
   await writeFile(f.manifestFile, JSON.stringify(f.manifest));
   await assert.rejects(
     loadNpmCandidate(f.manifestFile, sourceCommit),
-    /Unexpected root CLI package/
+    /Unexpected root CLI package/,
   );
   f.manifest.packageName = "@amblecode/cli";
   f.manifest.packages[0].name = "@retiredowner/amble-studio-protocol";
@@ -178,7 +147,7 @@ async function fixture(t) {
         sha256: createHash("sha256").update(bytes).digest("hex"),
         manifest: { name: entry.name, version: entry.version },
       };
-    })
+    }),
   );
   const manifestFile = path.join(root, "npm-cli-manifest.json");
   const inputBytes = Buffer.from('["exact prepared inputs"]');
@@ -205,20 +174,11 @@ test("candidate loader binds the exact source and every archive to the producer 
   const loaded = await loadNpmCandidate(f.manifestFile, sourceCommit);
   assert.deepEqual(
     loaded.map((entry) => entry.name),
-    NPM_PACKAGES
+    NPM_PACKAGES,
   );
-  await assert.rejects(
-    loadNpmCandidate(f.manifestFile, "b".repeat(40)),
-    /different source/
-  );
-  await writeFile(
-    path.join(f.root, f.manifest.packages.at(-1).filename),
-    "changed CLI"
-  );
-  await assert.rejects(
-    loadNpmCandidate(f.manifestFile, sourceCommit),
-    /differs from its producer/
-  );
+  await assert.rejects(loadNpmCandidate(f.manifestFile, "b".repeat(40)), /different source/);
+  await writeFile(path.join(f.root, f.manifest.packages.at(-1).filename), "changed CLI");
+  await assert.rejects(loadNpmCandidate(f.manifestFile, sourceCommit), /differs from its producer/);
 });
 
 test("stable latest candidates pass both publication and installed-smoke manifest gates", async (t) => {
@@ -261,9 +221,7 @@ test("stable packages publish on latest while prerelease companions retain beta"
     tokenAvailable: true,
     fetchImpl: registry(store),
     run: (args) => {
-      const entry = candidates.find(
-        (candidate) => candidate.archivePath === args[1]
-      );
+      const entry = candidates.find((candidate) => candidate.archivePath === args[1]);
       writes.push({ name: entry.name, tag: args[args.indexOf("--tag") + 1] });
       store.set(entry.name, metadata(entry));
     },
@@ -273,7 +231,7 @@ test("stable packages publish on latest while prerelease companions retain beta"
     candidates.map((entry, index) => ({
       name: entry.name,
       tag: index === 0 ? "beta" : "latest",
-    }))
+    })),
   );
   assert.ok(results.every((entry) => entry.result === "published"));
 });
@@ -287,35 +245,23 @@ test("producer schema, aliases, publication order and input inventory are verifi
     { tag: "latest" },
     { version: "0.11.0-beta.2" },
   ]) {
-    await writeFile(
-      f.manifestFile,
-      JSON.stringify({ ...f.manifest, ...change })
-    );
+    await writeFile(f.manifestFile, JSON.stringify({ ...f.manifest, ...change }));
     await assert.rejects(loadNpmCandidate(f.manifestFile, sourceCommit));
   }
   await writeFile(f.manifestFile, JSON.stringify(f.manifest));
   await writeFile(path.join(f.root, "input-inventory.json"), "changed inputs");
-  await assert.rejects(
-    loadNpmCandidate(f.manifestFile, sourceCommit),
-    /input inventory differs/
-  );
+  await assert.rejects(loadNpmCandidate(f.manifestFile, sourceCommit), /input inventory differs/);
 });
 
 test("archive traversal and upstream first-party substitution are denied", async (t) => {
   const f = await fixture(t);
   f.manifest.packages[0].filename = "../elsewhere.tgz";
   await writeFile(f.manifestFile, JSON.stringify(f.manifest));
-  await assert.rejects(
-    loadNpmCandidate(f.manifestFile, sourceCommit),
-    /beside manifest/
-  );
+  await assert.rejects(loadNpmCandidate(f.manifestFile, sourceCommit), /beside manifest/);
   const candidate = entries();
   candidate.at(-1).name = "@getpaseo/cli";
   assert.throws(() => validateNpmEntries(candidate), /approved scope/);
-  assert.throws(
-    () => validateNpmEntries(entries().reverse()),
-    /publication order/
-  );
+  assert.throws(() => validateNpmEntries(entries().reverse()), /publication order/);
   const badVersion = entries();
   badVersion[0].version = "latest\nextra=value";
   assert.throws(() => validateNpmEntries(badVersion), /exact package version/);
@@ -326,7 +272,7 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
   const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
   const lockSha256 = digest("exact shrinkwrap");
   const input = Buffer.from(
-    JSON.stringify([{ library: "cli", shrinkwrap: { sha256: lockSha256 } }])
+    JSON.stringify([{ library: "cli", shrinkwrap: { sha256: lockSha256 } }]),
   );
   f.manifest.source.inventorySha256 = digest(input);
   await writeFile(path.join(f.root, "input-inventory.json"), input);
@@ -339,23 +285,16 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
       index === NPM_PACKAGES.length - 1
         ? ""
         : `node_modules/@getpaseo/${
-            [
-              "protocol",
-              "relay",
-              "highlight",
-              "client",
-              "plugin",
-              "document-readers",
-              "server",
-            ][index]
+            ["protocol", "relay", "highlight", "client", "plugin", "document-readers", "server"][
+              index
+            ]
           }`,
     name: entry.name,
     version: entry.version,
     integrity: entry.integrity,
   }));
-  const sourceXlsx = JSON.parse(
-    readFileSync(new URL("../app/package-lock.json", import.meta.url))
-  ).packages["node_modules/xlsx"];
+  const sourceXlsx = JSON.parse(readFileSync(new URL("../app/package-lock.json", import.meta.url)))
+    .packages["node_modules/xlsx"];
   inventory.push({
     ...sourceXlsx,
     location: "node_modules/xlsx",
@@ -378,7 +317,7 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
       accepted,
       "install",
       process.platform === "win32" ? "node_modules" : "lib/node_modules",
-      NPM_PACKAGES.at(-1)
+      NPM_PACKAGES.at(-1),
     ),
     inventory,
     inventorySha256: digest(JSON.stringify(inventory)),
@@ -398,19 +337,13 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
     },
   };
   const save = async (acceptedValue, auditValue) => {
-    await writeFile(
-      path.join(accepted, "acceptance.json"),
-      JSON.stringify(acceptedValue)
-    );
-    await writeFile(
-      path.join(accepted, "dependency-audit.json"),
-      JSON.stringify(auditValue)
-    );
+    await writeFile(path.join(accepted, "acceptance.json"), JSON.stringify(acceptedValue));
+    await writeFile(path.join(accepted, "dependency-audit.json"), JSON.stringify(auditValue));
   };
   await save(acceptance, audit);
   assert.deepEqual(
     (await verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit)).policy,
-    policy
+    policy,
   );
   // Rebinding all receipt hashes cannot authorize a different CDN artifact.
   for (const change of [
@@ -422,16 +355,13 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
   ]) {
     const changedAudit = structuredClone(audit);
     Object.assign(changedAudit.inventory.at(-1), change);
-    changedAudit.inventorySha256 = digest(
-      JSON.stringify(changedAudit.inventory)
-    );
+    changedAudit.inventorySha256 = digest(JSON.stringify(changedAudit.inventory));
     const changedAcceptance = structuredClone(acceptance);
-    changedAcceptance.dependencyAudit.inventorySha256 =
-      changedAudit.inventorySha256;
+    changedAcceptance.dependencyAudit.inventorySha256 = changedAudit.inventorySha256;
     await save(changedAcceptance, changedAudit);
     await assert.rejects(
       verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit),
-      /source-locked artifact/
+      /source-locked artifact/,
     );
   }
   for (const mutate of [
@@ -460,9 +390,7 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
     const changed = structuredClone(acceptance);
     mutate(changed);
     await save(changed, audit);
-    await assert.rejects(
-      verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit)
-    );
+    await assert.rejects(verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit));
   }
   for (const mutate of [
     (value) => {
@@ -514,20 +442,15 @@ test("npm publication binds lifecycle and actual-tree audit evidence and denies 
     const changed = structuredClone(audit);
     mutate(changed);
     await save(acceptance, changed);
-    await assert.rejects(
-      verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit)
-    );
+    await assert.rejects(verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit));
   }
   await save(acceptance, audit);
   await assert.rejects(
     verifyNpmAcceptance(f.manifestFile, accepted, "b".repeat(40)),
-    /different source/
+    /different source/,
   );
   await rm(path.join(accepted, "dependency-audit.json"));
-  await assert.rejects(
-    verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit),
-    /ENOENT/
-  );
+  await assert.rejects(verifyNpmAcceptance(f.manifestFile, accepted, sourceCommit), /ENOENT/);
 });
 
 test("npm publish command refuses missing acceptance before any registry request", async (t) => {
@@ -535,7 +458,7 @@ test("npm publish command refuses missing acceptance before any registry request
   const preload = path.join(f.root, "deny-registry.mjs");
   await writeFile(
     preload,
-    "globalThis.fetch = () => { throw new Error('Registry must not be queried'); };\n"
+    "globalThis.fetch = () => { throw new Error('Registry must not be queried'); };\n",
   );
   const result = spawnSync(
     process.execPath,
@@ -550,13 +473,10 @@ test("npm publish command refuses missing acceptance before any registry request
       sourceCommit,
       "--publish",
     ],
-    { encoding: "utf8", windowsHide: true, timeout: 10000 }
+    { encoding: "utf8", windowsHide: true, timeout: 10000 },
   );
   assert.equal(result.status, 1);
-  assert.match(
-    result.stderr,
-    /requires exact installed acceptance and audit receipts/
-  );
+  assert.match(result.stderr, /requires exact installed acceptance and audit receipts/);
 });
 
 test("dry run checks all eight versions without publishing candidates", async () => {
@@ -565,23 +485,14 @@ test("dry run checks all eight versions without publishing candidates", async ()
     fetchImpl: registry(new Map()),
     run: (args) => writes.push(args),
   });
-  assert.ok(
-    results.every(
-      (entry) => entry.result === "candidate" && entry.tag === "beta"
-    )
-  );
+  assert.ok(results.every((entry) => entry.result === "candidate" && entry.tag === "beta"));
   assert.deepEqual(writes, []);
 });
 
 test("a document-reader immutable version conflict stops every package submission", async () => {
   const candidates = entries();
-  const reader = candidates.find(
-    (entry) => entry.name === "@amblecode/document-readers"
-  );
-  assert.ok(
-    reader,
-    "Document readers must be a first-party archive before its consumers."
-  );
+  const reader = candidates.find((entry) => entry.name === "@amblecode/document-readers");
+  assert.ok(reader, "Document readers must be a first-party archive before its consumers.");
   const changed = {
     ...metadata(reader),
     dist: { integrity: integrity("different reader bytes") },
@@ -591,12 +502,9 @@ test("a document-reader immutable version conflict stops every package submissio
       publish: true,
       tokenAvailable: true,
       fetchImpl: registry(new Map([[reader.name, changed]])),
-      run: () =>
-        assert.fail(
-          "No package may be submitted before all immutable versions match."
-        ),
+      run: () => assert.fail("No package may be submitted before all immutable versions match."),
     }),
-    /Published contents differ for @amblecode\/document-readers/
+    /Published contents differ for @amblecode\/document-readers/,
   );
 });
 
@@ -604,9 +512,7 @@ test("retries reuse matching published contents without moving dist-tags or need
   const candidates = entries();
   const results = await distributeNpm(candidates, {
     publish: true,
-    fetchImpl: registry(
-      new Map(candidates.map((entry) => [entry.name, metadata(entry)]))
-    ),
+    fetchImpl: registry(new Map(candidates.map((entry) => [entry.name, metadata(entry)]))),
     run: () => assert.fail("No write for an identical published version."),
   });
   assert.ok(results.every((entry) => entry.result === "reused"));
@@ -623,10 +529,9 @@ test("a later package collision blocks all new publications", async () => {
       publish: true,
       tokenAvailable: true,
       fetchImpl: registry(new Map([[candidates.at(-1).name, changed]])),
-      run: () =>
-        assert.fail("No partial writes before a known version collision."),
+      run: () => assert.fail("No partial writes before a known version collision."),
     }),
-    /advance its source version/
+    /advance its source version/,
   );
 });
 
@@ -637,7 +542,7 @@ test("a missing token or registry outage never starts publication", async () => 
       fetchImpl: registry(new Map()),
       run: () => assert.fail("Missing credentials cannot publish."),
     }),
-    /NPM_TOKEN/
+    /NPM_TOKEN/,
   );
   for (const status of [401, 403, 429, 500])
     await assert.rejects(
@@ -647,7 +552,7 @@ test("a missing token or registry outage never starts publication", async () => 
         fetchImpl: async () => ({ ok: false, status }),
         run: () => assert.fail("An outage is not an absent version."),
       }),
-      /registry lookup failed/
+      /registry lookup failed/,
     );
 });
 
@@ -663,7 +568,7 @@ test("registry identity mismatches and incomplete integrity metadata fail closed
         ok: true,
         status: 200,
         json: async () => value,
-      }))
+      })),
     );
 });
 
@@ -676,19 +581,16 @@ test("published CLI shrinkwrap metadata is required before reuse or read-back ac
         publish: true,
         tokenAvailable: true,
         fetchImpl: registry(new Map([[candidate.name, value]])),
-        run: () =>
-          assert.fail("Ignored-lock registry metadata cannot permit a write."),
+        run: () => assert.fail("Ignored-lock registry metadata cannot permit a write."),
       }),
-      /metadata must enable its shrinkwrap/
+      /metadata must enable its shrinkwrap/,
     );
   }
 });
 
 test("partial-publication recovery writes only absent packages, in dependency order, with read-back", async () => {
   const candidates = entries();
-  const store = new Map(
-    candidates.slice(0, 2).map((entry) => [entry.name, metadata(entry)])
-  );
+  const store = new Map(candidates.slice(0, 2).map((entry) => [entry.name, metadata(entry)]));
   const writes = [];
   const results = await distributeNpm(candidates, {
     publish: true,
@@ -712,7 +614,7 @@ test("partial-publication recovery writes only absent packages, in dependency or
   assert.deepEqual(writes, NPM_PACKAGES.slice(2));
   assert.deepEqual(
     results.map((entry) => entry.result),
-    NPM_PACKAGES.map((_, index) => (index < 2 ? "reused" : "published"))
+    NPM_PACKAGES.map((_, index) => (index < 2 ? "reused" : "published")),
   );
 });
 
@@ -734,7 +636,7 @@ test("an unknown publish result stops dependents and a retry reconciles visible 
         receipt = results;
       },
     }),
-    /lost publish response/
+    /lost publish response/,
   );
   assert.equal(attempted, 1);
   assert.equal(receipt[0].result, "unknown");
@@ -744,10 +646,9 @@ test("an unknown publish result stops dependents and a retry reconciles visible 
       tokenAvailable: true,
       fetchImpl: registry(store),
       priorResults: receipt,
-      run: () =>
-        assert.fail("Unknown acceptance cannot permit a duplicate PUT."),
+      run: () => assert.fail("Unknown acceptance cannot permit a duplicate PUT."),
     }),
-    /unknown result/
+    /unknown result/,
   );
   store.set(candidates[0].name, metadata(candidates[0]));
   const results = await distributeNpm(candidates, {
@@ -756,9 +657,7 @@ test("an unknown publish result stops dependents and a retry reconciles visible 
     priorResults: receipt,
     fetchImpl: registry(store),
     run: (args) => {
-      const candidate = candidates.find(
-        (entry) => entry.archivePath === args[1]
-      );
+      const candidate = candidates.find((entry) => entry.archivePath === args[1]);
       assert.notEqual(candidate.name, candidates[0].name);
       store.set(candidate.name, metadata(candidate));
     },
@@ -782,38 +681,28 @@ test("accepted asynchronous publications are submitted once in order and read ba
       receipts.push(value);
     },
     run: (args) => {
-      writes.push(
-        candidates.find((entry) => entry.archivePath === args[1]).name
-      );
+      writes.push(candidates.find((entry) => entry.archivePath === args[1]).name);
     },
     fetchImpl: async (url) => {
       const candidate = candidates.find(
-        (entry) =>
-          entry.name === decodeURIComponent(new URL(url).pathname.split("/")[1])
+        (entry) => entry.name === decodeURIComponent(new URL(url).pathname.split("/")[1]),
       );
-      if (time < (candidate === candidates[0] ? 90_000 : 120_000))
-        return { status: 404 };
+      if (time < (candidate === candidates[0] ? 90_000 : 120_000)) return { status: 404 };
       assert.equal(
         writes.length,
         NPM_PACKAGES.length,
-        "Readback waits only after all accepted submissions."
+        "Readback waits only after all accepted submissions.",
       );
       return { ok: true, status: 200, json: async () => metadata(candidate) };
     },
   });
   assert.deepEqual(writes, NPM_PACKAGES);
   assert.equal(time, 120_000);
-  assert.ok(
-    receipts.some((receipt) =>
-      receipt.every((entry) => entry.result === "accepted")
-    )
-  );
+  assert.ok(receipts.some((receipt) => receipt.every((entry) => entry.result === "accepted")));
   assert.ok(
     receipts.some(
-      (receipt) =>
-        receipt[0].result === "published" &&
-        receipt.at(-1).result === "accepted"
-    )
+      (receipt) => receipt[0].result === "published" && receipt.at(-1).result === "accepted",
+    ),
   );
   assert.ok(results.every((entry) => entry.result === "published"));
 });
@@ -832,10 +721,7 @@ test("five-minute processing timeout retains accepted receipts and resume never 
         time += milliseconds;
       },
       fetchImpl: async () => {
-        assert.ok(
-          time < 1_800_000,
-          "No request may start after the processing window."
-        );
+        assert.ok(time < 1_800_000, "No request may start after the processing window.");
         return { status: 404 };
       },
       run: (args) => {
@@ -845,7 +731,7 @@ test("five-minute processing timeout retains accepted receipts and resume never 
         receipt = value;
       },
     }),
-    /not visible after thirty minutes/
+    /not visible after thirty minutes/,
   );
   assert.equal(time, 1_800_000);
   assert.equal(writes.length, NPM_PACKAGES.length);
@@ -854,10 +740,7 @@ test("five-minute processing timeout retains accepted receipts and resume never 
   const results = await distributeNpm(candidates, {
     publish: true,
     priorResults: receipt,
-    run: () =>
-      assert.fail(
-        "Accepted archives must not be submitted again, even without a token."
-      ),
+    run: () => assert.fail("Accepted archives must not be submitted again, even without a token."),
     pause: async () => {},
     fetchImpl: async (url) => {
       if (++reads <= NPM_PACKAGES.length) return { status: 404 };
@@ -865,8 +748,7 @@ test("five-minute processing timeout retains accepted receipts and resume never 
       return {
         ok: true,
         status: 200,
-        json: async () =>
-          metadata(candidates.find((entry) => entry.name === name)),
+        json: async () => metadata(candidates.find((entry) => entry.name === name)),
       };
     },
   });
@@ -901,7 +783,7 @@ test("delayed registry mismatches and outages fail without retrying accepted wri
               }),
           };
         },
-      })
+      }),
     );
     assert.equal(writes, NPM_PACKAGES.length);
     assert.ok(receipt.every((entry) => entry.result === "accepted"));
@@ -923,17 +805,15 @@ test("publication receipts bind candidate and archive identity and persist accep
   await saved.record(states);
   saved = await npmPublicationRecorder(f.manifestFile, sourceCommit);
   assert.deepEqual(saved.priorResults, states);
-  await saved.record(
-    states.map((entry) => ({ ...entry, result: "published" }))
-  );
+  await saved.record(states.map((entry) => ({ ...entry, result: "published" })));
   assert.ok(
-    (
-      await npmPublicationRecorder(f.manifestFile, sourceCommit)
-    ).priorResults.every((entry) => entry.result === "published")
+    (await npmPublicationRecorder(f.manifestFile, sourceCommit)).priorResults.every(
+      (entry) => entry.result === "published",
+    ),
   );
   await assert.rejects(
     npmPublicationRecorder(f.manifestFile, "b".repeat(40)),
-    /different candidate/
+    /different candidate/,
   );
   for (const change of [
     { name: "@getpaseo/protocol" },
@@ -948,9 +828,8 @@ test("publication receipts bind candidate and archive identity and persist accep
       distributeNpm(candidates, {
         publish: true,
         priorResults: changed,
-        fetchImpl: () =>
-          assert.fail("Invalid receipt precedes registry queries."),
-      })
+        fetchImpl: () => assert.fail("Invalid receipt precedes registry queries."),
+      }),
     );
   }
   await writeFile(
@@ -962,21 +841,15 @@ test("publication receipts bind candidate and archive identity and persist accep
         .update(await readFile(f.manifestFile))
         .digest("hex"),
       packages: [],
-    })
+    }),
   );
   await assert.rejects(
     npmPublicationRecorder(f.manifestFile, sourceCommit),
-    /package count differs/
+    /package count differs/,
   );
   await saved.record(states);
-  await writeFile(
-    f.manifestFile,
-    (await readFile(f.manifestFile, "utf8")) + "\n"
-  );
-  await assert.rejects(
-    npmPublicationRecorder(f.manifestFile, sourceCommit),
-    /different candidate/
-  );
+  await writeFile(f.manifestFile, (await readFile(f.manifestFile, "utf8")) + "\n");
+  await assert.rejects(npmPublicationRecorder(f.manifestFile, sourceCommit), /different candidate/);
 });
 
 test("VSIX publication requires its owner readiness, credential and exact identity", async (t) => {
@@ -997,22 +870,17 @@ test("VSIX publication requires its owner readiness, credential and exact identi
       passed: true,
       identity: "lyrestudio.amble-studio",
       version: manifest.version,
-      sha256: createHash("sha256")
-        .update("checked producer fixture")
-        .digest("hex"),
-    })
+      sha256: createHash("sha256").update("checked producer fixture").digest("hex"),
+    }),
   );
   const candidate = await distributeVsix(root);
   assert.equal(candidate.vsix, vsix);
   const run = () => assert.fail("Deferred extension must not publish.");
   await assert.rejects(
     distributeVsix(root, { publish: true, tokenAvailable: true, run }),
-    /readiness/
+    /readiness/,
   );
-  await assert.rejects(
-    distributeVsix(root, { publish: true, ready: true, run }),
-    /OIDC token/
-  );
+  await assert.rejects(distributeVsix(root, { publish: true, ready: true, run }), /OIDC token/);
   let published;
   await distributeVsix(root, {
     publish: true,
@@ -1025,7 +893,7 @@ test("VSIX publication requires its owner readiness, credential and exact identi
   assert.equal(published, vsix);
   await writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ ...manifest, publisher: "other" })
+    JSON.stringify({ ...manifest, publisher: "other" }),
   );
   await assert.rejects(distributeVsix(root), /Unexpected Microsoft publisher/);
 });
@@ -1040,7 +908,7 @@ test("VSIX publication rejects missing, failed, mismatched and stale source audi
       publisher: "lyrestudio",
       name: "amble-studio",
       version: "0.1.0",
-    })
+    }),
   );
   const vsix = path.join(root, "artifacts", "amble-studio-0.1.0.vsix");
   await writeFile(vsix, "checked bytes");
@@ -1086,19 +954,12 @@ async function vsixFixture(t, name, { dependencies, version = "0.1.0" } = {}) {
   await writeFile(path.join(root, "package.json"), JSON.stringify(manifest));
   const vsix = path.join(root, "artifacts", `${name}-${version}.vsix`);
   await writeFile(vsix, `${name} checked bytes`);
-  const sha256 = createHash("sha256")
-    .update(`${name} checked bytes`)
-    .digest("hex");
+  const sha256 = createHash("sha256").update(`${name} checked bytes`).digest("hex");
   const identity = `lyrestudio.${name}`;
   // The Agents producer appends the receipt suffix; the Studio producer replaces `.vsix`.
   const audit =
-    name === "amble-agents"
-      ? `${vsix}.audit.json`
-      : vsix.replace(/\.vsix$/, ".audit.json");
-  await writeFile(
-    audit,
-    JSON.stringify({ passed: true, identity, version, sha256 })
-  );
+    name === "amble-agents" ? `${vsix}.audit.json` : vsix.replace(/\.vsix$/, ".audit.json");
+  await writeFile(audit, JSON.stringify({ passed: true, identity, version, sha256 }));
   return { root, vsix, audit, identity, version, sha256 };
 }
 
@@ -1125,7 +986,7 @@ test("unapproved extension names and changed dependency sets are rejected", asyn
   for (const name of ["amble-other", "constructor"])
     await assert.rejects(
       resolveVsix((await vsixFixture(t, name)).root),
-      /Unexpected Microsoft extension name/
+      /Unexpected Microsoft extension name/,
     );
   const missing = await vsixFixture(t, "amble-agents");
   await assert.rejects(resolveVsix(missing.root), /dependencies differ/);
@@ -1155,18 +1016,9 @@ test("a dependent extension publishes only after dependency-first installed acce
   assert.equal((await distributeVsix(agents.root)).vsix, agents.vsix);
   await assert.rejects(publish({ ready: false }), /readiness/);
   await assert.rejects(publish({ tokenAvailable: false }), /OIDC token/);
-  await assert.rejects(
-    publish({ dependency: undefined }),
-    /requires its verified dependency/
-  );
-  await assert.rejects(
-    publish({ dependency: agents.root }),
-    /Dependency candidate differs/
-  );
-  await assert.rejects(
-    publish(),
-    /Cross-extension installed acceptance is required/
-  );
+  await assert.rejects(publish({ dependency: undefined }), /requires its verified dependency/);
+  await assert.rejects(publish({ dependency: agents.root }), /Dependency candidate differs/);
+  await assert.rejects(publish(), /Cross-extension installed acceptance is required/);
   const entry = ({ identity, version, sha256 }) => ({
     identity,
     version,
@@ -1196,11 +1048,7 @@ test("a dependent extension publishes only after dependency-first installed acce
     await writeFile(file, JSON.stringify(changed));
     await assert.rejects(publish(), /installed acceptance/i);
   }
-  assert.deepEqual(
-    published,
-    [],
-    "No unaccepted candidate may reach publication."
-  );
+  assert.deepEqual(published, [], "No unaccepted candidate may reach publication.");
   await writeFile(file, JSON.stringify(receipt));
   await publish();
   assert.deepEqual(published, [agents.vsix]);
@@ -1214,7 +1062,7 @@ test("a dependent extension publishes only after dependency-first installed acce
   assert.deepEqual(published, [agents.vsix, studio.vsix]);
   await assert.rejects(
     distributeVsix(studio.root, { dependency: agents.root }),
-    /declares no extension dependency/
+    /declares no extension dependency/,
   );
 });
 
@@ -1231,19 +1079,11 @@ test("a Marketplace publication attempt is recorded first and never repeated in 
         throw new Error("uncertain result");
       },
     }),
-    /uncertain result/
+    /uncertain result/,
   );
-  assert.deepEqual(
-    seen,
-    ["attempting"],
-    "The attempt is recorded before the write."
-  );
+  assert.deepEqual(seen, ["attempting"], "The attempt is recorded before the write.");
   const stored = JSON.parse(await readFile(record, "utf8"));
-  assert.equal(
-    stored.status,
-    "attempting",
-    "An uncertain result is never recorded as accepted."
-  );
+  assert.equal(stored.status, "attempting", "An uncertain result is never recorded as accepted.");
   assert.deepEqual(
     {
       identity: stored.identity,
@@ -1254,19 +1094,19 @@ test("a Marketplace publication attempt is recorded first and never repeated in 
       identity: studio.identity,
       version: studio.version,
       sha256: studio.sha256,
-    }
+    },
   );
   await assert.rejects(
     distributeVsix(studio.root, {
       ...options,
       run: () => assert.fail("A recorded attempt must not be republished."),
     }),
-    /already records a publication attempt/
+    /already records a publication attempt/,
   );
   const clean = await vsixFixture(t, "amble-studio");
   await distributeVsix(clean.root, { ...options, run: () => {} });
   const accepted = JSON.parse(
-    await readFile(clean.vsix.replace(/\.vsix$/, ".publication.json"), "utf8")
+    await readFile(clean.vsix.replace(/\.vsix$/, ".publication.json"), "utf8"),
   );
   assert.equal(accepted.status, "accepted");
   const candidate = await vsixFixture(t, "amble-studio");
@@ -1274,16 +1114,13 @@ test("a Marketplace publication attempt is recorded first and never repeated in 
   await assert.rejects(
     readFile(candidate.vsix.replace(/\.vsix$/, ".publication.json")),
     /ENOENT/,
-    "A private candidate check records no publication."
+    "A private candidate check records no publication.",
   );
 });
 
 test("the installed-pair producer extends the existing test:extension route without a manual receipt", () => {
   const read = (file) =>
-    readFileSync(
-      new URL(`../app/packages/vscode/${file}`, import.meta.url),
-      "utf8"
-    );
+    readFileSync(new URL(`../app/packages/vscode/${file}`, import.meta.url), "utf8");
   const driver = read("scripts/test-extension.mjs");
   const entry = read("src/extension-tests.ts");
   const pair = read("src/extension-pair-tests.ts");
@@ -1291,32 +1128,22 @@ test("the installed-pair producer extends the existing test:extension route with
   assert.ok(run > 0 && driver.includes('"--agents-vsix"'));
   assert.ok(
     driver.includes("[vsix, agentsVsix].filter(Boolean)"),
-    "Studio is installed before Amble Agents."
+    "Studio is installed before Amble Agents.",
   );
-  assert.ok(
-    driver.includes('agentsVsix?.replace(/\\.vsix$/, ".installed.json")')
-  );
+  assert.ok(driver.includes('agentsVsix?.replace(/\\.vsix$/, ".installed.json")'));
   assert.ok(
     driver.indexOf('"cross-extension-installed"') > run,
-    "The receipt is written only after the installed run resolved."
+    "The receipt is written only after the installed run resolved.",
   );
-  assert.ok(
-    !driver.slice(0, run).includes("passed: true"),
-    "No pass is declared before the run."
-  );
+  assert.ok(!driver.slice(0, run).includes("passed: true"), "No pass is declared before the run.");
   for (const key of ["hostBackedSharedConnection", "checks: observed.checks"])
     assert.ok(driver.includes(key), `Receipt records ${key}.`);
-  assert.ok(
-    entry.includes("AMBLE_VSCODE_PAIR_TEST") && entry.includes("runPair")
-  );
+  assert.ok(entry.includes("AMBLE_VSCODE_PAIR_TEST") && entry.includes("runPair"));
   for (const name of PAIR_ACCEPTANCE_CHECKS)
-    assert.ok(
-      pair.includes(`checks.push("${name}")`),
-      `${name} is produced by the pair run.`
-    );
+    assert.ok(pair.includes(`checks.push("${name}")`), `${name} is produced by the pair run.`);
   assert.ok(
     pair.includes("extensionDependencies"),
-    "Dependency declaration is observed installed."
+    "Dependency declaration is observed installed.",
   );
 });
 
@@ -1324,14 +1151,11 @@ test("both distribution entry points require shared qualification and desktop pu
   const desktop = workflow("foundation-desktop-release");
   const manual = workflow("foundation-distribution-release");
   for (const caller of [desktop, manual]) {
-    assert.equal(
-      caller.jobs["release-checks"].uses,
-      "./.github/workflows/release-checks.yml"
-    );
+    assert.equal(caller.jobs["release-checks"].uses, "./.github/workflows/release-checks.yml");
     assert.ok(caller.jobs.distribution.needs.includes("release-checks"));
     assert.equal(
       caller.jobs.distribution.uses,
-      "./.github/workflows/foundation-distribution-artifacts.yml"
+      "./.github/workflows/foundation-distribution-artifacts.yml",
     );
   }
   assert.ok(desktop.jobs.distribution.needs.includes("publish"));
@@ -1344,18 +1168,12 @@ test("both distribution entry points require shared qualification and desktop pu
 });
 
 test("the manual gate admits private extension checks while denying unready publication", async (t) => {
-  const root = await mkdtemp(
-    path.join(os.tmpdir(), "amble-distribution-gate-")
-  );
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-distribution-gate-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const body = workflow("foundation-distribution-release").jobs.verify.steps[0]
-    .run;
+  const body = workflow("foundation-distribution-release").jobs.verify.steps[0].run;
   const bash =
     process.platform === "win32"
-      ? path.join(
-          process.env.ProgramFiles ?? "C:/Program Files",
-          "Git/bin/bash.exe"
-        )
+      ? path.join(process.env.ProgramFiles ?? "C:/Program Files", "Git/bin/bash.exe")
       : "bash";
   const evaluate = (overrides) =>
     spawnSync(bash, ["-c", body], {
@@ -1377,20 +1195,13 @@ test("the manual gate admits private extension checks while denying unready publ
   assert.equal(evaluate({ NPM: "false" }).status, 1);
   assert.equal(evaluate({ NPM: "false", VSCODE_READY: "true" }).status, 0);
   assert.equal(evaluate({ NPM: "false", VSCODE: "false" }).status, 1);
+  assert.equal(evaluate({ PUBLISH: "false", GITHUB_REF: "refs/heads/main" }).status, 0);
   assert.equal(
-    evaluate({ PUBLISH: "false", GITHUB_REF: "refs/heads/main" }).status,
-    0
-  );
-  assert.equal(
-    evaluate({ PUBLISH: "false", NPM: "false", GITHUB_REF: "refs/heads/main" })
-      .status,
+    evaluate({ PUBLISH: "false", NPM: "false", GITHUB_REF: "refs/heads/main" }).status,
     0,
-    "A private VSIX check must work before Marketplace readiness."
+    "A private VSIX check must work before Marketplace readiness.",
   );
-  assert.equal(
-    evaluate({ GITHUB_REF: "refs/tags/distribution-v0.1.7-test.2" }).status,
-    0
-  );
+  assert.equal(evaluate({ GITHUB_REF: "refs/tags/distribution-v0.1.7-test.2" }).status, 0);
 });
 
 test("producer uses source contracts and credentials only after installation and acceptance", () => {
@@ -1398,52 +1209,34 @@ test("producer uses source contracts and credentials only after installation and
   assert.equal(
     producer.on.workflow_dispatch,
     undefined,
-    "Producer is only called by guarded workflows."
+    "Producer is only called by guarded workflows.",
   );
   const npm = producer.jobs.npm;
   const vscode = producer.jobs.vscode;
-  assert.equal(
-    npm["runs-on"],
-    "windows-2025",
-    "Keep the qualified Windows native CLI helpers."
-  );
+  assert.equal(npm["runs-on"], "windows-2025", "Keep the qualified Windows native CLI helpers.");
   assert.equal(npm.defaults.run.shell, "bash");
   assert.equal(npm.environment, "${{ inputs.publish && 'npm-release' || '' }}");
   assert.ok(vscode.if.includes("vars.AMBLE_VSCODE_RELEASE_READY == 'true'"));
   assert.ok(vscode.if.includes("!inputs.publish ||"));
-  assert.equal(
-    vscode.environment,
-    "${{ inputs.publish && 'vscode-release' || '' }}"
-  );
+  assert.equal(vscode.environment, "${{ inputs.publish && 'vscode-release' || '' }}");
   assert.equal(npm.concurrency["cancel-in-progress"], false);
   const npmPublish = npm.steps.find((step) => step.env?.NODE_AUTH_TOKEN);
-  const smokeIndex = npm.steps.findIndex((step) =>
-    step.run?.includes("smoke-foundation-cli.mjs")
-  );
+  const smokeIndex = npm.steps.findIndex((step) => step.run?.includes("smoke-foundation-cli.mjs"));
   assert.ok(smokeIndex > 0 && npm.steps.indexOf(npmPublish) > smokeIndex);
   assert.equal(npmPublish.if, "inputs.publish");
   assert.equal(npmPublish.env.NODE_AUTH_TOKEN, "${{ secrets.NPM_TOKEN }}");
-  assert.match(
-    npmPublish.run,
-    /--acceptance "\$RUNNER_TEMP\/npm-cli\/acceptance"/
-  );
-  const npmUpload = npm.steps.find((step) =>
-    step.uses?.startsWith("actions/upload-artifact@")
-  );
+  assert.match(npmPublish.run, /--acceptance "\$RUNNER_TEMP\/npm-cli\/acceptance"/);
+  const npmUpload = npm.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(npmUpload.if, "always()");
   assert.match(npmUpload.with.path, /npm-cli\/npm-publication\.json/);
   assert.ok(
-    npm.steps.some(
-      (step) => step.run?.includes("--acceptance") && !step.env?.NODE_AUTH_TOKEN
-    )
+    npm.steps.some((step) => step.run?.includes("--acceptance") && !step.env?.NODE_AUTH_TOKEN),
   );
-  const vscodePublish = vscode.steps.find(
-    (step) => step.env?.AMBLE_VSCODE_RELEASE_READY
-  );
+  const vscodePublish = vscode.steps.find((step) => step.env?.AMBLE_VSCODE_RELEASE_READY);
   assert.equal(vscodePublish.if, "inputs.publish");
   assert.equal(
     vscodePublish.env.AMBLE_VSCODE_RELEASE_READY,
-    "${{ vars.AMBLE_VSCODE_RELEASE_READY }}"
+    "${{ vars.AMBLE_VSCODE_RELEASE_READY }}",
   );
   for (const job of [npm, vscode]) {
     assert.equal(job.steps[0].with.ref, "${{ github.sha }}");
@@ -1454,26 +1247,17 @@ test("producer uses source contracts and credentials only after installation and
 
 test("the npm producer prepares the qualified web UI after compilation and before archive staging", () => {
   const steps = workflow("foundation-distribution-artifacts").jobs.npm.steps;
-  const compile = steps.findIndex(
-    (step) => step.run === "npm --prefix app run build:server:clean"
-  );
+  const compile = steps.findIndex((step) => step.run === "npm --prefix app run build:server:clean");
   const prepare = steps.findIndex((step) =>
-    step.run?.includes("prepare-foundation-cli-web-ui.mjs")
+    step.run?.includes("prepare-foundation-cli-web-ui.mjs"),
   );
-  const pack = steps.findIndex((step) =>
-    step.run?.includes("scripts/package-foundation-cli.mjs")
-  );
+  const pack = steps.findIndex((step) => step.run?.includes("scripts/package-foundation-cli.mjs"));
   assert.ok(compile >= 0 && prepare > compile && pack > prepare);
   assert.match(steps[pack].run, /amble-version\.json/);
   assert.match(steps[pack].run, /--release-version "\$release_version"/);
-  assert.match(
-    steps[prepare].run,
-    /--foundation app --output "\$RUNNER_TEMP\/npm-cli-web-ui"/
-  );
+  assert.match(steps[prepare].run, /--foundation app --output "\$RUNNER_TEMP\/npm-cli-web-ui"/);
   assert.equal(steps[prepare].env?.NODE_AUTH_TOKEN, undefined);
-  const uploaded = steps.find((step) =>
-    step.uses?.startsWith("actions/upload-artifact@")
-  );
+  const uploaded = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(uploaded.if, "always()");
   assert.match(uploaded.with.path, /npm-cli-web-ui\/\*\.json/);
 });
@@ -1499,151 +1283,87 @@ test("extension checks prepare its browser toolchain and require source and exac
   assert.match(steps[chromium].run, /apt-get install -y xauth libgtk-3-0t64/);
   assert.match(
     steps[chromium].run,
-    /node app\/packages\/vscode\/node_modules\/playwright\/cli\.js install/
+    /node app\/packages\/vscode\/node_modules\/playwright\/cli\.js install/,
   );
   assert.ok(build > check && activation > build && pack > activation);
   assert.ok(identity > pack && installed > identity && publication > installed);
   assert.match(
     steps[activation].run,
-    /^xvfb-run -a npm --prefix app\/packages\/vscode run test:extension$/
+    /^xvfb-run -a npm --prefix app\/packages\/vscode run test:extension$/,
   );
-  assert.equal(
-    steps[installed].env.AMBLE_VSCODE_CANDIDATE,
-    "${{ steps.extension.outputs.vsix }}"
-  );
+  assert.equal(steps[installed].env.AMBLE_VSCODE_CANDIDATE, "${{ steps.extension.outputs.vsix }}");
   assert.equal(
     steps[installed].run,
-    'xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE"'
+    'xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE"',
   );
-  const upload = steps.find((step) =>
-    step.uses?.startsWith("actions/upload-artifact@")
-  );
+  const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.match(upload.with.path, /steps\.extension\.outputs\.audit/);
   for (const step of steps.slice(0, publication))
     assert.equal(
       step.env?.VSCE_PAT,
       undefined,
-      "Installation and activation receive no publication token."
+      "Installation and activation receive no publication token.",
     );
 });
 
 test("the extension producer verifies both candidates and publishes the dependency first", () => {
   const { steps } = workflow("foundation-distribution-artifacts").jobs.vscode;
   const at = (text) => steps.findIndex((step) => step.run?.includes(text));
-  const setup = steps.find((step) =>
-    step.uses?.startsWith("actions/setup-node@")
-  );
-  assert.match(
-    setup.with["cache-dependency-path"],
-    /vscode-agents\/package-lock\.json/
-  );
+  const setup = steps.find((step) => step.uses?.startsWith("actions/setup-node@"));
+  assert.match(setup.with["cache-dependency-path"], /vscode-agents\/package-lock\.json/);
   const studioInstall = at("npm --prefix app/packages/vscode ci");
-  const agentsInstall = at(
-    "npm --prefix app/packages/vscode-agents ci --ignore-scripts"
-  );
+  const agentsInstall = at("npm --prefix app/packages/vscode-agents ci --ignore-scripts");
   const chromium = at("cli.js install --with-deps chromium");
   const installed = at("test:extension -- --vsix");
   const agentsCheck = at("npm --prefix app/packages/vscode-agents run check");
-  const agentsPackage = at(
-    "npm --prefix app/packages/vscode-agents run package"
-  );
+  const agentsPackage = at("npm --prefix app/packages/vscode-agents run package");
   const agentsValidate = at("vscode --extension app/packages/vscode-agents >>");
   const pair = at("--agents-vsix");
-  const gate = steps.findIndex((step) =>
-    step.run?.endsWith("--dependency app/packages/vscode")
-  );
+  const gate = steps.findIndex((step) => step.run?.endsWith("--dependency app/packages/vscode"));
   const studioPublish = at("vscode --extension app/packages/vscode --publish");
   const agentsPublish = at(
-    "vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish"
+    "vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish",
   );
   assert.match(steps[agentsInstall].run, /--workspaces=false/);
   assert.ok(agentsInstall > studioInstall && chromium > agentsInstall);
   assert.ok(
-    agentsCheck > installed &&
-      agentsPackage > agentsCheck &&
-      agentsValidate > agentsPackage
+    agentsCheck > installed && agentsPackage > agentsCheck && agentsValidate > agentsPackage,
   );
   assert.ok(pair > agentsValidate && gate > pair && studioPublish > gate);
   assert.ok(agentsPublish > studioPublish);
   assert.equal(
     steps[pair].run,
-    'xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE" --agents-vsix "$AMBLE_AGENTS_CANDIDATE"'
+    'xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE" --agents-vsix "$AMBLE_AGENTS_CANDIDATE"',
   );
-  assert.equal(
-    steps[pair].env.AMBLE_VSCODE_CANDIDATE,
-    "${{ steps.extension.outputs.vsix }}"
-  );
-  assert.equal(
-    steps[pair].env.AMBLE_AGENTS_CANDIDATE,
-    "${{ steps.agents.outputs.vsix }}"
-  );
-  assert.equal(
-    steps[pair].if,
-    undefined,
-    "Private candidates run the installed pair too."
-  );
-  assert.equal(
-    workflow("foundation-distribution-artifacts").jobs.vscode[
-      "timeout-minutes"
-    ],
-    20
-  );
+  assert.equal(steps[pair].env.AMBLE_VSCODE_CANDIDATE, "${{ steps.extension.outputs.vsix }}");
+  assert.equal(steps[pair].env.AMBLE_AGENTS_CANDIDATE, "${{ steps.agents.outputs.vsix }}");
+  assert.equal(steps[pair].if, undefined, "Private candidates run the installed pair too.");
+  assert.equal(workflow("foundation-distribution-artifacts").jobs.vscode["timeout-minutes"], 20);
   assert.equal(steps[gate].if, "inputs.publish");
-  assert.equal(
-    steps[gate].env,
-    undefined,
-    "The acceptance gate receives no publication token."
-  );
+  assert.equal(steps[gate].env, undefined, "The acceptance gate receives no publication token.");
   assert.equal(steps[agentsPublish].if, "inputs.publish");
   assert.equal(vsJobPermissions()["id-token"], "write");
-  assert.ok(
-    !JSON.stringify(steps).includes("VSCE_PAT"),
-    "No stored Marketplace token."
-  );
+  assert.ok(!JSON.stringify(steps).includes("VSCE_PAT"), "No stored Marketplace token.");
   assert.equal(
     steps[agentsPublish].env.AMBLE_VSCODE_RELEASE_READY,
-    "${{ vars.AMBLE_VSCODE_RELEASE_READY }}"
+    "${{ vars.AMBLE_VSCODE_RELEASE_READY }}",
   );
   for (const step of steps.slice(0, studioPublish))
-    assert.equal(
-      step.env?.VSCE_PAT,
-      undefined,
-      "No token reaches checks or the acceptance gate."
-    );
+    assert.equal(step.env?.VSCE_PAT, undefined, "No token reaches checks or the acceptance gate.");
   // Agents has no Extension Host script of its own; the pair run through Studio's is its test.
-  assert.ok(
-    !steps.some((step) =>
-      step.run?.includes("vscode-agents run test:extension")
-    )
-  );
-  const uploads = steps.filter((step) =>
-    step.uses?.startsWith("actions/upload-artifact@")
-  );
+  assert.ok(!steps.some((step) => step.run?.includes("vscode-agents run test:extension")));
+  const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(uploads.length, 3);
   assert.match(uploads[1].with.name, /^vscode-agents-/);
   assert.match(uploads[1].with.path, /steps\.agents\.outputs\.audit/);
-  assert.match(
-    uploads[1].with.path,
-    /vscode-agents\/artifacts\/\*\.installed\.json/
-  );
-  assert.ok(
-    steps.indexOf(uploads[1]) > pair,
-    "The upload retains the receipt the pair run wrote."
-  );
+  assert.match(uploads[1].with.path, /vscode-agents\/artifacts\/\*\.installed\.json/);
+  assert.ok(steps.indexOf(uploads[1]) > pair, "The upload retains the receipt the pair run wrote.");
   assert.match(uploads[2].with.name, /^vscode-publication-/);
   assert.equal(uploads[2].if, "always() && inputs.publish");
   assert.equal(uploads[2].with["if-no-files-found"], "ignore");
-  assert.ok(
-    steps.indexOf(uploads[2]) > agentsPublish,
-    "Records are retained after any attempt."
-  );
-  const report = steps.find((step) =>
-    step.run?.includes("GITHUB_STEP_SUMMARY")
-  );
+  assert.ok(steps.indexOf(uploads[2]) > agentsPublish, "Records are retained after any attempt.");
+  const report = steps.find((step) => step.run?.includes("GITHUB_STEP_SUMMARY"));
   assert.equal(report.if, "${{ !inputs.publish }}");
   assert.match(report.run, /installed together in an isolated VS Code/);
-  assert.match(
-    report.run,
-    /real scratch host was not run here and remains an owner gate/
-  );
+  assert.match(report.run, /real scratch host was not run here and remains an owner gate/);
 });
