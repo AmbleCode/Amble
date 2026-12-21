@@ -168,6 +168,7 @@ function createScheduleService(options: TestScheduleServiceOptions): ScheduleSer
           findWorkspaceIdForCwd: async (cwd) =>
             Array.from(workspaces.values()).find((workspace) => workspace.cwd === cwd)
               ?.workspaceId ?? null,
+          hasSkippedWorkspaceRecords: async () => false,
           listActiveWorkspaces,
           archiveWorkspaceRecord: async (id) => {
             const workspace = workspaces.get(id);
@@ -269,6 +270,7 @@ async function createRegistryBackedScheduleWorkspaceDeps(rootDir: string): Promi
               agentStorage,
               findWorkspaceIdForCwd: async (cwd) =>
                 resolveWorkspaceIdForPath(cwd, await workspaceRegistry.listAll()),
+              hasSkippedWorkspaceRecords: async () => false,
               listActiveWorkspaces: async () =>
                 (await workspaceRegistry.listAll())
                   .filter((workspace) => !workspace.archivedAt)
