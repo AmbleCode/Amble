@@ -1,0 +1,136 @@
+name: Release preflight
+
+# Runs on every release branch so that what only the release workflows exercised
+# (add-on pins, the Play counter, the native iOS build, the npm and VS Code
+# packages) fails here, before anything is tagged.
+on:
+  push:
+    branches: ['release/**']
+  pull_request:
+    paths: ['.github/workflows/release-preflight.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inputs:
+    name: Versions, store counter and add-on downloads
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Require aligned versions
+        run: node scripts/bump-foundation-version.mjs --check
+      - name: Require a Play counter above the previous release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./app/packages/app/amble-version.json').version")"
+          previous="$(git tag --list 'desktop-v*' --sort=-v:refname | grep -E '^desktop-v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "desktop-v$version" | head -n 1)"
+          echo "Comparing with $previous"
+          BEFORE_SHA="$(git rev-parse "$previous^{commit}")" GITHUB_EVENT_NAME=push node scripts/mobile-release.mjs plan
+      - name: Require every add-on download to match its pin and acceptance record
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./app/packages/app/amble-version.json').version")"
+          node scripts/check-built-extension-catalog.mjs
+          python3 -B scripts/built-extension-delivery/release.py prepare --version "$version" --output "$RUNNER_TEMP/extensions"
+          python3 -B scripts/built-extension-delivery/release.py check --version "$version" --prepared "$RUNNER_TEMP/extensions"
+      - name: Test the release scripts
+        run: node --test scripts/mobile-release.test.mjs scripts/android-release-preflight.test.mjs
+
+  packages:
+    name: npm and VS Code dry run
+    if: github.repository == 'AmbleCode/Amble'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/foundation-distribution-artifacts.yml
+    with:
+      publish: false
+
+  ios:
+    name: iOS native build, unsigned
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW: '1'
+      EXPO_NO_TELEMETRY: '1'
+      COCOAPODS_DISABLE_STATS: 'true'
+      # The same native features a version-bump release turns on.
+      LYRE_WATCH_COMPANION: '1'
+      LYRE_WIDGETS: '1'
+      LYRE_BOT_CALLS: '1'
+      LYRE_SHARE_IN: '1'
+      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      BUNDLE_GEMFILE: ${{ github.workspace }}/config/apple/Gemfile
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.4.5'
+          bundler: '2.6.9'
+      - name: Install CocoaPods and the locked app dependencies
+        run: |
+          set -euo pipefail
+          echo "DEVELOPER_DIR=$AMBLE_IOS_DEVELOPER_DIR" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$RUNNER_TEMP/amble-ruby-gems" >> "$GITHUB_ENV"
+          export BUNDLE_PATH="$RUNNER_TEMP/amble-ruby-gems"
+          bundle install --jobs 4 --retry 0
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          cd app
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE"
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')")
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps
+      - name: Generate the project and require the committed Podfile.lock
+        working-directory: app/packages/app
+        run: |
+          set -euo pipefail
+          npx --no-install expo prebuild --platform ios --clean --no-install
+          cp "$GITHUB_WORKSPACE/config/apple/Podfile.lock" ios/Podfile.lock
+          cd ios
+          bundle exec pod install --deployment
+          cmp Podfile.lock "$GITHUB_WORKSPACE/config/apple/Podfile.lock"
+          node "$GITHUB_WORKSPACE/scripts/verify-foundation-ios-native-graph.mjs" .
+      - name: Compile without signing
+        run: |
+          set -euo pipefail
+          app_root="$(cd app/packages/app && pwd -P)"
+          NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace "$app_root/ios/Amble.xcworkspace" -scheme Amble \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/amble-ios-derived" -jobs 4 -quiet \
+            CODE_SIGNING_ALLOWED=NO ENTRY_FILE="$app_root/index.ts" build
