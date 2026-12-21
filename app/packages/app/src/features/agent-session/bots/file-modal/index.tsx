@@ -75,7 +75,10 @@ export function useBotsFileModal(input: {
     <AdaptiveModalSheet
       visible
       onClose={close}
-      header={{ title: fileName, subtitle: location ? <SheetHeaderSubtitle text={location.path} /> : undefined }}
+      header={{
+        title: fileName,
+        subtitle: location ? <SheetHeaderSubtitle text={location.path} /> : undefined,
+      }}
       desktopMaxWidth={960}
       desktopHeight="85%"
       scrollable={false}
