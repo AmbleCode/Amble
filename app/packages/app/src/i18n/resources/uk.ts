@@ -4,6 +4,7 @@ import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -186,6 +187,7 @@ const ukBase = {
   computerUseBots: computerUseBotsResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsHandoffRules: botsHandoffRulesResources["uk"],

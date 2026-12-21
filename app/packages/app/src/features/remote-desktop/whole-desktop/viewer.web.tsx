@@ -46,6 +46,7 @@ import {
 } from "@/features/agent-session/agent-desktop-preview";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
+import { AgentVoiceOverlay, useViewerAgentContext } from "@/features/remote-desktop/agent-voice";
 import {
   DesktopKeyBar,
   DesktopKeyboardTools,
@@ -1671,6 +1672,7 @@ function DesktopViewerForHost({
     setInputSuspended.current(!panelActive);
   }, [panelActive]);
 
+  const voiceContextAgent = useViewerAgentContext(serverId, watch?.agentId, agentReturn.target);
   const returnToAgent = useCallback(() => {
     // A retained but hidden viewer, and a viewer that has already unmounted, must
     // not move the person out of the tab they are now reading.
@@ -2407,6 +2409,14 @@ function DesktopViewerForHost({
             showStats={showStats}
             showCompactStats={showCompactStats}
             showWarnings={showWarnings}
+          />
+        )}
+        {!viewerClient && (
+          <AgentVoiceOverlay
+            viewedServerId={serverId}
+            contextAgent={voiceContextAgent}
+            active={panelActive}
+            pickerAvailable={!fullscreenActive}
           />
         )}
         {!live && (

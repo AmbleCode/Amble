@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -56,6 +57,7 @@ export const arLocalePorted = {
   computerUseBots: computerUseBotsResources["ar"],
   talkControl: talkControlResources["ar"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ar"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ar"],
   botsApprovalCard: botsApprovalCardResources["ar"],
   botsHandoffCard: botsHandoffCardResources["ar"],
   botsHandoffRules: botsHandoffRulesResources["ar"],

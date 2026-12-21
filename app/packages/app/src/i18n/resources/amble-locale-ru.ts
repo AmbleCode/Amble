@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -56,6 +57,7 @@ export const ruLocalePorted = {
   computerUseBots: computerUseBotsResources["ru"],
   talkControl: talkControlResources["ru"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ru"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ru"],
   botsApprovalCard: botsApprovalCardResources["ru"],
   botsHandoffCard: botsHandoffCardResources["ru"],
   botsHandoffRules: botsHandoffRulesResources["ru"],

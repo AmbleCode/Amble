@@ -168,6 +168,7 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.

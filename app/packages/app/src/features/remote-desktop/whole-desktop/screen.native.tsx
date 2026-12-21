@@ -210,6 +210,7 @@ export function RemoteDesktopScreen({
             switchScopeKey={JSON.stringify([serverId, returnTarget])}
             onStop={stop}
             watch={watch}
+            returnTarget={returnTarget}
           />
         )}
         {appSource && (

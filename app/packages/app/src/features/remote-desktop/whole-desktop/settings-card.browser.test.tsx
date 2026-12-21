@@ -4,6 +4,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 vi.mock("@/projects/host-projects", () => ({

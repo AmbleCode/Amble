@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -56,6 +57,7 @@ export const jaLocalePorted = {
   computerUseBots: computerUseBotsResources["ja"],
   talkControl: talkControlResources["ja"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ja"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ja"],
   botsApprovalCard: botsApprovalCardResources["ja"],
   botsHandoffCard: botsHandoffCardResources["ja"],
   botsHandoffRules: botsHandoffRulesResources["ja"],

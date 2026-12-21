@@ -12,6 +12,8 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import {
+  ArrowDown,
+  ArrowUp,
   Maximize,
   Minus,
   MonitorX,
@@ -19,6 +21,7 @@ import {
   Plus,
   RefreshCw,
   Scan,
+  X,
 } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -81,6 +84,8 @@ import {
 } from "@/features/agent-session/agent-desktop-preview";
 import { nativeStyles } from "./native-styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
+import { AgentVoiceOverlay, useViewerAgentContext } from "@/features/remote-desktop/agent-voice";
+import type { DesktopAgentReturnTarget } from "./agent-return-target";
 import { createCommittedTextAction, type TextInputAdmission } from "./committed-text";
 import { registerDesktopFocusView } from "@/features/agent-session/view-focus";
 import { createNativeViewFocusBridge } from "./native-view-focus";
@@ -213,18 +218,24 @@ function DesktopVideoPreferenceOption({
 
 function DesktopScrollButton({
   label,
+  icon,
   steps,
   onScroll,
 }: {
   label: string;
+  icon: typeof ArrowUp;
   steps: number;
   onScroll(steps: number): void;
 }) {
   const press = useCallback(() => onScroll(steps), [onScroll, steps]);
   return (
-    <Button size="sm" variant="outline" onPress={press}>
-      {label}
-    </Button>
+    <Button
+      size="sm"
+      variant="outline"
+      onPress={press}
+      leftIcon={icon}
+      accessibilityLabel={label}
+    />
   );
 }
 
@@ -294,6 +305,7 @@ export function DesktopViewer({
   embedded = false,
   hostPlatform,
   watch,
+  returnTarget,
 }: {
   serverId: string;
   title: string;
@@ -309,7 +321,10 @@ export function DesktopViewer({
   /** The computer's operating system, when known: a Mac pastes with Command. */
   hostPlatform?: string | null;
   watch?: DesktopWatch;
+  /** The chat tab this viewer was opened from, when there is one. */
+  returnTarget?: DesktopAgentReturnTarget | null;
 }) {
+  const voiceContextAgent = useViewerAgentContext(serverId, watch?.agentId, returnTarget);
   const client = useHostRuntimeClient(serverId);
   const previewActivity = useStableEvent(usePreviewActivity());
   const connected = useHostRuntimeIsConnected(serverId);
@@ -1659,7 +1674,7 @@ export function DesktopViewer({
         </View>
         {consented && (
           <View style={nativeStyles.viewingControls} testID="whole-desktop-native-viewing-controls">
-            <Button size="md" variant="outline" onPress={toggleControl} disabled={!controlAllowed}>
+            <Button size="sm" variant="outline" onPress={toggleControl} disabled={!controlAllowed}>
               {control ? "View only" : "Take control"}
             </Button>
             {!controlAllowed ? (
@@ -1696,9 +1711,8 @@ export function DesktopViewer({
               onPress={enterFullscreen}
               leftIcon={Maximize}
               disabled={!connected || !client || Boolean(error)}
-            >
-              Full screen
-            </Button>
+              accessibilityLabel="Full screen"
+            />
           </View>
         )}
       </ViewSwitchGesture>
@@ -1755,7 +1769,7 @@ export function DesktopViewer({
       {consented && connected && client && (
         <>
           {screens.length > 1 && (
-            <View style={[nativeStyles.actions, fullscreenActive && nativeStyles.hidden]}>
+            <View style={[nativeStyles.screenRow, fullscreenActive && nativeStyles.hidden]}>
               {screens.map((screen) => (
                 <DesktopScreenOption
                   key={screen.id}
@@ -1789,9 +1803,11 @@ export function DesktopViewer({
                 {error}
               </Text>
             )}
-            {!error && !live && <Text style={nativeStyles.text}>Connecting to the desktop…</Text>}
+            {!error && !live && (
+              <Text style={nativeStyles.stageText}>Connecting to the desktop…</Text>
+            )}
             {live && inputProtected && (
-              <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
+              <Text style={nativeStyles.stageText} accessibilityLiveRegion="polite">
                 Windows is protecting this window. Remote input can’t reach it; answer it at the
                 computer.
               </Text>
@@ -1801,9 +1817,15 @@ export function DesktopViewer({
                 <CompactDesktopPerformance metrics={metrics} />
               </View>
             )}
+            <AgentVoiceOverlay
+              viewedServerId={serverId}
+              contextAgent={voiceContextAgent}
+              active={active}
+              pickerAvailable
+            />
           </View>
           {live && !fullscreenActive && (
-            <Text style={nativeStyles.text} accessibilityLabel="Screen sharing is active">
+            <Text style={nativeStyles.liveStatus} accessibilityLabel="Screen sharing is active">
               {reconnecting && "Reconnecting…"}
               {!reconnecting && control && "Live · Control"}
               {!reconnecting && !control && "Live · View only"}
@@ -1850,7 +1872,7 @@ export function DesktopViewer({
             />
           )}
           {control && live && (
-            <View style={[nativeStyles.actions, fullscreenActive && nativeStyles.hidden]}>
+            <View style={[nativeStyles.textRow, fullscreenActive && nativeStyles.hidden]}>
               <EditingTextInput
                 key={`${pageGeneration.current.number}:${editorRevision}`}
                 ref={draftInputRef}
@@ -1875,12 +1897,19 @@ export function DesktopViewer({
               </Button>
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 onPress={clearDraft}
                 disabled={textPending || !draft}
-              >
-                Clear draft
-              </Button>
+                leftIcon={X}
+                accessibilityLabel="Clear draft"
+              />
+              <DesktopScrollButton label="Scroll up" icon={ArrowUp} steps={3} onScroll={scroll} />
+              <DesktopScrollButton
+                label="Scroll down"
+                icon={ArrowDown}
+                steps={-3}
+                onScroll={scroll}
+              />
               {!textInput && (
                 <Text style={nativeStyles.text}>This host does not support committed text.</Text>
               )}
@@ -1889,8 +1918,6 @@ export function DesktopViewer({
                   {textFeedback}
                 </Text>
               )}
-              <DesktopScrollButton label="Scroll up" steps={3} onScroll={scroll} />
-              <DesktopScrollButton label="Scroll down" steps={-3} onScroll={scroll} />
             </View>
           )}
           <DesktopKeyboardTools

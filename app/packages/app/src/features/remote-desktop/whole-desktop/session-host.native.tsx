@@ -126,6 +126,7 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
           onSessionOpen={onSessionOpen}
           onSessionEnded={onSessionEnded}
           watch={watch}
+          returnTarget={session.returnTarget}
         />
       </HostIdlePreview>
     </View>
