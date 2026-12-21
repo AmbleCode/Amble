@@ -10200,6 +10200,7 @@ export class Session {
         throw new Error(`Working directory does not exist or is not a directory: ${requestedCwd}`);
       }
       this.validatePublicAgentWorkspaceIntent(msg);
+      this.botsCreation.assertChat(msg);
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
