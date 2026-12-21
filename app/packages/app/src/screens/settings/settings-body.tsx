@@ -111,6 +111,7 @@ import {
   SECTION_REDIRECT_FALLBACK,
 } from "@/screens/settings/section-availability";
 import { SIDEBAR_SECTION_ITEMS } from "@/screens/settings/settings-catalog";
+import { HostSimulatorsPage } from "@/features/app-development/simulators";
 
 // ---------------------------------------------------------------------------
 // Host section content
@@ -141,6 +142,8 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return <HostRemoteDesktopPage serverId={view.serverId} canManageHost />;
     case "devices":
       return <HostPairDeviceAdminPage serverId={view.serverId} />;
+    case "simulators":
+      return <HostSimulatorsPage serverId={view.serverId} />;
     case "daemon":
     default:
       return <HostDaemonPage serverId={view.serverId} />;

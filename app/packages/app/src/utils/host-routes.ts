@@ -583,6 +583,7 @@ export const HOST_SECTION_SLUGS = [
   "performance",
   "remote-desktop",
   "devices",
+  "simulators",
   "daemon",
 ] as const;
 

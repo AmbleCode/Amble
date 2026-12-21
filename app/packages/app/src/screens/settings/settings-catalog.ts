@@ -14,6 +14,7 @@ import {
   FolderGit2,
   SquareTerminal,
   Smartphone,
+  TabletSmartphone,
   Monitor,
   Mic,
   Blocks,
@@ -141,5 +142,6 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "performance", labelKey: "settings.hostSections.performance", icon: Gauge },
   { id: "remote-desktop", labelKey: "workspace.tabs.fallback.remoteDesktop", icon: Monitor },
   { id: "devices", labelKey: "devices.title", icon: Smartphone },
+  { id: "simulators", labelKey: "simulators.title", icon: TabletSmartphone },
   { id: "daemon", labelKey: "settings.hostSections.daemon", icon: Server },
 ];
