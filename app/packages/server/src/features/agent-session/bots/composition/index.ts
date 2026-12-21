@@ -184,6 +184,7 @@ import { createBotsTrackingHost } from "../page-tracking/index.js";
 import { FileBotsResearchAdmissions, BotsResearchRunner } from "../research-runner/index.js";
 import { createBotsResearchConfiguration } from "../research-host/index.js";
 import { createBotsConnectionsHost } from "../connections-host/index.js";
+import { createServiceActionConnections } from "../../../connections/service-connections/index.js";
 import { isConnectorServer } from "../../../connections/plan/index.js";
 import { BotsStandingAnswers, FileBotsStandingPersistence } from "../connections/index.js";
 import { createBotsResponsibilitiesHost } from "../responsibilities-host/index.js";
@@ -1503,6 +1504,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     { replayState: false },
   );
+  const serviceActions = createServiceActionConnections({ paseoHome: config.paseoHome });
   const botsConnectionsHost = createBotsConnectionsHost({
     agentCeiling: async (agentId) => (await botsSlackTools?.connectionsCeiling(agentId)) ?? null,
     prelaunchMcpQualified: async (agentId) => {
@@ -1515,7 +1517,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     directory: path.join(config.paseoHome, "bot", "connections"),
     planRefuses: (name, server) =>
-      !agentManager.connectionsIncluded() && isConnectorServer(name, server),
+      !agentManager.connectionsIncluded() &&
+      (isConnectorServer(name, server) || serviceActions.owns(server)),
+    hostActions: serviceActions,
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     agentScope: botsAgentScope,
