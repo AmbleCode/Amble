@@ -61,7 +61,7 @@ export interface EventTriggerEditorSlot {
   /** This Bot's event triggers. */
   list: ReactNode;
   /** The create form; `done` closes the picker. */
-  form(done: () => void): ReactNode;
+  form?(done: () => void): ReactNode;
 }
 
 export function CheckInsSection({
@@ -299,7 +299,7 @@ function CheckInForm({
   onSave(draft: CheckInDraft): Promise<void>;
   onCancel(): void;
   onOpenTasks(): void;
-  eventForm?: EventTriggerEditorSlot["form"];
+  eventForm?: NonNullable<EventTriggerEditorSlot["form"]>;
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<CheckInDraft>(emptyCheckInDraft);
