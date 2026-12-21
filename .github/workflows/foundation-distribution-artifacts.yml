@@ -161,6 +161,8 @@ jobs:
           set -euo pipefail
           npm --prefix app run build:protocol:clean
           npm --prefix app run build:relay:clean
+          # The Studio web build imports the compiled app libraries as well.
+          npm --prefix app run build:app-deps:clean
       - name: Prepare the extension's locked toolchain without Marketplace credentials
         run: npm --prefix app/packages/vscode ci --ignore-scripts --workspaces=false --no-audit --no-fund
       - name: Prepare the Agents extension's locked toolchain without Marketplace credentials
