@@ -53,6 +53,7 @@ import type { CheckoutReadSession } from "./checkout-read-session.js";
 import { areEquivalentPaths, normalizePathForComparison } from "./path.js";
 import { parseGitRevParsePath, resolveGitRevParsePath } from "./git-rev-parse-path.js";
 import { runGitCommand, type RunGitCommand } from "./run-git-command.js";
+import { discardLinks } from "./worktree-links.js";
 import { resolveReviewComparisonBase } from "../features/review/review-base/index.js";
 import {
   renameBranchUnderAdmission,
@@ -4080,6 +4081,7 @@ export async function discardChanges(cwd: string, pathspecs: string[]): Promise<
   if (pathspecs.length === 0) {
     return;
   }
+  await discardLinks(worktreeRoot, pathspecs, runGitCommand);
   try {
     await runGitCommand(["--literal-pathspecs", "reset", "-q", "HEAD", "--", ...pathspecs], {
       cwd: worktreeRoot,
