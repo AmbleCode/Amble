@@ -173,6 +173,8 @@ export const DotsDataSchema = z.strictObject({
   /** Device-local order for the Messages list: `bot:<id>` and `project:<id>` rows. */
   messageOrder: z.array(z.string().min(3).max(140)).max(128).optional(),
   chats: z.array(DotChatSchema).max(512).default([]),
+  /** Device-local: the chat each Bot was last showing; null is its empty new chat. */
+  lastChatByDot: z.record(id, id.nullable()).optional(),
   /** Receipts prevent a removed device copy from being silently imported again. */
   hostBotImports: z.array(z.string().min(1).max(512)).max(512).optional(),
   /**
@@ -566,6 +568,7 @@ const KEPT_SCALARS = [
   "policy",
   "removedDots",
   "keptDotIds",
+  "lastChatByDot",
 ] as const;
 
 /**
