@@ -375,6 +375,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.test.tsx`
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.ts`
 - `packages/app/src/agent-stream/history-row-revision.ts`
+- `packages/app/src/agent-stream/history-start-pagination.test.ts`
+- `packages/app/src/agent-stream/history-start-pagination.ts`
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/strategy-native.tsx`
@@ -500,6 +502,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/fence/mermaid/segments.ts`
 - `packages/app/src/components/markdown/html-ish.test.ts`
 - `packages/app/src/components/markdown/html-ish.ts`
+- `packages/app/src/components/markdown/html.ts`
 - `packages/app/src/components/markdown/image-source.test.ts`
 - `packages/app/src/components/markdown/image-source.ts`
 - `packages/app/src/components/markdown/images.test.tsx`
@@ -556,6 +559,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/panel-visibility.tsx`
 - `packages/app/src/components/settings/row-density.browser.test.tsx`
 - `packages/app/src/components/settings/row-header.tsx`
+- `packages/app/src/components/settings/settings-select.browser.test.tsx`
 - `packages/app/src/components/sidebar-footer-layout.test.ts`
 - `packages/app/src/components/sidebar-footer-layout.ts`
 - `packages/app/src/components/sidebar-workspace-list.tsx`
@@ -608,6 +612,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/menu/menu-context.test.tsx`
 - `packages/app/src/components/ui/menu/menu-context.ts`
 - `packages/app/src/components/ui/menu/menu-item.tsx`
+- `packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx`
 - `packages/app/src/components/ui/menu/menu-overlay.tsx`
 - `packages/app/src/components/ui/menu/menu-root.test.tsx`
 - `packages/app/src/components/ui/menu/menu-root.tsx`
@@ -990,6 +995,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/tab-title.ts`
 - `packages/app/src/performance/native-trace.ts`
 - `packages/app/src/plugins/buttons/model.test.ts`
+- `packages/app/src/plugins/buttons/view.tsx`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
@@ -1059,6 +1065,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/workspace-panels/locations.test.ts`
 - `packages/app/src/plugins/workspace-panels/panel.browser.test.tsx`
 - `packages/app/src/plugins/workspace-panels/panel.test.tsx`
+- `packages/app/src/plugins/workspace-panels/panel.tsx`
 - `packages/app/src/plugins/workspace-panels/resolution.test.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
 - `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
@@ -1160,6 +1167,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/sheet-pane/host.tsx`
 - `packages/app/src/screens/workspace/sheet-pane/page.tsx`
 - `packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx`
+- `packages/app/src/screens/workspace/sheet-tabs.tsx`
 - `packages/app/src/screens/workspace/terminals/use-workspace-terminals.ts`
 - `packages/app/src/screens/workspace/workspace-bulk-close.ts`
 - `packages/app/src/screens/workspace/workspace-deck-retention.test.ts`
@@ -2084,6 +2092,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/checkout-ship.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-finish-notification-background-wake.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-steer-finish.real.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/cli-logs-follow.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/daemon-restart-resume.e2e.test.ts`
@@ -2330,6 +2339,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`
+- `packages/server/src/server/web-ui.test.ts`
+- `packages/server/src/server/web-ui.ts`
 - `packages/server/src/server/websocket-server.browser-tools.test.ts`
 - `packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts`
 - `packages/server/src/server/websocket-server.notifications.test.ts`

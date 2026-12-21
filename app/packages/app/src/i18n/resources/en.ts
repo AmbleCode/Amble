@@ -4053,6 +4053,8 @@ type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other";
 type DurationPluralKey = `${"days" | "hours" | "minutes"}_${PluralCategory}`;
 type AgoPluralKey = `${"daysAgo" | "hoursAgo" | "minutesAgo"}_${PluralCategory}`;
 type DictationPluralKey = `liveDone_${PluralCategory}`;
+type LabelDeletePluralKey = `deleteMessage_${PluralCategory}`;
+type ProjectSuggestionsPluralKey = `addSelected_${PluralCategory}`;
 
 // i18next plural categories differ by locale, so locale catalogs may add the
 // explicit v4 suffixes they need while retaining the canonical fallback keys.
@@ -4066,5 +4068,19 @@ export type TranslationResources = TranslationResourcesBase & {
       Partial<Record<DurationPluralKey, string>>;
     timing: TranslationResourcesBase["providerUsage"]["timing"] &
       Partial<Record<AgoPluralKey, string>>;
+  };
+  workspaceLabels: TranslationResourcesBase["workspaceLabels"] & {
+    manage: TranslationResourcesBase["workspaceLabels"]["manage"] &
+      Partial<Record<LabelDeletePluralKey, string>>;
+  };
+  onboarding: TranslationResourcesBase["onboarding"] & {
+    setup: TranslationResourcesBase["onboarding"]["setup"] & {
+      steps: TranslationResourcesBase["onboarding"]["setup"]["steps"] & {
+        projects: TranslationResourcesBase["onboarding"]["setup"]["steps"]["projects"] & {
+          suggestions: TranslationResourcesBase["onboarding"]["setup"]["steps"]["projects"]["suggestions"] &
+            Partial<Record<ProjectSuggestionsPluralKey, string>>;
+        };
+      };
+    };
   };
 };
