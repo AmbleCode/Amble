@@ -4368,7 +4368,7 @@ d3611e533927cc9e7ce6a0eed13362118b98316b378f58eddc4d9613a09d10a9  app/packages/s
 f476d592a87ac7f16e4b5a68660935e9b65149fd95a04f36920e1e6e0509844b  app/packages/server/src/server/agent/providers/pi/rewind.ts
 e863f41b6a553831410e0c7bd63b408a9c9ed6c0fc538fee052848e6532f62b4  app/packages/server/src/server/agent/providers/pi/rpc-types.ts
 5b46393b4f8fe27a7f4659a354cb8a8a5083221f17983c3d53bf6fd29e8c6f5b  app/packages/server/src/server/agent/providers/pi/runtime.ts
-58b0e3dfcaee0730f8b17569debbefc41eb7568d663403bb6b64e5cd067c7865  app/packages/server/src/server/agent/providers/pi/test-utils/fake-pi.ts
+5d78943739f9e9dcc2ab4ad5d9692ef440cc1d2ce2f42f9153107f0f1dcc4d41  app/packages/server/src/server/agent/providers/pi/test-utils/fake-pi.ts
 0ca5fc6df7bf3262d787f13a5a6063c5fd252a0d9e6b304efb90946b4e3a3f3e  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts
 2f9a06b628fe3f2ee001d45eeb8609f88ba5db046c94a8c8a69cb0eab9cc12d2  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.ts
 d9f8d42b54faf6fcb48540534774583a34c6e3996c49d08a54d2c3ddc031b797  app/packages/server/src/server/agent/providers/pi/transcript.ts
