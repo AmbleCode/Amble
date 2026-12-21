@@ -32,6 +32,7 @@ import {
   Sparkles,
   Watch,
   BotMessageSquare,
+  Cable,
 } from "lucide-react-native";
 import type { HostSectionSlug, SettingsSectionSlug } from "@/utils/host-routes";
 import { isWeb } from "@/constants/platform";
@@ -128,6 +129,7 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "providers", labelKey: "settings.hostSections.providers", icon: Boxes },
   { id: "agent-profiles", labelKey: "settings.hostSections.agentProfiles", icon: Layers },
   { id: "tools", labelKey: "settings.hostSections.tools", icon: Sparkles },
+  { id: "mcp", labelKey: "mcpServer.title", icon: Cable },
   { id: "projects", labelKey: "settings.projects", icon: FolderOpen },
   { id: "workspaces", labelKey: "settings.hostSections.workspaces", icon: FolderGit2 },
   { id: "voice", labelKey: "settings.hostSections.voice", icon: Mic },
