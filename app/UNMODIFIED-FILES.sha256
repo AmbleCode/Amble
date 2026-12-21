@@ -1915,8 +1915,7 @@ d43ddb1e774ae0484261585db3234ccd8fbeb77d239957dbee92f46c475c6b3d  app/packages/a
 e983cf244b2602d3af2605f2c7f8cbcb9584309d0c3b5a6f29819cbc6eb1d7ce  app/packages/app/src/plugins/workspace-layout/internal/state.ts
 805332d9a286738be3a6d8bc4d5ff148e26b8d4b706e3650614d4d1db8149628  app/packages/app/src/plugins/workspace-layout/internal/workspace.ts
 56950c26acc434404801a770044c52531d331dfbed5440363cab65d0ee268042  app/packages/app/src/plugins/workspace-panels/locations.ts
-3aebf27eb0b207152681d5221c27a65cdb00fd8bb4e15018641f4982c90bcac6  app/packages/app/src/plugins/workspace-panels/panel.tsx
-f93b051842a2a0e0e3b900e018ef2465012acb5a601ad36ce519f9cc195e001f  app/packages/app/src/plugins/workspace-panels/resolution.ts
+87f912f9b8feb5988daab03320dcc212ef7c6b1ae27a4304f926b59d2038e245  app/packages/app/src/plugins/workspace-panels/resolution.ts
 7a3df4ba37d130d11ba30b4f0e0f567bbf3c50e6549dbca9b34d58fba37d4cf6  app/packages/app/src/plugins/workspace-row-badge-items/index.tsx
 4af5155cc9908074110ae7cbed93e699976c87762b07f00e0e7799cd88ea0d28  app/packages/app/src/plugins/workspace-row-badge-items/kit.tsx
 8a91029421fe410be1b3f4b7dfa3680744e08a717e5dac78754f82268f8012a6  app/packages/app/src/plugins/workspace-row-badge-items/model.test.ts

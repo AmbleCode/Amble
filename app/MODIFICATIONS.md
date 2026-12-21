@@ -1046,6 +1046,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/workspace-panels/locations.test.ts`
 - `packages/app/src/plugins/workspace-panels/panel.browser.test.tsx`
 - `packages/app/src/plugins/workspace-panels/panel.test.tsx`
+- `packages/app/src/plugins/workspace-panels/panel.tsx`
 - `packages/app/src/plugins/workspace-panels/resolution.test.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
 - `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
