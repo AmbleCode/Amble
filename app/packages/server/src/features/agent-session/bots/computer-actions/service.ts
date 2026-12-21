@@ -527,8 +527,7 @@ export class BotsComputerService {
     const result = await this.native(access, target, { command: "list_tabs", args: {} }, signal);
     if (result.command !== "list_tabs") fail("BOT_COMPUTER_SOURCE_UNAVAILABLE");
     const tab = result.tabs.find(
-      (item) =>
-        item.browserId === browserId && inWorkspace(item.workspaceId, target.workspaceId),
+      (item) => item.browserId === browserId && inWorkspace(item.workspaceId, target.workspaceId),
     );
     if (!tab) fail("BOT_COMPUTER_SOURCE_UNAVAILABLE");
     return tab.url;
