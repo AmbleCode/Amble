@@ -594,7 +594,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
         // The daemon refuses computer control of this window and its approval cards. The pid and
         // executable are what identify them; the product process name alone is not enough in a
         // development build whose executable is a generic runtime.
-        ...(hostUpdateBridge?.environment ?? {}),
+        ...hostUpdateBridge?.environment,
         AMBLE_DESKTOP_PID: String(process.pid),
         AMBLE_DESKTOP_EXE: process.execPath,
         ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),

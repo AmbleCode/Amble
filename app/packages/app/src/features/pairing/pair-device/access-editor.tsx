@@ -123,19 +123,23 @@ export function EditableAccess({
     [addTemplate, draft, held, connectedAccounts],
   );
   const onRevokePress = useCallback(() => onRevoke?.(), [onRevoke]);
-  const revokeButton = onRevoke ? (
-    <Button
-      variant="ghost"
-      size="sm"
-      style={styles.revoke}
-      textStyle={styles.revokeText}
-      disabled={busy}
-      onPress={onRevokePress}
-      accessibilityLabel={t("deviceList.revokeName", { name })}
-    >
-      {t("deviceList.revoke")}
-    </Button>
-  ) : null;
+  const revokeButton = useMemo(
+    () =>
+      onRevoke ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          style={styles.revoke}
+          textStyle={styles.revokeText}
+          disabled={busy}
+          onPress={onRevokePress}
+          accessibilityLabel={t("deviceList.revokeName", { name })}
+        >
+          {t("deviceList.revoke")}
+        </Button>
+      ) : null,
+    [onRevoke, busy, onRevokePress, t, name],
+  );
   const actions = useMemo(
     () =>
       draft ? (

@@ -103,34 +103,32 @@ function ScheduleLine({ schedule }: { schedule: ScheduleSummary }) {
   const title = schedule.name?.trim() || schedule.prompt.trim().slice(0, 80);
   const active = schedule.status === "active";
   return (
-    <>
-      <View
-        style={[settingsStyles.row, settingsStyles.rowBorder, styles.scheduleRow]}
-        testID={`bot-activity-schedule-${schedule.id}`}
-      >
-        <View style={styles.scheduleIcon}>
-          <CalendarClock size={16} color={styles.iconColor.color} />
-        </View>
-        <View style={styles.text}>
-          <Text style={settingsStyles.rowTitle} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text style={settingsStyles.rowHint} numberOfLines={2}>
-            {[
-              cadenceLabel(schedule.cadence),
-              last ? t("Last ran {{time}}", { time: last }) : t("Has not run yet"),
-              active && next ? t("Next {{time}}", { time: next }) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </View>
-        <View style={styles.status}>
-          <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
-          <Text style={styles.statusLabel}>{active ? t("Active") : t("Paused")}</Text>
-        </View>
+    <View
+      style={[settingsStyles.row, settingsStyles.rowBorder, styles.scheduleRow]}
+      testID={`bot-activity-schedule-${schedule.id}`}
+    >
+      <View style={styles.scheduleIcon}>
+        <CalendarClock size={16} color={styles.iconColor.color} />
       </View>
-    </>
+      <View style={styles.text}>
+        <Text style={settingsStyles.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={settingsStyles.rowHint} numberOfLines={2}>
+          {[
+            cadenceLabel(schedule.cadence),
+            last ? t("Last ran {{time}}", { time: last }) : t("Has not run yet"),
+            active && next ? t("Next {{time}}", { time: next }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Text>
+      </View>
+      <View style={styles.status}>
+        <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
+        <Text style={styles.statusLabel}>{active ? t("Active") : t("Paused")}</Text>
+      </View>
+    </View>
   );
 }
 

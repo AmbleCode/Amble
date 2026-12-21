@@ -79,9 +79,7 @@ function HeaderButton({ item }: { item: HeaderItem }) {
   const press = useCallback(() => item.onPress?.(), [item]);
   if (item.type === "spacing") return null;
   if (isKitIcon(item.icon))
-    return (
-      <IconButton icon={item.icon} label={item.label} onPress={press} testID={item.testID} />
-    );
+    return <IconButton icon={item.icon} label={item.label} onPress={press} testID={item.testID} />;
   return (
     <Button variant="ghost" size="sm" onPress={press}>
       {item.label}

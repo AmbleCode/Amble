@@ -850,9 +850,7 @@ export function DotSettings({
         {actions.renderSharingControls?.(dot, visible)}
         {permissionsSection}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
-          <PaneRows>
-            {computerRow}
-          </PaneRows>
+          <PaneRows>{computerRow}</PaneRows>
         </SettingsSection>
         <BotCostSection botId={dot.id} serverId={costServerId} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
@@ -911,7 +909,6 @@ export function DotSettings({
               Profile: (
                 <>
                   {identitySection}
-                  <BotPlaybooksSection dot={dot} data={data} serverId={botServerId} />
                   <PetSettings choice={dot.mascot} botId={dot.id} />
                   {voiceRow}
                   {callRulesSection}
@@ -952,11 +949,7 @@ export function DotSettings({
                 </>
               ),
               Usage: <BotCostSection botId={dot.id} serverId={costServerId} />,
-              Settings: (
-                <>
-                  {computerRow}
-                </>
-              ),
+              Settings: computerRow,
             }}
           />
         </PaneSurfaceProvider>

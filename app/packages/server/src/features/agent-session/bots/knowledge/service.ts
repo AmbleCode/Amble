@@ -42,7 +42,6 @@ import {
   storedGrantKey,
   type BotsSkillGrants,
 } from "./skill-grants.js";
-import { scanSkillText } from "../../../agent-learning/skill-authoring/skill-guard.js";
 import {
   BotsKnowledgeError,
   BotsKnowledgeStateSchema,
@@ -1240,11 +1239,15 @@ ${row.content}`) === key,
     const isTarget = (row: BotsSkillGrants["grants"][number]) =>
       row.dotId === pageBinding.dotId && storedGrantKey(row) === target;
     if (!grants.grants.some(isTarget)) fail("BOT_KNOWLEDGE_NOT_FOUND");
-    const rows = grants.grants.map((row) => {
-      if (!isTarget(row)) return row;
+    const rows: BotsSkillGrants["grants"] = [];
+    for (const row of grants.grants) {
+      if (!isTarget(row)) {
+        rows.push(row);
+        continue;
+      }
       const { triggers: _old, ...rest } = row;
-      return triggers.length ? { ...rest, triggers } : rest;
-    });
+      rows.push(triggers.length ? { ...rest, triggers } : rest);
+    }
     await currentScope();
     const next = BotsSkillGrantsSchema.safeParse({ version: 1, grants: rows });
     if (!next.success) fail("BOT_KNOWLEDGE_LIMIT");

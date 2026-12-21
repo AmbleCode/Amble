@@ -282,12 +282,7 @@ export function UpkeepPlace({ stack, data, hostId, botId, notify, startChat }: U
       </View>
       <View style={styles.fill}>
         {overlay.modal}
-        <SharedBody
-          top={top}
-          forBot={forBot}
-          openLearning={overlay.openLearning}
-          actions={links}
-        />
+        <SharedBody top={top} forBot={forBot} openLearning={overlay.openLearning} actions={links} />
       </View>
       <UpkeepFooter top={top} bot={bot} hostId={hostId} />
     </View>

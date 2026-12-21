@@ -2,7 +2,7 @@
 
 The MCP Server gives clients outside Amble, such as Claude Code, Codex, or a script, Amble's top-level tools over HTTP. It is off by default. A client sends a Bearer token the owner created, or signs in through OAuth and waits for the owner to approve it. With both turned off, every client gets the default permissions.
 
-Code lives in `packages/server/src/server/mcp-server/` (server), `packages/app/src/mcp-server/` (Settings and setup guides), and `packages/protocol/src/mcp-server.ts` (wire schemas and access presets). 
+Code lives in `packages/server/src/server/mcp-server/` (server), `packages/app/src/mcp-server/` (Settings and setup guides), and `packages/protocol/src/mcp-server.ts` (wire schemas and access presets).
 
 ## Addresses and tunnel isolation
 

@@ -1,10 +1,11 @@
 // The template selector beside Edit access: pick Full access, Viewer or a saved set.
 import { ChevronDown, Trash2 } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -169,14 +170,13 @@ function DeleteTemplate({
   const { t } = useTranslation();
   const press = useCallback(() => onDelete(template.id), [onDelete, template.id]);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t("deviceList.template.delete", { name: template.name })}
+    <ToolbarButton
+      compact
+      label={t("deviceList.template.delete", { name: template.name })}
       onPress={press}
-      style={styles.delete}
     >
       <Trash2 size={14} color={styles.deleteIcon.color} />
-    </Pressable>
+    </ToolbarButton>
   );
 }
 
@@ -209,6 +209,5 @@ const styles = StyleSheet.create((theme) => ({
   },
   savedRow: { flexDirection: "row", alignItems: "center" },
   savedMain: { flex: 1, minWidth: 0 },
-  delete: { padding: theme.spacing[2] },
   deleteIcon: { color: theme.colors.destructive },
 }));

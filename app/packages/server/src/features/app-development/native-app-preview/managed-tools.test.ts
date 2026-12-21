@@ -49,12 +49,14 @@ const operations = (
     discard,
   };
   return {
-    download: vi.fn(async (): Promise<ManagedToolDownload> => ({
-      status: 200,
-      finalUrl: manifest().sourceUrl,
-      body,
-      close,
-    })),
+    download: vi.fn(
+      async (): Promise<ManagedToolDownload> => ({
+        status: 200,
+        finalUrl: manifest().sourceUrl,
+        body,
+        close,
+      }),
+    ),
     createTempFile: vi.fn(async () => temp),
     install: vi.fn(async () => undefined),
     host: { platform: process.platform, architecture: process.arch },
