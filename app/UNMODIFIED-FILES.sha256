@@ -271,12 +271,14 @@ e82c0c0978be02142d8e840303930039686a16727691f8218f7328d16c55ad76  app/packages/a
 8817d291f8fbed531d273266b9c9de698c1b0296b399bff0853845810a0d2589  app/packages/app/e2e/mobile/modal-sheet/evidence/browser.webm
 9fe9d5634edf36946e807ed8e341243b959a2a55974c5dd9afdc6369a6715f05  app/packages/app/e2e/mobile/modal-sheet/footer-keyboard.android.sh
 a0052e548192236406019978305d3b98753a39f0ec35ecf204f8525188cba64d  app/packages/app/e2e/mobile/modal-sheet/gestures.android.ad
+9911d64ada94582a8af1aaac34c9a76515f55a65948ce6617600b26f838bb107  app/packages/app/e2e/mobile/modal-sheet/markdown-source-drawer.android.ad
 e4d05560b39087ca2c88f67d075611e3ddd2babbecaad3a7650aa631584a74ef  app/packages/app/e2e/mobile/modal-sheet/model-tablet-agent.android.ad
 c32ac24b0afbfbef3f875dd5ab6b0a1d631e9322a6e84e94d5c16de436c6be3d  app/packages/app/e2e/mobile/modal-sheet/model-tablet-profile.android.ad
 7539ac3f727cdb2caae6e6ae8ff3aeee52895a38df0f7293d69a1fd5c8280c94  app/packages/app/e2e/mobile/modal-sheet/model-tablet.android.ad
 47615b4a0d645507914c19a5ba4c7e11178b7d26a7a7f7f34339928a8448a465  app/packages/app/e2e/mobile/modal-sheet/model.android.ad
 5ab6665b9a4340468e06442f65f719de993f6b922a55a30ea1a12f55d0499229  app/packages/app/e2e/mobile/modal-sheet/stacked-pairing.ad
 d4ec26800832090d529c780e279c2a89f8099c280600bfaf90d072c4bf756e42  app/packages/app/e2e/mobile/modal-sheet/stacked-settings.ad
+3ff8fc702a97f066d2673581c97150b2d2e5e02c61835a67a4911ccdad69f2a0  app/packages/app/e2e/mobile/modal-sheet/subagent-drawer.android.ad
 d4251af5af059740833c991bb850b6158508d1095f384124adc9cef6d93eed38  app/packages/app/e2e/mobile/pair-device/android.mjs
 b96c6dfb50c1af6697c1c98ce850bcdf6b0f3fd12665ea0648e044b0a660592f  app/packages/app/e2e/mobile/provider-model-scroll/android.sh
 f4e1ed29c9135c9e03ed89120d1a528ce2765a013c5f41a3885ee9eb6e58e921  app/packages/app/e2e/mobile/sidebar-system-insets/android.mjs
@@ -2087,7 +2089,6 @@ e572341044d78f2ba9a9adc1ad55f72f738165c47a2f29c4577ba58e656d2725  app/packages/a
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 ed566ab41f1a62828beba0eafa5aee4753c9761936f1b3869be3540ecba3391d  app/packages/app/src/screens/workspace/scripts/tunnel-picker-page.tsx
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
-35d02971184f700e498b194ce0333055126b633cb837793d813b8d2795004235  app/packages/app/src/screens/workspace/sheet-tabs.tsx
 94a2958dccb44eed68e85e9a1f7e1eff9229b0d0f93b1e67611f46b078d5bb5f  app/packages/app/src/screens/workspace/terminals/state.test.ts
 015d223c2a8358af33a31cb3448f3f4e0505c2f63a500319f89e20cf26dab881  app/packages/app/src/screens/workspace/terminals/state.ts
 6d2d1a5443075062486e9639e52bd83d6c31f3e93f6281cf71789cde7262ef0a  app/packages/app/src/screens/workspace/terminals/use-workspace-terminals.test.tsx
