@@ -19,6 +19,7 @@
 // passes --defer-distribution-check, and publication stays blocked until the same check
 // has passed on a physical Mac for the exact bytes being published:
 //   on the Mac:   node scripts/notarize-macos-artifacts.mjs distribution-check <dmg>...
+//   over SSH:     AMBLE_MAC_SSH=user@host node scripts/notarize-macos-artifacts.mjs remote-distribution-check <run-id>
 //   when approving the publish job, paste its `amble-dmg-check:` lines as the comment.
 //   the job runs: ... require-distribution-check --approvals <approvals.json> <dmg>...
 
@@ -35,7 +36,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DEFAULT_RCODESIGN = '/Users/robinson/.local/share/lyre/toolchains/rcodesign-0.29.0/rcodesign';
 
@@ -659,9 +660,139 @@ function printPlan(options) {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
+// The publish job needs the physical-Mac check. This runs it over SSH for a release
+// run: it downloads the signed disk images, checks them on the Mac and prints the
+// lines to paste. --approve also approves the run's desktop-release gate with them;
+// pass it only when the person who may approve releases has said to.
+const RELEASE_REPOSITORY = "AmbleCode/Amble";
+const RELEASE_ENVIRONMENT = "desktop-release";
+
+// A rerun uploads a second artifact per architecture; only the last attempt counts.
+export function latestMacArtifacts(names) {
+  const latest = new Map();
+  for (const name of names) {
+    const match = /^signed-macos-(arm64|x64)-[0-9a-f]{40}-([0-9]+)$/.exec(name);
+    if (!match) continue;
+    const [, arch, attempt] = match;
+    if (!latest.has(arch) || latest.get(arch).attempt < Number(attempt))
+      latest.set(arch, { name, attempt: Number(attempt) });
+  }
+  const missing = ["arm64", "x64"].filter((arch) => !latest.has(arch));
+  if (missing.length)
+    throw new Error(`The run has no signed disk image for: ${missing.join(", ")}`);
+  return [latest.get("arm64").name, latest.get("x64").name];
+}
+
+export function checkLines(output, count) {
+  const lines = output.split(/\r?\n/).filter((line) => line.startsWith("amble-dmg-check: "));
+  if (lines.length !== count)
+    throw new Error(`Expected ${count} passing disk images, the Mac reported ${lines.length}.`);
+  return lines;
+}
+
+function capture(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+    ...options,
+  });
+  if (result.status !== 0)
+    throw new Error(
+      `${command} failed: ${result.stderr || result.error?.message || result.status}`,
+    );
+  return result.stdout ?? "";
+}
+
+function runRemoteDistributionCheck([runId, ...flags]) {
+  const host = process.env.AMBLE_MAC_SSH;
+  if (!/^[0-9]+$/.test(runId ?? "") || !host || flags.some((flag) => flag !== "--approve"))
+    throw new Error(
+      "Usage: AMBLE_MAC_SSH=user@host node scripts/notarize-macos-artifacts.mjs remote-distribution-check <run-id> [--approve]",
+    );
+  const ssh = (command) => capture("ssh", ["-o", "BatchMode=yes", host, command]);
+  // Reach the Mac before downloading anything large.
+  const node = ssh('command -v node || ls "$HOME/.local/bin/node"').trim();
+  const names = latestMacArtifacts(
+    capture("gh", [
+      "api",
+      `repos/${RELEASE_REPOSITORY}/actions/runs/${runId}/artifacts`,
+      "--paginate",
+      "--jq",
+      ".artifacts[].name",
+    ]).split("\n"),
+  );
+  const local = mkdtempSync(join(tmpdir(), "amble-dmg-"));
+  const remote = ssh('cd "$(mktemp -d /tmp/amble-dmg.XXXXXX)" && pwd -P').trim();
+  try {
+    const images = names.map((name, index) => {
+      const folder = join(local, String(index));
+      capture("gh", [
+        "run",
+        "download",
+        runId,
+        "--repo",
+        RELEASE_REPOSITORY,
+        "-n",
+        name,
+        "-D",
+        folder,
+      ]);
+      const file = readdirSync(folder, { recursive: true }).find((entry) => entry.endsWith(".dmg"));
+      if (!file) throw new Error(`${name} holds no disk image.`);
+      return { path: join(folder, file), name: file.split(/[\\/]/).pop() };
+    });
+    const script = fileURLToPath(import.meta.url);
+    capture("scp", [
+      "-o",
+      "BatchMode=yes",
+      script,
+      ...images.map((image) => image.path),
+      `${host}:${remote}/`,
+    ]);
+    const files = images.map((image) => `'${remote}/${image.name}'`).join(" ");
+    const lines = checkLines(
+      ssh(`'${node}' '${remote}/notarize-macos-artifacts.mjs' distribution-check ${files}`),
+      images.length,
+    );
+    process.stdout.write(`${lines.join("\n")}\n`);
+    if (!flags.includes("--approve")) return;
+    const id = capture("gh", [
+      "api",
+      `repos/${RELEASE_REPOSITORY}/actions/runs/${runId}/pending_deployments`,
+      "--jq",
+      `.[] | select(.environment.name == "${RELEASE_ENVIRONMENT}") | .environment.id`,
+    ]).trim();
+    if (!id) throw new Error(`The run is not waiting on ${RELEASE_ENVIRONMENT}.`);
+    capture(
+      "gh",
+      [
+        "api",
+        "-X",
+        "POST",
+        `repos/${RELEASE_REPOSITORY}/actions/runs/${runId}/pending_deployments`,
+        "--input",
+        "-",
+      ],
+      {
+        input: JSON.stringify({
+          environment_ids: [Number(id)],
+          state: "approved",
+          comment: lines.join("\n"),
+        }),
+      },
+    );
+    process.stdout.write(`Approved ${RELEASE_ENVIRONMENT} on run ${runId}.\n`);
+  } finally {
+    ssh(`rm -rf '${remote}'`);
+    rmSync(local, { recursive: true, force: true });
+  }
+}
+
 function main(argv) {
   if (argv[0] === 'distribution-check') return runDistributionCheck(argv.slice(1));
   if (argv[0] === 'require-distribution-check') return runRequireDistributionCheck(argv.slice(1));
+  if (argv[0] === 'remote-distribution-check')
+    return runRemoteDistributionCheck(argv.slice(1));
   const options = parseArguments(argv);
   if (options.help) {
     process.stdout.write(`${usage()}\n`);

@@ -685,7 +685,7 @@ test('accepted asynchronous publications are submitted once in order and read ba
   assert.ok(results.every((entry) => entry.result === 'published'));
 });
 
-test('five-minute processing timeout retains accepted receipts and resume never republishes them', async () => {
+test('thirty-minute processing timeout retains accepted receipts and resume never republishes them', async () => {
   const candidates = entries();
   let time = 0;
   let receipt;
@@ -699,7 +699,7 @@ test('five-minute processing timeout retains accepted receipts and resume never 
         time += milliseconds;
       },
       fetchImpl: async () => {
-        assert.ok(time < 300_000, 'No request may start after the processing window.');
+        assert.ok(time < 1_800_000, 'No request may start after the processing window.');
         return { status: 404 };
       },
       run: (args) => {
@@ -709,9 +709,9 @@ test('five-minute processing timeout retains accepted receipts and resume never 
         receipt = value;
       },
     }),
-    /not visible after five minutes/,
+    /not visible after thirty minutes/,
   );
-  assert.equal(time, 300_000);
+  assert.equal(time, 1_800_000);
   assert.equal(writes.length, NPM_PACKAGES.length);
   assert.ok(receipt.every((entry) => entry.result === 'accepted'));
   let reads = 0;
