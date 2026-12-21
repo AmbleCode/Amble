@@ -96,6 +96,9 @@ function elementAt(
   const name = /"((?:[^"\\]|\\.)*)"/.exec(line)?.[1] ?? null;
   return { role, name: name === null ? null : name.replace(/\\(["\\])/g, "$1") };
 }
+/** The listing is already scoped to the workspace; a tab that names none belongs to it. */
+const inWorkspace = (tabWorkspaceId: string | null | undefined, workspaceId: string) =>
+  tabWorkspaceId === undefined || tabWorkspaceId === null || tabWorkspaceId === workspaceId;
 const hostOf = (url: string | null | undefined): string | null => {
   if (!url) return null;
   try {
@@ -207,7 +210,7 @@ export class BotsComputerService {
     if (
       result.command !== "list_tabs" ||
       !result.tabs.some(
-        (tab) => tab.browserId === browserId && tab.workspaceId === target.workspaceId,
+        (tab) => tab.browserId === browserId && inWorkspace(tab.workspaceId, target.workspaceId),
       )
     )
       fail("BOT_COMPUTER_SOURCE_UNAVAILABLE");
@@ -524,7 +527,8 @@ export class BotsComputerService {
     const result = await this.native(access, target, { command: "list_tabs", args: {} }, signal);
     if (result.command !== "list_tabs") fail("BOT_COMPUTER_SOURCE_UNAVAILABLE");
     const tab = result.tabs.find(
-      (item) => item.browserId === browserId && item.workspaceId === target.workspaceId,
+      (item) =>
+        item.browserId === browserId && inWorkspace(item.workspaceId, target.workspaceId),
     );
     if (!tab) fail("BOT_COMPUTER_SOURCE_UNAVAILABLE");
     return tab.url;
