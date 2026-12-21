@@ -163,6 +163,8 @@ jobs:
           npm --prefix app run build:relay:clean
           # The Studio web build imports the compiled app libraries as well.
           npm --prefix app run build:app-deps:clean
+          # The public repository has no release ledger, so build records stay outside the checkout.
+          echo "AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY=$RUNNER_TEMP/vscode-evidence" >> "$GITHUB_ENV"
       - name: Prepare the extension's locked toolchain without Marketplace credentials
         run: npm --prefix app/packages/vscode ci --ignore-scripts --workspaces=false --no-audit --no-fund
       - name: Prepare the Agents extension's locked toolchain without Marketplace credentials
