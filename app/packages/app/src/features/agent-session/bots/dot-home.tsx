@@ -60,8 +60,7 @@ import { BotStatusSection } from "./settings/status-section";
 import { BotPlaybooksSection } from "./settings/playbooks-section";
 import { BotCostSection } from "./cost-history/section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
-import { modelSummaryOf, voiceSummary } from "./settings/summaries";
-import { keepsBotModelSetting } from "./model-selection";
+import { voiceSummary } from "./settings/summaries";
 import {
   canUseBotsSpace,
   type Dot,
@@ -101,7 +100,6 @@ const DeleteBotIcon = withUnistyles(Trash2, (theme) => ({
  */
 
 const SHEET_SNAP_POINTS = ["100%"];
-const COMPUTER_ONLY_HINTS = { "Runs on": "Computer" } as const;
 
 export type SpecialistSettingsGroup =
   | "models"
@@ -200,11 +198,8 @@ export interface DotsWorkspaceActions {
   /** Spaces a computer holds for the Owner to approve; absent where it cannot be reached. */
   spaceGrants?: SpaceGrantPorts;
   deleteSpecialist?(dot: Dot): Promise<void>;
-  profiles?: readonly { serverId: string; id: string; name: string }[];
   profileHostId?: string | null;
   selectProfileHost?(serverId: string): void;
-  profileStatus?: string;
-  renderModelPicker?(dot: Dot): ReactNode;
   renderPersona?(dot: Dot): ReactNode;
   /** Reads one computer's schedules for Scheduled & activity; null when it cannot answer. */
   loadSchedules?(serverId: string): Promise<ScheduleSummary[] | null>;
@@ -430,17 +425,8 @@ export function DotSettings({
     () => ({
       space: { label: space?.name || t("No space") },
       computer: { label: computerLabel(t, computerServerId, actions.hosts) },
-      profile: {
-        label:
-          actions.profiles?.find(
-            (profile) =>
-              profile.serverId === dot.profileBinding?.serverId &&
-              profile.id === dot.profileBinding?.profileId,
-          )?.name ||
-          (dot.profileBinding ? t("Saved profile unavailable") : t("Choose in composer")),
-      },
     }),
-    [space, t, computerServerId, dot.profileBinding, actions.hosts, actions.profiles],
+    [space, t, computerServerId, actions.hosts],
   );
   const options = useMemo(
     () => ({
@@ -455,16 +441,8 @@ export function DotSettings({
         value: host.serverId,
         label: host.label,
       })),
-      profiles: [
-        { id: "none", value: "", label: t("Choose in composer") },
-        ...(actions.profiles ?? []).map((profile) => ({
-          id: `${profile.serverId}:${profile.id}`,
-          value: `${profile.serverId}:${profile.id}`,
-          label: profile.name,
-        })),
-      ],
     }),
-    [t, data.spaces, dot, actions.hosts, actions.profiles],
+    [t, data.spaces, dot, actions.hosts],
   );
   const changeAccess = useCallback(
     (spaceId: string, enabled: boolean) => {
@@ -507,13 +485,6 @@ export function DotSettings({
         actions.change((current) => setDefaultSpace(current, dot.id, spaceId || null));
         actions.change((current) => ({ ...current, selectedPageId: null }));
       },
-      profile: (value: string) => {
-        const profile = actions.profiles?.find((item) => `${item.serverId}:${item.id}` === value);
-        update({
-          profileBinding: profile ? { serverId: profile.serverId, profileId: profile.id } : null,
-          ...(profile ? { modelBinding: null } : {}),
-        });
-      },
       remove: async () => {
         if (deletePending.current) return;
         deletePending.current = true;
@@ -546,7 +517,6 @@ export function DotSettings({
     [actions, dot, update, close, t],
   );
   const modelHost = dot.modelBinding?.serverId ?? dot.profileBinding?.serverId;
-  const modelHostName = actions.hosts?.find((host) => host.serverId === modelHost)?.label;
   // The computer that answers for this Bot's own rows: the one its model runs on, else its computer.
   const botServerId = modelHost ?? dot.computerBinding?.serverId ?? computerServerId ?? null;
   const costServerId = computerServerId ?? botServerId;
@@ -562,14 +532,6 @@ export function DotSettings({
     if (!actions.change((current) => duplicateBot(current, id, dot))) return;
     setDuplicateResult(name);
   }, [actions, dot]);
-  let modelSummary = modelSummaryOf(dot, modelHostName);
-  if (!dot.modelBinding && dot.profileBinding)
-    modelSummary = [displays.profile.label, modelHostName || t("Saved computer unavailable")].join(
-      " · ",
-    );
-  const modelSetting = keepsBotModelSetting(data, dot);
-  let runsOnSummary: string | undefined = modelSummary;
-  if (!modelSetting) runsOnSummary = computerServerId ? displays.computer.label : undefined;
   let spacesDescription = t("No Space");
   if (spaceGrants.pending.size) spacesDescription = t("botsActions.spaceWaiting");
   if (accessNotice) spacesDescription = t("Needs attention");
@@ -588,48 +550,6 @@ export function DotSettings({
       ),
     [deleteNotice, accessNotice, close, handlers.remove, deleting, changingAccess, grouped],
   );
-  const modelsFields = (
-    <>
-      {" "}
-      <View style={styles.section}>
-        {actions.renderModelPicker?.(dot)}
-        {!!actions.profiles && (
-          <PaneSelect
-            label={t("Amble profile")}
-            value={
-              dot.profileBinding
-                ? `${dot.profileBinding.serverId}:${dot.profileBinding.profileId}`
-                : ""
-            }
-            selectedDisplay={displays.profile}
-            placeholder={t("Choose an Amble profile")}
-            emptyText={t("No configured profiles")}
-            options={options.profiles}
-            onChange={handlers.profile}
-          />
-        )}
-        {!!actions.profileStatus && <Text style={styles.muted}>{actions.profileStatus}</Text>}
-      </View>
-    </>
-  );
-  let modelsRow: ReactNode = null;
-  if (modelSetting && grouped)
-    modelsRow = (
-      <SettingsSection title={t("Models & profiles")} testID="bot-settings-models">
-        {modelsFields}
-      </SettingsSection>
-    );
-  else if (modelSetting)
-    modelsRow = (
-      <SettingsDisclosureRow
-        title={t("Models & profiles")}
-        description={modelSummary}
-        initiallyOpen={revealGroup === "models"}
-        testID="bot-settings-models"
-      >
-        <SettingsGroupActivity>{modelsFields}</SettingsGroupActivity>
-      </SettingsDisclosureRow>
-    );
   const computerSettings =
     tools?.renderComputer?.({ close, section: grouped ? "runtime" : undefined }) ?? null;
   const computerHint = computerServerId
@@ -929,7 +849,6 @@ export function DotSettings({
         {permissionsSection}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
           <PaneRows>
-            {modelsRow}
             {computerRow}
           </PaneRows>
         </SettingsSection>
@@ -990,9 +909,8 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              "Runs on": runsOnSummary,
+              "Runs on": computerServerId ? displays.computer.label : undefined,
             }}
-            hints={modelSetting ? undefined : COMPUTER_ONLY_HINTS}
             pages={{
               Profile: (
                 <>
@@ -1047,7 +965,6 @@ export function DotSettings({
               "Runs on": (
                 <>
                   {computerRow}
-                  {modelsRow}
                   <BotCostSection botId={dot.id} serverId={costServerId} />
                 </>
               ),

@@ -1,10 +1,9 @@
 // The ports Amble's long Bot settings form needs, for the Bot panel. Each one is the
 // owner Bot settings need: the device Bots store, the guarded page actions
-// (Space grants and Bot removal), chat archive and delete, the model picker and profiles, and the
-// Bot's computer settings. Nothing here decides access; the computers still do.
+// (Space grants and Bot removal), chat archive and delete, and the Bot's
+// computer settings. Nothing here decides access; the computers still do.
 import { router } from "expo-router";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { useAgentProfiles } from "@/agent-profiles";
+import { useCallback, useMemo, useState } from "react";
 import { generateDraftId } from "@/stores/draft-keys";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
@@ -18,9 +17,7 @@ import { BotComputerSettingsHost } from "../computer/settings-host";
 import { dotsRepository as repository } from "../device-store";
 import type { BotsCompanionView } from "../computer/companion-view";
 import type { BotSettingsTools, DotsWorkspaceActions } from "../dot-home";
-import type { BotsModelBinding, Dot, DotChat, DotsData } from "../model";
-import { selectBotsModel } from "../model-selection";
-import { BotsModelPicker } from "../model-picker";
+import type { Dot, DotChat, DotsData } from "../model";
 import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { framePageActions } from "./bot-removal";
 
@@ -67,7 +64,7 @@ async function saveBots(): Promise<void> {
   if (repository.getSnapshot().status !== "saved") throw new Error("DOTS_SAVE_REQUIRED");
 }
 
-/** The computer whose models and profiles the form lists: the one chosen here, else the Bot's own. */
+/** The computer the form is about: the one chosen here, else the Bot's own. */
 function useProfileHost(dot: Dot) {
   const [chosen, setChosen] = useState<{ dotId: string; serverId: string } | null>(null);
   const serverId =
@@ -96,18 +93,6 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   const { data, dot, hosts, shownDraftId, active, compact, notify, openChat, chatGone } = input;
   const { showUpkeep, showRoutines, openCompanion } = input;
   const profileHost = useProfileHost(dot);
-  const { profiles, isSupported: profilesSupported } = useAgentProfiles(profileHost.serverId);
-  const modelScope = useRef({ dotId: dot.id, serverId: profileHost.serverId });
-  modelScope.current = { dotId: dot.id, serverId: profileHost.serverId };
-  const changeModel = useCallback((dotId: string, binding: BotsModelBinding | null) => {
-    // A late pick for another Bot or another computer is not this form's choice.
-    if (
-      modelScope.current.dotId !== dotId ||
-      (binding && modelScope.current.serverId !== binding.serverId)
-    )
-      return;
-    repository.change((current) => selectBotsModel(current, dotId, binding));
-  }, []);
   const pageActions = useMemo(() => framePageActions(notify), [notify]);
   const knownHosts = useMemo(
     () => hosts.map((host) => ({ ...host, available: host.available === true })),
@@ -163,34 +148,16 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       hosts: knownHosts,
       profileHostId: profileHost.serverId,
       selectProfileHost: profileHost.select,
-      renderModelPicker: (target) => (
-        <BotsModelPicker dot={target} serverId={profileHost.serverId} onChange={changeModel} />
-      ),
-      profiles:
-        profilesSupported && profiles && profileHost.serverId
-          ? profiles.map((profile) => ({
-              serverId: profileHost.serverId!,
-              id: profile.id,
-              name: profile.name,
-            }))
-          : [],
-      profileStatus:
-        profileHost.serverId && (!profilesSupported || profiles === null)
-          ? "Profiles are unavailable until this computer connects and supports Amble profiles."
-          : undefined,
       save: () => void repository.flush(),
     }),
     [
       archiveChat,
-      changeModel,
       deleteChat,
       knownHosts,
       openChat,
       pageActions,
       profileHost.select,
       profileHost.serverId,
-      profiles,
-      profilesSupported,
     ],
   );
   const leaveToRoute = useCallback(

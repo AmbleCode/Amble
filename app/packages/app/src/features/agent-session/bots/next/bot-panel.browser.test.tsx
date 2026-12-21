@@ -118,9 +118,6 @@ vi.mock("@/agent-profiles/internal/use-agent-profiles", async () => ({
   )),
   useAgentProfiles: () => ({ profiles: null, isSupported: false }),
 }));
-vi.mock("../model-picker", () => ({
-  BotsModelPicker: () => React.createElement("div", { "data-testid": "fake-model-picker" }),
-}));
 // The Bot's computer settings have their own suites; here, which Bot and chat they are given.
 vi.mock("../computer/settings-host", () => ({
   BotComputerSettingsHost: (props: { dot: Dot; chat: DotChat | null; section?: string }) =>
@@ -314,7 +311,7 @@ describe("the Bot panel in the new layout", () => {
         await backToSettings();
         await openPage("Runs on");
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
-        // An ordinary Bot chooses its model and profile in its composer.
+        // The model and profile are chosen in the composer.
         expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();

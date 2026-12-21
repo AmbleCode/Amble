@@ -32,7 +32,7 @@ const pageMeta: Record<BotSettingsPage, { icon: ReactNode; hint: string }> = {
   Profile: { icon: <ProfileIcon />, hint: "Name, look, voice" },
   Abilities: { icon: <AbilitiesIcon />, hint: "Rules and connections" },
   "Sharing and work": { icon: <SharingIcon />, hint: "Spaces and chats" },
-  "Runs on": { icon: <RunsOnIcon />, hint: "Model and computer" },
+  "Runs on": { icon: <RunsOnIcon />, hint: "Computer" },
 };
 
 export function BotSettingsPages({
@@ -44,7 +44,6 @@ export function BotSettingsPages({
   contentRef,
   pages: content,
   summaries,
-  hints,
 }: {
   dot: Dot;
   page: BotSettingsPage | null;
@@ -55,8 +54,6 @@ export function BotSettingsPages({
   pages: Record<BotSettingsPage, ReactNode>;
   /** The current value of each page, shown on its row; omitted when not known. */
   summaries?: Partial<Record<BotSettingsPage, string>>;
-  /** Replaces a page's line when this Bot's page holds less than usual. */
-  hints?: Partial<Record<BotSettingsPage, string>>;
 }) {
   const { t } = useTranslation();
   const [visited, setVisited] = useState<ReadonlySet<BotSettingsPage>>(() => new Set());
@@ -79,7 +76,7 @@ export function BotSettingsPages({
                 key={destination}
                 label={t(destination)}
                 leading={icon}
-                hint={t(hints?.[destination] ?? hint)}
+                hint={t(hint)}
                 summary={summaries?.[destination]}
                 onPress={() => onPage(destination)}
                 testID={`bot-settings-page-${destination.toLowerCase().replaceAll(" ", "-")}`}

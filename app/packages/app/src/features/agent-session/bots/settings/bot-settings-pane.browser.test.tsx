@@ -281,9 +281,7 @@ for (const mode of ["dark", "light"] as const) {
   for (const width of [1200, 1024, 800, 390]) {
     test(`capture bot settings ${mode} ${width}`, async () => {
       await renderPane(
-        actions({
-          renderModelPicker: () => <div style={{ height: 40 }}>Model picker</div>,
-        }),
+        actions(),
         // Tall enough to show every section, so the evidence shows the rows below the fold too.
         { width, mode, height: 2000, placement: width >= 900 ? "bar" : "sheet" },
       );
@@ -338,7 +336,6 @@ for (const width of [1200, 390]) {
       useSessionStore.setState({ sessions: { host: { serverInfo: { features } } } as never });
       await renderPane(
         actions({
-          profiles: [{ serverId: "host", id: "careful", name: "Careful" }],
           selectProfileHost: () => undefined,
         }),
         {
