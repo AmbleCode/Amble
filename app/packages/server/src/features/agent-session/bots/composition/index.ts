@@ -45,7 +45,6 @@ import { classifyProviderAccountFailure } from "../../../../server/agent/provide
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
 import { createChannelRoomStore } from "../../../chat-agents/channel-rooms/index.js";
 import {
-  FileBotsPlaybooksPersistence,
   FileBotsMemoryHistoryPersistence,
   FileBotsSkillGrantsPersistence,
 } from "../knowledge/index.js";
@@ -712,7 +711,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     skillGrants: new FileBotsSkillGrantsPersistence(
       path.join(config.paseoHome, "bot", "skill-grants"),
     ),
-    playbooks: new FileBotsPlaybooksPersistence(path.join(config.paseoHome, "bot", "playbooks")),
     memoryHistory: new FileBotsMemoryHistoryPersistence(
       path.join(config.paseoHome, "bot", "memory-history"),
     ),
@@ -822,7 +820,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       authorizeAgent: botsPagesHost.authorizeAgent,
     }),
     learning: botsLearning,
-    grantedSkills: async (agentId) => {
+    grantedSkills: async (agentId, firstMessage) => {
       const authorize = () => botsPagesHost.authorizeAgent(agentId);
       return botsKnowledgeHost.service.readGrantedSkills(
         {
@@ -832,18 +830,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           authorizeAgent: botsPagesHost.authorizeAgent,
         },
         agentId,
-      );
-    },
-    playbooks: async (agentId) => {
-      const authorize = () => botsPagesHost.authorizeAgent(agentId);
-      return botsKnowledgeHost.service.readPlaybooks(
-        {
-          ownerId: "owner",
-          actor: "owner",
-          authorize,
-          authorizeAgent: botsPagesHost.authorizeAgent,
-        },
-        agentId,
+        undefined,
+        firstMessage,
       );
     },
     callRules: async (agentId) => {
