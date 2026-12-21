@@ -123,6 +123,7 @@ import {
   setupWindowStatePersistence,
   setupDefaultContextMenu,
   setupDragDropPrevention,
+  setupFrameNavigationPrevention,
   buildStandardContextMenuItems,
 } from "./window/window-manager.js";
 import { setupCompositorWatchdog } from "./window/compositor-watchdog/index.js";
@@ -203,7 +204,10 @@ import {
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
-import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
+import {
+  addonWebFrameSources,
+  createAddonWebServer,
+} from "./features/plugin-inventory/addon-web/index.js";
 import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
@@ -1347,19 +1351,11 @@ async function createWindow(
       log.warn("[window] failed to open navigation link", error);
     });
   });
-  mainWindow.webContents.on("will-frame-navigate", (event) => {
-    if (event.isMainFrame) {
-      return;
-    }
-    try {
-      const frameProtocol = new URL(event.url).protocol.toLowerCase();
-      if (frameProtocol === `${APP_SCHEME}:` || frameProtocol === "file:") {
-        event.preventDefault();
-      }
-    } catch {
-      event.preventDefault();
-    }
-  });
+  setupFrameNavigationPrevention(
+    mainWindow,
+    APP_SCHEME,
+    addonWebFrameSources(APP_SCHEME).map((source) => `${source}/`),
+  );
   // Links open through the one opener. No pop-up ever becomes an app window.
   mainWindow.webContents.setWindowOpenHandler((details) =>
     externalUrlOpener.handleWindowOpen(
