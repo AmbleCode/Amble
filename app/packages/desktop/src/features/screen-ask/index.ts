@@ -1,6 +1,5 @@
 import path from "node:path";
 import {
-  app,
   BrowserWindow,
   clipboard,
   globalShortcut,
@@ -16,18 +15,17 @@ import { desktopHostDistribution } from "../host-presence/mac-app-store/index.js
 import { ActionSchema, type Action } from "./actions.js";
 import { loadScreenCapture, type ScreenCapture } from "./capture.js";
 import { setScreenAskControl } from "./commands.js";
-import { ScreenAskController, type AskState, type Permission } from "./controller.js";
+import { ScreenAskController, type AskState, type Display, type Permission } from "./controller.js";
 import { localAskHost } from "./daemon.js";
 import { createMacGuard, createWindowsGuard, type Guard } from "./guard.js";
 import { electronImages } from "./images.js";
-import { pickRegion, type RegionDisplay } from "./overlay.js";
+import { createOverlayWindow } from "./overlay.js";
 import {
   loadNativeSelectionReader,
   readSelection,
   type NativeSelectionReader,
 } from "./selection.js";
 import type { ScreenAskSettings } from "./settings.js";
-import { unpackedPath } from "./unpacked.js";
 
 const PANES: Record<Permission, string> = {
   screen: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
@@ -56,12 +54,18 @@ function missingPermissions(): Permission[] {
 }
 
 /** The capture library uses physical pixels on Windows and points on macOS. */
-function capturePoint(display: RegionDisplay): { x: number; y: number } {
+function capturePoint(display: Display): { x: number; y: number } {
   const centre = {
     x: Math.round(display.x + display.width / 2),
     y: Math.round(display.y + display.height / 2),
   };
   return process.platform === "win32" ? screen.dipToScreenPoint(centre) : centre;
+}
+
+function cursorDisplay(): Display {
+  const point = screen.getCursorScreenPoint();
+  const { bounds } = screen.getDisplayNearestPoint(point);
+  return { ...bounds, cursor: { x: point.x - bounds.x, y: point.y - bounds.y } };
 }
 
 export function registerScreenAsk(): () => void {
@@ -94,7 +98,7 @@ export function registerScreenAsk(): () => void {
       }
     },
     capture: () => (capture ??= loadScreenCapture()),
-    pickRegion,
+    display: cursorDisplay,
     capturePoint,
     async hideOwnWindows() {
       const visible = BrowserWindow.getAllWindows().filter((window) => window.isVisible());
@@ -102,7 +106,6 @@ export function registerScreenAsk(): () => void {
       if (visible.length) await new Promise((resolve) => setTimeout(resolve, HIDE_DELAY_MS));
       return () => {
         for (const window of visible) if (!window.isDestroyed()) window.showInactive();
-        alive()?.show();
       };
     },
     images: electronImages,
@@ -110,66 +113,35 @@ export function registerScreenAsk(): () => void {
     changed: (state: AskState) => alive()?.webContents.send("lyre:screen-ask:state", state),
   });
 
-  async function showWindow(): Promise<void> {
-    const existing = alive();
-    if (existing) {
-      existing.show();
-      existing.focus();
-      return;
-    }
-    const cursor = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
-    const window = new BrowserWindow({
-      ...askWindowBounds(cursor),
-      title: "Ask Amble",
-      show: false,
-      alwaysOnTop: true,
-      minimizable: false,
-      maximizable: false,
-      fullscreenable: false,
-      autoHideMenuBar: true,
-      webPreferences: {
-        preload: path.join(__dirname, "preload.js"),
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        devTools: !app.isPackaged,
-      },
-    });
+  async function showOverlay(display: Display): Promise<void> {
+    alive()?.destroy();
+    const { window, show } = createOverlayWindow(display);
     askWindow = window;
     window.on("closed", () => {
       if (askWindow !== window) return;
       askWindow = null;
       controller.close();
     });
-    try {
-      await window.loadFile(unpackedPath(path.join(__dirname, "ui", "ask.html")));
-    } catch (error) {
-      // A hidden window that never loaded would be shown blank by the next shortcut press.
-      window.destroy();
-      throw error;
-    }
-    // Set after load so these replace the app-wide handlers: this window goes nowhere.
-    window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-    window.webContents.on("will-navigate", (event) => event.preventDefault());
-    window.show();
-    window.focus();
+    await show();
   }
 
   const trigger = () => {
-    // Pressing the shortcut over the ask window starts again from the app behind it.
+    // The shortcut over the overlay closes it.
     const open = alive();
     if (open?.isFocused()) {
       open.close();
       return;
     }
-    // A capture or a request in progress keeps its session.
+    // A request in progress keeps its session.
     const { busy } = controller.state();
     if (busy) {
       if (busy === "sending") open?.show();
       return;
     }
-    open?.hide();
-    void controller.open(showWindow).catch(() => log.warn("[screen-ask] could not open"));
+    // Gone before the screen is read, so it is not in the picture.
+    askWindow = null;
+    open?.destroy();
+    void controller.open(showOverlay).catch(() => log.warn("[screen-ask] could not open"));
   };
 
   function apply(next: ScreenAskSettings): void {
@@ -193,9 +165,7 @@ export function registerScreenAsk(): () => void {
       case "use-text":
         return controller.useText();
       case "region":
-        return controller.pickRegion();
-      case "windows":
-        return controller.listWindows();
+        return controller.selectRegion(action.rect);
       case "window":
         return controller.pickWindow(action.id);
       case "black-out":
@@ -244,16 +214,5 @@ export function registerScreenAsk(): () => void {
     alive()?.destroy();
     ipcMain.removeHandler("lyre:screen-ask:ready");
     ipcMain.removeHandler("lyre:screen-ask:act");
-  };
-}
-
-export function askWindowBounds(area: { x: number; y: number; width: number; height: number }) {
-  const width = Math.min(560, area.width);
-  const height = Math.min(680, area.height);
-  return {
-    x: Math.round(area.x + (area.width - width) / 2),
-    y: Math.round(area.y + (area.height - height) / 2),
-    width,
-    height,
   };
 }
