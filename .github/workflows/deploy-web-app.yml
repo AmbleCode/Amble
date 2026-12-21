@@ -1,0 +1,116 @@
+name: Deploy web app
+
+# The hosted browser client (app.amblecode.com). The desktop release calls this with deploy: true.
+# A pull request that changes the lane only builds and verifies; it cannot publish.
+on:
+  workflow_call:
+    inputs:
+      deploy:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the verified export (run from a desktop-v tag)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/deploy-web-app.yml
+      - scripts/build-amble-browser.mjs
+      - scripts/verify-amble-browser.mjs
+      - scripts/lib/paseo-export-server.mjs
+      - deploy/browser/**
+
+concurrency:
+  group: deploy-web-app-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify the web app
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+      - name: Prepare locked dependencies
+        run: |
+          set -euo pipefail
+          npm --prefix app ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm --prefix app run postinstall
+          cd app
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build app dependencies
+        run: npm --prefix app run build:app-deps
+      - name: Install Chromium for the export check
+        working-directory: app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Build and verify the export
+        run: |
+          set -euo pipefail
+          node scripts/build-amble-browser.mjs
+          export_dir="$(find output/amble-browser -maxdepth 1 -mindepth 1 -type d | sort | tail -1)"
+          node scripts/verify-amble-browser.mjs "$export_dir"
+          cp deploy/browser/_headers "$export_dir/_headers"
+          # The release channel check reads which release the hosted app serves.
+          cp app/packages/app/amble-version.json "$export_dir/version.json"
+          largest="$(find "$export_dir" -type f -printf '%s %p\n' | sort -nr | head -1)"
+          echo "Largest asset: $largest"
+          if (( ${largest%% *} > 25 * 1024 * 1024 )); then
+            echo '::error::An asset is larger than the 25 MiB Cloudflare limit.'
+            exit 1
+          fi
+          mv "$export_dir" "$RUNNER_TEMP/amble-browser"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amble-browser
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Publish to Cloudflare
+    if: inputs.deploy && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: amble-web-app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: amble-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amble-browser
+      - name: Publish the verified export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/amble-browser/index.html"
+          npx --yes wrangler@4.176.0 deploy --cwd deploy/browser --config wrangler.toml \
+            --assets "$RUNNER_TEMP/amble-browser"

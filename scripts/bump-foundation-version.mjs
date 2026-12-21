@@ -20,6 +20,31 @@ export const versionFiles = {
 const buildVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-test)?$/;
 const lockWorkspaceKey = 'packages/desktop';
 
+// The VS Code extensions publish with every stable release, under its version.
+const extensions = ['app/packages/vscode', 'app/packages/vscode-agents'];
+
+export function staleExtensions(root, version) {
+  return extensions.filter((directory) => {
+    const manifest = readJson(join(root, directory, 'package.json'));
+    const changelog = readFileSync(join(root, directory, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n');
+    return manifest.version !== version || !changelog.includes(`\n## ${version}\n`);
+  });
+}
+
+// package.json names the version once; its lock names it for the root twice, at the top.
+function bumpExtensions(root, version) {
+  for (const directory of extensions) {
+    const manifestPath = join(root, directory, 'package.json');
+    const lockPath = join(root, directory, 'package-lock.json');
+    const previous = readJson(manifestPath).version;
+    const field = `"version": "${previous}"`;
+    writeFileSync(manifestPath, readFileSync(manifestPath, 'utf8').replace(field, `"version": "${version}"`));
+    let lock = readFileSync(lockPath, 'utf8');
+    for (let entry = 0; entry < 2; entry += 1) lock = lock.replace(field, `"version": "${version}"`);
+    writeFileSync(lockPath, lock);
+  }
+}
+
 // Private test builds share the packaging checks; public release admission stays
 // with the stable-only publisher.
 export function isFoundationBuildVersion(version) {
@@ -124,6 +149,7 @@ export function bumpFoundationVersion(version, root) {
   writeFileSync(desktopPath, nextDesktop);
   writeFileSync(appPath, nextAppWithCode);
   writeFileSync(lockPath, nextLock);
+  if (stable) bumpExtensions(root, version);
   return {
     previousDesktopVersion: before.desktopVersion,
     previousAppVersion: before.appVersion,
@@ -158,6 +184,7 @@ const followUps = ({ previousAndroidVersionCode, androidVersionCode }) => [
   previousAndroidVersionCode === androidVersionCode
     ? `androidVersionCode stays ${androidVersionCode} (private -test version).`
     : `androidVersionCode: ${previousAndroidVersionCode} -> ${androidVersionCode} (Play upload counter).`,
+  'Add a changelog entry for this version to both VS Code extensions.',
   'iOS build number is assigned per upload from App Store Connect; it is not stored in these files.',
   'Merging a stable bump to main starts the mobile release (.github/workflows/mobile-release.yml).',
 ];
@@ -172,6 +199,14 @@ function main(args) {
     if (!result.aligned) {
       process.stderr.write(
         `Version files disagree: desktop ${result.desktopVersion}, app ${result.appVersion}, lock ${result.lockVersion}\n`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    const stale = result.desktopVersion.endsWith('-test') ? [] : staleExtensions(root, result.desktopVersion);
+    if (stale.length) {
+      process.stderr.write(
+        `Set the version and add a "## ${result.desktopVersion}" changelog entry in: ${stale.join(', ')}\n`,
       );
       process.exitCode = 1;
       return;
