@@ -199,6 +199,8 @@ export const ar: TranslationResources = {
     },
     errors: {
       failedToSend: "فشل في إرسال الرسالة",
+      remoteAccountNeedsManagement:
+        "يحتاج هذا الجهاز إلى إدارة المضيف لاستخدام ذلك الحساب على هذا الكمبيوتر. امنحها في Amble ضمن الإعدادات > الأجهزة.",
       failedToCreateAgent: "فشل في إنشاء الوكيل",
       noHostSelected: "لم يتم تحديد مضيف",
       initialPromptRequired: "مطلوب موجه الأولي",

@@ -18,6 +18,7 @@ import {
   selectDisplayMode,
 } from "./virtual-display-settings-model";
 import { styles } from "./styles";
+import { rememberDesktopStatus } from "./desktop-status-cache";
 import { CustomResolutionFields, useScreenResolutionModel } from "./custom-resolution-fields";
 import type { CustomResolutionModel } from "./custom-resolution-model";
 const emptyModes: StreamVirtualDisplayMode[] = [];
@@ -464,7 +465,10 @@ export function VirtualDisplaySettingsSheet({
     void client
       .getDesktopStatus()
       .then((status) => {
-        if (!disposed) setAvailability(status.availability);
+        if (!disposed) {
+          rememberDesktopStatus(client, status.availability);
+          setAvailability(status.availability);
+        }
         return undefined;
       })
       .catch(() => {

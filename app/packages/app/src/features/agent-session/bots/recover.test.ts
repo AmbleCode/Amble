@@ -104,6 +104,27 @@ describe("recoverDotsData", () => {
     expect(() => readDotsData(repaired)).not.toThrow();
   });
 
+  test("keeps the last chat each bot was showing through repair", () => {
+    const repaired = recoverDotsData({
+      ...base,
+      dots: [bot("b1")],
+      chats: [
+        {
+          draftId: "c1",
+          dotId: "b1",
+          pageId: null,
+          title: "Saved",
+          createdAt: 1,
+          serverId: null,
+          workspaceId: null,
+          agentId: null,
+        },
+      ],
+      lastChatByDot: { b1: "c1", gone: "c1" },
+    })!;
+    expect(repaired.lastChatByDot).toEqual({ b1: "c1" });
+  });
+
   test("drops unknown keys a newer computer may add, and keeps the row", () => {
     const repaired = recoverDotsData({
       ...base,

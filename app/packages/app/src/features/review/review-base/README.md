@@ -44,7 +44,7 @@ host cache/service and runtime composition.
 
 Current snapshot authority requires `isFetchedAfterMount`; the router separately
 clears cached review context for a new subscription while retaining files and
-drafts. Cached files cannot grant fresh structured-review completion on A→B→A.
+drafts. Cached files cannot pass as a current snapshot on A→B→A.
 
 `text.ts` is the typed English resource proposal for the integration owner's
 `workspace.git.reviewBase` resources. Global i18n, ledger, provenance and migration

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { en as paseoEn } from "@/i18n/resources/en";
 import { es as paseoEs } from "@/i18n/resources/es";
+import { BOT_SETTINGS_UI_COPY } from "@/i18n/resources/bot-settings-ui-copy";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -39,17 +40,23 @@ import { mergeResources } from "./merge";
 // notification mode `mine`/`all` descriptions no longer promise alerts when prompts finish (now
 // off by default) and point to the event choices, matching English; es/ru remote desktop help now
 // says the viewer takes control when allowed, matching English. No key was added or removed.
+//
+// Re-pinned 2026-12-18 after removing the retired structured-review surface and its
+// `review.structured` strings from every locale. The Bot settings UI copy added as root-level
+// sentences is excluded below, like the newer namespaces, so it does not enter this comparison.
+//
+// Re-pinned 2026-12-19 for the Appearance "Send behavior" settings strings added to every locale.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a2831f0a21392e67a64307ba54d1def79897f25ca4fef98e54bcb6c8176ba616",
-  en: "99cc4fcfa39d5816830e2a076f7c97a7cf968749dd8c3ca354e9da3a720dfa86",
-  es: "593f9f9efcc14ca19d93524e564b654ec64b5ef9d01f6ab8f12b7c3e3f666acb",
-  fr: "506fe32fca49aba4991bbc61a527f5420cd0725bb0fc74c4ed740c549f8db17a",
-  ja: "d8eefdcb3f27ea5c956302e1c1452c7b42c08d71b098f86299dd063785a27a73",
-  ko: "e11e821c97a64d725d6d547f66ac7b33857ffa3b07eb228605951a940fad0ff0",
-  "pt-BR": "cd117f6d85c9191f11270d2b063fd6b7d828890e79d62715a6ced1b9d58cc6a0",
-  ru: "3de6c26c84baab1a7f1fd7c0162339683881b1aa829143d7cfa17756d7397dd4",
-  "zh-CN": "89e88b1b623dcffb72715937e4d671127168c605f6936488d50acceb47d2e40c",
-  uk: "ce8b062f07f3f2588a256d5e438d24c1983815ae2006a741a5273f4f6405707b",
+  ar: "26cd1940739b8e04a8c1f6f1d5fa64a39bbc83457f39b00cc7446b01661639ee",
+  en: "7cea929a7479a776f999a02e70ffaf055e3ce68aed5839bd406921dbe2230d00",
+  es: "6679281b2bd4970498203622fb61a8db42bb030cbab073f1535230f03dabf20a",
+  fr: "0e8c6bee24fe0a871c68bdb3d1247ebad13a5bfab25f2cdab6a702293814ad92",
+  ja: "e124fbc8ce1cb8a1639b1471ea609c9b9fd289cec08672f0d98f85b9123ad2f3",
+  ko: "a93bddf16c0a097caacb5986d3de73c200165b9c8d6644cc1bdcce7a4ffbd9a5",
+  "pt-BR": "f67bd81a7b75478028e08068b1efed2a82aa5ae7c729b4fecb2660cba0d65e18",
+  ru: "6e1ec23055a177fe527e14be2d616543e19300e2612962dac764a2b7f451d144",
+  "zh-CN": "ca51ff31f4884b8c8f6c2cff85f308f12dc610b4b906f28249dacfdf56807135",
+  uk: "237cc86f6c6be2b61cd5872657b565450251327077729afb6e5e82c626087608",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -89,6 +96,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsHandoffCard",
   "botsActions",
   "scheduleRunOn",
+  "setupWalkthrough",
+  "skillLibrary",
   "botCheckpoints",
   "botCurator",
   "botImport",
@@ -103,6 +112,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "productHelp.developerNote",
   "productHelp.sendComments",
   "productHelp.feedbackFailed",
+  "composer.errors.remoteAccountNeedsManagement",
 ];
 
 interface Node {
@@ -124,6 +134,12 @@ function sortKeys(value: unknown): unknown {
 
 function lookup(root: Node, path: string): unknown {
   return path.split(".").reduce<unknown>((node, key) => (node as Node | undefined)?.[key], root);
+}
+
+function withoutRootKeys(root: Node, keys: readonly string[]): Node {
+  const copy = structuredClone(root);
+  for (const key of keys) delete copy[key];
+  return copy;
 }
 
 function without(root: Node, paths: string[]): Node {
@@ -149,10 +165,13 @@ describe("Amble i18n overlay", () => {
       await i18n.loadLanguages(locale);
       const bundle = i18n.getResourceBundle(locale, "translation") as Node;
       const isPaseoLocale = locale !== "uk";
-      const comparable = without(bundle, [
-        ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
-        ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
-      ]);
+      const comparable = withoutRootKeys(
+        without(bundle, [
+          ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
+          ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
+        ]),
+        Object.keys(BOT_SETTINGS_UI_COPY.en),
+      );
       expect(typeof lookup(bundle, "shareIn.title")).toBe("string");
       const hash = createHash("sha256")
         .update(JSON.stringify(sortKeys(comparable)))

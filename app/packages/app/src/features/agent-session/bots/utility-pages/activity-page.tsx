@@ -269,6 +269,11 @@ export function BotsActivityPage({
           disabled={state === "loading"}
         />
       </View>
+      {state === "loading" && (
+        <Text style={styles.muted} accessibilityLiveRegion="polite">
+          {t("Loading schedules...")}
+        </Text>
+      )}
       {state === "partial" && (
         <Text style={styles.muted}>
           {t("Some computers are offline, so their schedules are not shown.")}

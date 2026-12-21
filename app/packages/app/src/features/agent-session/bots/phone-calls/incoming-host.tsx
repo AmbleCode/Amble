@@ -163,7 +163,7 @@ export function IncomingBotCalls() {
       return;
     }
     finish(call);
-    router.push({ pathname: "/dots", params: { specialist: call.dotId } });
+    router.push({ pathname: "/bots", params: { specialist: call.dotId } });
     const saved = liveCallVoiceFor(call.voice).voice;
     void (
       saved

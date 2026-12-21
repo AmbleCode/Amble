@@ -7,7 +7,15 @@ import * as Clipboard from "expo-clipboard";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+import type { DevicePermissionGroupId } from "@getpaseo/protocol/remote-access";
 import { AccessReviewGrants } from "./access-review-grants";
+import { PermissionGroupPicker } from "./permission-group-picker";
+import {
+  allPermissionGroupIds,
+  describeDevicePermissions,
+  groupsForPermissions,
+  permissionsForGroups,
+} from "./permission-groups";
 import { TeamDrawer, type TeamDrawerMember, type TeamDrawerTeam } from "./team-drawer";
 import { formatTeamInviteExpiry } from "@/features/mobile-viewer/client-preview/team-invitation";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -32,6 +40,7 @@ import {
   entryKey,
   pairedLabel,
   targetKey,
+  type AccessInvite,
   type AccessReplacement,
   type AccessResult,
   type PairedEntry,
@@ -49,7 +58,8 @@ interface AccessManagementProps {
   run: RunAccessAction;
   refresh: () => Promise<unknown>;
   revoke: (entry: PairedEntry) => Promise<unknown>;
-  invite?: (entry: PairedEntry, target?: UserTarget) => Promise<string>;
+  invite?: AccessInvite;
+  setPermissions?: (input: { principalId: string; permissions: string[] }) => Promise<unknown>;
   teams?: TeamListEntry[];
   loadTeamMembers?: (teamId: string) => Promise<TeamDrawerMember[]>;
   loadTeamBans?: (teamId: string) => Promise<TeamBanEntry[]>;
@@ -68,6 +78,7 @@ function useAccessManagement({
   refresh,
   revoke,
   invite,
+  setPermissions,
 }: AccessManagementProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [review, setReview] = useState<{
@@ -77,6 +88,8 @@ function useAccessManagement({
   const [replacement, setReplacement] = useState<AccessReplacement | null>(null);
   const [results, setResults] = useState<AccessResult[] | null>(null);
   const [message, setMessage] = useState("");
+  const [editingEntry, setEditingEntry] = useState<PairedEntry | null>(null);
+  const [editGroups, setEditGroups] = useState<DevicePermissionGroupId[]>([]);
   const selectable = entries.filter((entry) => !entry.self);
   const chosen = selectable.filter((entry) => selected.includes(entryKey(entry)));
   useEffect(() => {
@@ -110,8 +123,54 @@ function useAccessManagement({
   const close = useCallback(() => {
     if (!busy) setReview(null);
   }, [busy]);
-  const selectOwner = useCallback(() => setReplacement({ kind: "owner" }), []);
+  const selectOwner = useCallback(
+    () => setReplacement({ kind: "owner", groups: allPermissionGroupIds() }),
+    [],
+  );
   const selectUser = useCallback(() => setReplacement({ kind: "user", targets: [] }), []);
+  const setOwnerGroups = useCallback((groups: DevicePermissionGroupId[]) => {
+    setReplacement((previous) => (previous?.kind === "owner" ? { ...previous, groups } : previous));
+  }, []);
+  const startEdit = useCallback((entry: PairedEntry) => {
+    setEditingEntry(entry);
+    setEditGroups(entry.kind === "owner" ? groupsForPermissions(entry.permissions ?? []) : []);
+    setMessage("");
+  }, []);
+  const closeEdit = useCallback(() => {
+    if (busy) return;
+    setEditingEntry(null);
+    setEditGroups([]);
+  }, [busy]);
+  const saveEdit = useCallback(() => {
+    if (!editingEntry || !editGroups.length || !setPermissions) return;
+    if (
+      !entries.some(
+        (item) => item.kind === "owner" && !item.self && entryKey(item) === entryKey(editingEntry),
+      )
+    ) {
+      setMessage(
+        "The access list changed. Close this editor and select the current device. (PAIR_DEVICE_FAILED)",
+      );
+      return;
+    }
+    const target = editingEntry;
+    const permissions = permissionsForGroups(editGroups);
+    void run(async (publish, isCurrent) => {
+      await setPermissions({ principalId: target.id, permissions });
+      if (!isCurrent()) return;
+      publish(() => {
+        setEditingEntry(null);
+        setEditGroups([]);
+      });
+      try {
+        await refresh();
+      } catch {
+        publish(() =>
+          setMessage("The list could not refresh. Changes may already apply. (PAIR_DEVICE_FAILED)"),
+        );
+      }
+    });
+  }, [editingEntry, editGroups, setPermissions, entries, run, refresh]);
   const toggleTarget = useCallback(
     (key: string) => {
       setReplacement((previous) => {
@@ -133,7 +192,8 @@ function useAccessManagement({
       !review ||
       results ||
       !review.entries.length ||
-      (review.kind === "change" && (!replacement || !invite))
+      (review.kind === "change" &&
+        (!replacement || !invite || (replacement.kind === "owner" && !replacement.groups?.length)))
     )
       return;
     if (
@@ -195,10 +255,13 @@ function useAccessManagement({
   );
   const invitations =
     (review?.entries.length ?? 0) * (replacement?.kind === "user" ? replacement.targets.length : 1);
+  const ownerReplacementReady =
+    replacement?.kind !== "owner" || (replacement.groups?.length ?? 0) > 0;
   const canApply =
     !busy &&
     !results &&
-    (review?.kind === "revoke" || (!!replacement && invitations > 0 && invitations <= 32));
+    (review?.kind === "revoke" ||
+      (!!replacement && ownerReplacementReady && invitations > 0 && invitations <= 32));
   return {
     selected,
     review,
@@ -215,6 +278,13 @@ function useAccessManagement({
     close,
     selectOwner,
     selectUser,
+    setOwnerGroups,
+    editingEntry,
+    editGroups,
+    setEditGroups,
+    startEdit,
+    closeEdit,
+    saveEdit,
     toggleTarget,
     apply,
     copy,
@@ -414,6 +484,13 @@ export function AccessManagement(props: AccessManagementProps) {
     revokeSelected,
     changeSelected,
     revokeOne,
+    message,
+    editingEntry,
+    editGroups,
+    setEditGroups,
+    startEdit,
+    closeEdit,
+    saveEdit,
   } = model;
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
   const {
@@ -514,6 +591,7 @@ export function AccessManagement(props: AccessManagementProps) {
               busy={busy}
               toggle={toggle}
               revoke={revokeOne}
+              onEdit={props.setPermissions ? startEdit : undefined}
               compact={compact}
             />
           </View>
@@ -526,7 +604,20 @@ export function AccessManagement(props: AccessManagementProps) {
           </Text>
         </View>
       )}
+      {message && !model.review ? (
+        <Text style={styles.hint} accessibilityLiveRegion="polite">
+          {message}
+        </Text>
+      ) : null}
       <AccessReview model={model} busy={busy} targets={props.targets} />
+      <EditAccessSheet
+        entry={editingEntry}
+        groups={editGroups}
+        busy={busy}
+        onChange={setEditGroups}
+        onClose={closeEdit}
+        onSave={saveEdit}
+      />
       <TeamDrawer
         team={drawerTeam}
         members={drawerMembers}
@@ -701,7 +792,7 @@ function ReplacementChoices({
   targets: UserTarget[];
   busy: boolean;
 }) {
-  const { replacement, selectOwner, selectUser, toggleTarget, invitations } = model;
+  const { replacement, selectOwner, selectUser, setOwnerGroups, toggleTarget, invitations } = model;
   return (
     <>
       <Text style={styles.text}>Replace the selected grants with:</Text>
@@ -718,10 +809,21 @@ function ReplacementChoices({
         onToggle={selectUser}
       />
       {replacement?.kind === "owner" ? (
-        <Text style={styles.hint}>
-          These devices will be able to use every project, agent, file, terminal and host setting on
-          this computer.
-        </Text>
+        <>
+          <Text style={styles.hint}>
+            These devices will join as Owner devices with the permission groups you choose. Uncheck
+            a group to limit what they can do on this computer.
+          </Text>
+          <PermissionGroupPicker
+            selected={replacement.groups ?? []}
+            disabled={busy}
+            onChange={setOwnerGroups}
+            testIDPrefix="replace-permission-group"
+          />
+          {!replacement.groups?.length ? (
+            <Text style={styles.hint}>Select at least one permission group.</Text>
+          ) : null}
+        </>
       ) : null}
       {replacement?.kind === "user" ? (
         <>
@@ -824,6 +926,7 @@ function AccessGroup({
   busy,
   toggle,
   revoke,
+  onEdit,
   compact,
 }: {
   title: string;
@@ -832,6 +935,7 @@ function AccessGroup({
   busy: boolean;
   toggle: (key: string) => void;
   revoke: (entry: PairedEntry) => void;
+  onEdit?: (entry: PairedEntry) => void;
   compact: boolean;
 }) {
   if (!entries.length) return null;
@@ -851,6 +955,7 @@ function AccessGroup({
           busy={busy}
           toggle={toggle}
           revoke={revoke}
+          onEdit={onEdit}
           compact={compact}
           separated={index > 0}
         />
@@ -865,6 +970,7 @@ function AccessRow({
   busy,
   toggle,
   revoke,
+  onEdit,
   compact,
   separated,
 }: {
@@ -873,10 +979,14 @@ function AccessRow({
   busy: boolean;
   toggle: (key: string) => void;
   revoke: (entry: PairedEntry) => void;
+  onEdit?: (entry: PairedEntry) => void;
   compact: boolean;
   separated: boolean;
 }) {
   const onRevoke = useCallback(() => revoke(entry), [revoke, entry]);
+  const onEditPress = useCallback(() => onEdit?.(entry), [onEdit, entry]);
+  const accessSummary =
+    entry.kind === "owner" ? describeDevicePermissions(entry.permissions) : null;
   return (
     <View
       testID={`access-row-${entryKey(entry)}`}
@@ -899,6 +1009,11 @@ function AccessRow({
           )}
         </View>
         <View style={[styles.facts, !entry.self && styles.factsIndent]}>
+          {accessSummary ? (
+            <Text style={styles.hint} testID={`access-permissions-${entryKey(entry)}`}>
+              {accessSummary}
+            </Text>
+          ) : null}
           {entry.pairedBy ? <Text style={styles.hint}>Paired by {entry.pairedBy}</Text> : null}
           {entry.pairedAt ? (
             <Text style={styles.hint}>Paired {new Date(entry.pairedAt).toLocaleString()}</Text>
@@ -915,18 +1030,77 @@ function AccessRow({
         {entry.self ? (
           <Text style={styles.hint}>This device</Text>
         ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onPress={onRevoke}
-            accessibilityLabel={`Revoke ${entry.label}`}
-          >
-            Revoke
-          </Button>
+          <>
+            {onEdit && entry.kind === "owner" && entry.permissions !== undefined ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onPress={onEditPress}
+                accessibilityLabel={`Edit access for ${entry.label}`}
+              >
+                Edit access
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onPress={onRevoke}
+              accessibilityLabel={`Revoke ${entry.label}`}
+            >
+              Revoke
+            </Button>
+          </>
         )}
       </View>
     </View>
+  );
+}
+
+function EditAccessSheet({
+  entry,
+  groups,
+  busy,
+  onChange,
+  onClose,
+  onSave,
+}: {
+  entry: PairedEntry | null;
+  groups: DevicePermissionGroupId[];
+  busy: boolean;
+  onChange: (next: DevicePermissionGroupId[]) => void;
+  onClose: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <AdaptiveModalSheet
+      header={{ title: entry ? `Edit permissions — ${entry.label}` : "Edit permissions" }}
+      visible={!!entry}
+      onClose={onClose}
+      testID="pair-device-edit-permissions"
+    >
+      {entry ? (
+        <View style={styles.reviewContent}>
+          <Text style={styles.text}>
+            Choose which permission groups {entry.label} can use. Changes apply to its current
+            connection.
+          </Text>
+          <PermissionGroupPicker selected={groups} disabled={busy} onChange={onChange} />
+          {!groups.length ? (
+            <Text style={styles.hint}>Select at least one permission group.</Text>
+          ) : null}
+          <View style={styles.editActions}>
+            <Button variant="outline" disabled={busy} onPress={onClose}>
+              Cancel
+            </Button>
+            <Button disabled={busy || !groups.length} onPress={onSave}>
+              Save permissions
+            </Button>
+          </View>
+        </View>
+      ) : null}
+    </AdaptiveModalSheet>
   );
 }
 
@@ -980,6 +1154,12 @@ const styles = StyleSheet.create((theme) => ({
   },
   reviewActionsCompact: { flexDirection: "column-reverse", alignItems: "stretch" },
   reviewButtonCompact: { width: "100%" },
+  editActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+  },
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",

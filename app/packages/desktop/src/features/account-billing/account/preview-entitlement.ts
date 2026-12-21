@@ -17,13 +17,19 @@ interface Dependencies {
   random?: () => number;
 }
 /**
- * Paid tiers the daemon accepts a verified lease for. `premium` is Amble Pro,
- * `ai` is the $100 Amble AI tier and `business` is the reserved row. The daemon
- * resolves per-tier capabilities (including Amble AI) from the tier id, so this
- * boundary forwards every paid tier unchanged instead of dropping `ai`.
+ * Paid tiers the daemon accepts a verified lease for. `premium` is Amble Premium,
+ * `ai` is Amble Pro and `business` is the reserved row. Newer services may spell
+ * Amble Pro as `pro`; it is read as `ai` here so daemons that predate the alias
+ * keep accepting the lease.
  */
 type PaidTier = "premium" | "ai" | "business";
-const PAID_TIERS: ReadonlySet<PaidTier> = new Set<PaidTier>(["premium", "ai", "business"]);
+const PAID_TIER_ALIASES: Readonly<Record<string, PaidTier>> = {
+  premium: "premium",
+  ai: "ai",
+  // COMPAT(proTierId): Amble Pro travels as `ai` on older services; remove after 2027-06-30.
+  pro: "ai",
+  business: "business",
+};
 interface Lease {
   tier: PaidTier;
   expiresAt: string;
@@ -66,9 +72,9 @@ function paidLease(raw: unknown, now: number): Lease | null {
   const expiry = typeof value.expiresAt === "string" ? Date.parse(value.expiresAt) : 0;
   const membership =
     typeof value.membershipExpiresAt === "string" ? Date.parse(value.membershipExpiresAt) : 0;
+  const tier = typeof value.tier === "string" ? PAID_TIER_ALIASES[value.tier] : undefined;
   if (
-    typeof value.tier !== "string" ||
-    !PAID_TIERS.has(value.tier as PaidTier) ||
+    !tier ||
     hostCapacity(value) === null ||
     !(expiry > now) ||
     expiry > now + PLAN_LEASE_MAX_MS ||
@@ -76,7 +82,7 @@ function paidLease(raw: unknown, now: number): Lease | null {
   )
     return null;
   return {
-    tier: value.tier as PaidTier,
+    tier,
     expiresAt: value.expiresAt as string,
     membershipExpiresAt: value.membershipExpiresAt as string,
   };

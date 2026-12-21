@@ -12,6 +12,13 @@ export {
   AuthenticatedOwnerLanOfferSchema,
   type AuthenticatedOwnerLanOffer,
 } from "./owner-route.js";
+export {
+  DEVICE_PERMISSION_GROUPS,
+  DEVICE_PERMISSION_GROUP_IDS,
+  DEVICE_PERMISSIONS,
+  type DevicePermissionGroup,
+  type DevicePermissionGroupId,
+} from "./device-permission-groups.js";
 
 export const RemoteOfferSchema = z
   .object({
@@ -26,6 +33,8 @@ export const RemoteOfferSchema = z
   })
   .strict();
 export const RemotePermissionsSchema = z.array(z.enum(DAEMON_PERMISSIONS)).min(1).max(32);
+/** The permissions a paired device is to hold. The host decides which names it accepts. */
+export const DevicePermissionsSchema = z.array(z.string().min(1).max(80)).min(1).max(32);
 export const OwnerApprovalSchema = z
   .object({
     label: z.string().trim().min(1).max(80).optional(),
@@ -67,6 +76,8 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       // Opt-in so an older client parsing a strict list item schema still
       // receives only the fields it knows. See ADR-0034.
       includePairingFacts: z.boolean().optional(),
+      // Opt-in for the same reason: only an app that edits permission groups is told them.
+      includePermissions: z.boolean().optional(),
     })
     .strict(),
   z
@@ -76,6 +87,18 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
       label: z.string().trim().min(1).max(80),
+      // Omitted by older clients; the host grants the full Owner set then.
+      permissions: DevicePermissionsSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("set-permissions"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      principalId: z.string().min(1).max(128),
+      permissions: DevicePermissionsSchema,
     })
     .strict(),
   z
@@ -113,6 +136,7 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
               label: z.string(),
               projectIds: z.array(z.string()).optional(),
               self: z.boolean().optional(),
+              permissions: z.array(z.string().max(80)).max(32).optional(),
               pairedBy: z.string().max(80).optional(),
               pairedAt: z.number().int().nonnegative().optional(),
               lastSeenAt: z.number().int().nonnegative().optional(),
@@ -143,6 +167,13 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
       type: z.literal("lyre.owner.managed"),
       action: z.literal("approve"),
       invitation: OwnerInvitationSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("set-permissions"),
+      ok: z.literal(true),
     })
     .strict(),
   z

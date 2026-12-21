@@ -3,6 +3,7 @@ import { requestAddDevice } from "./add-device-request";
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { DEVICE_PERMISSIONS } from "@getpaseo/protocol/remote-access";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
@@ -11,6 +12,7 @@ const fixture = vi.hoisted(() => ({
   owner: {
     hostState: vi.fn(),
     approve: vi.fn(),
+    setPermissions: vi.fn(),
     revoke: vi.fn(),
     setWake: vi.fn(),
   },
@@ -125,6 +127,7 @@ beforeEach(() => {
       offer: {},
     }));
   fixture.owner.approve.mockReset();
+  fixture.owner.setPermissions.mockReset().mockResolvedValue({ ok: true });
   fixture.owner.revoke.mockReset();
   fixture.owner.setWake.mockReset().mockResolvedValue({ ok: true });
   fixture.preview.revoke.mockReset().mockResolvedValue(undefined);
@@ -460,7 +463,7 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
   fireEvent.click(view.getByRole("button", { name: "Full Access" }));
-  expect(view.getByText(/Owners can use every project/)).toBeTruthy();
+  expect(view.getByText(/Owner devices can use the projects/)).toBeTruthy();
   fireEvent.change(view.getByLabelText("Full Access device name"), {
     target: { value: "Studio MacBook" },
   });
@@ -468,9 +471,68 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
   await waitFor(() => expect(fixture.ownerQr).toHaveBeenCalled());
   expect(fixture.owner.approve).toHaveBeenCalledExactlyOnceWith({
     label: "Studio MacBook",
-    permissions: [],
+    permissions: [...DEVICE_PERMISSIONS],
   });
   expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^lyre:\/\/pair#offer=/);
+});
+
+it("creates an owner invitation with only the chosen permission groups", async () => {
+  fixture.owner.approve.mockResolvedValue({
+    kind: "amble-owner-v1",
+    code: "123456",
+    permissions: ["daemon.read", "daemon.manage"],
+    offer: {
+      serverId: "server-1",
+      daemonPublicKeyB64: "key",
+      relayEndpoint: "relay.paseo.sh:443",
+      relayUseTls: true,
+    },
+  });
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
+  act(() => requestAddDevice());
+  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
+  fireEvent.click(view.getByRole("checkbox", { name: "Automation & desktop" }));
+  fireEvent.change(view.getByLabelText("Full Access device name"), {
+    target: { value: "Limited tablet" },
+  });
+  fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
+  await waitFor(() =>
+    expect(fixture.owner.approve).toHaveBeenCalledExactlyOnceWith({
+      label: "Limited tablet",
+      permissions: DEVICE_PERMISSIONS.filter(
+        (permission) => permission !== "automation.manage" && permission !== "desktop.use",
+      ),
+    }),
+  );
+});
+
+it("edits an owner device's permission groups through the host bridge", async () => {
+  fixture.owner.hostState.mockResolvedValue({
+    principals: [
+      {
+        id: "tablet",
+        label: "Tablet",
+        permissions: [...DEVICE_PERMISSIONS],
+      },
+    ],
+    permissions: [...DEVICE_PERMISSIONS],
+  });
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  fireEvent.click(await view.findByRole("button", { name: "Edit access for Tablet" }));
+  expect(
+    view.getByRole("checkbox", { name: "Automation & desktop" }).getAttribute("aria-checked"),
+  ).toBe("true");
+  fireEvent.click(view.getByRole("checkbox", { name: "Automation & desktop" }));
+  fireEvent.click(view.getByRole("button", { name: "Save permissions" }));
+  await waitFor(() =>
+    expect(fixture.owner.setPermissions).toHaveBeenCalledExactlyOnceWith({
+      principalId: "tablet",
+      permissions: DEVICE_PERMISSIONS.filter(
+        (permission) => permission !== "automation.manage" && permission !== "desktop.use",
+      ),
+    }),
+  );
 });
 
 it("shows a user QR code per app invitation encoding the same link as the copy fallback", async () => {

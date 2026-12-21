@@ -139,10 +139,10 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
         id: "dots",
         label: t(builtinSidebarNavLabelKey("dots")),
         icon: AmbleBotIcon,
-        isActive: pathname === "/dots",
+        isActive: pathname === "/bots",
         shortcutKeys: null,
         testID: "sidebar-dots",
-        onPress: () => router.push("/dots" as Href),
+        onPress: () => router.push("/bots" as Href),
       },
       history: {
         id: "history",

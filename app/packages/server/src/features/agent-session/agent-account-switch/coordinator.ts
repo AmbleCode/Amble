@@ -934,13 +934,20 @@ export class AccountSwitchCoordinator {
     const assertCurrent = this.accountContinuationAdmission(agent, continuation, options);
     try {
       assertCurrent();
-      if (
-        await stillBusyAfterSettling(
-          agent.session.getIdleRuntimeReleaseSafety?.bind(agent.session),
-          assertCurrent,
-        )
-      )
+      const turnSafety =
+        agent.session.getAccountFailoverTurnSafety ?? agent.session.getIdleRuntimeReleaseSafety;
+      if (await stillBusyAfterSettling(turnSafety?.bind(agent.session), assertCurrent)) {
+        await this.host
+          .appendTimelineItem(agent.id, {
+            type: "notification",
+            level: "warning",
+            message: `${AGENT_KEY_DIAGNOSTIC_CODES.FAILOVER_FAILED}: “${this.connectionName(
+              agent.provider,
+            )}” reached its limit, but this chat is still busy, so Amble did not switch accounts. Stop the chat, then continue.`,
+          })
+          .catch(() => {});
         return declined("runtime-busy");
+      }
       await options?.assertAdmissionCurrent?.();
       assertCurrent();
     } catch {

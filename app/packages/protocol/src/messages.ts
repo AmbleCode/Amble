@@ -1303,10 +1303,14 @@ import {
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
+  AgentSkillsCatalogInstallAllRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
+  AgentSkillsCatalogInstallAllResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
 } from "./agent-skills-catalog.js";
 export {
@@ -1315,10 +1319,14 @@ export {
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
+  AgentSkillsCatalogInstallAllRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
+  AgentSkillsCatalogInstallAllResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
 } from "./agent-skills-catalog.js";
 export type { AgentSkillCatalogItem, AgentSkillCatalogDetail } from "./agent-skills-catalog.js";
@@ -5564,6 +5572,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentSkillsCatalogListRequestSchema,
   AgentSkillsCatalogReadRequestSchema,
   AgentSkillsCatalogSaveRequestSchema,
+  AgentSkillsCatalogInstallRequestSchema,
+  AgentSkillsCatalogInstallAllRequestSchema,
   AgentSkillsCatalogRemoveRequestSchema,
   FindCliToolsRequestSchema,
   DiscoverCliAgentsRequestSchema,
@@ -6566,6 +6576,8 @@ export const ServerInfoStatusPayloadSchema = z
         skillCatalog: z.boolean().optional(),
         // COMPAT(projectSkillCatalog): project roots are owner-scoped and opt-in.
         projectSkillCatalog: z.boolean().optional(),
+        // COMPAT(skillLibrary): shipped skills the owner can add one at a time or all at once.
+        skillLibrary: z.boolean().optional(),
         // COMPAT(connectedCliAgents): older hosts have no observe/start RPCs.
         connectedCliAgents: z.boolean().optional(),
         // COMPAT(cliToolDiscovery): older hosts retain manual profiles and work links.
@@ -10984,6 +10996,8 @@ type SessionOutboundMessageOptions = [
   typeof AgentSkillsCatalogListResponseSchema,
   typeof AgentSkillsCatalogReadResponseSchema,
   typeof AgentSkillsCatalogSaveResponseSchema,
+  typeof AgentSkillsCatalogInstallResponseSchema,
+  typeof AgentSkillsCatalogInstallAllResponseSchema,
   typeof AgentSkillsCatalogRemoveResponseSchema,
   typeof FindCliToolsResponseSchema,
   typeof DiscoverCliAgentsResponseSchema,
@@ -11615,6 +11629,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentSkillsCatalogListResponseSchema,
   AgentSkillsCatalogReadResponseSchema,
   AgentSkillsCatalogSaveResponseSchema,
+  AgentSkillsCatalogInstallResponseSchema,
+  AgentSkillsCatalogInstallAllResponseSchema,
   AgentSkillsCatalogRemoveResponseSchema,
   FindCliToolsResponseSchema,
   DiscoverCliAgentsResponseSchema,

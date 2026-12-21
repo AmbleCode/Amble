@@ -77,7 +77,7 @@ test.each([false, true])(
       const malformed = await request("/approve", { permissions: "invalid" });
       expect(malformed.status).toBe(403);
       expect(guard).not.toHaveBeenCalled();
-      const incomplete = await request("/approve", { permissions: ["daemon.read"] });
+      const incomplete = await request("/approve", { permissions: ["hub.execute"] });
       expect(incomplete.status).toBe(403);
       expect(incomplete.body).toEqual({ code: "OWNER_APPROVAL_DENIED" });
       expect(guard).not.toHaveBeenCalled();

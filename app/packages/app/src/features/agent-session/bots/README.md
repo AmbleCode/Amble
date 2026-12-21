@@ -2,9 +2,10 @@
 
 Bots (formerly Chords) is Amble's specialist and document view. It is part of the app and always
 on (owner decision 2026-11-15); there is no add-on listing or device switch. A saved `songEnabled`
-value is retained and ignored. The existing `/dots` route, sidebar ID, `amble-dots-v1` device store,
-`chords-v1` plugin capability and `*_chords_*` tool names stay stable; code comments and
-component names still say Chords. Earlier records call this Song, Music or Chords.
+value is retained and ignored. The `/bots` route is canonical; legacy `/dots` links redirect to it.
+The sidebar ID, `amble-dots-v1` device store, `chords-v1` plugin capability and `*_chords_*` tool
+names stay stable; code comments and component names still say Chords or dots. Earlier records
+call this Song, Music or Chords.
 MIT attribution remains in Legal and [upstream/LICENSE](upstream/LICENSE).
 The [feature audit](../../../../../../docs/implementation/song-feature-parity-20261018.md)
 and [completion record](../../../../../../docs/implementation/song-completion-20261018.md)

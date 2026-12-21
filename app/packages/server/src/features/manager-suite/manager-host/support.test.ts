@@ -25,6 +25,17 @@ test("Codex-only and arbitrarily named provider hosts advertise actual coordinat
   }
 });
 
+test("the peer assembly advertises cross-computer coordination without a limitation reason", () => {
+  const support = managerSupport({
+    entries: () => [entry("codex")],
+    unavailableReason: () => undefined,
+    remote: () => true,
+  });
+  expect(support.remoteSupported).toBe(true);
+  expect(support.reasons.join(" ")).not.toContain("Cross-computer background coordination");
+  expect(ManagerSupportSchema.parse(support)).toMatchObject({ remoteSupported: true });
+});
+
 test("capability/tool gaps are actionable; disabled, unavailable, remote and model-less resources never qualify", () => {
   const entries: ProviderSnapshotEntry[] = [
     entry("codex"),

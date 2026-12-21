@@ -212,6 +212,7 @@ export function registerRemoteOwnerIpc(
             serverId: z.string().min(1).max(200),
             action: z.literal("list"),
             includePairingFacts: z.literal(true).optional(),
+            includePermissions: z.literal(true).optional(),
           })
           .strict(),
         z
@@ -219,6 +220,15 @@ export function registerRemoteOwnerIpc(
             serverId: z.string().min(1).max(200),
             action: z.literal("approve"),
             label: z.string().trim().min(1).max(80),
+            permissions: z.array(z.string().min(1).max(80)).min(1).max(32).optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("set-permissions"),
+            principalId: z.string().min(1).max(128),
+            permissions: z.array(z.string().min(1).max(80)).min(1).max(32),
           })
           .strict(),
         z
@@ -261,14 +271,15 @@ export function registerRemoteOwnerIpc(
     try {
       raw = await send(action);
     } catch (error) {
-      if (action.action !== "list" || !action.includePairingFacts) throw error;
+      if (action.action !== "list" || (!action.includePairingFacts && !action.includePermissions))
+        throw error;
       // COMPAT(paired-facts-list): added in v0.1.4, remove after 2027-03-25 once host floor >= v0.1.4.
       raw = await send({ action: "list" });
     }
     // An older host can send a bounded denial before closing the channel.
     if (
       action.action === "list" &&
-      action.includePairingFacts &&
+      (action.includePairingFacts || action.includePermissions) &&
       raw &&
       typeof raw === "object" &&
       (raw as { type?: unknown; code?: unknown }).type === "lyre.identity.denied" &&
@@ -319,6 +330,19 @@ export function registerRemoteOwnerIpc(
   handle("verifyNearby", (input) => verifyNearbyOwner(input));
   handle("approve", (input) =>
     requestLocalOwner("remote-access", "/approve", OwnerApprovalSchema.parse(input)),
+  );
+  handle("setPermissions", (input) =>
+    requestLocalOwner(
+      "remote-access",
+      "/permissions",
+      z
+        .object({
+          principalId: z.string().min(1).max(128),
+          permissions: z.array(z.string().min(1).max(80)).min(1).max(32),
+        })
+        .strict()
+        .parse(input),
+    ),
   );
   handle("revoke", (input) =>
     requestLocalOwner(

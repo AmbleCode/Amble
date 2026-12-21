@@ -3,6 +3,8 @@ import { fetchJson, textOutcome, type ConnectionsReadOutcome } from "../content.
 import { parseResponse, type GoogleExecuteContext, type GoogleService } from "./shared.js";
 
 const DOCS_API = "https://docs.googleapis.com/v1/documents";
+/** Request only the title and paragraph text; full documents can exceed the response cap. */
+const DOCUMENT_FIELDS = "title,body(content(paragraph(elements(textRun(content)))))";
 
 const GetDocumentParamsSchema = z.strictObject({
   documentId: z
@@ -43,7 +45,7 @@ async function getDocument(context: GoogleExecuteContext): Promise<ConnectionsRe
     DocumentSchema,
     await fetchJson(
       context.fetchImpl,
-      `${DOCS_API}/${encodeURIComponent(params.documentId)}`,
+      `${DOCS_API}/${encodeURIComponent(params.documentId)}?fields=${encodeURIComponent(DOCUMENT_FIELDS)}`,
       context.accessToken,
       context.signal,
     ),

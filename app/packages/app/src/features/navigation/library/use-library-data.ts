@@ -17,6 +17,7 @@ import { createProjectIconTarget } from "@/projects/icon-target";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useMobileHostSelection } from "@/stores/mobile-host-selection-store";
 import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
+import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { createLibraryDirectorySelector, type LibraryDirectoryHost } from "./directory-selection";
 import { buildLibraryConversationTitles } from "./conversation-titles";
 import {
@@ -158,9 +159,13 @@ export function useLibraryData(desktopServerId: string | null = null): LibraryDa
     [directoryServerIds],
   );
   const directory = useSessionStore(selectDirectory);
+  const showBackground = useSidebarViewStore((state) => state.showBackground);
   const visibleProjects = useMemo(
-    () => withoutBotsWorkspaces(scopedProjects, botsOnlyWorkspaceKeys(directory)),
-    [scopedProjects, directory],
+    () =>
+      showBackground
+        ? scopedProjects
+        : withoutBotsWorkspaces(scopedProjects, botsOnlyWorkspaceKeys(directory)),
+    [showBackground, scopedProjects, directory],
   );
   const attentionByViewKey = useAttentionByViewKey(visibleProjects, directory);
   const workingByViewKey = useMemo(() => {

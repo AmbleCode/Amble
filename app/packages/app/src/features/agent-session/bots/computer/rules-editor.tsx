@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { styles } from "../styles";
 import { RULES_NOT_SET_UP, RULES_UNSUPPORTED } from "./rules-port";
@@ -68,6 +71,13 @@ const NOTICE_COPY = {
  */
 export function BotComputerRules({ dotId, port, active }: Props) {
   const { t } = useTranslation();
+  const effectOptions = useMemo<SegmentedControlOption<"allow" | "deny">[]>(
+    () => [
+      { value: "allow", label: t("botsActions.allow"), testID: "rules-default-allow" },
+      { value: "deny", label: t("Block"), testID: "rules-default-deny" },
+    ],
+    [t],
+  );
   const [saved, setSaved] = useState<RulesDraft | null>(null);
   const [draft, setDraft] = useState<RulesDraft | null>(null);
   const draftRef = useRef<RulesDraft | null>(null);
@@ -124,7 +134,7 @@ export function BotComputerRules({ dotId, port, active }: Props) {
     [edit],
   );
   const togglePreview = useCallback(
-    () => edit((current) => ({ ...current, preview: !current.preview })),
+    (value: boolean) => edit((current) => ({ ...current, preview: value })),
     [edit],
   );
   const patchRule = useCallback(
@@ -215,26 +225,23 @@ export function BotComputerRules({ dotId, port, active }: Props) {
       {draft && validation && (
         <>
           <Text style={styles.muted}>{t(describeRules(draft))}</Text>
-          <View style={styles.row}>
-            <Toggle
-              id="allow"
-              label={t("Allow unmatched sites")}
-              selected={draft.defaultEffect === "allow"}
-              onSelect={setDefault}
-            />
-            <Toggle
-              id="deny"
-              label={t("Block unmatched sites")}
-              selected={draft.defaultEffect === "deny"}
-              onSelect={setDefault}
+          <View style={styles.between}>
+            <Text style={styles.title}>{t("Unmatched sites")}</Text>
+            <SegmentedControl
+              size="sm"
+              variant="grouped"
+              options={effectOptions}
+              value={draft.defaultEffect}
+              onValueChange={setDefault}
+              testID="rules-default-effect"
             />
           </View>
-          <View style={styles.row}>
-            <Toggle
-              id="preview"
-              label={t("Ask me before each action")}
-              selected={draft.preview}
-              onSelect={togglePreview}
+          <View style={styles.between}>
+            <Text style={styles.title}>{t("Ask me before each action")}</Text>
+            <Switch
+              value={draft.preview}
+              onValueChange={togglePreview}
+              accessibilityLabel={t("Ask me before each action")}
             />
           </View>
           {draft.preview && (
@@ -262,15 +269,21 @@ export function BotComputerRules({ dotId, port, active }: Props) {
           <View style={styles.row}>
             <Button
               variant="outline"
+              size="sm"
               disabled={busy || draft.rules.length >= RULE_LIMIT}
               onPress={add}
             >
               {t("Add a rule")}
             </Button>
-            <Button variant="default" disabled={busy || !dirty || !validation.valid} onPress={save}>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={busy || !dirty || !validation.valid}
+              onPress={save}
+            >
               {busy ? t("Saving...") : t("Save rules")}
             </Button>
-            <Button variant="ghost" disabled={busy || !dirty} onPress={discard}>
+            <Button variant="ghost" size="sm" disabled={busy || !dirty} onPress={discard}>
               {t("Discard changes")}
             </Button>
           </View>
@@ -450,8 +463,15 @@ function RuleRow({
   onRemove,
 }: RuleRowProps) {
   const { t } = useTranslation();
+  const effectOptions = useMemo<SegmentedControlOption<"allow" | "deny">[]>(
+    () => [
+      { value: "deny", label: t("Block") },
+      { value: "allow", label: t("botsActions.allow") },
+    ],
+    [t],
+  );
   const setEffect = useCallback(
-    (value: string) => onPatch(rule.key, { effect: value as "allow" | "deny" }),
+    (value: "allow" | "deny") => onPatch(rule.key, { effect: value }),
     [onPatch, rule.key],
   );
   const toggleKind = useCallback(
@@ -468,19 +488,15 @@ function RuleRow({
   const n = index + 1;
   return (
     <View style={styles.section} accessibilityLabel={t("Rule {{n}} of {{total}}", { n, total })}>
+      <SegmentedControl
+        size="sm"
+        variant="grouped"
+        fill
+        options={effectOptions}
+        value={rule.effect}
+        onValueChange={setEffect}
+      />
       <View style={styles.row}>
-        <Toggle
-          id="deny"
-          label={t("Block")}
-          selected={rule.effect === "deny"}
-          onSelect={setEffect}
-        />
-        <Toggle
-          id="allow"
-          label={t("botsActions.allow")}
-          selected={rule.effect === "allow"}
-          onSelect={setEffect}
-        />
         {RULE_KINDS.map((kind) => (
           <Toggle
             key={kind.id}
@@ -511,31 +527,33 @@ function RuleRow({
           {t("Choose at least one action for this rule.")}
         </Text>
       )}
-      <View style={styles.row}>
+      <View style={styles.between}>
+        <View style={styles.row}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={ArrowUp}
+            disabled={busy || index === 0}
+            accessibilityLabel={t("Move rule {{n}} up", { n })}
+            onPress={up}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={ArrowDown}
+            disabled={busy || index === total - 1}
+            accessibilityLabel={t("Move rule {{n}} down", { n })}
+            onPress={down}
+          />
+        </View>
         <Button
           variant="ghost"
-          disabled={busy || index === 0}
-          accessibilityLabel={t("Move rule {{n}} up", { n })}
-          onPress={up}
-        >
-          {t("Move up")}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={busy || index === total - 1}
-          accessibilityLabel={t("Move rule {{n}} down", { n })}
-          onPress={down}
-        >
-          {t("Move down")}
-        </Button>
-        <Button
-          variant="ghost"
+          size="sm"
+          leftIcon={Trash2}
           disabled={busy}
           accessibilityLabel={t("Remove rule {{n}}", { n })}
           onPress={drop}
-        >
-          {t("Remove")}
-        </Button>
+        />
       </View>
     </View>
   );
@@ -557,6 +575,7 @@ function Toggle({
   return (
     <Button
       variant={selected ? "default" : "outline"}
+      size="sm"
       accessibilityRole="checkbox"
       accessibilityState={state}
       accessibilityLabel={label}
@@ -636,7 +655,13 @@ function RulesCheck({
       });
     }
   }, [typed, blocked, usesDraft, draft, saved, port, kind, stamp]);
-  const pickKind = useCallback((value: string) => setKind(value as RuleKind), []);
+  const checkKindOptions = useMemo<SegmentedControlOption<RuleKind>[]>(
+    () => [
+      { value: "navigate", label: t("botsStanding.rulesCheck.kind.navigate") },
+      { value: "interact", label: t("botsStanding.rulesCheck.kind.interact") },
+    ],
+    [t],
+  );
   const shown =
     state.phase === "done" && state.stamp === stamp && state.kind === kind ? state : null;
   return (
@@ -656,17 +681,14 @@ function RulesCheck({
           editable={!busy}
         />
       </Field>
-      <View style={styles.row} accessibilityLabel={t("botsStanding.rulesCheck.kindLabel")}>
-        {(["navigate", "interact"] as const).map((id) => (
-          <Toggle
-            key={id}
-            id={id}
-            label={t(`botsStanding.rulesCheck.kind.${id}`)}
-            selected={kind === id}
-            onSelect={pickKind}
-          />
-        ))}
-      </View>
+      <SegmentedControl
+        size="sm"
+        variant="grouped"
+        fill
+        options={checkKindOptions}
+        value={kind}
+        onValueChange={setKind}
+      />
       <Text style={styles.muted} testID="rules-check-source">
         {blocked
           ? t("botsStanding.rulesCheck.fixRules")
@@ -677,6 +699,7 @@ function RulesCheck({
       <View style={styles.row}>
         <Button
           variant="outline"
+          size="sm"
           disabled={busy || blocked || !typed || state.phase === "checking"}
           testID="rules-check-run"
           onPress={run}

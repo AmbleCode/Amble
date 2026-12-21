@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -25,10 +24,13 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsSection } from "@/components/settings";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { RefreshCw } from "lucide-react-native";
-import { ProjectMemoryPanel, type ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
+import {
+  ProjectMemoryPanel,
+  type ProjectMemoryModel,
+} from "@/features/knowledge-and-memory/project-memory";
 import { openExternalUrl } from "@/utils/open-external-url";
 import type { Dot, DotChat, DotsData } from "../model";
 import {
@@ -138,6 +140,9 @@ export function BotsKnowledgePanel({
 }) {
   const { t } = useTranslation();
   const [draftId, setDraftId] = useState(chat?.draftId ?? "");
+  useEffect(() => {
+    if (chat?.draftId) setDraftId(chat.draftId);
+  }, [chat?.draftId]);
   const chats = data.chats.filter(
     (entry) => entry.dotId === dot?.id && entry.serverId && entry.agentId && entry.workspaceId,
   );
@@ -178,7 +183,7 @@ export function BotsKnowledgePanel({
   return (
     <View style={styles.root}>
       <SelectField
-        label={t("Bots conversation")}
+        label={t("Conversation")}
         value={draftId}
         selectedDisplay={selectedDisplay}
         placeholder={t("Choose a conversation")}
@@ -345,7 +350,13 @@ function KnowledgeContent({
           {state.busy ? t("Working…") : undefined}
         </Button>
       </View>
-      <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+      <SegmentedControl
+        variant="grouped"
+        fill
+        value={tab}
+        onValueChange={setTab}
+        options={tabOptions}
+      />
       <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
       <LoadingNotice state={state} />
       {!!feedback && (
@@ -1245,23 +1256,27 @@ function MemoriesSection({
         {k("memorySavedTitle", { count: memories.length })}
       </Text>
       <MemoryFilter count={memories.length} value={filter} onChange={setFilter} />
-      {shownMemories.map((memory) => (
-        <MemoryCard
-          key={memory.id}
-          memory={memory}
-          bot={bot}
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-          onEdit={edit}
-          onReview={reviewMemory}
-          projectBusy={projectBusy}
-          canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
-          canRecall={!!snapshot?.binding?.policy.memory}
-        />
-      ))}
+      {shownMemories.length > 0 && (
+        <SettingsCard>
+          {shownMemories.map((memory) => (
+            <MemoryCard
+              key={memory.id}
+              memory={memory}
+              bot={bot}
+              target={target}
+              model={model}
+              ports={ports}
+              disabled={disabled}
+              notify={notify}
+              onEdit={edit}
+              onReview={reviewMemory}
+              projectBusy={projectBusy}
+              canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
+              canRecall={!!snapshot?.binding?.policy.memory}
+            />
+          ))}
+        </SettingsCard>
+      )}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
       {legacyProjectMemory && (
         <Button variant="outline" onPress={toggleProject}>
@@ -1348,7 +1363,7 @@ function MemoryCard({
   }, [ports, k, model, target.agentId, memory.id, memory.revision, memory.title]);
   const named = (label: string) => `${label}: ${memory.title}`;
   return (
-    <View style={styles.record} testID="memory-record">
+    <View style={styles.recordRow} testID="memory-record">
       <Text selectable style={styles.text}>
         {memory.title}
       </Text>
@@ -1579,35 +1594,34 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
           )}
         </Text>
       )}
-      {pendingProposals.length > 0 && (
-        <Text accessibilityRole="header" style={styles.text}>
-          {k("proposalsWaitingTitle")}
-        </Text>
+      {[
+        { title: k("proposalsWaitingTitle"), proposals: pendingProposals },
+        { title: k("proposalsHistoryTitle"), proposals: closedProposals },
+      ].map(({ title, proposals }) =>
+        proposals.length > 0 ? (
+          <SettingsSection key={title} title={title} flush>
+            <SettingsCard>
+              {proposals.map((proposal) => (
+                <LearningProposalCard
+                  key={proposal.id}
+                  proposal={proposal}
+                  target={target}
+                  model={model}
+                  ports={ports}
+                  disabled={disabled}
+                  notify={notify}
+                  evidence={evidence}
+                  readEvidence={readEvidence}
+                  onReviewDestination={reviewDestination}
+                  onPrepareNew={prepareNew}
+                  preparingNewSkill={preparingNewSkill}
+                  canDeliver={learning && skillDelivery}
+                />
+              ))}
+            </SettingsCard>
+          </SettingsSection>
+        ) : null,
       )}
-      {[...pendingProposals, ...closedProposals].map((proposal) => (
-        <Fragment key={proposal.id}>
-          {proposal === closedProposals[0] && (
-            <Text accessibilityRole="header" style={styles.text}>
-              {k("proposalsHistoryTitle")}
-            </Text>
-          )}
-
-          <LearningProposalCard
-            proposal={proposal}
-            target={target}
-            model={model}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-            evidence={evidence}
-            readEvidence={readEvidence}
-            onReviewDestination={reviewDestination}
-            onPrepareNew={prepareNew}
-            preparingNewSkill={preparingNewSkill}
-            canDeliver={learning && skillDelivery}
-          />
-        </Fragment>
-      ))}
       {!snapshot?.proposals.length && <Text style={styles.muted}>{k("proposalsEmpty")}</Text>}
       {selected && (
         <SkillDestination
@@ -1695,7 +1709,7 @@ function LearningProposalCard({
   }, [onPrepareNew, proposal]);
   const k = useBotsKnowledgeText();
   return (
-    <View style={styles.record} testID="learning-proposal">
+    <View style={styles.recordRow} testID="learning-proposal">
       <Text style={styles.text}>{proposal.title}</Text>
       <View style={styles.row}>
         <StatusBadge

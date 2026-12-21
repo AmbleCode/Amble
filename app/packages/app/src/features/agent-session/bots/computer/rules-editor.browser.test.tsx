@@ -128,8 +128,8 @@ test.each([1440, 390])("loads the saved rules and shows them in order (%ipx)", a
     await expect.element(page.getByLabelText("Rule 2 of 2")).toBeVisible();
     await expect.element(page.getByLabelText("Site for rule 1")).toHaveValue("*.evil.example");
     await expect
-      .element(page.getByRole("checkbox", { name: "Block unmatched sites", exact: true }))
-      .toHaveAttribute("aria-checked", "true");
+      .element(page.getByTestId("rules-default-deny"))
+      .toHaveAttribute("aria-selected", "true");
     noOverflow(width);
   } finally {
     await view.unmount();
@@ -333,7 +333,7 @@ test.each([1440, 390])(
     const { port, calls } = fakePort({ save: async () => outcomes.shift()! });
     const view = await mount(port, width);
     try {
-      await page.getByRole("checkbox", { name: "Ask me before each action", exact: true }).click();
+      await page.getByRole("switch", { name: "Ask me before each action", exact: true }).click();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
       await expect.element(page.getByText("This loosens the rules, so it waits")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();

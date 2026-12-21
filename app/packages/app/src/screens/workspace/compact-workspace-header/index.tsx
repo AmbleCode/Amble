@@ -29,6 +29,8 @@ interface CompactWorkspaceHeaderProps {
   isCompact: boolean;
   /** Preview/app control that leads the action group. */
   previewControl?: ReactNode;
+  /** Amble: a control that ends the action group (closing an Open beside pane). */
+  trailingAction?: ReactNode;
 }
 
 /** The compact header with the workspace's project row and controls. */
@@ -46,6 +48,7 @@ export function CompactWorkspaceHeader({
   isRouteFocused,
   isCompact,
   previewControl,
+  trailingAction,
 }: CompactWorkspaceHeaderProps) {
   const actionsInBar = resolveWorkspaceActionPlacement(useWindowLayout()) === "vertical-bar";
   const projectRow = useMemo(
@@ -69,6 +72,7 @@ export function CompactWorkspaceHeader({
       {resolveWorkspaceBarActions(headerVariant).map((symbol) => (
         <Fragment key={symbol}>{symbols[symbol]}</Fragment>
       ))}
+      {trailingAction}
     </>
   );
 

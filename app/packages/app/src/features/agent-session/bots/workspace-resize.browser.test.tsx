@@ -111,6 +111,8 @@ test("compact Bots navigation unmounts on widening and retains the conversation 
     );
     await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
     expect(container.querySelector('[data-sheet-owner="Bots"]')).not.toBeNull();
+    // Scrolled Bots content emits no window regions, so it cannot cut the header's drag area.
+    expect(container.querySelector("[data-window-content]")).not.toBeNull();
     await page.viewport(1440, 900);
     await expect.poll(() => container.querySelector('[data-sheet-owner="Bots"]')).toBeNull();
     await page.getByRole("textbox", { name: "Conversation draft" }).fill("Continue typing");

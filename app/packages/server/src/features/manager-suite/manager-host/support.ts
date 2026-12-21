@@ -5,7 +5,10 @@ import type { ProviderSnapshotEntry } from "../../../server/agent/agent-sdk-type
 export function managerSupport(ports: {
   entries(): readonly ProviderSnapshotEntry[];
   unavailableReason(provider: string): string | undefined;
+  /** Peer assembly is attached on this host; advertised separately from coordinator readiness. */
+  remote?(): boolean;
 }): ManagerSupport {
+  const remoteSupported = ports.remote?.() === true;
   const supportedProviders: string[] = [];
   const reasons: string[] = [];
   for (const entry of ports.entries()) {
@@ -29,11 +32,12 @@ export function managerSupport(ports: {
     reasons.push(
       "Enable a configured agent provider in Agent software on this computer, then retry Manager.",
     );
-  reasons.push("Cross-computer background coordination is unavailable on this host.");
+  if (!remoteSupported)
+    reasons.push("Cross-computer background coordination is unavailable on this host.");
   return {
     coordinatorSupported: supportedProviders.length > 0,
     backgroundSupported: supportedProviders.length > 0,
-    remoteSupported: false,
+    remoteSupported,
     supportedProviders: supportedProviders.slice(0, 100),
     reasons: reasons.slice(0, 20).map((reason) => reason.slice(0, 1000)),
   };

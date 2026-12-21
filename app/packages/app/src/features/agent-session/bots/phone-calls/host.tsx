@@ -103,7 +103,7 @@ function BotCallRequests({ channel }: { channel: BotCallChannel }) {
     }
     if (!voice) return undefined;
     const { dotId, serverId, agentId } = decision.target;
-    router.push({ pathname: "/dots", params: { specialist: dotId } });
+    router.push({ pathname: "/bots", params: { specialist: dotId } });
     if (callId) systemCall.current = { callId, serverId, agentId, live: false };
     const saved = liveCallVoiceFor(decision.target.voice).voice;
     void (

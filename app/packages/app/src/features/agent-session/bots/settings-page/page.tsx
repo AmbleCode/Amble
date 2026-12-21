@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import {
@@ -114,11 +114,11 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
     () => router.push(buildSettingsHostSectionRoute(serverId, "integrations")),
     [serverId],
   );
-  const openBots = useCallback(() => router.push("/dots"), []);
+  const openBots = useCallback(() => router.push("/bots" as Href), []);
   const openBot = useCallback((dotId: string) => {
     setOpenDot(null);
     dotsRepository.change((current) => selectBotsLocation(current, { dotId }));
-    router.push("/dots");
+    router.push("/bots" as Href);
   }, []);
   const { data, ready } = snapshot;
   const access = availability === "ready" ? state.access : null;

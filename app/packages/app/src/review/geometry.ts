@@ -2,7 +2,6 @@
 import type { ReviewableDiffTarget } from "@/utils/diff-layout";
 import { buildReviewableDiffTargetKey } from "@/utils/diff-layout";
 import type { ReviewDraftComment } from "./store";
-import type { ReplacementSuggestion, SuggestionStatus } from "@/features/review/structured-review";
 
 export const INLINE_REVIEW_COMMENT_HEIGHT = 72;
 export const INLINE_REVIEW_EDITOR_HEIGHT = 132;
@@ -13,12 +12,6 @@ export interface InlineReviewEditorState {
   target: ReviewableDiffTarget;
   commentId: string | null;
   body: string;
-  reviewBinding?: { scopeKey: string; revision: string };
-  suggestion?: {
-    artifact: ReplacementSuggestion;
-    endLineInput: string;
-    rangeValid: boolean;
-  };
 }
 
 export interface InlineReviewActions {
@@ -30,9 +23,6 @@ export interface InlineReviewActions {
   onChangeEditorBody: (body: string) => void;
   onSaveEditor: (body: string) => void;
   onDeleteComment: (id: string) => void;
-  onSuggestEditor?: () => void;
-  canSuggestEditor?: boolean;
-  suggestionStatus?: (comment: ReviewDraftComment) => SuggestionStatus | null;
 }
 
 export function isInlineReviewEditorForTarget(

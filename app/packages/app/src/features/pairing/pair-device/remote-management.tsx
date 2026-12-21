@@ -15,7 +15,10 @@ import { describeConnectionFailure } from "@/utils/connection-failure";
 import { updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm, PairedDevicesHeader } from "./access-overview";
+import { PermissionGroupPicker } from "./permission-group-picker";
+import { allPermissionGroupIds, permissionsForGroups } from "./permission-groups";
 import type { PairedEntry, UserTarget } from "./batch-access";
+import type { DevicePermissionGroupId } from "@getpaseo/protocol/remote-access";
 import { managePairedOwnerHost } from "./owner-host-manager";
 import {
   getAccountSessionGeneration,
@@ -37,6 +40,7 @@ function listedEntries(
           label: item.label,
           kind: "owner" as const,
           self: item.self,
+          permissions: item.permissions,
           pairedBy: item.pairedBy,
           pairedAt: item.pairedAt,
           lastSeenAt: item.lastSeenAt,
@@ -125,6 +129,7 @@ function RemotePairDeviceAccessForHost({
   const [entries, setEntries] = useState<PairedEntry[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "loaded" | "failed">("loading");
   const [label, setLabel] = useState("");
+  const [ownerGroups, setOwnerGroups] = useState<DevicePermissionGroupId[]>(allPermissionGroupIds);
   const [addOpen, setAddOpen] = useState(openAddOnMount);
   useAddSheetClosed(addOpen, onAddClosed);
   const [invitation, setInvitation] = useState<OwnerInvitation | null>(null);
@@ -136,7 +141,12 @@ function RemotePairDeviceAccessForHost({
   const refresh = useCallback(async () => {
     const current = generation.current;
     const sequence = ++refreshSequence.current;
-    const result = await manage({ serverId, action: "list", includePairingFacts: true });
+    const result = await manage({
+      serverId,
+      action: "list",
+      includePairingFacts: true,
+      includePermissions: true,
+    });
     if (generation.current !== current || refreshSequence.current !== sequence) return;
     if (result.action !== "list" || result.serverId !== serverId)
       throw new Error("CONNECTION_FAILED");
@@ -216,8 +226,19 @@ function RemotePairDeviceAccessForHost({
   }, [refresh, run]);
 
   const approveOwner = useCallback(() => {
+    const permissions = permissionsForGroups(ownerGroups);
+    if (!permissions.length) {
+      setMessageIsError(false);
+      setMessage("Select at least one permission group.");
+      return;
+    }
     void run(async (publish) => {
-      const result = await manage({ serverId, action: "approve", label: label.trim() });
+      const result = await manage({
+        serverId,
+        action: "approve",
+        label: label.trim(),
+        permissions,
+      });
       if (result.action !== "approve" || result.invitation.offer.serverId !== serverId)
         throw new Error("CONNECTION_FAILED");
       publish(() => {
@@ -225,7 +246,7 @@ function RemotePairDeviceAccessForHost({
         setMessage("Pairing code ready. Use it once within five minutes.");
       });
     });
-  }, [label, manage, run, serverId]);
+  }, [label, manage, ownerGroups, run, serverId]);
 
   const revoke = useCallback(
     async (entry: PairedEntry) => {
@@ -237,6 +258,14 @@ function RemotePairDeviceAccessForHost({
         kind: entry.kind === "user" ? "user" : "owner",
       });
       if (result.action !== "revoke") throw new Error("CONNECTION_FAILED");
+    },
+    [manage, serverId],
+  );
+
+  const setPermissions = useCallback(
+    async (input: { principalId: string; permissions: string[] }) => {
+      const result = await manage({ serverId, action: "set-permissions", ...input });
+      if (result.action !== "set-permissions") throw new Error("CONNECTION_FAILED");
     },
     [manage, serverId],
   );
@@ -274,13 +303,21 @@ function RemotePairDeviceAccessForHost({
         testID="pair-device-add-sheet"
       >
         <View style={styles.container}>
-          <Text style={styles.heading}>1 · Owner — full access</Text>
+          <Text style={styles.heading}>1 · Owner device — choose permissions</Text>
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}
             busy={busy}
             issued={!!invitation}
             onApprove={approveOwner}
+            permissionSelection={
+              <PermissionGroupPicker
+                selected={ownerGroups}
+                disabled={busy}
+                onChange={setOwnerGroups}
+                testIDPrefix="owner-permission-group"
+              />
+            }
           />
           {invitation && link ? (
             <View style={styles.container}>
@@ -315,6 +352,7 @@ function RemotePairDeviceAccessForHost({
           run={run}
           refresh={refresh}
           revoke={revoke}
+          setPermissions={setPermissions}
         />
       ) : null}
       {loadState === "loading" ? <Text style={styles.hint}>Loading paired devices…</Text> : null}

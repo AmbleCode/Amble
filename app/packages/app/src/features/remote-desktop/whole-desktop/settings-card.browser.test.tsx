@@ -236,7 +236,7 @@ for (const scheme of ["light", "dark"] as const) {
           root.render(
             <>
               <div style={titleStyle}>{title}</div>
-              <DesktopSettings serverId="host" showSummary>
+              <DesktopSettings serverId="host" showSummary showOpenButton={false}>
                 <HostRemoteAccessPolicy
                   serverId="host"
                   hostLabel={title}
@@ -256,7 +256,7 @@ for (const scheme of ["light", "dark"] as const) {
           .toBeVisible();
         await expect
           .element(page.getByRole("button", { name: "Open Remote Desktop" }))
-          .toBeVisible();
+          .not.toBeInTheDocument();
         await expect.element(page.getByTestId("remote-desktop-app-add-button")).toBeVisible();
         await expect.element(page.getByTestId("remote-desktop-app-edit-github")).toBeVisible();
         // Amble's per-capability role selectors (Who can view/control: Full Access, Developer,

@@ -1,21 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Modified by Amble, 2026-10-16: compose Apache-2.0 Paseito review suggestions.
 import type { ReviewableDiffTarget } from "@/utils/diff-layout";
 import type { InlineReviewEditorState } from "../geometry";
 import type { ReviewDraftComment } from "../state";
-import {
-  captureReplacementSuggestion,
-  formatSuggestionBody,
-  getSuggestionStatus,
-  MAX_REPLACEMENT_LENGTH,
-  type StructuredReviewSnapshot,
-} from "@/features/review/structured-review";
-
 export interface ReviewCommentWriter {
   saveComment: (input: {
     key: string;
     id: string | null;
-    comment: Pick<ReviewDraftComment, "filePath" | "side" | "lineNumber" | "body" | "suggestion">;
+    comment: Pick<ReviewDraftComment, "filePath" | "side" | "lineNumber" | "body">;
   }) => void;
   deleteComment: (input: { key: string; id: string }) => void;
 }
@@ -44,124 +35,16 @@ function buildReviewEditor(key: string, writer: ReviewCommentWriter, onUnused: (
         });
       };
     },
-    start: (target: ReviewableDiffTarget, snapshot?: StructuredReviewSnapshot | null) =>
-      publish({
-        target,
-        commentId: null,
-        body: "",
-        ...(snapshot
-          ? { reviewBinding: { scopeKey: snapshot.scopeKey, revision: snapshot.revision } }
-          : {}),
-      }),
-    edit: (
-      target: ReviewableDiffTarget,
-      comment: ReviewDraftComment,
-      snapshot?: StructuredReviewSnapshot | null,
-    ) =>
-      publish({
-        target,
-        commentId: comment.id,
-        body: comment.suggestion?.note ?? comment.body,
-        ...(snapshot
-          ? { reviewBinding: { scopeKey: snapshot.scopeKey, revision: snapshot.revision } }
-          : {}),
-        ...(comment.suggestion
-          ? {
-              suggestion: {
-                artifact: comment.suggestion,
-                endLineInput: String(comment.suggestion.endLine),
-                rangeValid: true,
-              },
-            }
-          : {}),
-      }),
+    start: (target: ReviewableDiffTarget) => publish({ target, commentId: null, body: "" }),
+    edit: (target: ReviewableDiffTarget, comment: ReviewDraftComment) =>
+      publish({ target, commentId: comment.id, body: comment.body }),
     setBody: (body: string) => {
       if (editor) publish({ ...editor, body });
     },
     cancel: () => publish(null),
-    suggest: (snapshot: StructuredReviewSnapshot | null) => {
-      if (
-        !editor ||
-        editor.suggestion ||
-        !snapshot ||
-        editor.reviewBinding?.scopeKey !== snapshot.scopeKey ||
-        editor.reviewBinding.revision !== snapshot.revision
-      )
-        return;
-      const artifact = captureReplacementSuggestion({
-        snapshot,
-        filePath: editor.target.filePath,
-        side: editor.target.side,
-        startLine: editor.target.lineNumber,
-        endLine: editor.target.lineNumber,
-        replacement: editor.target.content,
-        note: editor.body,
-      });
-      if (artifact && artifact.originalLines[0] === editor.target.content)
-        publish({
-          ...editor,
-          suggestion: {
-            artifact,
-            endLineInput: String(artifact.endLine),
-            rangeValid: true,
-          },
-        });
-    },
-    setReplacement: (replacement: string) => {
-      if (editor?.suggestion)
-        publish({
-          ...editor,
-          suggestion: {
-            ...editor.suggestion,
-            artifact: { ...editor.suggestion.artifact, replacement },
-          },
-        });
-    },
-    setEndLine: (endLineInput: string, snapshot: StructuredReviewSnapshot | null) => {
-      if (!editor?.suggestion) return;
-      const { artifact } = editor.suggestion;
-      const endLine = /^\d+$/.test(endLineInput) ? Number(endLineInput) : NaN;
-      const updated =
-        getSuggestionStatus(artifact, snapshot) === "current"
-          ? captureReplacementSuggestion({
-              snapshot,
-              filePath: artifact.filePath,
-              side: artifact.side,
-              startLine: artifact.startLine,
-              endLine,
-              replacement: artifact.replacement,
-              note: editor.body,
-            })
-          : null;
-      publish({
-        ...editor,
-        suggestion: { artifact: updated ?? artifact, endLineInput, rangeValid: Boolean(updated) },
-      });
-    },
-    saveSuggestion: (snapshot: StructuredReviewSnapshot | null) => {
-      if (!editor?.suggestion || !editor.suggestion.rangeValid) return;
-      const artifact = { ...editor.suggestion.artifact, note: editor.body.trim() };
-      if (
-        artifact.replacement.length > MAX_REPLACEMENT_LENGTH ||
-        (!editor.commentId && getSuggestionStatus(artifact, snapshot) !== "current")
-      )
-        return;
-      writer.saveComment({
-        key,
-        id: editor.commentId,
-        comment: {
-          filePath: artifact.filePath,
-          side: artifact.side,
-          lineNumber: artifact.startLine,
-          body: formatSuggestionBody(artifact.note, artifact),
-          suggestion: artifact,
-        },
-      });
-      publish(null);
-    },
     save: (body: string) => {
       const trimmedBody = body.trim();
-      if (!editor || editor.suggestion || !trimmedBody) return;
+      if (!editor || !trimmedBody) return;
       writer.saveComment({
         key,
         id: editor.commentId,

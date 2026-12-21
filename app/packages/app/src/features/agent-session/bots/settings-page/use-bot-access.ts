@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { requestBotAccess } from "../host-capabilities";
@@ -19,9 +19,15 @@ export function useBotAccess(serverId: string): {
   let availability: BotAccessAvailability = "ready";
   if (!connected) availability = "offline";
   else if (!supported) availability = "update";
-  const [model] = useState(() =>
-    createBotAccessModel({ request: (request) => requestBotAccess(serverId, request) }),
-  );
+  const [models] = useState(() => new Map<string, BotAccessModel>());
+  const model = useMemo(() => {
+    let current = models.get(serverId);
+    if (!current) {
+      current = createBotAccessModel({ request: (request) => requestBotAccess(serverId, request) });
+      models.set(serverId, current);
+    }
+    return current;
+  }, [models, serverId]);
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const ready = availability === "ready";
   useEffect(() => {

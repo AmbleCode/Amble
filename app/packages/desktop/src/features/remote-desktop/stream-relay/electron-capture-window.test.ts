@@ -298,6 +298,51 @@ test("closing during the cursor probe aborts it and never loads a retired captur
   expect(loadFile).not.toHaveBeenCalled();
 });
 
+test("cursor probes and images are reused across capture windows", async () => {
+  const loadFile = vi.fn(async () => {});
+  let nextId = 150;
+  vi.mocked(BrowserWindow).mockImplementation(function () {
+    const id = nextId++;
+    return {
+      id,
+      webContents: { id, session: { setDisplayMediaRequestHandler: vi.fn() } },
+      once: vi.fn(),
+      loadFile,
+      isDestroyed: () => false,
+      destroy: vi.fn(),
+    } as unknown as BrowserWindow;
+  });
+  const needsCursorOverlay = vi.fn(async () => true);
+  const readCursorImage = vi.fn(async () => ({
+    width: 32,
+    height: 32,
+    hotspotX: 0,
+    hotspotY: 0,
+    png: "iVBORw0KGgo=",
+  }));
+  const factory = createElectronCaptureWindowFactory({
+    platform: "win32",
+    needsCursorOverlay,
+    readCursorImage,
+  });
+  const handles: CaptureWindowHandle[] = [];
+  try {
+    for (let index = 0; index < 2; index++) {
+      const handle = await factory.create();
+      handle.selectSource("screen:1:0", "1", true);
+      await handle.load();
+      handles.push(handle);
+    }
+    expect(needsCursorOverlay).toHaveBeenCalledOnce();
+    expect(readCursorImage).toHaveBeenCalledOnce();
+    expect(loadFile).toHaveBeenCalledTimes(2);
+  } finally {
+    for (const handle of handles) handle.close();
+    for (const [pagePath] of loadFile.mock.calls as unknown as string[][])
+      rmSync(pagePath!, { force: true });
+  }
+});
+
 test.each(["close", "source change"])("native cursor image cannot outlive %s", async (action) => {
   const loadFile = vi.fn(async () => {});
   vi.mocked(BrowserWindow).mockImplementation(function () {
@@ -1065,6 +1110,84 @@ test("macOS capture page turns bounded helper PCM into a WebRTC audio track", as
   unload?.();
   expect(send).toHaveBeenCalledWith("lyre:capture.audio-stop");
   expect(audioTrack.stop).toHaveBeenCalled();
+});
+
+test("macOS capture sends the video offer before helper audio startup settles", async () => {
+  const handlers = new Map<string, (_event: unknown, packet: unknown) => void>();
+  const videoTrack = { addEventListener: vi.fn(), getSettings: () => ({}) };
+  const audioTrack = { kind: "audio", stop: vi.fn() };
+  const streamTracks = new Set([audioTrack]);
+  const displayStream = {
+    getVideoTracks: () => [videoTrack],
+    getAudioTracks: () => [...streamTracks],
+    addTrack: vi.fn((track) => streamTracks.add(track)),
+  };
+  const audioStream = {
+    getAudioTracks: () => [audioTrack],
+    getTracks: () => [audioTrack],
+  };
+  const context = {
+    sampleRate: 48000,
+    state: "running",
+    audioWorklet: { addModule: vi.fn(async () => {}) },
+    createMediaStreamDestination: () => ({ stream: audioStream }),
+    resume: vi.fn(async () => {}),
+    close: vi.fn(async () => {}),
+  };
+  const peer = {
+    addTrack: vi.fn(),
+    createOffer: vi.fn(async () => ({ type: "offer", sdp: "offer" })),
+    setLocalDescription: vi.fn(async () => {}),
+    localDescription: { sdp: "offer" },
+  };
+  let resolveAudioStart!: (value: boolean) => void;
+  const invoke = vi.fn(
+    () =>
+      new Promise<boolean>((resolve) => {
+        resolveAudioStart = resolve;
+      }),
+  );
+  const script = capturePageHtml({}, [], false, true, false).match(
+    /<script>([\s\S]*?)<\/script>/,
+  )?.[1];
+  if (!script) throw new Error("Capture page script missing");
+  const sentEvents: Array<{ channel: string; payload?: unknown }> = [];
+  const send = vi.fn((channel: string, payload?: unknown) =>
+    sentEvents.push({ channel, ...(payload !== undefined ? { payload } : {}) }),
+  );
+  runInNewContext(script, {
+    require: () => ({
+      ipcRenderer: { on: (channel: string, handler: (...args: unknown[]) => void) => handlers.set(channel, handler), send, invoke },
+    }),
+    navigator: { mediaDevices: { getDisplayMedia: vi.fn(async () => displayStream) } },
+    AudioContext: function () {
+      return context;
+    },
+    AudioWorkletNode: function () {
+      return { port: { postMessage: vi.fn() }, connect: vi.fn() };
+    },
+    RTCPeerConnection: function () {
+      return peer;
+    },
+    window: { addEventListener: vi.fn() },
+    URL,
+    Blob,
+    setTimeout,
+    clearTimeout,
+  });
+  await vi.waitFor(() => expect(sentEvents).toContainEqual({ channel: "lyre:capture.ready" }));
+  expect(invoke).toHaveBeenCalledWith("lyre:capture.audio-start");
+  expect(peer.addTrack).toHaveBeenCalledWith(audioTrack, displayStream);
+  expect(peer.createOffer).toHaveBeenCalled();
+  expect(sentEvents.some((event) => event.payload === "audio-ready")).toBe(false);
+
+  resolveAudioStart(true);
+  await vi.waitFor(() =>
+    expect(sentEvents).toContainEqual({
+      channel: "lyre:capture.diagnostic",
+      payload: "audio-ready",
+    }),
+  );
 });
 
 test("view-only capture may rebind the sole screen to the sole current display", () => {

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type {
+  ConnectorAccess,
   ConnectorAccountAction,
   ConnectorAccountSummary,
   ConnectorRow,
@@ -19,6 +20,7 @@ export interface ConnectorsManageInput {
   key?: string;
   clientId?: string;
   clientSecret?: string;
+  access?: ConnectorAccess;
 }
 
 export interface ConnectorsManageResult {

@@ -17,6 +17,7 @@ export const SONG_SLACK_TOOL_NAMES = new Set([
   "list_bot_connection_tools",
   "describe_bot_connection_tool",
   "prepare_bot_connection_action",
+  "prepare_bot_connection_resource",
   "run_bot_connection_action",
   "get_bot_connection_action",
   "copilotkit_load_skill",

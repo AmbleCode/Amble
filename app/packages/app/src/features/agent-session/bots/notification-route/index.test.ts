@@ -20,7 +20,7 @@ function data(): DotsData {
 describe("botConversationRouteFor", () => {
   it("routes a Bot's agent to its Bot workspace in the Bots tab", () => {
     expect(botConversationRouteFor(data(), { serverId: "s1", agentId: "a1" })).toBe(
-      "/dots?specialist=bot%201&panel=computer&conversation=draft-1",
+      "/bots?specialist=bot%201&panel=computer&conversation=draft-1",
     );
   });
 

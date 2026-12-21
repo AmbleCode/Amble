@@ -6,7 +6,7 @@
 export const connectorsResources = {
   en: {
     title: "App connections",
-    hint: "Connect an app's own server to the agents on this computer. Sign in or add a key. Every tool asks first, and change actions stay off until you allow them.",
+    hint: "Connect an app's own server to the agents on this computer. Sign in or add a key. Reads run without asking; changes, sends and deletes still ask first.",
     search: "Search apps",
     empty: "No apps match your search.",
     offline: "App connections are unavailable until this computer is connected.",
@@ -83,10 +83,18 @@ export const connectorsResources = {
     toolsOffline: "The tool list is available when {{computer}} is connected.",
     toolsOlderHost: "Update Amble on {{computer}} to see this app's tools.",
     toolsError: "Couldn't list the tools. ({{code}})",
+    accessHeading: "Access",
+    accessReadWrite: "Read & write",
+    accessReadOnly: "Read only",
+    accessHint:
+      "Read only asks the app for read-only access where its server supports it. Changing access on a connected app signs in again or reuses its saved key; reads run without asking, and changes, sends and deletes still ask.",
+    readOnlyActive: "Connected with read-only access.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "This app has no documented read-only mode yet. Connect with read & write, or use the read-only service connection instead.",
   },
   es: {
     title: "Conexiones de apps",
-    hint: "Conecta el servidor propio de una app con los agentes de este ordenador. Inicia sesión o añade una clave. Cada herramienta pregunta antes, y las acciones de cambio siguen desactivadas hasta que las permitas.",
+    hint: "Conecta el servidor propio de una app con los agentes de este ordenador. Inicia sesión o añade una clave. Las lecturas se ejecutan sin preguntar; los cambios, envíos y eliminaciones siguen preguntando primero.",
     search: "Buscar apps",
     empty: "Ninguna app coincide con tu búsqueda.",
     offline: "Las conexiones de apps no están disponibles hasta que este ordenador esté conectado.",
@@ -166,10 +174,18 @@ export const connectorsResources = {
     toolsOffline: "La lista de herramientas está disponible cuando {{computer}} está conectado.",
     toolsOlderHost: "Actualiza Amble en {{computer}} para ver las herramientas de esta app.",
     toolsError: "No se pudieron listar las herramientas. ({{code}})",
+    accessHeading: "Acceso",
+    accessReadWrite: "Lectura y escritura",
+    accessReadOnly: "Solo lectura",
+    accessHint:
+      "Solo lectura pide a la app acceso de solo lectura cuando su servidor lo admite. Cambiar el acceso en una app conectada vuelve a iniciar sesión o reutiliza su clave guardada; las lecturas se ejecutan sin preguntar y los cambios, envíos y eliminaciones siguen preguntando.",
+    readOnlyActive: "Conectada con acceso de solo lectura.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "Esta app aún no tiene un modo de solo lectura documentado. Conéctala con lectura y escritura, o usa la conexión de servicio de solo lectura.",
   },
   fr: {
     title: "Connexions d'apps",
-    hint: "Connectez le serveur propre à une app aux agents de cet ordinateur. Connectez-vous ou ajoutez une clé. Chaque outil demande d'abord, et les actions de modification restent désactivées jusqu'à votre autorisation.",
+    hint: "Connectez le serveur propre à une app aux agents de cet ordinateur. Connectez-vous ou ajoutez une clé. Les lectures s'exécutent sans demander ; les modifications, envois et suppressions demandent toujours d'abord.",
     search: "Rechercher des apps",
     empty: "Aucune app ne correspond à votre recherche.",
     offline: "Les connexions d'apps sont indisponibles tant que cet ordinateur n'est pas connecté.",
@@ -251,10 +267,18 @@ export const connectorsResources = {
     toolsOffline: "La liste des outils est disponible quand {{computer}} est connecté.",
     toolsOlderHost: "Mettez à jour Amble sur {{computer}} pour voir les outils de cette app.",
     toolsError: "Impossible de lister les outils. ({{code}})",
+    accessHeading: "Accès",
+    accessReadWrite: "Lecture et écriture",
+    accessReadOnly: "Lecture seule",
+    accessHint:
+      "Lecture seule demande à l’app un accès en lecture seule lorsque son serveur le permet. Changer l’accès sur une app connectée relance la connexion ou réutilise sa clé enregistrée ; les lectures s’exécutent sans demander et les modifications, envois et suppressions demandent toujours.",
+    readOnlyActive: "Connectée avec un accès en lecture seule.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "Cette app n’a pas encore de mode lecture seule documenté. Connectez-la en lecture et écriture, ou utilisez la connexion de service en lecture seule.",
   },
   "pt-BR": {
     title: "Conexões de apps",
-    hint: "Conecte o servidor próprio de um app aos agentes deste computador. Entre ou adicione uma chave. Cada ferramenta pergunta antes, e as ações de alteração ficam desativadas até você permitir.",
+    hint: "Conecte o servidor próprio de um app aos agentes deste computador. Entre ou adicione uma chave. Leituras executam sem perguntar; alterações, envios e exclusões continuam perguntando antes.",
     search: "Pesquisar apps",
     empty: "Nenhum app corresponde à sua pesquisa.",
     offline: "As conexões de apps ficam indisponíveis até este computador estar conectado.",
@@ -333,10 +357,18 @@ export const connectorsResources = {
     toolsOffline: "A lista de ferramentas fica disponível quando {{computer}} está conectado.",
     toolsOlderHost: "Atualize o Amble em {{computer}} para ver as ferramentas deste app.",
     toolsError: "Não foi possível listar as ferramentas. ({{code}})",
+    accessHeading: "Acesso",
+    accessReadWrite: "Leitura e escrita",
+    accessReadOnly: "Somente leitura",
+    accessHint:
+      "Somente leitura pede ao app acesso somente leitura quando o servidor dele permite. Alterar o acesso em um app conectado entra novamente ou reutiliza a chave salva; leituras executam sem perguntar e alterações, envios e exclusões continuam perguntando.",
+    readOnlyActive: "Conectado com acesso somente leitura.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "Este app ainda não tem um modo somente leitura documentado. Conecte com leitura e escrita, ou use a conexão de serviço somente leitura.",
   },
   ru: {
     title: "Подключения приложений",
-    hint: "Подключите собственный сервер приложения к агентам на этом компьютере. Войдите или добавьте ключ. Каждый инструмент сначала спрашивает, а изменения выключены, пока вы их не разрешите.",
+    hint: "Подключите собственный сервер приложения к агентам на этом компьютере. Войдите или добавьте ключ. Чтение выполняется без вопросов; изменения, отправка и удаление по-прежнему спрашивают.",
     search: "Поиск приложений",
     empty: "Нет приложений, подходящих под запрос.",
     offline: "Подключения приложений недоступны, пока этот компьютер не подключён.",
@@ -417,10 +449,18 @@ export const connectorsResources = {
     toolsOffline: "Список инструментов доступен, когда {{computer}} подключён.",
     toolsOlderHost: "Обновите Amble на {{computer}}, чтобы увидеть инструменты этого приложения.",
     toolsError: "Не удалось получить список инструментов. ({{code}})",
+    accessHeading: "Доступ",
+    accessReadWrite: "Чтение и запись",
+    accessReadOnly: "Только чтение",
+    accessHint:
+      "Режим «Только чтение» запрашивает у приложения доступ только для чтения, если его сервер это поддерживает. Смена доступа у подключённого приложения запускает новый вход или использует сохранённый ключ; чтение выполняется без вопросов, а изменения, отправка и удаление по-прежнему спрашивают.",
+    readOnlyActive: "Подключено с доступом только для чтения.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "У этого приложения пока нет документированного режима только для чтения. Подключите его с чтением и записью или используйте служебное подключение только для чтения.",
   },
   uk: {
     title: "Підключення застосунків",
-    hint: "Підключіть власний сервер застосунку до агентів на цьому комп'ютері. Увійдіть або додайте ключ. Кожен інструмент спершу питає, а зміни вимкнені, доки ви їх не дозволите.",
+    hint: "Підключіть власний сервер застосунку до агентів на цьому комп'ютері. Увійдіть або додайте ключ. Читання виконується без запитань; зміни, надсилання й видалення, як і раніше, спершу питають.",
     search: "Пошук застосунків",
     empty: "Немає застосунків, що відповідають запиту.",
     offline: "Підключення застосунків недоступні, доки цей комп'ютер не підключено.",
@@ -500,10 +540,18 @@ export const connectorsResources = {
     toolsOffline: "Список інструментів доступний, коли {{computer}} підключено.",
     toolsOlderHost: "Оновіть Amble на {{computer}}, щоб побачити інструменти цього застосунку.",
     toolsError: "Не вдалося отримати список інструментів. ({{code}})",
+    accessHeading: "Доступ",
+    accessReadWrite: "Читання й запис",
+    accessReadOnly: "Лише читання",
+    accessHint:
+      "Режим «Лише читання» запитує в застосунку доступ лише для читання, якщо його сервер це підтримує. Зміна доступу в підключеному застосунку запускає новий вхід або використовує збережений ключ; читання виконується без запитань, а зміни, надсилання й видалення, як і раніше, спершу питають.",
+    readOnlyActive: "Підключено з доступом лише для читання.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "Цей застосунок ще не має задокументованого режиму лише читання. Підключіть його з читанням і записом або скористайтеся службовим підключенням лише для читання.",
   },
   ar: {
     title: "اتصالات التطبيقات",
-    hint: "اربط خادم التطبيق الخاص بالوكلاء على هذا الكمبيوتر. سجّل الدخول أو أضف مفتاحًا. كل أداة تسأل أولًا، وتبقى إجراءات التغيير متوقفة حتى تسمح بها.",
+    hint: "اربط خادم التطبيق الخاص بالوكلاء على هذا الكمبيوتر. سجّل الدخول أو أضف مفتاحًا. تُنفَّذ القراءات دون سؤال، بينما لا تزال التغييرات والإرسال والحذف تسأل أولًا.",
     search: "البحث في التطبيقات",
     empty: "لا توجد تطبيقات تطابق بحثك.",
     offline: "اتصالات التطبيقات غير متاحة حتى يتصل هذا الكمبيوتر.",
@@ -577,10 +625,18 @@ export const connectorsResources = {
     toolsOffline: "تتوفر قائمة الأدوات عندما يكون {{computer}} متصلاً.",
     toolsOlderHost: "حدّث Amble على {{computer}} لرؤية أدوات هذا التطبيق.",
     toolsError: "تعذّر سرد الأدوات. ({{code}})",
+    accessHeading: "الوصول",
+    accessReadWrite: "قراءة وكتابة",
+    accessReadOnly: "قراءة فقط",
+    accessHint:
+      "تطلب قراءة فقط من التطبيق وصولًا للقراءة فقط حيث يدعم خادمه ذلك. تبدأ قراءة فقط جلسة تسجيل دخول جديدة أو تستخدم المفتاح المحفوظ عند تغيير الوصول لتطبيق متصل؛ تُنفَّذ القراءات دون سؤال، بينما لا تزال التغييرات والإرسال والحذف تسأل أولًا.",
+    readOnlyActive: "متصل بوصول للقراءة فقط.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "لا يملك هذا التطبيق بعد وضع قراءة فقط موثقًا. اتصل بقراءة وكتابة، أو استخدم اتصال الخدمة للقراءة فقط.",
   },
   ja: {
     title: "アプリの接続",
-    hint: "アプリ自身のサーバーをこのコンピュータのエージェントに接続します。サインインするかキーを追加してください。各ツールはまず確認し、変更操作は許可するまでオフのままです。",
+    hint: "アプリ自身のサーバーをこのコンピュータのエージェントに接続します。サインインするかキーを追加してください。読み取りは確認せずに実行され、変更・送信・削除は引き続き最初に確認します。",
     search: "アプリを検索",
     empty: "検索に一致するアプリはありません。",
     offline: "このコンピュータが接続されるまで、アプリの接続は利用できません。",
@@ -659,10 +715,18 @@ export const connectorsResources = {
     toolsOffline: "ツール一覧は{{computer}}が接続されているときに表示できます。",
     toolsOlderHost: "このアプリのツールを見るには{{computer}}のAmbleを更新してください。",
     toolsError: "ツールを一覧表示できませんでした。({{code}})",
+    accessHeading: "アクセス",
+    accessReadWrite: "読み取りと書き込み",
+    accessReadOnly: "読み取り専用",
+    accessHint:
+      "読み取り専用は、サーバーが対応している場合にアプリへ読み取り専用アクセスを求めます。接続済みアプリのアクセスを変更すると再サインインするか保存済みのキーを使います。読み取りは確認せずに実行され、変更・送信・削除は引き続き最初に確認します。",
+    readOnlyActive: "読み取り専用アクセスで接続済みです。",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "このアプリにはまだ文書化された読み取り専用モードがありません。読み取りと書き込みで接続するか、読み取り専用のサービス接続を使ってください。",
   },
   ko: {
     title: "앱 연결",
-    hint: "앱 자체 서버를 이 컴퓨터의 에이전트에 연결합니다. 로그인하거나 키를 추가하세요. 각 도구는 먼저 묻고, 변경 작업은 허용하기 전까지 꺼져 있습니다.",
+    hint: "앱 자체 서버를 이 컴퓨터의 에이전트에 연결합니다. 로그인하거나 키를 추가하세요. 읽기는 묻지 않고 실행되며, 변경·전송·삭제는 계속 먼저 묻습니다.",
     search: "앱 검색",
     empty: "검색과 일치하는 앱이 없습니다.",
     offline: "이 컴퓨터가 연결되기 전에는 앱 연결을 사용할 수 없습니다.",
@@ -738,10 +802,18 @@ export const connectorsResources = {
     toolsOffline: "{{computer}}이(가) 연결되어 있을 때 도구 목록을 볼 수 있습니다.",
     toolsOlderHost: "이 앱의 도구를 보려면 {{computer}}의 Amble을 업데이트하세요.",
     toolsError: "도구 목록을 가져오지 못했습니다. ({{code}})",
+    accessHeading: "액세스",
+    accessReadWrite: "읽기 및 쓰기",
+    accessReadOnly: "읽기 전용",
+    accessHint:
+      "읽기 전용은 서버가 지원하는 경우 앱에 읽기 전용 액세스를 요청합니다. 연결된 앱의 액세스를 변경하면 다시 로그인하거나 저장된 키를 사용합니다. 읽기는 묻지 않고 실행되며 변경·전송·삭제는 계속 먼저 묻습니다.",
+    readOnlyActive: "읽기 전용 액세스로 연결됨.",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "이 앱에는 아직 문서화된 읽기 전용 모드가 없습니다. 읽기 및 쓰기로 연결하거나 읽기 전용 서비스 연결을 사용하세요.",
   },
   "zh-CN": {
     title: "应用连接",
-    hint: "将应用自己的服务器连接到此电脑上的代理。登录或添加密钥。每个工具都会先询问，更改操作在你允许之前保持关闭。",
+    hint: "将应用自己的服务器连接到此电脑上的代理。登录或添加密钥。读取无需询问即可运行；更改、发送和删除仍会先询问。",
     search: "搜索应用",
     empty: "没有与搜索匹配的应用。",
     offline: "此电脑连接之前，应用连接不可用。",
@@ -816,5 +888,13 @@ export const connectorsResources = {
     toolsOffline: "{{computer}} 连接后即可查看工具列表。",
     toolsOlderHost: "在 {{computer}} 上更新 Amble 以查看此应用的工具。",
     toolsError: "无法列出工具。({{code}})",
+    accessHeading: "访问权限",
+    accessReadWrite: "读写",
+    accessReadOnly: "只读",
+    accessHint:
+      "只读会在应用服务器支持时请求只读访问。更改已连接应用的访问权限会重新登录或复用已保存的密钥；读取无需询问即可运行，更改、发送和删除仍会先询问。",
+    readOnlyActive: "已以只读访问连接。",
+    errors_CONNECTOR_READ_ONLY_UNSUPPORTED:
+      "此应用尚无文档化的只读模式。请以读写方式连接，或改用只读服务连接。",
   },
 } as const;

@@ -5,6 +5,7 @@ import { ChevronRight, Settings, X } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { BackupsSection } from "./backups-section";
 import {
   ActivitySection,
@@ -191,6 +192,27 @@ export function BotPanel(props: BotPanelProps) {
             onEdit={editCapabilities}
           />
         </Section>
+        {props.onOpenLearning && props.onOpenApps && (
+          <SettingsSection title={t("What it works on")} style={styles.workSection}>
+            <SettingsCard>
+              <SettingsDetailRow
+                label={t("Memory")}
+                hint={t("What this Bot remembers")}
+                onPress={() => onOpenActivity("memories")}
+              />
+              <SettingsDetailRow
+                label={t("Skills")}
+                hint={t("What this Bot knows how to do")}
+                onPress={props.onOpenLearning}
+              />
+              <SettingsDetailRow
+                label={t("Apps")}
+                hint={t("Connected apps on this computer")}
+                onPress={props.onOpenApps}
+              />
+            </SettingsCard>
+          </SettingsSection>
+        )}
         <Section
           id="activity"
           title={t("Activity")}

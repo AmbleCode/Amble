@@ -85,6 +85,7 @@ import {
   remoteViewingNoticeCopy,
   useRemoteViewingNotice,
 } from "@/features/remote-desktop/remote-viewing-allowance";
+import { takeFreshDesktopStatus } from "./desktop-status-cache";
 import { DesktopQualityEffects } from "./quality-effects";
 import { DesktopBitrateOptions, useDesktopBitrateControl } from "./live-bitrate";
 import {
@@ -1029,7 +1030,8 @@ export function DesktopViewer({
       }
     };
     const start = async () => {
-      const status = await client.getDesktopStatus();
+      const remembered = takeFreshDesktopStatus(client);
+      const status = remembered ? { availability: remembered } : await client.getDesktopStatus();
       if (disposed) return;
       const availability = status.availability;
       const canControl = availability.grant !== "desktop-view";

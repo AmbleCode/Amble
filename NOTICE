@@ -8,6 +8,18 @@ Copyright (c) 2025-present Mohamed Boudra,
 licensed under the Apache License, Version 2.0 (see app/LICENSE).
 Modified files are listed in app/MODIFICATIONS.md.
 
+Rakazo
+Copyright 2026 Rakazo contributors
+https://github.com/elie222/rakazo
+
+This product includes software adapted from Rakazo, licensed under the
+Apache License, Version 2.0. The upstream license text is in
+legal/licenses/rakazo-Apache-2.0.txt. Adapted source files carry a notice
+identifying the origin; the modules live under
+app/packages/server/src/features and are original Amble implementations
+informed by Rakazo's published product and system design. The upstream NOTICE
+is retained at legal/licenses/rakazo-NOTICE.txt.
+
 Sim Studio
 Copyright 2026 Sim Studio
 

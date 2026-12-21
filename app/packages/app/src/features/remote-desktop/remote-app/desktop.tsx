@@ -8,6 +8,7 @@ import type {
 } from "@getpaseo/protocol/whole-desktop";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { rememberDesktopStatus } from "../whole-desktop/desktop-status-cache";
 import { remoteAppStyles } from "./styles";
 
 /**
@@ -144,6 +145,7 @@ export function RemoteDesktopSection({
       .getDesktopStatus()
       .then((payload) => {
         if (!disposed) {
+          rememberDesktopStatus(client, payload.availability);
           setAvailability(payload.availability);
           onAvailabilityChange?.(payload.availability);
         }

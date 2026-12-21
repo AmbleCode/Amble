@@ -4,6 +4,7 @@ import type {
   StreamVirtualDisplaySelection,
 } from "@getpaseo/protocol/whole-desktop";
 import type { DesktopSource } from "./source-chooser";
+import { rememberDesktopStatus } from "./desktop-status-cache";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import {
   replaceVirtualDisplay,
@@ -130,6 +131,7 @@ export function useVirtualDisplay({
         const status = await client.getDesktopStatus();
         const next: StreamDesktopAvailability = status.availability;
         if (!isCurrent()) return;
+        rememberDesktopStatus(client, next);
         onAvailabilityChange(next);
         if (hasRegisteredVirtualScreen(next, result.screenId)) {
           setFeedback({ serverId, busy: false, error: "" });
@@ -198,6 +200,7 @@ export function useVirtualDisplay({
         const status = await client.getDesktopStatus();
         const next: StreamDesktopAvailability = status.availability;
         if (!isCurrent()) return;
+        rememberDesktopStatus(client, next);
         onAvailabilityChange(next);
         setFeedback({ serverId, busy: false, error: "" });
         onRefresh();

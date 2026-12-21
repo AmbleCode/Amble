@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ja catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const jaLocalePorted = {
   botCurator: botsHermesResources["ja"].curator,
   botImport: botsHermesResources["ja"].import,
   scheduleRunOn: scheduleRunOnResources["ja"],
+  setupWalkthrough: setupWalkthroughResources["ja"],
   botsActions: botsActionsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   agUiSettings: agUiSettingsResources["ja"],
@@ -1048,7 +1050,8 @@ export const jaLocalePorted = {
     snapshotHint: "コードで送る読み取り専用のコピー",
     inviteTitle: "このチャットに招待",
     inviteHint: "ライブ：Ambleで参加して一緒に使えます",
-    chooserUnavailable: "ここでは利用できません。このチャットはこの方法で共有できないか、このコンピューターの更新が必要です。",
+    chooserUnavailable:
+      "ここでは利用できません。このチャットはこの方法で共有できないか、このコンピューターの更新が必要です。",
     title: "このチャットを共有",
     intro:
       "このコンピュータ上の別のチャットに、このチャットを読ませます。見えるのはメッセージと返信だけで、ツールの出力、ファイル、添付は含まれません。読み取り専用で、自動的に終了します。",
@@ -4148,6 +4151,11 @@ export const jaLocalePorted = {
           context: "リングと数値は会話のコンテキスト使用量を示します。",
           usage: "リングと数値は選択したアカウント使用量を示します。",
         },
+      },
+      sendBehavior: {
+        title: "送信時の動作",
+        label: "メッセージ入力欄のボタン",
+        hint: "メッセージ入力欄のインジケーターの横に「中断」「指示」「キュー」のボタンを表示します。",
       },
       detailLevel: {
         title: "詳細レベル",

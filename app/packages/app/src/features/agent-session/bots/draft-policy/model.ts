@@ -66,6 +66,14 @@ export function isIdentityOnlyBotsDraft(snapshot: BotsDraftPolicy): boolean {
   );
 }
 
+/**
+ * Every Space of the Bot is on another computer. That computer, switched on or off, cannot serve a
+ * chat here, so the chat starts with nothing that needs a Space instead of being refused.
+ */
+export function botsSpacesElsewhere(snapshot: BotsDraftPolicy, serverId: string): boolean {
+  return !!snapshot.spaces.length && !snapshot.spaces.some((space) => space.serverId === serverId);
+}
+
 /** Only an explicitly selected computer's already linked Spaces can enter its request. */
 export function botsCreationForHost(
   snapshot: BotsDraftPolicy,
@@ -73,7 +81,8 @@ export function botsCreationForHost(
   mode: "read" | "write",
 ): SongCreationIntent {
   const spaces = snapshot.spaces.filter((space) => space.serverId === serverId);
-  if (!spaces.length && !isIdentityOnlyBotsDraft(snapshot))
+  const elsewhere = botsSpacesElsewhere(snapshot, serverId);
+  if (!spaces.length && !elsewhere && !isIdentityOnlyBotsDraft(snapshot))
     throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
   const ids = [...new Set(spaces.map((space) => space.spaceId))];
   const defaultSpace = spaces.find((space) => space.localId === snapshot.defaultLocalSpaceId);
@@ -83,7 +92,10 @@ export function botsCreationForHost(
     spaceIds: ids,
     defaultSpaceId: defaultSpace?.spaceId ?? null,
     pageMode: mode,
-    policy: snapshot.policy,
-    managedConnections: snapshot.managedConnections === true,
+    // The host refuses any of these, reviewed connections included, without a Space.
+    policy: elsewhere
+      ? { research: false, memory: false, learning: false, skillDelivery: false }
+      : snapshot.policy,
+    managedConnections: !elsewhere && snapshot.managedConnections === true,
   });
 }

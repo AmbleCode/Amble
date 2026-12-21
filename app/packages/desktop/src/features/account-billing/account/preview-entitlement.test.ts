@@ -47,6 +47,12 @@ test.each(["ai", "business"])(
     await f.sync.close();
   },
 );
+test("a pro lease alias is delivered as ai so current daemons keep it", async () => {
+  const f = fixture(async () => Response.json({ ...paid(), tier: "pro" }));
+  await f.sync.sync();
+  expect(f.deliver).toHaveBeenLastCalledWith(expect.objectContaining({ tier: "ai" }));
+  await f.sync.close();
+});
 test.each([
   { tier: "premium" },
   { ...paid(), tier: "free" },

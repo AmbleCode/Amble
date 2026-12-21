@@ -58,7 +58,15 @@ describe("onboarding model", () => {
     expect(model.getState()).toMatchObject({
       status: "open",
       serverId: "local",
-      steps: ["appearance", "providers", "projects", "orchestration", "plugins", "phone"],
+      steps: [
+        "appearance",
+        "device",
+        "providers",
+        "projects",
+        "orchestration",
+        "plugins",
+        "phone",
+      ],
       stepIndex: 0,
     });
   });
@@ -122,7 +130,7 @@ describe("onboarding model", () => {
     model.applySetupHost(FRESH_HOST, { includePhoneStep: false });
 
     expect(model.getState()).toMatchObject({
-      steps: ["appearance", "providers", "projects", "orchestration", "plugins"],
+      steps: ["appearance", "device", "providers", "projects", "orchestration", "plugins"],
     });
   });
 
@@ -137,9 +145,9 @@ describe("onboarding model", () => {
     advance(model);
     expect(model.getState()).toMatchObject({ stepIndex: 3 });
     model.goTo("providers");
-    expect(model.getState()).toMatchObject({ stepIndex: 1 });
+    expect(model.getState()).toMatchObject({ stepIndex: 2 });
     model.back();
-    expect(model.getState()).toMatchObject({ stepIndex: 0 });
+    expect(model.getState()).toMatchObject({ stepIndex: 1 });
   });
 
   it("ignores a late advance from a step visit the user already left", async () => {
@@ -152,27 +160,27 @@ describe("onboarding model", () => {
     model.goTo("appearance");
     model.goTo("projects");
     model.next(addingFrom);
-    expect(model.getState()).toMatchObject({ stepIndex: 2 });
+    expect(model.getState()).toMatchObject({ stepIndex: 3 });
 
     // Or closes setup, opens it again and returns to Projects before the add finishes.
     await model.complete();
     model.reopen("local", { includePhoneStep: true });
     model.goTo("projects");
     model.next(addingFrom);
-    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 2 });
+    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 3 });
   });
 
   it("moving on from the last step finishes setup, unless the user left that step first", async () => {
     const storage = new MemoryCompletionStorage();
     const model = await openModel(storage);
     model.applySetupHost(FRESH_HOST, { includePhoneStep: false });
-    model.goTo("orchestration");
+    model.goTo("plugins");
 
-    // Finish is applying choices when the user goes back to Projects.
+    // Finish is applying choices when the user goes back a step.
     const finishingFrom = currentVisit(model);
     model.back();
     model.next(finishingFrom);
-    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 2 });
+    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 4 });
     expect(storage.completed).toBe(false);
 
     advance(model);

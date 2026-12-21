@@ -6,6 +6,7 @@ import type {
   SongConnectionCatalog,
 } from "@getpaseo/protocol/song-connections";
 import { Button } from "@/components/ui/button";
+import { SettingsCard, SettingsSection, SettingsSwitch } from "@/components/settings";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import type { ConnectionPresentation } from "./panel-state";
@@ -119,30 +120,26 @@ export function ConnectionPolicies({ view }: SectionProps) {
     [togglePolicy],
   );
   return (
-    <>
-      <View style={styles.row}>
-        <Switch
-          value={snapshot?.global.enabled ?? false}
+    <SettingsSection title={t("Connection policy")} flush>
+      <SettingsCard>
+        <SettingsSwitch
+          label={t("Allow Bots connections on this computer")}
+          value={snapshot?.global.enabled ?? null}
           disabled={
             disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.global.enabled)
           }
-          accessibilityLabel={t("Allow Bots connections on this computer")}
           onValueChange={toggleGlobal}
         />
-        <Text style={styles.text}>{t("Allow Bots connections on this computer")}</Text>
-      </View>
-      <View style={styles.row}>
-        <Switch
-          value={snapshot?.specialist.enabled ?? false}
+        <SettingsSwitch
+          label={t("Allow connections for this specialist")}
+          value={snapshot?.specialist.enabled ?? null}
           disabled={
             disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.specialist.enabled)
           }
-          accessibilityLabel={t("Allow connections for this specialist")}
           onValueChange={toggleSpecialist}
         />
-        <Text style={styles.text}>{t("Allow connections for this specialist")}</Text>
-      </View>
-    </>
+      </SettingsCard>
+    </SettingsSection>
   );
 }
 

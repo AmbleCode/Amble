@@ -200,6 +200,8 @@ export const ptBR: TranslationResources = {
     },
     errors: {
       failedToSend: "Falha ao enviar mensagem",
+      remoteAccountNeedsManagement:
+        "Este dispositivo precisa de gerenciamento do host para usar essa conta neste computador. Conceda em Amble, em Configurações > Dispositivos.",
       failedToCreateAgent: "Falha ao criar agente",
       noHostSelected: "Nenhum host selecionado",
       initialPromptRequired: "O prompt inicial é obrigatório",

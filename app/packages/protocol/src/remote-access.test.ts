@@ -22,6 +22,9 @@ test("paired facts are opt-in and remain optional on list responses", () => {
   expect(
     OwnerManagementRequestSchema.parse({ ...request, includePairingFacts: true }),
   ).toMatchObject({ includePairingFacts: true });
+  expect(
+    OwnerManagementRequestSchema.parse({ ...request, includePermissions: true }),
+  ).toMatchObject({ includePermissions: true });
   const response = {
     type: "lyre.owner.managed",
     action: "list",
@@ -34,10 +37,45 @@ test("paired facts are opt-in and remain optional on list responses", () => {
     OwnerManagementResponseSchema.parse({
       ...response,
       principals: [
-        { ...response.principals[0], pairedBy: "This computer", pairedAt: 1, lastSeenAt: 2 },
+        {
+          ...response.principals[0],
+          permissions: ["workspace.read"],
+          pairedBy: "This computer",
+          pairedAt: 1,
+          lastSeenAt: 2,
+        },
       ],
     }),
-  ).toMatchObject({ principals: [{ pairedBy: "This computer", pairedAt: 1, lastSeenAt: 2 }] });
+  ).toMatchObject({
+    principals: [
+      { permissions: ["workspace.read"], pairedBy: "This computer", pairedAt: 1, lastSeenAt: 2 },
+    ],
+  });
+  expect(
+    OwnerManagementRequestSchema.parse({
+      type: "lyre.owner.manage",
+      action: "approve",
+      credential: "c",
+      label: "Phone",
+      permissions: ["workspace.read"],
+    }),
+  ).toMatchObject({ permissions: ["workspace.read"] });
+  expect(
+    OwnerManagementRequestSchema.parse({
+      type: "lyre.owner.manage",
+      action: "set-permissions",
+      credential: "c",
+      principalId: "p",
+      permissions: ["workspace.read"],
+    }),
+  ).toMatchObject({ principalId: "p", permissions: ["workspace.read"] });
+  expect(
+    OwnerManagementResponseSchema.parse({
+      type: "lyre.owner.managed",
+      action: "set-permissions",
+      ok: true,
+    }),
+  ).toEqual({ type: "lyre.owner.managed", action: "set-permissions", ok: true });
 });
 
 const request = {

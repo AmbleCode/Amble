@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ar catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const arLocalePorted = {
   botCurator: botsHermesResources["ar"].curator,
   botImport: botsHermesResources["ar"].import,
   scheduleRunOn: scheduleRunOnResources["ar"],
+  setupWalkthrough: setupWalkthroughResources["ar"],
   botsActions: botsActionsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],
@@ -1035,7 +1037,8 @@ export const arLocalePorted = {
     snapshotHint: "نسخة للقراءة فقط ترسلها على شكل رمز",
     inviteTitle: "دعوة إلى هذه المحادثة",
     inviteHint: "مباشر: ينضم الأشخاص في Amble ويشاركون",
-    chooserUnavailable: "غير متاح هنا: لا يمكن مشاركة هذه المحادثة بهذه الطريقة، أو يحتاج هذا الكمبيوتر إلى تحديث.",
+    chooserUnavailable:
+      "غير متاح هنا: لا يمكن مشاركة هذه المحادثة بهذه الطريقة، أو يحتاج هذا الكمبيوتر إلى تحديث.",
     title: "مشاركة هذه المحادثة",
     intro:
       "اسمح لمحادثة أخرى على هذا الكمبيوتر بقراءة هذه المحادثة. ترى الرسائل والردود فقط، دون مخرجات الأدوات أو الملفات أو المرفقات. للقراءة فقط وتنتهي تلقائيًا.",
@@ -4114,6 +4117,11 @@ export const arLocalePorted = {
           context: "تُظهر الحلقة والرقم مقدار السياق المستخدم في المحادثة.",
           usage: "تُظهر الحلقة والرقم مقياس الاستخدام المحدد للحساب.",
         },
+      },
+      sendBehavior: {
+        title: "سلوك الإرسال",
+        label: "أزرار حقل الرسالة",
+        hint: "إظهار أزرار المقاطعة والتوجيه والطابور بجوار مؤشر حقل الرسالة.",
       },
       detailLevel: {
         title: "مستوى التفاصيل",

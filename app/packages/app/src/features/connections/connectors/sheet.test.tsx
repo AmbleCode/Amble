@@ -266,6 +266,85 @@ describe("agent app sheet", () => {
     },
   );
 
+  it("read-only is offered only where the app's server supports it and is sent on connect", async () => {
+    const manage = vi.fn<ConnectorsPort["manage"]>(async (input) => ({
+      connectorId: input.connectorId,
+      ok: true,
+      account: account({ connectorId: input.connectorId, state: "pending", access: "read-only" }),
+    }));
+    renderWith(
+      fakePort({
+        rows: [row({ accessModes: ["read-only", "read-write"] })],
+        onManage: manage,
+      }),
+    );
+    fireEvent.click(await screen.findByText("Open GitHub"));
+    expect(screen.getByText("Read only")).toBeTruthy();
+    fireEvent.click(screen.getByText("Read only"));
+    fireEvent.click(screen.getByText("Connect with a key"));
+    fireEvent.change(screen.getByPlaceholderText("GitHub key"), {
+      target: { value: "ghp_secret_value" },
+    });
+    fireEvent.click(screen.getAllByText("Connect with a key").at(-1)!);
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "github",
+        action: "connect",
+        key: "ghp_secret_value",
+        access: "read-only",
+      }),
+    );
+  });
+
+  it("shows no access choice for an app whose server has no read-only mode", async () => {
+    renderWith(fakePort({ rows: [row({ accessModes: ["read-write"] })] }));
+    fireEvent.click(await screen.findByText("Open GitHub"));
+    expect(screen.queryByText("Read only")).toBeNull();
+  });
+
+  it("says when a connected app is read-only", async () => {
+    renderWith(
+      fakePort({
+        rows: [
+          {
+            definition: definition({ accessModes: ["read-only", "read-write"] }),
+            account: account({ state: "connected", verified: true, access: "read-only" }),
+          },
+        ],
+      }),
+    );
+    fireEvent.click(await screen.findByText("Open GitHub"));
+    expect(await screen.findByText("Connected with read-only access.")).toBeTruthy();
+  });
+
+  it("switches access on a connected app without disconnecting first", async () => {
+    const manage = vi.fn<ConnectorsPort["manage"]>(async (input) => ({
+      connectorId: input.connectorId,
+      ok: true,
+      account: account({ connectorId: input.connectorId, state: "pending", access: "read-only" }),
+    }));
+    renderWith(
+      fakePort({
+        rows: [
+          {
+            definition: definition({ accessModes: ["read-only", "read-write"] }),
+            account: account({ state: "connected", verified: true }),
+          },
+        ],
+        onManage: manage,
+      }),
+    );
+    fireEvent.click(await screen.findByText("Open GitHub"));
+    fireEvent.click(screen.getByText("Read only"));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "github",
+        action: "connect",
+        access: "read-only",
+      }),
+    );
+  });
+
   it("shows the diagnostic code when a test fails", async () => {
     const port = fakePort({
       rows: [

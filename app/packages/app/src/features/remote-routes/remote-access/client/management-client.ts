@@ -8,9 +8,14 @@ import type { EnrollmentRecord } from "./enrollment-client";
 
 type Request = z.infer<typeof OwnerManagementRequestSchema>;
 type WithoutAuthority<T> = T extends Request
-  ? Omit<T, "type" | "credential" | "accessToken" | "includePairingFacts"> & {
+  ? Omit<
+      T,
+      "type" | "credential" | "accessToken" | "includePairingFacts" | "includePermissions"
+    > & {
       serverId: string;
-    } & (T extends { action: "list" } ? { includePairingFacts?: true } : unknown)
+    } & (T extends { action: "list" }
+        ? { includePairingFacts?: true; includePermissions?: true }
+        : unknown)
   : never;
 export type OwnerHostManagementInput = WithoutAuthority<Request>;
 export type OwnerManagementAuthorization = () => Promise<{
@@ -49,27 +54,38 @@ export function createOwnerHostManager(deps: {
       credential: record.credential,
       ...(authority.accessToken ? { accessToken: authority.accessToken } : {}),
     });
+    const legacyList = (): Request =>
+      OwnerManagementRequestSchema.parse({
+        type: "lyre.owner.manage",
+        action: "list",
+        credential: request.credential,
+        ...("accessToken" in request && request.accessToken
+          ? { accessToken: request.accessToken }
+          : {}),
+      });
     let raw: unknown;
     try {
       raw = await deps.request(record, request);
     } catch (error) {
-      if (request.action !== "list" || !request.includePairingFacts) throw error;
+      if (
+        request.action !== "list" ||
+        (!request.includePairingFacts && !request.includePermissions)
+      )
+        throw error;
       // COMPAT(paired-facts-list): same read-only fallback as the desktop adapter.
       await assertCurrent();
-      const { includePairingFacts: _facts, ...legacy } = request;
-      raw = await deps.request(record, legacy);
+      raw = await deps.request(record, legacyList());
     }
     if (
       request.action === "list" &&
-      request.includePairingFacts &&
+      (request.includePairingFacts || request.includePermissions) &&
       raw &&
       typeof raw === "object" &&
       (raw as { type?: unknown; code?: unknown }).type === "lyre.identity.denied" &&
       (raw as { code?: unknown }).code === "OWNER_ADMISSION_DENIED"
     ) {
       await assertCurrent();
-      const { includePairingFacts: _facts, ...legacy } = request;
-      raw = await deps.request(record, legacy);
+      raw = await deps.request(record, legacyList());
     }
     await assertCurrent();
     const response = OwnerManagementResponseSchema.parse(raw);

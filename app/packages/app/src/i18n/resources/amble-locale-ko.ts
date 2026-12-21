@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ko catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const koLocalePorted = {
   botCurator: botsHermesResources["ko"].curator,
   botImport: botsHermesResources["ko"].import,
   scheduleRunOn: scheduleRunOnResources["ko"],
+  setupWalkthrough: setupWalkthroughResources["ko"],
   botsActions: botsActionsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
@@ -1042,7 +1044,8 @@ export const koLocalePorted = {
     snapshotHint: "코드로 보내는 읽기 전용 사본",
     inviteTitle: "이 채팅에 초대",
     inviteHint: "실시간: Amble에서 참여해 함께 대화합니다",
-    chooserUnavailable: "여기서는 사용할 수 없습니다. 이 채팅은 이 방식으로 공유할 수 없거나 이 컴퓨터를 업데이트해야 합니다.",
+    chooserUnavailable:
+      "여기서는 사용할 수 없습니다. 이 채팅은 이 방식으로 공유할 수 없거나 이 컴퓨터를 업데이트해야 합니다.",
     title: "이 채팅 공유",
     intro:
       "이 컴퓨터의 다른 채팅이 이 채팅을 읽도록 허용합니다. 메시지와 답변만 보이며 도구 출력, 파일, 첨부 파일은 포함되지 않습니다. 읽기 전용이며 자동으로 종료됩니다.",
@@ -4145,6 +4148,11 @@ export const koLocalePorted = {
           context: "링과 숫자는 대화의 컨텍스트 사용량을 표시합니다.",
           usage: "링과 숫자는 선택한 계정 사용량을 표시합니다.",
         },
+      },
+      sendBehavior: {
+        title: "전송 동작",
+        label: "메시지 입력창 버튼",
+        hint: "메시지 입력창 표시기 옆에 중단, 지시, 대기열 버튼을 표시합니다.",
       },
       detailLevel: {
         title: "세부 수준",

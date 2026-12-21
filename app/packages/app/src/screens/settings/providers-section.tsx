@@ -42,6 +42,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSettingsCardStyle } from "@/components/settings/card-style";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import {
   THIRD_PARTY_AI_INTRO,
@@ -254,9 +255,10 @@ const SKELETON_ROW_KEYS = [0, 1, 2, 3].map((index) => `provider-skeleton-row-${i
 function ProviderRowsSkeleton() {
   const { t } = useTranslation();
   const pulse = useSkeletonPulse();
+  const cardStyle = useSettingsCardStyle();
   return (
     <View
-      style={settingsStyles.card}
+      style={cardStyle}
       accessibilityLabel={t("settings.providers.loading")}
       testID="providers-skeleton"
     >
@@ -629,6 +631,7 @@ function HostAgentSoftwareSection({ serverId }: ProvidersSectionProps) {
   const { t } = useTranslation();
   const catalogHeader = useMemo(() => ({ title: t("providerCatalog.title") }), [t]);
   const toast = useToast();
+  const cardStyle = useSettingsCardStyle();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supportsProviderRemoval = useHostFeature(serverId, "providerRemoval");
   const { entries: snapshotEntries, isLoading, refresh } = useProvidersSnapshot(serverId);
@@ -930,13 +933,13 @@ function HostAgentSoftwareSection({ serverId }: ProvidersSectionProps) {
         trailing={browseTrailing}
       >
         {!hasServer || !isConnected ? (
-          <View style={[settingsStyles.card, styles.emptyCard]}>
+          <View style={[cardStyle, styles.emptyCard]}>
             <Text style={styles.emptyText}>{t("settings.providers.unavailable")}</Text>
           </View>
         ) : null}
         {hasServer && isConnected && isLoading ? <ProviderRowsSkeleton /> : null}
         {hasServer && isConnected && !isLoading && providerDefinitions.length > 0 ? (
-          <View style={settingsStyles.card}>
+          <View style={cardStyle}>
             {softwareGroups.map((group, index) => {
               const { def, entry } = group.entries[0]!;
               if (group.entries.length > 1) {

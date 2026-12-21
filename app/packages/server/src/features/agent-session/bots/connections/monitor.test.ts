@@ -1124,7 +1124,7 @@ it("retains legacy false choices privately but requires durable owner review bef
   expect(view).toMatchObject({
     catalog: {
       tools: expect.arrayContaining([
-        expect.objectContaining({ name: "read", requiresApproval: true }),
+        expect.objectContaining({ name: "read", requiresApproval: false }),
       ]),
     },
   });

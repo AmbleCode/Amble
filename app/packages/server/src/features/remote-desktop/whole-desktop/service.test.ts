@@ -653,6 +653,29 @@ describe("whole desktop authority and lifecycle", () => {
       nativeHostState: "disconnected",
     });
   });
+  it("warms relay credentials while advertising available native screens", async () => {
+    const nativeIceServers = vi.fn(async () => []);
+    const native = {
+      listDesktopScreens: () => [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      openDesktopSession: vi.fn(),
+      bindViewer: vi.fn(() => vi.fn()),
+      signalSession: vi.fn(() => true),
+      sendInput: vi.fn(() => ({ status: "accepted" as const })),
+      getSession: vi.fn(),
+      closeSession: vi.fn(),
+    };
+    const service = new WholeDesktopService({
+      store: { read: () => ({ config: defaultDesktopConfig("win32"), password: "" }), write: vi.fn() },
+      native,
+      nativeIceServers,
+    });
+    services.push(service);
+    expect(await service.status("owner", () => true)).toMatchObject({
+      available: true,
+      protocol: "native",
+    });
+    await vi.waitFor(() => expect(nativeIceServers).toHaveBeenCalledOnce());
+  });
   it("denies Viewer desktop status and never probes or opens a saved gateway", async () => {
     const f = fixture();
     expect(await f.service.status("viewer", () => true)).toMatchObject({

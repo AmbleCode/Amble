@@ -26,6 +26,17 @@ app/packages/app/src/i18n/resources/uk.ts and app/packages/highlight/src/parsers
 That license text is identical to the Paseo Apache-2.0 text reproduced below
 (Copyright (c) 2025-present Mohamed Boudra).
 
+RAKAZO — Apache License, Version 2.0
+Source: https://github.com/elie222/rakazo
+Copyright 2026 Rakazo contributors
+The bot approval policy, credential vault, routine watch, data-only plugin
+preview, lazy tool catalog, curated per-bot memory and durable computer
+home/lease modules in app/packages/server/src/features adapt concepts and
+contracts from Rakazo. The implementations are original Amble code and were
+changed by Amble. The complete Rakazo license is in
+legal/licenses/rakazo-Apache-2.0.txt. Rakazo's upstream NOTICE is retained in
+legal/licenses/rakazo-NOTICE.txt. No Rakazo source file is copied verbatim.
+
 PLUGIN ADAPTATIONS — MIT License
 app/plugins/worktree-include: Copyright (c) 2026 Carlos Precioso.
 app/plugins/openrouter-host-usage-source: Copyright (c) 2026 Sian Lerk Lau.
@@ -246,6 +257,18 @@ Source: https://github.com/NousResearch/hermes-agent
 Copyright (c) 2025 Nous Research
 Amble includes code adapted from this project and changed. Its pet packing is itself
 derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
+
+HERMES AGENT SKILLS — MIT License, with Apache-2.0 files
+Source: https://github.com/NousResearch/hermes-agent
+Revision: e4fb6d8e082eca5f5dfd1d6d98914583e5b9fd9f
+Copyright (c) 2025 Nous Research
+The skills Amble offers in its skill library (app/skill-library/) come from this project
+and are changed by Amble. Each skill's author and declared licence is listed in
+app/skill-library/NOTICE.md; several credit further authors, whose own MIT notices stay
+in the skill folders. Skills that declare Apache-2.0 (the financial modelling skills
+adapted from Anthropic's work, hyperframes by HeyGen and the impeccable entry by Paul
+Bakaus) are provided under LICENSES/Apache-2.0.txt. The MIT notice is reproduced in
+legal/licenses/hermes-agent-e4fb6d8-MIT.txt and app/skill-library/LICENSE.
 
 HERMES CONDUIT — MIT License
 Source: https://github.com/kaishi00/hermes-conduit

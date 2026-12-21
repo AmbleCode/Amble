@@ -74,13 +74,81 @@ export function initialSurface(entry: ConnectionEntry): "agent" | "account" {
   return status === "connected" || status === "needs_reauth" ? "account" : "agent";
 }
 
+/** App ids that earn a place in the Popular quick-start filter. */
+export const POPULAR_CONNECTION_IDS: readonly string[] = [
+  "gmail",
+  "google-calendar",
+  "google-drive",
+  "slack",
+  "github",
+  "notion",
+  "linear",
+  "figma",
+];
+
+export function isPopularConnection(entry: ConnectionEntry): boolean {
+  return POPULAR_CONNECTION_IDS.includes(entry.id);
+}
+
+/** The category group this entry belongs to, matching `groupConnectionEntries`. */
+export function connectionEntryGroupKey(entry: ConnectionEntry): string {
+  const own = entry.agentApp?.definition.category ?? "";
+  const category = entry.connection?.category ?? SHARED_CATEGORIES[own] ?? null;
+  return category ?? `app-${own.toLocaleLowerCase()}`;
+}
+
+/** A filter chip value: the whole directory, popular apps, or one category group. */
+export const DIRECTORY_CHIP_ALL = "all" as const;
+export const DIRECTORY_CHIP_POPULAR = "popular" as const;
+export type DirectoryChip =
+  | typeof DIRECTORY_CHIP_ALL
+  | typeof DIRECTORY_CHIP_POPULAR
+  | (string & {});
+
+export interface DirectoryChipOption {
+  key: string;
+  labelKey?: string;
+  title?: string;
+}
+
+/**
+ * The filter chips shown under the toolbar: All, Popular when the catalogue has any popular
+ * apps, then every category present in the current view, in the same order as the sections.
+ */
+export function directoryChips(
+  entries: readonly ConnectionEntry[],
+  view: ConnectionView,
+): DirectoryChipOption[] {
+  const inView = filterConnectionEntries(entries, view, "");
+  const chips: DirectoryChipOption[] = [{ key: DIRECTORY_CHIP_ALL, labelKey: "chips.all" }];
+  if (inView.some(isPopularConnection)) {
+    chips.push({ key: DIRECTORY_CHIP_POPULAR, labelKey: "chips.popular" });
+  }
+  for (const group of groupConnectionEntries(inView)) {
+    chips.push(
+      group.category
+        ? { key: group.key, labelKey: `categories.${group.category}` }
+        : { key: group.key, title: group.title },
+    );
+  }
+  return chips;
+}
+
 export function filterConnectionEntries(
   entries: readonly ConnectionEntry[],
   view: ConnectionView,
   query: string,
+  chip: DirectoryChip = DIRECTORY_CHIP_ALL,
 ): ConnectionEntry[] {
   return entries.filter((entry) => {
     if (view === "connected" && !isInstalledEntry(entry)) return false;
+    if (chip === DIRECTORY_CHIP_POPULAR && !isPopularConnection(entry)) return false;
+    if (
+      chip !== DIRECTORY_CHIP_ALL &&
+      chip !== DIRECTORY_CHIP_POPULAR &&
+      connectionEntryGroupKey(entry) !== chip
+    )
+      return false;
     if (!query.trim()) return true;
     return (
       (entry.connection !== null &&
@@ -90,11 +158,23 @@ export function filterConnectionEntries(
   });
 }
 
-/** In use first, then needing attention, then available, then unavailable. */
+/** Popular apps stay one section, ordered the way the rest of the directory ranks them. */
+export function popularConnectionEntries(entries: readonly ConnectionEntry[]): ConnectionEntry[] {
+  return groupConnectionEntries(entries.filter(isPopularConnection)).flatMap(
+    (group) => group.entries,
+  );
+}
+
+/** A connection the person has to act on: it exists, but its authorisation lapsed. */
+export function needsAttention(entry: ConnectionEntry): boolean {
+  return entry.connection?.status === "needs_reauth";
+}
+
+/** Needs attention first, then in use, then available, then unavailable. */
 function rank(entry: ConnectionEntry): number {
-  if (isInstalledEntry(entry)) return 0;
+  if (needsAttention(entry)) return 0;
+  if (isInstalledEntry(entry)) return 1;
   const agentState = entry.agentApp?.account.state;
-  if (entry.connection?.status === "needs_reauth") return 1;
   if (agentState && agentState !== "not-connected") return 1;
   return !entry.agentApp && entry.connection?.status === "unavailable" ? 3 : 2;
 }
@@ -108,8 +188,9 @@ function compareEntries(left: ConnectionEntry, right: ConnectionEntry): number {
 }
 
 /**
- * The page's fixed categories first, then any other catalogue category by name. A category with a
- * connected app leads and empty categories are omitted.
+ * The page's fixed categories first, then any other catalogue category by name. A category holding
+ * a connection that needs re-authorising leads, then a category in use; empty categories are
+ * omitted.
  */
 export function groupConnectionEntries(
   entries: readonly ConnectionEntry[],
@@ -118,7 +199,7 @@ export function groupConnectionEntries(
   for (const entry of entries) {
     const own = entry.agentApp?.definition.category ?? "";
     const category = entry.connection?.category ?? SHARED_CATEGORIES[own] ?? null;
-    const key = category ?? `app-${own.toLocaleLowerCase()}`;
+    const key = connectionEntryGroupKey(entry);
     const group = groups.get(key) ?? { key, category, title: own, entries: [] };
     group.entries.push(entry);
     groups.set(key, group);
@@ -130,6 +211,9 @@ export function groupConnectionEntries(
   return [...groups.values()]
     .map((group) => Object.assign(group, { entries: [...group.entries].sort(compareEntries) }))
     .sort((left, right) => {
+      const leftAttention = left.entries.some(needsAttention);
+      const rightAttention = right.entries.some(needsAttention);
+      if (leftAttention !== rightAttention) return leftAttention ? -1 : 1;
       const leftUsed = left.entries.some(isInstalledEntry);
       const rightUsed = right.entries.some(isInstalledEntry);
       if (leftUsed !== rightUsed) return leftUsed ? -1 : 1;

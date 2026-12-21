@@ -3,19 +3,27 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check } from "lucide-react-native";
+import { ChevronDown, X } from "lucide-react-native";
 import {
   AdaptiveModalSheet,
-  FULL_SHEET_SNAP_POINTS,
   SheetFooter,
+  SheetHeaderIconButton,
 } from "@/components/adaptive-modal-sheet";
-import { AmbleLogo } from "@/features/navigation/branding";
+import { FlatCardsContext } from "@/components/settings/flat-cards";
 import { Button } from "@/components/ui/button";
-import { PressHighlight } from "@/components/ui/press-highlight";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButtonChromeProvider } from "@/components/ui/icon-button-chrome";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useProjectSuggestions, type ProjectSuggestionsController } from "@/project-suggestions";
 import type { Theme } from "@/styles/theme";
+import { useDeviceNameSetup, type DeviceNameSetupController } from "./device-name-setup";
 import type { OnboardingModel, OnboardingState, OnboardingStepId } from "./model";
 import { useOrchestrationSetup, type OrchestrationSetupController } from "./orchestration-setup";
 import { usePluginsSetup, type PluginsSetupController } from "@/features/plugin-inventory/complimentary-plugins";
@@ -24,8 +32,8 @@ import { OnboardingStepContent } from "./steps";
 
 type OpenState = Extract<OnboardingState, { status: "open" }>;
 
-const ThemedCheck = withUnistyles(Check);
-const accentForegroundMapping = (theme: Theme) => ({ color: theme.colors.accentForeground });
+const ThemedChevronDown = withUnistyles(ChevronDown);
+const mutedMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 export function OnboardingModal({ model, state }: { model: OnboardingModel; state: OpenState }) {
   const { t } = useTranslation();
@@ -41,6 +49,9 @@ export function OnboardingModal({ model, state }: { model: OnboardingModel; stat
   const { apply: applyOrchestration } = orchestration;
   const plugins = usePluginsSetup(state.serverId);
   const { apply: applyPlugins } = plugins;
+  const deviceName = useDeviceNameSetup(state.serverId);
+  const { save: saveDeviceName, discard: discardDeviceName } = deviceName;
+  const isLocalHost = useIsLocalDaemon(state.serverId);
 
   const handleComplete = useCallback(() => {
     void model.complete();
@@ -64,65 +75,60 @@ export function OnboardingModal({ model, state }: { model: OnboardingModel; stat
       if (await applyPlugins()) handleAdvance();
     })();
   }, [applyPlugins, handleAdvance]);
+  const handleSaveDeviceName = useCallback(() => {
+    void (async () => {
+      if (await saveDeviceName()) handleAdvance();
+    })();
+  }, [saveDeviceName, handleAdvance]);
+  const handleKeepDeviceName = useCallback(() => {
+    discardDeviceName();
+    handleAdvance();
+  }, [discardDeviceName, handleAdvance]);
   const primary = usePrimaryAction({
     step,
     isLast,
     projectSuggestions,
     orchestration,
     plugins,
+    deviceName,
+    onSaveDeviceName: handleSaveDeviceName,
     onAdvance: handleAdvance,
     onAddSuggestions: handleAddSuggestions,
     onApplyOrchestration: handleApplyOrchestration,
     onApplyPlugins: handleApplyPlugins,
   });
 
-  // The compact sheet stacks a title row, the step and the actions. The desktop card gives the
-  // step rail the full height instead: the brand tops the rail, the actions close the step pane,
-  // and the sheet floats its close button.
-  const compactHeader = useMemo(
-    () => ({
-      title: t("onboarding.setup.title"),
-      leading: <AmbleLogo size={LOGO_SIZE} />,
-      subtitle: (
-        <Text style={styles.stepCounter}>
-          {t("onboarding.setup.stepCounter", {
-            current: state.stepIndex + 1,
-            total: state.steps.length,
-          })}
-        </Text>
-      ),
-    }),
-    [state.stepIndex, state.steps.length, t],
+  const counter = t("setupWalkthrough.stepCount", {
+    current: state.stepIndex + 1,
+    total: state.steps.length,
+  });
+  const gutter = isCompact ? styles.gutterCompact : styles.gutter;
+  const progressFill = useMemo(
+    () => [
+      styles.progressFill,
+      { width: `${((state.stepIndex + 1) / state.steps.length) * 100}%` as const },
+    ],
+    [state.stepIndex, state.steps.length],
   );
+  let stepTitle: string;
+  let stepDescription: string;
+  if (step === "device") {
+    stepTitle = isLocalHost
+      ? t("setupWalkthrough.deviceName.titleDevice")
+      : t("setupWalkthrough.deviceName.titleComputer");
+    stepDescription = t("setupWalkthrough.deviceName.description");
+  } else {
+    stepTitle = t(`onboarding.setup.steps.${step}.title`);
+    stepDescription = t(`onboarding.setup.steps.${step}.description`);
+  }
 
-  const actions = (
-    <>
-      <View>
-        {isLast ? null : (
-          <Button variant="outline" onPress={handleComplete}>
-            {t("onboarding.setup.skip")}
-          </Button>
-        )}
-      </View>
-      <View style={styles.footerActions}>
-        {isFirst ? null : (
-          <Button variant="secondary" onPress={handleBack}>
-            {t("common.actions.back")}
-          </Button>
-        )}
-        <Button variant="default" onPress={primary.onPress} loading={primary.busy}>
-          {primary.label}
-        </Button>
-      </View>
-    </>
-  );
-
+  // The sheet draws no header, so the whole window is one column. The desktop card floats its own
+  // close button; the compact sheet's sits in this header.
   return (
     <AdaptiveModalSheet
       visible
+      ambientTint
       onClose={handleComplete}
-      header={isCompact ? compactHeader : undefined}
-      footer={isCompact ? actions : undefined}
       scrollable={false}
       snapPoints={SETUP_CARD_FRAME.snapPoints}
       desktopMaxWidth={SETUP_CARD_FRAME.desktopMaxWidth}
@@ -131,29 +137,94 @@ export function OnboardingModal({ model, state }: { model: OnboardingModel; stat
       testID="onboarding-modal"
     >
       <View style={styles.body}>
-        {isCompact ? null : <StepRail state={state} onSelect={model.goTo} />}
-        <View style={styles.pane}>
-          <ScrollView style={styles.paneScroll}>
-            {/* Padding lives on a wrapper: the ScrollView's contentContainerStyle skips Unistyles. */}
-            <View style={styles.paneContent}>
+        <View style={gutter}>
+          <View style={styles.column}>
+            <View style={isCompact ? styles.headerCompact : styles.header}>
+              <Text style={styles.heading} numberOfLines={1}>
+                {t("setupWalkthrough.heading")}
+              </Text>
+              {isCompact ? (
+                <Text style={styles.counter}>{counter}</Text>
+              ) : (
+                <StepMenu state={state} counter={counter} onSelect={model.goTo} />
+              )}
+              {isCompact ? (
+                <IconButtonChromeProvider value="header-island">
+                  <SheetHeaderIconButton
+                    icon={X}
+                    label={t("common.actions.close")}
+                    onPress={handleComplete}
+                  />
+                </IconButtonChromeProvider>
+              ) : null}
+            </View>
+            <View style={styles.progressTrack}>
+              <View style={progressFill} />
+            </View>
+          </View>
+        </View>
+        <ScrollView style={styles.scroll}>
+          {/* Padding lives on a wrapper: the ScrollView's contentContainerStyle skips Unistyles. */}
+          <View style={gutter}>
+            <View style={styles.stepBody}>
               <View style={styles.stepHeader}>
                 <Text style={styles.stepTitle} accessibilityRole="header">
-                  {t(`onboarding.setup.steps.${step}.title`)}
+                  {stepTitle}
                 </Text>
-                <Text style={styles.stepDescription}>
-                  {t(`onboarding.setup.steps.${step}.description`)}
-                </Text>
+                <Text style={styles.stepDescription}>{stepDescription}</Text>
               </View>
-              <OnboardingStepContent
-                step={step}
-                serverId={state.serverId}
-                projectSuggestions={projectSuggestions}
-                orchestration={orchestration}
-                plugins={plugins}
-              />
+              <FlatCardsContext.Provider value>
+                <OnboardingStepContent
+                  step={step}
+                  serverId={state.serverId}
+                  projectSuggestions={projectSuggestions}
+                  orchestration={orchestration}
+                  plugins={plugins}
+                  deviceName={deviceName}
+                  onSaveDeviceName={handleSaveDeviceName}
+                  onKeepDeviceName={isCompact ? handleKeepDeviceName : undefined}
+                />
+              </FlatCardsContext.Provider>
             </View>
-          </ScrollView>
-          {isCompact ? null : <SheetFooter>{actions}</SheetFooter>}
+          </View>
+        </ScrollView>
+        <View style={gutter}>
+          <View style={styles.column}>
+            <SheetFooter style={styles.footer}>
+              <View>
+                {isLast ? null : (
+                  <Button variant="ghost" onPress={handleComplete}>
+                    {t("onboarding.setup.skip")}
+                  </Button>
+                )}
+              </View>
+              <View style={styles.footerActions}>
+                {isFirst ? null : (
+                  <Button variant="ghost" onPress={handleBack}>
+                    {t("common.actions.back")}
+                  </Button>
+                )}
+                {step === "device" && !isCompact ? (
+                  <Button
+                    variant="ghost"
+                    onPress={handleKeepDeviceName}
+                    disabled={deviceName.isSaving}
+                  >
+                    {t("setupWalkthrough.deviceName.keep")}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="default"
+                  shape="round"
+                  onPress={primary.onPress}
+                  loading={primary.busy}
+                  disabled={primary.disabled}
+                >
+                  {primary.label}
+                </Button>
+              </View>
+            </SheetFooter>
+          </View>
         </View>
       </View>
     </AdaptiveModalSheet>
@@ -172,11 +243,13 @@ function usePrimaryAction(input: {
   projectSuggestions: ProjectSuggestionsController;
   orchestration: OrchestrationSetupController;
   plugins: PluginsSetupController;
+  deviceName: DeviceNameSetupController;
+  onSaveDeviceName: () => void;
   onAdvance: () => void;
   onAddSuggestions: () => void;
   onApplyOrchestration: () => void;
   onApplyPlugins: () => void;
-}): { label: string; busy: boolean; onPress: () => void } {
+}): { label: string; busy: boolean; disabled?: boolean; onPress: () => void } {
   const { t } = useTranslation();
   const {
     step,
@@ -184,6 +257,8 @@ function usePrimaryAction(input: {
     projectSuggestions,
     orchestration,
     plugins,
+    deviceName,
+    onSaveDeviceName,
     onAdvance,
     onAddSuggestions,
     onApplyOrchestration,
@@ -201,6 +276,14 @@ function usePrimaryAction(input: {
       onPress: onAddSuggestions,
     };
   }
+  if (step === "device") {
+    return {
+      label: t("setupWalkthrough.deviceName.save"),
+      busy: deviceName.isSaving,
+      disabled: !deviceName.canSave,
+      onPress: onSaveDeviceName,
+    };
+  }
   if (step === "orchestration") {
     return { label: advanceLabel, busy: orchestration.isApplying, onPress: onApplyOrchestration };
   }
@@ -210,88 +293,87 @@ function usePrimaryAction(input: {
   return { label: advanceLabel, busy: false, onPress: onAdvance };
 }
 
-function StepRail({
+function useStepLabel(): (step: OnboardingStepId) => string {
+  const { t } = useTranslation();
+  return useCallback(
+    (step) =>
+      step === "device"
+        ? t("setupWalkthrough.deviceName.label")
+        : t(`onboarding.setup.steps.${step}.label`),
+    [t],
+  );
+}
+
+/** The step counter, which on desktop opens a menu that goes straight to any step. */
+function StepMenu({
   state,
+  counter,
   onSelect,
 }: {
   state: OpenState;
+  counter: string;
   onSelect: (step: OnboardingStepId) => void;
 }) {
-  const { t } = useTranslation();
+  const stepLabel = useStepLabel();
+  const current = state.steps[state.stepIndex];
+  const triggerStyle = useCallback(
+    ({ hovered, open }: PressableStateCallbackType & { hovered?: boolean; open: boolean }) => [
+      styles.menuTrigger,
+      (hovered || open) && styles.menuTriggerActive,
+    ],
+    [],
+  );
   return (
-    <View style={styles.rail}>
-      <View style={styles.railBrand}>
-        <AmbleLogo size={LOGO_SIZE} />
-        <Text style={styles.railTitle} numberOfLines={1}>
-          {t("onboarding.setup.title")}
-        </Text>
-      </View>
-      <View style={styles.railSteps}>
-        {state.steps.map((step, index) => (
-          <StepRailItem
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        style={triggerStyle}
+        accessibilityRole="button"
+        accessibilityLabel={`${stepLabel(current)}, ${counter}`}
+        testID="onboarding-step-menu"
+      >
+        <Text style={styles.counter}>{counter}</Text>
+        <ThemedChevronDown size={14} uniProps={mutedMapping} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="end" width={220}>
+        {state.steps.map((step) => (
+          <StepMenuItem
             key={step}
             step={step}
-            number={index + 1}
-            current={index === state.stepIndex}
-            done={index < state.stepIndex}
+            label={stepLabel(step)}
+            current={step === current}
             onSelect={onSelect}
           />
         ))}
-      </View>
-    </View>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function StepRailItem({
+function StepMenuItem({
   step,
-  number,
+  label,
   current,
-  done,
   onSelect,
 }: {
   step: OnboardingStepId;
-  number: number;
+  label: string;
   current: boolean;
-  done: boolean;
   onSelect: (step: OnboardingStepId) => void;
 }) {
-  const { t } = useTranslation();
-  const label = t(`onboarding.setup.steps.${step}.label`);
-  const handlePress = useCallback(() => onSelect(step), [onSelect, step]);
-  const accessibilityState = useMemo(() => ({ selected: current }), [current]);
-  const itemStyle = useCallback(
-    ({ hovered }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.railItem,
-      hovered && !current && styles.railItemHovered,
-      current && styles.railItemCurrent,
-    ],
-    [current],
-  );
+  const handleSelect = useCallback(() => onSelect(step), [onSelect, step]);
   return (
-    <PressHighlight
-      style={itemStyle}
-      onPress={handlePress}
-      accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={accessibilityState}
-      aria-selected={current}
+    <DropdownMenuItem
+      showSelectedCheck
+      selected={current}
+      onSelect={handleSelect}
+      testID={`onboarding-step-${step}`}
     >
-      <View style={done || current ? styles.railBadgeActive : styles.railBadge}>
-        {done ? (
-          <ThemedCheck size={12} strokeWidth={3} uniProps={accentForegroundMapping} />
-        ) : (
-          <Text style={current ? styles.railBadgeTextActive : styles.railBadgeText}>{number}</Text>
-        )}
-      </View>
-      <Text style={current ? styles.railLabelCurrent : styles.railLabel} numberOfLines={1}>
-        {label}
-      </Text>
-    </PressHighlight>
+      {label}
+    </DropdownMenuItem>
   );
 }
 
-const BADGE_SIZE = 20;
-const LOGO_SIZE = 20;
+const COLUMN_MAX_WIDTH = 510;
 
 const styles = StyleSheet.create((theme) => ({
   content: {
@@ -301,93 +383,73 @@ const styles = StyleSheet.create((theme) => ({
   body: {
     flex: 1,
     minHeight: 0,
-    flexDirection: "row",
   },
-  rail: {
-    width: 200,
-    padding: theme.spacing[3],
-    borderRightWidth: theme.borderWidth[1],
-    borderRightColor: theme.colors.surface2,
-    backgroundColor: theme.colors.surface1,
+  gutter: {
+    paddingHorizontal: theme.spacing[8],
   },
-  // Inset like a rail item, so the logo sits on the badges' column.
-  railBrand: {
+  gutterCompact: {
+    paddingHorizontal: theme.spacing[6],
+  },
+  column: {
+    width: "100%",
+    maxWidth: COLUMN_MAX_WIDTH,
+    alignSelf: "center",
+  },
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    marginBottom: theme.spacing[4],
+    gap: theme.spacing[3],
+    paddingTop: theme.spacing[6],
+    paddingBottom: theme.spacing[3],
   },
-  railTitle: {
-    flexShrink: 1,
+  headerCompact: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    paddingTop: theme.spacing[1],
+    paddingBottom: theme.spacing[2],
+  },
+  heading: {
+    flex: 1,
+    minWidth: 0,
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  railSteps: {
+  counter: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  menuTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: theme.spacing[1],
-  },
-  railItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
     paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+    borderRadius: theme.borderRadius.md,
+  },
+  menuTriggerActive: {
+    backgroundColor: theme.colors.interactionHighlight,
+  },
+  progressTrack: {
+    height: theme.spacing[1] / 2,
     borderRadius: theme.borderRadius.full,
+    overflow: "hidden",
+    backgroundColor: theme.colors.border,
   },
-  railItemHovered: {
-    backgroundColor: theme.colors.surface2,
-  },
-  railItemCurrent: {
-    backgroundColor: theme.colors.surface2,
-  },
-  railBadge: {
-    width: BADGE_SIZE,
-    height: BADGE_SIZE,
-    borderRadius: BADGE_SIZE / 2,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  railBadgeActive: {
-    width: BADGE_SIZE,
-    height: BADGE_SIZE,
-    borderRadius: BADGE_SIZE / 2,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.accent,
+  progressFill: {
+    height: "100%",
     backgroundColor: theme.colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
   },
-  railBadgeText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-  },
-  railBadgeTextActive: {
-    color: theme.colors.accentForeground,
-    fontSize: theme.fontSize.base,
-  },
-  railLabel: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-  },
-  railLabelCurrent: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
-  },
-  pane: {
+  scroll: {
     flex: 1,
     minHeight: 0,
   },
-  paneScroll: {
-    flex: 1,
-    minHeight: 0,
-  },
-  paneContent: {
-    padding: theme.spacing[6],
+  stepBody: {
+    width: "100%",
+    maxWidth: COLUMN_MAX_WIDTH,
+    alignSelf: "center",
+    paddingVertical: theme.spacing[8],
     gap: theme.spacing[6],
   },
   stepHeader: {
@@ -395,7 +457,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   stepTitle: {
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.xl,
+    fontSize: theme.fontSize["4xl"],
     fontWeight: theme.fontWeight.medium,
   },
   stepDescription: {
@@ -403,12 +465,18 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     lineHeight: theme.fontSize.base * 1.5,
   },
-  stepCounter: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
+  // The column already has its side padding; long labels wrap rather than clip on a phone.
+  footer: {
+    flexWrap: "wrap",
+    paddingHorizontal: 0,
+    paddingVertical: theme.spacing[4],
+    borderTopColor: theme.colors.border,
   },
   footerActions: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
     gap: theme.spacing[2],
+    marginLeft: "auto",
   },
 }));

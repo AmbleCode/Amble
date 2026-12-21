@@ -209,6 +209,8 @@ export interface BotPanelProps {
   activity: BotPanelActivity;
   onOpenSettings: (group: BotPanelSettingsGroup) => void;
   onOpenActivity: (kind: BotPanelActivityKind) => void;
+  onOpenLearning?: () => void;
+  onOpenApps?: () => void;
 
   /** Hidden when undefined. The caller confirms before clearing. */
   onClearContext?: () => void;

@@ -53,16 +53,6 @@ function OpenReviewCommentSheet({
   const footer = useMemo(
     () => (
       <View style={styles.actions}>
-        {reviewActions.canSuggestEditor && reviewActions.onSuggestEditor ? (
-          <Button
-            size="md"
-            variant="ghost"
-            onPress={reviewActions.onSuggestEditor}
-            testID="review-suggest-replacement"
-          >
-            {t("workspaceChrome.review.structured.suggest")}
-          </Button>
-        ) : null}
         <Button
           variant="secondary"
           accessibilityLabel={t("review.comment.cancelAccessibility")}
@@ -80,14 +70,7 @@ function OpenReviewCommentSheet({
         </Button>
       </View>
     ),
-    [
-      canSave,
-      handleSave,
-      onCancelEditor,
-      t,
-      reviewActions.canSuggestEditor,
-      reviewActions.onSuggestEditor,
-    ],
+    [canSave, handleSave, onCancelEditor, t],
   );
   return (
     <AdaptiveModalSheet

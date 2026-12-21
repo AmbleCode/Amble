@@ -615,6 +615,16 @@ async function sampleOutbound() {
   } catch {}
   if (!captureDisposed) outboundTimer = setTimeout(sampleOutbound, 5000);
 }
+async function stopAudioSetup() {
+  ipcRenderer.send("lyre:capture.audio-stop");
+  if (audioStream) for (const track of audioStream.getTracks()) track.stop();
+  audioStream = null;
+  if (audioContext) {
+    const context = audioContext;
+    audioContext = null;
+    await context.close().catch(() => {});
+  }
+}
 async function startAudio(stream) {
   if (!systemAudio) return;
   try {
@@ -636,19 +646,31 @@ async function startAudio(stream) {
       node.port.postMessage(pcm, [pcm.buffer]);
       ipcRenderer.send("lyre:capture.audio-ack", packet.sequence);
     });
-    await audioContext.resume();
-    if (audioContext.state !== "running" || !(await ipcRenderer.invoke("lyre:capture.audio-start"))) {
-      throw new Error("audio-unavailable");
-    }
     audioStream = destination.stream;
     for (const track of audioStream.getAudioTracks()) stream.addTrack(track);
-    ipcRenderer.send("lyre:capture.diagnostic", "audio-ready");
+    await audioContext.resume();
+    if (audioContext.state !== "running") throw new Error("audio-unavailable");
   } catch {
-    ipcRenderer.send("lyre:capture.audio-stop");
-    if (audioContext) await audioContext.close().catch(() => {});
-    audioContext = null;
+    await stopAudioSetup();
     ipcRenderer.send("lyre:capture.diagnostic", "audio-unavailable");
+    return;
   }
+  // The helper process may take time to become ready. Its audio track is already in
+  // the offer, so helper startup must not hold up video negotiation.
+  const context = audioContext;
+  void ipcRenderer.invoke("lyre:capture.audio-start").then((started) => {
+    if (captureDisposed) return;
+    if (started !== true) {
+      ipcRenderer.send("lyre:capture.diagnostic", "audio-unavailable");
+      if (audioContext === context) void stopAudioSetup();
+      return;
+    }
+    ipcRenderer.send("lyre:capture.diagnostic", "audio-ready");
+  }).catch(() => {
+    if (captureDisposed) return;
+    ipcRenderer.send("lyre:capture.diagnostic", "audio-unavailable");
+    if (audioContext === context) void stopAudioSetup();
+  });
 }
 function portalStream() {
   return new Promise((resolve, reject) => {
@@ -887,6 +909,59 @@ function openSecureCapture(
   return open(selection);
 }
 
+const CURSOR_PROBE_CACHE_MS = 5 * 60_000;
+const CURSOR_IMAGE_CACHE_MS = 5 * 60_000;
+
+function createCachedCursorProbe(probe: typeof windowsNeedsCursorOverlay) {
+  let cached: { value: boolean; at: number } | null = null;
+  let pending: Promise<boolean> | null = null;
+  return (signal?: AbortSignal): Promise<boolean> => {
+    if (cached && Date.now() - cached.at < CURSOR_PROBE_CACHE_MS) {
+      return Promise.resolve(cached.value);
+    }
+    if (pending) return pending;
+    let next: Promise<boolean>;
+    next = probe(signal).then(
+      (value) => {
+        if (pending === next) pending = null;
+        if (!signal?.aborted) cached = { value, at: Date.now() };
+        return value;
+      },
+      () => {
+        if (pending === next) pending = null;
+        return false;
+      },
+    );
+    pending = next;
+    return next;
+  };
+}
+
+function createCachedCursorImage(read: typeof readWindowsCursorImage) {
+  let cached: { value: WindowsCursorImage; at: number } | null = null;
+  let pending: Promise<WindowsCursorImage | null> | null = null;
+  return (signal?: AbortSignal): Promise<WindowsCursorImage | null> => {
+    if (cached && Date.now() - cached.at < CURSOR_IMAGE_CACHE_MS) {
+      return Promise.resolve({ ...cached.value });
+    }
+    if (pending) return pending;
+    let next: Promise<WindowsCursorImage | null>;
+    next = read(signal).then(
+      (value) => {
+        if (pending === next) pending = null;
+        if (value && !signal?.aborted) cached = { value, at: Date.now() };
+        return value;
+      },
+      () => {
+        if (pending === next) pending = null;
+        return null;
+      },
+    );
+    pending = next;
+    return next;
+  };
+}
+
 export function createElectronCaptureWindowFactory(dependencies?: {
   platform?: NodeJS.Platform;
   createAudio?: typeof createSystemAudioCapture;
@@ -897,8 +972,12 @@ export function createElectronCaptureWindowFactory(dependencies?: {
 }): CaptureWindowFactory {
   const platform = dependencies?.platform ?? process.platform;
   const createAudio = dependencies?.createAudio ?? createSystemAudioCapture;
-  const needsCursorOverlay = dependencies?.needsCursorOverlay ?? windowsNeedsCursorOverlay;
-  const readCursorImage = dependencies?.readCursorImage ?? readWindowsCursorImage;
+  const needsCursorOverlay = createCachedCursorProbe(
+    dependencies?.needsCursorOverlay ?? windowsNeedsCursorOverlay,
+  );
+  const readCursorImage = createCachedCursorImage(
+    dependencies?.readCursorImage ?? readWindowsCursorImage,
+  );
   return {
     liveBitrateUpdate: true,
     create: async (options?: {

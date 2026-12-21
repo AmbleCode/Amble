@@ -20,7 +20,12 @@ export interface ServiceConnectionsCopy {
   errorTitle: string;
   errorHint: string;
   refresh: string;
+  paidRequiredTitle: string;
+  paidRequiredHint: string;
+  paidRequiredAction: string;
   filters: Record<"connected" | "all", string>;
+  chips: Record<"all" | "popular", string>;
+  summary: Record<"connected" | "manage", string>;
   card: Record<"vendorBy" | "connectTo", string>;
   sections: Record<"chatApps", string>;
   sheet: Record<"authorizationOnly", string>;
@@ -81,7 +86,13 @@ const en: ServiceConnectionsCopy = {
   errorTitle: "Couldn't load connections",
   errorHint: "Reconnect to this computer, then try again.",
   refresh: "Refresh",
+  paidRequiredTitle: "Connections are included in Amble Premium and above",
+  paidRequiredHint:
+    "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
+  paidRequiredAction: "Open Account settings",
   filters: { connected: "Connected", all: "All connections" },
+  chips: { all: "All", popular: "Popular" },
+  summary: { connected: "{{count}} connected", manage: "Manage" },
   card: { vendorBy: "by {{vendor}}", connectTo: "Connect {{service}}" },
   noInstalled: "No connections yet",
   sections: { chatApps: "Amble in your chat apps" },
@@ -203,8 +214,32 @@ const en: ServiceConnectionsCopy = {
 };
 
 const ar: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "أنشئ عميل OAuth لسطح المكتب في وحدة تحكم المزوّد، ثم الصق معرّف العميل. يخزّنه Amble على هذا الكمبيوتر فقط.",
+    clientIdLabel: "معرّف العميل",
+    clientIdPlaceholder: "الصق معرّف العميل",
+    clientSecretLabel: "سرّ العميل (اختياري)",
+    clientSecretHint: "اتركه فارغًا لعملاء سطح المكتب والعملاء العامين. يسجّل Amble الدخول باستخدام PKCE.",
+    save: "حفظ",
+    saving: "جارٍ الحفظ...",
+    invalid: "أدخل معرّف العميل من وحدة تحكم المزوّد.",
+    storageFailed: "تعذّر حفظ عميل OAuth على هذا الكمبيوتر.",
+    failed: "تعذّر حفظ عميل OAuth.",
+  },
+  tokenSetup: {
+    hint: "تنتهي صلاحية رمز الوصول الملصق بعد نحو ساعة. عند توقف القراءة، أضف رمزًا جديدًا. استخدم تسجيل دخول Amble لاتصال يدوم.",
+    label: "رمز الوصول",
+    placeholder: "الصق رمز الوصول",
+    save: "استخدام الرمز",
+    saving: "جارٍ الحفظ...",
+    invalid: "لا يبدو هذا رمز وصول صالحًا.",
+    storageFailed: "تعذّر حفظ الرمز على هذا الكمبيوتر.",
+    failed: "تعذّر حفظ الرمز.",
+  },
+  paidRequiredTitle: "الاتصالات متضمنة في Amble Premium وما فوق",
+  paidRequiredHint:
+    "قم بترقية الحساب المسجّل دخوله على هذا الكمبيوتر لإضافة Google وMicrosoft وSlack وGitHub واتصالات أخرى.",
+  paidRequiredAction: "فتح إعدادات الحساب",
   title: "الاتصالات",
   description:
     "اربط الخدمات التي يستطيع هذا الكمبيوتر استخدامها للبريد والتقويم والملفات والمراسلة والمشاريع.",
@@ -221,6 +256,8 @@ const ar: ServiceConnectionsCopy = {
   errorHint: "أعد الاتصال بهذا الكمبيوتر ثم حاول مرة أخرى.",
   refresh: "تحديث",
   filters: { connected: "متصل", all: "كل الاتصالات" },
+  chips: { all: "الكل", popular: "شائعة" },
+  summary: { connected: "{{count}} متصلة", manage: "إدارة" },
   card: { vendorBy: "بواسطة {{vendor}}", connectTo: "الاتصال بـ {{service}}" },
   noInstalled: "لا توجد اتصالات بعد",
   sections: { chatApps: "Amble في تطبيقات المحادثة" },
@@ -320,8 +357,32 @@ const ar: ServiceConnectionsCopy = {
 };
 
 const es: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "Crea un cliente OAuth de escritorio en la consola del proveedor y pega su ID de cliente. Amble lo guarda solo en esta computadora.",
+    clientIdLabel: "ID de cliente",
+    clientIdPlaceholder: "Pega el ID de cliente",
+    clientSecretLabel: "Secreto de cliente (opcional)",
+    clientSecretHint: "Déjalo vacío para clientes de escritorio y públicos. Amble inicia sesión con PKCE.",
+    save: "Guardar",
+    saving: "Guardando...",
+    invalid: "Introduce el ID de cliente de la consola del proveedor.",
+    storageFailed: "No se pudo guardar el cliente OAuth en esta computadora.",
+    failed: "No se pudo guardar el cliente OAuth.",
+  },
+  tokenSetup: {
+    hint: "Un token de acceso pegado caduca en aproximadamente una hora. Cuando las lecturas dejen de funcionar, añade uno nuevo. Usa el inicio de sesión de Amble para una conexión duradera.",
+    label: "Token de acceso",
+    placeholder: "Pega el token de acceso",
+    save: "Usar token",
+    saving: "Guardando...",
+    invalid: "Eso no parece un token de acceso.",
+    storageFailed: "No se pudo guardar el token en esta computadora.",
+    failed: "No se pudo guardar el token.",
+  },
+  paidRequiredTitle: "Las conexiones están incluidas en Amble Premium y superiores",
+  paidRequiredHint:
+    "Actualiza la cuenta iniciada en esta computadora para añadir Google, Microsoft, Slack, GitHub y otras conexiones.",
+  paidRequiredAction: "Abrir ajustes de la cuenta",
   title: "Conexiones",
   description:
     "Conecta los servicios que este ordenador puede usar para correo, calendario, archivos, mensajería y proyectos.",
@@ -339,6 +400,8 @@ const es: ServiceConnectionsCopy = {
   errorHint: "Vuelve a conectarte a este ordenador e inténtalo de nuevo.",
   refresh: "Actualizar",
   filters: { connected: "Conectado", all: "Todas las conexiones" },
+  chips: { all: "Todo", popular: "Populares" },
+  summary: { connected: "{{count}} conectadas", manage: "Administrar" },
   card: { vendorBy: "por {{vendor}}", connectTo: "Conectar {{service}}" },
   noInstalled: "Aún no hay conexiones",
   sections: { chatApps: "Amble en tus apps de mensajería" },
@@ -446,8 +509,32 @@ const es: ServiceConnectionsCopy = {
 };
 
 const fr: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "Créez un client OAuth de bureau dans la console du fournisseur, puis collez son ID client. Amble l'enregistre uniquement sur cet ordinateur.",
+    clientIdLabel: "ID client",
+    clientIdPlaceholder: "Collez l'ID client",
+    clientSecretLabel: "Secret client (facultatif)",
+    clientSecretHint: "Laissez vide pour les clients de bureau et publics. Amble se connecte avec PKCE.",
+    save: "Enregistrer",
+    saving: "Enregistrement...",
+    invalid: "Saisissez l'ID client indiqué dans la console du fournisseur.",
+    storageFailed: "Impossible d'enregistrer le client OAuth sur cet ordinateur.",
+    failed: "Impossible d'enregistrer le client OAuth.",
+  },
+  tokenSetup: {
+    hint: "Un jeton d'accès collé expire au bout d'environ une heure. Si les lectures s'arrêtent, ajoutez-en un nouveau. Utilisez la connexion Amble pour une connexion durable.",
+    label: "Jeton d'accès",
+    placeholder: "Collez le jeton d'accès",
+    save: "Utiliser le jeton",
+    saving: "Enregistrement...",
+    invalid: "Cela ne ressemble pas à un jeton d'accès.",
+    storageFailed: "Impossible d'enregistrer le jeton sur cet ordinateur.",
+    failed: "Impossible d'enregistrer le jeton.",
+  },
+  paidRequiredTitle: "Les connexions sont incluses dans Amble Premium et au-delà",
+  paidRequiredHint:
+    "Passez le compte connecté sur cet ordinateur à un forfait supérieur pour ajouter Google, Microsoft, Slack, GitHub et d'autres connexions.",
+  paidRequiredAction: "Ouvrir les paramètres du compte",
   title: "Connexions",
   description:
     "Connectez les services que cet ordinateur peut utiliser pour l’e-mail, le calendrier, les fichiers, la messagerie et les projets.",
@@ -465,6 +552,8 @@ const fr: ServiceConnectionsCopy = {
   errorHint: "Reconnectez-vous à cet ordinateur, puis réessayez.",
   refresh: "Actualiser",
   filters: { connected: "Connecté", all: "Toutes les connexions" },
+  chips: { all: "Tout", popular: "Populaires" },
+  summary: { connected: "{{count}} connectées", manage: "Gérer" },
   card: { vendorBy: "par {{vendor}}", connectTo: "Connecter {{service}}" },
   noInstalled: "Aucune connexion pour l'instant",
   sections: { chatApps: "Amble dans vos applications de messagerie" },
@@ -573,8 +662,32 @@ const fr: ServiceConnectionsCopy = {
 };
 
 const ja: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "プロバイダーのコンソールでデスクトップ用 OAuth クライアントを作成し、クライアント ID を貼り付けます。Amble はこのコンピューターにのみ保存します。",
+    clientIdLabel: "クライアント ID",
+    clientIdPlaceholder: "クライアント ID を貼り付け",
+    clientSecretLabel: "クライアント シークレット（任意）",
+    clientSecretHint: "デスクトップおよびパブリック クライアントでは空のままにします。Amble は PKCE でサインインします。",
+    save: "保存",
+    saving: "保存中...",
+    invalid: "プロバイダーのコンソールのクライアント ID を入力してください。",
+    storageFailed: "このコンピューターに OAuth クライアントを保存できませんでした。",
+    failed: "OAuth クライアントを保存できませんでした。",
+  },
+  tokenSetup: {
+    hint: "貼り付けたアクセス トークンは約 1 時間で期限切れになります。読み取りが止まったら新しいトークンを追加してください。長く続く接続には Amble のサインインを使用してください。",
+    label: "アクセス トークン",
+    placeholder: "アクセス トークンを貼り付け",
+    save: "トークンを使用",
+    saving: "保存中...",
+    invalid: "アクセス トークンの形式ではないようです。",
+    storageFailed: "このコンピューターにトークンを保存できませんでした。",
+    failed: "トークンを保存できませんでした。",
+  },
+  paidRequiredTitle: "接続は Amble Premium 以上に含まれます",
+  paidRequiredHint:
+    "このコンピューターにサインインしているアカウントをアップグレードして、Google、Microsoft、Slack、GitHub などの接続を追加します。",
+  paidRequiredAction: "アカウント設定を開く",
   title: "接続",
   description:
     "このコンピューターでメール、カレンダー、ファイル、メッセージ、プロジェクトに使うサービスを接続します。",
@@ -592,6 +705,8 @@ const ja: ServiceConnectionsCopy = {
   errorHint: "このコンピューターに再接続してから、もう一度お試しください。",
   refresh: "更新",
   filters: { connected: "接続済み", all: "すべての接続" },
+  chips: { all: "すべて", popular: "人気" },
+  summary: { connected: "{{count}} 件接続済み", manage: "管理" },
   card: { vendorBy: "{{vendor}} 提供", connectTo: "{{service}} を接続" },
   noInstalled: "まだ接続がありません",
   sections: { chatApps: "チャットアプリで使う Amble" },
@@ -694,8 +809,32 @@ const ja: ServiceConnectionsCopy = {
 };
 
 const ko: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "공급자 콘솔에서 데스크톱 OAuth 클라이언트를 만들고 클라이언트 ID를 붙여넣으세요. Amble은 이 컴퓨터에만 저장합니다.",
+    clientIdLabel: "클라이언트 ID",
+    clientIdPlaceholder: "클라이언트 ID 붙여넣기",
+    clientSecretLabel: "클라이언트 보안 비밀(선택 사항)",
+    clientSecretHint: "데스크톱 및 공개 클라이언트에서는 비워 두세요. Amble은 PKCE로 로그인합니다.",
+    save: "저장",
+    saving: "저장 중...",
+    invalid: "공급자 콘솔의 클라이언트 ID를 입력하세요.",
+    storageFailed: "이 컴퓨터에 OAuth 클라이언트를 저장하지 못했습니다.",
+    failed: "OAuth 클라이언트를 저장하지 못했습니다.",
+  },
+  tokenSetup: {
+    hint: "붙여넣은 액세스 토큰은 약 1시간 후 만료됩니다. 읽기가 멈추면 새 토큰을 추가하세요. 오래 유지되는 연결에는 Amble 로그인을 사용하세요.",
+    label: "액세스 토큰",
+    placeholder: "액세스 토큰 붙여넣기",
+    save: "토큰 사용",
+    saving: "저장 중...",
+    invalid: "액세스 토큰 형식이 아닌 것 같습니다.",
+    storageFailed: "이 컴퓨터에 토큰을 저장하지 못했습니다.",
+    failed: "토큰을 저장하지 못했습니다.",
+  },
+  paidRequiredTitle: "연결은 Amble Premium 이상에 포함됩니다",
+  paidRequiredHint:
+    "이 컴퓨터에 로그인한 계정을 업그레이드하여 Google, Microsoft, Slack, GitHub 및 기타 연결을 추가하세요.",
+  paidRequiredAction: "계정 설정 열기",
   title: "연결",
   description: "이 컴퓨터에서 이메일, 캘린더, 파일, 메시지, 프로젝트에 사용할 서비스를 연결합니다.",
   signInOnComputer:
@@ -711,6 +850,8 @@ const ko: ServiceConnectionsCopy = {
   errorHint: "이 컴퓨터에 다시 연결한 뒤 다시 시도하세요.",
   refresh: "새로 고침",
   filters: { connected: "연결됨", all: "모든 연결" },
+  chips: { all: "전체", popular: "인기" },
+  summary: { connected: "{{count}}개 연결됨", manage: "관리" },
   card: { vendorBy: "{{vendor}} 제공", connectTo: "{{service}} 연결" },
   noInstalled: "아직 연결이 없습니다",
   sections: { chatApps: "채팅 앱에서 사용하는 Amble" },
@@ -810,8 +951,32 @@ const ko: ServiceConnectionsCopy = {
 };
 
 const ptBR: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "Crie um cliente OAuth para desktop no console do provedor e cole o ID do cliente. O Amble o armazena apenas neste computador.",
+    clientIdLabel: "ID do cliente",
+    clientIdPlaceholder: "Cole o ID do cliente",
+    clientSecretLabel: "Segredo do cliente (opcional)",
+    clientSecretHint: "Deixe vazio para clientes para desktop e públicos. O Amble faz login com PKCE.",
+    save: "Salvar",
+    saving: "Salvando...",
+    invalid: "Digite o ID do cliente do console do provedor.",
+    storageFailed: "Não foi possível salvar o cliente OAuth neste computador.",
+    failed: "Não foi possível salvar o cliente OAuth.",
+  },
+  tokenSetup: {
+    hint: "Um token de acesso colado expira em cerca de uma hora. Quando as leituras pararem de funcionar, adicione um novo. Use o login do Amble para uma conexão duradoura.",
+    label: "Token de acesso",
+    placeholder: "Cole o token de acesso",
+    save: "Usar token",
+    saving: "Salvando...",
+    invalid: "Isso não parece um token de acesso.",
+    storageFailed: "Não foi possível salvar o token neste computador.",
+    failed: "Não foi possível salvar o token.",
+  },
+  paidRequiredTitle: "As conexões estão incluídas no Amble Premium e superiores",
+  paidRequiredHint:
+    "Faça upgrade da conta conectada neste computador para adicionar Google, Microsoft, Slack, GitHub e outras conexões.",
+  paidRequiredAction: "Abrir configurações da conta",
   title: "Conexões",
   description:
     "Conecte os serviços que este computador pode usar para e-mail, calendário, arquivos, mensagens e projetos.",
@@ -829,6 +994,8 @@ const ptBR: ServiceConnectionsCopy = {
   errorHint: "Reconecte-se a este computador e tente novamente.",
   refresh: "Atualizar",
   filters: { connected: "Conectado", all: "Todas as conexões" },
+  chips: { all: "Tudo", popular: "Populares" },
+  summary: { connected: "{{count}} conectadas", manage: "Gerenciar" },
   card: { vendorBy: "por {{vendor}}", connectTo: "Conectar {{service}}" },
   noInstalled: "Ainda não há conexões",
   sections: { chatApps: "Amble nos seus apps de mensagens" },
@@ -936,8 +1103,32 @@ const ptBR: ServiceConnectionsCopy = {
 };
 
 const ru: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "Создайте настольный OAuth-клиент в консоли поставщика и вставьте его идентификатор клиента. Amble хранит его только на этом компьютере.",
+    clientIdLabel: "Идентификатор клиента",
+    clientIdPlaceholder: "Вставьте идентификатор клиента",
+    clientSecretLabel: "Секрет клиента (необязательно)",
+    clientSecretHint: "Оставьте пустым для настольных и публичных клиентов. Amble входит через PKCE.",
+    save: "Сохранить",
+    saving: "Сохранение...",
+    invalid: "Введите идентификатор клиента из консоли поставщика.",
+    storageFailed: "Не удалось сохранить OAuth-клиент на этом компьютере.",
+    failed: "Не удалось сохранить OAuth-клиент.",
+  },
+  tokenSetup: {
+    hint: "Срок действия вставленного токена доступа — около часа. Когда чтение перестанет работать, добавьте новый. Для долговременного подключения используйте вход через Amble.",
+    label: "Токен доступа",
+    placeholder: "Вставьте токен доступа",
+    save: "Использовать токен",
+    saving: "Сохранение...",
+    invalid: "Это не похоже на токен доступа.",
+    storageFailed: "Не удалось сохранить токен на этом компьютере.",
+    failed: "Не удалось сохранить токен.",
+  },
+  paidRequiredTitle: "Подключения включены в Amble Premium и выше",
+  paidRequiredHint:
+    "Обновите аккаунт, в который выполнен вход на этом компьютере, чтобы добавить Google, Microsoft, Slack, GitHub и другие подключения.",
+  paidRequiredAction: "Открыть настройки аккаунта",
   title: "Подключения",
   description:
     "Подключите сервисы, которые этот компьютер может использовать для почты, календаря, файлов, сообщений и проектов.",
@@ -955,6 +1146,8 @@ const ru: ServiceConnectionsCopy = {
   errorHint: "Переподключитесь к этому компьютеру и повторите попытку.",
   refresh: "Обновить",
   filters: { connected: "Подключено", all: "Все подключения" },
+  chips: { all: "Все", popular: "Популярные" },
+  summary: { connected: "{{count}} подключено", manage: "Управлять" },
   card: { vendorBy: "от {{vendor}}", connectTo: "Подключить {{service}}" },
   noInstalled: "Подключений пока нет",
   sections: { chatApps: "Amble в приложениях чата" },
@@ -1061,8 +1254,32 @@ const ru: ServiceConnectionsCopy = {
 };
 
 const uk: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "Створіть настільний клієнт OAuth у консолі постачальника й вставте його ідентифікатор клієнта. Amble зберігає його лише на цьому комп’ютері.",
+    clientIdLabel: "Ідентифікатор клієнта",
+    clientIdPlaceholder: "Вставте ідентифікатор клієнта",
+    clientSecretLabel: "Секрет клієнта (необов’язково)",
+    clientSecretHint: "Залиште порожнім для настільних і публічних клієнтів. Amble входить через PKCE.",
+    save: "Зберегти",
+    saving: "Збереження...",
+    invalid: "Введіть ідентифікатор клієнта з консолі постачальника.",
+    storageFailed: "Не вдалося зберегти клієнт OAuth на цьому комп’ютері.",
+    failed: "Не вдалося зберегти клієнт OAuth.",
+  },
+  tokenSetup: {
+    hint: "Термін дії вставленого токена доступу — близько години. Коли читання перестане працювати, додайте новий. Для тривалого підключення використовуйте вхід через Amble.",
+    label: "Токен доступу",
+    placeholder: "Вставте токен доступу",
+    save: "Використати токен",
+    saving: "Збереження...",
+    invalid: "Це не схоже на токен доступу.",
+    storageFailed: "Не вдалося зберегти токен на цьому комп’ютері.",
+    failed: "Не вдалося зберегти токен.",
+  },
+  paidRequiredTitle: "Підключення включено до Amble Premium і вище",
+  paidRequiredHint:
+    "Оновіть обліковий запис, у який виконано вхід на цьому комп’ютері, щоб додати Google, Microsoft, Slack, GitHub та інші підключення.",
+  paidRequiredAction: "Відкрити налаштування облікового запису",
   title: "Підключення",
   description:
     "Підключіть сервіси, які цей комп’ютер може використовувати для пошти, календаря, файлів, повідомлень і проєктів.",
@@ -1080,6 +1297,8 @@ const uk: ServiceConnectionsCopy = {
   errorHint: "Підключіться до цього комп’ютера знову й повторіть спробу.",
   refresh: "Оновити",
   filters: { connected: "Підключено", all: "Усі підключення" },
+  chips: { all: "Усі", popular: "Популярні" },
+  summary: { connected: "{{count}} підключено", manage: "Керувати" },
   card: { vendorBy: "від {{vendor}}", connectTo: "Підключити {{service}}" },
   noInstalled: "Підключень ще немає",
   sections: { chatApps: "Amble у застосунках чату" },
@@ -1186,8 +1405,32 @@ const uk: ServiceConnectionsCopy = {
 };
 
 const zhCN: ServiceConnectionsCopy = {
-  clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  clientSetup: {
+    hint: "在提供商控制台中创建桌面 OAuth 客户端，然后粘贴其客户端 ID。Amble 仅将其保存在此电脑上。",
+    clientIdLabel: "客户端 ID",
+    clientIdPlaceholder: "粘贴客户端 ID",
+    clientSecretLabel: "客户端密钥（可选）",
+    clientSecretHint: "桌面和公共客户端留空。Amble 使用 PKCE 登录。",
+    save: "保存",
+    saving: "正在保存...",
+    invalid: "请输入提供商控制台中的客户端 ID。",
+    storageFailed: "无法在此电脑上保存 OAuth 客户端。",
+    failed: "无法保存 OAuth 客户端。",
+  },
+  tokenSetup: {
+    hint: "粘贴的访问令牌约一小时后过期。当读取停止工作时，请添加新令牌。如需持久连接，请使用 Amble 登录。",
+    label: "访问令牌",
+    placeholder: "粘贴访问令牌",
+    save: "使用令牌",
+    saving: "正在保存...",
+    invalid: "这看起来不像访问令牌。",
+    storageFailed: "无法在此电脑上保存令牌。",
+    failed: "无法保存令牌。",
+  },
+  paidRequiredTitle: "连接包含在 Amble Premium 及更高版本中",
+  paidRequiredHint:
+    "升级此电脑上登录的账户，以添加 Google、Microsoft、Slack、GitHub 和其他连接。",
+  paidRequiredAction: "打开账户设置",
   title: "连接",
   description: "连接此计算机可用于电子邮件、日历、文件、消息和项目的服务。",
   signInOnComputer: "登录在此计算机上运行，并通过本地回调返回。其他设备可以查看连接并断开连接。",
@@ -1202,6 +1445,8 @@ const zhCN: ServiceConnectionsCopy = {
   errorHint: "请重新连接此计算机，然后重试。",
   refresh: "刷新",
   filters: { connected: "已连接", all: "全部连接" },
+  chips: { all: "全部", popular: "热门" },
+  summary: { connected: "{{count}} 个已连接", manage: "管理" },
   card: { vendorBy: "来自 {{vendor}}", connectTo: "连接 {{service}}" },
   noInstalled: "尚无连接",
   sections: { chatApps: "在聊天应用中使用 Amble" },

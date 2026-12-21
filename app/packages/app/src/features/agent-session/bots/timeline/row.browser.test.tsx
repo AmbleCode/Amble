@@ -181,7 +181,7 @@ test.each([1440, 390])(
       await expect.element(page.getByText("Canonical tool details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Open computer", exact: true }).click();
       expect(state.push).toHaveBeenCalledWith({
-        pathname: "/dots",
+        pathname: "/bots",
         params: { specialist: "dot", panel: "computer", conversation: "draft" },
       });
       state.request.mockResolvedValue({ type: "page", page: remote });
@@ -204,7 +204,7 @@ test.each([1440, 390])(
       await page.getByRole("button", { name: "Open saved page", exact: true }).click();
       await vi.waitFor(() =>
         expect(state.push).toHaveBeenCalledWith({
-          pathname: "/dots",
+          pathname: "/bots",
           params: { space: "space", page: "page" },
         }),
       );

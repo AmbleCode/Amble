@@ -407,38 +407,40 @@ describe("Music connection authority and immutable actions", () => {
       expect(f.discover).not.toHaveBeenCalled();
     },
   );
-  it("requires review for new operations regardless of remote hints and retains explicit choices", async () => {
+  it("defaults read-only tools to running without asking while writes still wait", async () => {
     const f = fixture();
     await f.ready();
     let catalog = await f.run({ action: "read_catalog", serverName: "mail" });
     expect(catalog).toMatchObject({
       catalog: {
         tools: [
-          { name: "lookup", requiresApproval: true },
+          { name: "lookup", requiresApproval: false },
           { name: "send", requiresApproval: true },
         ],
       },
     });
-    await f.run({
-      action: "set_tool",
-      serverName: "mail",
-      toolName: "lookup",
-      expectedRevision: 2,
-      enabled: true,
-      requiresApproval: false,
-    });
+    const lookup = await f.prepare("lookup");
+    expect(lookup.status).toBe("ready");
+    expect(
+      await f.run(
+        { action: "run_action", actionId: lookup.id, expectedDigest: lookup.digest },
+        f.agent,
+      ),
+    ).toMatchObject({ action: { status: "result" } });
+    const write = await f.prepare("send");
+    expect(write.status).toBe("pending");
     await f.run({
       action: "set_tool",
       serverName: "mail",
       toolName: "send",
-      expectedRevision: 3,
+      expectedRevision: 2,
       enabled: false,
       requiresApproval: false,
     });
-    catalog = await f.run({ action: "refresh_catalog", serverName: "mail", expectedRevision: 4 });
+    catalog = await f.run({ action: "refresh_catalog", serverName: "mail", expectedRevision: 3 });
     expect(catalog).toMatchObject({
-      // An ordinary tool keeps the Owner's explicit choice. `send` is an always-ask kind
-      // (ADR-0160, owner decision 2026-11-25), so turning Ask-first off cannot silence it.
+      // `send` is an always-ask kind (ADR-0160, owner decision 2026-11-25), so turning
+      // Ask-first off cannot silence it; the Owner's explicit choices survive refresh.
       catalog: {
         tools: [{ requiresApproval: false }, { enabled: false, requiresApproval: true }],
       },

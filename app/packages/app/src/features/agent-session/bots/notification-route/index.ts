@@ -18,7 +18,7 @@ export function botConversationRouteFor(
       data.dots.some((dot) => dot.id === row.dotId),
   );
   if (!chat) return null;
-  return `/dots?specialist=${encodeURIComponent(chat.dotId)}&panel=computer&conversation=${encodeURIComponent(chat.draftId)}`;
+  return `/bots?specialist=${encodeURIComponent(chat.dotId)}&panel=computer&conversation=${encodeURIComponent(chat.draftId)}`;
 }
 
 /** Loads the saved Bots data if needed. Any failure answers null so the tap opens the agent. */

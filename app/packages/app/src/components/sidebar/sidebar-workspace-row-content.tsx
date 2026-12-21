@@ -36,6 +36,8 @@ import {
   SidebarWorkspaceArchiveButton,
 } from "@/components/sidebar/sidebar-workspace-menu";
 import { useWorkspaceLabelDefinitions } from "@/workspace-labels";
+import { DotMascot } from "@/features/agent-session/bots/mascot";
+import { useBotMascotChoice, useWorkspaceBotId } from "@/features/agent-session/bots/workspace-bot";
 
 const needsInputColorMapping = (theme: Theme) => ({
   color: theme.colors.surface0,
@@ -146,6 +148,12 @@ export const SidebarWorkspaceRowContent = memo(function SidebarWorkspaceRowConte
   // The workspace carries label names; their colors live in its host's catalog, so the row is
   // where the two meet — the meta line is handed finished definitions.
   const labels = useWorkspaceLabelDefinitions(workspace.serverId, workspace.labels);
+  const botId = useWorkspaceBotId({
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+    metadataBotId: workspace.botId,
+  });
+  const botMascot = useBotMascotChoice(botId);
   const workspaceBranchTextStyle = useMemo(
     () => [
       styles.workspaceBranchText,
@@ -159,6 +167,15 @@ export const SidebarWorkspaceRowContent = memo(function SidebarWorkspaceRowConte
   if (isSelectionMode) {
     leadingVisual = (
       <WorkspaceSelectionCheckbox checked={isBulkSelected} workspaceKey={workspace.workspaceKey} />
+    );
+  } else if (botId) {
+    leadingVisual = (
+      <BotWorkspaceMascot
+        botId={botId}
+        choice={botMascot}
+        bucket={workspace.statusBucket}
+        loading={isLoading}
+      />
     );
   } else if (leadingProjectName) {
     leadingVisual = (
@@ -235,6 +252,31 @@ function WorkspaceSelectionCheckbox({
       <View style={checked ? styles.selectionCheckboxChecked : styles.selectionCheckbox}>
         {checked ? <ThemedCheck size={11} strokeWidth={2.5} uniProps={checkedIconMapping} /> : null}
       </View>
+    </View>
+  );
+}
+
+function BotWorkspaceMascot({
+  botId,
+  choice,
+  bucket,
+  loading,
+}: {
+  botId: string;
+  choice: string | undefined;
+  bucket: SidebarWorkspaceEntry["statusBucket"];
+  loading: boolean;
+}) {
+  const dotColorStyle = getStatusDotColorStyle(loading ? "running" : bucket);
+  return (
+    <View
+      style={styles.workspaceStatusDot}
+      testID={`sidebar-workspace-bot-icon-${botId}`}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <DotMascot identity={botId} size={18} choice={choice} />
+      {dotColorStyle ? <StatusDotOverlay dotColorStyle={dotColorStyle} /> : null}
     </View>
   );
 }

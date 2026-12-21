@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { DotChat } from "./model";
-import { isRestoringSavedBots, latestBotsChat } from "./startup-view";
+import { isRestoringSavedBots, restoredBotsChat } from "./startup-view";
 
 const RESTORE_TIMEOUT_MS = 5000;
 
@@ -11,7 +11,8 @@ export function useBotsRestoring(
   const { settle, data } = input;
   const restoring = isRestoringSavedBots(input);
   const chat =
-    restoring && data.selectedDotId ? latestBotsChat(data, data.selectedDotId) : undefined;
+    (restoring && data.selectedDotId ? restoredBotsChat(data, data.selectedDotId) : null) ??
+    undefined;
   useEffect(() => {
     if (!chat) return undefined;
     const timer = setTimeout(() => settle(chat), RESTORE_TIMEOUT_MS);

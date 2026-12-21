@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
+import { DEVICE_PERMISSIONS } from "@getpaseo/protocol/remote-access";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AccessManagement, type RunAccessAction, type TeamBanEntry } from "./access-management";
@@ -37,8 +38,33 @@ vi.mock("./team-drawer", () => ({
   },
 }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
-  AdaptiveModalSheet: ({ visible, children }: React.PropsWithChildren<{ visible: boolean }>) =>
-    visible ? <div>{children}</div> : null,
+  AdaptiveModalSheet: ({
+    visible,
+    children,
+    footer,
+  }: React.PropsWithChildren<{ visible: boolean; footer?: React.ReactNode }>) =>
+    visible ? (
+      <div>
+        {children}
+        {footer}
+      </div>
+    ) : null,
+}));
+vi.mock("@/components/ui/button", () => ({
+  Button: ({
+    children,
+    disabled,
+    onPress,
+    accessibilityLabel,
+  }: React.PropsWithChildren<{
+    disabled?: boolean;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+  }>) => (
+    <button type="button" disabled={disabled} onClick={onPress} aria-label={accessibilityLabel}>
+      {children}
+    </button>
+  ),
 }));
 
 function deferred<T>() {
@@ -298,6 +324,64 @@ it("host-owner retirement fences a pending mutation reload", async () => {
   });
   expect(drawer().members).toEqual([member("A")]);
   expect(input.loadTeamBans).toHaveBeenCalledOnce();
+});
+
+it("edits an owner device by permission group and saves exactly the chosen groups", async () => {
+  const setPermissions = vi.fn(async () => ({}));
+  const input = {
+    ...createProps(),
+    entries: [
+      {
+        kind: "owner" as const,
+        id: "laptop",
+        label: "MacBook",
+        permissions: [...DEVICE_PERMISSIONS],
+      },
+    ],
+    setPermissions,
+  };
+  const view = render(<AccessManagement {...input} />);
+  expect(view.getByText("Full access")).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Edit access for MacBook" }));
+  expect(
+    view.getByRole("checkbox", { name: "Automation & desktop" }).getAttribute("aria-checked"),
+  ).toBe("true");
+  fireEvent.click(view.getByRole("checkbox", { name: "Automation & desktop" }));
+  fireEvent.click(view.getByRole("button", { name: "Save permissions" }));
+  await waitFor(() =>
+    expect(setPermissions).toHaveBeenCalledExactlyOnceWith({
+      principalId: "laptop",
+      permissions: DEVICE_PERMISSIONS.filter(
+        (permission) => permission !== "automation.manage" && permission !== "desktop.use",
+      ),
+    }),
+  );
+  expect(input.refresh).toHaveBeenCalledOnce();
+});
+
+it("replaces selected owner grants with only the chosen permission groups", async () => {
+  const entry = {
+    kind: "owner" as const,
+    id: "laptop",
+    label: "MacBook",
+    permissions: [...DEVICE_PERMISSIONS],
+  };
+  const invite = vi.fn(async () => "link");
+  const input = { ...createProps(), entries: [entry], invite };
+  const view = render(<AccessManagement {...input} />);
+  fireEvent.click(view.getByRole("checkbox", { name: /MacBook/ }));
+  fireEvent.click(view.getByRole("button", { name: "Change permissions" }));
+  fireEvent.click(view.getByRole("checkbox", { name: "Full Access" }));
+  fireEvent.click(view.getByRole("checkbox", { name: "Automation & desktop" }));
+  fireEvent.click(view.getByRole("button", { name: "Revoke and create invitations" }));
+  await waitFor(() =>
+    expect(invite).toHaveBeenCalledExactlyOnceWith(entry, undefined, {
+      permissions: DEVICE_PERMISSIONS.filter(
+        (permission) => permission !== "automation.manage" && permission !== "desktop.use",
+      ),
+    }),
+  );
+  expect(input.revoke).toHaveBeenCalledExactlyOnceWith(entry);
 });
 
 it("keeps the selection count apart from the batch actions on a narrow row", () => {

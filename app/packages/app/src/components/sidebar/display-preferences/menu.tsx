@@ -170,7 +170,15 @@ const TRAILING_LABEL_KEYS: Record<SidebarTrailingChoice, string> = {
  * shape is deliberate — every option of every decision on one surface is what this menu used to
  * be, and it grew a row for each host on top of that.
  */
-export function SidebarDisplayPreferencesMenu(): ReactElement {
+export function SidebarDisplayPreferencesMenu({
+  open,
+  onOpenChange,
+  showTrigger = true,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  showTrigger?: boolean;
+} = {}): ReactElement {
   const { t } = useTranslation();
   const preferences = useSidebarDisplayPreferences();
   const hosts = useHosts();
@@ -305,15 +313,17 @@ export function SidebarDisplayPreferencesMenu(): ReactElement {
 
   return (
     <>
-      <MenuRoot compactMode="sheet">
-        <MenuTrigger
-          style={triggerStyle}
-          accessibilityRole={isWeb ? undefined : "button"}
-          accessibilityLabel={t("sidebar.display.trigger")}
-          testID="sidebar-display-preferences-menu"
-        >
-          <ThemedSettings2 size={14} uniProps={mutedIconMapping} />
-        </MenuTrigger>
+      <MenuRoot compactMode="sheet" open={open} onOpenChange={onOpenChange}>
+        {showTrigger ? (
+          <MenuTrigger
+            style={triggerStyle}
+            accessibilityRole={isWeb ? undefined : "button"}
+            accessibilityLabel={t("sidebar.display.trigger")}
+            testID="sidebar-display-preferences-menu"
+          >
+            <ThemedSettings2 size={14} uniProps={mutedIconMapping} />
+          </MenuTrigger>
+        ) : null}
         <MenuSurface
           align="end"
           width={MENU_WIDTH}

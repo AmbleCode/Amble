@@ -65,6 +65,7 @@ test("the actual Claude create/resume final options erase native tools, settings
       expect(verifyBotsSlackToolProfile(options)).toBe(true);
       expect(options.model).toBe(config.model);
       expect(SONG_SLACK_TOOL_NAMES.has("review_space_page")).toBe(false);
+      expect(SONG_SLACK_TOOL_NAMES.has("prepare_bot_connection_resource")).toBe(true);
       expect(SONG_SLACK_TOOL_NAMES.has("search_bot_public_sources")).toBe(true);
       expect(SONG_SLACK_TOOL_NAMES.has("create_agent")).toBe(false);
       expect(await session.verifySongSlackToolProfile?.()).toBe(true);

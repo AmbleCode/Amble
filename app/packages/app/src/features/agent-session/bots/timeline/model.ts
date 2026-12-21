@@ -92,5 +92,5 @@ export function botsTimelineComputerRoute(
     binding.workspaceId !== context.workspaceId
   )
     return null;
-  return `/dots?specialist=${encodeURIComponent(chat.dotId)}&panel=computer&conversation=${encodeURIComponent(chat.draftId)}`;
+  return `/bots?specialist=${encodeURIComponent(chat.dotId)}&panel=computer&conversation=${encodeURIComponent(chat.draftId)}`;
 }

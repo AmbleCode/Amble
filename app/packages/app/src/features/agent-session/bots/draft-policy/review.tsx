@@ -6,8 +6,14 @@ import { Field } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import type { SongCreationIntent, SongRunSchedule } from "@getpaseo/protocol/song-creation";
-import { botsCreationForHost, isIdentityOnlyBotsDraft, type BotsDraftPolicy } from "./model";
+import {
+  botsCreationForHost,
+  botsSpacesElsewhere,
+  isIdentityOnlyBotsDraft,
+  type BotsDraftPolicy,
+} from "./model";
 import { createBotsSendReviews, type BotsSendReview } from "./review-repository";
+import { styles } from "../styles";
 
 const reviews = createBotsSendReviews(AsyncStorage);
 interface ReviewState {
@@ -142,7 +148,10 @@ export function useBotsCreationReview(
   /** The run schedule shown for this chat; absent when the host cannot create one. */
   runSchedule?: SongRunSchedule,
 ) {
-  const identityOnly = !!originalSnapshot && isIdentityOnlyBotsDraft(originalSnapshot);
+  const spacesElsewhere = !!originalSnapshot && botsSpacesElsewhere(originalSnapshot, serverId);
+  // Nothing is granted in either case, so there is nothing to review.
+  const identityOnly =
+    spacesElsewhere || (!!originalSnapshot && isIdentityOnlyBotsDraft(originalSnapshot));
   // Previous hosts keep ordinary Song chat without receiving a new unsupported RPC.
   const snapshot = identityOnly && !available ? null : originalSnapshot;
   const snapshotText = JSON.stringify(snapshot);
@@ -297,6 +306,7 @@ export function useBotsCreationReview(
         <CreationReviewPresentation
           snapshot={snapshot}
           identityOnly={identityOnly}
+          spacesElsewhere={spacesElsewhere}
           computerName={computerName}
           serverId={serverId}
           disabled={disabled}
@@ -325,6 +335,7 @@ export function useBotsCreationReview(
 interface CreationReviewPresentationProps {
   snapshot: BotsDraftPolicy | null;
   identityOnly: boolean;
+  spacesElsewhere: boolean;
   computerName: string;
   serverId: string;
   disabled: boolean;
@@ -360,7 +371,7 @@ function IdentityReviewRecovery({
   if (!localError && !error && !providerChanged) return null;
   return (
     <View>
-      <Text accessibilityRole="alert">
+      <Text accessibilityRole="alert" style={styles.error}>
         {providerChanged
           ? "This checkpoint uses a different provider. Restore its original model choice or prepare a new Bots draft. (SONG_CREATION_REVIEW_CHANGED)"
           : (localError ?? error)}
@@ -390,7 +401,7 @@ function ReviewPersistenceRecovery({
   if (!localError) return null;
   return (
     <View>
-      <Text accessibilityRole="alert">
+      <Text accessibilityRole="alert" style={styles.error}>
         Bots choices could not be saved or restored. Your draft is retained. ({localError})
       </Text>
       {localError === "SONG_CREATION_REVIEW_LOAD_FAILED" ? (
@@ -410,6 +421,7 @@ function ReviewPersistenceRecovery({
 function CreationReviewPresentation({
   snapshot,
   identityOnly,
+  spacesElsewhere,
   computerName,
   serverId,
   disabled,
@@ -433,32 +445,46 @@ function CreationReviewPresentation({
   if (!snapshot) return null;
   if (identityOnly)
     return (
-      <IdentityReviewRecovery
-        localError={localError}
-        error={error}
-        providerChanged={providerChanged}
-        disabled={disabled}
-        pending={pending}
-        retryLoad={retryLoad}
-        retrySave={retrySave}
-      />
+      <View style={[styles.section, styles.reviewPadding]}>
+        {spacesElsewhere && (
+          <Text testID="bots-spaces-elsewhere" style={styles.muted}>
+            This Bot&apos;s Spaces are on another computer, so chats on {computerName} start without
+            Space pages, research, memory, learning or reviewed connections.
+          </Text>
+        )}
+        <IdentityReviewRecovery
+          localError={localError}
+          error={error}
+          providerChanged={providerChanged}
+          disabled={disabled}
+          pending={pending}
+          retryLoad={retryLoad}
+          retrySave={retrySave}
+        />
+      </View>
     );
   const editingDisabled = disabled || editingUnavailable;
   return (
-    <View>
-      <Text>
+    <View style={styles.reviewPadding}>
+      <Text style={styles.text}>
         Bots · {snapshot.dotName} · {computerName}
       </Text>
       {!available && (
-        <Text accessibilityRole="alert">
+        <Text accessibilityRole="alert" style={styles.error}>
           Reconnect this computer with Bots creation support. Your draft stays here.
           (SONG_CREATION_UNAVAILABLE)
         </Text>
       )}
       {!ready && (
-        <Text accessibilityLiveRegion="polite">Loading this draft&apos;s Bots choices…</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>
+          Loading this draft&apos;s Bots choices…
+        </Text>
       )}
-      {error && <Text accessibilityRole="alert">{error}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      )}
       <ReviewPersistenceRecovery
         localError={localError}
         value={value}
@@ -469,7 +495,7 @@ function CreationReviewPresentation({
       />
       {value && (
         <>
-          <Text>
+          <Text style={styles.text}>
             Shared Spaces:{" "}
             {snapshot.spaces
               .filter((space) => space.serverId === serverId)
@@ -511,27 +537,27 @@ function CreationReviewPresentation({
             />
           </Field>
           {value.intent.managedConnections && !supportedNative && (
-            <Text accessibilityRole="alert">
+            <Text accessibilityRole="alert" style={styles.error}>
               Reviewed connections require a supported native session. Use an ordinary Bots chat
               with this profile, or restore the selected provider.
               (SONG_CONNECTIONS_PROVIDER_UNSUPPORTED)
             </Text>
           )}
-          <Text>
+          <Text style={styles.muted}>
             Standard provider tools retain their existing permissions. Reviewed connection mode uses
             Bots&apos; MCP controls; other provider and desktop permissions stay with Amble.
           </Text>
-          <Text>
+          <Text style={styles.muted}>
             Device-only pages stay on this device. Learning proposals require review before saving.
           </Text>
           {value.locked && (
-            <Text>
+            <Text style={styles.muted}>
               These saved settings belong to this creation attempt. Retry with the same choices, or
               start a new chat to change them.
             </Text>
           )}
           {providerChanged && (
-            <Text accessibilityRole="alert">
+            <Text accessibilityRole="alert" style={styles.error}>
               Restore the saved provider before retrying this draft. (SONG_CREATION_REVIEW_LOCKED)
             </Text>
           )}

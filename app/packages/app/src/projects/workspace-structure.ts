@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { BOT_WORKSPACE_DOT_ID_KEY } from "@getpaseo/protocol/song-creation";
+import { isBotsHomeProject } from "@/features/agent-session/bots/home-project/model";
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
 import { projectDisplayNameFromProjectId } from "@/utils/project-display-name";
 
@@ -61,11 +63,15 @@ export function buildWorkspaceStructureProjects(input: {
   const byProject = new Map<string, ProjectDraft>();
   // The store hands over Map iterators, which can be read once. Grouping reads each list more than
   // once (host projects and main checkouts first, workspaces after), so read each exactly once here.
-  const sessions: WorkspaceStructureSession[] = input.sessions.map((session) => ({
-    serverId: session.serverId,
-    projects: [...session.projects],
-    workspaces: [...session.workspaces],
-  }));
+  const sessions: WorkspaceStructureSession[] = input.sessions.map((session) => {
+    const projects = [...session.projects];
+    const workspaces = [...session.workspaces];
+    // The host leaves its Bots storage project out of the project list. Build it from the Bot
+    // workspaces it owns so the folder can appear with the other project groups when background
+    // workspaces are shown, while `useWithoutBotsHome` still keeps it out of project pickers.
+    projects.push(...synthesizeMissingBotsProjects(projects, workspaces));
+    return { serverId: session.serverId, projects, workspaces };
+  });
   const viewKeyByServerProjectId = addProjectsToViews({ sessions, byProject });
 
   for (const session of sessions) {
@@ -100,6 +106,40 @@ export function buildWorkspaceStructureProjects(input: {
           sensitivity: "base",
         }) || left.viewKey.localeCompare(right.viewKey),
     );
+}
+
+function synthesizeMissingBotsProjects(
+  projects: readonly ProjectDescriptor[],
+  workspaces: readonly WorkspaceDescriptor[],
+): ProjectDescriptor[] {
+  const known = new Set(projects.map((project) => project.projectId));
+  const groups = new Map<string, WorkspaceDescriptor[]>();
+  for (const workspace of workspaces) {
+    if (known.has(workspace.projectId)) continue;
+    const group = groups.get(workspace.projectId);
+    if (group) group.push(workspace);
+    else groups.set(workspace.projectId, [workspace]);
+  }
+  const synthesized: ProjectDescriptor[] = [];
+  for (const [projectId, group] of groups) {
+    const first = group[0];
+    if (!first) continue;
+    const isBots = group.some(
+      (workspace) => typeof workspace.metadata?.[BOT_WORKSPACE_DOT_ID_KEY] === "string",
+    );
+    const directories = group.map((workspace) => workspace.workspaceDirectory);
+    if (!isBots && !isBotsHomeProject(first.projectRootPath, directories)) continue;
+    synthesized.push({
+      projectId,
+      projectKey: null,
+      projectDisplayName: first.projectDisplayName || "Bots",
+      projectCustomName: first.projectCustomName ?? null,
+      projectCustomIconRevision: first.projectCustomIconRevision ?? null,
+      projectRootPath: first.projectRootPath,
+      projectKind: first.projectKind,
+    });
+  }
+  return synthesized;
 }
 
 /** Assigns every host project to its display group and returns each project's view key by server. */

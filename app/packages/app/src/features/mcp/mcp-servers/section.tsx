@@ -153,7 +153,7 @@ function ScopedMcpToolsSection({ serverId }: { serverId: string }) {
 
   return (
     <>
-      <SettingsSection title={t("settings.aiAgents.tabs.tools")} heading={false}>
+      <SettingsSection title={t("settings.ambleTools.externalTools")}>
         <McpToolsList
           computerName={computerName}
           state={listState}

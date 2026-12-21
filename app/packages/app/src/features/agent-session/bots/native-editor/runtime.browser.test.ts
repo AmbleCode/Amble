@@ -62,7 +62,7 @@ test("the generated offline editor retains unsupported bytes and routes source S
 });
 test("the generated shared editor offers formatting, slash blocks, undo/redo and safe page links", async () => {
   const { win, messages, session } = await mount(
-    "# Heading\n\n[Other page](/dots?space=s&page=other)\n\nText.",
+    "# Heading\n\n[Other page](/bots?space=s&page=other)\n\nText.",
   );
   await expect.poll(() => win.document.querySelector(".ProseMirror")).toBeTruthy();
   for (const label of [
@@ -81,7 +81,7 @@ test("the generated shared editor offers formatting, slash blocks, undo/redo and
   link.click();
   expect(
     messages.map((raw) => JSON.parse(raw)).filter((event) => event.type === "link"),
-  ).toMatchObject([{ href: "/dots?space=s&page=other", pageId: "p", revision: 7 }]);
+  ).toMatchObject([{ href: "/bots?space=s&page=other", pageId: "p", revision: 7 }]);
   // Exercise the actual editor through its DOM, rather than a second editor fixture.
   const editor = win.document.querySelector<HTMLElement>(".ProseMirror")!;
   editor.focus();

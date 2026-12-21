@@ -7,7 +7,12 @@ import {
   type FileTransferDenial,
 } from "../features/file-previews/file-transfer/index.js";
 import { parseAmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import {
+  readSongAgentDescriptor,
+  SONG_AGENT_DESCRIPTOR_LABEL,
+  SongAgentDescriptorSchema,
+  SongCreationIntentSchema,
+} from "@getpaseo/protocol/song-creation";
 import {
   AmbleRoutingCreationError,
   createAmbleRoutingSession,
@@ -1403,12 +1408,14 @@ export class Session {
    * a local-only provider (a personal code-plan account) is never offered, and an account
    * provider needs the host's setup authority. Local sessions are unaffected.
    */
-  private allowsRemoteProvider(provider: string): boolean {
+  private allowsRemoteProvider(provider: string, initializing = false): boolean {
     if (!this.isRemote) return true;
     try {
       const definition =
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[provider];
-      if (!definition) return false;
+      // A provider not listed yet is held to the owner-only rule, as the turn check does. An
+      // initialization still refuses it: a removed profile must not start from a retained client.
+      if (!definition) return !initializing && this.authorizeProviderSetup();
       const policy = providerAccountSharingPolicy(provider, definition);
       if (policy === "local-only") return false;
       return policy === "lendable" || this.authorizeProviderSetup();
@@ -1417,8 +1424,8 @@ export class Session {
     }
   }
 
-  private assertRemoteProviderAllowed(provider: string): void {
-    if (!this.allowsRemoteProvider(provider)) throw new Error("REMOTE_MODEL_DENIED");
+  private assertRemoteProviderAllowed(provider: string, initializing = false): void {
+    if (!this.allowsRemoteProvider(provider, initializing)) throw new Error("REMOTE_MODEL_DENIED");
   }
 
   private remoteProviderCatalogAuthorization(): ((provider: string) => boolean) | undefined {
@@ -1431,8 +1438,8 @@ export class Session {
     return {
       assertCurrent: ({ config, launchConfig }) => {
         if (this.isCleanedUp) throw new Error("REMOTE_MODEL_DENIED");
-        this.assertRemoteProviderAllowed(config.provider);
-        this.assertRemoteProviderAllowed(launchConfig.provider);
+        this.assertRemoteProviderAllowed(config.provider, true);
+        this.assertRemoteProviderAllowed(launchConfig.provider, true);
       },
     };
   }
@@ -1449,6 +1456,8 @@ export class Session {
       admittedToManage: !this.viewerDesktop && this.authorization.allowsPermission("daemon.manage"),
       hubExecution:
         this.hubExecutionController !== null && this.authorization.allowsPermission("hub.execute"),
+      onDenied: (reason) =>
+        this.sessionLogger.warn({ ...reason, principalId: this.principalId }, "Remote turn denied"),
     });
   }
 
@@ -6588,12 +6597,28 @@ export class Session {
           const projects = msg.includeProjectSkills
             ? await listCatalogProjects(this.projectRegistry)
             : [];
-          const items = await skills.listCatalog(projects);
+          const items = await skills.listCatalog(projects, msg.includeLibrary);
           this.emit({
             type: "agent.skills.catalog.list.response",
             payload: { requestId: msg.requestId, items },
           });
         })();
+      case "agent.skills.catalog.install.request":
+        return skills.installCatalog(msg.id).then((result) => {
+          this.emit({
+            type: "agent.skills.catalog.install.response",
+            payload: { requestId: msg.requestId, ...result },
+          });
+          return undefined;
+        });
+      case "agent.skills.catalog.install_all.request":
+        return skills.installAllCatalog().then((result) => {
+          this.emit({
+            type: "agent.skills.catalog.install_all.response",
+            payload: { requestId: msg.requestId, ...result },
+          });
+          return undefined;
+        });
       case "agent.skills.catalog.read.request":
         return resolveCatalogProject(this.projectRegistry, msg.projectId)
           .then((project) => skills.readCatalog(msg.id, project))
@@ -7731,7 +7756,10 @@ export class Session {
       // A cached grant is not enough: the paired principal must still hold the authority now.
       if (!this.principalId) return false;
       try {
-        const current = this.revalidatePrincipal?.(this.principalId);
+        // A host-stamped local owner (for example an SSH-forwarded owner link or legacy direct
+        // password session) is not a paired record, so revalidation cannot look it up.
+        const current =
+          localOwnerPrincipal(this.principalId) ?? this.revalidatePrincipal?.(this.principalId);
         return !!current && current.permissions.includes("daemon.manage");
       } catch {
         return false;
@@ -9361,6 +9389,30 @@ export class Session {
         agentId,
         resolvedIntent.intent.workspaceId,
       );
+      // A Bot chat started in the app names its Bot in the creation request; publish the same
+      // discovery descriptor that host-created Bots carry so workspace, timeline and close-tab
+      // rules recognise the agent as belonging to that Bot. Grants never come from this label.
+      const songIntent = msg.song ? SongCreationIntentSchema.parse(msg.song) : null;
+      const agentLabels =
+        songIntent && !readSongAgentDescriptor(resolvedIntent.intent.labels)
+          ? {
+              ...resolvedIntent.intent.labels,
+              [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(
+                SongAgentDescriptorSchema.parse({
+                  version: 1,
+                  dotId: songIntent.dotId,
+                  name: (config.title?.trim() || provisionalTitle || "Bot").slice(0, 160),
+                  instructions: (
+                    config.systemPrompt?.trim() ||
+                    trimmedPrompt ||
+                    provisionalTitle ||
+                    "Bot"
+                  ).slice(0, 16000),
+                  createdAt: Date.now(),
+                }),
+              ),
+            }
+          : resolvedIntent.intent.labels;
       const { snapshot, liveSnapshot, initialPromptStarted } = await createAgentCommand(
         {
           agentManager: this.agentManager,
@@ -9408,7 +9460,7 @@ export class Session {
           reasoningSummary,
           images,
           attachments,
-          labels: resolvedIntent.intent.labels,
+          labels: agentLabels,
           metadata: msg.metadata,
           env,
           provisionalTitle,
@@ -12584,8 +12636,14 @@ export class Session {
     const explicitTitle = request.title?.trim() || null;
     const promptTitle = resolveFirstAgentPromptTitle(request.firstAgentContext);
     const source = request.source;
-    const workspace =
-      source.kind === "chat"
+    const botIntent = request.agent?.song
+      ? SongCreationIntentSchema.parse(request.agent.song)
+      : null;
+    const workspace = botIntent
+      ? await this.workspaceProvisioning.createSongBotWorkspace(this.paseoHome, botIntent.dotId, {
+          expectsInitialAgent: Boolean(request.firstAgentContext),
+        })
+      : source.kind === "chat"
         ? await this.workspaceProvisioning.createChatWorkspace(this.paseoHome, {
             expectsInitialAgent: Boolean(request.firstAgentContext),
           })

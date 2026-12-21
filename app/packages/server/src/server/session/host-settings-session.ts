@@ -498,6 +498,7 @@ export class HostSettingsSession {
                   ...(msg.clientSecret ? { clientSecret: msg.clientSecret } : {}),
                 }
               : {}),
+            ...(msg.access ? { access: msg.access } : {}),
           }),
         );
         return;

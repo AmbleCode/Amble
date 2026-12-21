@@ -48,14 +48,23 @@ export function createRemotePairDeviceServices(
         const value = await state();
         return { ...value, principals: value.principals.filter((p) => !p.projectIds) };
       },
-      approve: async ({ label }) => {
+      approve: async ({ label, permissions: chosen }) => {
         const result = await managePairedOwnerHost({
           serverId,
           action: "approve",
           label: label?.trim() ?? "",
+          ...(chosen?.length ? { permissions: chosen } : {}),
         });
         if (result.action !== "approve") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
         return result.invitation;
+      },
+      setPermissions: async (input) => {
+        const result = await managePairedOwnerHost({
+          serverId,
+          action: "set-permissions",
+          ...input,
+        });
+        if (result.action !== "set-permissions") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
       },
       revoke,
       setWake: (input) => call("wake", input),

@@ -11,12 +11,14 @@ const ROWS: readonly { id: ComplimentaryPluginId; label: string; hintKey: string
   { id: "video-editor", label: "Video Editor", hintKey: "videoHint" },
 ];
 
-/** Two switches, both on to start; Continue disables any left off. */
+/** Add-on switches start on and Amble Skills starts off; Continue applies the choices. */
 export function PluginsStep({ setup }: { setup: PluginsSetupController }) {
   const { t } = useTranslation();
-  const { choices, setChoice, offered, isApplying } = setup;
+  const { choices, setChoice, offered, skillsOffered, skillsChoice, setSkillsChoice, isApplying } =
+    setup;
+  const handleSkillsChange = useCallback((on: boolean) => setSkillsChoice(on), [setSkillsChoice]);
   const rows = ROWS.filter((row) => offered[row.id]);
-  if (rows.length === 0) {
+  if (rows.length === 0 && !skillsOffered) {
     return <Text style={styles.none}>{t("onboarding.setup.steps.plugins.none")}</Text>;
   }
   return (
@@ -32,6 +34,20 @@ export function PluginsStep({ setup }: { setup: PluginsSetupController }) {
           onChange={setChoice}
         />
       ))}
+      {skillsOffered ? (
+        <SettingsRow
+          label={t("skillLibrary.pack.title")}
+          hint={t("skillLibrary.pack.hint")}
+          testID="onboarding-skill-pack"
+        >
+          <Switch
+            value={skillsChoice}
+            onValueChange={handleSkillsChange}
+            disabled={isApplying}
+            accessibilityLabel={t("skillLibrary.pack.title")}
+          />
+        </SettingsRow>
+      ) : null}
     </SettingsCard>
   );
 }

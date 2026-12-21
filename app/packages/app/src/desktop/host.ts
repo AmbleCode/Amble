@@ -819,8 +819,19 @@ export interface DesktopHostBridge {
   remoteOwner?: {
     manageHost?(
       input:
-        | { serverId: string; action: "list"; includePairingFacts?: true }
-        | { serverId: string; action: "approve"; label: string }
+        | {
+            serverId: string;
+            action: "list";
+            includePairingFacts?: true;
+            includePermissions?: true;
+          }
+        | { serverId: string; action: "approve"; label: string; permissions?: string[] }
+        | {
+            serverId: string;
+            action: "set-permissions";
+            principalId: string;
+            permissions: string[];
+          }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },
     ): Promise<import("@getpaseo/protocol/remote-access").OwnerManagementResponse>;
@@ -856,6 +867,7 @@ export interface DesktopHostBridge {
       }>;
     }>;
     approve(input: { label?: string; permissions: DaemonPermission[] }): Promise<OwnerInvitation>;
+    setPermissions?(input: { principalId: string; permissions: string[] }): Promise<unknown>;
     revoke(input: { principalId: string }): Promise<unknown>;
     /** Owner-authorized per-device wake opt-in; host-local route only. */
     setWake?(input: { principalId: string; enabled: boolean }): Promise<{ ok: boolean }>;

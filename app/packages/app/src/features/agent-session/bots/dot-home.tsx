@@ -24,6 +24,7 @@ import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
 import { resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
 import { BotSettingsGroupTitle, BotSettingsLinkList } from "./bot-settings-pane";
+import { BotAppsConnectionsSection } from "./app-connections-section";
 import { CreateBotSheet, type CreateBotValues } from "./create-bot";
 import { BotLookPicker } from "./bot-look-picker";
 import { PetSettings } from "@/features/agent-session/bots/pets";
@@ -230,8 +231,8 @@ export interface DotsWorkspaceActions {
   responsibilities?(dotId: string, draftId: string): void;
   renderProjectTasks?(project: BotsProject, active: boolean): ReactNode;
   connections?(): void;
-  /** Opens the selected computer's own Connections page in Settings. */
-  computerConnections?(): void;
+  /** Opens a computer's own Connections page in Settings; defaults to the profile computer. */
+  computerConnections?(serverId?: string): void;
   computer?(dotId?: string): void;
   /** Put text into the live composer that `renderComposer` owns, keeping its draft owner. */
   insertComposerText?(dotId: string, text: string): void;
@@ -395,6 +396,22 @@ export function DotSettings({
   );
   const space = data.spaces.find((item) => item.id === dot.spaceId);
   const computerServerId = resolveDotComputerServerId(dot, data.chats, data.runsOn);
+  const connectionsServerId =
+    computerServerId ??
+    dot.profileBinding?.serverId ??
+    actions.profileHostId ??
+    actions.hosts?.[0]?.serverId ??
+    null;
+  const connectionsComputerName =
+    actions.hosts?.find((host) => host.serverId === connectionsServerId)?.label ??
+    computerLabel(t, connectionsServerId, actions.hosts);
+  const openComputerConnections = useMemo(
+    () =>
+      actions.computerConnections
+        ? () => actions.computerConnections?.(connectionsServerId ?? undefined)
+        : undefined,
+    [actions, connectionsServerId],
+  );
   const displays = useMemo(
     () => ({
       space: { label: space?.name || t("No space") },
@@ -631,6 +648,13 @@ export function DotSettings({
           onChangeText={handlers.name}
         />
       </Field>
+      <BotAppsConnectionsSection
+        dot={dot}
+        serverId={connectionsServerId}
+        computerName={connectionsComputerName}
+        onManage={openComputerConnections}
+      />
+      <BotSettingsGroupTitle>{t("How it works")}</BotSettingsGroupTitle>
       <Field label={t("Role and instructions")}>
         <FormTextInput
           accessibilityLabel={t("Specialist instructions")}
@@ -641,7 +665,19 @@ export function DotSettings({
           onChangeText={handlers.instructions}
         />
       </Field>
-      {actions.renderSharingControls?.(dot, visible)}
+      {(tools?.memories ?? tools?.research) && (
+        <BotSettingsLinkList
+          testIDPrefix="song-settings-memories"
+          rows={[
+            {
+              id: "open",
+              label: t("Memories & research"),
+              onPress: (tools.memories ?? tools.research) as () => void,
+            },
+          ]}
+        />
+      )}
+      <BotSettingsGroupTitle>{t("Runs on")}</BotSettingsGroupTitle>
       {bar ? (
         <>
           <BotSettingsGroupTitle>{t("Computer")}</BotSettingsGroupTitle>
@@ -653,6 +689,15 @@ export function DotSettings({
           {modelsRow}
         </>
       )}
+      <BotRunScheduleSetting
+        dotId={dot.id}
+        serverId={
+          dot.modelBinding?.serverId ??
+          dot.profileBinding?.serverId ??
+          dot.computerBinding?.serverId ??
+          ""
+        }
+      />
       <BotSettingsGroupTitle>{t("Context")}</BotSettingsGroupTitle>
       <SettingsDisclosureRow
         title={t("Spaces")}
@@ -711,18 +756,6 @@ export function DotSettings({
         change={actions.change}
         createId={actions.createId}
       />
-      {(tools?.memories ?? tools?.research) && (
-        <BotSettingsLinkList
-          testIDPrefix="song-settings-memories"
-          rows={[
-            {
-              id: "open",
-              label: t("Memories & research"),
-              onPress: (tools.memories ?? tools.research) as () => void,
-            },
-          ]}
-        />
-      )}
       <BotSettingsGroupTitle>{t("Voice")}</BotSettingsGroupTitle>
       <View style={styles.between} testID="song-settings-read-aloud">
         <View style={styles.flexOne}>
@@ -760,7 +793,8 @@ export function DotSettings({
         </View>
       ) : null}
       <IncomingCallSettingField botId={dot.id} />
-      <BotSettingsGroupTitle>{t("Permissions")}</BotSettingsGroupTitle>
+      <BotSettingsGroupTitle>{t("Sharing & permissions")}</BotSettingsGroupTitle>
+      {actions.renderSharingControls?.(dot, visible)}
       <SettingsDisclosureRow
         title={t("Capabilities")}
         description={capabilitiesDescription}
@@ -773,15 +807,6 @@ export function DotSettings({
           </View>
         </SettingsGroupActivity>
       </SettingsDisclosureRow>
-      <BotRunScheduleSetting
-        dotId={dot.id}
-        serverId={
-          dot.modelBinding?.serverId ??
-          dot.profileBinding?.serverId ??
-          dot.computerBinding?.serverId ??
-          ""
-        }
-      />
       {connectedSections ? (
         <View
           ref={tasksRef}
@@ -850,7 +875,7 @@ export function Specialists({
   const source = dot ? (data.taskSources?.[dot.id] ?? "") : "";
   const browserId = useWorkingAgentBrowserId(workspace);
   const [creatingBot, setCreatingBot] = useState(false);
-  const [createSession, setCreateSession] = useState(0);
+  const [, setCreateSession] = useState(0);
   const newBot = useCallback(() => {
     setCreateSession((session) => session + 1);
     setCreatingBot(true);

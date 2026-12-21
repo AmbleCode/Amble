@@ -143,9 +143,14 @@ async function chooseSchedule(kind: "hourly" | "cron" | "off") {
   await page.getByTestId(`bot-run-schedule-${kind}`).click();
   await settle();
 }
+async function openMoreOptions() {
+  await page.getByTestId("song-create-bot-more-toggle").click();
+  await settle();
+}
 
 test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width) => {
   await show(width);
+  await openMoreOptions();
   await expect
     .element(page.getByTestId("bot-run-schedule-unavailable"))
     .toHaveTextContent("Choose a computer to set how often this Bot runs on its own.");
@@ -177,6 +182,7 @@ test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width)
 
 test("a computer that cannot create the choice is shown none", async () => {
   await show(390);
+  await openMoreOptions();
   await page.getByTestId("song-create-bot-name").fill("Researcher");
   await chooseComputer("Old laptop");
   await expect

@@ -54,6 +54,15 @@ test("reports the verified tier and its authoritative limits", () => {
   expect(policy.limits().relayLivePreview).toBe(true);
   policy.close();
 });
+test("accepts the pro alias as the ai tier", () => {
+  const policy = new PreviewEntitlement(vi.fn());
+  policy.update(lease({ tier: "pro" }));
+  expect(policy.allows()).toBe(true);
+  expect(policy.tier()).toBe("ai");
+  expect(policy.limits().previewClients).toBe(40);
+  expect(policy.limits().connections).toBe(true);
+  policy.close();
+});
 test("a downgrade to an unknown tier falls back to Free limits", () => {
   const policy = new PreviewEntitlement(vi.fn());
   policy.update(lease({ tier: "ai" }));

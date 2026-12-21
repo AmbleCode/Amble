@@ -172,7 +172,7 @@ vi.mock("expo-router", async () => ({
   useFocusEffect: (await import("react")).useEffect,
   router: { push: () => {}, replace: () => {}, back: () => {} },
   useRouter: () => ({ push: () => {} }),
-  usePathname: () => "/dots",
+  usePathname: () => "/bots",
   useLocalSearchParams: () => ({}),
   useGlobalSearchParams: () => ({}),
   useNavigation: () => ({}),

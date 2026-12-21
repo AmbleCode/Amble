@@ -4,7 +4,6 @@ import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
 import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
@@ -32,7 +31,6 @@ import {
 } from "@/features/connections/connectors";
 import { SavedSignIns } from "./saved-sign-ins";
 import { PasswordManagers } from "./password-managers";
-import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -49,11 +47,14 @@ import {
   type ConnectionView,
 } from "./model";
 import {
+  DIRECTORY_CHIP_POPULAR,
+  directoryChips,
   filterConnectionEntries,
   groupConnectionEntries,
   initialSurface,
   isInstalledEntry,
   mergeConnectionEntries,
+  popularConnectionEntries,
   previewConnectionEntries,
   type ConnectionEntry,
   type ConnectionEntryGroup,
@@ -74,12 +75,6 @@ const ConnectionSearchInput = withUnistyles(EditingTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
   selectionColor: theme.colors.accent,
 }));
-
-const ThemedPlus = withUnistyles(Plus);
-const plusIconProps = (theme: Theme) => ({
-  size: theme.iconSize.sm,
-  color: theme.colors.foreground,
-});
 
 function oauthFailureKey(code: string): string {
   switch (code) {
@@ -136,6 +131,12 @@ function entryBadge(entry: ConnectionEntry, t: ReturnType<typeof useTranslation>
   return { label: connectorText(t, status.key), variant: status.tone };
 }
 
+function connectActionKey(entry: ConnectionEntry): string {
+  return entry.connection?.status === "needs_reauth"
+    ? "serviceConnections.actions.reconnect"
+    : "serviceConnections.actions.connect";
+}
+
 function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -183,12 +184,14 @@ function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
         ) : (
           // The whole card is the button; a nested Button would render <button> in <button>.
           <View
-            style={isCompact ? styles.addAffordanceCompact : styles.addAffordance}
+            style={[styles.connectPill, isCompact && styles.connectPillCompact]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             testID={`service-connection-${entry.id}-open`}
           >
-            <ThemedPlus uniProps={plusIconProps} />
+            <Text style={styles.connectPillLabel} numberOfLines={1}>
+              {t(connectActionKey(entry))}
+            </Text>
           </View>
         )}
       </View>
@@ -753,7 +756,10 @@ function ConnectionSheet({
         controlSize={controlSize}
         starting={startingProviderId === connection.providerId}
         canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
-        hidden={needsClient}
+        hidden={
+          needsClient ||
+          (!installed && connection.authKind === "token" && !canEditToken)
+        }
         onSave={handleSavePress}
         onRemove={handleRemovePress}
         onReopen={handleReopenPress}
@@ -966,54 +972,140 @@ interface AccountSheetInput {
   onOpenAgentTools?: () => void;
 }
 
+function DirectoryChipButton({
+  chipKey,
+  selected,
+  label,
+  onSelect,
+}: {
+  chipKey: string;
+  selected: boolean;
+  label: string;
+  onSelect(chipKey: string): void;
+}) {
+  const isCompact = useIsCompactFormFactor();
+  const select = useCallback(() => onSelect(chipKey), [onSelect, chipKey]);
+  const state = useMemo(() => ({ selected }), [selected]);
+  return (
+    <Button
+      variant={selected ? "secondary" : "ghost"}
+      size={isCompact ? "md" : "sm"}
+      accessibilityRole="tab"
+      accessibilityState={state}
+      aria-selected={selected}
+      onPress={select}
+      testID={`service-connections-chip-${chipKey}`}
+    >
+      {label}
+    </Button>
+  );
+}
+
+function ConnectedSummary({
+  entries,
+  onManage,
+}: {
+  entries: readonly ConnectionEntry[];
+  onManage(): void;
+}) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const installed = useMemo(() => entries.filter(isInstalledEntry), [entries]);
+  if (installed.length === 0) return null;
+  return (
+    <View style={styles.summary} testID="service-connections-summary">
+      <View style={styles.summaryMarks} accessibilityElementsHidden>
+        {installed.slice(0, 5).map((entry) => (
+          <AppMarkTile key={entry.id} id={entry.id} name={entry.name} size="compact" />
+        ))}
+      </View>
+      <Text style={styles.summaryText}>
+        {t("serviceConnections.summary.connected", { count: installed.length })}
+      </Text>
+      <Button
+        variant="ghost"
+        size={isCompact ? "md" : "sm"}
+        onPress={onManage}
+        testID="service-connections-summary-manage"
+      >
+        {t("serviceConnections.summary.manage")}
+      </Button>
+    </View>
+  );
+}
+
 function DirectoryToolbar({
   searchable,
   query,
   onQuery,
+  searchKey,
   view,
   onView,
   installedCount,
+  chips,
+  chip,
+  onChip,
 }: {
   searchable: boolean;
   query: string;
   onQuery: (query: string) => void;
+  searchKey: number;
   view: ConnectionView;
   onView: (view: ConnectionView) => void;
   installedCount: number;
+  chips: readonly { key: string; label: string }[];
+  chip: string;
+  onChip: (chip: string) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.toolbar}>
-      {searchable ? (
-        <View style={styles.search}>
-          <ConnectionSearchInput
-            accessibilityLabel={t("serviceConnections.searchPlaceholder")}
-            placeholder={t("serviceConnections.searchPlaceholder")}
-            initialValue={query}
-            onChangeText={onQuery}
-            maxLength={128}
-            autoCorrect={false}
-            autoCapitalize="none"
-            style={styles.searchInput}
-            testID="service-connections-search"
-          />
+    <View style={styles.toolbarStack}>
+      <View style={styles.toolbar}>
+        {searchable ? (
+          <View style={styles.search}>
+            <ConnectionSearchInput
+              key={searchKey}
+              accessibilityLabel={t("serviceConnections.searchPlaceholder")}
+              placeholder={t("serviceConnections.searchPlaceholder")}
+              initialValue={query}
+              onChangeText={onQuery}
+              maxLength={128}
+              autoCorrect={false}
+              autoCapitalize="none"
+              style={styles.searchInput}
+              testID="service-connections-search"
+            />
+          </View>
+        ) : null}
+        <View style={styles.filters} accessibilityRole="tablist">
+          {CONNECTION_VIEWS.map((candidate) => (
+            <ConnectionViewButton
+              key={candidate}
+              view={candidate}
+              selected={view === candidate}
+              label={
+                candidate === "connected"
+                  ? `${t("serviceConnections.filters.connected")} · ${installedCount}`
+                  : t("serviceConnections.filters.all")
+              }
+              onSelect={onView}
+            />
+          ))}
+        </View>
+      </View>
+      {chips.length > 1 ? (
+        <View style={styles.chips} accessibilityRole="tablist">
+          {chips.map((option) => (
+            <DirectoryChipButton
+              key={option.key}
+              chipKey={option.key}
+              selected={chip === option.key}
+              label={option.label}
+              onSelect={onChip}
+            />
+          ))}
         </View>
       ) : null}
-      <View style={styles.filters} accessibilityRole="tablist">
-        {CONNECTION_VIEWS.map((candidate) => (
-          <ConnectionViewButton
-            key={candidate}
-            view={candidate}
-            selected={view === candidate}
-            label={
-              candidate === "connected"
-                ? `${t("serviceConnections.filters.connected")} · ${installedCount}`
-                : t("serviceConnections.filters.all")
-            }
-            onSelect={onView}
-          />
-        ))}
-      </View>
     </View>
   );
 }
@@ -1070,6 +1162,7 @@ function DirectoryGroups({
   hasEntries,
   nothingConnected,
   collapsible,
+  popular = false,
   onOpen,
 }: {
   groups: readonly ConnectionEntryGroup[];
@@ -1077,6 +1170,8 @@ function DirectoryGroups({
   nothingConnected: boolean;
   /** False while searching or filtering: every match is shown. */
   collapsible: boolean;
+  /** The Popular chip groups unrelated apps under one heading. */
+  popular?: boolean;
   onOpen: (entry: ConnectionEntry) => void;
 }) {
   const { t } = useTranslation();
@@ -1096,16 +1191,24 @@ function DirectoryGroups({
     );
   }
   return groups.map((group) => (
-    <DirectoryGroup key={group.key} group={group} collapsible={collapsible} onOpen={onOpen} />
+    <DirectoryGroup
+      key={group.key}
+      group={group}
+      title={popular ? t("serviceConnections.chips.popular") : undefined}
+      collapsible={collapsible}
+      onOpen={onOpen}
+    />
   ));
 }
 
 function DirectoryGroup({
   group,
+  title,
   collapsible,
   onOpen,
 }: {
   group: ConnectionEntryGroup;
+  title?: string;
   collapsible: boolean;
   onOpen: (entry: ConnectionEntry) => void;
 }) {
@@ -1119,7 +1222,10 @@ function DirectoryGroup({
   );
   return (
     <SettingsSection
-      title={group.category ? t(`serviceConnections.categories.${group.category}`) : group.title}
+      title={
+        title ??
+        (group.category ? t(`serviceConnections.categories.${group.category}`) : group.title)
+      }
       testID={`service-connections-group-${group.key}`}
     >
       <CardGrid entries={shown} onOpen={onOpen} />
@@ -1187,8 +1293,11 @@ function AppDirectory({
   agentApps: AgentApps;
   renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
 }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const [searchKey, setSearchKey] = useState(0);
   const [view, setView] = useState<ConnectionView>("all");
+  const [chip, setChip] = useState("all");
   const [selection, setSelection] = useState<{ id: string; surface: "agent" | "account" } | null>(
     null,
   );
@@ -1198,11 +1307,40 @@ function AppDirectory({
     [connections, agentApps.rows],
   );
   const installedCount = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
-  const groups = useMemo(
-    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
-    [entries, query, view],
+  const chips = useMemo(
+    () =>
+      directoryChips(entries, view).map((option) => ({
+        key: option.key,
+        label: option.labelKey
+          ? t(`serviceConnections.${option.labelKey}`)
+          : (option.title ?? option.key),
+      })),
+    [entries, view, t],
   );
+  const activeChip = chips.some((option) => option.key === chip) ? chip : "all";
+  const groups = useMemo(() => {
+    const filtered = filterConnectionEntries(entries, view, query, activeChip);
+    if (activeChip === DIRECTORY_CHIP_POPULAR) {
+      return filtered.length > 0
+        ? [
+            {
+              key: DIRECTORY_CHIP_POPULAR,
+              category: null,
+              title: "",
+              entries: popularConnectionEntries(filtered),
+            } satisfies ConnectionEntryGroup,
+          ]
+        : [];
+    }
+    return groupConnectionEntries(filtered);
+  }, [entries, query, view, activeChip]);
   const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
+  const manageConnected = useCallback(() => {
+    setQuery("");
+    setSearchKey((value) => value + 1);
+    setChip("all");
+    setView("connected");
+  }, []);
 
   const open = useCallback((entry: ConnectionEntry) => {
     setSelection({ id: entry.id, surface: initialSurface(entry) });
@@ -1220,14 +1358,21 @@ function AppDirectory({
   return (
     <>
       {entries.length > 0 ? (
-        <DirectoryToolbar
-          searchable={entries.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
-          query={query}
-          onQuery={setQuery}
-          view={view}
-          onView={setView}
-          installedCount={installedCount}
-        />
+        <>
+          <ConnectedSummary entries={entries} onManage={manageConnected} />
+          <DirectoryToolbar
+            searchable={entries.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+            query={query}
+            onQuery={setQuery}
+            searchKey={searchKey}
+            view={view}
+            onView={setView}
+            installedCount={installedCount}
+            chips={chips}
+            chip={activeChip}
+            onChip={setChip}
+          />
+        </>
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
@@ -1236,7 +1381,8 @@ function AppDirectory({
         groups={groups}
         hasEntries={entries.length > 0}
         nothingConnected={view === "connected" && installedCount === 0}
-        collapsible={view === "all" && !query.trim()}
+        collapsible={view === "all" && activeChip === "all" && !query.trim()}
+        popular={activeChip === DIRECTORY_CHIP_POPULAR}
         onOpen={open}
       />
 
@@ -1451,12 +1597,39 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  toolbarStack: { gap: theme.spacing[3], marginBottom: theme.spacing[4] },
   toolbar: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[3],
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  summary: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[3],
     marginBottom: theme.spacing[4],
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
+  summaryMarks: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  summaryText: {
+    flex: 1,
+    minWidth: 120,
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
   },
   search: { flexGrow: 1, flexShrink: 1, minWidth: 220 },
   searchInput: {
@@ -1510,8 +1683,25 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
   },
   cardTrailing: { alignItems: "center", justifyContent: "flex-start" },
-  addAffordance: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  addAffordanceCompact: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  connectPill: {
+    minHeight: 32,
+    minWidth: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[1],
+    borderRadius: theme.borderRadius.full,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface2,
+  },
+  connectPillCompact: { minHeight: 44, minWidth: 44 },
+  connectPillLabel: {
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   sheetBody: { gap: theme.spacing[3] },
   sheetIdentity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   sheetIdentityText: { gap: theme.spacing[2], alignItems: "flex-start" },

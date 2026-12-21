@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { SongComputerWhatIf } from "@getpaseo/protocol/song-computer";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import {
   checkAddress,
@@ -43,6 +44,15 @@ export function ComputerWhatIf({
   const [label, setLabel] = useState("");
   const [step, setStep] = useState<Step>("navigate");
   const [state, setState] = useState<State>({ phase: "idle" });
+  const stepOptions = useMemo<SegmentedControlOption<Step>[]>(
+    () =>
+      STEPS.map((id) => ({
+        value: id,
+        label: t(`botsStanding.whatIf.step.${id}`),
+        testID: `what-if-step-${id}`,
+      })),
+    [t],
+  );
   const url = checkAddress(address);
   const text = step === "navigate" ? "" : label.trim();
   const asked = JSON.stringify([step, url, text, draft ?? null]);
@@ -74,11 +84,14 @@ export function ComputerWhatIf({
         {t("botsStanding.whatIf.title")}
       </Text>
       <Text style={styles.muted}>{t("botsStanding.whatIf.hint")}</Text>
-      <View style={styles.row} accessibilityLabel={t("botsStanding.whatIf.stepLabel")}>
-        {STEPS.map((id) => (
-          <StepButton key={id} step={id} selected={step === id} onSelect={setStep} />
-        ))}
-      </View>
+      <SegmentedControl
+        size="sm"
+        variant="grouped"
+        fill
+        options={stepOptions}
+        value={step}
+        onValueChange={setStep}
+      />
       <Field label={t("botsStanding.whatIf.address")}>
         <FormTextInput
           accessibilityLabel={t("botsStanding.whatIf.address")}
@@ -105,6 +118,7 @@ export function ComputerWhatIf({
       <View style={styles.row}>
         <Button
           variant="outline"
+          size="sm"
           disabled={busy || blocked || !url || state.phase === "checking"}
           testID="what-if-run"
           onPress={run}
@@ -141,32 +155,5 @@ export function ComputerWhatIf({
         </View>
       )}
     </View>
-  );
-}
-
-function StepButton({
-  step,
-  selected,
-  onSelect,
-}: {
-  step: Step;
-  selected: boolean;
-  onSelect(step: Step): void;
-}) {
-  const { t } = useTranslation();
-  const press = useCallback(() => onSelect(step), [onSelect, step]);
-  const checked = useMemo(() => ({ checked: selected }), [selected]);
-  const name = t(`botsStanding.whatIf.step.${step}`);
-  return (
-    <Button
-      variant={selected ? "default" : "outline"}
-      accessibilityRole="checkbox"
-      accessibilityState={checked}
-      accessibilityLabel={name}
-      testID={`what-if-step-${step}`}
-      onPress={press}
-    >
-      {name}
-    </Button>
   );
 }

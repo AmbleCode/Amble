@@ -25,8 +25,14 @@ client secret. Endpoints, scopes, headers and approval defaults come from the ho
 The key field is write-only: the response has `keySaved`, never the key. OAuth tokens stay in
 `mcp-oauth/tokens.json`; keys stay in `<paseoHome>/connectors/accounts.json`.
 
-The host also decides which apps are listed. The screen reloads the list after a disconnect or a
-remove, because an app the host no longer lists can then disappear.
+The host also decides which apps are listed, and each app's `accessModes` (read-write always;
+read-only where the vendor documents a narrower endpoint or scope). The screen reloads the list
+after a disconnect or a remove, because an app the host no longer lists can then disappear.
+For an app that supports read-only, the sheet offers **Read only** or **Read & write** in every
+state. Before connecting the choice travels on connect (`access: "read-only"`; read-write omits
+it). On a connected app, choosing the other mode calls connect with the new `access` in place:
+a keyed connection reuses its saved key, and an OAuth connection reuses its saved client and
+starts a fresh sign-in; the connected sheet says when the saved connection is read-only.
 
 ## States
 

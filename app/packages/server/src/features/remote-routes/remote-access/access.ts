@@ -38,6 +38,13 @@ import {
   type ReviewerPairing,
 } from "../../pairing/reviewer-pairing/index.js";
 const digest = (secret: string) => createHash("sha256").update(secret).digest("hex");
+/** Stored permissions a paired device may hold now; retired Hub access is never advertised. */
+function pairedPermissions(permissions: readonly string[]): DaemonPermission[] {
+  return permissions.filter(
+    (permission): permission is DaemonPermission =>
+      isDaemonPermission(permission) && permission !== "hub.execute",
+  );
+}
 /**
  * Type-bound invitation key derivation. The lookup key is domain-separated so a code can only
  * address a record of the kind it was issued as. The Developer kind is retired (owner decision
@@ -66,6 +73,15 @@ export class RemoteAccess {
   private teamGuard: TeamPromotionGuard | null = null;
   setTeamGuard(guard: TeamPromotionGuard | null) {
     this.teamGuard = guard;
+  }
+  private permissionsChanged:
+    | ((principalId: string, permissions: DaemonPermission[], removed: boolean) => void)
+    | null = null;
+  /** The host applies an edited permission set to the device's live sessions. */
+  onPermissionsChanged(
+    listener: (principalId: string, permissions: DaemonPermission[], removed: boolean) => void,
+  ) {
+    this.permissionsChanged = listener;
   }
   private codeAttempts = 0;
   private codeAttemptsResetAt = 0;
@@ -123,7 +139,7 @@ export class RemoteAccess {
     return this.principals
       .filter((p) => !p.revoked)
       .map(({ hash: _hash, revoked: _revoked, permissions, accountId: _accountId, ...principal }) =>
-        Object.assign(principal, { permissions: permissions.filter(isDaemonPermission) }),
+        Object.assign(principal, { permissions: pairedPermissions(permissions) }),
       );
   }
   /** Upgrade barrier only. The encrypted handshake and owner admission still authorize the session. */
@@ -145,16 +161,51 @@ export class RemoteAccess {
     }
     return false;
   }
-  /** Validate Owner review without issuing or consuming an invitation. */
+  /** Validate a chosen permission set without issuing or consuming an invitation. */
   validateOwnerApproval(raw: unknown) {
     const input = OwnerApprovalSchema.parse(raw);
     const permissions = [...new Set(input.permissions)];
     if (
-      permissions.length !== OWNER_PERMISSIONS.length ||
-      OWNER_PERMISSIONS.some((p) => !permissions.includes(p))
+      permissions.length === 0 ||
+      permissions.some((permission) => !OWNER_PERMISSIONS.includes(permission))
     )
       throw new Error("OWNER_PERMISSION_REVIEW_REQUIRED");
     return { ...input, permissions };
+  }
+  /**
+   * Change what an already paired Owner device may do. The requested set must be a
+   * non-empty subset of the permissions an Owner device can hold.
+   */
+  setPermissions(principalId: string, requested: readonly string[]) {
+    const allowed: readonly string[] = OWNER_PERMISSIONS;
+    const chosen = OWNER_PERMISSIONS.filter((permission) => requested.includes(permission));
+    if (!chosen.length || requested.some((permission) => !allowed.includes(permission)))
+      throw new Error("OWNER_PERMISSION_REVIEW_REQUIRED");
+    const editable = (item: Principal) =>
+      item.id === principalId &&
+      !item.revoked &&
+      !item.viewer &&
+      !item.projectIds &&
+      !isDeveloperRecord(item) &&
+      !isReviewerPrincipal(item.id);
+    const before = this.principals.find(editable);
+    if (!before) throw new Error("OWNER_ACCOUNT_DENIED");
+    const removed = before.permissions.some(
+      (permission) => allowed.includes(permission) && !requested.includes(permission),
+    );
+    const permissions = [
+      ...chosen,
+      ...before.permissions.filter(
+        (permission) => !allowed.includes(permission) && permission !== "hub.execute",
+      ),
+    ];
+    this.store.transaction((state) => {
+      const principal = state.owners.find(editable);
+      if (principal) principal.permissions = permissions;
+    });
+    const granted = pairedPermissions(permissions);
+    this.permissionsChanged?.(principalId, granted, removed);
+    return granted;
   }
   approve(raw: unknown, pairedBy = pairingComputerLabel()) {
     const input = this.validateOwnerApproval(raw);
@@ -317,7 +368,12 @@ export class RemoteAccess {
   requireAccountManager(credential: string) {
     const admission = this.authenticate(credential);
     const principal = this.principals.find((p) => p.id === admission.principalId);
-    if (!principal || principal.projectIds || principal.viewer)
+    if (
+      !principal ||
+      principal.projectIds ||
+      principal.viewer ||
+      !admission.permissions.includes("access.manage")
+    )
       throw new Error("OWNER_ACCOUNT_DENIED");
     return admission;
   }
@@ -407,7 +463,7 @@ export class RemoteAccess {
       principalId: principal.id,
       // Unknown stored permissions belong to a newer daemon. Preserve them in
       // SQLite, but never grant or advertise them from this runtime.
-      permissions: principal.permissions.filter(isDaemonPermission),
+      permissions: pairedPermissions(principal.permissions),
     };
   }
   /**

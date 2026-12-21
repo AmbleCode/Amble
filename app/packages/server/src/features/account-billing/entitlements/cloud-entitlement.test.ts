@@ -58,6 +58,11 @@ describe("cloud subscription entitlement reader", () => {
       token,
     );
     expect(ai).toMatchObject({ active: true, source: "ai" });
+    const pro = await reader((async () =>
+      reply({ active: true, source: "pro", validUntil: new Date(later).toISOString() })) as never)(
+      token,
+    );
+    expect(pro).toMatchObject({ active: true, source: "ai" });
     const none = await reader((async () => reply({ active: false, source: null })) as never)(token);
     expect(none).toEqual({ active: false, source: null, validUntil: null });
   });

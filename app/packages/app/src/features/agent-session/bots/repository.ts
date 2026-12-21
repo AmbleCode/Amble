@@ -136,7 +136,8 @@ export function createDotsRepository(
         if (shouldSave) void flush();
         return true;
       } catch {
-        publish({ status: "error", code: "DOTS_EDIT_INVALID" });
+        // An invalid edit leaves the stored data and repository status untouched; otherwise one
+        // refused change would mark the repository failed and stop later valid edits from saving.
         return false;
       }
     },

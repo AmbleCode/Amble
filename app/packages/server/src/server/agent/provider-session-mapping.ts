@@ -92,6 +92,7 @@ export function wrapSessionProvider(provider: AgentProvider, inner: AgentSession
     close: () => inner.close(),
     hasPendingWakeup: inner.hasPendingWakeup?.bind(inner),
     getIdleRuntimeReleaseSafety: inner.getIdleRuntimeReleaseSafety?.bind(inner),
+    getAccountFailoverTurnSafety: inner.getAccountFailoverTurnSafety?.bind(inner),
     listCommands: inner.listCommands?.bind(inner),
     inspectNativeReview: inner.inspectNativeReview?.bind(inner),
     setModel: inner.setModel?.bind(inner),

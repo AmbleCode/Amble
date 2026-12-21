@@ -645,6 +645,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/onboarding/internal/onboarding-modal.tsx`
 - `packages/app/src/onboarding/internal/steps/index.tsx`
 - `packages/app/src/onboarding/internal/steps/phone-step.tsx`
+- `packages/app/src/onboarding/internal/steps/projects-step.tsx`
 - `packages/app/src/onboarding/internal/steps/providers-step.tsx`
 - `packages/app/src/panels/agent-facts-line.ts`
 - `packages/app/src/panels/agent-panel.tsx`
@@ -695,6 +696,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/timeline/view.tsx`
 - `packages/app/src/plugins/types.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
+- `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
 - `packages/app/src/projects/project-remove.ts`
@@ -1527,9 +1529,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/orchestration-skills/internal/controller.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/controller.ts`
 - `packages/server/src/server/orchestration-skills/internal/operations.ts`
+- `packages/server/src/server/orchestration-skills/internal/paths.ts`
 - `packages/server/src/server/orchestration-skills/internal/selection-store.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/selection-store.ts`
 - `packages/server/src/server/orchestration-skills/internal/sync.test.ts`
+- `packages/server/src/server/orchestration-skills/internal/sync.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
 - `packages/server/src/server/paseo-env.ts`
@@ -1783,7 +1787,8 @@ Paths are relative to `app/`. Keep this list current with
 
 - `packages/app/src/app/activity.tsx` (from `packages/app/src/app/open-project.tsx`)
 - `packages/app/src/app/artifacts.tsx` (from `packages/app/src/app/open-project.tsx`)
-- `packages/app/src/app/dots.tsx` (from `packages/app/src/app/open-project.tsx`)
+- `packages/app/src/app/bots.tsx` (from `packages/app/src/app/open-project.tsx`)
+- `packages/app/src/app/dots.tsx` (compatibility redirect to `/bots`)
 - `packages/app/vitest.config.mts` (from `packages/app/vitest.config.ts`)
 - `packages/desktop/src/features/app-development/editor-targets/ipc.ts` (from `packages/desktop/src/features/editor-targets/ipc.ts`)
 - `packages/desktop/src/features/app-development/editor-targets/registry.test.ts` (from `packages/desktop/src/features/editor-targets/registry.test.ts`)

@@ -431,6 +431,42 @@ describe("ServiceConnectionsPage", () => {
     ]);
   });
 
+  test("shows connected apps in a summary strip and Manage opens the Connected view", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-summary").textContent).toContain(
+      "serviceConnections.summary.connected",
+    );
+    fireEvent.click(view.getByTestId("service-connections-summary-manage"));
+    expect(cardIds(view.container).sort()).toEqual([
+      "service-connection-google-drive",
+      "service-connection-slack",
+    ]);
+  });
+
+  test("category chips filter the directory and Popular groups popular apps", () => {
+    fixture.connections = [
+      ...catalog,
+      connection({
+        providerId: "jira",
+        displayName: "Jira",
+        category: "projects",
+        authKind: "token",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-chip-popular")).toBeTruthy();
+    fireEvent.click(view.getByTestId("service-connections-chip-popular"));
+    expect(view.getByTestId("service-connections-group-popular")).toBeTruthy();
+    expect(cardIds(view.container)).toContain("service-connection-gmail");
+    expect(cardIds(view.container)).not.toContain("service-connection-jira");
+    fireEvent.click(view.getByTestId("service-connections-chip-email"));
+    expect(cardIds(view.container)).toContain("service-connection-gmail");
+    expect(view.queryByTestId("service-connection-slack")).toBeNull();
+    expect(
+      view.getByTestId("service-connection-gmail-open").textContent,
+    ).toBe("serviceConnections.actions.connect");
+  });
+
   test("the Connected filter explains an empty list instead of looking broken", () => {
     fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
     const view = render(<ServiceConnectionsPage serverId="host" />);

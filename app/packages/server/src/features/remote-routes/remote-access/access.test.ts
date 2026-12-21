@@ -64,7 +64,7 @@ test("owner invitations persist explicit permissions and hashed credentials, and
     const revoked: string[] = [];
     const access = new RemoteAccess(new PairingSnapshot(home), (id) => revoked.push(id));
     expect(() =>
-      access.approve({ label: "Incomplete review", permissions: ["workspace.read"] }),
+      access.approve({ label: "Retired Hub access", permissions: ["hub.execute"] }),
     ).toThrow("OWNER_PERMISSION_REVIEW_REQUIRED");
     const invitation = access.approve({
       permissions: [...OWNER_PERMISSIONS],
@@ -91,6 +91,61 @@ test("owner invitations persist explicit permissions and hashed credentials, and
     expect(() =>
       new RemoteAccess(new PairingSnapshot(home), () => {}).authenticate(enrolled.credential),
     ).toThrow("OWNER_CREDENTIAL_DENIED");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("owner invitations can grant a chosen permission group subset", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-owner-permission-groups-"));
+  try {
+    const access = new RemoteAccess(new PairingSnapshot(home), () => {});
+    const chosen = ["workspace.read", "workspace.write"];
+    const invitation = access.approve({ label: "Tablet", permissions: chosen });
+    const enrolled = enrollTest(access, invitation.code);
+    expect(access.authenticate(enrolled.credential).permissions).toEqual(chosen);
+    expect(access.list()[0]?.permissions).toEqual(chosen);
+    expect(() => access.approve({ label: "Hub", permissions: ["hub.execute"] })).toThrow(
+      "OWNER_PERMISSION_REVIEW_REQUIRED",
+    );
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("editing a paired Owner device updates live authority and survives restart", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-owner-permission-edit-"));
+  try {
+    const changes: Array<{
+      principalId: string;
+      permissions: readonly string[];
+      removed: boolean;
+    }> = [];
+    const access = new RemoteAccess(new PairingSnapshot(home), () => {});
+    access.onPermissionsChanged((principalId, permissions, removed) =>
+      changes.push({ principalId, permissions, removed }),
+    );
+    const enrolled = enrollTest(
+      access,
+      access.approve({ label: "Laptop", permissions: [...OWNER_PERMISSIONS] }).code,
+    );
+    const next = ["daemon.read", "workspace.read"];
+    expect(access.setPermissions(enrolled.principalId, next)).toEqual(next);
+    expect(access.authenticate(enrolled.credential).permissions).toEqual(next);
+    expect(access.list()[0]?.permissions).toEqual(next);
+    expect(changes).toEqual([
+      { principalId: enrolled.principalId, permissions: next, removed: true },
+    ]);
+    expect(() => access.setPermissions(enrolled.principalId, ["hub.execute"])).toThrow(
+      "OWNER_PERMISSION_REVIEW_REQUIRED",
+    );
+    expect(() => access.setPermissions(enrolled.principalId, [])).toThrow(
+      "OWNER_PERMISSION_REVIEW_REQUIRED",
+    );
+    access.setPermissions(enrolled.principalId, next);
+    expect(changes.at(-1)?.removed).toBe(false);
+    const restarted = new RemoteAccess(new PairingSnapshot(home), () => {});
+    expect(restarted.authenticate(enrolled.credential).permissions).toEqual(next);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

@@ -381,6 +381,27 @@ test("Owner Kimi create and foreground/goal guards deny current or newly selecte
   }
 });
 
+test("a remote host-stamped local owner keeps provider setup authority without a pairing record", async () => {
+  const f = fixture();
+  try {
+    Object.assign(f.shell, {
+      authorization: new SessionAuthorization(OWNER_PERMISSIONS),
+      revalidatePrincipal: () => {
+        throw new Error("OWNER_CREDENTIAL_DENIED");
+      },
+    });
+    expect(f.shell["authorizeProviderSetup"]()).toBe(true);
+    expect(f.shell["allowsRemoteProvider"]("unlisted-account")).toBe(true);
+    expect(f.shell["allowsRemoteProvider"]("code-plan")).toBe(false);
+    // A paired principal still has to exist and hold management now.
+    Object.assign(f.shell, { principalId: "missing-device" });
+    expect(f.shell["authorizeProviderSetup"]()).toBe(false);
+    expect(f.shell["allowsRemoteProvider"]("unlisted-account")).toBe(false);
+  } finally {
+    await f.close();
+  }
+});
+
 test("actual shared queue send installs an Owner recheck for delayed execution and preserves rejected entries", async () => {
   const f = fixture();
   const queue = new SharedPendingQueue();

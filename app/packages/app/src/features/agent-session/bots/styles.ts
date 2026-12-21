@@ -37,6 +37,8 @@ export const styles = StyleSheet.create(
     flexOne: { flex: 1, minWidth: 0 },
     detail: { flex: 1, minWidth: 0, gap: theme.spacing[4] },
     section: { gap: theme.spacing[3] },
+    // Review notes sit above the composer, whose input owns the same horizontal gutter.
+    reviewPadding: { paddingHorizontal: theme.spacing[4] },
     card: {
       gap: theme.spacing[3],
       padding: theme.spacing[3],

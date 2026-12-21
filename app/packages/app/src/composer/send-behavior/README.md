@@ -36,7 +36,8 @@ The legacy control is unmounted whenever
 either bottom-bar state is visible; inactive menus unmount and dismiss.
 Placement is independent of parent turn liveness, so idle, queued, Working and
 subagent-only work can all show the fitting control. The earlier active-turn
-gate could hide it despite free space. No feature flag or preference gates it.
+gate could hide it despite free space. No feature flag gates it. Settings > Appearance >
+Send behavior can hide the composer buttons; the saved default and shortcuts still apply.
 Long labels/enlarged interface text still affect measured neighboring controls,
 with the same three-state decision. No editor remount is introduced.
 The placement hook owns and disposes its observers and scheduled frame. Hidden
@@ -54,10 +55,10 @@ task modes (2026-11-15). A saved override entry is no longer read and is left in
 
 | Behavior                                             | Owner / destination                                                                                                               | Verification                                                                                   |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Ordinary preference and Settings > General > Sending | Composer's existing `useAppSettings` callback; saved device preference shared by normal composers                                 | Callback unchanged;       |
+| Ordinary preference and Settings > General > Sending | Composer's existing `useAppSettings` callback; saved device preference shared by normal composers                                 | Callback unchanged;                                                                            |
 | Send, Queue, Steer, shortcuts and dictation          | Existing composer submission and input action owners                                                                              | Input state/label tests and integrated send/queue browser checks                               |
 | Narrow and compact selection, tooltips, labels       | Existing selector in its original slot                                                                                            | Retained selector unit/browser cases plus integrated captures                                  |
-| Drafts, attachments and shared-queue edits           | Existing composer/editor and `features/queueing/shared-queue` owners                                                                       | Integrated draft checks and shared-queue tests; busy state reaches both selector presentations |
+| Drafts, attachments and shared-queue edits           | Existing composer/editor and `features/queueing/shared-queue` owners                                                              | Integrated draft checks and shared-queue tests; busy state reaches both selector presentations |
 | Accessible selection and keyboard                    | Inline radiogroup or anchored menu radio items; accent/heavier selected icon, radio state, keyboard focus, tooltips, roving focus | Selector browser cases and integrated keyboard/dismissal checks                                |
 | Translations                                         | Existing Sending option/description/label keys in every locale                                                                    | Existing locale-resource test; no new strings                                                  |
 
