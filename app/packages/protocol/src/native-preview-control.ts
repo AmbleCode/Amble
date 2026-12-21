@@ -500,6 +500,14 @@ export const NativePreviewControlRequestSchema = z
       z.object({ kind: z.literal("project-status") }).strict(),
       z.object({ kind: z.literal("project-cancel") }).strict(),
       z.object({ kind: z.literal("devices") }).strict(),
+      z.object({ kind: z.literal("simulators") }).strict(),
+      z
+        .object({
+          kind: z.literal("simulator-power"),
+          deviceId: boundedText,
+          power: z.enum(["on", "off"]),
+        })
+        .strict(),
       z.object({ kind: z.literal("status") }).strict(),
       z.object({ kind: z.literal("stop") }).strict(),
       z.object({ kind: z.literal("close") }).strict(),
@@ -527,6 +535,18 @@ export const NativePreviewControlRequestSchema = z
     ]),
   })
   .strict();
+export const NativeSimulatorSchema = z
+  .object({
+    id: boundedText,
+    platform,
+    name: boundedText,
+    detail: boundedText,
+    state: z.enum(["on", "starting", "off"]),
+    /** A disposable copy a preview made for itself. */
+    preview: z.boolean(),
+  })
+  .strict();
+export type NativeSimulator = z.infer<typeof NativeSimulatorSchema>;
 const errorResult = z
   .object({
     ok: z.literal(false),
@@ -554,6 +574,7 @@ const successResult = z
       .strict()
       .optional(),
     devices: z.array(NativePreviewDeviceSchema).max(32).optional(),
+    simulators: z.array(NativeSimulatorSchema).max(128).optional(),
   })
   .strict();
 export const NativePreviewControlResponseSchema = z

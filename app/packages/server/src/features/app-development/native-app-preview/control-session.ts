@@ -9,6 +9,7 @@ import type {
   SessionDelivery,
   OwnedSubscription,
 } from "../../../server/session/owned-subscriptions/index.js";
+import { createSimulatorControl, type NativeSimulatorControl } from "./simulators.js";
 
 type Result = NativePreviewControlResponse["payload"]["result"];
 
@@ -110,6 +111,7 @@ export interface NativePreviewControlSessionOptions {
   delivery: SessionDelivery;
   factory?: NativePreviewControlFactory;
   authorized(workspaceId: string): Promise<boolean>;
+  simulators?: NativeSimulatorControl;
   authorizedSetup?(): boolean;
   inactivityRoute?(source: object): "local" | "relay" | "unknown";
   emit(message: SessionOutboundMessage): void;
@@ -128,6 +130,7 @@ export class NativePreviewControlSession {
     }
   >();
   private running = 0;
+  private simulatorControl?: NativeSimulatorControl;
   private revision = 0;
   constructor(private readonly options: NativePreviewControlSessionOptions) {}
 
@@ -234,6 +237,8 @@ export class NativePreviewControlSession {
     const authorized = (workspaceId: string) => this.authorized(workspaceId);
     if (!(await authorized(request.workspaceId)))
       return { ok: false, code: "NATIVE_TARGET_DENIED" };
+    if (request.action.kind === "simulators" || request.action.kind === "simulator-power")
+      return this.simulatorRequest(request.action);
     if (!factory) return { ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" };
     const key = controlKey(request);
     let current = this.controls.get(key);
@@ -341,6 +346,21 @@ export class NativePreviewControlSession {
       }
     }
     return result;
+  }
+
+  /** These reach every device on the computer, so they need its management authority. */
+  private async simulatorRequest(
+    action: Extract<
+      NativePreviewControlRequest["action"],
+      { deviceId: string } | { kind: "simulators" }
+    >,
+  ): Promise<Result> {
+    if (this.options.authorizedSetup?.() !== true)
+      return { ok: false, code: "NATIVE_TARGET_DENIED" };
+    this.simulatorControl ??= this.options.simulators ?? createSimulatorControl();
+    if (action.kind === "simulator-power")
+      await this.simulatorControl.power(action.deviceId, action.power);
+    return { ok: true, simulators: await this.simulatorControl.list() };
   }
 
   private setupAllowed(request: NativePreviewControlRequest): boolean {

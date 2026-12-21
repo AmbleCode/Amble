@@ -69,7 +69,7 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
   {
     id: "computer",
     labelKey: "settings.hostGroups.devices",
-    ids: ["daemon", "performance", "devices", "voice", "remote-desktop"],
+    ids: ["daemon", "performance", "devices", "simulators", "voice", "remote-desktop"],
   },
   {
     id: "work",

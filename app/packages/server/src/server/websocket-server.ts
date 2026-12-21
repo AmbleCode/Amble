@@ -2181,6 +2181,7 @@ export class VoiceAssistantWebSocketServer {
       nativeProjectSetup: true,
       nativePreviewTabs: true,
       nativePreviewHostDevices: true,
+      nativeSimulators: true,
       ...this.nativeWatchFeatures(),
       ...(this.nativePreview?.supportsBuildDiagnostics === true
         ? { nativeBuildDiagnostics: true }

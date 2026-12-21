@@ -28,6 +28,7 @@ import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
@@ -61,6 +62,7 @@ export const frDelta = {
   builtInTools: builtInToolsResources.fr,
   botCostHistory: botCostHistoryResources["fr"],
   agentLimit: agentLimitResources.fr,
+  simulators: simulatorsResources.fr,
   worktreeDirectory: worktreeDirectoryResources.fr,
   agentNotifications: agentNotificationsResources.fr,
   secureKeys: secureKeysResources.fr,
