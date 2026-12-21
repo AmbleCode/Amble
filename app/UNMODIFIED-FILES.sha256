@@ -76,7 +76,7 @@ bf4529e8b9e11e48a1bfc1fbec736e7d06419063b9fbcbaaa1a2b657a1bd9644  app/packages/a
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 c6a3a4524f584380a75763ee721b4e077333ede08ea8e4bb899debfd7a6a374f  app/packages/app/e2e/browser/creation-old-daemon.spec.ts
-387ac673c98134a440f1a3ee8107ad394b92771e449c59daceca41bb107aa3d5  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
+ac746aad0cbf1650ddb1458a95d4eca7a7080a9dbbd50f828eb9872519b8ae2b  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
 6c25b2310868cc7e430f55268b984149d46123a5380b20f899ef4d36f4ff0249  app/packages/app/e2e/browser/developer-ui.spec.ts
 546af358a5565a58d3189129ea349de5293f6b295b96eea58f0e4bc2045a0a6f  app/packages/app/e2e/browser/diff-performance-baseline.ts
 53f8b7b7578530a09621d7a26562154ac0d51081278b9fe042fb84c34f7dcbfe  app/packages/app/e2e/browser/diff-performance.spec.ts
@@ -322,7 +322,7 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 48ac3e3be448987e231a338aa5c30b4fa6ce204292805e69c656049e7064adb6  app/packages/app/e2e/support/helpers/composer.ts
 0373faa9159221848847f6898f61ac68f6f70a08a297663c62b652ebfe68be6a  app/packages/app/e2e/support/helpers/content-width.ts
 25f416d69a6c651b1ce7f564ab3984e7a6c2b0430333757dbba951b71f3bc603  app/packages/app/e2e/support/helpers/custom-models.ts
-f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
+69073f5d3aeefdf9c8b916aea06fdbcf51622eb4882eb3c099b72760a0539d78  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
 7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
@@ -2693,7 +2693,7 @@ e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/c
 2e7c074a8f798076c0470acce7db3180f6834f944cec9a61de2c121376126d03  app/packages/cli/tests/40-daemon-stale-boot-lock.test.ts
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
-d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
+58c0b200c9ed02502e25934fcfc522cba1f7ede52a6aef2e21f4b462c17616e4  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
 12cf3ca5d8c01845a6157eb099232cc40ef45dfa33fc664cdcda3ce86dde99f2  app/packages/cli/tests/48-cursor-inspect.test.ts
 f4d157bc9cd6514b6763fe8eb40ef13b3299b45e5b450d7f4859d13096497177  app/packages/cli/tests/49-clone.test.ts
 f60b08c6bb49639d396281ce15b18ac48595c5fcbb363bb9383cba84d9d5c78d  app/packages/cli/tests/49-script-workspace.test.ts
@@ -5258,6 +5258,7 @@ cb97d7f2786f17708ece1637a8dcff1438ff4db37a41cf66a1001d5e21cfff5e  app/scripts/sy
 215f96cd40103619e27a9c66e27570fd4e8b91be98f2d664b36e37b1c00d0b5b  app/scripts/test-mobile-agent-device.sh
 9a3dd3229c1ed78e218dc3d7f3b7c73ad4844af07d23be82f464387f26fe4300  app/scripts/test-support/changelog-structure.json
 caa439016140952c5866692e7e637d6129e0877892fd6202cd98c8776003ca17  app/scripts/test-support/npm-registry.mts
+ef66c608140a84ba194a3a6e3a8911d1648b65671a77ebe088b13b421e99bf1e  app/scripts/test-support/unclosable-terminal.mts
 bb5b817ab411bc652512e87bb41452f4ce357f2d846b084894a648e1d5133e3c  app/scripts/trace-daemon-dist.test.mjs
 65278e74d08188cdcb550d5a71f30b0070b6a709d731b9182b20ec653be623ce  app/scripts/trace-daemon.test.mjs
 2b84db3841c4faa5c6bf410fe807f11e9724122303dbf2336873e5dd6effee8e  app/scripts/update-nix.sh
