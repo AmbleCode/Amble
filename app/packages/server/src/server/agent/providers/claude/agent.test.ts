@@ -141,7 +141,7 @@ test.each(["stdio", "http", "sse"] as const)(
         ? { type: transport, command: "external-manager-fixture" }
         : {
             type: transport,
-            url: "https://selected.invalid/mcp/agents",
+            url: "https://selected.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-external-secret" },
           };
     const config = {
@@ -1371,7 +1371,7 @@ describe("ClaudeAgentSession features", () => {
           toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "list_agents" }] },
         },
         agentId: "fixture",
-        mcpBaseUrl: "http://127.0.0.1:1/mcp/agents",
+        mcpBaseUrl: "http://127.0.0.1:1/_internal/mcp/agents",
         mcpAuthToken: "fixture",
       });
       const session = await client.createSession(config);
@@ -1418,7 +1418,7 @@ describe("ClaudeAgentSession features", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer secret-token" },
           },
         },
@@ -1451,7 +1451,7 @@ describe("ClaudeAgentSession features", () => {
         {
           provider: "claude",
           cwd,
-          mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+          mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
         },
         { env: { TEST_CLAUDE_WORKSPACE_VERSION: "2.1.325" } },
       );
@@ -1478,7 +1478,7 @@ describe("ClaudeAgentSession features", () => {
     const config = {
       provider: "claude",
       cwd: process.cwd(),
-      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
     } as const;
     const existing = await client.createSession(config);
     try {
@@ -1526,7 +1526,7 @@ describe("ClaudeAgentSession features", () => {
 
     const withMcp = {
       ...config,
-      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
     } as const;
     await expect(launch(withMcp)).rejects.toThrow("Update Claude Code to 2.1.326 or later");
   });
@@ -1565,7 +1565,7 @@ describe("ClaudeAgentSession features", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents",
             headers: { Authorization: "Bearer secret-token" },
           },
         },

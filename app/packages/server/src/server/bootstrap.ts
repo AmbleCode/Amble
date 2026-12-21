@@ -908,7 +908,7 @@ export interface PaseoDaemon {
 export interface PaseoDaemonDependencies {
   /**
    * Test hosts supply the per-run secret that agent MCP capabilities derive from, so a test can
-   * connect to /mcp/agents as one of its agents. Production leaves it unset and gets a random one.
+   * connect to /_internal/mcp/agents as one of its agents. Production leaves it unset and gets a random one.
    */
   agentMcpAuthToken?: string;
   /** Test hosts can move the plugin usage registry's clock without waiting for the throttle. */
@@ -1391,7 +1391,7 @@ async function assemblePaseoDaemon({
   });
 
   // Capability token authenticating the daemon's own agents to the loopback
-  // Agent MCP endpoint (/mcp/agents). Random per daemon run, injected only into
+  // Agent MCP endpoint (/_internal/mcp/agents). Random per daemon run, injected only into
   // local agent configs and the daemon's own MCP client — never sent to remote
   // clients — so it cannot be replayed off-box. This lets the injected MCP
   // authenticate even when the daemon password is set via the app (hash only,
@@ -1881,7 +1881,7 @@ async function assemblePaseoDaemon({
     budget: httpResourceBudget,
     onError: (err) => logger.error({ err }, "Failed to authorize Agent MCP request"),
   });
-  app.use("/mcp/agents", authorizeAgentMcpRequest);
+  app.use("/_internal/mcp/agents", authorizeAgentMcpRequest);
 
   app.use(express.json());
 
@@ -4548,7 +4548,7 @@ async function assemblePaseoDaemon({
   });
 
   {
-    const agentMcpRoute = "/mcp/agents";
+    const agentMcpRoute = "/_internal/mcp/agents";
 
     // Stateless serving: createMcpHandler builds a fresh server per request and
     // serves both protocol eras — modern 2026-07-28 (per-request envelope) and

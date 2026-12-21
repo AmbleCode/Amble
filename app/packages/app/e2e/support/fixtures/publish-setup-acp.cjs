@@ -44,7 +44,7 @@ readline.createInterface({ input: process.stdin }).on("line", async (line) => {
       authMethods: [],
     };
   if (method === "session/new") {
-    mcp = params.mcpServers.find((server) => String(server.url).includes("/mcp/agents")) ?? null;
+    mcp = params.mcpServers.find((server) => String(server.url).includes("/_internal/mcp/agents")) ?? null;
     result = {
       sessionId: "publish-setup",
       modes: { currentModeId: "default", availableModes: [{ id: "default", name: "Default" }] },

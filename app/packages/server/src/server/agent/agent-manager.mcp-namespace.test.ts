@@ -200,7 +200,7 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatal
     clients: { [client.provider]: client },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
     mcpAuthToken: "fixture-current-run",
     ...(catalog ? { paseoToolCatalogFactory: () => catalog } : {}),
   });
@@ -380,7 +380,7 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
                   }
                 : {
                     type: transport,
-                    url: "https://current.invalid/mcp/agents",
+                    url: "https://current.invalid/_internal/mcp/agents",
                     headers: { Authorization: "fixture-current-secret" },
                   },
           };
@@ -395,7 +395,7 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
         mcpServers: {
           amble: {
             type: "http",
-            url: "https://opaque-old.invalid/mcp/agents",
+            url: "https://opaque-old.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-old-opaque-secret" },
           },
         },
@@ -468,7 +468,7 @@ test.each(["activation", "first-save"] as const)(
         cwd: workdir,
         note: "keep original metadata",
         mcpServers: {
-          amble: { type: "http", url: "https://opaque-old.invalid/mcp/agents" },
+          amble: { type: "http", url: "https://opaque-old.invalid/_internal/mcp/agents" },
         },
       },
     };
@@ -512,7 +512,7 @@ test.each(["stdio", "http", "sse"] as const)(
           }
         : {
             type: transport,
-            url: "https://selected.invalid/mcp/agents",
+            url: "https://selected.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-host-secret" },
           };
     const host = { amble: external };
@@ -565,7 +565,7 @@ test("namespace collision: current per-agent choice wins through reload without 
   const host = { amble: { type: "stdio" as const, command: "host-fixture" } };
   const chosen = {
     type: "http" as const,
-    url: "https://chosen.invalid/mcp/agents",
+    url: "https://chosen.invalid/_internal/mcp/agents",
     headers: { Authorization: "fixture-chosen-secret" },
   };
   manager.setHostMcpServers(host);
@@ -594,7 +594,7 @@ test("namespace collision: unsupported external alias closes only the rejected s
     }
   })();
   const { manager, storage, workdir } = namespaceCollisionFixture(client);
-  const external = { type: "http" as const, url: "https://selected.invalid/mcp/agents" };
+  const external = { type: "http" as const, url: "https://selected.invalid/_internal/mcp/agents" };
   manager.setHostMcpServers({ amble: external });
   const id = "00000000-0000-4000-8000-000000000211";
   await expect(
@@ -643,7 +643,7 @@ test("namespace collision: required Manager conflict preserves the existing conv
     workspaceId: undefined,
   });
   const before = JSON.stringify(await storage.get(existing.id));
-  const external = { type: "http" as const, url: "https://selected.invalid/mcp/agents" };
+  const external = { type: "http" as const, url: "https://selected.invalid/_internal/mcp/agents" };
   await expect(
     manager.createAgent(
       {
@@ -687,7 +687,7 @@ test("namespace collision: an opaque handle cannot establish external or built-i
       mcpServers: {
         amble: {
           type: "http",
-          url: "https://unknown.invalid/mcp/agents",
+          url: "https://unknown.invalid/_internal/mcp/agents",
           headers: { Authorization: "fixture-opaque-secret" },
         },
       },
