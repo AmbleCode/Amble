@@ -4345,8 +4345,8 @@ ab38a1bdd70bdc1cdff14740ddfb734bfa31a568e0ab6036907d3a9ba50766d4  app/packages/s
 a70e07af6d10cb4b2f05aab68e1c3456c7df23e8dd00d01faed76245fef79a03  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/fixtures/child-session.jsonl
 83d066d73e25d22bd78fd30e2453aabe4b950a51482954331391d5ed0d5bd0b5  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/fixtures/foreground.json
 afa43dfc8c3a88b3cfef4b5fc5188e286f00ebdd0c2fb7346b1e3832be308713  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/fixtures/wait.json
-2d9b7579e3dd0f54a6dcadb969350eac858f1c12c22fcd28d6ff71392c718a9f  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/index.test.ts
-207f7b8633bb5bd9b63628abfac3d29f86096825737e7f65e4262386d679f551  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/index.ts
+2a578b45c814187b217fca7753a9e006e9b7ab7753345e14186afbb0d396260d  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/index.test.ts
+ba6a02f87f378f7dc098fa780a75eefa7e432544761ebf088db591a1a5bbe0f2  app/packages/server/src/server/agent/providers/pi/extensions/pi-subagents/index.ts
 c04808e85a392ae05526f7122e43287f586b48d1aeaff2baf9f75a67974776c2  app/packages/server/src/server/agent/providers/pi/extensions/registry.ts
 c4272e2aa31b6b913d533221daf1b331ae0732abe206135881c55dd7d7470e04  app/packages/server/src/server/agent/providers/pi/extensions/rpiv-ask-user-question/fixtures/cancel-result.json
 8053e64f46d8f4987d5b091d6aefbc5cd723788816461cce6fe96a4e07b428d7  app/packages/server/src/server/agent/providers/pi/extensions/rpiv-ask-user-question/fixtures/rpc-session.json
