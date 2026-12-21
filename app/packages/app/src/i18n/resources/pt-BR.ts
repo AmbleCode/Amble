@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,13 @@ import { pluginSettings } from "./plugin-settings";
 
 export const ptBR: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["pt-BR"],
+  mcpServer: mcpServer["pt-BR"],
+  tunnels: {
+    unavailable: "Indisponível",
+    loadingProviders: "Verificando provedores de túnel...",
+    noProviders: "Nenhum provedor de túnel disponível.",
+    retry: "Tentar novamente",
+  },
   publicLinks: publicLinkResources["pt-BR"],
   heldQueue: heldQueueResources["pt-BR"],
   pluginCombobox: {

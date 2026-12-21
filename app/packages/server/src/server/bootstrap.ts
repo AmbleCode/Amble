@@ -472,7 +472,8 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer } from "./agent/mcp-server.js";
+import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
+import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
   loadAgentProtections,
@@ -1097,7 +1098,7 @@ export async function createPaseoDaemon(
   const recoveredAt = new Date().toISOString();
   const { database, quarantined } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
-    modules: [timelineSchema, agentMessageQueueSchema, chatArtifactsSchema],
+    modules: [timelineSchema, agentMessageQueueSchema, chatArtifactsSchema, mcpServerSchema],
     logger: rootLogger.child({ module: "database" }),
   });
   const timeline = createStoredAgentTimeline(database);
@@ -1559,6 +1560,19 @@ async function assemblePaseoDaemon({
   // daemon: route them before the daemon's CORS answers, web UI and bearer auth so a service
   // gets every request for its own address and a namespace miss is a proxy 404.
   app.use(serviceProxy.middleware());
+
+  // MCP Server routes (/mcp with its /mcp/agents alias, OAuth discovery, /oauth/*): mounted after
+  // the Host allowlist (DNS-rebinding check) and before global CORS, Web UI, and daemon bearer
+  // auth, so browser requests carrying Origin to /mcp are refused with 403 and the MCP Server uses
+  // its own auth independent of daemon credentials. Other paths fall through.
+  let mcpServerRoutes: express.RequestHandler | null = null;
+  app.use((req, res, next) => {
+    if (!mcpServerRoutes) {
+      next();
+      return;
+    }
+    mcpServerRoutes(req, res, next);
+  });
 
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
@@ -3121,7 +3135,7 @@ async function assemblePaseoDaemon({
       },
       hosts: () => {
         if (!wsServer) throw new Error("Daemon is not accepting host operations");
-        return wsServer.toolHosts();
+        return wsServer.toolHosts(OWNER_PERMISSIONS);
       },
     }),
   });
@@ -4253,7 +4267,7 @@ async function assemblePaseoDaemon({
     serverId,
     hosts: () => {
       if (!wsServer) throw new Error("Daemon is not accepting host operations");
-      return wsServer.toolHosts();
+      return wsServer.toolHosts(OWNER_PERMISSIONS);
     },
     agentProtections: () => currentAgentProtections(config.paseoHome),
     agentManager,
@@ -4491,6 +4505,33 @@ async function assemblePaseoDaemon({
       runtime.callerAgentId,
     );
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
+  const mcpServer = new PaseoMcpServer({
+    database,
+    config: {
+      read: () => daemonConfigStore.readMcpServer(),
+      update: (change) => daemonConfigStore.updateMcpServer(change),
+    },
+    getDaemonAddress: () =>
+      boundListenTarget?.type === "tcp"
+        ? { host: boundListenTarget.host, port: boundListenTarget.port }
+        : null,
+    tunnels: tunnelManager,
+    createMcpServer: async (permissions) =>
+      createPaseoMcpServer(
+        await createPaseoToolCatalog({
+          ...createAgentToolHostDependencies({}),
+          toolsConfig: undefined,
+          allowedPermissions: new Set(permissions),
+          hosts: () => {
+            if (!wsServer) throw new Error("Daemon is not accepting host operations");
+            return wsServer.toolHosts(permissions);
+          },
+        }),
+        { name: "amble", version: daemonVersion },
+      ),
+    logger: logger.child({ module: "mcp-server" }),
+  });
+  mcpServerRoutes = mcpServer.routes;
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
     agentProviderRuntime.setPaseoToolCatalogFactory(
@@ -5005,6 +5046,7 @@ async function assemblePaseoDaemon({
               agentMessageQueueStore,
               voipRing,
               workOnThisComputerBroker,
+              mcpServer,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
@@ -5218,6 +5260,9 @@ async function assemblePaseoDaemon({
             // after start sees the shipped catalogue complete.
             await finishSubscriptions.start();
             await changeRequestWatches.start();
+            await mcpServer.start().catch((error) => {
+              logger.error({ err: error }, "MCP Server failed to start");
+            });
             await listeners.apply(config.listen);
             wsServer.beginAcceptingConnections();
             await startPluginsInBackground({
@@ -5483,6 +5528,7 @@ async function assemblePaseoDaemon({
       hostFolderAccess.close();
       unsubscribePluginProviders();
       unsubscribeServiceTunnelStatus();
+      await mcpServer.stop().catch(() => undefined);
       await tunnelManager.closeAll().catch(() => undefined);
       unsubscribeObservedUsage();
       stopTrustedPluginUpdates();
@@ -5522,6 +5568,10 @@ async function assemblePaseoDaemon({
       unsubscribePluginProviders();
       unsubscribeObservedUsage();
       unsubscribeServiceTunnelStatus();
+      // Stop outside apps before agents close, so no tool call starts work mid-shutdown.
+      await mcpServer
+        .stop()
+        .catch((error) => logger.warn({ err: error }, "Failed to stop MCP Server"));
       await hubRelationships.stop();
       workOnThisComputerBroker.close();
       workspaceReconciliation.dispose();

@@ -87,6 +87,8 @@ import {
   type TunnelManager,
 } from "./tunnels/index.js";
 import type { ConnectedHosts } from "./connected-hosts/index.js";
+import type { PaseoMcpServer } from "./mcp-server/index.js";
+import { McpServerSession } from "./mcp-server/session.js";
 import { createHash } from "node:crypto";
 import {
   createWorkspaceBaseBranchService,
@@ -936,6 +938,7 @@ type AgentMcpTransportFactory = () => Promise<unknown>;
 export interface SessionOptions {
   connectedHosts?: ConnectedHosts;
   tunnelManager?: TunnelManager;
+  mcpServer?: PaseoMcpServer;
   sourceId?: string;
   routed?: boolean;
   /** True only for sessions of plugin code running inside this daemon. */
@@ -1464,6 +1467,7 @@ function resolveFetchAgentsFilter(request: AgentDirectoryRequestMessage) {
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
   private readonly tunnelSession: TunnelSession | null;
+  private readonly mcpServerSession: McpServerSession | null;
   private routed = false;
   isRouted(): boolean {
     return this.routed;
@@ -2402,6 +2406,7 @@ export class Session {
     this.hostSourceId = hostSource(options);
     this.connectedHostSession = createHostSession(options, this);
     this.tunnelSession = createTunnelSession(options, this);
+    this.mcpServerSession = createMcpServerSession(options, this);
     // These four are the only ways out of a session, so a limited device is filtered here too:
     // some senders reach a socket without passing `emit`.
     this.onMessage = (message) => {
@@ -5343,7 +5348,11 @@ export class Session {
   }
 
   private dispatchDomainSessionMessage(msg: SessionInboundMessage): Promise<void> | undefined {
-    return this.connectedHostSession?.dispatch(msg) ?? this.tunnelSession?.dispatch(msg);
+    return (
+      this.connectedHostSession?.dispatch(msg) ??
+      this.tunnelSession?.dispatch(msg) ??
+      this.mcpServerSession?.dispatch(msg)
+    );
   }
 
   private async dispatchInboundMessage(msg: SessionInboundMessage, source?: object): Promise<void> {
@@ -17202,6 +17211,19 @@ function createTunnelSession(options: SessionOptions, session: Session): TunnelS
     (message) => session.publish(message),
     // Public exposure stays with this computer's own owner (ADR-0033).
     () => !options.isRemote,
+  );
+}
+
+function createMcpServerSession(
+  options: SessionOptions,
+  session: Session,
+): McpServerSession | null {
+  if (!options.mcpServer) return null;
+  return new McpServerSession(
+    options.mcpServer,
+    session.delivery,
+    (message) => session.publish(message),
+    () => session.getPermissions(),
   );
 }
 

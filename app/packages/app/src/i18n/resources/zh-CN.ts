@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,13 @@ import { pluginSettings } from "./plugin-settings";
 
 export const zhCN: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["zh-CN"],
+  mcpServer: mcpServer["zh-CN"],
+  tunnels: {
+    unavailable: "不可用",
+    loadingProviders: "正在检查隧道提供程序...",
+    noProviders: "没有可用的隧道提供程序。",
+    retry: "重试",
+  },
   publicLinks: publicLinkResources["zh-CN"],
   heldQueue: heldQueueResources["zh-CN"],
   pluginCombobox: {

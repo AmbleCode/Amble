@@ -341,6 +341,15 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.request",
     // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
     "bot.cost-history.request",
+    // COMPAT(mcpServer): sent only when the host advertises features.mcpServer (the
+    // approval requests also need features.mcpServerOAuth).
+    "mcp_server.access.list.request",
+    "mcp_server.approval_codes.create.request",
+    "mcp_server.approvals.decide.request",
+    "mcp_server.configure.request",
+    "mcp_server.credentials.revoke.request",
+    "mcp_server.get_status.request",
+    "mcp_server.tokens.create.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
@@ -413,6 +422,16 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.response",
     // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.
     "bot.cost-history.response",
+    // COMPAT(mcpServer): answer or follow only the requests gated on features.mcpServer.
+    "mcp_server.access.changed",
+    "mcp_server.access.list.response",
+    "mcp_server.approval_codes.create.response",
+    "mcp_server.approvals.decide.response",
+    "mcp_server.configure.response",
+    "mcp_server.credentials.revoke.response",
+    "mcp_server.get_status.response",
+    "mcp_server.status.changed",
+    "mcp_server.tokens.create.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
