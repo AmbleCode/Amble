@@ -175,18 +175,19 @@ export function createLiveTouchRouter(
   let gestureIsLive = false;
   const start = () => {
     state = "starting";
-    startLiveTouch(options).then(
-      (started) => {
-        if (options.signal.aborted) started.stop();
-        else {
-          touch = started;
-          state = "ready";
+    void (async () => {
+      try {
+        const started = await startLiveTouch(options);
+        if (options.signal.aborted) {
+          started.stop();
+          return;
         }
-      },
-      () => {
+        touch = started;
+        state = "ready";
+      } catch {
         state = "failed";
-      },
-    );
+      }
+    })();
   };
   return {
     /**
