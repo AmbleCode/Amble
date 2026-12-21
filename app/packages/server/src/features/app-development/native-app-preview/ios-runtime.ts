@@ -4,7 +4,12 @@ import type { NativeInteractionSession } from "./interaction.js";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
 import type { CarPlayScreen } from "./carplay.js";
-import { preferHelperFrames, type XCTestFrameSource } from "./xctest-capture.js";
+import {
+  preferHelperFrames,
+  type XCTestElementSource,
+  type XCTestFrameSource,
+} from "./xctest-capture.js";
+import { iosSnapshot } from "./screen-elements.js";
 import {
   createIosPreviewAdapter,
   type IosPreviewPathGateway,
@@ -31,6 +36,8 @@ export interface PreparedIosInput {
   signal?: AbortSignal;
   /** The running helper's own view of this simulator's screen, when it offers one. */
   frames?: XCTestFrameSource;
+  /** The running helper's accessibility tree for the front app. */
+  elements?: XCTestElementSource;
 }
 
 /** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
@@ -558,6 +565,21 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           screen.width = frame.width;
           screen.height = frame.height;
           return frame;
+        }),
+      describe: ({
+        session,
+      }: Parameters<NonNullable<NativePreviewResolvedTarget["describe"]>>[0]) =>
+        tracked(async () => {
+          const source = preparedInput?.elements;
+          if (!source) throw new Error("IOS_XCTEST_ELEMENTS_UNAVAILABLE");
+          session.assertAuthorized("frame");
+          const owned = async () =>
+            !signal.aborted && options.authorize() && (await target.verifyOwnedTarget(signal));
+          if (!(await owned())) throw new Error("NATIVE_TARGET_DENIED");
+          const helper = await source(session.signal);
+          session.assertAuthorized("frame");
+          if (!(await owned())) throw new Error("NATIVE_TARGET_DENIED");
+          return iosSnapshot(helper, { width: screen.width, height: screen.height });
         }),
       input: ({
         session,

@@ -10,6 +10,7 @@ final class AmblePreviewTests: XCTestCase {
     private var ipcURL: URL!
     private var sequence: Int64 = -1
     private var captureSequence: Int64 = -1
+    private var elementsSequence: Int64 = -1
     private var screenSizes: [Int: CGSize] = [:]
     private var lastScreen = 0
     #if !os(watchOS)
@@ -57,6 +58,10 @@ final class AmblePreviewTests: XCTestCase {
                 try writeJSON(capture(request), name: "capture-response.json")
                 lastRequest = Date()
             }
+            if let request = try readRequest("elements-request.json") {
+                try writeJSON(elements(request), name: "elements-response.json")
+                lastRequest = Date()
+            }
             // Answer quickly while someone is watching or typing; rest when nobody is.
             let resting = Date().timeIntervalSince(lastRequest) > 2
             RunLoop.current.run(until: Date().addingTimeInterval(resting ? 0.05 : 0.005))
@@ -77,6 +82,57 @@ final class AmblePreviewTests: XCTestCase {
             return ["token": token, "sequence": captureSequence, "ok": true]
         } catch {
             return ["token": token, "sequence": captureSequence, "ok": false]
+        }
+    }
+
+    // The front app's accessibility tree, flattened: named or actionable elements with their frames
+    // in points relative to the app. One snapshot call reads the whole tree at once.
+    private func elements(_ request: [String: Any]) -> [String: Any] {
+        guard constantTimeEqual(request["token"] as? String ?? "", token),
+              let next = request["sequence"] as? NSNumber, CFGetTypeID(next) == CFNumberGetTypeID(),
+              next.doubleValue.rounded() == next.doubleValue, next.doubleValue <= 9_007_199_254_740_991,
+              next.int64Value > elementsSequence else {
+            return ["token": token, "sequence": elementsSequence, "ok": false]
+        }
+        elementsSequence = next.int64Value
+        do {
+            let root = try front.snapshot()
+            let origin = root.frame.origin
+            let limit = 250
+            var found: [[String: Any]] = []
+            var truncated = false
+            let actionable: Set<XCUIElement.ElementType> = [
+                .button, .link, .textField, .secureTextField, .textView, .searchField, .switch,
+                .toggle, .slider, .cell, .tab, .segmentedControl, .checkBox, .picker, .stepper, .menuItem,
+            ]
+            func walk(_ node: XCUIElementSnapshot) {
+                if truncated { return }
+                let frame = node.frame
+                let name = node.label.isEmpty ? (node.title.isEmpty ? "" : node.title) : node.label
+                let value = (node.value as? String) ?? ""
+                let interactive = actionable.contains(node.elementType)
+                if frame.width > 0, frame.height > 0, node.elementType != .application, node.elementType != .window,
+                   !name.isEmpty || !node.identifier.isEmpty || !value.isEmpty || interactive {
+                    if found.count >= limit { truncated = true; return }
+                    var item: [String: Any] = [
+                        "role": String(describing: node.elementType).replacingOccurrences(of: "XCUIElementType", with: ""),
+                        "x": frame.minX - origin.x, "y": frame.minY - origin.y, "w": frame.width, "h": frame.height,
+                        "enabled": node.isEnabled, "interactive": interactive,
+                    ]
+                    if !name.isEmpty { item["label"] = String(name.prefix(200)) }
+                    if !node.identifier.isEmpty { item["id"] = String(node.identifier.prefix(200)) }
+                    if !value.isEmpty { item["value"] = String(value.prefix(200)) }
+                    if node.hasFocus { item["focused"] = true }
+                    found.append(item)
+                }
+                for child in node.children { walk(child) }
+            }
+            walk(root)
+            return ["token": token, "sequence": elementsSequence, "ok": true,
+                    "width": root.frame.width, "height": root.frame.height,
+                    "truncated": truncated, "elements": found]
+        } catch {
+            return ["token": token, "sequence": elementsSequence, "ok": false]
         }
     }
 
