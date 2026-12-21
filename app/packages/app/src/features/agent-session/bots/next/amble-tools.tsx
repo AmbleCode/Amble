@@ -171,6 +171,7 @@ export function AmbleTools({
           openBot={openBot}
           restoreBot={restoreBot}
           openMemories={openMemories}
+          openRoutines={openRoutines}
           loadSchedules={loadBotsSchedules}
           loadMemories={loadBotsMemories}
           personFacts={PERSON_FACTS_PORT}

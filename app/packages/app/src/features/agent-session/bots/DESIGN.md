@@ -78,16 +78,18 @@ Bots has three places. Put new things where they belong instead of adding a four
 Wherever they are listed (a Bot panel, Bots settings, docs), they keep this order. A list shows one
 only when there is something to set.
 
-| #   | Name          | Holds                                                                                    | This Bot                  | Every Bot                  |
-| --- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------- | -------------------------- |
-| 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                   |
-| 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity       |
-| 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research        |
-| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning          |
-| 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections |
-| 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings              |
-| 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings              |
-| 8   | Activity      | Everything allowed, refused and failed                                                   | Bot panel                 | Bots settings              |
+| #   | Name          | Holds                                                                                    | This Bot                  | Every Bot                                                     |
+| --- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------- |
+| 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                                                      |
+| 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity (read only, links to the Bot's Routines) |
+| 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research                                           |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning                                             |
+| 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections                                    |
+| 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings                                                 |
+| 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings                                                 |
+| 8   | Activity      | Everything allowed, refused and failed                                                   | Bot panel                 | Bots settings                                                 |
+
+Each thing has one place where it is changed: the Bot panel. The "Every Bot" pages only read across Bots and link to that place (owner, 2026-12-21).
 
 "Goal", "check-in" and "responsibility" stay as words in a routine's row and in a Bot's replies.
 They are not separate places.
