@@ -210,7 +210,8 @@ export async function npmPublicationRecorder(manifestFile, sourceCommit) {
 function runNpm(args) {
   const result = spawnSync(process.execPath, [npmCliPath(), ...args], {
     stdio: 'inherit',
-    timeout: 120_000,
+    // The server archive is tens of megabytes; the registry can take minutes to accept it.
+    timeout: 900_000,
   });
   assert.equal(result.status, 0, 'npm publication failed; inspect npm output before retrying.');
 }
