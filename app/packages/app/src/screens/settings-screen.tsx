@@ -1489,19 +1489,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
   },
-  aboutUpdateProgressTrack: {
-    marginTop: theme.spacing[2],
-    height: 4,
-    maxWidth: 260,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.surface3,
-    overflow: "hidden",
-  },
-  aboutUpdateProgressFill: {
-    height: "100%",
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.accent,
-  },
   placeholder: {
     flex: 1,
     alignItems: "center",

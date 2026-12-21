@@ -30,6 +30,7 @@ import { EditorSection } from "@/screens/settings/editor-section";
 import { FilesSection } from "@/screens/settings/files-section";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Switch } from "@/components/ui/switch";
 import { CommunityLinks } from "@/components/community-links";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -739,25 +740,6 @@ function getUpdateConfirmDialogCopy(t: TFunction, isUpdateReady: boolean) {
   };
 }
 
-function DesktopUpdateProgressBar({ percent }: { percent: number }) {
-  const accessibilityValue = useMemo(() => ({ min: 0, max: 100, now: percent }), [percent]);
-  const fillStyle = useMemo(
-    () => [styles.aboutUpdateProgressFill, { width: `${percent}%` as const }],
-    [percent],
-  );
-
-  return (
-    <View
-      style={styles.aboutUpdateProgressTrack}
-      accessibilityRole="progressbar"
-      accessibilityValue={accessibilityValue}
-      testID="settings-about-update-progress"
-    >
-      <View style={fillStyle} />
-    </View>
-  );
-}
-
 function DesktopAppUpdateRow() {
   const { t } = useTranslation();
   const {
@@ -871,7 +853,11 @@ function DesktopAppUpdateRow() {
               })}
             </Text>
           ) : null}
-          {downloadPercent !== null ? <DesktopUpdateProgressBar percent={downloadPercent} /> : null}
+          {downloadPercent !== null ? <ProgressBar
+              percent={downloadPercent}
+              style={styles.aboutUpdateProgress}
+              testID="settings-about-update-progress"
+            /> : null}
           {errorMessage ? <Text style={styles.aboutErrorText}>{errorMessage}</Text> : null}
         </View>
         <View style={styles.aboutUpdateActions}>
@@ -1252,18 +1238,9 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
   },
-  aboutUpdateProgressTrack: {
+  aboutUpdateProgress: {
     marginTop: theme.spacing[2],
-    height: 4,
     maxWidth: 260,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.surface3,
-    overflow: "hidden",
-  },
-  aboutUpdateProgressFill: {
-    height: "100%",
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.accent,
   },
   placeholder: {
     flex: 1,

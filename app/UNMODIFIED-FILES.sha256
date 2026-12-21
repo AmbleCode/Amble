@@ -1152,6 +1152,8 @@ b8df076a630e976a2d3b6f3a2b535d204b5a8a85b52f2dec638700cd1a5d1092  app/packages/a
 1a5224302558fe908def114c588a87f4007d7d129cfecc1391f86aa033cd1c72  app/packages/app/src/components/ui/press-highlight.fill.ts
 ee1566adca2e21e190ccdb53d2a6e05149431e20e9af7e43bb59782696756799  app/packages/app/src/components/ui/press-highlight.native.tsx
 b0156b719a7409d7fc2487fc514ac428f80cf79d3e1a47ceb8cdc49608cc1e2e  app/packages/app/src/components/ui/press-highlight.tsx
+37c3ff564af292447d9fc1db1fbbd9f310f4193fc7832d067a97c1a20e4e4575  app/packages/app/src/components/ui/progress-bar.browser.test.tsx
+79082937ee2c7942ced50c8f44c921db2409aad264afcd963a8356075f8f5a2e  app/packages/app/src/components/ui/progress-bar.tsx
 efe882e4397c2e04f3142ab3b7848d820142bace5018edfa46d3b2374438053c  app/packages/app/src/components/ui/scroll-reveal.test.ts
 0af52579b822b08d33e809748308eafa2cba170d5662de02d14ebff06a193467  app/packages/app/src/components/ui/scroll-reveal.ts
 af79b5fc7d28b3287870a3c702b094b401349abde28027eae635c6c3b4f418a7  app/packages/app/src/components/ui/scroll-view.tsx
@@ -1348,7 +1350,6 @@ d89c874002961c235bebd1e01e3e721a9222570a6dfd56967dc790c69129595c  app/packages/a
 b23b6fa7f800f2101093bcea05a3f90cb85c2abebbed6517aca05d1e7da32f1c  app/packages/app/src/desktop/updates/resolve-update-callout.test.ts
 2b1a407959b216925543a752c3db98b9a02f5607b7c903f456365647a968b771  app/packages/app/src/desktop/updates/resolve-update-callout.ts
 4431f7ace104909d0eed915978540902966c9a08689bed5d48e230165ed5e806  app/packages/app/src/desktop/updates/test-utils/fake-desktop-app-updater-port.ts
-d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/app/src/desktop/updates/update-callout-source.tsx
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
 97b3782d912256eeb0e4fd15dde5dc8ed75dd611e1c7f4ee8d21685f6a13c882  app/packages/app/src/devices/tailscale-hint.test.ts

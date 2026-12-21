@@ -738,6 +738,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/updates/desktop-updates.test.ts`
 - `packages/app/src/desktop/updates/desktop-updates.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
+- `packages/app/src/desktop/updates/update-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
 - `packages/app/src/devices/client-info.native.ts`
 - `packages/app/src/devices/client-info.ts`
