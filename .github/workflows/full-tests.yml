@@ -33,6 +33,10 @@ env:
   # The Playwright end-to-end specs (app/packages/app/e2e/browser, project "browser") run in their
   # own jobs: each starts Metro once and one isolated daemon per Playwright worker.
   APP_E2E_SHARDS: "6"
+  # The runners have no session bus. Chromium then writes "disabled:" into this variable while it
+  # starts, racing libdbus reading the environment on another thread, and now and then dies with
+  # SIGSEGV before the first test. Set before launch, it has nothing to write.
+  DBUS_SESSION_BUS_ADDRESS: "disabled:"
 
 jobs:
   suite:
@@ -133,7 +137,12 @@ jobs:
           || startsWith(matrix.suite, 'app-e2e') || startsWith(matrix.suite, 'app-unit')
           || matrix.suite == 'vscode' || matrix.suite == 'desktop')
         working-directory: app/packages/app
-        run: npx --no-install playwright install --with-deps chromium
+        # The runner image lists Microsoft's apt repository, which nothing here installs from. When
+        # it answers 403, apt-get update fails and takes the browser install with it.
+        run: |
+          set -euo pipefail
+          { grep -rl 'packages\.microsoft\.com' /etc/apt/sources.list.d || true; } | xargs -r sudo rm -f
+          npx --no-install playwright install --with-deps chromium
       # The end-to-end suites start Metro on an empty transform cache, and compiling the web bundle
       # from nothing takes as long as the warm-up allows one request to take, so whether a shard ran
       # any test depended on runner speed. Metro keys entries by file content, so an older cache is

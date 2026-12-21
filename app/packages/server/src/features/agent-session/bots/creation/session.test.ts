@@ -65,7 +65,8 @@ const intent: BotCreationIntent = {
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0))
+    rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 async function fixture(
