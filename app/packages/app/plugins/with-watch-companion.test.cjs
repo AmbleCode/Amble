@@ -119,6 +119,22 @@ test("keeps Debug/production identities separate and updates versions without du
   );
 });
 
+test("keeps its own privacy manifest when another extension already references that file name", () => {
+  const project = projectFixture();
+  // The share extension adds a PrivacyInfo.xcprivacy to the project before the watch app does.
+  project.addFile("PrivacyInfo.xcprivacy", project.getFirstProject().firstProject.mainGroup);
+  const watch = configureWatchTarget(project, options);
+  const references = Object.values(project.pbxFileReferenceSection()).filter(
+    (entry) => entry && String(entry.path).replaceAll('"', "") === "PrivacyInfo.xcprivacy",
+  );
+  assert.equal(references.length >= 2, true);
+  const phase = project.pbxResourcesBuildPhaseObj(watch);
+  assert.equal(
+    phase.files.some((entry) => entry.comment.startsWith("PrivacyInfo.xcprivacy")),
+    true,
+  );
+});
+
 test("refuses to replace a pre-existing target it does not own", () => {
   const project = projectFixture();
   project.addTarget("AmbleWatch", "application", "AmbleWatch", "other.identifier");
