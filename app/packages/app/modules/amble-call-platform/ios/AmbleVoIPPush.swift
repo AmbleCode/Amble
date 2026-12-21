@@ -59,7 +59,7 @@ final class AmbleVoIPPush: NSObject {
     let sentAt: Date?
 
     static func parse(_ raw: [AnyHashable: Any]) -> IncomingCall? {
-      let payload = (raw["data"] as? [String: Any]) ?? raw
+      let payload = (raw["data"] as? [AnyHashable: Any]) ?? raw
       guard
         let requestId = payload["requestId"] as? String,
         requestId.count >= 8, requestId.count <= 64,

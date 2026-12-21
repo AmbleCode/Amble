@@ -215,6 +215,7 @@ final class AmbleCarPlay {
     preferences.choosesChatFirst ? .chats : .talk
   }
 
+  @MainActor
   private func driverSelected(_ selected: CPTemplate) {
     guard let home,
       let tab = CarPlayHomeTab.allCases.first(where: { home.list(for: $0) === selected })
@@ -378,12 +379,16 @@ final class AmbleCarPlay {
 
   // MARK: - Handlers
 
+  @MainActor
   private func makeVoiceHandlers() -> CarPlayVoiceActionHandlers {
     let generation = connectionGeneration
-    func fenced(_ action: @escaping (AmbleCarPlay) -> Void) -> () -> Void {
+    // CarPlay delivers button taps on the main thread.
+    func fenced(_ action: @escaping @MainActor (AmbleCarPlay) -> Void) -> () -> Void {
       { [weak self] in
-        guard let self, self.isCurrent(generation) else { return }
-        action(self)
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          action(self)
+        }
       }
     }
     return CarPlayVoiceActionHandlers(
@@ -395,16 +400,21 @@ final class AmbleCarPlay {
     )
   }
 
+  @MainActor
   private func makeBrowseHandlers() -> CarPlayBrowseHandlers {
     let generation = connectionGeneration
     return CarPlayBrowseHandlers(
       openChat: { [weak self] chat in
-        guard let self, self.isCurrent(generation) else { return }
-        self.openChat(chat)
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.openChat(chat)
+        }
       },
       newCall: { [weak self] in
-        guard let self, self.isCurrent(generation) else { return }
-        self.newCall()
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.newCall()
+        }
       },
       selectBot: { [weak self] botId in
         guard let self, self.isCurrent(generation) else { return }
@@ -464,7 +474,8 @@ final class AmbleCarPlay {
     if isBrowsing {
       if let tab {
         selectedTab = tab
-        home.tabBar.select(home.list(for: tab))
+        // Selecting a tab from the app needs iOS 17; earlier systems keep the driver's tab.
+        if #available(iOS 17.0, *) { home.tabBar.select(home.list(for: tab)) }
       }
       return
     }
@@ -509,7 +520,7 @@ final class AmbleCarPlay {
       guard self.isBrowsing, self.selectedTab == tab, self.home?.tabBar === home.tabBar else {
         return
       }
-      home.tabBar.select(home.list(for: tab))
+      if #available(iOS 17.0, *) { home.tabBar.select(home.list(for: tab)) }
     }
   }
 
