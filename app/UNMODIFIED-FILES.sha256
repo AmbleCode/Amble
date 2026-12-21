@@ -4879,7 +4879,7 @@ b539946e7bc20e8cef84aca674634ed7a787e25bedfbd8abc3b335e473e55e39  app/packages/s
 b3650fd6fa26051713b7d2b129bc0fbe1c0932196e186ef5c6625c6713ec8ad5  app/packages/server/src/utils/checkout-git-identity.test.ts
 a5adcfce172946414fb2bcebb72e740e13ade98c9a39fc659fc76c2d067957d7  app/packages/server/src/utils/checkout-git-ref-derived.test.ts
 6aa44cd6f6f26484ebe966a44550f81135897ea96687ab0485a84647f3f6d92b  app/packages/server/src/utils/checkout-git.commit-file-diff.test.ts
-c6672f5018561782b2f3c73da6ed96cff40704abd87ab95288923403acaf7af6  app/packages/server/src/utils/checkout-git.commits.test.ts
+4979ef6ffe637dd0dfdcd08f32299935bace3c7a2ba33a5346d5cd75a37eaf4f  app/packages/server/src/utils/checkout-git.commits.test.ts
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts
 df40e77f0c922dc6b60866e7a9c0a0abe5258d9e231e73787d7cc1b70b0c85f2  app/packages/server/src/utils/checkout-read-session.ts
 dce43a14be5dc93814dc9f083953412a41c56e412dbcf6bb11329f31a394796f  app/packages/server/src/utils/git-file-contents.test.ts
