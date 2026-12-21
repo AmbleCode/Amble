@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import { ar } from "@/features/navigation/i18n-overlay/locales/ar";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
@@ -11,6 +12,11 @@ import { ko } from "@/features/navigation/i18n-overlay/locales/ko";
 import { ptBR } from "@/features/navigation/i18n-overlay/locales/pt-BR";
 import { ru } from "@/features/navigation/i18n-overlay/locales/ru";
 import { zhCN } from "@/features/navigation/i18n-overlay/locales/zh-CN";
+
+const locales = { ar, es, fr, ja, ko, "pt-BR": ptBR, ru, "zh-CN": zhCN } satisfies Record<
+  Exclude<SupportedLocale, "en">,
+  unknown
+>;
 
 function flattenKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
@@ -39,7 +45,9 @@ function canonicalKeys(value: unknown): string[] {
     ...new Set(
       keys.map((key) => {
         const baseKey = key.replace(pluralSuffixPattern, "");
-        return baseKey !== key && keySet.has(baseKey) ? baseKey : key;
+        return baseKey !== key && (keySet.has(baseKey) || keySet.has(`${baseKey}_other`))
+          ? baseKey
+          : key;
       }),
     ),
   ].sort();
@@ -80,6 +88,32 @@ function findInterpolationMismatches(resource: unknown): string[] {
       ? []
       : [`${key}: ${expected.join(", ")} -> ${actual.join(", ")}`];
   });
+}
+
+// The plural forms a language uses for the counts 0 to 120 that an English counted string lacks.
+// i18next falls back to English for a count whose form is missing.
+function findMissingPluralForms(locale: string, resource: unknown): string[] {
+  const keys = new Set(flattenKeys(resource));
+  const rules = new Intl.PluralRules(locale);
+  const categories = new Set<string>();
+  for (let count = 0; count <= 120; count++) {
+    categories.add(rules.select(count));
+  }
+
+  const missing: string[] = [];
+  for (const englishKey of flattenKeys(en)) {
+    const key = englishKey.replace(pluralSuffixPattern, "");
+    if (key === englishKey || keys.has(key)) {
+      continue;
+    }
+    for (const category of categories) {
+      const form = `${locale} ${key}_${category}`;
+      if (!keys.has(`${key}_${category}`) && !missing.includes(form)) {
+        missing.push(form);
+      }
+    }
+  }
+  return missing;
 }
 
 const appSourceRoot = join(__dirname, "..");
@@ -185,6 +219,34 @@ describe("translation resources", () => {
     for (const key of arabicProviderUsagePluralKeys) {
       for (const suffix of arabicPluralSuffixes) {
         expect(arabicStrings[`${key}_${suffix}`]).toBeTypeOf("string");
+      }
+    }
+  });
+
+  it("resolves all Arabic and Russian plural forms for project and label counts", async () => {
+    const i18n = createInstance();
+    await i18n.init({
+      compatibilityJSON: "v4",
+      fallbackLng: "en",
+      resources: {
+        en: { translation: en },
+        ar: { translation: ar },
+        ru: { translation: ru },
+      },
+    });
+    const keys = [
+      "workspaceLabels.manage.deleteMessage",
+      "onboarding.setup.steps.projects.suggestions.addSelected",
+    ] as const;
+    const english = i18n.getFixedT("en");
+    const arabic = i18n.getFixedT("ar");
+    const russian = i18n.getFixedT("ru");
+    for (const key of keys) {
+      for (let count = 0; count <= 120; count++) {
+        expect(arabic(key, { count }), `ar ${key} ${count}`).not.toBe(english(key, { count }));
+        expect(arabic(key, { count }), `ar ${key} ${count}`).toMatch(/[\u0600-\u06FF]/);
+        expect(russian(key, { count }), `ru ${key} ${count}`).not.toBe(english(key, { count }));
+        expect(russian(key, { count }), `ru ${key} ${count}`).toMatch(/[\u0400-\u04FF]/);
       }
     }
   });
