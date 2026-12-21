@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { it, expect, vi } from "vitest";
