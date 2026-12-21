@@ -25,14 +25,12 @@ it("lets users scroll to the last settings option and select it", async ({ onTes
   const onValueChange = vi.fn();
   act(() =>
     root.render(
-      <>
-        <SettingsSelect
-          label="Listening language"
-          value="0"
-          options={options}
-          onValueChange={onValueChange}
-        />
-      </>,
+      <SettingsSelect
+        label="Listening language"
+        value="0"
+        options={options}
+        onValueChange={onValueChange}
+      />,
     ),
   );
   await page.getByRole("button", { name: "Listening language: Language 1" }).click();
