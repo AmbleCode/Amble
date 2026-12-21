@@ -266,12 +266,7 @@ export function BotsActivityPage({
       )}
       {rows.length ? (
         rows.map((row) => (
-          <BotActivityRow
-            key={row.dot.id}
-            {...row}
-            openBot={openBot}
-            openRoutines={openRoutines}
-          />
+          <BotActivityRow key={row.dot.id} {...row} openBot={openBot} openRoutines={openRoutines} />
         ))
       ) : (
         <Text style={styles.muted}>{t("No bots yet.")}</Text>
