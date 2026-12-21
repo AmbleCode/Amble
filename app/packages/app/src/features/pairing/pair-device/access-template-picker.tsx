@@ -114,9 +114,7 @@ export function AccessTemplatePicker({
           </>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={startNaming}>
-          {t("deviceList.template.save")}
-        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={startNaming}>{t("deviceList.template.save")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -125,7 +123,9 @@ export function AccessTemplatePicker({
 function templateName(template: AccessTemplate, t: (key: string) => string): string {
   if (!template.builtIn) return template.name;
   return t(
-    template.id === FULL_ACCESS_TEMPLATE_ID ? "deviceList.fullAccess" : "deviceList.template.viewer",
+    template.id === FULL_ACCESS_TEMPLATE_ID
+      ? "deviceList.fullAccess"
+      : "deviceList.template.viewer",
   );
 }
 
