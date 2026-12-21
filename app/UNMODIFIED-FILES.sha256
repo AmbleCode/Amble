@@ -4484,7 +4484,7 @@ e7615d6aba2b455f56e7692c1102650a04a5e5420889440adb287469ccbefd32  app/packages/s
 e21e964858e51fb9b6c800f917b746d5c76dd531e180802d34eb96cc3b27ceec  app/packages/server/src/server/daemon-e2e/daemon-shutdown.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
-2fd280dbf39a17e200d7d0a14b1bbeb1effcf4bd89f43e913d3749974b4bcc92  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
+410edf7886b6a07eed131ae57b0b30584fd5dda827b0f5696b168d260d18dc0f  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
 f3e73c071879465e8e004b154024f7351dd2377ea93d3753c53d9ac30f7ee1a9  app/packages/server/src/server/daemon-e2e/hoplite-fixture.cjs
 67cdc6791663045b0c1799204c3f7821cc69e70bb045414cd4660a8d8961abf7  app/packages/server/src/server/daemon-e2e/images.e2e.test.ts
 d2e3938916de44ece39692bd32d4efe139a5ae9e5dd95dfcb501ebfbdade7378  app/packages/server/src/server/daemon-e2e/live-preferences.e2e.test.ts
@@ -5120,9 +5120,10 @@ a21a1134bbc8660392351bb8b5e5bac09759e74ec5dcd1b4f9b5dc97631e23a9  app/plugins/fx
 9dacb0a0324f958fa6fbc270026526b2ad66ea5d2e01bded474546811218a316  app/plugins/goose-provider/icon.svg
 8715898ad7a74f2ed2c878d6a6ae54ece0e8f7524d41fb2d55ecfea267885f3f  app/plugins/goose-provider/index.server.ts
 415abe8b53e81bd7b0f181efeadf4371c1611c597a122518e939f3600194ec9d  app/plugins/goose-provider/paseo-plugin.json
-6dcac8e05d3bdfbfb46feb428daec636ffd0833891ac8bac702297cb1c76854e  app/plugins/goose-provider/server/models.test.ts
+931469589c130e7865d77774e2142b19aa168091599964404199e167a0683d52  app/plugins/goose-provider/server/catalog-cache-key.ts
+7d064c9943370f47b78a2aa07a515f2b503ea2bb5d5a02d0d9f8b9ff29bb5095  app/plugins/goose-provider/server/models.test.ts
 9dd7afe7bb13827d9df8edae3f0b22f3edb437e7b67f6370d099d679179f8c7a  app/plugins/goose-provider/server/models.ts
-71a4b843899d30bd6037cd59687ceff06f5bd9a50c19d5c107ee1d1c493ee9f3  app/plugins/goose-provider/server/provider.ts
+a5a5159b35c460dbae9f97fc9ba302b8b82508c8215d24393b5ea9e8be72aeb5  app/plugins/goose-provider/server/provider.ts
 f8770a0f11e957dd7dfdfb8e901dd8cd2d733539371c4eb5ae6907555a3211b1  app/plugins/grok-usage-source/icon.svg
 458ce5feb737cc37cc08a9c1ef314521cd9765cc59e4eec7b1bf2c71f2e1ad57  app/plugins/grok-usage-source/index.server.ts
 577bf4224349b40bac80ebc768e292271e9f60a06eb581622bbbe5170379a695  app/plugins/grok-usage-source/server/usage.test.ts
