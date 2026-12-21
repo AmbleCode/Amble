@@ -2297,6 +2297,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`
+- `packages/server/src/server/web-ui.test.ts`
+- `packages/server/src/server/web-ui.ts`
 - `packages/server/src/server/websocket-server.browser-tools.test.ts`
 - `packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts`
 - `packages/server/src/server/websocket-server.notifications.test.ts`

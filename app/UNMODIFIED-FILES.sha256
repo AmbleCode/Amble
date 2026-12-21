@@ -4749,8 +4749,6 @@ cedc07f4e0637e235c33059376f71f9696f698be2c619edc44293abc9e2f4bfc  app/packages/s
 22cba162d7ba484f51a0d5e2c3ba462ab6f2bd768e64940467e9ef1b0365d427  app/packages/server/src/server/voice-types.ts
 db3ce4057e6bf9df00e8e5b9e94bfd0a7671e497868ca293b23bc428b638178a  app/packages/server/src/server/watcher-liveness-canary.test.ts
 8e447ae918121b1d687123ec0cf136ac17090f79b9c173ef6b93793188d6c865  app/packages/server/src/server/watcher-liveness-canary.ts
-ac94b74c39441f5c94c9724178c7b3bd8e38d26b6beab01f395b587403eb6643  app/packages/server/src/server/web-ui.test.ts
-52669b91b5b5b0afc0f2cfc3de206003460066ace856d7b1a104f346e0aedb22  app/packages/server/src/server/web-ui.ts
 5c005b8f8dd230079c00c3e9e7a4a37cc1ab74c9450f0360eb4edb740a37cc5a  app/packages/server/src/server/websocket-server.file-transfer.e2e.test.ts
 014485571f6496f7a82c8b4d8d803658220d7827fdd23f19ee3600fbf8278016  app/packages/server/src/server/websocket-server.liveness.e2e.test.ts
 400c0d5bc0318350643adbbd88e2518a2c03ec238ed73225007eda8a0160e177  app/packages/server/src/server/websocket-server.origin.test.ts
