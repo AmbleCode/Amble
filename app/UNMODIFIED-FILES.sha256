@@ -4624,7 +4624,7 @@ cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/s
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
-81077b1c8c7357eb2e7da0fa0f047958c7743039696f30a2513d06e8b3020642  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
+c8afd7b24b399bf6545d5b427e7e21c46a8adfbde28cd5ec73e30147ab8b834a  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
 572a4c2eabb8b6baea9682443d47523aaf9447ceeb46863ea2c133d2cc675a9e  app/packages/server/src/server/plugins/plugin-subscriptions.perf.e2e.test.ts
 16b7eb7403fe96194a2072fe84e85978b0df02ca88a187dde5183814107ed0d6  app/packages/server/src/server/plugins/preparation.ts
 d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/server/src/server/plugins/provider-icon.test.ts
