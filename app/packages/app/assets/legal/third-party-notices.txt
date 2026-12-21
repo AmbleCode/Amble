@@ -1187,6 +1187,17 @@ License, Version 2.0.
 
 
 ==============================================================================
+Rakazo (adapted server modules) — Apache-2.0
+Copyright 2026 Rakazo contributors
+Source: https://github.com/elie222/rakazo
+Modules under app/packages/server/src/features/ (space availability, Bot memory,
+Bot computer home, credential vault, routine watch, lazy tools, data plugin and
+approval policy) are adapted from Rakazo and changed by Amble. The licence text is
+in legal/licenses/rakazo-Apache-2.0.txt and is the Apache License, Version 2.0.
+Rakazo's NOTICE file is kept in legal/licenses/rakazo-NOTICE.txt.
+
+
+==============================================================================
 PACKAGES WHOSE LICENCE TEXT THE DEPENDENCY INVENTORY DOES NOT CARRY, AND LATER ADDITIONS
 
 These notices add to the generated dependency attribution. Versions are those in
