@@ -2057,6 +2057,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/checkout-ship.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-finish-notification-background-wake.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-steer-finish.real.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/cli-logs-follow.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/daemon-restart-resume.e2e.test.ts`
