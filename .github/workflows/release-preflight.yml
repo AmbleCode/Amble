@@ -18,6 +18,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  version:
+    name: Whether this version is already released
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      released: ${{ steps.released.outputs.released }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: released
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./app/packages/app/amble-version.json').version")"
+          if git rev-parse -q --verify "refs/tags/desktop-v$version" >/dev/null; then released=true; else released=false; fi
+          echo "released=$released" >> "$GITHUB_OUTPUT"
+
   inputs:
     name: Versions, store counter and add-on downloads
     if: github.repository == 'AmbleCode/Amble'
@@ -31,6 +51,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # The add-on metadata reader loads TypeScript from the app workspace.
+      - name: Install the locked app dependencies
+        working-directory: app
+        run: |
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
       - name: Require aligned versions
         run: node scripts/bump-foundation-version.mjs --check
       - name: Require a Play counter above the previous release
@@ -47,13 +75,16 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./app/packages/app/amble-version.json').version")"
           node scripts/check-built-extension-catalog.mjs
+          python3 -B scripts/built-extension-delivery/test_delivery.py
+          python3 -B scripts/built-extension-delivery/test_release.py
           python3 -B scripts/built-extension-delivery/release.py prepare --version "$version" --output "$RUNNER_TEMP/extensions"
           python3 -B scripts/built-extension-delivery/release.py check --version "$version" --prepared "$RUNNER_TEMP/extensions"
       - name: Test the release scripts
-        run: node --test scripts/mobile-release.test.mjs scripts/android-release-preflight.test.mjs
+        run: node --test scripts/mobile-release.test.mjs scripts/android-release-preflight.test.mjs scripts/foundation-distribution.test.mjs
 
   packages:
     name: npm and VS Code dry run
+    needs: version
     if: github.repository == 'AmbleCode/Amble'
     permissions:
       contents: read
@@ -61,6 +92,9 @@ jobs:
     uses: ./.github/workflows/foundation-distribution-artifacts.yml
     with:
       publish: false
+      # A published version cannot be rebuilt byte for byte, so npm is only
+      # checked while the version is still unreleased.
+      npm: ${{ needs.version.outputs.released != 'true' }}
 
   ios:
     name: iOS native build, unsigned
