@@ -21,7 +21,6 @@ import { SavedCheckoutVault } from "@/features/connections/service-connections/s
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
-import { selectBotsLocation } from "../model";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsRuntimeSettings } from "../runtime-settings";
@@ -105,11 +104,6 @@ function ComputerBotsSettings({
   const [openDot, setOpenDot] = useState(typeof params.bot === "string" ? params.bot : null);
   const close = useCallback(() => setOpenDot(null), []);
   const openBots = useCallback(() => router.push("/dots"), []);
-  const openBot = useCallback((dotId: string) => {
-    setOpenDot(null);
-    dotsRepository.change((current) => selectBotsLocation(current, { dotId }));
-    router.push("/dots");
-  }, []);
   const { data, ready } = snapshot;
   const access = availability === "ready" ? state.access : null;
   const rows = useMemo(() => botSettingsRows({ data, serverId, access }), [data, serverId, access]);
@@ -195,7 +189,6 @@ function ComputerBotsSettings({
           availability={availability}
           state={state}
           model={model}
-          onOpenBot={openBot}
           onClose={close}
         />
       ) : null}
