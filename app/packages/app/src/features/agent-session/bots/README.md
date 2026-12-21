@@ -94,10 +94,10 @@ tooltip beside the bot so the mascot remains centered.
 The 0.2.4 settings pane in `dot-home.tsx` orders one Bot's settings from who the Bot is
 to what it may use: **This Bot** (look, name, title, role and instructions, appearance),
 **Status**, **Permissions** (the capability switches, Computer rules and Bot connections),
-**Where it runs** (Models & profiles and Computer), **What it works on** (Spaces, projects
+**Where it runs** (Computer; the model and profile are chosen in the composer), **What it works on** (Spaces, projects
 and Memories & research), **When it runs without you**, **How it speaks** (Voice) and
 **Chats and schedules**, then the Manage card (pinned, hidden, duplicate and reset where
-the host has it). Each closed row says what is set inside it: the model or profile, the
+the host has it). Each closed row says what is set inside it: the
 computer, the default Space and how many are allowed, the voice state, and the connection
 host with whether a key is set (`settings/summaries.ts`, `settings/summaries.test.ts`). The pane
 uses its own background and draws cards only around settings that belong together
