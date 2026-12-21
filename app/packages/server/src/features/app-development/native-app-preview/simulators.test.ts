@@ -64,3 +64,55 @@ describe("simulator control", () => {
     expect(f.launch).not.toHaveBeenCalled();
   });
 });
+
+describe("simulator settings", () => {
+  it("changes an iOS simulator's appearance, text size and permissions with fixed commands", async () => {
+    const f = setup("Booted");
+    await f.control.apply(`ios:${UDID}`, { kind: "appearance", value: "dark" });
+    await f.control.apply(`ios:${UDID}`, { kind: "textSize", value: 6 });
+    await f.control.apply(`ios:${UDID}`, {
+      kind: "permission",
+      app: "com.example.app",
+      permission: "photos",
+      grant: true,
+    });
+    expect(f.run).toHaveBeenCalledWith("xcrun", ["simctl", "ui", UDID, "appearance", "dark"]);
+    expect(f.run).toHaveBeenCalledWith("xcrun", [
+      "simctl",
+      "ui",
+      UDID,
+      "content_size",
+      "extra-extra-extra-large",
+    ]);
+    expect(f.run).toHaveBeenCalledWith("xcrun", [
+      "simctl",
+      "privacy",
+      UDID,
+      "grant",
+      "photos",
+      "com.example.app",
+    ]);
+  });
+
+  it("refuses a device that is off or was not listed, and settings the platform lacks", async () => {
+    const off = setup();
+    await expect(
+      off.control.apply(`ios:${UDID}`, { kind: "appearance", value: "dark" }),
+    ).rejects.toThrow("NATIVE_TARGET_DENIED");
+    const on = setup("Booted");
+    await expect(
+      on.control.apply("avd:--wipe-data", { kind: "appearance", value: "dark" }),
+    ).rejects.toThrow("NATIVE_TARGET_DENIED");
+    await expect(
+      on.control.apply(`ios:${UDID}`, { kind: "airplane", value: true }),
+    ).rejects.toThrow("Only Android");
+    await expect(
+      on.control.apply(`ios:${UDID}`, {
+        kind: "permission",
+        app: "com.example.app",
+        permission: "camera",
+        grant: true,
+      }),
+    ).rejects.toThrow("cannot set camera");
+  });
+});

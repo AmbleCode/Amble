@@ -477,6 +477,60 @@ export const NativePreviewStateSchema = z
     buildTimeline: NativeBuildTimelineSchema.optional(),
   })
   .strict();
+/** Text sizes, smallest to largest; each platform maps a step to its own value. */
+export const NATIVE_SIMULATOR_TEXT_SIZES = 7;
+export const NATIVE_SIMULATOR_PERMISSIONS = [
+  "location",
+  "camera",
+  "microphone",
+  "photos",
+  "contacts",
+  "calendar",
+  "notifications",
+] as const;
+/** One setting a tester flips on a running device, as its Settings app would. */
+export const NativeSimulatorSettingSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("appearance"), value: z.enum(["light", "dark"]) }).strict(),
+  z
+    .object({
+      kind: z.literal("textSize"),
+      value: z
+        .number()
+        .int()
+        .min(0)
+        .max(NATIVE_SIMULATOR_TEXT_SIZES - 1),
+    })
+    .strict(),
+  /** iOS only. */
+  z.object({ kind: z.literal("contrast"), value: z.boolean() }).strict(),
+  /** Android only. */
+  z.object({ kind: z.literal("airplane"), value: z.boolean() }).strict(),
+  z
+    .object({
+      kind: z.literal("location"),
+      value: z
+        .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
+        .strict()
+        .nullable(),
+    })
+    .strict(),
+  /** A web page or a deep link into an app. */
+  z
+    .object({
+      kind: z.literal("openUrl"),
+      url: z.string().regex(/^[A-Za-z][A-Za-z0-9+.-]*:[^\s'"`$\\]{1,2000}$/u),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("permission"),
+      app: z.string().regex(/^[A-Za-z0-9_][A-Za-z0-9._]{0,199}$/u),
+      permission: z.enum(NATIVE_SIMULATOR_PERMISSIONS),
+      grant: z.boolean(),
+    })
+    .strict(),
+]);
+export type NativeSimulatorSetting = z.infer<typeof NativeSimulatorSettingSchema>;
 export const NativePreviewControlRequestSchema = z
   .object({
     type: z.literal("native.preview.control.request"),
@@ -501,6 +555,13 @@ export const NativePreviewControlRequestSchema = z
       z.object({ kind: z.literal("project-cancel") }).strict(),
       z.object({ kind: z.literal("devices") }).strict(),
       z.object({ kind: z.literal("simulators") }).strict(),
+      z
+        .object({
+          kind: z.literal("simulator-setting"),
+          deviceId: boundedText,
+          change: NativeSimulatorSettingSchema,
+        })
+        .strict(),
       z
         .object({
           kind: z.literal("simulator-power"),
@@ -575,6 +636,8 @@ const successResult = z
       .optional(),
     devices: z.array(NativePreviewDeviceSchema).max(32).optional(),
     simulators: z.array(NativeSimulatorSchema).max(128).optional(),
+    /** What a simulator-setting change did, in a few words. */
+    applied: z.string().max(200).optional(),
   })
   .strict();
 export const NativePreviewControlResponseSchema = z

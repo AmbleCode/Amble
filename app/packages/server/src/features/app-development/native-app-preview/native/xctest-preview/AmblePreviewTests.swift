@@ -115,7 +115,7 @@ final class AmblePreviewTests: XCTestCase {
                    !name.isEmpty || !node.identifier.isEmpty || !value.isEmpty || interactive {
                     if found.count >= limit { truncated = true; return }
                     var item: [String: Any] = [
-                        "role": String(describing: node.elementType).replacingOccurrences(of: "XCUIElementType", with: ""),
+                        "type": node.elementType.rawValue,
                         "x": frame.minX - origin.x, "y": frame.minY - origin.y, "w": frame.width, "h": frame.height,
                         "enabled": node.isEnabled, "interactive": interactive,
                     ]

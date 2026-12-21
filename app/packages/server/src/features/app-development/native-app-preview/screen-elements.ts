@@ -40,7 +40,12 @@ export interface NativeScreenSnapshot {
 export function clip(value: string | undefined): string | undefined {
   if (!value) return undefined;
   // Strip control characters so app text cannot reshape the tool result.
-  const clean = value.replace(/[\u0000-\u001f\u007f]+/gu, " ").trim();
+  const clean = Array.from(value, (char) => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127 ? " " : char;
+  })
+    .join("")
+    .trim();
   if (!clean) return undefined;
   return clean.length > MAX_TEXT ? `${clean.slice(0, MAX_TEXT)}…` : clean;
 }
@@ -71,17 +76,48 @@ function unescapeXml(value: string): string {
   });
 }
 
+function attributesOf(source: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  for (const match of source.matchAll(/([\w:-]+)="([^"]*)"/gu))
+    attributes.set(match[1]!, unescapeXml(match[2]!));
+  return attributes;
+}
+
+/** One uiautomator node as an element, or null for layout with no name or action. */
+function androidElement(
+  attributes: Map<string, string>,
+  box: { left: number; top: number; w: number; h: number },
+  ref: number,
+): NativeScreenElement | null {
+  const label = clip(attributes.get("text")) ?? clip(attributes.get("content-desc"));
+  const id = clip(attributes.get("resource-id"));
+  const interactive =
+    ["clickable", "long-clickable", "checkable"].some((key) => attributes.get(key) === "true") ||
+    (attributes.get("class") ?? "").endsWith("EditText");
+  if (!label && !interactive) return null;
+  return {
+    ref,
+    role: clip(attributes.get("class")) ?? "View",
+    ...(label ? { label } : {}),
+    ...(id ? { id } : {}),
+    x: Math.round(box.left + box.w / 2),
+    y: Math.round(box.top + box.h / 2),
+    width: box.w,
+    height: box.h,
+    enabled: attributes.get("enabled") !== "false",
+    ...(attributes.get("focused") === "true" ? { focused: true } : {}),
+    interactive,
+  };
+}
+
 /** Reads `uiautomator dump` output. Nodes without a name or action are layout and are dropped. */
 export function parseAndroidHierarchy(xml: string): NativeScreenSnapshot {
-  const nodes = [...xml.matchAll(/<node\b([^>]*?)\/?>/gu)];
   let width = 0;
   let height = 0;
   const elements: NativeScreenElement[] = [];
   let truncated = false;
-  for (const node of nodes) {
-    const attributes = new Map<string, string>();
-    for (const match of (node[1] ?? "").matchAll(/([\w:-]+)="([^"]*)"/gu))
-      attributes.set(match[1]!, unescapeXml(match[2]!));
+  for (const node of xml.matchAll(/<node\b([^>]*?)\/?>/gu)) {
+    const attributes = attributesOf(node[1] ?? "");
     const bounds = /^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$/u.exec(attributes.get("bounds") ?? "");
     if (!bounds) continue;
     const [left, top, right, bottom] = bounds.slice(1).map(Number) as [
@@ -94,45 +130,117 @@ export function parseAndroidHierarchy(xml: string): NativeScreenSnapshot {
       width = right;
       height = bottom;
     }
-    const w = right - left;
-    const h = bottom - top;
-    if (w <= 0 || h <= 0) continue;
-    const label = clip(attributes.get("text")) ?? clip(attributes.get("content-desc"));
-    const id = clip(attributes.get("resource-id"));
-    const interactive =
-      attributes.get("clickable") === "true" ||
-      attributes.get("long-clickable") === "true" ||
-      attributes.get("checkable") === "true" ||
-      /EditText$/u.test(attributes.get("class") ?? "");
-    if (!label && !interactive) continue;
+    if (right <= left || bottom <= top) continue;
+    const element = androidElement(
+      attributes,
+      { left, top, w: right - left, h: bottom - top },
+      elements.length,
+    );
+    if (!element) continue;
     if (elements.length >= MAX_SCREEN_ELEMENTS) {
       truncated = true;
       break;
     }
-    elements.push({
-      ref: elements.length,
-      role: clip(attributes.get("class")) ?? "View",
-      ...(label ? { label } : {}),
-      ...(id ? { id } : {}),
-      x: Math.round(left + w / 2),
-      y: Math.round(top + h / 2),
-      width: w,
-      height: h,
-      enabled: attributes.get("enabled") !== "false",
-      ...(attributes.get("focused") === "true" ? { focused: true } : {}),
-      interactive,
-    });
+    elements.push(element);
   }
   return { width, height, elements, truncated };
 }
 
 /** The XCTest helper reports frames in points plus the screen's size in points. */
+/** XCUIElement.ElementType raw values, by number; the helper cannot print their names. */
+const IOS_TYPES = [
+  "Any",
+  "Other",
+  "Application",
+  "Group",
+  "Window",
+  "Sheet",
+  "Drawer",
+  "Alert",
+  "Dialog",
+  "Button",
+  "RadioButton",
+  "RadioGroup",
+  "CheckBox",
+  "DisclosureTriangle",
+  "PopUpButton",
+  "ComboBox",
+  "MenuButton",
+  "ToolbarButton",
+  "Popover",
+  "Keyboard",
+  "Key",
+  "NavigationBar",
+  "TabBar",
+  "TabGroup",
+  "Toolbar",
+  "StatusBar",
+  "Table",
+  "TableRow",
+  "TableColumn",
+  "Outline",
+  "OutlineRow",
+  "Browser",
+  "CollectionView",
+  "Slider",
+  "PageIndicator",
+  "ProgressIndicator",
+  "ActivityIndicator",
+  "SegmentedControl",
+  "Picker",
+  "PickerWheel",
+  "Switch",
+  "Toggle",
+  "Link",
+  "Image",
+  "Icon",
+  "SearchField",
+  "ScrollView",
+  "ScrollBar",
+  "StaticText",
+  "TextField",
+  "SecureTextField",
+  "DatePicker",
+  "TextView",
+  "Menu",
+  "MenuItem",
+  "MenuBar",
+  "MenuBarItem",
+  "Map",
+  "WebView",
+  "IncrementArrow",
+  "DecrementArrow",
+  "Timeline",
+  "RatingIndicator",
+  "ValueIndicator",
+  "SplitGroup",
+  "Splitter",
+  "RelevanceIndicator",
+  "ColorWell",
+  "HelpTag",
+  "Matte",
+  "DockItem",
+  "Ruler",
+  "RulerMarker",
+  "Grid",
+  "LevelIndicator",
+  "Cell",
+  "LayoutArea",
+  "LayoutItem",
+  "Handle",
+  "Stepper",
+  "Tab",
+  "TouchBar",
+  "StatusItem",
+] as const;
+
 export interface IosHelperElements {
   width: number;
   height: number;
   truncated?: boolean;
   elements: Array<{
-    role: string;
+    type?: number;
+    role?: string;
     label?: string;
     id?: string;
     value?: string;
@@ -159,6 +267,10 @@ export function iosSnapshot(
   for (const item of helper.elements) {
     if (![item.x, item.y, item.w, item.h].every(Number.isFinite) || item.w <= 0 || item.h <= 0)
       continue;
+    // Overlays and scrolled-away rows sit outside the screen.
+    const cx = item.x + item.w / 2;
+    const cy = item.y + item.h / 2;
+    if (cx < 0 || cy < 0 || cx > helper.width || cy > helper.height) continue;
     if (elements.length >= MAX_SCREEN_ELEMENTS) {
       truncated = true;
       break;
@@ -168,7 +280,8 @@ export function iosSnapshot(
     const value = clip(item.value);
     elements.push({
       ref: elements.length,
-      role: clip(item.role) ?? "Other",
+      role:
+        clip(item.role) ?? (item.type !== undefined ? IOS_TYPES[item.type] : undefined) ?? "Other",
       ...(label ? { label } : {}),
       ...(id ? { id } : {}),
       ...(value ? { value } : {}),

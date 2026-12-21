@@ -23,13 +23,22 @@ test("ios: scales points to screenshot pixels and drops bad frames", () => {
       width: 100,
       height: 200,
       elements: [
-        { role: "Button", label: "Go\nnow", x: 10, y: 20, w: 20, h: 10, interactive: true },
+        { type: 9, label: "Go\nnow", x: 10, y: 20, w: 20, h: 10, interactive: true },
+        { type: 9, label: "Offscreen", x: -120, y: 20, w: 20, h: 10 },
         { role: "Other", x: 0, y: 0, w: 0, h: 0 },
       ],
     },
     { width: 300, height: 600 },
   );
   expect(snapshot.elements).toEqual([
-    expect.objectContaining({ ref: 0, label: "Go now", x: 60, y: 75, width: 60, height: 30 }),
+    expect.objectContaining({
+      ref: 0,
+      role: "Button",
+      label: "Go now",
+      x: 60,
+      y: 75,
+      width: 60,
+      height: 30,
+    }),
   ]);
 });

@@ -1,5 +1,8 @@
 /** A computer's simulators and emulators in one list, each with On or Off. */
-import type { NativeSimulator } from "@getpaseo/protocol/native-preview-control";
+import type {
+  NativeSimulator,
+  NativeSimulatorSetting,
+} from "@getpaseo/protocol/native-preview-control";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -8,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
+import { DeviceSettings } from "./device-settings";
 
 const REFRESH_MS = 5_000;
 /** Idle devices shown before "Show all"; Xcode installs dozens. */
@@ -22,9 +26,14 @@ export function HostSimulatorsPage({ serverId }: { serverId: string }) {
   const [problem, setProblem] = useState<"needsProject" | "loadFailed" | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [message, setMessage] = useState<{ id: string; text: string } | null>(null);
 
   const request = useCallback(
-    async (change?: { deviceId: string; power: "on" | "off" }) => {
+    async (
+      change?:
+        | { deviceId: string; power: "on" | "off" }
+        | { deviceId: string; setting: NativeSimulatorSetting },
+    ) => {
       if (!client) return;
       try {
         // The preview channel is addressed by workspace; any one on this computer will do.
@@ -33,8 +42,19 @@ export function HostSimulatorsPage({ serverId }: { serverId: string }) {
         if (!workspaceId) return setProblem("needsProject");
         const response = await client.nativePreview.control({
           workspaceId,
-          action: change ? { kind: "simulator-power", ...change } : { kind: "simulators" },
+          action: !change
+            ? { kind: "simulators" }
+            : "power" in change
+              ? { kind: "simulator-power", ...change }
+              : { kind: "simulator-setting", deviceId: change.deviceId, change: change.setting },
         });
+        if (change && "setting" in change)
+          setMessage({
+            id: change.deviceId,
+            text: response.result.ok
+              ? (response.result.applied ?? "")
+              : t("simulators.settingFailed"),
+          });
         if (!response.result.ok || !response.result.simulators) return setProblem("loadFailed");
         setDevices(response.result.simulators);
         setProblem(null);
@@ -42,7 +62,7 @@ export function HostSimulatorsPage({ serverId }: { serverId: string }) {
         setProblem("loadFailed");
       }
     },
-    [client],
+    [client, t],
   );
 
   const ready = connected && supported;
@@ -62,6 +82,13 @@ export function HostSimulatorsPage({ serverId }: { serverId: string }) {
     },
     [request],
   );
+  const change = useCallback(
+    (deviceId: string, setting: NativeSimulatorSetting) => {
+      setBusy(deviceId);
+      void request({ deviceId, setting }).finally(() => setBusy(null));
+    },
+    [request],
+  );
   const retry = useCallback(() => void request(), [request]);
   const toggleAll = useCallback(() => setShowAll((value) => !value), []);
 
@@ -73,7 +100,14 @@ export function HostSimulatorsPage({ serverId }: { serverId: string }) {
   const rows = (list: NativeSimulator[]) => (
     <SettingsCard>
       {list.map((device) => (
-        <DeviceRow key={device.id} device={device} busy={busy !== null} onPower={power} />
+        <DeviceRow
+          key={device.id}
+          device={device}
+          busy={busy !== null}
+          message={message?.id === device.id ? message.text : null}
+          onPower={power}
+          onChange={change}
+        />
       ))}
     </SettingsCard>
   );
@@ -116,14 +150,24 @@ function Note({ text }: { text: string }) {
 function DeviceRow({
   device,
   busy,
+  message,
   onPower,
+  onChange,
 }: {
   device: NativeSimulator;
   busy: boolean;
+  message: string | null;
   onPower: (device: NativeSimulator) => void;
+  onChange: (deviceId: string, setting: NativeSimulatorSetting) => void;
 }) {
   const { t } = useTranslation();
   const press = useCallback(() => onPower(device), [device, onPower]);
+  const [open, setOpen] = useState(false);
+  const toggle = useCallback(() => setOpen((value) => !value), []);
+  const apply = useCallback(
+    (setting: NativeSimulatorSetting) => onChange(device.id, setting),
+    [device.id, onChange],
+  );
   const hint = [
     device.detail,
     device.preview ? t("simulators.preview") : null,
@@ -132,10 +176,22 @@ function DeviceRow({
     .filter(Boolean)
     .join(" · ");
   return (
-    <SettingsRow label={device.name} hint={hint} testID={`simulator-${device.id}`}>
-      <Button variant="secondary" size="sm" disabled={busy} onPress={press}>
-        {device.state === "off" ? t("simulators.turnOn") : t("simulators.turnOff")}
-      </Button>
-    </SettingsRow>
+    <View>
+      <SettingsRow label={device.name} hint={hint} testID={`simulator-${device.id}`}>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          {device.state === "on" ? (
+            <Button variant="ghost" size="sm" onPress={toggle}>
+              {t("simulators.settings")}
+            </Button>
+          ) : null}
+          <Button variant="secondary" size="sm" disabled={busy} onPress={press}>
+            {device.state === "off" ? t("simulators.turnOn") : t("simulators.turnOff")}
+          </Button>
+        </View>
+      </SettingsRow>
+      {open && device.state === "on" ? (
+        <DeviceSettings device={device} busy={busy} message={message} onChange={apply} />
+      ) : null}
+    </View>
   );
 }
