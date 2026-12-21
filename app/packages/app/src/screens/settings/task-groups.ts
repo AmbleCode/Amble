@@ -76,7 +76,7 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
     labelKey: "settings.hostGroups.apps",
     // AI & agents composes Connections, Agent software, Orchestration, Routing and Usage, so the
     // legacy providers/usage/model-connections/omniroute slugs resolve there instead of a row.
-    ids: ["projects", "containers", "ai", "bots", "tools", "terminals"],
+    ids: ["projects", "containers", "ai", "bots", "tools", "mcp", "terminals"],
   },
   {
     id: "add-ons",
@@ -94,8 +94,8 @@ export const HOST_SLUG_HOME: Readonly<Partial<Record<HostSectionSlug, HostSectio
   // The profiles roster is its own page, reached from Agent software.
   "agent-profiles": "ai",
   skills: "ai",
-  // MCP tools and Amble Tools are part of the Tools & prompts row.
-  mcp: "tools",
+  // Amble Tools is part of the Tools & prompts row. MCP has its own row.
+  // The MCP Server tab's Paseo slug resolves to the MCP row through the legacy alias.
   "amble-tools": "tools",
   // Workspaces settings live under the project list on the Projects page.
   workspaces: "projects",

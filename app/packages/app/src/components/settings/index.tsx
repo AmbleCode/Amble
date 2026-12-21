@@ -29,8 +29,11 @@ import { ControlSizeProvider } from "@/components/ui/control-size";
 import { ExternalLink, type ExternalLinkProps } from "@/components/ui/external-link";
 import { useSettingsCardStyle } from "./card-style";
 import { useSettingsRowLayout } from "./row-density";
+import { RowHintLine, type SettingsRowHintStatus } from "./row-header";
+import { SettingsRowMenu } from "./row-menu";
 import { SettingsRowTitle } from "./row-label";
 export { SettingsRowChildren } from "./row-children";
+export { SettingsRowMenu } from "./row-menu";
 export { SettingsGroup } from "./headings/settings-group";
 export { SettingsBlock, SettingsSection } from "./headings/settings-section";
 export { SettingsCollapsibleRow } from "./collapsible-row";
@@ -58,9 +61,13 @@ interface AppRowExtras {
   /** A page outside the app that helps with this row, drawn under the hint as "Label ↗". */
   link?: Pick<ExternalLinkProps, "href" | "label" | "accessibilityLabel">;
   errorTestID?: string;
+  /** Marks a text hint as work under way, a fault, or a value still loading. */
+  hintStatus?: SettingsRowHintStatus;
 }
 
-interface AppSettingsRowProps extends Omit<SettingsRowProps, "hint">, AppRowExtras {
+interface AppSettingsRowProps extends Omit<SettingsRowProps, "hint" | "label">, AppRowExtras {
+  /** Missing on a row that is only a hint, such as an empty state. */
+  label?: string;
   hint?: ReactNode;
 }
 
@@ -88,6 +95,7 @@ export function SettingsRow({
   layout: rowLayout = "inline",
   stackOnCompact = false,
   hint,
+  hintStatus,
   link,
   error,
   errorTestID,
@@ -105,15 +113,24 @@ export function SettingsRow({
     <View style={rowStyle} testID={testID}>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={[styles.label, stacked && styles.stackedLabel]}>
-        {labelIcon ? (
+        {label && labelIcon ? (
           <View style={styles.labelRow}>
             {labelIcon}
             <SettingsRowTitle label={label} accessory={labelAccessory} />
           </View>
+        ) : null}
+        {label && !labelIcon ? <SettingsRowTitle label={label} accessory={labelAccessory} /> : null}
+        {hintStatus ? (
+          <RowHintLine
+            hint={typeof hint === "string" ? hint : undefined}
+            status={hintStatus}
+            hintStyle={layout.hint}
+          />
+        ) : typeof hint === "string" ? (
+          <Text style={layout.hint}>{hint}</Text>
         ) : (
-          <SettingsRowTitle label={label} accessory={labelAccessory} />
+          hint
         )}
-        {typeof hint === "string" ? <Text style={layout.hint}>{hint}</Text> : hint}
         {link ? (
           <View style={styles.link}>
             <ExternalLink {...link} />
@@ -134,23 +151,45 @@ export function SettingsRow({
   );
 }
 
+/** Actions on what a switch row turns on, in a kebab menu before the switch. */
+export interface SettingsSwitchMenu {
+  /** Names the menu for assistive tech and the tooltip, such as "OAuth actions". */
+  label: string;
+  /** `DropdownMenuItem`s. */
+  items: ReactNode;
+  testID?: string;
+}
+
 /** A switch row. App screens may pass `null` while the value is not known yet; see `Switch`. */
 export function SettingsSwitch({
   value,
   onValueChange,
   disabled,
+  menu,
   ...row
 }: Omit<SettingsSwitchProps, "onValueChange" | "value"> &
   Partial<Pick<SettingsSwitchProps, "onValueChange">> &
-  AppRowExtras & { value: boolean | null }) {
+  AppRowExtras & { value: boolean | null; menu?: SettingsSwitchMenu }) {
+  const control = (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      accessibilityLabel={row.label}
+    />
+  );
+  if (!menu) {
+    return <SettingsRow {...row}>{control}</SettingsRow>;
+  }
+  // The switch keeps the trailing rail, so it lines up with the switches in the rows around it.
   return (
     <SettingsRow {...row}>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        disabled={disabled}
-        accessibilityLabel={row.label}
-      />
+      <View style={styles.switchWithMenu}>
+        <SettingsRowMenu label={menu.label} inline testID={menu.testID}>
+          {menu.items}
+        </SettingsRowMenu>
+        {control}
+      </View>
     </SettingsRow>
   );
 }
@@ -259,6 +298,11 @@ export function SettingsAction({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  switchWithMenu: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
   // A control that wraps under the label gets space above it. Across the row, the leading slot and
   // the label already carry their own margins, so a column gap would double them.
   compactRow: { flexWrap: "wrap", rowGap: theme.spacing[3] },

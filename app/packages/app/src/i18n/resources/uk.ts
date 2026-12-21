@@ -1,5 +1,6 @@
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
@@ -219,6 +220,14 @@ const ukBase = {
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
+  // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
+  mcpServer: mcpServer.en,
+  tunnels: {
+    unavailable: "Unavailable",
+    loadingProviders: "Checking tunnel providers...",
+    noProviders: "No tunnel providers available.",
+    retry: "Retry",
+  },
   publicLinks: publicLinkResources["uk"],
   heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],

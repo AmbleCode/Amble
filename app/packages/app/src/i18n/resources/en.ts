@@ -1,12 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const en = {
   dependencyAlerts: dependencyAlertsResources.en,
+  mcpServer: mcpServer.en,
+  tunnels: {
+    unavailable: "Unavailable",
+    loadingProviders: "Checking tunnel providers...",
+    noProviders: "No tunnel providers available.",
+    retry: "Retry",
+  },
   publicLinks: publicLinkResources.en,
   heldQueue: heldQueueResources.en,
   pluginCombobox: {

@@ -80,14 +80,14 @@ editor, sign-in progress, account identity and disconnect.
    opens GitHub's and Linear's documented read-only MCP drafts, which the connector
    catalogue does not offer, links each service's setup guide and Figma's eligibility
    guide, and lists the UIs saved tools declare. All moved here from the former AI & agents >
-   Tools & Prompts tab.
+   Tools & Prompts tab. The saved tools themselves now sit in the computer's MCP section.
 
    The saved tools' UI browser ("Computer tool registry") had one place before this move:
 
    | Before                                     | Now                                                            |
    | ------------------------------------------ | -------------------------------------------------------------- |
    | AI & agents > Tools, under the saved tools | The computer's Connections page, under Read-only tool setup    |
-   | Old links `.../mcp`                        | Open Tools & prompts; the browser is on `.../integrations`     |
+   | Old links `.../mcp`                        | Open the MCP section; the browser is on `.../integrations`     |
    | Always shown to a managing connection      | Shown to a managing connection once at least one tool is saved |
 
    `.../service-connections` opens the same page. `mcp-apps/tools.browser.test.tsx` drives the
