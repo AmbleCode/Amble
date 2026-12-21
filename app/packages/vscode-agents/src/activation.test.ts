@@ -12,7 +12,7 @@ const studio = read("../../vscode/package.json");
 const source = readFileSync(new URL("./extension.ts", import.meta.url), "utf8");
 
 test("Agents activates at startup whenever the Studio Explorer view depends on its context key", () => {
-  const explorer = (studio.contributes.views.explorer as Array<{ id: string; when?: string }>).find(
+  const explorer = (studio.contributes?.views?.explorer ?? []).find(
     (view) => view.id === "lyre.explorerAgents",
   );
   expect(explorer?.when).toContain("lyre.agents.compatibleActive");

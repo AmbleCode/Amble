@@ -368,6 +368,9 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       case "plugin":
         text = "Extension activity";
         break;
+      case "provider_switch":
+        text = `Switched from ${item.fromProvider} to ${item.toProvider}`;
+        break;
     }
     return { seq: entry.seqStart, kind: item.type, text: safe(text) };
   }
