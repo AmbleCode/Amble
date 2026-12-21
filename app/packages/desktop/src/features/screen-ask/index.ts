@@ -27,6 +27,7 @@ import {
   type NativeSelectionReader,
 } from "./selection.js";
 import type { ScreenAskSettings } from "./settings.js";
+import { unpackedPath } from "./unpacked.js";
 
 const PANES: Record<Permission, string> = {
   screen: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
@@ -140,7 +141,13 @@ export function registerScreenAsk(): () => void {
       askWindow = null;
       controller.close();
     });
-    await window.loadFile(path.join(__dirname, "ui", "ask.html"));
+    try {
+      await window.loadFile(unpackedPath(path.join(__dirname, "ui", "ask.html")));
+    } catch (error) {
+      // A hidden window that never loaded would be shown blank by the next shortcut press.
+      window.destroy();
+      throw error;
+    }
     // Set after load so these replace the app-wide handlers: this window goes nowhere.
     window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     window.webContents.on("will-navigate", (event) => event.preventDefault());

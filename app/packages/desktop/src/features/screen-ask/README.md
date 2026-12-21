@@ -38,4 +38,5 @@ administrator may not be readable on Windows.
 | `guard.ts`, `guard-macos.swift` | Focused app and password fields                                  |
 | `selection.ts`                  | Highlighted text                                                 |
 | `capture.ts`, `overlay.ts`      | node-screenshots and electron-screenshots                        |
+| `unpacked.ts`                   | Real-file paths for the pages loaded over `file://`              |
 | `daemon.ts`                     | Local connection to the host (`server/src/features/screen-ask/`) |

@@ -1,4 +1,6 @@
+import { pathToFileURL } from "node:url";
 import { ipcMain } from "electron";
+import { unpackedPath } from "./unpacked.js";
 
 /**
  * The region-drawing overlay (electron-screenshots), used for one pick at a time.
@@ -35,6 +37,11 @@ export async function pickRegion(
   const Constructor = Screenshots.default ?? Screenshots;
   const overlay = new Constructor();
   overlay.capture = frozen;
+  // The library loads its page from inside app.asar, so it is loaded again from the real file.
+  const page = require.resolve("react-screenshots/dist/electron.html");
+  if (unpackedPath(page) !== page) {
+    void overlay.$view.webContents.loadURL(pathToFileURL(unpackedPath(page)).href);
+  }
   try {
     return await new Promise<Buffer | null>((resolve, reject) => {
       const finish = (event: { preventDefault(): void }, buffer: Buffer) => {
