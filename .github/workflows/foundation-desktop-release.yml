@@ -52,13 +52,13 @@ on:
         type: string
         default: ''
       sign_windows:
-        description: Sign the Windows build with Microsoft Artifact Signing; off keeps the unsigned Windows build
+        description: Sign the Windows build with Microsoft Artifact Signing. Signed installs refuse an unsigned update, so leave this on to publish
         type: boolean
-        default: false
+        default: true
       require_windows_signed:
         description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read

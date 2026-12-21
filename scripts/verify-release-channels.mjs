@@ -25,7 +25,8 @@ export const desktopAssets = (version) => [
 
 function client({ fetcher, token }) {
   const request = async (url, init = {}) => {
-    const github = url.startsWith(GITHUB);
+    // The token goes to GitHub's API host only, never to a look-alike name.
+    const github = new URL(url).origin === new URL(GITHUB).origin;
     const response = await fetcher(url, {
       ...init,
       headers: {
