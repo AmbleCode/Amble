@@ -346,8 +346,13 @@ export function DotSettings({
   const deviceSpeechAvailable = useMemo(() => isDeviceSpeechAvailable(), []);
   const deviceOnlyVoices = useDeviceVoices();
   // Computer voices (Kokoro, OpenAI) read aloud through the bot's computer, so they work on any device.
+  // Older Bots (Chats coordinators) have no model or profile binding; fall back to the computer
+  // they run on, as the rest of these settings do.
   const hostVoices = useHostKokoroVoices(
-    dot.profileBinding?.serverId ?? dot.modelBinding?.serverId,
+    dot.profileBinding?.serverId ??
+      dot.modelBinding?.serverId ??
+      dot.computerBinding?.serverId ??
+      resolveDotComputerServerId(dot, data.chats, data.runsOn),
   );
   const speechAvailable = deviceSpeechAvailable || hostVoices.length > 0;
   const deviceVoices = useMemo(
