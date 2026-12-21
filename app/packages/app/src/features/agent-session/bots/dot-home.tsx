@@ -48,7 +48,6 @@ import { useIncomingCallPrefsStore } from "./phone-calls/incoming-store";
 import { SettingsSidebarShell } from "./settings-sidebar-shell";
 import { PaneInset, PaneNote, PaneSelect, PaneText } from "./settings/pane-fields";
 import { BotSettingsPages, botSettingsPageFor, type BotSettingsPage } from "./settings/pages";
-import { EditBotProjects } from "./project-headings/edit-bot-projects";
 import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
 import { BotConnectionSection } from "./settings/connection-section";
@@ -856,12 +855,6 @@ export function DotSettings({
           <PaneRows>
             {places?.knowledge}
             {spacesRow}
-            <EditBotProjects
-              dotId={dot.id}
-              data={data}
-              change={actions.change}
-              createId={actions.createId}
-            />
             {(tools?.memories ?? tools?.research) && (
               <SettingsDetailRow
                 label={t("Memories & research")}
@@ -953,10 +946,10 @@ export function DotSettings({
                   {trail}
                 </>
               ),
-              "Runs on": (
+              Usage: <BotCostSection botId={dot.id} serverId={costServerId} />,
+              Settings: (
                 <>
                   {computerRow}
-                  <BotCostSection botId={dot.id} serverId={costServerId} />
                 </>
               ),
             }}
