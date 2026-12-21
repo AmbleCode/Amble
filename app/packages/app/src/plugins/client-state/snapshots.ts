@@ -1,6 +1,4 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
 import { i18n } from "@/i18n/i18next";
 import type {
   PluginAgentSnapshot,
@@ -92,7 +90,7 @@ export function createPluginAgentSnapshot(agent: Agent, workspaceId: string): Pl
     workspaceId,
     provider: agent.provider,
     status: agent.status,
-    backgroundWork: Object.freeze({ count: countedBackgroundWork(agent.backgroundWork) }),
+    backgroundWork: Object.freeze({ count: agent.backgroundWork?.count ?? 0 }),
     background: agent.background ?? false,
     createdAt: agent.createdAt.toISOString(),
     updatedAt: agent.updatedAt.toISOString(),

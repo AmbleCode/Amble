@@ -1834,6 +1834,7 @@ ae8dcfb314749429159e60760258b4c06efaf2b9edd8ad8204da359f78c64456  app/packages/a
 452209f87b85a2721e11e8e2c986c3d7a9ec8a895e4f3685a96505ec631be643  app/packages/app/src/plugins/client-slash-commands/model.ts
 d5efe6fbef8ddb9ec45a216165a3fc29127c99f634853512b89aeeb729905936  app/packages/app/src/plugins/client-state/api.ts
 297fa82491b59e42b20160564bd5815a8a6216a61d4e6a2dcf8229ea82c5f96f  app/packages/app/src/plugins/client-state/refs.ts
+dc8ed7f8ed824bd15e0e19f380549c7b9b18e3bc9d54a1cdcc3b1d101646d05b  app/packages/app/src/plugins/client-state/snapshots.ts
 980b1cc5dddbe3a1d93828187aa04bfa6e46ee80069bb3cb980f9447bea7cd13  app/packages/app/src/plugins/client-state/source-retention.test.ts
 cb9e64f155f8df86deaf5beb1771d76c4e8ac429cbfcb5b6f76959b116e44b4a  app/packages/app/src/plugins/client-state/source.ts
 2a68b0ce7b3c46d70e1aa22a55a8564fbf0ccd1ca98a555ee105d6281eefd070  app/packages/app/src/plugins/client-state/terminals.ts
