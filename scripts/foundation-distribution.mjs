@@ -332,7 +332,7 @@ export async function distributeVsix(
   const candidate = await resolveVsix(extensionRoot);
   if (publish) {
     assert.ok(ready, 'Microsoft extension publication requires owner readiness.');
-    assert.ok(tokenAvailable, 'A GitHub OIDC token is required for Microsoft Marketplace publication.');
+    assert.ok(tokenAvailable, 'VSCE_PAT or a GitHub OIDC token is required for Microsoft Marketplace publication.');
   }
   if (publish || dependency !== undefined) await verifyInstalledAcceptance(candidate, dependency);
   if (publish) {
@@ -367,6 +367,12 @@ export async function distributeVsix(
   return candidate;
 }
 
+// vsce reads VSCE_PAT from the environment. OIDC needs a trust policy on the publisher,
+// so it is used only when the protected environment holds no token (owner, 2026-12-21).
+export function publishArguments(vsix, env = process.env) {
+  return ['publish', ...(env.VSCE_PAT ? [] : ['--oidc']), '--packagePath', vsix];
+}
+
 function runVsce({ root, vsix }) {
   // Resolve the producer's locked vsce, never npx's latest registry executable. Amble Agents has
   // no vsce of its own: its package script reuses the sibling Studio toolchain after checking the
@@ -389,7 +395,7 @@ function runVsce({ root, vsix }) {
   assert.equal(typeof bin, 'string', 'The extension toolchain must provide vsce.');
   const result = spawnSync(
     process.execPath,
-    [path.resolve(path.dirname(manifestPath), bin), 'publish', '--oidc', '--packagePath', vsix],
+    [path.resolve(path.dirname(manifestPath), bin), ...publishArguments(vsix)],
     { cwd: root, stdio: 'inherit', timeout: 120_000 },
   );
   assert.equal(result.status, 0, 'Microsoft Marketplace publication failed; inspect vsce output.');
@@ -601,7 +607,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else {
       const candidate = await distributeVsix(args['--extension'], {
         publish: args.publish,
-        tokenAvailable: Boolean(process.env.ACTIONS_ID_TOKEN_REQUEST_URL),
+        tokenAvailable: Boolean(process.env.VSCE_PAT || process.env.ACTIONS_ID_TOKEN_REQUEST_URL),
         ready:
           (process.env.AMBLE_VSCODE_RELEASE_READY ?? process.env.AMBLE_VSCODE_RELEASE_READY) ===
           'true',
