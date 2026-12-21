@@ -99,8 +99,8 @@ files:
   # (pruneOnnxRuntime), the same way node-pty prebuilds are. asarUnpack stays platform-agnostic.
   - "!node_modules/onnxruntime-node/bin/napi-v6/*/!(${arch})/**"
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**/*"
-  # electron-screenshots declares Electron as a peer dependency, so npm counts it as a
-  # production package. The app already is Electron; never pack a second copy.
+  # A dependency that names Electron as a peer makes npm count it as a production package.
+  # The app already is Electron; never pack a second copy.
   - "!**/node_modules/electron/**"
   - "!**/node_modules/@electron/get/**"
   - "!**/node_modules/@electron-internal/**"
@@ -166,7 +166,6 @@ asarUnpack:
   - dist/daemon/node-entrypoint-runner.js
   # Loaded over file://, which cannot read inside app.asar with the privileges fuse off.
   - dist/features/screen-ask/ui/**
-  - node_modules/react-screenshots/dist/**
   # Everything below is dlopen'd or spawned as a separate executable, so it has to
   # exist as a real file on disk. Keep this list platform-agnostic: a checkout only
   # has the binaries for the platform it was installed on, so each glob has to

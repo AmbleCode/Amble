@@ -19,10 +19,9 @@ describe("screen ask pages in the packaged app", () => {
     }
   });
 
-  it("unpacks every page the feature shows", () => {
+  it("unpacks the page the feature shows", () => {
     const config = readFileSync(path.join(__dirname, "../../../electron-builder.yml"), "utf8");
     const unpack = config.slice(config.indexOf("\nasarUnpack:"));
     expect(unpack).toContain("- dist/features/screen-ask/ui/**");
-    expect(unpack).toContain("- node_modules/react-screenshots/dist/**");
   });
 });
