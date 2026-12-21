@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import equal from "fast-deep-equal";
 import {
   buildWorkspaceStructureProjects,
@@ -263,6 +264,12 @@ export function composeWorkspaceStructure(input: {
     storedOrder: input.projectOrder,
     getKey: (project) => project.viewKey,
   });
+
+  if (!input.workspaceOrderByProject) {
+    return orderedProjects === input.structure.projects
+      ? input.structure
+      : { projects: orderedProjects, unownedWorkspaceKeys: input.structure.unownedWorkspaceKeys };
+  }
 
   return {
     // Keep the shared automatic projection immutable when applying a sidebar preference.
