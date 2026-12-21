@@ -295,7 +295,7 @@ const remembering: Dot = {
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: opens all four settings pages and returns to the overview`, async () => {
+      it(`${mode} ${width}px: opens all five settings pages and returns to the overview`, async () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).not.toBeInTheDocument();
         await openPage("Profile");
@@ -309,7 +309,7 @@ describe("the Bot panel in the new layout", () => {
         await openPage("Sharing and work");
         await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
         await backToSettings();
-        await openPage("Runs on");
+        await openPage("Settings");
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         // The model and profile are chosen in the composer.
         expect(testId("bot-settings-models")).toBeNull();

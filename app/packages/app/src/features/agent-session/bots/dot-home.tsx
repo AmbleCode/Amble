@@ -905,7 +905,7 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              "Runs on": computerServerId ? displays.computer.label : undefined,
+              Settings: computerServerId ? displays.computer.label : undefined,
             }}
             pages={{
               Profile: (

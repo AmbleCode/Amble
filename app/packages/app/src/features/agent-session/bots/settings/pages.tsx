@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type Ref } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Cpu, Share2, Trash2, User, Wrench } from "lucide-react-native";
+import { ChartNoAxesColumn, Cpu, Share2, Trash2, User, Wrench } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel } from "@/components/retained-panel";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
@@ -9,12 +9,12 @@ import { Button } from "@/components/ui/button";
 import { DotMascot } from "../mascot";
 import type { Dot } from "../model";
 
-const pages = ["Profile", "Abilities", "Sharing and work", "Runs on"] as const;
+const pages = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"] as const;
 export type BotSettingsPage = (typeof pages)[number];
 
 export const botSettingsPageFor = {
-  models: "Runs on",
-  computer: "Runs on",
+  models: "Settings",
+  computer: "Settings",
   capabilities: "Abilities",
   spaces: "Sharing and work",
   conversations: "Sharing and work",
@@ -27,12 +27,14 @@ const muted = (theme: { colors: { foregroundMuted: string }; iconSize: { md: num
 const ProfileIcon = withUnistyles(User, muted);
 const AbilitiesIcon = withUnistyles(Wrench, muted);
 const SharingIcon = withUnistyles(Share2, muted);
-const RunsOnIcon = withUnistyles(Cpu, muted);
+const UsageIcon = withUnistyles(ChartNoAxesColumn, muted);
+const SettingsIcon = withUnistyles(Cpu, muted);
 const pageMeta: Record<BotSettingsPage, { icon: ReactNode; hint: string }> = {
   Profile: { icon: <ProfileIcon />, hint: "Name, look, voice" },
   Abilities: { icon: <AbilitiesIcon />, hint: "Rules and connections" },
   "Sharing and work": { icon: <SharingIcon />, hint: "Spaces and chats" },
-  "Runs on": { icon: <RunsOnIcon />, hint: "Computer" },
+  Usage: { icon: <UsageIcon />, hint: "Cost by day" },
+  Settings: { icon: <SettingsIcon />, hint: "Computer" },
 };
 
 export function BotSettingsPages({

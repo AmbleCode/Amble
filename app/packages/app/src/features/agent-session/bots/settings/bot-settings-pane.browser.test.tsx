@@ -196,7 +196,7 @@ const openPage = (name: string) =>
 test("the overview names the Bot above one full-width row per page, with Delete apart", async () => {
   await renderPane(actions());
   await expect.element(page.getByText("Launch scout", { exact: true })).toBeVisible();
-  const rows = ["Profile", "Abilities", "Sharing and work", "Runs on", "Delete bot"];
+  const rows = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings", "Delete bot"];
   const [profile, abilities, sharing, runsOn, deleteBot] = rows.map((name) =>
     page
       .getByRole("button", { name: new RegExp(`^${name}(,|$)`) })
@@ -329,7 +329,7 @@ function frameOf(node: Element): Element {
 }
 
 for (const width of [1200, 390]) {
-  for (const name of ["Profile", "Abilities", "Sharing and work", "Runs on"]) {
+  for (const name of ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"]) {
     test(`${name} lines its fields up in cards at ${width}`, async () => {
       // A computer that offers call rules and handoff rules, so their rows are checked too.
       const features = { botCallRules: true, botHandoffRules: true };
