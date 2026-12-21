@@ -60,7 +60,7 @@ import {
 } from "./listing";
 import { PluginActionsMenu } from "./menus";
 import { updatePlugins, usePluginOperation, type PluginOperation } from "./operations";
-import { AuthorAvatar, PluginTile } from "./plugin-row";
+import { AuthorAvatar, hostIcon, PluginTile } from "./plugin-row";
 import { PluginScorecardTab, ScorecardGlanceCard } from "./plugin-scorecard";
 import { AuthorCard, DetailsCard } from "./plugin-sidebar";
 import { PluginUpdatesTab } from "./plugin-updates";
@@ -394,7 +394,12 @@ function PluginIdentityHeader({
   const { t } = useTranslation();
   return (
     <View style={styles.identityHeader}>
-      <PluginTile name={model.name} icon={listing.icon} installedId={plugin?.id} size="lg" />
+      <PluginTile
+        name={model.name}
+        icon={listing.icon ?? hostIcon(plugin?.icon)}
+        installedId={plugin?.id}
+        size="lg"
+      />
       <View style={styles.identity}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
@@ -584,7 +589,12 @@ function UnlistedPluginView({
         </View>
       )}
       <View style={styles.localHeader}>
-        <PluginTile name={model.name} installedId={plugin?.id} size="lg" />
+        <PluginTile
+          name={model.name}
+          icon={hostIcon(plugin?.icon)}
+          installedId={plugin?.id}
+          size="lg"
+        />
         <View style={styles.identity}>
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
