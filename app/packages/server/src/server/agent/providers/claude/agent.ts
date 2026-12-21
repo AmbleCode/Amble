@@ -3979,6 +3979,10 @@ class ClaudeAgentSession implements AgentSession {
     );
   }
 
+  async getAccountFailoverTurnSafety(): Promise<"safe" | "busy" | "unknown"> {
+    return this.isIdleRuntimeBusy() ? "busy" : "safe";
+  }
+
   async getIdleRuntimeReleaseSafety(): Promise<"safe" | "busy" | "unknown"> {
     if (this.isIdleRuntimeBusy()) return "busy";
     if (this.closed || this.persistSession === false || !this.claudeSessionId || !this.query)
