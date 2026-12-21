@@ -134,6 +134,9 @@ test("Native host line actions preserve other index work and review working disc
     await page.getByTestId("git-tools-confirm-submit").click();
     await expect.poll(async () => readFile(file, "utf8")).toBe(partialIndex);
     expect(git(["show", `:${filename}`])).toBe(partialIndex);
+    // The file changes before the app has finished the discard. The sheet closes once it has, so
+    // editing the file or pressing Refresh earlier races the operation still running.
+    await expect(review).toHaveCount(0, { timeout: 60_000 });
 
     const laterWorking = partialIndex.replace("second old", "second later edit");
     await writeFile(file, laterWorking);

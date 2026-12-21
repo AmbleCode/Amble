@@ -93,16 +93,16 @@ test("live search updates render only the changed row and keep workspaces virtua
         .getByTestId(`command-center-workspace-${getServerId()}:${seeded.workspaceId}`)
         .getByTestId("command-center-workspace-agent");
       await expect(agentLine).toHaveText("Search agent 002");
-      await warmCommandCenterRows(page);
+      const mountedRows = await warmCommandCenterRows(page);
       await seeded.client.updateAgent(seeded.agents[2].id, { name: "Search agent 002 revised" });
       await expect(agentLine).toHaveText("Search agent 002 revised");
-      await expectOnlyCommandCenterRowRendered(page, agentWorkspaceRowId);
+      await expectOnlyCommandCenterRowRendered(page, agentWorkspaceRowId, mountedRows);
     });
 
     await test.step("renaming a workspace re-renders only its row", async () => {
       await searchCommandCenter(panel, "Search workspace");
       await expect(panel.getByText("Search workspace 039", { exact: true })).toBeVisible();
-      await warmCommandCenterRows(page);
+      const mountedRows = await warmCommandCenterRows(page);
       await seeded.client.setWorkspaceTitle(
         seeded.workspaces[39].id,
         "Search workspace 039 revised",
@@ -111,6 +111,7 @@ test("live search updates render only the changed row and keep workspaces virtua
       await expectOnlyCommandCenterRowRendered(
         page,
         `workspace:${getServerId()}:${seeded.workspaces[39].id}`,
+        mountedRows,
       );
     });
 
