@@ -600,7 +600,6 @@ function useDeviceRows(
       busy={props.busy}
       toggle={model.toggle}
       revoke={model.revokeOne}
-      change={props.invite ? model.changeOne : undefined}
       edit={props.setToggles && isLimited(row.entry) ? model.editOne : undefined}
       savePermissions={props.setPermissions ? model.savePermissions : undefined}
     />
