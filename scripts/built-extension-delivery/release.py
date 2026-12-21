@@ -275,6 +275,8 @@ def verify_staged(root, prepared, acceptance, output, version):
     files = public_files(plan, prepared, version)
     require({p.name for p in output.iterdir()} == set(files), "Unexpected public extension files.")
     archives = {archive["archive"]: delivery.archive_limit(archive) for archive in plan["archives"]}
+    # A pinned add-on's receipt has no compression field; its limit comes from the product.
+    archives.update({f"{p['id']}-{p['version']}.zip": package_limit(p) for p in plan.get("published", [])})
     for name, content in files.items():
         # A finished archive is a whole package, so the package limit applies rather than the per-file one.
         limit = archives.get(name, delivery.MAX_MEMBER)
