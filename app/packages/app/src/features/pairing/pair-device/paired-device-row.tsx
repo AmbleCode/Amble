@@ -69,7 +69,6 @@ export interface PairedDeviceRowProps {
   busy: boolean;
   toggle: (key: string) => void;
   revoke: (entry: PairedEntry) => void;
-  change?: (entry: PairedEntry) => void;
   edit?: (entry: PairedEntry) => void;
   /** Resolves true once the computer has taken the change. */
   savePermissions?: (
@@ -170,20 +169,18 @@ function DeviceActions({
   entry,
   busy,
   revoke,
-  change,
   edit,
-}: Pick<PairedDeviceRowProps, "entry" | "busy" | "revoke" | "change" | "edit">) {
+  revokeAbove,
+}: Pick<PairedDeviceRowProps, "entry" | "busy" | "revoke" | "edit"> & {
+  /** Revoke already sits on the Edit access row above. */
+  revokeAbove: boolean;
+}) {
   const { t } = useTranslation();
   const onRevoke = useCallback(() => revoke(entry), [revoke, entry]);
-  const onChange = useCallback(() => change?.(entry), [change, entry]);
   const onEdit = useCallback(() => edit?.(entry), [edit, entry]);
+  if (revokeAbove && !edit) return null;
   return (
     <View testID={`access-actions-${entryKey(entry)}`} style={styles.actions}>
-      {change ? (
-        <Button variant="outline" size="sm" disabled={busy} onPress={onChange}>
-          {t("deviceList.changePermissions")}
-        </Button>
-      ) : null}
       {edit ? (
         <Button
           variant="ghost"
@@ -195,17 +192,19 @@ function DeviceActions({
           {t("deviceList.edit")}
         </Button>
       ) : null}
-      <Button
-        variant="ghost"
-        size="sm"
-        style={styles.revoke}
-        textStyle={styles.revokeText}
-        disabled={busy}
-        onPress={onRevoke}
-        accessibilityLabel={t("deviceList.revokeName", { name: entry.label })}
-      >
-        {t("deviceList.revoke")}
-      </Button>
+      {revokeAbove ? null : (
+        <Button
+          variant="ghost"
+          size="sm"
+          style={styles.revoke}
+          textStyle={styles.revokeText}
+          disabled={busy}
+          onPress={onRevoke}
+          accessibilityLabel={t("deviceList.revokeName", { name: entry.label })}
+        >
+          {t("deviceList.revoke")}
+        </Button>
+      )}
     </View>
   );
 }
@@ -219,6 +218,11 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
   const badge = accessBadge(entry, t);
   const trailing = useMemo(() => <StatusBadge label={badge} variant="muted" size="xs" />, [badge]);
   const selectable = selecting && !entry.self;
+  const editable = Boolean(
+    props.savePermissions && entry.kind === "owner" && !entry.toggles && !entry.self,
+  );
+  const { revoke } = props;
+  const onRevokeEntry = useCallback(() => revoke(entry), [revoke, entry]);
   const selectName = [entry.label, entry.id.slice(0, 8), entry.kind === "user" ? entry.app : null]
     .filter(Boolean)
     .join(" · ");
@@ -246,8 +250,9 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
       control={control}
       trailing={trailing}
     >
-      {props.savePermissions && entry.kind === "owner" && !entry.toggles && !entry.self ? (
+      {editable ? (
         <EditableAccess
+          onRevoke={onRevokeEntry}
           id={entry.id}
           name={entry.label}
           held={heldPermissions(entry, sessions)}
@@ -269,8 +274,8 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
           entry={entry}
           busy={busy}
           revoke={props.revoke}
-          change={props.change}
           edit={props.edit}
+          revokeAbove={editable}
         />
       )}
     </SettingsCollapsibleRow>
