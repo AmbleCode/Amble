@@ -3969,7 +3969,7 @@ class ClaudeAgentSession implements AgentSession {
       this.permissionClearingSteerUuids.size ||
       this.pendingInterruptAbort ||
       this.interruption ||
-      this.compacting ||
+      this.compactionMarkerOpen ||
       this.queryRestartNeeded,
     );
   }

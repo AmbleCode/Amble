@@ -1234,7 +1234,7 @@ export class ACPAgentClient implements AgentClient {
     overrides?: Partial<AgentSessionConfig>,
     launchContext?: AgentLaunchContext,
     options?: AgentResumeSessionOptions,
-  ): Promise<ACPAgentSession> {
+  ): Promise<AgentSession> {
     if (handle.provider !== this.provider) {
       throw new Error(`Cannot resume ${handle.provider} handle with ${this.provider} provider`);
     }
@@ -1610,7 +1610,7 @@ export class ACPAgentClient implements AgentClient {
       context,
       resumeSession: async (handle, overrides, launchContext, options) => {
         const session = await this.resumeSession(handle, overrides, launchContext, options);
-        readNativeTitle = () => session.nativeTitle;
+        readNativeTitle = () => (session instanceof ACPAgentSession ? session.nativeTitle : null);
         return session;
       },
     });

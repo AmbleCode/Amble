@@ -38,6 +38,7 @@ import {
   type ParsedPluginPanelParams,
 } from "./resolution";
 import { resolvePluginPlatform } from "../platform";
+import { usePluginExecutionDecision } from "../execution-approval";
 
 const pluginThemeMapping = (theme: Theme) => ({
   theme: toPluginTheme(theme),

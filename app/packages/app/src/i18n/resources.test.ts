@@ -13,11 +13,6 @@ import { ptBR } from "@/features/navigation/i18n-overlay/locales/pt-BR";
 import { ru } from "@/features/navigation/i18n-overlay/locales/ru";
 import { zhCN } from "@/features/navigation/i18n-overlay/locales/zh-CN";
 
-const locales = { ar, es, fr, ja, ko, "pt-BR": ptBR, ru, "zh-CN": zhCN } satisfies Record<
-  Exclude<SupportedLocale, "en">,
-  unknown
->;
-
 function flattenKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
     return [prefix];
@@ -28,6 +23,8 @@ function flattenKeys(value: unknown, prefix = ""): string[] {
 }
 
 const pluralSuffixPattern = /_(zero|one|two|few|many|other)$/;
+// Forms a language adds beyond the English pair.
+const extraPluralSuffixPattern = /_(zero|two|few|many)$/;
 const arabicPluralSuffixes = ["zero", "one", "two", "few", "many", "other"] as const;
 const arabicProviderUsagePluralKeys = [
   "providerUsage.duration.days",
@@ -45,9 +42,9 @@ function canonicalKeys(value: unknown): string[] {
     ...new Set(
       keys.map((key) => {
         const baseKey = key.replace(pluralSuffixPattern, "");
-        return baseKey !== key && (keySet.has(baseKey) || keySet.has(`${baseKey}_other`))
-          ? baseKey
-          : key;
+        if (baseKey !== key && keySet.has(baseKey)) return baseKey;
+        const extra = extraPluralSuffixPattern.test(key) && keySet.has(`${baseKey}_other`);
+        return extra ? `${baseKey}_other` : key;
       }),
     ),
   ].sort();
@@ -88,32 +85,6 @@ function findInterpolationMismatches(resource: unknown): string[] {
       ? []
       : [`${key}: ${expected.join(", ")} -> ${actual.join(", ")}`];
   });
-}
-
-// The plural forms a language uses for the counts 0 to 120 that an English counted string lacks.
-// i18next falls back to English for a count whose form is missing.
-function findMissingPluralForms(locale: string, resource: unknown): string[] {
-  const keys = new Set(flattenKeys(resource));
-  const rules = new Intl.PluralRules(locale);
-  const categories = new Set<string>();
-  for (let count = 0; count <= 120; count++) {
-    categories.add(rules.select(count));
-  }
-
-  const missing: string[] = [];
-  for (const englishKey of flattenKeys(en)) {
-    const key = englishKey.replace(pluralSuffixPattern, "");
-    if (key === englishKey || keys.has(key)) {
-      continue;
-    }
-    for (const category of categories) {
-      const form = `${locale} ${key}_${category}`;
-      if (!keys.has(`${key}_${category}`) && !missing.includes(form)) {
-        missing.push(form);
-      }
-    }
-  }
-  return missing;
 }
 
 const appSourceRoot = join(__dirname, "..");
