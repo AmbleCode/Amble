@@ -24,6 +24,7 @@ import {
   createDesktopAttachmentManager,
   type DesktopAttachmentManager,
 } from "../features/attachments.js";
+import { startHostUpdateBridge, type HostUpdateBridge } from "../features/host-update-bridge.js";
 import {
   checkForAppUpdate,
   downloadAndInstallUpdate,
@@ -573,6 +574,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     baseEnv: process.env,
   });
   let readinessFailure: DaemonInstanceError | undefined;
+  hostUpdateBridge = await replaceHostUpdateBridge(hostUpdateBridge);
   try {
     await startDaemonInstance({
       home,
@@ -592,6 +594,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
         // The daemon refuses computer control of this window and its approval cards. The pid and
         // executable are what identify them; the product process name alone is not enough in a
         // development build whose executable is a generic runtime.
+        ...(hostUpdateBridge?.environment ?? {}),
         AMBLE_DESKTOP_PID: String(process.pid),
         AMBLE_DESKTOP_EXE: process.execPath,
         ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
@@ -942,6 +945,29 @@ async function getLocalDaemonVersion(): Promise<{ version: string | null; error:
     version: status.version,
     error: status.version ? null : "Running daemon did not report a version.",
   };
+}
+
+let hostUpdateBridge: HostUpdateBridge | null = null;
+
+// Amble: remote clients update a desktop-managed host through this app's own updater.
+async function replaceHostUpdateBridge(
+  previous: HostUpdateBridge | null,
+): Promise<HostUpdateBridge | null> {
+  await previous?.close().catch(() => undefined);
+  try {
+    return await startHostUpdateBridge({
+      currentVersion: () => resolveDesktopAppVersion(),
+      releaseChannel: () => resolveRequestedReleaseChannel(undefined),
+      check: (input) => checkForAppUpdate({ ...input, intent: "manual" }),
+      install: (input, onBeforeQuit) => downloadAndInstallUpdate(input, onBeforeQuit),
+      stopDaemon: async () => {
+        await stopDesktopDaemon("app_update");
+      },
+    });
+  } catch (error) {
+    console.warn("[auto-updater] Remote host update bridge is unavailable:", error);
+    return null;
+  }
 }
 
 async function resolveRequestedReleaseChannel(
