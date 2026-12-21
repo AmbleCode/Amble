@@ -853,11 +853,13 @@ function DesktopAppUpdateRow() {
               })}
             </Text>
           ) : null}
-          {downloadPercent !== null ? <ProgressBar
+          {downloadPercent !== null ? (
+            <ProgressBar
               percent={downloadPercent}
               style={styles.aboutUpdateProgress}
               testID="settings-about-update-progress"
-            /> : null}
+            />
+          ) : null}
           {errorMessage ? <Text style={styles.aboutErrorText}>{errorMessage}</Text> : null}
         </View>
         <View style={styles.aboutUpdateActions}>
