@@ -101,7 +101,7 @@ const DeleteBotIcon = withUnistyles(Trash2, (theme) => ({
  */
 
 const SHEET_SNAP_POINTS = ["100%"];
-const COMPUTER_ONLY_HINTS = { "Runs on": "Computer" } as const;
+const COMPUTER_ONLY_HINTS = { Settings: "Computer" } as const;
 
 export type SpecialistSettingsGroup =
   | "models"
@@ -990,7 +990,7 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              "Runs on": runsOnSummary,
+              Settings: runsOnSummary,
             }}
             hints={modelSetting ? undefined : COMPUTER_ONLY_HINTS}
             pages={{
@@ -1044,11 +1044,11 @@ export function DotSettings({
                   {trail}
                 </>
               ),
-              "Runs on": (
+              Usage: <BotCostSection botId={dot.id} serverId={costServerId} />,
+              Settings: (
                 <>
                   {computerRow}
                   {modelsRow}
-                  <BotCostSection botId={dot.id} serverId={costServerId} />
                 </>
               ),
             }}

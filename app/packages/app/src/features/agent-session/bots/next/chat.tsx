@@ -478,8 +478,8 @@ function useChatExtras({
     dot,
     shownDraftId: selection?.draftId ?? null,
     linkedChat,
-    // A Coordinator stays on its project's computer.
-    enabled: !coordinator,
+    // A Coordinator moves like any Bot: its room follows the computer of its newest chat.
+    enabled: true,
     showChat,
   });
   return { linkedChat, chatExport, coordinator, coordinated, move };
