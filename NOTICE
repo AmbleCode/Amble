@@ -16,6 +16,15 @@ Herdr v0.9.5 (https://github.com/herdrdev/herdr), licensed under the Apache Lice
 Version 2.0. Adapted and copied files are listed in
 app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md.
 
+Rakazo
+Copyright 2026 Rakazo contributors
+
+This product includes modules adapted from Rakazo (https://github.com/elie222/rakazo),
+licensed under the Apache License, Version 2.0. Adapted source files and their READMEs
+say so; they are under app/packages/server/src/features/. The licence text is in
+legal/licenses/rakazo-Apache-2.0.txt and Rakazo's NOTICE file is kept in
+legal/licenses/rakazo-NOTICE.txt.
+
 Sim Studio
 Copyright 2026 Sim Studio
 
