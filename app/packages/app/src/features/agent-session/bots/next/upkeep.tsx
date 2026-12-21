@@ -10,7 +10,7 @@
 // person decides in the learning review, so "New skill" lands on a note that says so and opens
 // that review, and no screen writes a skill. Under Skills sits skill upkeep (the curator), which
 // shows only for the Owner on a computer that offers it.
-import { BookOpen } from "lucide-react-native";
+import { BookOpen, GraduationCap } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { BotsT } from "../kit/strings";
 import { useBotsStrings } from "../kit/strings";
@@ -22,6 +22,7 @@ import { RunAuditSection } from "../run-audit";
 import { BotsCuratorSection } from "../hermes";
 import { EmptyState, Text } from "../kit/components";
 import { router, SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
+import type { HeaderItem } from "../kit/compat/expo-router/screen";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import { scopeMemoriesTo } from "../seams/api/memory";
@@ -87,54 +88,43 @@ function SkillChangesNote({
   );
 }
 
-/** The button to the learning review. */
-function ReviewLearned({
-  botId,
-  label,
-  testID,
-  openLearning,
-}: {
-  botId: string | null;
-  label: string;
-  testID: string;
-  openLearning(botId: string): void;
-}) {
-  const open = useCallback(() => botId && openLearning(botId), [botId, openLearning]);
+/** Skill upkeep (the curator), below Skills. */
+function SkillsFooter({ hostId }: { hostId: string | null }) {
+  if (!hostId) return null;
   return (
-    <View style={styles.footerRow}>
-      <Button variant="ghost" size="sm" onPress={open} disabled={!botId} testID={testID}>
-        {label}
-      </Button>
+    <View style={styles.footer} testID="bots-next-skills-footer">
+      <ScrollView style={styles.upkeep} testID="bots-next-skills-upkeep">
+        <BotsCuratorSection serverId={hostId} />
+      </ScrollView>
     </View>
   );
 }
 
-/** Below Skills: skill upkeep (the curator) and the way to the learning review. */
-function SkillsFooter({
-  hostId,
-  botId,
-  openLearning,
-}: {
-  hostId: string | null;
-  botId: string | null;
-  openLearning(botId: string): void;
-}) {
+/** The icons beside the place's add button: memories and research, and the learning review. */
+function useHeaderLinks(
+  view: SharedLocation["view"],
+  botId: string | null,
+  overlay: Pick<ReturnType<typeof useOverlay>, "openLearning" | "openMemories">,
+): HeaderItem[] | undefined {
   const { t } = useBotsStrings();
-  return (
-    <View style={styles.footer} testID="bots-next-skills-footer">
-      <ReviewLearned
-        botId={botId}
-        label={t("Review what Bots learned")}
-        testID="bots-next-skills-review"
-        openLearning={openLearning}
-      />
-      {hostId ? (
-        <ScrollView style={styles.upkeep} testID="bots-next-skills-upkeep">
-          <BotsCuratorSection serverId={hostId} />
-        </ScrollView>
-      ) : null}
-    </View>
-  );
+  const { openLearning, openMemories } = overlay;
+  return useMemo(() => {
+    if (!botId || (view !== "memory" && view !== "skills")) return undefined;
+    const review: HeaderItem = {
+      label: view === "memory" ? t("Review what this Bot learned") : t("Review what Bots learned"),
+      icon: GraduationCap,
+      onPress: () => openLearning(botId),
+      testID: `bots-next-${view}-review`,
+    };
+    if (view === "skills") return [review];
+    const research: HeaderItem = {
+      label: t("Memories & research"),
+      icon: BookOpen,
+      onPress: () => openMemories(botId),
+      testID: "bots-next-memory-research",
+    };
+    return [research, review];
+  }, [botId, openLearning, openMemories, t, view]);
 }
 
 /**
@@ -169,10 +159,12 @@ function SharedBody({
   top,
   forBot,
   openLearning,
+  actions,
 }: {
   top: SharedLocation;
   forBot: string | null;
   openLearning(botId: string): void;
+  actions?: readonly HeaderItem[];
 }) {
   const Screen = SHARED_SCREENS[top.view];
   if (top.view === "skill-form") {
@@ -184,7 +176,7 @@ function SharedBody({
   }
   if (!Screen) return null;
   const screen = (
-    <SharedScreen location={top}>
+    <SharedScreen location={top} actions={actions}>
       <Screen />
     </SharedScreen>
   );
@@ -258,40 +250,17 @@ function useOverlay(
 function UpkeepFooter({
   top,
   bot,
-  forBot,
   hostId,
-  overlay,
 }: {
   top: SharedLocation;
   bot: Dot | null;
-  forBot: string | null;
   hostId: string | null;
-  overlay: Pick<ReturnType<typeof useOverlay>, "openLearning" | "openMemories">;
 }) {
-  const { t } = useBotsStrings();
-  if (top.view === "skills")
-    return <SkillsFooter hostId={hostId} botId={forBot} openLearning={overlay.openLearning} />;
+  if (top.view === "skills") return <SkillsFooter hostId={hostId} />;
   if (top.view === "bot-activity")
     return (
       <View style={styles.footer}>
         <ActivityFooter bot={bot} />
-      </View>
-    );
-  if (top.view === "memory")
-    return (
-      <View style={styles.footer}>
-        <ReviewLearned
-          botId={forBot}
-          label={t("Memories & research")}
-          testID="bots-next-memory-research"
-          openLearning={overlay.openMemories}
-        />
-        <ReviewLearned
-          botId={forBot}
-          label={t("Review what this Bot learned")}
-          testID="bots-next-memory-review"
-          openLearning={overlay.openLearning}
-        />
       </View>
     );
   return null;
@@ -303,6 +272,7 @@ export function UpkeepPlace({ stack, data, hostId, botId, notify, startChat }: U
   const forBot = top.params.botId ?? botId;
   const bot = data.dots.find((dot) => dot.id === forBot) ?? null;
   const overlay = useOverlay(top, data, { notify, startChat });
+  const links = useHeaderLinks(top.view, forBot, overlay);
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
@@ -312,9 +282,14 @@ export function UpkeepPlace({ stack, data, hostId, botId, notify, startChat }: U
       </View>
       <View style={styles.fill}>
         {overlay.modal}
-        <SharedBody top={top} forBot={forBot} openLearning={overlay.openLearning} />
+        <SharedBody
+          top={top}
+          forBot={forBot}
+          openLearning={overlay.openLearning}
+          actions={links}
+        />
       </View>
-      <UpkeepFooter top={top} bot={bot} forBot={forBot} hostId={hostId} overlay={overlay} />
+      <UpkeepFooter top={top} bot={bot} hostId={hostId} />
     </View>
   );
 }
@@ -330,11 +305,6 @@ const styles = StyleSheet.create((theme) => ({
   footer: {
     borderTopWidth: theme.borderWidth[1],
     borderTopColor: botsColor(theme, "border"),
-  },
-  footerRow: {
-    alignItems: "flex-start",
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
   },
   upkeep: { maxHeight: 320 },
   vault: { padding: theme.spacing[3], gap: theme.spacing[3] },
