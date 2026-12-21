@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveDesktopUpdateBridgeClient } from "./session/daemon/desktop-update-bridge-client.js";
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import { LRUCache } from "lru-cache";
 import {
@@ -4411,7 +4412,10 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(daemonDiagnostics): added in v0.1.100, remove gate after 2026-12-25 once daemon floor >= v0.1.100.
         daemonDiagnostics: true,
         // COMPAT(daemonSelfUpdate): added in v0.1.93, remove gate after 2026-12-13.
-        daemonSelfUpdate: this.daemonRuntimeConfig?.desktopManaged !== true,
+        // Desktop-managed hosts update through the Amble Desktop app that launched them.
+        daemonSelfUpdate:
+          this.daemonRuntimeConfig?.desktopManaged !== true ||
+          resolveDesktopUpdateBridgeClient() !== null,
         // COMPAT(terminalsSurviveRestart): added in v0.12.0, remove gate after 2027-04-21.
         terminalsSurviveRestart: true,
         // COMPAT(agentForkContext): added in v0.1.102, remove gate after 2026-12-28.

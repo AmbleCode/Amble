@@ -80,7 +80,8 @@ export class DaemonSelfUpdateSessionController {
         previousVersion,
         newVersion: result.newVersion,
       });
-      if (!result.success) {
+      // Amble Desktop installs and relaunches the whole app, so the daemon must not restart itself.
+      if (!result.success || result.restartHandledByDesktop) {
         return;
       }
 
