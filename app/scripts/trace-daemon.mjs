@@ -31,16 +31,6 @@ function resolvedPackageFiles(repoRoot, importer, specifier) {
   return path.join(path.dirname(manifest), "**");
 }
 
-// Amble ships speech as an optional add-on, so a build may not have its packages.
-function optionalPackageFiles(repoRoot, importer, specifier) {
-  try {
-    return [resolvedPackageFiles(repoRoot, importer, specifier)];
-  } catch (error) {
-    if (error.code === "MODULE_NOT_FOUND") return [];
-    throw error;
-  }
-}
-
 /**
  * Trace the runtime file closure for the given entry points and assert that
  * every declared runtime dependency edge resolves and lands in nft's traced
@@ -229,8 +219,8 @@ async function main() {
     "packages/server/.env.example",
     ...ptyNativeFiles,
     // Resolve native speech packages from the same modules as the runtime.
-    ...optionalPackageFiles(repoRoot, sherpaModule, "sherpa-onnx-node"),
-    ...optionalPackageFiles(repoRoot, sherpaEnvModule, sherpaPlatformPackageName()),
+    resolvedPackageFiles(repoRoot, sherpaModule, "sherpa-onnx-node"),
+    resolvedPackageFiles(repoRoot, sherpaEnvModule, sherpaPlatformPackageName()),
     ...(traceDesktop
       ? [
           // The unpackaged Nix launcher resolves these beside desktop/dist.

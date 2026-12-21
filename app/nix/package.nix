@@ -88,9 +88,6 @@ buildNpmPackage rec {
   # Don't use the default npm build hook — we need a custom build sequence
   dontNpmBuild = true;
 
-  # The server type-check exceeds Node's default heap, as in the other release builds.
-  env.NODE_OPTIONS = "--max-old-space-size=8192";
-
   buildPhase = ''
     runHook preBuild
 
@@ -107,14 +104,7 @@ buildNpmPackage rec {
 
     # Build all server packages in dependency order (defined in package.json)
     npm run build:server
-
-    # A plain web export: build:daemon-web-ui fingerprints its sources with git,
-    # which the sandbox does not have.
-    npm run build:document-readers
-    npm run build --workspace=@getpaseo/expo-two-way-audio
-    ( cd packages/app && PASEO_WEB_PLATFORM=web npx expo export --platform web )
-    mkdir -p packages/server/dist/server/web-ui
-    cp -r packages/app/dist/. packages/server/dist/server/web-ui/
+    npm run build:daemon-web-ui
 
     runHook postBuild
   '';

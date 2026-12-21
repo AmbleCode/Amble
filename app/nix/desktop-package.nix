@@ -94,7 +94,7 @@ buildNpmPackage {
     # 2 GB on machines with less than 15 GB of memory, such as GitHub's 7 GB
     # macOS runners, and 4 GB above that. 4096 MB is that 4 GB ceiling, so this
     # only raises the limit on smaller builders, like desktop-release.yml does.
-    NODE_OPTIONS = "--max-old-space-size=8192";
+    NODE_OPTIONS = "--max-old-space-size=4096";
   };
 
   buildPhase = ''
@@ -114,7 +114,6 @@ buildNpmPackage {
 
     # App workspace deps not covered by build:server
     npm run build --workspace=@getpaseo/expo-two-way-audio
-    npm run build:document-readers
 
     # Expo web export for the Electron renderer
     ( cd packages/app && PASEO_WEB_PLATFORM=electron npx expo export --platform web )
