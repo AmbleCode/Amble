@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, SheetHeaderSubtitle } from "@/components/adaptive-modal-sheet";
 import { classifyChatMediaPath } from "@/assistant-file-links";
 import { useChatMediaViewerStore } from "@/features/file-previews/chat-media-viewer";
 import { filePanelRegistration } from "@/panels/file-panel";
@@ -75,7 +75,7 @@ export function useBotsFileModal(input: {
     <AdaptiveModalSheet
       visible
       onClose={close}
-      header={{ title: fileName, subtitle: location?.path }}
+      header={{ title: fileName, subtitle: location ? <SheetHeaderSubtitle text={location.path} /> : undefined }}
       desktopMaxWidth={960}
       desktopHeight="85%"
       scrollable={false}
