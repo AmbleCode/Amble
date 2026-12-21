@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
 import { en as paseoEn } from "@/i18n/resources/en";
 import { es as paseoEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
@@ -396,6 +397,10 @@ describe("Amble i18n overlay", () => {
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
         ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
+      // Sentence keys carry their own full stops, so they are dropped by name, not by path.
+      for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
+        delete comparable[sentence];
+      }
       expect(typeof lookup(bundle, "shareIn.title")).toBe("string");
       const hash = createHash("sha256")
         .update(JSON.stringify(sortKeys(comparable)))
