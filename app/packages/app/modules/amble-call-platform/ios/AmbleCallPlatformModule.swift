@@ -144,12 +144,12 @@ public final class AmbleCallPlatform {
 
   /// Main queue only (the module calls it there).
   public func setCarPlaySnapshot(_ snapshotJson: String) {
-    carPlay.update(snapshotJson: snapshotJson)
+    MainActor.assumeIsolated { carPlay.update(snapshotJson: snapshotJson) }
   }
 
   public func setCarPlayChooseChatFirst(_ enabled: Bool) {
     AmbleCarPlayPreferences.shared.setChoosesChatFirst(enabled)
-    carPlay.preferencesDidChange()
+    MainActor.assumeIsolated { carPlay.preferencesDidChange() }
   }
 
   public func setCarPlayPlaysSounds(_ enabled: Bool) {
