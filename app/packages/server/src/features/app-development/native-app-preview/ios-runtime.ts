@@ -10,6 +10,8 @@ import {
   type XCTestFrameSource,
 } from "./xctest-capture.js";
 import { iosSnapshot } from "./screen-elements.js";
+import { createLiveTouchRouter } from "./live-touch.js";
+import path from "node:path";
 import {
   createIosPreviewAdapter,
   type IosPreviewPathGateway,
@@ -234,6 +236,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
   const bridges = new Map<NativeInteractionSession, BridgeOwner>();
   let stopping: Promise<void> | undefined;
   let preparedInput: PreparedIosInput | undefined;
+  let liveTouch: ReturnType<typeof createLiveTouchRouter> | undefined;
   const releaseLease = async () => {
     if (releasedLease || !heldLease) return;
     await heldLease.release();
@@ -241,6 +244,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
   };
   stop = async (): Promise<void> => {
     if (stopping) return stopping;
+    liveTouch?.stop();
     controller.abort();
     options.signal.removeEventListener("abort", abort);
     preparedInput?.signal?.removeEventListener("abort", abort);
@@ -586,6 +590,23 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         envelope,
       }: Parameters<NonNullable<NativePreviewResolvedTarget["input"]>>[0]) =>
         tracked(async () => {
+          session.assertAuthorized("input");
+          // iPhone and iPad pointers move live when the touch helper is ready; everything else,
+          // and any case it cannot take, goes through XCTest as before.
+          if (!options.carPlay && !watch) {
+            liveTouch ??= createLiveTouchRouter({
+              simulatorId,
+              cacheRoot: path.join(options.scratchRoot, "live-touch"),
+              environment: options.env,
+              signal,
+              screen: () => ({ width: screen.width, height: screen.height }),
+            });
+            const raw = (envelope as { input?: unknown }).input;
+            if (liveTouch.handle(raw, () => session.sendInput(envelope) as never)) {
+              session.assertAuthorized("input");
+              return;
+            }
+          }
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);

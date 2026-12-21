@@ -36,5 +36,14 @@ the Apache License, Version 2.0. Amble's implementation is a separate process
 holder and socket protocol, not a copy of Herdr's file-descriptor handoff.
 The licence text is in legal/licenses/herdr-Apache-2.0.txt.
 
+serve-sim (live iOS Simulator touch)
+Copyright EvanBacon and serve-sim contributors
+
+The iOS preview's live-touch helper (app/packages/server/src/features/app-development/
+native-app-preview/live-touch-source.ts) is adapted from HIDInjector.swift in
+https://github.com/EvanBacon/serve-sim, licensed under the Apache License, Version 2.0.
+It was reduced to one finger's press, move and release and changed to attach a display
+the way a viewer does. The licence text is in LICENSES/Apache-2.0.txt.
+
 Other third-party components remain under their own licences. See
 legal/third-party-notices.txt and legal/licenses/.
