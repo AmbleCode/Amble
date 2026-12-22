@@ -315,45 +315,6 @@
               ],
               "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp"],
               "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
-              "features/manager-suite/manager-background-lifecycle/host.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/manager-suite/manager-host/files.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-host/local-mode.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-host/native-catalogue.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-host/timeline-fence.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-peer-content/service.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-peer-evidence/service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/manager-suite/manager-peer-execution/execution.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/manager-suite/manager-peer-host/background-process-seed.test.ts": ["rm"],
-              "features/manager-suite/manager-peer-host/providers.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-peer-host/source-cache.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/manager-suite/manager-peer-transport/transport.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager-peer/service.test.ts": ["mkdtempSync", "rmSync"],
-              "features/manager-suite/manager/approval.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/context-store.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/execution-authority.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/execution-context.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/execution-publication-import-order.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/manager-suite/manager/project-creation.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/remote.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/service.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/source-terminal.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/store.test.ts": ["mkdtemp", "rm"],
-              "features/manager-suite/manager/suspension-store.test.ts": ["mkdtemp", "rm"],
               "features/mcp/mcp-oauth/device.test.ts": ["mkdtempSync", "rmSync"],
               "features/mcp/mcp-oauth/mcp-oauth.test.ts": ["mkdtemp"],
               "features/mcp/mcp-oauth/service-options.test.ts": ["mkdtemp"],

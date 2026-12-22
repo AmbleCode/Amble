@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, open, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, open, readFile, realpath, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getOrCreateServerId } from "../../../server/daemon-instance.js";
 import { ManagerStore, managerDigest } from "../manager/index.js";
 import { createReceivingHost, receivingReport, receivingResource } from "./fixtures.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface SeedEnvironment {
   root: string;
@@ -119,7 +120,7 @@ async function seedEnvironment(environment: SeedEnvironment, requestedReceipt?: 
     } finally {
       if (!preserveOwnedRoot) {
         await assertOwnedSeedRoot(environment.root, environment.daemonHome);
-        await rm(environment.root, { recursive: true, force: true });
+        await removeTempDir(environment.root);
       }
     }
   });

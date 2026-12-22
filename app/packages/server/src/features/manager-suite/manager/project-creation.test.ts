@@ -1,9 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ManagerStore, ManagerError, managerDigest, type ManagerAuthority } from "./index.js";
 import { proposal, task, fixtureTime } from "./test-fixtures.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let store: ManagerStore;
@@ -92,7 +92,7 @@ function associate(managerId: string, reservationId: string) {
   return store.getTask(value.id, "owner")!;
 }
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-project-"));
+  directory = await createTempDir("amble-manager-project-", { cleanup: "manual" });
   store = new ManagerStore(path.join(directory, "manager.sqlite"), "host");
   revoked = false;
 });
@@ -103,7 +103,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-project-")
   )
     throw new Error("Invalid cleanup target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 test("future IDs and approval issuer survive reopen; exactly one creation CAS wins", () => {
   const identity = manager();

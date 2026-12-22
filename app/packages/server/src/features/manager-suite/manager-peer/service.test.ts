@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
@@ -28,6 +27,7 @@ import {
 } from "./index.js";
 import { managerPeerExecutionRef } from "../manager-peer-execution/index.js";
 import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Injected native task boundary for these crypto/store units; receiving tests own actual core execution.
 const sourceExecutions = new Map<string, ManagerPeerExecutionRef>();
@@ -162,7 +162,7 @@ function sourceOnlyEnvelope(sourcePin: string, targetPin: string) {
 function fixture(
   options: { missingExecute?: boolean; missingRead?: boolean; allowReviewProof?: boolean } = {},
 ) {
-  const directory = mkdtempSync(path.join(tmpdir(), "amble-manager-peer-"));
+  const directory = createTempDirSync("amble-manager-peer-", { cleanup: "manual" });
   const file = path.join(directory, "peer.sqlite");
   const sourceKeys = generateKeyPair();
   const targetKeys = generateKeyPair();
@@ -320,7 +320,7 @@ function fixture(
   disposals.push(() => {
     service.close();
     store.close();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   async function enroll(project = "project") {
     return service.enroll(envelope(sourcePin, targetPin, project), {
@@ -1887,8 +1887,8 @@ describe("Manager peer scoped leases, delivery and persistence", () => {
     );
   });
   it("denies an existing non-SQLite file instead of silently resetting durable identities", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "amble-peer-invalid-"));
-    disposals.push(() => rmSync(directory, { recursive: true, force: true }));
+    const directory = createTempDirSync("amble-peer-invalid-", { cleanup: "manual" });
+    disposals.push(() => removeTempDirSync(directory));
     const file = path.join(directory, "peer.sqlite");
     writeFileSync(file, "not a database");
     expect(() => new ManagerPeerStore(file)).toThrowError(

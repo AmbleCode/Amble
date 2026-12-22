@@ -1,4 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +17,7 @@ import {
   assertManagerPeerOutputMetadata,
   managerPeerOutputCacheKey,
 } from "./source-cache.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const source: ManagerSelectedSource = {
   kind: "local",
@@ -245,14 +245,14 @@ describe("Exact approved peer context cache", () => {
     expect(() => assertManagerPeerOutputCapture(captured, binding(), 2)).toThrow("Revoked");
   });
   it("persists exact grant withdrawal without retiring another approved task on the same target", () => {
-    const directory = mkdtempSync(path.join(os.tmpdir(), "amble-peer-cache-"));
+    const directory = createTempDirSync("amble-peer-cache-", { cleanup: "manual" });
     const absolute = path.resolve(directory);
     if (
       path.dirname(absolute) !== path.resolve(os.tmpdir()) ||
       !path.basename(absolute).startsWith("amble-peer-cache-")
     )
       throw new Error("Unsafe test directory");
-    disposals.push(() => rmSync(absolute, { recursive: true, force: true }));
+    disposals.push(() => removeTempDirSync(absolute));
     const file = path.join(absolute, "links.sqlite");
     let store = new ManagerPeerLinksStore(file, "source", binding().sourcePin);
     disposals.push(() => store.close());

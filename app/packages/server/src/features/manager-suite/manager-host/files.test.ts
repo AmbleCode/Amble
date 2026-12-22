@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, mkdir, writeFile, rename, symlink, link, rm } from "node:fs/promises";
+import { mkdir, writeFile, rename, symlink, link } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import type {
@@ -10,6 +10,7 @@ import type {
 } from "../../../server/workspace-registry.js";
 import { createManagerFileAccess } from "./files.js";
 import { captureManagerAuthority } from "./authority.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const owned: string[] = [];
 afterEach(async () => {
@@ -20,11 +21,11 @@ afterEach(async () => {
       !path.basename(resolved).startsWith("manager-files-")
     )
       throw new Error("Unexpected cleanup target");
-    await rm(resolved, { recursive: true, force: true });
+    await removeTempDir(resolved);
   }
 });
 async function setup() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "manager-files-"));
+  const root = await createTempDir("manager-files-", { cleanup: "manual" });
   owned.push(root);
   await mkdir(path.join(root, "docs"));
   await writeFile(path.join(root, "docs", "report.txt"), "authorized report");

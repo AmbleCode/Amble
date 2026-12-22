@@ -1,9 +1,9 @@
 /** Real host/queue/native timeline/content/outcome owners; deterministic provider boundary. */
 import { expect, onTestFinished, test, vi } from "vitest";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createReceivingHost, receivingReport } from "./fixtures.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function queueState(source: Awaited<ReturnType<typeof createReceivingHost>>) {
   return source.queue.store
@@ -14,11 +14,11 @@ function queueState(source: Awaited<ReturnType<typeof createReceivingHost>>) {
 test.each(["codex", "opencode", "custom-adapter", "claude"])(
   "%s coordinates a saved team through task delegation, independent review and a separate outcome after client closure",
   async (provider) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "manager-provider-host-"));
+    const directory = await createTempDir("manager-provider-host-", { cleanup: "manual" });
     const disposals: Array<() => Promise<void>> = [];
     onTestFinished(async () => {
       for (const dispose of disposals.toReversed()) await dispose();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     });
     let release!: () => void;
     const work = new Promise<void>((resolve) => {
