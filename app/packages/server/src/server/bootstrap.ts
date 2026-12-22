@@ -3740,7 +3740,8 @@ async function assemblePaseoDaemon({
   ): Promise<EngineeringWorkspaceAccess | null> => {
     const source = await codeIntelligence.resolveAccess(agentId);
     const agent = agentManager.getAgent(agentId);
-    if (!source || !agent?.workspaceId) return null;
+    if (!source?.projectId || !agent?.workspaceId) return null;
+    const { projectId } = source;
     const workspaceId = agent.workspaceId;
     const owner = JSON.stringify(agent.owner ?? null);
     const current = () => {
@@ -3759,9 +3760,9 @@ async function assemblePaseoDaemon({
       if (!current()) return false;
       try {
         const workspace = await workspaceRegistry.get(workspaceId);
-        const project = await projectRegistry.get(source.projectId);
+        const project = await projectRegistry.get(projectId);
         if (!workspace || !project || workspace.archivedAt || project.archivedAt) return false;
-        if (workspace.projectId !== source.projectId) return false;
+        if (workspace.projectId !== projectId) return false;
         return await source.authorize();
       } catch {
         return false;
@@ -3769,7 +3770,7 @@ async function assemblePaseoDaemon({
     };
     return {
       root: source.root,
-      projectId: source.projectId,
+      projectId,
       workspaceId,
       agentId,
       current,
