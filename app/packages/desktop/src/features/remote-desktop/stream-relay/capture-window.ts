@@ -9,6 +9,7 @@ import type {
   StreamBitrateResult,
 } from "@getpaseo/protocol/remote-desktop";
 import type { ElevatedViewerMessage } from "@getpaseo/protocol/desktop-elevated-channel";
+import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
 import type {
   StreamCaptureEndReason,
   StreamCaptureHandle,
@@ -71,6 +72,10 @@ export interface CaptureWindowHandle {
   onElevated?(listener: (message: ElevatedViewerMessage) => void): () => void;
   /** One elevated-input message for the viewer, on that channel. */
   sendElevated?(text: string): void;
+  /** Bounded gamepad messages received on that channel (COMPAT(gamepadChannel)). */
+  onGamepad?(listener: (message: GamepadViewerMessage) => void): () => void;
+  /** One gamepad message for the viewer, on that channel. */
+  sendGamepad?(text: string): void;
   /**
    * COMPAT(peerState): optional. Reports the capture page's peer connection
    * state. A factory that does not implement it keeps the legacy behavior in
@@ -377,9 +382,13 @@ function prepareDirectInput(captureWindow: CaptureWindowHandle, input: StreamCap
     // Elevated messages ride the same channel and the same `wanted` gate.
     const offElevated =
       wanted && input.onElevated ? captureWindow.onElevated?.(input.onElevated) : undefined;
+    // Gamepad messages ride the same channel and the same `wanted` gate.
+    const offGamepad =
+      wanted && input.onGamepad ? captureWindow.onGamepad?.(input.onGamepad) : undefined;
     return () => {
       off?.();
       offElevated?.();
+      offGamepad?.();
     };
   };
 }
@@ -579,6 +588,9 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
       },
       sendElevated: (text) => {
         if (!ended) captureWindow.sendElevated?.(text);
+      },
+      sendGamepad: (text) => {
+        if (!ended) captureWindow.sendGamepad?.(text);
       },
       stop: async () => {
         if (ended) return;

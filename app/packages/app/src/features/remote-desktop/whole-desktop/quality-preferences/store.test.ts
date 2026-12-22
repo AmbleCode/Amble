@@ -81,6 +81,7 @@ test("all viewing choices survive a device restart and stay isolated by host", a
     reverseScrolling: true,
     capturedMouse: true,
     sendPenTouch: true,
+    sendGamepad: false,
     showStats: true,
     showCompactStats: false,
     showKeyboardTools: true,

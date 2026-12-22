@@ -366,7 +366,7 @@ const styles = StyleSheet.create((theme) => ({
   codeScroll: { maxHeight: 180 },
   line: { flexDirection: "row", gap: theme.spacing[2] },
   lineLabel: { width: 88, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  lineValue: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  lineValue: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   code: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
