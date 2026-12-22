@@ -314,12 +314,6 @@
                 "rmSync"
               ],
               "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp"],
-              "features/host-presence/host-account/host-id.test.ts": ["mkdtempSync"],
-              "features/host-presence/host-account/mount.test.ts": ["mkdtempSync", "rmSync"],
-              "features/host-presence/host-distribution/recipient-consent.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
               "features/knowledge-and-memory/agent-setup-import/scan.test.ts": ["mkdtemp", "rm"],
               "features/knowledge-and-memory/project-config-files/index.test.ts": [
                 "mkdtempSync",
