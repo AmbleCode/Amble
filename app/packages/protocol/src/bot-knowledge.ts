@@ -433,6 +433,12 @@ export type BotReportRequest = z.infer<typeof BotReportRequestSchema>;
 // event_routes_store.py, MIT). A rule brings a matching connected-service message
 // (email, Slack, ...) into the Bot's chat as a notice or a wake turn. The event
 // content is outside content: it can never grant actions or permissions.
+/** The model that checks "Only if". Absent or null means the Bot chat's own model. */
+export const ConnectorEventModelSchema = z.object({
+  provider: z.string().min(1).max(200),
+  model: z.string().min(1).max(500),
+});
+export type ConnectorEventModel = z.infer<typeof ConnectorEventModelSchema>;
 export const ConnectorEventRuleSchema = z.object({
   id: z.string().min(1).max(40),
   agentId: z.string().min(1).max(200),
@@ -444,6 +450,7 @@ export const ConnectorEventRuleSchema = z.object({
   enabled: z.boolean(),
   // COMPAT(botEventConditions): added in Amble 0.2.8. The person's "Only if" words.
   condition: z.string().max(500).optional(),
+  conditionModel: ConnectorEventModelSchema.optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
@@ -474,6 +481,7 @@ export const ConnectorEventRequestSchema = z.discriminatedUnion("action", [
     content: z.enum(["excerpt", "full"]).optional(),
     enabled: z.boolean().optional(),
     condition: z.string().max(500).optional(),
+    conditionModel: ConnectorEventModelSchema.nullable().optional(),
   }),
   z.object({
     action: z.literal("connector_test"),
@@ -482,7 +490,9 @@ export const ConnectorEventRequestSchema = z.discriminatedUnion("action", [
     senders: z.array(z.string().max(200)).max(20).optional(),
     words: z.array(z.string().max(200)).max(20).optional(),
     condition: z.string().max(500).optional(),
+    conditionModel: ConnectorEventModelSchema.nullable().optional(),
   }),
+  z.object({ action: z.literal("connector_models"), agentId: z.string().min(1).max(200) }),
   z.object({
     action: z.literal("connector_remove"),
     agentId: z.string().min(1).max(200),
@@ -503,6 +513,10 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     events: z.array(ConnectorEventLogSchema).max(50),
   }),
   z.object({ type: z.literal("connector-removed"), removed: z.literal(true) }),
+  z.object({
+    type: z.literal("connector-models"),
+    models: z.array(ConnectorEventModelSchema.extend({ label: z.string().max(500) })).max(2000),
+  }),
   z.object({
     type: z.literal("connector-test"),
     results: z

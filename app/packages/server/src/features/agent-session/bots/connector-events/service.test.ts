@@ -234,4 +234,24 @@ describe("Only if conditions and limits", () => {
     const [latest] = await store.recent("bot-b");
     expect(latest).toMatchObject({ outcome: "held", detail: "limit" });
   });
+
+  test("the chosen model checks the condition, and clearing it returns to the chat's", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "amble-events-"));
+    dirs.push(dir);
+    const used: unknown[] = [];
+    const store = new FileBotsConnectorEventsStore(dir, {
+      notice: async () => undefined,
+      wake: async () => undefined,
+      judge: async (_agentId, _condition, _event, model) => {
+        used.push(model);
+        return { match: true };
+      },
+    });
+    const conditionModel = { provider: "claude", model: "small" };
+    const saved = await store.saveRule("bot-a", { ...rule, conditionModel });
+    await store.ingest(EMAIL);
+    await store.saveRule("bot-a", { ...rule, ruleId: saved.id, conditionModel: null });
+    await store.ingest({ ...EMAIL, messageId: "m2" });
+    expect(used).toEqual([conditionModel, undefined]);
+  });
 });

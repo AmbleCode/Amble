@@ -21,8 +21,9 @@ export function createConnectorEventJudge(ports: {
   assertNewWork(): void;
   chat(agentId: string): { provider: string; model: string } | null;
 }): NonNullable<ConnectorEventDelivery["judge"]> {
-  return async (agentId, condition, event) => {
-    const chat = ports.chat(agentId);
+  return async (agentId, condition, event, model) => {
+    // The person's chosen model, else the chat's. A choice that cannot run is never replaced.
+    const chat = model ?? ports.chat(agentId);
     if (!chat) throw new Error("BOT_CONNECTOR_EVENT_NO_MODEL");
     const result = await completeSourceInference(
       {

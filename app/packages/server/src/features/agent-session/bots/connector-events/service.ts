@@ -10,6 +10,7 @@ import path from "node:path";
 import type {
   BotKnowledgeResult,
   ConnectorEventLog,
+  ConnectorEventModel,
   ConnectorEventRequest,
   ConnectorEventRule,
 } from "@getpaseo/protocol/bot-knowledge";
@@ -43,7 +44,14 @@ export interface ConnectorEventDelivery {
   notice(agentId: string, text: string): Promise<void>;
   wake(agentId: string, text: string): Promise<void>;
   /** A tool-free check of the person's "Only if" words. Absent or throwing means unchecked. */
-  judge?(agentId: string, condition: string, event: string): Promise<EventVerdict>;
+  judge?(
+    agentId: string,
+    condition: string,
+    event: string,
+    model?: ConnectorEventModel,
+  ): Promise<EventVerdict>;
+  /** The models this computer can run that check on. */
+  models?(): Promise<Array<ConnectorEventModel & { label: string }>>;
 }
 
 export interface EventVerdict {
@@ -168,8 +176,22 @@ export function parseVerdict(text: string): EventVerdict {
   };
 }
 
+/** Sets or clears the chosen model; an omitted value leaves it, null returns to the chat's. */
+function withConditionModel(
+  rule: ConnectorEventRule,
+  model: ConnectorEventModel | null | undefined,
+): void {
+  if (model) rule.conditionModel = { provider: model.provider, model: model.model };
+  else if (model === null) delete rule.conditionModel;
+}
+
 /** Sets or clears the "Only if" words; an omitted value leaves the rule as it was. */
-function withCondition(rule: ConnectorEventRule, condition: string | undefined): void {
+function withCondition(
+  rule: ConnectorEventRule,
+  input: { condition?: string; conditionModel?: ConnectorEventModel | null },
+): void {
+  withConditionModel(rule, input.conditionModel);
+  const { condition } = input;
   if (condition === undefined) return;
   const words = clean(condition, CONDITION_MAX);
   if (words) rule.condition = words;
@@ -378,6 +400,7 @@ export class FileBotsConnectorEventsStore {
       content?: "excerpt" | "full";
       enabled?: boolean;
       condition?: string;
+      conditionModel?: ConnectorEventModel | null;
     },
   ): Promise<ConnectorEventRule> {
     return this.serial(async () => {
@@ -402,7 +425,7 @@ export class FileBotsConnectorEventsStore {
           ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
           updatedAt: this.now(),
         };
-        withCondition(next, input.condition);
+        withCondition(next, input);
         state.rules[state.rules.indexOf(existing)] = next;
         await this.save(state);
         return { ...next };
@@ -421,7 +444,7 @@ export class FileBotsConnectorEventsStore {
         createdAt: this.now(),
         updatedAt: this.now(),
       };
-      withCondition(rule, input.condition);
+      withCondition(rule, input);
       state.rules.push(rule);
       await this.save(state);
       return { ...rule };
@@ -495,10 +518,11 @@ export class FileBotsConnectorEventsStore {
     agentId: string,
     condition: string,
     event: ConnectorEventInput,
+    model?: ConnectorEventModel,
   ): Promise<{ verdict: Verdict; reason?: string }> {
     try {
       if (!this.deliver.judge) return { verdict: "unchecked" };
-      const answer = await this.deliver.judge(agentId, condition, judgedText(event));
+      const answer = await this.deliver.judge(agentId, condition, judgedText(event), model);
       return { verdict: answer.match ? undefined : "condition", reason: answer.reason };
     } catch {
       // Unchecked never wakes: the person asked for a filter.
@@ -549,7 +573,8 @@ export class FileBotsConnectorEventsStore {
       admitted.map(async ({ rule, limited, seen }) => {
         if (limited) return { ruleId: rule.id, verdict: "limit" as const };
         if (seen || !rule.condition) return { ruleId: rule.id, verdict: undefined };
-        const checked = await this.check(rule.agentId, rule.condition, { ...event, text });
+        const judged = { ...event, text };
+        const checked = await this.check(rule.agentId, rule.condition, judged, rule.conditionModel);
         return { ruleId: rule.id, verdict: checked.verdict };
       }),
     );
@@ -583,7 +608,13 @@ export class FileBotsConnectorEventsStore {
   /** What an unsaved rule would do with the last few events of its source. Nothing is delivered. */
   async test(
     agentId: string,
-    input: { source: string; senders?: string[]; words?: string[]; condition?: string },
+    input: {
+      source: string;
+      senders?: string[];
+      words?: string[];
+      condition?: string;
+      conditionModel?: ConnectorEventModel | null;
+    },
   ): Promise<TestResult[]> {
     const source = ruleSource(input.source);
     const condition = clean(input.condition ?? "", CONDITION_MAX);
@@ -597,6 +628,7 @@ export class FileBotsConnectorEventsStore {
       senders: validList(input.senders ?? []),
       words: validList(input.words ?? []),
     } as StoredRule;
+    withConditionModel(rule, input.conditionModel);
     return Promise.all(
       events
         .slice(0, RECENT_PER_SOURCE)
@@ -626,7 +658,7 @@ export class FileBotsConnectorEventsStore {
       result.wouldWake = true;
       return result;
     }
-    const { verdict, reason } = await this.check(agentId, condition, event);
+    const { verdict, reason } = await this.check(agentId, condition, event, rule.conditionModel);
     result.wouldWake = !verdict;
     if (verdict === "condition" || verdict === "unchecked") result.detail = verdict;
     if (reason) result.reason = reason;
@@ -649,6 +681,11 @@ export class FileBotsConnectorEventsStore {
         return this.test(request.agentId, request).then((results) => ({
           type: "connector-test" as const,
           results,
+        }));
+      case "connector_models":
+        return Promise.resolve(this.deliver.models?.() ?? []).then((models) => ({
+          type: "connector-models" as const,
+          models,
         }));
       case "connector_remove":
         return this.removeRule(request.agentId, request.ruleId).then(() => ({

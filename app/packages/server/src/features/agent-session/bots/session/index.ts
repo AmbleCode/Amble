@@ -338,6 +338,8 @@ const CONNECTOR_ACTIONS = new Set([
   "connector_save",
   "connector_remove",
   "connector_recent",
+  "connector_test",
+  "connector_models",
 ]);
 const isConnectorEventRequest = (
   request: BotKnowledgeAnyRequest,

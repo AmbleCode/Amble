@@ -757,6 +757,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (result.disposition !== "turn_started" && result.disposition !== "steered")
           throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
       },
+      models: () => listBotsAutoReviewModels({ providers: providerSnapshotManager }),
       judge: createConnectorEventJudge({
         providers: providerSnapshotManager,
         store: daemonConfigStore,

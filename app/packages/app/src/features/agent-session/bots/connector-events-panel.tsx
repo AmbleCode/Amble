@@ -12,11 +12,13 @@ import { RefreshCw } from "lucide-react-native";
 import type {
   BotKnowledgeResult,
   ConnectorEventLog,
+  ConnectorEventModel,
   ConnectorEventRule,
 } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { useHostFeature } from "@/runtime/host-features";
+import { ConditionModelRow } from "./connector-condition-model";
 import { PaneInset, PaneNote, PaneText } from "./settings/pane-fields";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
 
@@ -29,6 +31,7 @@ interface Draft {
   words: string;
   delivery: "notice" | "wake";
   condition: string;
+  conditionModel: ConnectorEventModel | null;
 }
 type TestResults = Extract<BotKnowledgeResult, { type: "connector-test" }>["results"];
 
@@ -38,6 +41,7 @@ const NEW_DRAFT: Draft = {
   words: "",
   delivery: "notice",
   condition: "",
+  conditionModel: null,
 };
 const HELD_KEY = {
   condition: "botsCheckIns.eventHeldCondition",
@@ -83,7 +87,7 @@ function ConditionFields({
   serverId: string;
   agentId: string;
   draft: Draft;
-  onChange(condition: string): void;
+  onChange(patch: Partial<Draft>): void;
 }) {
   const { t } = useTranslation();
   const [results, setResults] = useState<TestResults | null>(null);
@@ -101,6 +105,7 @@ function ConditionFields({
         senders: splitList(draft.senders),
         words: splitList(draft.words),
         condition: draft.condition,
+        conditionModel: draft.conditionModel,
       });
       if (result.type === "connector-test") setResults(result.results);
     } catch {
@@ -109,17 +114,30 @@ function ConditionFields({
       setTesting(false);
     }
   }, [agentId, draft, serverId]);
+  const changeCondition = useCallback((condition: string) => onChange({ condition }), [onChange]);
+  const changeModel = useCallback(
+    (conditionModel: ConnectorEventModel | null) => onChange({ conditionModel }),
+    [onChange],
+  );
   if (!enabled) return null;
   return (
     <>
       <PaneText
         label={t("botsCheckIns.eventOnlyIf")}
         initialValue={draft.condition}
-        onChangeText={onChange}
+        onChangeText={changeCondition}
         placeholder={t("botsCheckIns.eventOnlyIfHint")}
         testID="bot-event-condition-row"
         inputTestID="bot-event-condition"
       />
+      {draft.condition.trim() ? (
+        <ConditionModelRow
+          serverId={serverId}
+          agentId={agentId}
+          value={draft.conditionModel}
+          onChange={changeModel}
+        />
+      ) : null}
       <PaneInset>
         <Button
           size="sm"
@@ -230,6 +248,7 @@ export function BotConnectorEvents({
         delivery: draft.delivery,
         // An older host drops this.
         condition: draft.condition,
+        conditionModel: draft.conditionModel,
         enabled: true,
       });
       if (result.type === "connector-rule")
@@ -273,6 +292,7 @@ export function BotConnectorEvents({
       words: rule.words.join(", "),
       delivery: rule.delivery,
       condition: rule.condition ?? "",
+      conditionModel: rule.conditionModel ?? null,
     });
   }, []);
 
@@ -385,7 +405,7 @@ export function BotConnectorEvents({
               serverId={serverId}
               agentId={agentId}
               draft={draft}
-              onChange={(condition) => setDraft({ ...draft, condition })}
+              onChange={(patch) => setDraft({ ...draft, ...patch })}
             />
             <PaneInset>
               <View style={styles.row}>
