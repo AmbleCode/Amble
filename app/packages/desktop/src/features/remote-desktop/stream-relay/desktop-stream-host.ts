@@ -29,6 +29,12 @@ import {
   createElevatedHostForEngine,
   type ElevatedHostLink,
 } from "../elevated-input/channel-bridge.js";
+import {
+  closeGamepad,
+  createGamepadHostForEngine,
+  engineGamepadOption,
+} from "../gamepad/engine-link.js";
+import type { ViGEmBackend } from "../gamepad/vigem-injector.js";
 import { getHostLockState } from "../../host-presence/lock-state/index.js";
 import type { WindowsSecureDesktopSession } from "./windows-secure-desktop/index.js";
 
@@ -48,6 +54,8 @@ export interface DesktopStreamHostOptions {
   /** Authenticated daemon owner session; omit to run without registration. */
   session?: EngineBridgeSession;
   capabilities?: StreamHostCapabilities;
+  /** Test seam for the virtual-pad driver; production uses ViGEmBus through ViGEmClient. */
+  gamepadBackend?: ViGEmBackend;
   /** COMPAT(streamIce): added 2026-09-21; host-configured STUN/TURN servers. */
   iceServers?: readonly StreamIceServer[];
   virtualDisplay?: {
@@ -181,8 +189,16 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
           authorized: (sessionId) => engine.elevatedAuthorized(sessionId),
         })
       : undefined;
+  // Gamepads: silent unless the ViGEmBus driver and a ViGEmClient.dll answer a viewer's probe.
+  const gamepad = createGamepadHostForEngine({
+    platform,
+    nativeInputAllowed,
+    backend: options.gamepadBackend,
+    authorized: (sessionId) => engine.gamepadAuthorized(sessionId),
+  });
   const engine: DesktopStreamEngine = new DesktopStreamEngine({
     ...(elevated ? { elevated } : {}),
+    ...engineGamepadOption(gamepad),
     directory: {
       list: () => options.registry.list(),
       has: (sourceId) => options.registry.has(sourceId),
@@ -290,6 +306,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     close: async () => {
       bridge?.stop();
       elevated?.close();
+      closeGamepad(gamepad);
       await engine.close();
       for (const session of ownerDesktops.values()) session.close();
       ownerDesktops.clear();
