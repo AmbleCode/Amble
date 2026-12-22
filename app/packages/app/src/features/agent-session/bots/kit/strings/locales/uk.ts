@@ -58,6 +58,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Не вдалося створити бота. Спробуйте ще раз.",
 
   "Needs you": "Чекають на вас",
+  Now: "Зараз",
+  "Mark done": "Позначити як виконане",
   "Approvals and questions": "Підтвердження та запитання",
   "Nothing needs you": "Ніхто не чекає на вас",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -634,6 +636,33 @@ export const uk: Readonly<Record<Source, string>> = {
     "Додайте повідомлення після @{0}. Нічого не надіслано. DOTS_MENTION_EMPTY",
   Templates: "Шаблони",
   "Browse templates": "Переглянути шаблони",
+  "Answers questions about your business data and shows where each number came from.":
+    "Відповідає на запитання про дані вашого бізнесу й показує, звідки кожна цифра.",
+  "Market Watch": "Моніторинг ринку",
+  "What it needs": "Що потрібно",
+  "Try asking": "Спробуйте запитати",
+  "Use template": "Використати шаблон",
+  "Search templates": "Пошук шаблонів",
+  "Give it the files or the app that hold your data.":
+    "Дайте йому файли або застосунок із вашими даними.",
+  "Tell it which competitors, markets and sources matter.":
+    "Вкажіть, які конкуренти, ринки та джерела важливі.",
+  "Give it your calendar, tasks or messages.": "Дайте йому календар, завдання або повідомлення.",
+  "Tell it which meeting, or give it your calendar.": "Назвіть зустріч або дайте йому календар.",
+  "Give it the work to report on.": "Дайте йому роботу, про яку треба прозвітувати.",
+  "Give it a question. Web access helps.": "Поставте запитання. Доступ до вебу допоможе.",
+  "What were our sales last quarter?": "Якими були продажі минулого кварталу?",
+  "Which products are growing and which are shrinking?": "Які продукти зростають, а які спадають?",
+  "What did our competitors announce this week?": "Що оголосили конкуренти цього тижня?",
+  "What changed in our market this month?": "Що змінилося на ринку цього місяця?",
+  "Plan my day.": "Сплануй мій день.",
+  "What can wait until tomorrow?": "Що може зачекати до завтра?",
+  "Brief me for my next meeting.": "Підготуй мене до наступної зустрічі.",
+  "What should I ask in this meeting?": "Що мені запитати на цій зустрічі?",
+  "Draft my weekly update.": "Склади мій щотижневий звіт.",
+  "What is blocked right now?": "Що зараз заблоковано?",
+  "Compare the main options and cite sources.": "Порівняй основні варіанти й наведи джерела.",
+  "What is the evidence for this claim?": "Які є докази цього твердження?",
   "Change template": "Змінити шаблон",
   "Start from scratch": "Почати з нуля",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -660,4 +689,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "This address is not encrypted.": "Ця адреса не зашифрована.",
   "Only the owner can connect an outside agent, on an up-to-date computer.":
     "Підключити зовнішнього агента може лише власник на оновленому комп’ютері.",
+  "{0}: keywords": "{0}: ключові слова",
+  "Only when the first message has one. Blank: always.":
+    "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",
+  "Save keywords": "Зберегти ключові слова",
 };

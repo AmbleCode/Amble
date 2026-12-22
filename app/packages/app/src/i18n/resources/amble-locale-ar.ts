@@ -10,8 +10,10 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -64,10 +66,12 @@ export const arLocalePorted = {
   botsStanding: botsStandingResources["ar"],
   workspaceCleanup: workspaceCleanupResources["ar"],
   botsPets: botsPetsResources["ar"],
+  elevatedInput: elevatedInputResources["ar"],
   chatHistory: chatHistoryResources["ar"],
   attachmentReader: attachmentReaderResources["ar"],
   botsPersonMemory: botsPersonMemoryResources["ar"],
   botsCheckIns: botsCheckInsResources["ar"],
+  botsMorningBrief: botsMorningBriefResources["ar"],
   botsReviewDelegate: botsReviewDelegateResources["ar"],
   chatExport: chatExportResources["ar"],
   quotes: quotesResources["ar"],

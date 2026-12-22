@@ -12,7 +12,6 @@ f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
 24b954f22b36e9c4828c985a330840af8226d07d0373018f8b52e5b9b7d2970e  app/docs/opencode-global-event-baseline.md
-190900733437d083a7d092f2c24f08e71aa28887e70348a000b101dac5f7be88  app/docs/protocol-compatibility.md
 78761a0ecde0f2d719b91551a9268975ddb80b8716c49e825afd2da7c3b7155d  app/docs/protocol-validation.md
 a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refactors/session-decomposition-plan.md
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
@@ -65,7 +64,6 @@ c713d09019240cab2dce79d81baa7639fbaad311ac8c0737f688161ccbf90806  app/packages/a
 ed69651d135699b59eb7a70dba3b364ac386fc3e1d806282ed25445433bdfbbb  app/packages/app/e2e/browser/codex-plan-approval.spec.ts
 f7dd6ba60c758639e2eb7caae7aade5d069f856c72dcc54868d13bf3b32d093b  app/packages/app/e2e/browser/command-center-agent-controls.spec.ts
 991bea2dfb9e661cce0046e72da4428e3f2352b4c1fed0afe217f33b329a07ee  app/packages/app/e2e/browser/command-center-grouping.spec.ts
-def54da610aeeef41670761ff2a150b3b913868da1a15e683575ca8c9b8e4c3d  app/packages/app/e2e/browser/command-center-scroll.spec.ts
 1f215467bb480f2f3ca627c360a1074026ada72b4d048b0051ffa0d219afe6ff  app/packages/app/e2e/browser/command-center-workspace-actions.spec.ts
 7a8e3292050676e8d619089418f08c06424c4b053064cd8bac48dec7fb608fc2  app/packages/app/e2e/browser/compact-git-actions-menu.spec.ts
 83f8748b7979b244eaa47904ba2a09e5421fa082b21d6a4e4991eae9062c19bf  app/packages/app/e2e/browser/compact-workspace-header.spec.ts
@@ -311,7 +309,6 @@ ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/a
 08e0678f4d169616d1575d476462a8fb79290997e461dbcb7c5ff31430c38c07  app/packages/app/e2e/support/helpers/claude-workflow.ts
 5d8d72acaf89191df78d1d4cc1cfb22c22d1d80612f46711f1b7189ea8b49bd4  app/packages/app/e2e/support/helpers/command-center-agent-controls.ts
 9447431f3c2b3a407127db004ca098eff30dceb9c0283eea3e17683cc7b41bb1  app/packages/app/e2e/support/helpers/command-center-file-search.ts
-067813037598dd126b0dc58a1aae8ce46ce66a20369745bd2cd5eb6bb231d06f  app/packages/app/e2e/support/helpers/command-center-performance.ts
 0d27cbfb347bea604750f98ad220089483f34f84689b5d31467d71500768df30  app/packages/app/e2e/support/helpers/command-center-workspace-actions.ts
 2881c0167ceacd4177a7a3b104b1988ce5af0e595bbabdd60920e891305291ef  app/packages/app/e2e/support/helpers/compact-workspace-scripts.ts
 bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/app/e2e/support/helpers/composer-control-density.ts
@@ -1262,8 +1259,6 @@ b8a396a9c9e5952380f46403c179a7266b5e358880566d5a31394f5827ec5605  app/packages/a
 83a583f2ca08916a0dbe3d071b3b3917ef855d2fc802d7a005269206214bb786  app/packages/app/src/composer/native-pasted-image.test.ts
 7ebc103788e1cc89dec6cc71a2289854d0f3a7520567236d27a62426e0bc6fe4  app/packages/app/src/composer/native-pasted-image.ts
 3b236ab445cc22d5bfb994ae0a590cab216b512c35c23d667b0312c6c78d08f9  app/packages/app/src/composer/pasted-text.browser.test.ts
-c489529af65564069b812be9fa56ff4cadd5080d9ec714762fcd37d1cd844601  app/packages/app/src/composer/pasted-text.ts
-af9ce156e7290433ee63c7c122ab16993544fb3accd30510e76ae8a5c32b80b6  app/packages/app/src/composer/pasted-text.web.ts
 dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/app/src/composer/provider-switch/index.ts
 847bd05f36f04c509f3b7de23e5b4c5193757a82288beb2ce6b9f299cfcf48a3  app/packages/app/src/composer/provider-switch/provider-switch.test.ts
 4c6110a9e10200d0d148e0385832ce33013a096d56a1312ef0b0174a2f1c1abc  app/packages/app/src/composer/provider-switch/store.test.ts
@@ -4021,7 +4016,6 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 8a9a985db19842afca1e375623264d2a7213520790d8d6c70059f771217da3fa  app/packages/server/src/server/agent/agent-metrics.test.ts
 a4e93151da875bcd16a0cb38289af9369630f7d36b76bd06a46e0ddd766365f3  app/packages/server/src/server/agent/agent-projections.test.ts
 307d734d13f93f62117fbd9177a7c13c3cc1cbb071763e667ad4b0bfab563746  app/packages/server/src/server/agent/agent-prompt.test.ts
-70ae6d138576e19fc9ff19a9e6ef8dac618d5bf755c8038208851a64639ce099  app/packages/server/src/server/agent/agent-response-loop.real.e2e.test.ts
 4a95023496296275caa38500904a4264f57ab45824f3f42353c575a98c665e18  app/packages/server/src/server/agent/agent-response-loop.test.ts
 f1d1a91bc47802379e46127319a24f0a84925e7ebf977ad3cfe4d45f06e5d385  app/packages/server/src/server/agent/agent-response-loop.ts
 474aee32def163a0a71d83859412d20f08cf6e69556d93eda8a5b3eb448e08d1  app/packages/server/src/server/agent/agent-run-state.test.ts
@@ -4263,8 +4257,6 @@ cff0a5281281c60eb361978939c12b7ab27dadece67f54f0fe8b5fba19708775  app/packages/s
 9ef8d4c83f22bb2aba6a6f37339c2c68813c82c666ac3fa7feff0b32871ad856  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-streamed-text-memory.ts
 ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-timeline.ts
 88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
-70be990fe03be3dcb992a6540e43c4bdcb6eb0f0bb2e36645ebcb4ce4d33a6e6  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts
-09142ed41394d61eda475c00eca302772297abcdcd1124b7c681f3941fcbe574  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts
 af1c763b345e68b4e1a93016c613f7c8a6af51e5697f0e94f16065929e4b8564  app/packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts
 eb85da9208659a97fd186c9733a3cacf5cb61f18673a7de9059a323666c1f772  app/packages/server/src/server/agent/providers/opencode/v2/capabilities.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
@@ -4587,7 +4579,6 @@ c8afd7b24b399bf6545d5b427e7e21c46a8adfbde28cd5ec73e30147ab8b834a  app/packages/s
 572a4c2eabb8b6baea9682443d47523aaf9447ceeb46863ea2c133d2cc675a9e  app/packages/server/src/server/plugins/plugin-subscriptions.perf.e2e.test.ts
 16b7eb7403fe96194a2072fe84e85978b0df02ca88a187dde5183814107ed0d6  app/packages/server/src/server/plugins/preparation.ts
 d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/server/src/server/plugins/provider-icon.test.ts
-7381dcf010ece9d82ec0d75947051dceaf7c1d19abb32b9af3fef27b2c7c905f  app/packages/server/src/server/plugins/provider-icon.ts
 905c4d9dd7ae4af4af0dcbbee1f6d287c56430eb1e0acf935b905ebbb22b4550  app/packages/server/src/server/plugins/runtime-subscription.ts
 431223b56aa4c8fd8d98f079f4b3586fa53610ec6ad22a97485e7a729afb894f  app/packages/server/src/server/plugins/session-socket.posix.test.ts
 856a971f2f6371cb230df85c14a84f0b6546669d63ebd6cebaeb4ab47ce80a2d  app/packages/server/src/server/plugins/session-socket.test.ts
@@ -4627,7 +4618,6 @@ e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/s
 d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/server/src/server/session.wait-for-finish.test.ts
 dce5ab89c84c8005a8ea17fcfec9aa5f64334db30be42d664271508287216be6  app/packages/server/src/server/session/checkout/checkout-session.test.ts
 7b6a8f7d49274c56b0d7a4217889602b0377f19a8aa3c413ab6917785e46ac13  app/packages/server/src/server/session/daemon/daemon-self-update-session-controller.test.ts
-7c1e9f3260460887974971ce9340273d404543f148749a18b2c23b9db1be8ed8  app/packages/server/src/server/session/daemon/daemon-self-update-session-controller.ts
 5d7034543fd69a72c73888273386748a6b5aa807fdf6913be17096cfae131f05  app/packages/server/src/server/session/daemon/install-origin.ts
 70dfa07f6be69f0d822666e9e863a365cd30d51e8417070fd1443e65201f1d78  app/packages/server/src/server/session/daemon/npm-global-cli.test.ts
 7e74745e768efbaed20f9235839702ff14b91cd06ea916c0927c4303f6048b35  app/packages/server/src/server/session/daemon/npm-global-cli.ts
@@ -4692,7 +4682,6 @@ cf4802e8ba3734ddb7ab0d70420e1f1b8c4c0735c135abd524822699591323fe  app/packages/s
 504ee92d956005325c55ef7c2ccb6e4dd2f2f53b3c25d328d434f6768b9c30b9  app/packages/server/src/server/test-utils/workspace-git-service-stub.ts
 085a2fa99fd4107eb6d02494212d425e4bb063bf0a299a95b83a843a53454d2d  app/packages/server/src/server/tools-config.ts
 61bdc55d4e8a2dbdd93a4af3d4e4cf5790714b7f5eef12490e6ea68909ec882a  app/packages/server/src/server/tunnels/index.ts
-3f312172a88261fd1f821bc4e05657f6ec1e0b0f82dbb9d32911551afc4fb65f  app/packages/server/src/server/tunnels/manager.test.ts
 64d8be2d5ea64bd2dad32bdd8bb228cbffff05421df27452bb5916f19039c219  app/packages/server/src/server/tunnels/service-tunnels.test.ts
 3cd9d4efa96c06d80bcb253d38fe55a39cb2714ecc60d31fdf85609728d930da  app/packages/server/src/server/tunnels/service-tunnels.ts
 5bd4dc77501ef15685fe8a5e3a8d9e446af5912c3b2460f1aca49386d36b6b88  app/packages/server/src/server/utils/diff-highlighter.test.ts

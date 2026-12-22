@@ -37,6 +37,7 @@ import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
+import { simulatorsResources } from "./simulators";
 import { cloudUsageResources } from "./cloud-usage";
 import { quickAccessResources } from "./quick-access";
 import { modelCatalogueResources } from "./model-catalogue";
@@ -51,8 +52,10 @@ import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -115,10 +118,10 @@ import {
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
-import { helpCenterForLocale } from "./help-center";
+import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
-const ukrainianHelp = helpCenterForLocale("uk");
+const ukrainianHelp = helpCenterUkrainian;
 
 const ukBase = {
   extensionDemo: extensionDemoResources["uk"],
@@ -177,6 +180,7 @@ const ukBase = {
   orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
+  simulators: simulatorsResources.uk,
   cloudUsage: cloudUsageResources.uk,
   quickAccess: quickAccessResources.uk,
   modelCatalogue: modelCatalogueResources.uk,
@@ -194,10 +198,12 @@ const ukBase = {
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
+  elevatedInput: elevatedInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
+  botsMorningBrief: botsMorningBriefResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
@@ -223,7 +229,7 @@ const ukBase = {
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
-  mcpServer: mcpServer.en,
+  mcpServer: mcpServer.uk,
   tunnels: {
     unavailable: "Unavailable",
     loadingProviders: "Checking tunnel providers...",
@@ -373,7 +379,7 @@ const ukBase = {
   helpCenter: {
     ...ukrainianHelp,
     englishDetails:
-      "Частину докладних посібників ще не перекладено з англійської. Наявні переклади доступні нижче.",
+      "Докладні посібники перекладено з англійської. Якщо щось незрозуміло, орієнтуйтеся на англійський оригінал.",
     articles: {
       ...ukrainianHelp.articles,
       "remote-wake": {
@@ -1097,6 +1103,7 @@ const ukBase = {
     attachments: {
       addImage: "Додати зображення",
       pasteImage: "Вставити зображення",
+      showPastedText: "Показати в полі введення",
       addFile: "Завантажити файл",
       addIssueOrPr: "Додати issue або PR",
       addIssueOrPr_mr: "Додати issue або MR",
@@ -7247,8 +7254,16 @@ const ukBase = {
       "Старіших публікацій поза цим періодом: {{count}}. Виберіть «За весь час», щоб побачити їх.",
     publishedOpenFailed: "Не вдалося відкрити цей опублікований матеріал.",
     pageReload: "Перезавантажити",
+    download: "Завантажити",
+    downloadFailed: "Не вдалося завантажити.",
     pageReadOnly: "Лише читання",
     publishedNoReply: "Комп’ютер не відповів. Перевірте цей матеріал перед повторною спробою.",
+    comment: "Коментар",
+    commentHint: "Що змінити?",
+    commentSendTo: "Надіслати {{name}}",
+    commentSent: "Надіслано: {{name}}",
+    commentFailed: "Не надіслано: {{reason}}",
+    commentNoBot: "Тут ще немає Bot із чатом.",
   },
   designContext: {
     retry: "Повторити",

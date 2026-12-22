@@ -21,15 +21,24 @@ import { SHARED_SCREENS } from "./screens";
 export const PROJECT_LIMIT = 64;
 
 /** New Bot's form: templates, a look, a name, what it does and how it should work. */
-export function NewBotModal({ close, agentAddress }: { close(): void; agentAddress?: string }) {
+export function NewBotModal({
+  close,
+  templates,
+  agentAddress,
+}: {
+  close(): void;
+  templates?: boolean;
+  agentAddress?: string;
+}) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
   const Screen = SHARED_SCREENS["new-bot"];
   const location = useMemo<SharedLocation>(() => {
     const params: Record<string, string> = {};
+    if (templates) params.templates = "1";
     if (agentAddress) params.agentAddress = agentAddress;
     return { view: "new-bot", params };
-  }, [agentAddress]);
+  }, [templates, agentAddress]);
   return (
     <AdaptiveModalSheet
       visible
@@ -71,8 +80,10 @@ export function NewProjectModal({
     try {
       saved = Boolean(
         repository.change((current) =>
-          editBotsProject(addBotsProject(current, id, spaceId), id, { name: name.trim() }),
-        ),
+          editBotsProject(addBotsProject(current, id, spaceId), id, {
+            name: name.trim(),
+          })
+        )
       );
     } catch {
       saved = false;
@@ -86,12 +97,16 @@ export function NewProjectModal({
         <Button variant="outline" onPress={close}>
           {t("Cancel")}
         </Button>
-        <Button disabled={!name.trim()} onPress={submit} testID="bots-next-new-project-submit">
+        <Button
+          disabled={!name.trim()}
+          onPress={submit}
+          testID="bots-next-new-project-submit"
+        >
           {t("Create project")}
         </Button>
       </View>
     ),
-    [close, name, submit, t],
+    [close, name, submit, t]
   );
   return (
     <AdaptiveModalSheet
@@ -124,5 +139,10 @@ export function NewProjectModal({
 
 const styles = StyleSheet.create((theme) => ({
   form: { gap: theme.spacing[3] },
-  footer: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: theme.spacing[2] },
+  footer: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+  },
 }));
