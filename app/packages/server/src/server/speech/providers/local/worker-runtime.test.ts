@@ -1,5 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import pino from "pino";
@@ -14,17 +13,18 @@ import type {
   LocalSpeechWorkerConfig,
   LocalSpeechWorkerToParentMessage,
 } from "./worker-protocol.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeRootWithKoreanSegment(): string {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-worker-runtime-"));
+  const root = createTempDirSync("paseo-worker-runtime-", { cleanup: "manual" });
   tempDirs.push(root);
   return root;
 }

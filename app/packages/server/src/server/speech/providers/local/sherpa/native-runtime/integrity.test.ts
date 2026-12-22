@@ -1,9 +1,9 @@
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
-import { mkdtempSync, writeFileSync, rmSync, symlinkSync, mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, rmSync, symlinkSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../../../../../test-utils/temp-dir.js";
 
 const require = createRequire(import.meta.url);
 interface Descriptor {
@@ -28,11 +28,10 @@ const { verifyNativeSpeechPayload, verifyOfficialOnnxBinding } = require("./inte
 };
 const directories: string[] = [];
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 function fixture() {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-native-fixture-"));
+  const root = createTempDirSync("amble-native-fixture-", { cleanup: "manual" });
   directories.push(root);
   const files = ["sherpa-onnx.node", "sherpa-onnx-c-api.dll"].map((name) => {
     const bytes = Buffer.from(`not executable: test-only ${name}`);

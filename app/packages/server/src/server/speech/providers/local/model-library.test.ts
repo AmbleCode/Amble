@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +9,7 @@ import {
   ensureSherpaOnnxModel,
   type SherpaOnnxModelInstallProgress,
 } from "./sherpa/model-downloader.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 vi.mock("./sherpa/model-downloader.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./sherpa/model-downloader.js")>();
@@ -21,13 +21,13 @@ describe("LocalSpeechModelLibrary", () => {
   let library: LocalSpeechModelLibrary;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(os.tmpdir(), "amble-speech-models-"));
+    dir = await createTempDir("amble-speech-models-", { cleanup: "manual" });
     library = new LocalSpeechModelLibrary(dir, pino({ level: "silent" }));
   });
 
   afterEach(async () => {
     await library.stop();
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   });
 
   it("lists only the admitted catalog models and downloads none by itself", async () => {

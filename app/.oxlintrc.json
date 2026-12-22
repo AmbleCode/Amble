@@ -348,27 +348,11 @@
               "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
               "server/local-credential.test.ts": ["rmSync"],
               "server/plugins/list-icon.test.ts": ["mkdtemp"],
-              "server/speech/providers/local/kokoro/model-assets.test.ts": ["mkdtemp", "rm"],
               "server/speech/providers/local/kokoro/model-transport.test.ts": ["mkdtemp", "rm"],
-              "server/speech/providers/local/kokoro/pronunciation-addon.test.ts": ["mkdtemp", "rm"],
-              "server/speech/providers/local/model-library.test.ts": ["mkdtemp", "rm"],
-              "server/speech/providers/local/sherpa/native-runtime/check-package.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/speech/providers/local/sherpa/native-runtime/integrity.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "server/speech/providers/local/sherpa/parakeet-model-admission.test.ts": [
                 "mkdtempSync",
                 "rmSync"
               ],
-              "server/speech/providers/local/sherpa/sherpa-offline-recognizer.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/speech/speech-watch-runtime.test.ts": ["mkdtemp", "rm"],
               "server/store-submission/session-credential-storage.test.ts": [
                 "mkdtempSync",
                 "rmSync"
@@ -474,18 +458,11 @@
               "server/plugins/lifecycle.e2e.test.ts": ["rm"],
               "server/plugins/manifest.test.ts": ["rm"],
               "server/plugins/runtime.test.ts": ["rm"],
-              "server/speech/providers/local/models.test.ts": ["mkdtempSync", "rmSync"],
               "server/speech/providers/local/sherpa/model-downloader.test.ts": [
                 "mkdtempSync",
                 "rmSync"
               ],
               "server/speech/providers/local/sherpa/sherpa-tts.test.ts": ["mkdtempSync", "rmSync"],
-              "server/speech/providers/local/sherpa/speech-download.e2e.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/speech/providers/local/worker-process.test.ts": ["mkdtempSync", "rm"],
-              "server/speech/providers/local/worker-runtime.test.ts": ["mkdtempSync", "rmSync"],
               "server/sync/sync.test.ts": ["mkdtempSync", "rmSync"],
               "server/test-utils/paseo-daemon.test.ts": ["mkdtemp", "rm"],
               "server/utils/diff-highlighter.test.ts": ["mkdtempSync", "rmSync"],
