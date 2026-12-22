@@ -58,6 +58,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Не вдалося створити бота. Спробуйте ще раз.",
 
   "Needs you": "Чекають на вас",
+  Now: "Зараз",
+  "Mark done": "Позначити як виконане",
   "Approvals and questions": "Підтвердження та запитання",
   "Nothing needs you": "Ніхто не чекає на вас",
   "When a Bot asks you something or finds something for you, it shows up here.":

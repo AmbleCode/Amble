@@ -58,6 +58,8 @@ export const fr: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Le Bot n'a pas pu être créé. Réessayez.",
 
   "Needs you": "Besoin de vous",
+  Now: "Maintenant",
+  "Mark done": "Marquer comme terminé",
   "Approvals and questions": "Approbations et questions",
   "Nothing needs you": "Rien ne demande votre attention",
   "When a Bot asks you something or finds something for you, it shows up here.":
