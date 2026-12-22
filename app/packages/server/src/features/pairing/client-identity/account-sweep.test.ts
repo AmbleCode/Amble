@@ -1,11 +1,10 @@
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readdirSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import type { PairingFaults } from "./snapshot.js";
 import { PairingSnapshot, closeTestSnapshots, enrollTest } from "./testing.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const OLD = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
 const NEW = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
@@ -13,7 +12,7 @@ const DENIED = "OWNER_CREDENTIAL_DENIED";
 const roots: string[] = [];
 afterEach(() => {
   closeTestSnapshots();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 const failure = (errcode: number) => () => {
@@ -29,7 +28,7 @@ function start(root: string, faults: PairingFaults = {}) {
 
 /** A computer with one hand-paired owner device and devices admitted through accounts. */
 function paired(...accounts: string[]) {
-  const root = mkdtempSync(join(tmpdir(), "amble-account-sweep-"));
+  const root = createTempDirSync("amble-account-sweep-", { cleanup: "manual" });
   roots.push(root);
   const daemon = start(root);
   const enroll = () =>

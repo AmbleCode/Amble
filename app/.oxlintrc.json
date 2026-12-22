@@ -317,33 +317,6 @@
               "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
               "features/mobile-viewer/client-preview/access.test.ts": ["mkdtemp"],
               "features/native-builds/connected-build/service.test.ts": ["rm"],
-              "features/pairing/account-access/app-user-admission.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/pairing/account-access/owner-admission.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/account-access/owner-clear.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/account-access/session-authorizer.test.ts": ["mkdtemp", "rm"],
-              "features/pairing/account-access/sign-out.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/account-access/store.test.ts": ["mkdtemp", "rm"],
-              "features/pairing/client-identity/account-sweep.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/client-identity/fail-closed.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/client-identity/live-identity.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/client-identity/snapshot.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/local-client-connection/index.test.ts": ["mkdtemp", "rm"],
-              "features/pairing/reviewer-pairing/reviewer-pairing.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/pairing/team-member-access/door.test.ts": ["mkdtempSync", "rmSync"],
-              "features/pairing/team-member-access/team-member-access.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/pairing/team-member-access/two-accounts.e2e.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/plugin-inventory/addon-download/install.test.ts": ["mkdtemp", "rm"],
               "features/plugin-inventory/plugin-api-additions/idle-tasks.test.ts": [
                 "mkdtemp",

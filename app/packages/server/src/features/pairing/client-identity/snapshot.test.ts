@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, unlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { createSigningIdentity } from "@getpaseo/relay/e2ee";
 import {
@@ -14,15 +13,16 @@ import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { createHash } from "node:crypto";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 const homes: string[] = [];
 const home = () => {
-  const value = mkdtempSync(path.join(tmpdir(), "amble-identity-"));
+  const value = createTempDirSync("amble-identity-", { cleanup: "manual" });
   homes.push(value);
   return value;
 };
 afterEach(() => {
   closeTestSnapshots();
-  for (const value of homes.splice(0)) rmSync(value, { recursive: true, force: true });
+  for (const value of homes.splice(0)) removeTempDirSync(value);
 });
 const target = { workspaceId: "workspace", scriptName: "dev" };
 test("cross-family enrollment serializes count19, denies21 without consuming approval, deduplicates only proven keys", async () => {
