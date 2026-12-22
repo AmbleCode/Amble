@@ -12,6 +12,7 @@ import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
 import { ballChoiceId, ballSeedColors, ORB_PALETTES } from "../pets/look/bot-look";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
+import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
 import { BotPanel } from "./bot-panel";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
@@ -164,15 +165,7 @@ vi.mock("../device-store", () => ({
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: owners.confirm }));
 // The computer's owner approvals, as the pending Space row reads and answers them.
-vi.mock("../host-capabilities", async (importActual) => ({
-  ...(await importActual<Record<string, unknown>>()),
-  supportsBotsOwnerApprovals: () => true,
-  requestBotsOwnerApprovals: async (_serverId: string, request: { action: string }) => {
-    owners.approvalRequests.push(request);
-    if (request.action === "decide") owners.approvals = [];
-    return { approvals: owners.approvals };
-  },
-}));
+vi.mock("../host-capabilities", { spy: true });
 // The guarded removal and Space grants are Amble's own page actions.
 vi.mock("./bot-removal", () => ({
   framePageActions: () => ({
@@ -193,6 +186,8 @@ afterEach(async () => {
   owners.agents = [];
   owners.approvals = [];
   owners.approvalRequests = [];
+  vi.mocked(supportsBotsOwnerApprovals).mockReset();
+  vi.mocked(requestBotsOwnerApprovals).mockReset();
   store.changes = 0;
   vi.unstubAllGlobals();
 });
@@ -340,6 +335,12 @@ describe("the Bot panel in the new layout", () => {
     it(`${width}px: a Space waiting for the Owner is answered on its row`, async () => {
       owners.approvals = [{ id: "ap1", spaceGrant: { botId: "writer", spaceIds: ["notes"] } }];
       const spaces = [{ id: "notes", name: "Notes", description: "" }];
+      vi.mocked(supportsBotsOwnerApprovals).mockReturnValue(true);
+      vi.mocked(requestBotsOwnerApprovals).mockImplementation(async (_serverId, request) => {
+        owners.approvalRequests.push(request);
+        if (request.action === "decide") owners.approvals = [];
+        return { approvals: owners.approvals } as never;
+      });
       await mount({ data: device({ spaces }) }, width);
       await openPage("Sharing and work");
       await page.getByRole("button", { name: /^Spaces/ }).click();
