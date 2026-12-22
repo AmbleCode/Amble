@@ -24,7 +24,7 @@ native. The renderer parks an inactive page at 1x1 rather than destroying it, so
 unsaved buffers survive tab switches. No agent composer, remote client or peer
 protocol connection is added.
 
-Extensions in Settings composes the card through its own feature. Downloading does
+The workspace VSCodium IDE tab offers the download while the IDE is missing. Downloading does
 not launch an IDE. Open IDE uses a native local folder chooser. Close warns to save
 work and stops only this IDE; removal preserves projects and user IDE data. This
 is trusted local software, not sandboxed workspace execution or remote client access.
