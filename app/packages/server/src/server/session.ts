@@ -697,6 +697,7 @@ import {
   createPaseoWorktree,
   type CreatePaseoWorktreeInput,
   type CreatePaseoWorktreeResult,
+  type FirstAgentSelection,
 } from "./paseo-worktree-service.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
 import {
@@ -1856,7 +1857,9 @@ export class Session {
   }
 
   private scheduleGitWorktreeAutoName(
-    input: Parameters<WorkspaceAutoName["scheduleForWorktree"]>[0],
+    input: Parameters<WorkspaceAutoName["scheduleForWorktree"]>[0] & {
+      firstAgentSelection?: FirstAgentSelection;
+    },
   ) {
     this.workspaceAutoName.scheduleForWorktree(input, {
       currentSelection: this.getFocusedOrFallbackAgentSelectionForCwd(
@@ -1964,7 +1967,8 @@ export class Session {
       },
       resolveWorkspace: async (workspaceId) => {
         const workspace = await this.workspaceRegistry.get(workspaceId);
-        const project = workspace && (await this.projectRegistry.get(workspace.projectId));
+        const project =
+          workspace?.projectId && (await this.projectRegistry.get(workspace.projectId));
         return workspace && project
           ? {
               cwd: workspace.cwd,
@@ -1979,6 +1983,7 @@ export class Session {
         this.workspaceGitService.invalidateForge(cwd);
         await this.workspaceGitService.getSnapshot(cwd, {
           force: true,
+          includeForge: true,
           reason: "git-tools",
         });
         if (generation !== this.gitToolsGeneration || this.isCleanedUp) return;
@@ -2411,6 +2416,7 @@ export class Session {
       providerSnapshotManager,
       tunnelManager,
       serviceProxy,
+      serviceProxyPublicBaseUrl,
       scriptRuntimeStore,
       workspaceSetupObservation,
       workspaceSetupRuntime,
@@ -5332,7 +5338,7 @@ export class Session {
   private async authorizedNativePreviewWorkspace(workspaceId: string): Promise<boolean> {
     if (!this.authorization.allowsPermission("workspace.write")) return false;
     const workspace = await this.workspaceRegistry.get(workspaceId);
-    if (!workspace || workspace.archivedAt) return false;
+    if (!workspace?.projectId || workspace.archivedAt) return false;
     const project = await this.projectRegistry.get(workspace.projectId);
     return (
       !!project && !project.archivedAt && this.authorization.allowsPermission("workspace.write")
@@ -5393,7 +5399,11 @@ export class Session {
           : null;
       },
       principal: (id) => localOwnerPrincipal(id) ?? this.revalidatePrincipal?.(id),
-      workspace: (id) => this.workspaceRegistry.get(id),
+      workspace: async (id) => {
+        // Workflows are project-scoped; a projectless workspace has none.
+        const workspace = await this.workspaceRegistry.get(id);
+        return workspace?.projectId ? { ...workspace, projectId: workspace.projectId } : null;
+      },
       project: (id) => this.projectRegistry.get(id),
       resourcesAllowed: () => Promise.resolve(true),
       publishAllowed: async (cwd) =>
@@ -5410,7 +5420,7 @@ export class Session {
     });
   }
 
-  private canOwnAppIdleActor(source: object, _projectId: string): boolean {
+  private canOwnAppIdleActor(source: object, _projectId: string | null): boolean {
     if (
       this.isCleanedUp ||
       this.viewerDesktop ||
@@ -6131,6 +6141,7 @@ export class Session {
                 paseoWorktreesBaseRoot: this.worktreesRoot,
                 github: this.github,
                 workspaceGitService: this.workspaceGitService,
+                projectConfigStore: this.projectConfigStore,
                 agentManager: this.agentManager,
                 agentStorage: this.agentStorage,
                 findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
@@ -6171,6 +6182,7 @@ export class Session {
                 requestId: request.requestId,
               },
             );
+            if (result.status === "blocked") throw new Error("WORKSPACE_CLEANUP_PROTECTED");
             const record = await this.workspaceRegistry.get(scope.workspaceId);
             return {
               archivedWorkspaceIds: result.archivedWorkspaceIds,
@@ -6281,6 +6293,7 @@ export class Session {
               };
             },
             configuredSource: async (workspace, scriptName) => {
+              if (!workspace.projectId) return false;
               const scope = {
                 projectId: workspace.projectId,
                 workspaceId: workspace.workspaceId,
@@ -6442,13 +6455,15 @@ export class Session {
     const model = agent.config.model;
     const owner = JSON.stringify(agent.owner ?? null);
     const workspace = await this.workspaceRegistry.get(workspaceId);
-    if (!workspace || workspace.archivedAt || workspace.untrustedSource) return undefined;
+    if (!workspace?.projectId || workspace.archivedAt || workspace.untrustedSource)
+      return undefined;
+    const projectId = workspace.projectId;
     const principalId = this.isRemote ? this.principalId! : "owner";
     if (
       !(
         await this.harnessExperiments.getSelection(
           principalId,
-          workspace.projectId,
+          projectId,
           this.assertHarnessExperimentOwner,
         )
       ).enabled
@@ -6494,7 +6509,7 @@ export class Session {
     };
     return this.harnessExperiments.bind(
       principalId,
-      workspace.projectId,
+      projectId,
       current,
       this.harnessLifetime.signal,
     );
@@ -6977,7 +6992,8 @@ export class Session {
         input.workspaceId,
       );
       // Apps send Windows paths with forward slashes; the registry stores them with backslashes.
-      if (!workspace || !areEquivalentPaths(workspace.record.cwd, input.cwd)) return null;
+      if (!workspace?.record.projectId || !areEquivalentPaths(workspace.record.cwd, input.cwd))
+        return null;
       const project = await this.capturePlacement<PersistedProjectRecord>(
         "project",
         workspace.record.projectId,
@@ -7212,7 +7228,7 @@ export class Session {
         "workspace",
         workspaceId,
       );
-      const project = workspace
+      const project = workspace?.record.projectId
         ? await this.capturePlacement<PersistedProjectRecord>("project", workspace.record.projectId)
         : null;
       if (!workspace || !project) return null;
@@ -11479,7 +11495,11 @@ export class Session {
       return false;
     if (!agent.workspaceId) return false;
     const workspace = await this.workspaceRegistry.get(agent.workspaceId);
-    if (!workspace || workspace.archivedAt || resolve(workspace.cwd) !== resolve(agent.config.cwd))
+    if (
+      !workspace?.projectId ||
+      workspace.archivedAt ||
+      resolve(workspace.cwd) !== resolve(agent.config.cwd)
+    )
       return false;
     const project = await this.projectRegistry.get(workspace.projectId);
     if (!project || project.archivedAt) return false;
@@ -13862,7 +13882,7 @@ export class Session {
     const workspaceId = record?.workspaceId ?? this.agentManager.getAgent(agentId)?.workspaceId;
     if (!workspaceId) return false;
     const workspace = await this.workspaceRegistry.get(workspaceId);
-    if (!workspace || !this.historyAuthorityCurrent()) return false;
+    if (!workspace?.projectId || !this.historyAuthorityCurrent()) return false;
     const project = await this.projectRegistry.get(workspace.projectId);
     if (!project || !this.historyAuthorityCurrent()) return false;
     admitted?.(workspace.projectId);
@@ -15434,6 +15454,8 @@ export class Session {
         emit: (message) => this.emit(message),
         sessionLogger: this.sessionLogger,
         terminalManager: this.terminalManager,
+        serviceProxy: this.serviceProxy,
+        serviceProxyPublicBaseUrl: this.serviceProxyPublicBaseUrl,
         scriptRuntimeStore: this.scriptRuntimeStore,
         projectConfigStore: this.projectConfigStore,
         getDaemonTcpPort: this.getDaemonTcpPort,
@@ -15487,6 +15509,8 @@ export class Session {
         emit: (message) => this.emit(message),
         sessionLogger: this.sessionLogger,
         terminalManager: this.terminalManager,
+        serviceProxy: this.serviceProxy,
+        serviceProxyPublicBaseUrl: this.serviceProxyPublicBaseUrl,
         scriptRuntimeStore: this.scriptRuntimeStore,
         projectConfigStore: this.projectConfigStore,
         getDaemonTcpPort: this.getDaemonTcpPort,

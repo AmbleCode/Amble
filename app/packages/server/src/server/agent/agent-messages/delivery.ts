@@ -1076,6 +1076,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       idleOnly: boolean;
       activeTurnBehavior?: QueuedMessageUrgency;
       allowReplace?: boolean;
+      onDispatched?: (ids: readonly string[]) => void;
     },
   ): Promise<void> {
     for (;;) {

@@ -330,7 +330,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
   });
   const normalizedWorkspace = async (workspaceId: string) => {
     const workspace = await ports.workspaces.get(workspaceId);
-    const project = workspace && (await ports.projects.get(workspace.projectId));
+    const project = workspace?.projectId ? await ports.projects.get(workspace.projectId) : null;
     if (!workspace || !project) return undefined;
     return {
       hostId: ports.hostId,

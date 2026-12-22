@@ -452,7 +452,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
     if (closed || input.signal.aborted || !(await input.authorized()))
       throw new Error("NATIVE_TARGET_DENIED");
     const workspace = await deps.workspaces.get(input.workspaceId);
-    const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+    const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
     if (
       !workspace ||
       workspace.archivedAt ||
@@ -934,7 +934,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         throw new Error("NATIVE_TARGET_DENIED");
       }
       const workspace = await deps.workspaces.get(input.workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       if (
         !workspace ||
         workspace.archivedAt ||
@@ -1030,7 +1030,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       if (closed || signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
       const revision = registryRevision;
       const workspace = await deps.workspaces.get(workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       const sourceRoot = workspace
         ? await canonicalRoot(workspace.cwd, () => !closed && !signal.aborted)
         : null;
@@ -1088,7 +1088,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       };
       if (!(await allowed())) throw new Error("NATIVE_TARGET_DENIED");
       const workspace = await deps.workspaces.get(input.workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       const root = workspace
         ? await canonicalRoot(
             workspace.cwd,
@@ -1113,7 +1113,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         authorize: () => !closed && !input.signal.aborted && registryRevision === revision,
       });
       const current = await deps.workspaces.get(input.workspaceId);
-      const currentProject = current ? await deps.projects.get(current.projectId) : null;
+      const currentProject = current?.projectId ? await deps.projects.get(current.projectId) : null;
       const currentRoot = current
         ? await canonicalRoot(
             current.cwd,

@@ -853,6 +853,10 @@ export interface PaseoDaemonConfig {
   relayPublicEndpoint?: string;
   relayUseTls?: boolean;
   relayPublicUseTls?: boolean;
+  serviceProxy?: {
+    publicBaseUrl: string | null;
+    standaloneListen: string | null;
+  };
   deprecatedConfigWarnings?: string[];
   webUi?: {
     enabled: boolean;
@@ -2901,6 +2905,7 @@ async function assemblePaseoDaemon({
         sessionLogger: logger,
         terminalManager,
         scriptRuntimeStore,
+        serviceProxy,
         projectConfigStore,
         getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
         getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
@@ -3427,7 +3432,9 @@ async function assemblePaseoDaemon({
       chats: () => agentStorage.listActive(),
       workspaceProject: async (workspaceId) => {
         const workspace = await workspaceRegistry.get(workspaceId);
-        const project = workspace ? await projectRegistry.get(workspace.projectId) : null;
+        const project = workspace?.projectId
+          ? await projectRegistry.get(workspace.projectId)
+          : null;
         return project ? { projectId: project.projectId, projectName: project.displayName } : null;
       },
       shares: workspaceShare,
@@ -4133,6 +4140,7 @@ async function assemblePaseoDaemon({
     terminalManager,
     workspaceRegistry,
     projectRegistry,
+    projectConfigStore,
     workspaceRuntimeStore,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
@@ -4259,7 +4267,7 @@ async function assemblePaseoDaemon({
     home: config.paseoHome,
     resolveWorkspace: async (id) => {
       const workspace = await workspaceRegistry?.get(id);
-      const project = workspace ? await projectRegistry.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await projectRegistry.get(workspace.projectId) : null;
       if (!workspace || workspace.archivedAt || !project || project.archivedAt) return null;
       return {
         projectId: project.projectId,

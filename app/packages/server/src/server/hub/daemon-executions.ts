@@ -367,7 +367,7 @@ function requireHubMcpNamespace(mcpServers: Record<string, McpServerConfig> | un
 
 // Nobody watches an execution, so what was not approved is refused unless the request says to ask.
 function unattendedToolPolicy(requested: ToolPolicy): ToolPolicy {
-  return { preapproved: [], unmatched: "deny", ...requested };
+  return { ...requested, unmatched: requested.unmatched ?? "deny" };
 }
 
 function requireToolPolicyServers(

@@ -329,8 +329,8 @@ export function createLocalPublishManager(
     permitReapproval = false,
   ): Promise<ApprovedScope> {
     const workspace = await options.workspaces.get(workspaceId);
-    const project = workspace ? await options.projects.get(workspace.projectId) : null;
-    if (!workspace || workspace.archivedAt || !project || project.archivedAt) {
+    const project = workspace?.projectId ? await options.projects.get(workspace.projectId) : null;
+    if (!workspace?.projectId || workspace.archivedAt || !project || project.archivedAt) {
       if (workspaceRecord(workspaceId)) invalidate(workspaceId);
       throw new LocalPublishError(LOCAL_PUBLISH_CODES.SCOPE_DENIED);
     }

@@ -5350,7 +5350,7 @@ class ClaudeAgentSession implements AgentSession {
     // Restricted profiles intentionally discard ambient rules and hooks. Apply
     // aliases only to ordinary sessions with a proven built-in server.
     const options = this.shouldApplyMcpAliases()
-      ? applyClaudeMcpToolAliases(restricted, claudeConfigDir(sdkEnv))
+      ? await applyClaudeMcpToolAliases(restricted, claudeConfigDir(sdkEnv))
       : restricted;
     return {
       options,

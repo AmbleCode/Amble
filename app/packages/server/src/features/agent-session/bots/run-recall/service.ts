@@ -152,7 +152,7 @@ export function createChordsRunRecall(deps: ChordsRunRecallDeps): ChordsRunRecal
         const candidate = {
           agent: { id: botId, title: described.title ?? null },
           project: { workspaceName: null, projectName: "", checkout: { currentBranch: null } },
-        } as unknown as AgentHistorySearchCandidate;
+        } as unknown as AgentHistorySearchCandidate & { agent: { id: string } };
         const search = createConversationSearch<HistoryRecord>({
           ...deps.history,
           query,

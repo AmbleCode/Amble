@@ -4,7 +4,7 @@ import { prepareTextFieldsMatcher } from "@getpaseo/protocol/search/text-match";
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
 
 export interface AgentHistorySearchCandidate {
-  agent: Pick<AgentSnapshotPayload, "title">;
+  agent: Pick<AgentSnapshotPayload, "id" | "title">;
   project: ProjectPlacementPayload | null;
   /** Names a workspace without a project, which has no placement to read them from. */
   workspace?: Pick<PersistedWorkspaceRecord, "title" | "displayName" | "branch"> | null;
