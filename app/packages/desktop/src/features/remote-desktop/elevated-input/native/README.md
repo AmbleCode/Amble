@@ -6,27 +6,27 @@ build. Design and owner decisions: [`../README.md`](../README.md). Byte formats 
 
 `amble-elevated-input.exe` is one LocalSystem executable with four roles.
 
-| Role       | Entry                                       | What it does                                                                                           |
-| ---------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Service    | no arguments, started by Windows            | Serves the pipe, runs the handshake, places a worker in the console session.                           |
-| Worker     | `--worker <handle>`, started by the service | Re-checks the target for every event and injects. Exits if not SYSTEM.                                 |
-| Enrollment | `--enroll [--level L]`, elevated window     | Prints the pending devices' codes, asks for the code shown on the viewing device, then Enter to grant. |
+| Role       | Entry                                                                  | What it does                                                                                           |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Service    | no arguments, started by Windows                                       | Serves the pipe, runs the handshake, places a worker in the console session.                           |
+| Worker     | `--worker <handle>`, started by the service                            | Re-checks the target for every event and injects. Exits if not SYSTEM.                                 |
+| Enrollment | `--enroll [--level L]`, elevated window                                | Prints the pending devices' codes, asks for the code shown on the viewing device, then Enter to grant. |
 | Review     | `--list`, `--lower N LEVEL`, `--remove N`, `--drop-secure-attention N` | Lowering and removing need no approval; raising is `--enroll` only.                                    |
 
 ## Files
 
-| File                    | Holds                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `crypto.*`              | Windows CNG: ECDSA P-256/SHA-256 (raw r\|\|s), ECDH P-256, HKDF-SHA-256, AES-256-GCM, enrollment code.              |
-| `wire.h`                | Frames: u32 LE length (type byte + payload, at most 8192), u8 type, payload.                                        |
-| `session.*`             | Handshake and sealed-input state machine. No I/O; the service and the tests share it.                               |
-| `grants.h`              | Grant list and pending-request parsing, bounded and strict (bad file means no grants).                              |
-| `target_policy.h`       | The level-to-target table. Stages 2 and 3 are one change to `targetEnabled`.                                        |
+| File                    | Holds                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `crypto.*`              | Windows CNG: ECDSA P-256/SHA-256 (raw r\|\|s), ECDH P-256, HKDF-SHA-256, AES-256-GCM, enrollment code.                   |
+| `wire.h`                | Frames: u32 LE length (type byte + payload, at most 8192), u8 type, payload.                                             |
+| `session.*`             | Handshake and sealed-input state machine. No I/O; the service and the tests share it.                                    |
+| `grants.h`              | Grant list and pending-request parsing, bounded and strict (bad file means no grants).                                   |
+| `target_policy.h`       | The level-to-target table. Stages 2 and 3 are one change to `targetEnabled`.                                             |
 | `input_event.*`         | Strict JSON parser for the `input-windows.ts` key/mouse/wheel/text shapes plus `{"kind":"sas"}`, and the worker message. |
-| `sas_policy.h`          | Pure decision for Ctrl+Alt+Del: capability, lock state, Windows policy, 2 s rate limit. No Windows calls.            |
-| `service.cpp`           | Windows service, pipe, storage ACLs, worker launch, injection, enrollment commands.                                 |
-| `test.cpp`, `vectors.h` | Native tests; `vectors.h` is generated from the TypeScript reference.                                               |
-| `tools/`                | `generate-vectors.mjs` (TypeScript to `vectors.h`), `cross-check.mjs` (native bytes into the TypeScript reference). |
+| `sas_policy.h`          | Pure decision for Ctrl+Alt+Del: capability, lock state, Windows policy, 2 s rate limit. No Windows calls.                |
+| `service.cpp`           | Windows service, pipe, storage ACLs, worker launch, injection, enrollment commands.                                      |
+| `test.cpp`, `vectors.h` | Native tests; `vectors.h` is generated from the TypeScript reference.                                                    |
+| `tools/`                | `generate-vectors.mjs` (TypeScript to `vectors.h`), `cross-check.mjs` (native bytes into the TypeScript reference).      |
 
 ## Handshake
 
