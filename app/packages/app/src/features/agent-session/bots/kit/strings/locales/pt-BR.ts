@@ -385,6 +385,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Back to chat": "Voltar à conversa",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} aguardando você",
   "That is not part of Amble's Bots.": "Isso não faz parte dos Bots do Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Um link colocou este texto na caixa. Nada é enviado até você tocar em Enviar.",
   Show: "Mostrar",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Não foi possível mostrar este Bot neste dispositivo. DOTS_ROSTER_UNSAVED",

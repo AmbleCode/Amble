@@ -387,6 +387,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "Back to chat": "Назад до чату",
   "{{label}}, {{count}} waiting for you": "{{label}}, чекають на вас: {{count}}",
   "That is not part of Amble's Bots.": "Це не частина ботів Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Цей текст вставлено за посиланням. Нічого не надішлеться, доки ви не натиснете «Надіслати».",
   Show: "Показати",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Не вдалося показати цього бота на цьому пристрої. DOTS_ROSTER_UNSAVED",

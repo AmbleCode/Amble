@@ -102,6 +102,9 @@ export interface BotsFrameProps {
   loading?: boolean;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
+  /** Words a link asked to place in a Bot's box, unsent. */
+  linkedAsk?: { dotId: string; text: string } | null;
+  onLinkedAskTaken?(): void;
   /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
   linkedPage?: { spaceId: string; pageId?: string } | null;
   /** A chat a link names (`&conversation=`), shown with the Bot's computer when `panel` says so. */
@@ -507,6 +510,8 @@ function FrameBody({
   loading = false,
   hosts,
   linkedBotId,
+  linkedAsk,
+  onLinkedAskTaken,
   linkedPage,
   linkedChat,
   showBotsSettings,
@@ -536,6 +541,7 @@ function FrameBody({
     dotId: string;
     key: string;
     text: string;
+    append?: boolean;
   } | null>(null);
   const textRequestSequence = useRef(0);
   /** The Bot panel: which Bot, the part of its settings asked for, and a key for each ask. */
@@ -732,16 +738,23 @@ function FrameBody({
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
   const continueTo = useCallback(
-    (id: string, text: string) => {
+    (id: string, text: string, append?: boolean) => {
       leaveRoutines();
       textRequestSequence.current += 1;
-      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text });
+      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text, append });
       setBotId(id);
       setChatPushed(true);
       setHome(null);
     },
     [leaveRoutines],
   );
+  // A link's words go below anything already typed, and the person is told where they came from.
+  useEffect(() => {
+    if (!linkedAsk) return;
+    continueTo(linkedAsk.dotId, linkedAsk.text, true);
+    setNotice(t("A link put this text in the box. Nothing is sent until you press Send."));
+    onLinkedAskTaken?.();
+  }, [continueTo, linkedAsk, onLinkedAskTaken, t]);
   const consumeTextRequest = useCallback((key: string) => {
     setTextRequest((current) => (current?.key === key ? null : current));
   }, []);
