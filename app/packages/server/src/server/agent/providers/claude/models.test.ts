@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ChildProcess } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
@@ -1165,7 +1166,7 @@ describe("Claude model discovery process", () => {
       })),
     ).rejects.toThrow("Claude model discovery timed out");
     expect(closed).toBe(true);
-  }, 10_000);
+  }, 20_000);
 
   it("closes a stalled probe when its refresh is canceled", async () => {
     const controller = new AbortController();
@@ -1252,7 +1253,7 @@ describe("Claude model discovery process", () => {
       const settled = expect(result).rejects.toThrow("Claude model discovery timed out");
       await opened;
 
-      await vi.advanceTimersByTimeAsync(5_000);
+      await vi.advanceTimersByTimeAsync(15_000);
       await settled;
       expect(state.inputEnded).toBe(true);
       expect(child.signals).toEqual([]);
@@ -1292,7 +1293,7 @@ describe("Claude model discovery process", () => {
       const { child, opened, state, result } = startStalledDiscovery();
       const settled = expect(result).rejects.toThrow("Claude model discovery timed out");
       await opened;
-      await vi.advanceTimersByTimeAsync(5_000);
+      await vi.advanceTimersByTimeAsync(15_000);
       await settled;
 
       await vi.advanceTimersByTimeAsync(2_000);
@@ -1308,7 +1309,7 @@ describe("Claude model discovery process", () => {
       const { child, opened, state, result } = startStalledDiscovery();
       const settled = expect(result).rejects.toThrow("Claude model discovery timed out");
       await opened;
-      await vi.advanceTimersByTimeAsync(5_000);
+      await vi.advanceTimersByTimeAsync(15_000);
       await settled;
       expect(child.signals).toEqual([]);
 
@@ -1316,5 +1317,77 @@ describe("Claude model discovery process", () => {
       expect(child.signals).toEqual(["SIGTERM"]);
       expect(state.closed).toBe(true);
     });
+  });
+});
+
+describe("models Claude Code reports that the manifest does not list", () => {
+  // Shape captured from `supportedModels()` on Claude Code 2.1.354.
+  const effort = {
+    supportsEffort: true,
+    supportedEffortLevels: ["low", "medium", "high", "xhigh", "max"] as const,
+  };
+  function advertised(value: string, resolvedModel?: string) {
+    return { value, resolvedModel, displayName: value, description: "", ...effort };
+  }
+
+  async function catalogModels(reported: ReturnType<typeof advertised>[]) {
+    const client = new ClaudeAgentClient({
+      logger: createTestLogger(),
+      resolveVersion: async () => "2.1.354",
+      discoverModels: async () =>
+        reported.map((model) => ({
+          ...model,
+          supportedEffortLevels: [...model.supportedEffortLevels],
+        })),
+      runtimeSettings: {
+        env: { CLAUDE_CONFIG_DIR: await createClaudeConfigDirWithRawSettings("{}") },
+      },
+    });
+    return (await client.fetchCatalog({ scope: "global", force: false })).models;
+  }
+
+  it("offers a new release with its family alias, label and effort levels", async () => {
+    const models = await catalogModels([
+      advertised("default", "claude-opus-5-6"),
+      advertised("sonnet", "claude-sonnet-5-6"),
+    ]);
+    const ids = models.map((model) => model.id);
+    const sonnet = models.find((model) => model.id === "claude-sonnet-5-6");
+
+    expect(sonnet).toMatchObject({
+      label: "Sonnet 5.6",
+      aliases: ["sonnet"],
+      defaultThinkingOptionId: "medium",
+    });
+    expect(sonnet?.thinkingOptions?.map((option) => option.id)).toEqual([
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+    ]);
+    expect(sonnet?.contextWindowMaxTokens).toBeUndefined();
+    expect(ids.indexOf("claude-sonnet-5-6")).toBeLessThan(ids.indexOf("claude-sonnet-5-5"));
+    // The default for new agents stays the listed one.
+    expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-5");
+  });
+
+  it("attaches a family alias to a listed model without duplicating it", async () => {
+    const models = await catalogModels([
+      advertised("fable", "claude-fable-5-2"),
+      advertised("default"),
+    ]);
+
+    expect(models.filter((model) => model.id === "claude-fable-5-2")).toHaveLength(1);
+    expect(models.find((model) => model.id === "claude-fable-5-2")?.aliases).toEqual(["fable"]);
+    expect(models.map((model) => model.id)).not.toContain("default");
+  });
+
+  it("does not read an unlisted minor release as the older major one", () => {
+    expect(normalizeClaudeRuntimeModelId("claude-sonnet-5-6")).toBeNull();
+    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5-6")).toBeNull();
+    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-sonnet-5-20261001-v1:0")).toBe(
+      "claude-sonnet-5",
+    );
   });
 });

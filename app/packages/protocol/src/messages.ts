@@ -6905,6 +6905,8 @@ export const ServerInfoStatusPayloadSchema = z
         botConnectionsV2: z.boolean().optional(),
         // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
         botAccess: z.boolean().optional(),
+        // COMPAT(botApprovalDefaults, ADR-0444): optional; absent hosts offer no per-kind setting.
+        botApprovalDefaults: z.boolean().optional(),
         botResponsibilities: z.boolean().optional(),
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
@@ -7200,6 +7202,8 @@ export const ServerInfoStatusPayloadSchema = z
         usageHistory: z.boolean().optional(),
         // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
         webPushPublicKey: z.string().optional(),
+        // COMPAT(botEventConditions): added in Amble 0.2.8, remove gate after 2027-12-21.
+        botEventConditions: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
