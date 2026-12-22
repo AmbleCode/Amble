@@ -17,15 +17,18 @@ import { SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
 import { useBotsStrings } from "../kit/strings";
 import { SHARED_SCREENS } from "./screens";
 
-const NEW_BOT: SharedLocation = { view: "new-bot", params: {} };
 /** As many projects as one device holds. */
 export const PROJECT_LIMIT = 64;
 
 /** New Bot's form: templates, a look, a name, what it does and how it should work. */
-export function NewBotModal({ close }: { close(): void }) {
+export function NewBotModal({ close, agentAddress }: { close(): void; agentAddress?: string }) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
   const Screen = SHARED_SCREENS["new-bot"];
+  const location = useMemo<SharedLocation>(
+    () => ({ view: "new-bot", params: agentAddress ? { agentAddress } : {} }),
+    [agentAddress],
+  );
   return (
     <AdaptiveModalSheet
       visible
@@ -36,7 +39,7 @@ export function NewBotModal({ close }: { close(): void }) {
     >
       {Screen ? (
         <ContentSizedScreen.Provider value>
-          <SharedScreen location={NEW_BOT}>
+          <SharedScreen location={location}>
             <Screen />
           </SharedScreen>
         </ContentSizedScreen.Provider>

@@ -560,6 +560,11 @@ export const SOURCES = [
   "Prepares a short briefing before a meeting so you walk in ready.",
   "Drafts a clear status update from the work you have shared.",
   "Researches a question across sources and returns cited findings.",
+  "Outside agent",
+  "Connected. Create the Bot to use it.",
+  "A link asked to connect this address. Nothing is sent until you confirm.",
+  "This address is not encrypted.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

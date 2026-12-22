@@ -11,7 +11,10 @@ import { Input } from "../kit/compat/heroui/input";
 import { Label } from "../kit/compat/heroui/label";
 import { TextArea } from "../kit/compat/heroui/text-area";
 import { TextField } from "../kit/compat/heroui/text-field";
-import { router } from "../kit/compat/expo-router";
+import { router, useLocalSearchParams } from "../kit/compat/expo-router";
+import { dotsRepository as repository } from "../device-store";
+import { selectBotsModel } from "../model-selection";
+import { LinkedAgent, type ConnectedAgent } from "./linked-agent";
 import {
   BotLookField,
   Icon,
@@ -76,6 +79,12 @@ export default function NewBotScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const computer = useNewBotComputer();
+  const { agentAddress } = useLocalSearchParams<{ agentAddress?: string }>();
+  const [agent, setAgent] = useState<ConnectedAgent | null>(null);
+  const connected = useCallback((next: ConnectedAgent) => {
+    setAgent(next);
+    setName((current) => current || next.name);
+  }, []);
   const selected = botTemplate(templateId);
   const ready = name.trim() && !busy && !computer.blocked;
 
@@ -115,6 +124,10 @@ export default function NewBotScreen() {
         ...(mascot ? { mascot } : {}),
         ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
+      if (agent && agent.serverId === computer.serverId) {
+        const binding = { serverId: agent.serverId, provider: agent.provider, model: "agent" };
+        repository.change((current) => selectBotsModel(current, bot.id, binding));
+      }
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
     } catch (failure) {
@@ -199,6 +212,14 @@ export default function NewBotScreen() {
             </Button>
           </View>
         )}
+        {agentAddress ? (
+          <LinkedAgent
+            address={agentAddress}
+            serverId={computer.serverId}
+            connected={agent}
+            onConnected={connected}
+          />
+        ) : null}
         <BotLookField choice={mascot} onChange={setMascot} />
         <TextField isRequired>
           <Label>{t("Name")}</Label>

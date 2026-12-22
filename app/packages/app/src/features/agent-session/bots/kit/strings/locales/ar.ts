@@ -635,4 +635,11 @@ export const ar: Readonly<Record<Source, string>> = {
     "يصوغ تحديث حالة واضحًا من العمل الذي شاركته.",
   "Researches a question across sources and returns cited findings.":
     "يبحث في سؤال عبر المصادر ويعيد نتائج موثّقة بالمصادر.",
+  "Outside agent": "وكيل خارجي",
+  "Connected. Create the Bot to use it.": "تم الاتصال. أنشئ Bot لاستخدامه.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "طلب رابط الاتصال بهذا العنوان. لن يُرسل شيء قبل أن تؤكد.",
+  "This address is not encrypted.": "هذا العنوان غير مشفَّر.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "لا يستطيع توصيل وكيل خارجي إلا المالك، وعلى كمبيوتر محدَّث.",
 };

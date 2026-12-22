@@ -104,6 +104,9 @@ export interface BotsFrameProps {
   linkedBotId: string | null;
   /** Words a link asked to place in a Bot's box, unsent. */
   linkedAsk?: { dotId: string; text: string } | null;
+  /** An agent address a link handed New Bot. */
+  linkedAgent?: string | null;
+  onLinkedAgentTaken?(): void;
   onLinkedAskTaken?(): void;
   /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
   linkedPage?: { spaceId: string; pageId?: string } | null;
@@ -467,14 +470,16 @@ function NoticeRow({ message }: { message: string }) {
 
 function CreatingModal({
   creating,
+  agentAddress,
   close,
   created,
 }: {
   creating: "bot" | "project" | null;
+  agentAddress?: string;
   close(): void;
   created(projectId: string): void;
 }) {
-  if (creating === "bot") return <NewBotModal close={close} />;
+  if (creating === "bot") return <NewBotModal close={close} agentAddress={agentAddress} />;
   return creating ? <NewProjectModal close={close} created={created} /> : null;
 }
 
@@ -482,9 +487,11 @@ function CreatingModal({
 function useCreating(data: DotsData, setNotice: (message: string) => void) {
   const { t } = useBotsStrings();
   const [creating, setCreating] = useState<"bot" | "project" | null>(null);
+  const [agentAddress, setAgentAddress] = useState<string>();
   const bots = data.dots.length;
   const projects = data.projects?.length ?? 0;
   const newBot = useCallback(() => {
+    setAgentAddress(undefined);
     if (bots >= BOT_LIMIT) {
       setNotice(t("Bot limit reached. Delete a bot before adding another."));
       return;
@@ -492,6 +499,14 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
     setNotice("");
     setCreating("bot");
   }, [bots, setNotice, t]);
+  /** New Bot, asked by a link to connect the agent at `address`. */
+  const newAgentBot = useCallback(
+    (address: string) => {
+      newBot();
+      setAgentAddress(address);
+    },
+    [newBot],
+  );
   const newProject = useCallback(() => {
     if (projects >= PROJECT_LIMIT) {
       setNotice(t("Project limit reached. Delete a project before adding another."));
@@ -501,7 +516,7 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
     setCreating("project");
   }, [projects, setNotice, t]);
   const closeCreating = useCallback(() => setCreating(null), []);
-  return { creating, newBot, newProject, closeCreating };
+  return { creating, agentAddress, newBot, newAgentBot, newProject, closeCreating };
 }
 
 function FrameBody({
@@ -511,6 +526,8 @@ function FrameBody({
   hosts,
   linkedBotId,
   linkedAsk,
+  linkedAgent,
+  onLinkedAgentTaken,
   onLinkedAskTaken,
   linkedPage,
   linkedChat,
@@ -622,7 +639,15 @@ function FrameBody({
     },
     [nextChatKey, t],
   );
-  const { creating, newBot, newProject, closeCreating } = useCreating(data, setNotice);
+  const { creating, agentAddress, newBot, newAgentBot, newProject, closeCreating } = useCreating(
+    data,
+    setNotice,
+  );
+  useEffect(() => {
+    if (!linkedAgent) return;
+    newAgentBot(linkedAgent);
+    onLinkedAgentTaken?.();
+  }, [linkedAgent, newAgentBot, onLinkedAgentTaken]);
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -1140,7 +1165,12 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
-      <CreatingModal creating={creating} close={closeCreating} created={projectCreated} />
+      <CreatingModal
+        creating={creating}
+        agentAddress={agentAddress}
+        close={closeCreating}
+        created={projectCreated}
+      />
     </BotGroups>
   );
 }

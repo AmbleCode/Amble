@@ -651,4 +651,11 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Redige uma atualização de status clara a partir do trabalho que você compartilhou.",
   "Researches a question across sources and returns cited findings.":
     "Pesquisa uma pergunta em várias fontes e retorna descobertas citadas.",
+  "Outside agent": "Agente externo",
+  "Connected. Create the Bot to use it.": "Conectado. Crie o Bot para usá-lo.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Um link pediu para conectar este endereço. Nada é enviado até você confirmar.",
+  "This address is not encrypted.": "Este endereço não é criptografado.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Somente o proprietário pode conectar um agente externo, em um computador atualizado.",
 };
