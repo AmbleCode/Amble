@@ -43,7 +43,15 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       if (!validPoint(deviceKey_) || !validPoint(deviceEph_)) return refuse(kMalformed);
       if (env_.noteRequest) env_.noteRequest(deviceKey_);
       Level level = Level::Standard;
-      if (!env_.lookupGrant || !env_.lookupGrant(deviceKey_, level)) return refuse(kUnknownDevice);
+      if (!env_.lookupGrant || !env_.lookupGrant(deviceKey_, level)) {
+        // Recorded above. Reveal only the public identity key, so the device can show the
+        // enrollment code; nothing is signed or derived and the connection ends.
+        Result r;
+        r.replies.push_back(encodeFrame(kEnrollPending, env_.serviceKey));
+        r.close = true;
+        state_ = State::Closed;
+        return r;
+      }
       if (level == Level::Standard) return refuse(kNotGranted);
       if (!env_.makeEphemeral || !env_.makeEphemeral(serviceEphemeral_) ||
           !env_.makeChallenge || !env_.makeChallenge(challenge_) || challenge_.size() != kChallenge ||

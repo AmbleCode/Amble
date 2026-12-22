@@ -32,8 +32,11 @@ build. Design and owner decisions: [`../README.md`](../README.md). Byte formats 
 `HELLO_DEVICE` (deviceKey, deviceEph) -> grant lookup -> `HELLO_SERVICE` (serviceKey,
 serviceEph, challenge, service signature) -> `DEVICE_PROOF` -> `READY{level}` -> `SEALED_INPUT`.
 The device signature is verified against the granted key before any session key is derived or
-any input is accepted. An unknown device gets `REFUSED(1)` straight after its hello and is
-written to `pending.txt` so `--enroll` can offer it. Each state caps the frame length it will
+any input is accepted. A well-formed hello from a device not in the grant list is written to
+`pending.txt` (so `--enroll` can offer it) and answered with `ENROLL_PENDING` (type 7, payload: the
+65-byte service identity key), then the connection closes. Nothing is signed or derived for it; the
+service key is public by design and the code typed at `--enroll` is what authenticates it. A device
+that is granted only `standard` gets `REFUSED(3)`; malformed hellos and bad points `REFUSED(4)`. Each state caps the frame length it will
 read (130, 64, then 8+4096+16 bytes plus the type byte) before any buffer is sized.
 
 Plaintext is one JSON object per sealed frame (at most 4096 bytes): `key`, `mouse`, `wheel` or
@@ -72,6 +75,13 @@ node src/features/remote-desktop/elevated-input/native/tools/cross-check.mjs <el
 
 Run from `app/packages/desktop`. The build never signs, installs or starts anything and is not
 referenced from `electron-builder.yml`.
+
+## Pending list limits
+
+`pending.txt` holds at most 32 requests, each for 10 minutes, with at most one write a second.
+When full, new requests are dropped, never swapped in for an existing one, because an unauthenticated
+peer must not displace the entry a person is matching. The cost is that a local user can fill or starve
+the list (denial of service only); there is no safe eviction without authenticating the sender.
 
 ## Not done
 

@@ -15,6 +15,7 @@ enum FrameType : uint8_t {
   kReady = 4,         // level byte
   kRefused = 5,       // code byte
   kSealedInput = 6,   // counter u64 BE, ciphertext || tag
+  kEnrollPending = 7, // serviceKey65: unknown device recorded for --enroll; connection then closes
 };
 
 enum RefusalCode : uint8_t {

@@ -268,7 +268,19 @@ static void testHandshake() {
   {  // Unknown device: REFUSED(1), the request is noted, no HELLO_SERVICE is produced.
     Rig rig; rig.known = false; Session s(rig.env());
     Session::Result r = s.onFrame(kHelloDevice, helloDevice(device.pub, eph.pub));
-    CHECK(refusalCode(r) == kUnknownDevice && r.close && !rig.slotHeld && rig.requests == 1);
+    CHECK(r.close && !rig.slotHeld && rig.requests == 1 && r.replies.size() == 1);
+    CHECK(r.replies[0] == encodeFrame(kEnrollPending, rig.serviceIdentity.pub) && r.replies[0].size() == 4 + 1 + 65);
+    CHECK(!r.hasInput && !s.ready());
+    // Nothing else is accepted afterwards, and nothing was signed or derived.
+    Session::Result after = s.onFrame(kDeviceProof, Bytes(64, 1));
+    CHECK(after.close && after.replies.empty());
+    // A malformed hello from an unknown device is still refused as malformed, not recorded.
+    Rig rig2; rig2.known = false;
+    Session t(rig2.env());
+    Bytes offCurve = eph.pub; offCurve[40] ^= 1;
+    CHECK(refusalCode(t.onFrame(kHelloDevice, helloDevice(device.pub, offCurve))) == kMalformed && rig2.requests == 0);
+    Session u(rig2.env());
+    CHECK(refusalCode(u.onFrame(kHelloDevice, Bytes(129, 4))) == kMalformed && rig2.requests == 0);
   }
   {  // Granted at standard: REFUSED(3).
     Rig rig; rig.level = Level::Standard; Session s(rig.env());
@@ -423,6 +435,11 @@ static void testGrants() {
   std::vector<PendingDevice> full;
   for (size_t i = 0; i < kMaxPending; ++i) { Bytes k = a; k[1] = static_cast<uint8_t>(i); full.push_back({k, 5000}); }
   CHECK(!notePending(full, b, 5001) && full.size() == kMaxPending);                     // never evicts
+  {  // A flood of distinct keys stays bounded, and entries already listed are kept.
+    std::vector<PendingDevice> flood;
+    for (int i = 0; i < 1000; ++i) { Bytes k = a; k[1] = static_cast<uint8_t>(i); k[2] = static_cast<uint8_t>(i >> 8); notePending(flood, k, 7000); }
+    CHECK(flood.size() == kMaxPending && flood[0].deviceKey[1] == 0 && flood[0].deviceKey[2] == 0);
+  }
   std::vector<PendingDevice> round;
   CHECK(parsePending(formatPending(pending), round) && round.size() == 1 && round[0].seen == pending[0].seen);
   CHECK(!parsePending(toHex(a) + " 12x\n", round));
