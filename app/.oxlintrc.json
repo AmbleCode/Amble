@@ -334,7 +334,6 @@
               "features/workspaces/git-tools/replay-editor.test.ts": ["rm"],
               "features/workspaces/workspace-cleanup/directory-size.test.ts": ["mkdtemp", "rm"],
               "features/workspaces/workspace-management/registry-commit.test.ts": ["mkdtemp", "rm"],
-              "scripts/harness-evaluation.test.ts": ["mkdtemp", "rm"],
               "server/agent-addon-tools-access.test.ts": ["mkdtempSync", "rm"],
               "server/agent/agent-manager-terminal-cleanup.test.ts": ["mkdtemp", "rm"],
               "server/agent/agent-manager.account-continuation.test.ts": ["mkdtempSync", "rmSync"],
