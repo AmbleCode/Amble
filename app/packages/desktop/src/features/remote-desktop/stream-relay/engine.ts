@@ -39,6 +39,8 @@ import {
   type ElevatedViewerMessage,
 } from "@getpaseo/protocol/desktop-elevated-channel";
 import type { ElevatedHostLink } from "../elevated-input/channel-bridge.js";
+import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
+import type { GamepadHostLink } from "../gamepad/host-link.js";
 
 /**
  * Amble-native host engine (Phase B, primary path). Lives in the Electron main
@@ -82,6 +84,8 @@ export interface StreamCaptureStart {
   onElevated?: (message: ElevatedViewerMessage) => void;
   /** The peer carrying the channel stopped; an elevated session on it must end. */
   onElevatedEnd?: () => void;
+  /** Gamepad messages from the same channel (COMPAT(gamepadChannel)). */
+  onGamepad?: (message: GamepadViewerMessage) => void;
 }
 
 export type StreamCaptureEndReason = "source-ended" | "capture-error";
@@ -99,6 +103,8 @@ export interface StreamCaptureHandle {
   releaseInput?(): void;
   /** One elevated-input message for the viewer on the direct input channel. */
   sendElevated?(text: string): void;
+  /** One gamepad message for the viewer on the direct input channel. */
+  sendGamepad?(text: string): void;
   stop(): Promise<void>;
 }
 
@@ -126,6 +132,11 @@ export interface DesktopStreamEngineOptions {
    * `unavailable` and ordinary input is untouched.
    */
   elevated?: ElevatedHostLink;
+  /**
+   * Gamepad messages from a viewer's direct channel (COMPAT(gamepadChannel)).
+   * Absent means gamepads are not offered: the messages are dropped unanswered.
+   */
+  gamepad?: GamepadHostLink;
   /** Final local OS lock check before any input reaches a capture handle. */
   inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   resizeAllowed?: () => boolean;
@@ -370,7 +381,10 @@ export class DesktopStreamEngine implements StreamEngineHost {
     if (!session || session.closing || this.revokedDevices.has(session.deviceId)) return;
     session.directInput?.lease(lease);
     // The daemon withdrew control: no elevated frame outlives it.
-    if (lease.ttlMs <= 0) this.options.elevated?.end(sessionId);
+    if (lease.ttlMs <= 0) {
+      this.options.elevated?.end(sessionId);
+      this.options.gamepad?.end(sessionId);
+    }
   }
 
   /**
@@ -391,6 +405,17 @@ export class DesktopStreamEngine implements StreamEngineHost {
     )
       return false;
     return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+  }
+
+  /** The same live-control test the elevated relay uses, asked for every gamepad state. */
+  gamepadAuthorized(sessionId: string): boolean {
+    return this.elevatedAuthorized(sessionId);
+  }
+
+  private handleGamepad(session: EngineSession, message: GamepadViewerMessage): void {
+    this.options.gamepad?.message(session.sessionId, message, (text) =>
+      session.handle?.sendGamepad?.(text),
+    );
   }
 
   private handleElevated(session: EngineSession, message: ElevatedViewerMessage): void {
@@ -653,7 +678,16 @@ export class DesktopStreamEngine implements StreamEngineHost {
               directInput: true,
               onInput: (event: StreamInputEvent) => session.directInput?.input(event),
               onElevated: (message: ElevatedViewerMessage) => this.handleElevated(session, message),
-              onElevatedEnd: () => this.options.elevated?.end(session.sessionId),
+              onElevatedEnd: () => {
+                this.options.elevated?.end(session.sessionId);
+                this.options.gamepad?.end(session.sessionId);
+              },
+              ...(this.options.gamepad
+                ? {
+                    onGamepad: (message: GamepadViewerMessage) =>
+                      this.handleGamepad(session, message),
+                  }
+                : {}),
             }
           : {}),
       });
@@ -678,6 +712,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
     this.sessions.delete(sessionId);
     session.directInput?.dispose();
     this.options.elevated?.end(sessionId);
+    this.options.gamepad?.end(sessionId);
     const handle = session.handle;
     if (handle) void handle.stop().catch(() => undefined);
     this.options.onSessionRetired?.(sessionId, reason);
@@ -693,6 +728,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
     session.closing = true;
     session.directInput?.dispose();
     this.options.elevated?.end(session.sessionId);
+    this.options.gamepad?.end(session.sessionId);
     this.sessions.delete(session.sessionId);
     const handle = session.handle;
     session.handle = null;
