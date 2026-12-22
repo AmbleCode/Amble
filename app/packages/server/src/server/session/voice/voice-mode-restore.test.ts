@@ -1,6 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -12,6 +10,7 @@ import type { SpeechToTextProvider } from "../../speech/speech-provider.js";
 import type { TurnDetectionProvider } from "../../speech/turn-detection-provider.js";
 import { buildVoiceModeSystemPrompt } from "../../voice-config.js";
 import { VoiceSession } from "./voice-session.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -27,8 +26,8 @@ class IdleSession extends EventEmitter {
 }
 
 test("a failed restore while disabling voice mode does not leave the voice prompt on the agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "voice-mode-restore-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("voice-mode-restore-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let providerDropped = false;
   const manager = new AgentManager({

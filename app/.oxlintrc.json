@@ -348,18 +348,6 @@
               "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
               "server/local-credential.test.ts": ["rmSync"],
               "server/plugins/list-icon.test.ts": ["mkdtemp"],
-              "server/session/channel-agent/management.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/connectors-session.test.ts": ["mkdtemp", "rm"],
-              "server/session/external-bots/index.test.ts": ["mkdtemp", "rm"],
-              "server/session/files/spreadsheet-write.test.ts": ["mkdtemp", "rm"],
-              "server/session/files/workspace-files-session.upload.posix.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "server/session/host-settings-session.test.ts": ["mkdtemp"],
-              "server/session/skill-proposals/index.test.ts": ["mkdtemp", "rm"],
-              "server/session/workspace-provisioning/bot-directory.test.ts": ["mkdtemp", "rm"],
-              "server/session/workspace-provisioning/chat-directory.test.ts": ["mkdtemp", "rm"],
               "server/speech/providers/local/kokoro/model-assets.test.ts": ["mkdtemp", "rm"],
               "server/speech/providers/local/kokoro/model-transport.test.ts": ["mkdtemp", "rm"],
               "server/speech/providers/local/kokoro/pronunciation-addon.test.ts": ["mkdtemp", "rm"],
@@ -486,34 +474,6 @@
               "server/plugins/lifecycle.e2e.test.ts": ["rm"],
               "server/plugins/manifest.test.ts": ["rm"],
               "server/plugins/runtime.test.ts": ["rm"],
-              "server/session/checkout/checkout-session.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/daemon/daemon-self-updater.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/daemon/daemon-session.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/daemon/npm-global-cli.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/files/workspace-files-session.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/git-mutation/git-mutation-service.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/project-config/project-config-session.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/session/project-config/worktree-setup-commit-status.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/session/voice/voice-mode-restore.test.ts": ["mkdtempSync", "rmSync"],
-              "server/session/workspace-checkout/index.test.ts": ["mkdtemp", "rm"],
-              "server/session/workspace-provisioning/workspace-provisioning-service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/session/workspace-recovery/workspace-recovery-service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "server/session/workspace-scripts/workspace-scripts-service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "server/speech/providers/local/models.test.ts": ["mkdtempSync", "rmSync"],
               "server/speech/providers/local/sherpa/model-downloader.test.ts": [
                 "mkdtempSync",
