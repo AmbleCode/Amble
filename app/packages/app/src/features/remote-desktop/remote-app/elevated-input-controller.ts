@@ -1,0 +1,452 @@
+import {
+  ELEVATED_END_REASONS,
+  decodeElevatedBase64,
+  elevatedFrameMessage,
+  encodeElevatedMessage,
+  type ElevatedHostMessage,
+} from "@getpaseo/protocol/desktop-elevated-channel";
+import {
+  enrollElevatedDevice,
+  runElevatedDeviceHandshake,
+  type ElevatedDeviceKeyStore,
+  type ElevatedDeviceSession,
+  type ElevatedFrameLink,
+  type ElevatedServicePins,
+} from "@getpaseo/protocol/desktop-elevated-device";
+import { elevatedInputPlaintext } from "@getpaseo/protocol/desktop-elevated-input";
+import {
+  decodeElevatedPipeFrame,
+  encodeElevatedPipeFrame,
+  type ElevatedPipeFrame,
+  type ElevatedRefusal,
+} from "@getpaseo/protocol/desktop-elevated-pipe";
+import type { DesktopPermissionLevel } from "@getpaseo/protocol/desktop-permission-levels";
+import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+
+/**
+ * The viewing device's elevated input, for one remote desktop session.
+ *
+ * It runs the handshake of `desktop-elevated-device.ts` over the elevated
+ * messages on the session's direct input channel, then carries input events as
+ * sealed frames, and does so ONLY while the host reports the pointer or
+ * foreground on a window Windows protects (`setProtected`, fed by the host's
+ * existing `input-protected` notice). Every other event stays on ordinary
+ * input. It never asks for a higher level: raising happens at the computer.
+ *
+ * Absence is detected, not assumed: a host that does not know the messages says
+ * nothing, so an unanswered open request means "no elevated input" and the
+ * session carries on with today's protected-window notice.
+ */
+
+export interface ElevatedInputTransport {
+  /** Sends one message on the direct input channel. False when it is not open. */
+  send(text: string): boolean;
+  /** Elevated messages from the host; returns the unsubscribe. */
+  onMessage(handler: (message: ElevatedHostMessage) => void): () => void;
+}
+
+export type ElevatedInputPhase =
+  | "idle"
+  | "opening"
+  | "handshaking"
+  | "ready"
+  /** Host or service absent, busy or not answering; ordinary input only. */
+  | "unavailable"
+  /** The service refused this device or lowered its level; sending stopped. */
+  | "refused"
+  /** The relay session ended; a later protected window may start a new one. */
+  | "ended";
+
+export interface ElevatedInputStatus {
+  phase: ElevatedInputPhase;
+  level?: DesktopPermissionLevel;
+  refusal?: ElevatedRefusal;
+  /** Why the last attempt did not become ready. */
+  reason?: string;
+}
+
+export interface ElevatedInputControllerOptions {
+  store: ElevatedDeviceKeyStore;
+  pins: ElevatedServicePins;
+  /** Names the computer in `pins`. */
+  computerId: string;
+  transport: ElevatedInputTransport;
+  /**
+   * Enrollment only: show `code`, resolve true after the person matched it with
+   * the code on the computer. Without it, an unenrolled device never connects.
+   */
+  confirmEnrollment?: (code: string, serviceKey: Uint8Array) => Promise<boolean>;
+  /** Events held for a handshake that then failed; the caller sends them as ordinary input. */
+  fallback?: (events: StreamInputEvent[]) => void;
+  openTimeoutMs?: number;
+  handshakeTimeoutMs?: number;
+  /** After unavailable or ended, how long until a protected window tries again. */
+  retryAfterMs?: number;
+  /** Close the service session this long after the window stops being protected. */
+  idleCloseMs?: number;
+  maxHeldEvents?: number;
+  maxQueuedFrames?: number;
+  now?: () => number;
+}
+
+export interface ElevatedInputController {
+  status(): ElevatedInputStatus;
+  onChange(listener: (status: ElevatedInputStatus) => void): () => void;
+  /** The host's `input-protected` notice. */
+  setProtected(value: boolean): void;
+  /**
+   * Offers one input event. True means it was taken (sent sealed, or held for
+   * the handshake in progress) and the caller must NOT also send it as ordinary
+   * input; false means the caller sends it as it always did.
+   */
+  send(event: StreamInputEvent): boolean;
+  /** Ends any service session and forgets a refusal; used when the session itself ends. */
+  stop(): void;
+}
+
+const END_REASONS = new Set<string>(ELEVATED_END_REASONS);
+
+/** What a key or button event holds down or lets go; null for events that hold nothing. */
+function hold(event: StreamInputEvent): { id: string; down: boolean } | null {
+  if (event.kind === "key")
+    return { id: `key:${event.code ?? event.key}`, down: event.down !== false };
+  if (event.kind === "pointer" && event.down !== undefined)
+    return { id: `button:${event.button ?? "left"}`, down: event.down };
+  return null;
+}
+
+export function createElevatedInputController(
+  options: ElevatedInputControllerOptions,
+): ElevatedInputController {
+  const openTimeoutMs = options.openTimeoutMs ?? 3000;
+  const handshakeTimeoutMs = options.handshakeTimeoutMs ?? 10_000;
+  const retryAfterMs = options.retryAfterMs ?? 30_000;
+  const idleCloseMs = options.idleCloseMs ?? 15_000;
+  const maxHeld = options.maxHeldEvents ?? 16;
+  const maxQueued = options.maxQueuedFrames ?? 64;
+  const now = options.now ?? Date.now;
+
+  let state: ElevatedInputStatus = { phase: "idle" };
+  let protectedNow = false;
+  let generation = 0;
+  let session: ElevatedDeviceSession | null = null;
+  let held: StreamInputEvent[] = [];
+  /** Keys and buttons whose press went as elevated input; their release must too. */
+  const pressedElevated = new Set<string>();
+  let queued = 0;
+  let chain: Promise<unknown> = Promise.resolve();
+  let retryAt = 0;
+  let hostLacksElevated = false;
+  /** A REFUSED frame the host relayed, kept in case the end message overtakes the handshake. */
+  let sawRefusal: ElevatedRefusal | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  const listeners = new Set<(status: ElevatedInputStatus) => void>();
+  // Handshake plumbing: frames the host delivered, and whoever waits for the next one.
+  let inbox: ElevatedPipeFrame[] = [];
+  let waiter: { resolve(frame: ElevatedPipeFrame): void; reject(error: Error): void } | null = null;
+  let openWaiter: ((status: string) => void) | null = null;
+
+  const set = (next: ElevatedInputStatus) => {
+    state = next;
+    for (const listener of Array.from(listeners)) listener({ ...state });
+  };
+
+  const failWaiters = (error: Error) => {
+    const current = waiter;
+    waiter = null;
+    current?.reject(error);
+    openWaiter?.("closed");
+    openWaiter = null;
+  };
+
+  const flushHeldToOrdinary = () => {
+    const events = held;
+    held = [];
+    // Their presses never went elevated, so neither may their releases.
+    for (const event of events) {
+      const item = hold(event);
+      if (item) pressedElevated.delete(item.id);
+    }
+    if (events.length > 0) options.fallback?.(events);
+  };
+
+  /** Stops sending and drops what has not been sent. The caller decides the phase. */
+  const teardown = (sendClose: boolean) => {
+    generation += 1;
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = undefined;
+    session = null;
+    pressedElevated.clear();
+    inbox = [];
+    queued = 0;
+    chain = Promise.resolve();
+    failWaiters(new Error("closed"));
+    if (sendClose) options.transport.send(encodeElevatedMessage({ type: "elevated-close" }));
+  };
+
+  const link: ElevatedFrameLink = {
+    send: (frame) => {
+      if (!options.transport.send(encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame)))))
+        throw new Error("channel closed");
+    },
+    receive: () => {
+      const next = inbox.shift();
+      if (next) return Promise.resolve(next);
+      return new Promise<ElevatedPipeFrame>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          if (waiter?.resolve === done) waiter = null;
+          reject(new Error("timeout"));
+        }, handshakeTimeoutMs);
+        const done = (frame: ElevatedPipeFrame) => {
+          clearTimeout(timer);
+          resolve(frame);
+        };
+        waiter = {
+          resolve: done,
+          reject: (error) => {
+            clearTimeout(timer);
+            reject(error);
+          },
+        };
+      });
+    },
+  };
+
+  const hostEnded = (reason: string) => {
+    const wasReady = state.phase === "ready";
+    teardown(false);
+    if (state.phase === "refused") return;
+    if (sawRefusal) {
+      flushHeldToOrdinary();
+      set({ phase: "refused", refusal: sawRefusal });
+      return;
+    }
+    flushHeldToOrdinary();
+    retryAt = now() + retryAfterMs;
+    set({ phase: wasReady ? "ended" : "unavailable", reason });
+  };
+
+  const onHostMessage = (message: ElevatedHostMessage) => {
+    if (message.type === "elevated-open-result") {
+      const waiting = openWaiter;
+      openWaiter = null;
+      waiting?.(message.status);
+      return;
+    }
+    if (message.type === "elevated-end") {
+      hostEnded(END_REASONS.has(message.reason) ? message.reason : "closed");
+      return;
+    }
+    const bytes = decodeElevatedBase64(message.frame);
+    let frame: ElevatedPipeFrame;
+    try {
+      if (!bytes) throw new Error("bad frame");
+      frame = decodeElevatedPipeFrame(bytes);
+    } catch {
+      teardown(true);
+      flushHeldToOrdinary();
+      set({ phase: "ended", reason: "malformed" });
+      return;
+    }
+    if (frame.type === "refused") sawRefusal = frame.code;
+    if (state.phase === "ready") {
+      // A refusal after ready is the service saying the level fell or the grant went.
+      if (frame.type === "refused") {
+        teardown(false);
+        flushHeldToOrdinary();
+        set({ phase: "refused", refusal: frame.code });
+      }
+      return;
+    }
+    if (state.phase !== "handshaking") return;
+    const waiting = waiter;
+    if (waiting) {
+      waiter = null;
+      waiting.resolve(frame);
+    } else if (inbox.length < 8) inbox.push(frame);
+  };
+  const offTransport = options.transport.onMessage(onHostMessage);
+
+  const waitForOpen = (): Promise<string> => {
+    let resolveOpen!: (status: string) => void;
+    const promise = new Promise<string>((done) => {
+      resolveOpen = done;
+    });
+    const timer = setTimeout(() => {
+      if (openWaiter === settle) openWaiter = null;
+      settle("absent");
+    }, openTimeoutMs);
+    /** The one place the open resolves. */
+    function settle(status: string) {
+      clearTimeout(timer);
+      resolveOpen(status);
+    }
+    openWaiter = settle;
+    return promise;
+  };
+
+  const sealAndSend = (current: ElevatedDeviceSession, mine: number, plaintext: Uint8Array) => {
+    queued += 1;
+    chain = chain
+      .then(async () => {
+        if (mine !== generation) return false;
+        const frame = await current.sealInput(plaintext);
+        if (mine !== generation) return false;
+        if (!options.transport.send(encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame)))))
+          throw new Error("channel closed");
+        return true;
+      })
+      .catch(() => {
+        if (mine !== generation) return;
+        teardown(true);
+        set({ phase: "ended", reason: "send-failed" });
+      })
+      .finally(() => {
+        if (mine === generation) queued -= 1;
+      });
+  };
+
+  const start = async (): Promise<void> => {
+    const mine = ++generation;
+    inbox = [];
+    sawRefusal = undefined;
+    set({ phase: "opening" });
+    if (hostLacksElevated || !options.transport.send(encodeElevatedMessage({ type: "elevated-open" }))) {
+      flushHeldToOrdinary();
+      retryAt = now() + retryAfterMs;
+      set({ phase: "unavailable", reason: hostLacksElevated ? "host-absent" : "channel-closed" });
+      return;
+    }
+    const status = await waitForOpen();
+    if (mine !== generation) return;
+    if (status !== "opened") {
+      if (status === "absent") hostLacksElevated = true;
+      flushHeldToOrdinary();
+      retryAt = now() + retryAfterMs;
+      set({ phase: "unavailable", reason: status });
+      return;
+    }
+    set({ phase: "handshaking" });
+    let pinned: Uint8Array | null = null;
+    try {
+      pinned = await options.pins.get(options.computerId);
+    } catch {
+      pinned = null;
+    }
+    if (mine !== generation) return;
+    if (!pinned && !options.confirmEnrollment) {
+      teardown(true);
+      flushHeldToOrdinary();
+      set({ phase: "unavailable", reason: "not-enrolled" });
+      return;
+    }
+    const result = pinned
+      ? await runElevatedDeviceHandshake(options.store, link, { pinned })
+      : await enrollElevatedDevice(
+          options.store,
+          options.pins,
+          options.computerId,
+          link,
+          options.confirmEnrollment!,
+        );
+    if (mine !== generation) return;
+    if (result.status === "refused") {
+      teardown(true);
+      flushHeldToOrdinary();
+      set({ phase: "refused", refusal: result.code });
+      return;
+    }
+    if (result.status === "failed") {
+      teardown(true);
+      flushHeldToOrdinary();
+      retryAt = now() + retryAfterMs;
+      set({ phase: "unavailable", reason: result.reason });
+      return;
+    }
+    if (result.session.level === "standard") {
+      teardown(true);
+      flushHeldToOrdinary();
+      set({ phase: "refused", refusal: "not-granted" });
+      return;
+    }
+    session = result.session;
+    set({ phase: "ready", level: result.session.level });
+    const events = held;
+    held = [];
+    for (const event of events) {
+      const plaintext = elevatedInputPlaintext(event);
+      if (plaintext) sealAndSend(result.session, mine, plaintext);
+      else options.fallback?.([event]);
+    }
+  };
+
+  const mayStart = () =>
+    state.phase === "idle" ||
+    ((state.phase === "unavailable" || state.phase === "ended") && now() >= retryAt);
+
+  return {
+    status: () => ({ ...state }),
+    onChange: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    setProtected(value) {
+      if (protectedNow === value) return;
+      protectedNow = value;
+      if (value) {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = undefined;
+        if (mayStart()) void start();
+        return;
+      }
+      // Not protected any more: keep the session briefly, then give the service's slot back.
+      if (state.phase === "ready" || state.phase === "handshaking" || state.phase === "opening") {
+        idleTimer = setTimeout(() => {
+          idleTimer = undefined;
+          if (protectedNow) return;
+          teardown(true);
+          flushHeldToOrdinary();
+          set({ phase: "idle" });
+        }, idleCloseMs);
+      }
+    },
+    send(event) {
+      const item = hold(event);
+      // A release follows its press: elevated if the press was, ordinary if it was not.
+      const release = item !== null && !item.down;
+      if (release ? !pressedElevated.has(item.id) : !protectedNow) return false;
+      if (state.phase === "opening" || state.phase === "handshaking") {
+        // Everything waits, in order, so a failed handshake hands the caller exactly
+        // the sequence it would have sent anyway (bounded; overflow goes ordinary).
+        if (held.length >= maxHeld) return false;
+        held.push(event);
+        if (item?.down && elevatedInputPlaintext(event)) pressedElevated.add(item.id);
+        if (release) pressedElevated.delete(item.id);
+        return true;
+      }
+      const plaintext = elevatedInputPlaintext(event);
+      // Pointer moves and anything the service cannot take stay ordinary input.
+      if (plaintext === null) return false;
+      if (state.phase !== "ready" || !session) return false;
+      if (queued >= maxQueued) {
+        // Never reorder or silently drop sealed input: give up on this session.
+        teardown(true);
+        set({ phase: "ended", reason: "overload" });
+        return false;
+      }
+      sealAndSend(session, generation, plaintext);
+      if (item?.down) pressedElevated.add(item.id);
+      if (release) pressedElevated.delete(item.id);
+      return true;
+    },
+    stop() {
+      offTransport();
+      const hadSession = state.phase !== "idle";
+      teardown(hadSession && state.phase !== "unavailable");
+      held = [];
+      listeners.clear();
+      retryAt = 0;
+      state = { phase: "idle" };
+    },
+  };
+}

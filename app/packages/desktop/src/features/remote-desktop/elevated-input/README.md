@@ -1,4 +1,4 @@
-# Elevated remote input (design; TypeScript half built, no level working)
+# Elevated remote input (design; TypeScript half wired, no level working)
 
 Built so far, all TypeScript, none of it proven against a real service:
 
@@ -15,11 +15,57 @@ Built so far, all TypeScript, none of it proven against a real service:
 - `app/.../whole-desktop/elevated-input-settings.tsx`: the per-device level
   selector, which renders nothing unless the service answers the probe.
 
-No privileged code exists, and the relay is not yet reachable from a viewer:
-the daemon message that carries viewer frames to `relay.ts`, and the calls that
-list devices and request a level, are not written. The enrollment code is 60
-bits, so a program on the computer cannot practically grind a key that shows
-another device's code.
+## What is wired, and what is not
+
+Wired (TypeScript only, proven against a TypeScript fake of the service on a real
+named pipe, `elevated-input.integration.test.ts`; not against the native service):
+
+- Viewer to host messages on the SAME direct input channel that control input
+  uses (`protocol/src/desktop-elevated-channel.ts`): `elevated-open`,
+  `elevated-frame`, `elevated-close` and the host's `elevated-open-result`,
+  `elevated-frame`, `elevated-end`. They are bounded (a frame is at most 4224
+  bytes, base64 inside the 8192-character channel limit) and schema-checked at
+  the capture window, behind the same enabled gate and rate limit as input.
+  A host that does not know them drops them; a viewer asks first and treats no
+  answer within its timeout as "absent", keeping ordinary input.
+- One `ElevatedInputRelay` per desktop stream host (Windows with native input
+  only), built in `desktop-stream-host.ts`. It connects to the pipe only when a
+  viewer asks. `DesktopStreamEngine.elevatedAuthorized` is its
+  `isControlSession`: a live control session, device not revoked, the daemon's
+  input confirmation still inside its one-second lease, and the host's own input
+  checks (locked host) passing. It is asked before open and for every frame.
+- Teardown: session end, device revocation, daemon withdrawal of control
+  (lease of zero), a lapsed lease on the next frame, and the peer disconnecting
+  all close the pipe connection and tell the viewer.
+- Fallback: when `open` returns anything but `opened` (no pipe, denied, busy),
+  the viewer is told and keeps today's protected-window path. With no service
+  installed, ordinary input never reaches the elevated code (tested).
+- Viewer: `app/.../remote-app/elevated-input-controller.ts` takes an
+  `ElevatedDeviceKeyStore` and pins, runs the handshake over those messages, and
+  carries key, mouse press and release, wheel and text as sealed frames only
+  while the host's `input-protected` notice is true. Pointer moves stay
+  ordinary (that is how the host learns the pointer left the window). It stops
+  on REFUSED, a lowered level or an ended session, and never asks for a higher
+  level. `createDesktopInputRoute` accepts an optional `elevated` hook and
+  `RemotePeer` has optional `sendElevated` / `setElevatedHandler` (the browser
+  peer implements them; the phone WebView page does not).
+
+Not wired:
+
+- No screen constructs the controller. The desktop viewer key lives in this
+  process (`device-key-store.ts`, `safeStorage`); the renderer has no IPC to
+  sign with it, and mobile key stores do not exist. `viewer.web.tsx` and
+  `viewer.native.tsx` are unchanged.
+- Settings: the native pipe has no read command. The device list and saved
+  levels are in `grants.txt`, written only by administrators and read by the
+  `--list` command; the pipe gives a device only its own level in `READY`.
+  So `DesktopElevatedInputBridge.devices` and `.request` stay absent and the
+  selector stays hidden. A device's own request is its hello, which the service
+  records in `pending.txt` for `--enroll`; raising happens only at the computer.
+- Pointer coordinates: the viewer sends `normalized` fractions of the captured
+  surface; the service treats them as fractions of the whole virtual screen.
+  They agree only when the captured display is the whole virtual screen.
+- No level works until the installed acceptance below passes.
 
 Lets an approved viewing device answer Windows prompts that ordinary Amble input
 cannot reach. The controlled computer is Windows. Off until granted.
@@ -89,8 +135,10 @@ On a desktop viewer, other programs there can also drive the viewer window.
   not from a program running as the same user, and it is not TPM backed.
   Mobile keys (Secure Enclave, Keystore) are separate native modules that
   implement `ElevatedDeviceKeyStore`.
-- Wire assumption to confirm with the service: the frame length counts the type
-  byte and the payload.
+- Wire, read against `native/wire.h` and `session.cpp` on the native branch
+  (PR 642): the length counts the type byte and the payload, frame types 1 to 6
+  and refusal codes 1 to 5 match, and the plaintext allow-list matches what
+  `elevatedInputCommand` produces. Not yet run against the compiled service.
 
 ## Setup technique
 
