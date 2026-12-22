@@ -660,4 +660,8 @@ export const fr: Readonly<Record<Source, string>> = {
     "Rédige un point d'avancement clair à partir du travail que vous avez partagé.",
   "Researches a question across sources and returns cited findings.":
     "Recherche une question dans plusieurs sources et renvoie des conclusions citées.",
+  "{0}: keywords": "{0} : mots-clés",
+  "Only when the first message has one. Blank: always.":
+    "Seulement si le premier message en contient un. Vide : toujours.",
+  "Save keywords": "Enregistrer les mots-clés",
 };
