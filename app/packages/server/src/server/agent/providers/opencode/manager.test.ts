@@ -1,15 +1,13 @@
 import { expect, test } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { OpenCodeAgentClient } from "../opencode-agent.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { TestOpenCodeClient, TestOpenCodeHarness } from "./test-utils/test-opencode-harness.js";
 import { permissionRules } from "./v2/configuration.js";
 import { MANAGER_TOOL_NAMES } from "../../../../features/manager-suite/manager/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("OpenCode create and resume enforce Manager-only permissions despite broad caller options", async () => {
-  const cwd = await mkdtemp(path.join(tmpdir(), "manager-opencode-"));
+  const cwd = await createTempDir("manager-opencode-", { cleanup: "manual" });
   const runtime = new TestOpenCodeHarness();
   const created = new TestOpenCodeClient();
   const resumed = new TestOpenCodeClient();
@@ -54,7 +52,7 @@ test("OpenCode create and resume enforce Manager-only permissions despite broad 
       await next.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -8,18 +8,19 @@ import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import { SCRATCH_CWD_PREFIX, scratchTranscriptDir } from "./scratch-transcript.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const folders: string[] = [];
 
 async function folder(prefix: string): Promise<string> {
-  const created = await mkdtemp(path.join(os.tmpdir(), prefix));
+  const created = await createTempDir(prefix, { cleanup: "manual" });
   folders.push(created);
   return created;
 }
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await Promise.all(folders.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(folders.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 async function oneTimeSession() {

@@ -4,9 +4,6 @@ import {
   AgentTurnBusyError,
   AgentTurnChangedError,
 } from "../agent-prompt.js";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { writeUploadedImage } from "../../file-upload/index.js";
 import {
@@ -17,6 +14,7 @@ import {
   type AgentMessageQueueStore,
 } from "./index.js";
 import type { AgentPromptInput } from "../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function createClock() {
   let now = 0;
@@ -285,8 +283,8 @@ test("canceling a completion wait leaves queued delivery intact", async () => {
 test("batches retain each sender's attachment context and image order", async () => {
   let prompt: AgentPromptInput = "";
   const clock = createClock();
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-delivery-images-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const paseoHome = await createTempDir("paseo-delivery-images-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(paseoHome));
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
     paseoHome,
@@ -2354,8 +2352,8 @@ test("multiple queued non-agent and agent messages preserve FIFO order and user 
 test("each queued message from a person starts its own turn with only its own attachments", async () => {
   const clock = createClock();
   let running = true;
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-user-queue-images-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const paseoHome = await createTempDir("paseo-user-queue-images-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(paseoHome));
   const sent: Array<{ ids: readonly string[]; prompt: AgentPromptInput }> = [];
   const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
   const delivery = createAgentMessageDelivery({
@@ -4275,8 +4273,8 @@ test("promote reports only the host-determined dispatched batch when sessionMode
 
 test("multi-message batches carry per-message uploadedImagesByMessageId without leaking images across rows", async () => {
   const clock = createClock();
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-delivery-per-row-images-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const paseoHome = await createTempDir("paseo-delivery-per-row-images-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(paseoHome));
   let running = true;
   let wake!: (recipientId: string) => void;
   const requests: Array<{

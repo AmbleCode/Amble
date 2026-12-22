@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
@@ -14,6 +11,7 @@ import { ClientError } from "@opencode/client";
 import { OpenCodeHttpError } from "../http-error.js";
 import type { AgentPermissionResponse } from "../../../agent-sdk-types.js";
 import { answerFromToolPolicy } from "../../../tool-policy.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 describe("OpenCode v2 denial reasons", () => {
   test.each<{
@@ -517,7 +515,7 @@ describe("OpenCode v2 requests that OpenCode dropped", () => {
 
 describe("OpenCode v2 MCP tool identity", () => {
   test("names the server and tool on the permission request and the timeline", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-opencode-mcp-identity-"));
+    const home = await createTempDir("paseo-opencode-mcp-identity-", { cleanup: "manual" });
     const mcpServer = await HttpMcpFixture.start({ token: "secret", marker: "pong" });
     const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
     await bridge.start();
@@ -575,7 +573,7 @@ describe("OpenCode v2 MCP tool identity", () => {
     } finally {
       await bridge.close();
       await mcpServer.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 });

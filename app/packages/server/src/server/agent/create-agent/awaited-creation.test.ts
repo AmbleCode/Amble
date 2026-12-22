@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -8,11 +6,12 @@ import { createProviderSnapshotManagerStub } from "../../test-utils/session-stub
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { createAgentCommand } from "./create.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each(["session", "mcp"] as const)(
   "rechecks %s creation authority after awaited readiness and retains the created agent",
   async (kind) => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "multitask-ready-authority-"));
+    const directory = await createTempDir("multitask-ready-authority-", { cleanup: "manual" });
     const logger = createTestLogger();
     const storage = new AgentStorage(path.join(directory, "agents"), logger);
     const started = vi.fn();
@@ -89,7 +88,7 @@ test.each(["session", "mcp"] as const)(
       await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
       await manager.flushForShutdown();
       await storage.flush();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   },
 );

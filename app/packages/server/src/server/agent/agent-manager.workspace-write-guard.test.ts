@@ -1,11 +1,11 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { AgentManager } from "./agent-manager.js";
 import { HOST_METADATA_WRITE_DENIED } from "../file-explorer/host-metadata-policy.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const botLabels = {
   [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
@@ -19,11 +19,11 @@ const botLabels = {
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "amble-manager-write-guard-"));
+  root = await createTempDir("amble-manager-write-guard-", { cleanup: "manual" });
   await mkdir(join(root, ".lyre"));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 function manager(

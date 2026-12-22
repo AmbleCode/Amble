@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveWorkspaceRootAgent } from "../workspace-directory.js";
-import { mkdtemp, rm } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
@@ -10,6 +9,7 @@ import { buildStoredAgentPayload } from "./agent-projections.js";
 import { AgentStorage } from "./agent-storage.js";
 import { AgentDirectory, type BackgroundVisibility } from "./directory.js";
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const NOW = "2026-03-01T12:00:00.000Z";
 
@@ -32,7 +32,7 @@ function workspace(workspaceId: string, background: boolean): PersistedWorkspace
 }
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "agent-directory-"));
+  home = await createTempDir("agent-directory-", { cleanup: "manual" });
   storage = new AgentStorage(home, createTestLogger());
   const base = {
     provider: "codex",
@@ -64,7 +64,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 async function listedIds(includeBackground: BackgroundVisibility): Promise<string[]> {
@@ -141,7 +141,7 @@ test("scoped status queries retain cross-workspace parent context", async () => 
 });
 
 async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promise<void>) {
-  const queryHome = await mkdtemp(join(tmpdir(), "agent-directory-query-"));
+  const queryHome = await createTempDir("agent-directory-query-", { cleanup: "manual" });
   try {
     const userHome = homedir();
     const repoCwd = join(userHome, "dev", "paseo");
@@ -268,7 +268,7 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
 
     await run(queryDir);
   } finally {
-    await rm(queryHome, { recursive: true, force: true });
+    await removeTempDir(queryHome);
   }
 }
 
@@ -320,7 +320,7 @@ test.runIf(process.platform === "win32")(
 );
 
 test("queryAgents defaults to updated_at desc with cursor pagination without query and ranks by match class then recency with query", async () => {
-  const sortHome = await mkdtemp(join(tmpdir(), "agent-directory-sort-"));
+  const sortHome = await createTempDir("agent-directory-sort-", { cleanup: "manual" });
   try {
     const queryStorage = new AgentStorage(sortHome, createTestLogger());
     const wsNewer: PersistedWorkspaceRecord = {
@@ -477,6 +477,6 @@ test("queryAgents defaults to updated_at desc with cursor pagination without que
     expect(attentionP2.nextCursor).toBeNull();
     expect(attentionP2.entries.map((e) => e.agent.id)).toEqual(["ag-scattered", "ag-inside-word"]);
   } finally {
-    await rm(sortHome, { recursive: true, force: true });
+    await removeTempDir(sortHome);
   }
 });

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { mkdtemp, appendFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createPiExtensionHost } from "./index.js";
 import { PiHistoryMapper } from "../history-mapper.js";
@@ -8,6 +7,7 @@ import { parseToolArgs, parseToolResult } from "../tool-call-mapper.js";
 import type { PiExtension } from "./contract.js";
 import { PiPermissionResponseError } from "../extension-ui-answer.js";
 import { PiExtensionHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const throwingAdapter: PiExtension = {
   id: "throwing-test-adapter",
@@ -35,7 +35,7 @@ const throwingAdapter: PiExtension = {
 
 describe("Pi extension host", () => {
   test("streams appended child rows before the child completes", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-pi-live-child-"));
+    const dir = await createTempDir("paseo-pi-live-child-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     const received: string[] = [];
     const host = new PiExtensionHost([
@@ -78,7 +78,7 @@ describe("Pi extension host", () => {
       expect(received.join(" ")).toContain("DONE");
     } finally {
       host.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
   test("declines a throwing adapter and preserves generic history", async () => {

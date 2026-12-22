@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
@@ -13,13 +11,14 @@ import { buildProviderRegistry } from "./provider-registry.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import type { AgentClient, AgentModelDefinition } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 function fixture(platform?: NodeJS.Platform) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-native-registry-"));
+  const home = createTempDirSync("amble-native-registry-", { cleanup: "manual" });
   homes.push(home);
   let config = { providers: {} } as MutableDaemonConfig;
   const store = {

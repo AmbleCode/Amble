@@ -7,8 +7,7 @@ import type {
   SessionCronSummary,
   StopHookInput,
 } from "@anthropic-ai/claude-agent-sdk";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -19,6 +18,7 @@ import { projectTimelineRows } from "../../timeline-projection.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { asInternals } from "../../../test-utils/class-mocks.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 /**
  * A backgrounded Task subagent emits NO frames carrying parent_tool_use_id — verified against
@@ -33,7 +33,7 @@ const queryFactory = vi.fn();
 const testTempDirs: string[] = [];
 
 function writeWorkflowOutput(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "paseo-workflow-output-"));
+  const directory = createTempDirSync("paseo-workflow-output-", { cleanup: "manual" });
   testTempDirs.push(directory);
   const outputPath = path.join(directory, "workflow.output");
   writeFileSync(
@@ -152,7 +152,7 @@ describe("background Claude subagents", () => {
   afterEach(() => {
     queryFactory.mockReset();
     for (const directory of testTempDirs.splice(0)) {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 

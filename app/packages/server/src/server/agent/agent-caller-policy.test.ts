@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -26,6 +24,7 @@ import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
 import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
 import { PaseoToolInputError } from "./tools/types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CAPS: AgentCapabilityFlags = {
   supportsStreaming: false,
@@ -180,7 +179,7 @@ async function createHarness(
   } = {},
 ) {
   const logger = createTestLogger();
-  const workdir = await mkdtemp(join(tmpdir(), "agent-caller-policy-test-"));
+  const workdir = await createTempDir("agent-caller-policy-test-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
   const realOpenCode = new OpenCodeAgentClient(logger);
   const clients = {
@@ -262,7 +261,7 @@ async function createHarness(
     realSnapshots.destroy();
     await agentManager.flush();
     await agentStorage.flush();
-    await rm(workdir, { recursive: true, force: true });
+    await removeTempDir(workdir);
   });
 
   const spawn = (

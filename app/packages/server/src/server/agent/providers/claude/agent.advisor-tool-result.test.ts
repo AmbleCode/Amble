@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import * as os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -7,6 +6,7 @@ import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import type { AgentStreamEvent, ToolCallTimelineItem } from "../../agent-sdk-types.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const SESSION_ID = "advisor-tool-result-session";
 const SUBAGENT_TOOL_USE_ID = "toolu_01SubagentAdvisor";
@@ -41,7 +41,7 @@ describe("ClaudeAgentSession advisor_tool_result handling", () => {
   }
 
   beforeEach(() => {
-    tempRoot = mkdtempSync(path.join(os.tmpdir(), "claude-advisor-tool-result-"));
+    tempRoot = createTempDirSync("claude-advisor-tool-result-", { cleanup: "manual" });
     cwd = path.join(tempRoot, "repo");
     configDir = path.join(tempRoot, "claude-config");
     mkdirSync(cwd, { recursive: true });
@@ -51,7 +51,7 @@ describe("ClaudeAgentSession advisor_tool_result handling", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   });
 
   test("settles redacted advisor_tool_result in main transcript replay without leaking encrypted_content", async () => {

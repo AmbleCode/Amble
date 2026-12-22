@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, mkdir, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, symlink, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 
@@ -9,6 +8,7 @@ import {
   listPiImportableSessions,
   readPiImportSessionConfig,
 } from "./session-descriptor.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 async function writeSession(root: string, lines: unknown[]): Promise<string> {
   const sessionsDir = path.join(root, "sessions", "project");
@@ -19,7 +19,7 @@ async function writeSession(root: string, lines: unknown[]): Promise<string> {
 }
 
 test("Pi cwd filtering continues past the global candidate overscan", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-cwd-limit-"));
+  const root = await createTempDir("paseo-pi-session-cwd-limit-", { cleanup: "manual" });
   const sessionsDir = path.join(root, "sessions");
   const requestedCwd = path.join(root, "requested");
   const otherCwd = path.join(root, "other");
@@ -65,7 +65,7 @@ test("Pi cwd filtering continues past the global candidate overscan", async () =
 });
 
 test("Pi import config preserves the latest recorded model and thinking level", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-model-"));
+  const root = await createTempDir("paseo-pi-session-model-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const sessionFile = await writeSession(root, [
     {
@@ -127,7 +127,7 @@ test("Pi import config preserves the latest recorded model and thinking level", 
 });
 
 test("Pi import config can infer model from assistant messages", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-message-model-"));
+  const root = await createTempDir("paseo-pi-session-message-model-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const sessionFile = await writeSession(root, [
     {
@@ -167,7 +167,7 @@ test("Pi import config can infer model from assistant messages", async () => {
 });
 
 test("Pi import config preserves thinking before a later model in large sessions", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-large-thinking-"));
+  const root = await createTempDir("paseo-pi-session-large-thinking-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const fillerMessages = Array.from({ length: 2_100 }, (_, index) => ({
     type: "message",
@@ -224,8 +224,8 @@ test("Pi import config preserves thinking before a later model in large sessions
 });
 
 test("a Pi session copy names the new cwd in its header and keeps every later byte", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-copy-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-session-copy-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const header = {
     type: "session",
     version: 3,
@@ -257,8 +257,8 @@ test("a Pi session copy names the new cwd in its header and keeps every later by
 });
 
 test("a Pi session copy refuses a file without a session header", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-copy-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-session-copy-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const sourceFile = path.join(root, "source.jsonl");
   await writeFile(sourceFile, `${JSON.stringify({ type: "message", id: "entry-1" })}\n`);
 
@@ -283,8 +283,8 @@ const COPY_HEADER = {
 };
 
 async function copySessionContent(content: string): Promise<Buffer> {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-copy-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-session-copy-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const sourceFile = path.join(root, "source.jsonl");
   const targetFile = path.join(root, "copy.jsonl");
   await writeFile(sourceFile, content);
@@ -308,8 +308,8 @@ test.each([
 });
 
 test("a Pi session copy reports a missing session file", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-session-copy-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-session-copy-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const sourceFile = path.join(root, "missing.jsonl");
 
   await expect(
@@ -318,7 +318,7 @@ test("a Pi session copy reports a missing session file", async () => {
 });
 
 test("cwd filtering does not read unrelated session tails", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-cwd-reads-"));
+  const root = await createTempDir("paseo-pi-cwd-reads-", { cleanup: "manual" });
   try {
     const sessionsDir = path.join(root, "sessions");
     const cwd = path.join(root, "requested");
@@ -368,12 +368,12 @@ test("cwd filtering does not read unrelated session tails", async () => {
     ]);
     expect(tailReads).toEqual([requested]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("workspace filtering preserves large-session metadata and malformed-file handling", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-filter-metadata-"));
+  const root = await createTempDir("paseo-pi-filter-metadata-", { cleanup: "manual" });
   try {
     const sessionsDir = path.join(root, "custom-sessions");
     const cwd = path.join(root, "workspace");
@@ -446,12 +446,12 @@ test("workspace filtering preserves large-session metadata and malformed-file ha
       ),
     ).toEqual([olderActivity]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.skipIf(process.platform === "win32")("workspace filtering accepts a symlink cwd", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-filter-symlink-"));
+  const root = await createTempDir("paseo-pi-filter-symlink-", { cleanup: "manual" });
   try {
     const sessionsDir = path.join(root, "sessions");
     const cwd = path.join(root, "workspace");
@@ -464,15 +464,15 @@ test.skipIf(process.platform === "win32")("workspace filtering accepts a symlink
     const sessions = await listPiImportableSessions({ sessionDir: sessionsDir, cwd: alias });
     expect(sessions).toEqual([expect.objectContaining({ providerHandleId: file, cwd })]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.each(["Project plan", null])(
   "Pi lists the prompt after a large system message (name %s)",
   async (name) => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-preamble-"));
-    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    const root = await createTempDir("paseo-pi-preamble-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(root));
     await writeSession(root, [
       { type: "session", id: "large", cwd: root },
       { type: "message", message: { role: "system", content: "x".repeat(198_000) } },
@@ -494,8 +494,8 @@ test.each(["Project plan", null])(
 test.each(["blank line", "large header"])(
   "direct Pi import reads names beyond a %s",
   async (format) => {
-    const root = await mkdtemp(path.join(tmpdir(), "pi-direct-"));
-    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    const root = await createTempDir("pi-direct-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(root));
     const header = {
       type: "session",
       id: "direct",
@@ -516,8 +516,8 @@ test.each(["blank line", "large header"])(
 test.each([0, 300000])(
   "Pi picker ignores generated names with %i trailing bytes",
   async (padding) => {
-    const root = await mkdtemp(path.join(tmpdir(), "pi-picker-"));
-    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    const root = await createTempDir("pi-picker-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(root));
     await writeSession(root, [
       { type: "session", id: "generated", cwd: root },
       { type: "message", message: { role: "user", content: "Prompt" } },

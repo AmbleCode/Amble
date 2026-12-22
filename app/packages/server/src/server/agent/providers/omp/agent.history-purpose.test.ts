@@ -1,5 +1,4 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 
@@ -7,11 +6,12 @@ import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import type { AgentPersistenceHandle } from "../../agent-sdk-types.js";
 import { OmpAgentClient } from "./agent.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
+import { createTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("archived OMP history replays messages and todos without leaving a runtime", async () => {
   // The todo snapshot comes last; it must carry the session's time, not the time of this
   // replay, or the last turn's footer reads "Worked for <days>" ending now.
-  const directory = await mkdtemp(join(tmpdir(), "paseo-omp-history-purpose-"));
+  const directory = await createTempDir("paseo-omp-history-purpose-", { cleanup: "manual" });
   const sessionFile = join(directory, "session.jsonl");
   const entries = [
     { type: "session", id: "root", parentId: null },

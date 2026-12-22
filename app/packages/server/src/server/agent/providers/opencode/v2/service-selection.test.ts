@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer } from "node:http";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import { selectOpenCodeService } from "./service-selection.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 test("selects the registered service with its credential unless the provider configures the process", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-service-"));
+  const directory = await createTempDir("paseo-service-", { cleanup: "manual" });
   const file = path.join(directory, "service.json");
   let requests = 0;
   const server = createServer((request, response) => {
@@ -69,6 +69,6 @@ test("selects the registered service with its credential unless the provider con
         resolve();
       });
     });
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });

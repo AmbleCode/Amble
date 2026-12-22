@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, beforeEach, afterEach } from "vitest";
-import os from "node:os";
 import path from "node:path";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { promises as fs } from "node:fs";
 import { Session as InspectorSession } from "node:inspector/promises";
 import type { HeapProfiler } from "node:inspector";
@@ -19,6 +18,7 @@ import type {
   AgentSessionConfig,
 } from "./agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type ManagedAgentOverrides = Omit<
   Partial<ManagedAgent>,
@@ -150,13 +150,13 @@ describe("AgentStorage", () => {
   const logger = createTestLogger();
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(path.join(os.tmpdir(), "agent-registry-"));
+    tmpDir = createTempDirSync("agent-registry-", { cleanup: "manual" });
     storagePath = path.join(tmpDir, "agents");
     storage = new AgentStorage(storagePath, logger);
   });
 
   afterEach(() => {
-    rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDirSync(tmpDir);
   });
 
   test("preserves records after saving and reloading a directory with different capitalization", async () => {

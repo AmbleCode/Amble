@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -9,6 +7,7 @@ import { AgentStorage } from "./agent-storage.js";
 import { ensureAgentLoaded } from "./agent-loading.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 import { AgentTimeline } from "./timeline/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 /**
  * Closing an agent must not lose or duplicate its history. `AgentTimeline` owns the rows, so the
@@ -16,7 +15,7 @@ import { AgentTimeline } from "./timeline/index.js";
  * is what a reload reads, and the payload accounting keeps reporting it.
  */
 async function harness() {
-  const root = await mkdtemp(join(tmpdir(), "amble-timeline-closure-"));
+  const root = await createTempDir("amble-timeline-closure-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
   const timeline = new AgentTimeline();
@@ -95,7 +94,7 @@ async function harness() {
     for (const current of manager.listAgents()) await manager.closeAgent(current.id);
     await manager.flushForShutdown();
     await timeline.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   return {
     manager,

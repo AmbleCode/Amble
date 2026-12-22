@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
@@ -11,6 +9,7 @@ import { openCodeAccountEnv, openCodeDataHome, openCodeHomeKey } from "../accoun
 import { permissionRules } from "./configuration.js";
 import { v2Environment } from "./safety.js";
 import { OpenCodeHttpError } from "../http-error.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 afterEach(() => vi.unstubAllEnvs());
 function hasFailedTurn(events: AgentStreamEvent[]) {
@@ -278,7 +277,7 @@ describe("OpenCode v2 safety admission", () => {
     expect(acquire).not.toHaveBeenCalled();
   });
   test("resume verifies exact project before applying permissions or exposing history", async () => {
-    const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-v2-"));
+    const cwd = await createTempDir("amble-v2-", { cleanup: "manual" });
     try {
       const harness = new V2Harness();
       selected(harness);
@@ -308,11 +307,11 @@ describe("OpenCode v2 safety admission", () => {
       expect(harness.prompts).toEqual([]);
       expect(harness.releases).toBe(1);
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   });
   test("cross-account continuation preserves the origin DB and verifies v2 snapshot identities", async () => {
-    const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-v2-"));
+    const cwd = await createTempDir("amble-v2-", { cleanup: "manual" });
     try {
       const target = new V2Harness();
       selected(target);
@@ -392,7 +391,7 @@ describe("OpenCode v2 safety admission", () => {
       expect(target.prompts).toEqual([]);
       await session.close();
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   });
   test("remote source permissions ignore broad caller grants and are reapplied on every dispatch", async () => {

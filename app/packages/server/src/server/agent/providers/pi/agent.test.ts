@@ -4,7 +4,6 @@ import {
   existsSync,
   fstatSync,
   mkdirSync,
-  mkdtempSync,
   openSync,
   readFileSync,
   readSync,
@@ -28,6 +27,7 @@ import { PiExtensionHost } from "./extensions/host.js";
 import type { PiModel, PiThinkingLevel } from "./rpc-types.js";
 import type { PiUsagePollScheduler } from "./usage-poller.js";
 import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 isolatePaseoHome();
 
@@ -3634,7 +3634,7 @@ describe("PiRpcAgentSession steering", () => {
 
 describe("PiRpcAgentClient", () => {
   test("lists JSONL persisted sessions from configured provider params", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-sessions-"));
+    const root = createTempDirSync("paseo-pi-sessions-", { cleanup: "manual" });
     const cwd = path.join(root, "workspace");
     const otherCwd = path.join(root, "other");
     const sessionsDir = path.join(root, "sessions");
@@ -3696,7 +3696,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("lists JSONL persisted sessions from Pi's configured agent directory", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-default-sessions-"));
+    const root = createTempDirSync("paseo-pi-default-sessions-", { cleanup: "manual" });
     const cwd = path.join(root, "workspace");
     const agentDir = path.join(root, ".pi", "agent");
     const sessionsDir = path.join(agentDir, "sessions");
@@ -3750,8 +3750,8 @@ describe("PiRpcAgentClient", () => {
     { name: undefined, expectedTitle: undefined },
     { name: "   ", expectedTitle: undefined },
   ])("imports the native Pi session name: $name", async ({ name, expectedTitle }) => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-import-name-"));
-    onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+    const root = createTempDirSync("paseo-pi-import-name-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(root));
     const cwd = path.join(root, "workspace");
     mkdirSync(cwd);
     const sessionFile = path.join(root, "session.jsonl");
@@ -3792,7 +3792,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("imports JSONL sessions with the recorded model and thinking level", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-import-config-"));
+    const root = createTempDirSync("paseo-pi-import-config-", { cleanup: "manual" });
     const cwd = path.join(root, "workspace");
     const sessionsDir = path.join(root, "sessions");
     mkdirSync(cwd, { recursive: true });
@@ -4404,8 +4404,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("injects MCP servers without replacing the Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     writeFileSync(
       path.join(agentDir, "mcp.json"),
       JSON.stringify({
@@ -4496,8 +4496,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("reports the path of a malformed Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     const configPath = path.join(agentDir, "mcp.json");
     writeFileSync(configPath, "{ invalid");
     const pi = new FakePi();
@@ -4590,8 +4590,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("uses pi-mcp-adapter when it replaces Pi's built-in MCP", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     const pi = new FakePi();
     pi.queueCommands([
       { name: "mcp", source: "extension", sourceInfo: { path: "builtin:mcp" } },
@@ -4725,8 +4725,8 @@ describe("PiRpcAgentClient", () => {
   ])(
     "allows $name when pi-mcp-adapter is active after deferred built-in validation",
     async ({ name, config }) => {
-      const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-      onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+      const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+      onTestFinished(() => removeTempDirSync(agentDir));
       const pi = new FakePi();
       pi.queueCommands([
         { name: "mcp", source: "extension", sourceInfo: { source: "npm:pi-mcp-adapter" } },
@@ -4758,8 +4758,8 @@ describe("PiRpcAgentClient", () => {
   );
 
   test("reuses the pi-mcp-adapter hint across create and resume despite per-agent env changes", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     const pi = new FakePi();
     pi.queueCommands([
       { name: "mcp", source: "extension", sourceInfo: { source: "npm:pi-mcp-adapter" } },
@@ -4814,11 +4814,11 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("isolates adapter hints by cwd, wrap, approveProjectResources, and non-volatile env and bounds cache size", async () => {
-    const agentDirA = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-a-"));
-    const agentDirB = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-b-"));
+    const agentDirA = createTempDirSync("paseo-pi-agent-a-", { cleanup: "manual" });
+    const agentDirB = createTempDirSync("paseo-pi-agent-b-", { cleanup: "manual" });
     onTestFinished(() => {
-      rmSync(agentDirA, { recursive: true, force: true });
-      rmSync(agentDirB, { recursive: true, force: true });
+      removeTempDirSync(agentDirA);
+      removeTempDirSync(agentDirB);
     });
     const adapterCommands = [
       { name: "mcp", source: "extension" as const, sourceInfo: { source: "npm:pi-mcp-adapter" } },
@@ -4907,8 +4907,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("self-heals when a hinted pi-mcp-adapter is removed and Pi rejects --mcp-config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     const pi = new FakePi();
     const client = createClient(pi);
     const mcpServers = {
@@ -4964,8 +4964,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("self-heals hinted adapter resume on Unknown option: --mcp-config and preserves hint on unrelated errors", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
-    onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
+    const agentDir = createTempDirSync("paseo-pi-agent-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(agentDir));
     const pi = new FakePi();
     const client = createClient(pi);
     const mcpServers = {
@@ -5039,8 +5039,8 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createDeletedFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "paseo-pi-deleted-cwd-"));
-    rmSync(folder, { recursive: true, force: true });
+    const folder = createTempDirSync("paseo-pi-deleted-cwd-", { cleanup: "manual" });
+    removeTempDirSync(folder);
     return folder;
   }
 
@@ -5052,14 +5052,14 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createExistingFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "paseo-pi-existing-cwd-"));
-    onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
+    const folder = createTempDirSync("paseo-pi-existing-cwd-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(folder));
     return folder;
   }
 
   function writeArchivedSession(cwd: string, metadata: { model?: string } = {}): ArchivedPiSession {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-pi-archived-session-"));
-    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    const dir = createTempDirSync("paseo-pi-archived-session-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(dir));
     const sessionFile = path.join(dir, "2026-01-01_pi-session-1.jsonl");
     const header = {
       type: "session",
@@ -5121,8 +5121,8 @@ describe("PiRpcAgentClient history resume", () => {
     command: [string, ...string[]];
     readLaunches: () => Array<{ cwd: string; session: string | null }>;
   } {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-pi-process-"));
-    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    const dir = createTempDirSync("paseo-pi-process-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(dir));
     const scriptPath = path.join(dir, "fake-pi.cjs");
     const launchesPath = path.join(dir, "launches.jsonl");
     writeFileSync(

@@ -8,6 +8,7 @@ import { getSessionInfo } from "@anthropic-ai/claude-agent-sdk";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 import { claudeProjectDir, claudeProjectDirSync } from "./project-dir.js";
+import { removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 // Parity oracle: the Claude SDK's getSessionInfo({ dir }) canonicalizes the
 // given dir with the SDK's own encoder and looks for `<sessionId>.jsonl` under
@@ -82,8 +83,8 @@ describe("claudeProjectDir parity with Claude Agent SDK", () => {
     for (const file of createdSessionFiles) {
       await rm(file, { force: true });
     }
-    await rm(workspaceRoot, { recursive: true, force: true });
-    await rm(tmpWorkspaceRoot, { recursive: true, force: true });
+    await removeTempDir(workspaceRoot);
+    await removeTempDir(tmpWorkspaceRoot);
   });
 
   for (const c of cases) {

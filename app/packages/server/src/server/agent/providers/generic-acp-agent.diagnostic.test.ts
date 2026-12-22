@@ -1,5 +1,5 @@
 import { buildProviderRegistry } from "../provider-registry.js";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -8,6 +8,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { runProviderRefreshWithDeadline } from "../provider-refresh-deadline.js";
 import { buildVersionProbeCommand, GenericACPAgentClient } from "./generic-acp-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const TEST_ACP_TIMEOUT_MS = 1_000;
 
@@ -367,11 +368,11 @@ async function withFakeACPAgent(
 }
 
 async function withTempDir(prefix: string, run: (testDir: string) => Promise<void>): Promise<void> {
-  const testDir = await mkdtemp(path.join(tmpdir(), prefix));
+  const testDir = await createTempDir(prefix, { cleanup: "manual" });
   try {
     await run(testDir);
   } finally {
-    await rm(testDir, { recursive: true, force: true });
+    await removeTempDir(testDir);
   }
 }
 

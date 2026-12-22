@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture(
   workspaceId: string | undefined = "source",
@@ -46,12 +46,12 @@ function fixture(
 }
 const tempDirs: string[] = [];
 afterEach(() => {
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) removeTempDirSync(dir);
 });
 
 describe("send_file_to_computer", () => {
   function fileFixture() {
-    const cwd = mkdtempSync(join(tmpdir(), "amble-send-file-"));
+    const cwd = createTempDirSync("amble-send-file-", { cleanup: "manual" });
     tempDirs.push(cwd);
     writeFileSync(join(cwd, "build.zip"), "payload");
     const requestAgent = vi.fn(async (request) => ({

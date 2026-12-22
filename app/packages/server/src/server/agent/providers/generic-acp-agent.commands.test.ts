@@ -1,11 +1,11 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { GenericACPAgentClient } from "./generic-acp-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("GenericACPAgentClient slash commands", () => {
   test("preserves argument hints in commands advertised right after session/new", async () => {
@@ -55,13 +55,13 @@ async function withFakeACPAgent(
   mode: "commands-after-session-new" | "silent",
   run: (command: [string, ...string[]], cwd: string) => Promise<void>,
 ): Promise<void> {
-  const testDir = await mkdtemp(path.join(tmpdir(), "paseo-acp-commands-"));
+  const testDir = await createTempDir("paseo-acp-commands-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     await writeFile(scriptPath, fakeACPAgentScript, "utf8");
     await run([process.execPath, scriptPath, mode], testDir);
   } finally {
-    await rm(testDir, { recursive: true, force: true });
+    await removeTempDir(testDir);
   }
 }
 

@@ -1,16 +1,17 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { codexCliIdentity, codexHomeKey, createCodexContinuationResolver } from "./continuation.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 const threadId = "12345678-1234-1234-1234-123456789abc";
 async function fixture(archived = false) {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-codex-continuation-"));
+  const root = await createTempDir("amble-codex-continuation-", { cleanup: "manual" });
   roots.push(root);
   const home = path.join(root, "cli-account-12345678-1234-1234-1234-123456789abc");
   const cwd = path.join(root, "project");

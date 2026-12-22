@@ -1,12 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ScheduleService, type ScheduleServiceOptions } from "../../schedule/service.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const descriptor = {
   version: 1,
@@ -26,12 +24,12 @@ let denied: Set<string>;
 let authorizeCalls: Array<[string, string | undefined]>;
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "bot-schedule-tooling-"));
+  home = await createTempDir("bot-schedule-tooling-", { cleanup: "manual" });
   denied = new Set();
   authorizeCalls = [];
 });
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 function makeService(): ScheduleService {

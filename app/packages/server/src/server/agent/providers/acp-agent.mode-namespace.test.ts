@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { SessionConfigOption, SessionUpdate } from "@agentclientprotocol/sdk";
 import { ACPAgentClient, type SessionStateResponse } from "./acp-agent.js";
 import { CopilotACPAgentClient, COPILOT_ALLOW_ALL_MODE_ID } from "./copilot-acp-agent.js";
 import type { AgentSession } from "../agent-sdk-types.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const modes = {
   currentModeId: "accept_edits",
@@ -90,7 +91,7 @@ afterEach(async () => {
     await session?.close();
   } finally {
     session = undefined;
-    if (directory) await rm(directory, { recursive: true, force: true });
+    if (directory) await removeTempDir(directory);
     directory = undefined;
   }
 });

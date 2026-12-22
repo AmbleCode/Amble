@@ -1,11 +1,11 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { GenericACPAgentClient } from "./generic-acp-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("GenericACPAgentClient request errors", () => {
   test("reports the agent's message when it rejects the configured mode", async () => {
@@ -44,13 +44,13 @@ async function withFakeACPAgent(
   mode: "reject-set-mode" | "reject-set-config-option" | "reject-string-config",
   run: (command: [string, ...string[]], cwd: string) => Promise<void>,
 ): Promise<void> {
-  const testDir = await mkdtemp(path.join(tmpdir(), "paseo-acp-request-errors-"));
+  const testDir = await createTempDir("paseo-acp-request-errors-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     await writeFile(scriptPath, fakeACPAgentScript, "utf8");
     await run([process.execPath, scriptPath, mode], testDir);
   } finally {
-    await rm(testDir, { recursive: true, force: true });
+    await removeTempDir(testDir);
   }
 }
 

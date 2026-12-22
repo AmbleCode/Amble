@@ -1,8 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { AgentManager, AgentProviderSwitchStartError } from "../agent-manager.js";
@@ -28,6 +25,7 @@ import type {
   ConversationRewindResult,
 } from "../agent-sdk-types.js";
 import { renderProviderPromptText } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const BASE_CAPABILITIES = {
   supportsStreaming: true,
@@ -262,10 +260,10 @@ class FakeClient implements AgentClient {
 }
 
 function createHarness() {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-switch-test-"));
-  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
-  const cwd = mkdtempSync(join(tmpdir(), "paseo-switch-cwd-"));
-  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+  const dir = createTempDirSync("paseo-switch-test-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(dir));
+  const cwd = createTempDirSync("paseo-switch-cwd-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(cwd));
   const logger = createTestLogger();
   const db = openTestTimelineDatabase();
   const timeline = createStoredAgentTimeline(db);

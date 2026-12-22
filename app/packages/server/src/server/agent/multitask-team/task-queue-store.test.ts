@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +7,7 @@ import {
   validateTaskGraph,
   type QueuedTask,
 } from "./task-queue-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("durable Multitask task graph and leases", () => {
   let directory: string;
@@ -53,12 +52,12 @@ describe("durable Multitask task graph and leases", () => {
     return transition(store, running, { kind: "finish", success, result: "Verified result" }, 2);
   };
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(tmpdir(), "multitask-task-queue-"));
+    directory = await createTempDir("multitask-task-queue-", { cleanup: "manual" });
     stores = [];
   });
   afterEach(async () => {
     for (const store of stores) store.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("pending work protects both its parent and exact child from unloading", () => {

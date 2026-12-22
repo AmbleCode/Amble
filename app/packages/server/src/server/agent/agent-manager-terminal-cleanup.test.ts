@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
@@ -11,6 +9,7 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function createFakeTerminal(id: string): TrackedAgentTerminal & { kill: ReturnType<typeof vi.fn> } {
   return {
@@ -24,11 +23,11 @@ describe("AgentManager terminal lifecycle cleanup", () => {
   const roots: string[] = [];
 
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((dir) => removeTempDir(dir)));
   });
 
   test("preserves agent terminals on reload, provider switch, and unload, and disposes them only on close or archive", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-agent-term-lifecycle-"));
+    const root = await createTempDir("amble-agent-term-lifecycle-", { cleanup: "manual" });
     roots.push(root);
 
     let nowMs = 1_000_000;

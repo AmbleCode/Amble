@@ -1,14 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { z } from "zod";
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
 import { OpenCodeBridge } from "../bridge.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 interface Binding {
   sessionID: string;
@@ -44,7 +43,7 @@ interface TestContext {
 const BOUND_WITHOUT_MCP = { features: { mcpTools: false } };
 
 test("a shared plugin binds Amble sessions without involving unrelated sessions", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-"));
+  const home = await createTempDir("paseo-shared-bridge-", { cleanup: "manual" });
   const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
   const tools = new Map([[tool.name, tool]]);
@@ -189,12 +188,12 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
   } finally {
     unbind();
     await bridge.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("a shared plugin rebinds a session after the previous bridge stops listening", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-refused-"));
+  const home = await createTempDir("paseo-shared-bridge-refused-", { cleanup: "manual" });
   const previous = createServer((_request, response) => {
     response.writeHead(200, { "Content-Type": "application/json", Connection: "close" });
     response.end(JSON.stringify({ tools: [] }));
@@ -256,7 +255,7 @@ test("a shared plugin rebinds a session after the previous bridge stops listenin
     releaseCurrent?.();
     await current.close();
     await new Promise<void>((resolve) => previous.close(() => resolve()));
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -344,7 +343,7 @@ async function registerAtLocation(
 test.each([false, true])(
   "rebinds an existing session after an owner stops and its definition changes (second retained session: %s)",
   async (second) => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-upgrade-repro-"));
+    const home = await createTempDir("paseo-upgrade-repro-", { cleanup: "manual" });
     const old = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
     const peer = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
     const next = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
@@ -376,13 +375,13 @@ test.each([false, true])(
       await old.close();
       await next.close();
       await peer.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   },
 );
 
 test("binding another session at the same location preserves the first session's tools", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-upgrade-scope-repro-"));
+  const home = await createTempDir("paseo-upgrade-scope-repro-", { cleanup: "manual" });
   const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
   let location: Awaited<ReturnType<typeof registerAtLocation>> | undefined;
   try {
@@ -404,12 +403,12 @@ test("binding another session at the same location preserves the first session's
   } finally {
     await location?.dispose();
     await bridge.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("a shared plugin gives each session its own MCP tools behind OpenCode's permission check", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-mcp-"));
+  const home = await createTempDir("paseo-shared-bridge-mcp-", { cleanup: "manual" });
   const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
   await bridge.start();
@@ -580,12 +579,12 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
     await dispose?.();
     for (const release of releases) release();
     await bridge.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("a Paseo tool runs only after OpenCode's permission check allows it", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-permission-"));
+  const home = await createTempDir("paseo-shared-bridge-permission-", { cleanup: "manual" });
   const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
   const executed: unknown[] = [];
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
@@ -637,7 +636,7 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
   } finally {
     await location?.dispose();
     await bridge.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 

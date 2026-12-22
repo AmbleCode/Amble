@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +14,7 @@ import { CodexAppServerAgentClient, CodexAppServerAgentSession } from "./codex-a
 import { CodexAppServerClient } from "./codex/app-server-transport.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
 // for a custom provider's OPENAI_BASE_URL, so no login is needed.
@@ -108,10 +108,10 @@ describe("Codex custom provider import list", () => {
   ])(
     "lists and imports sessions for $providerId (legacy: $seedLegacy, native: $seedBuiltin)",
     async ({ providerId, seedLegacy, seedBuiltin }) => {
-      const codexHome = mkdtempSync(path.join(os.tmpdir(), "codex-custom-import-home-"));
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-custom-import-cwd-"));
-      cleanups.push(() => rmSync(codexHome, { recursive: true, force: true }));
-      cleanups.push(() => rmSync(cwd, { recursive: true, force: true }));
+      const codexHome = createTempDirSync("codex-custom-import-home-", { cleanup: "manual" });
+      const cwd = createTempDirSync("codex-custom-import-cwd-", { cleanup: "manual" });
+      cleanups.push(() => removeTempDirSync(codexHome));
+      cleanups.push(() => removeTempDirSync(cwd));
       const { baseUrl, server, requestCount } = await startResponsesEndpoint();
       cleanups.push(() => closeServer(server));
 
@@ -298,6 +298,6 @@ test("import preserves the Codex thread model, reasoning effort, and Plan mode",
     }
   } finally {
     await closeServer(endpoint.server);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60_000);

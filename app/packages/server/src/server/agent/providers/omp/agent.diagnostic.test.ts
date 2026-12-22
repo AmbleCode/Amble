@@ -1,16 +1,16 @@
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { formatOmpVersionSupport, OmpAgentClient, resolveOmpDiagnosticPaths } from "./agent.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(tempDirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 describe("OMP diagnostics", () => {
@@ -102,7 +102,7 @@ describe("OMP diagnostics", () => {
 });
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), "paseo-omp-diagnostic-"));
+  const dir = await createTempDir("paseo-omp-diagnostic-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

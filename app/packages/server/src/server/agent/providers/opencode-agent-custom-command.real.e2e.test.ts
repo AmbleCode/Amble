@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, rmdir, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { mkdir, rm, rmdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -13,6 +13,7 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "../../daemon-e2e/real-provider-test-config.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const COMMAND_NAME = "paseo-issue-903-big-pickle";
 const COMMAND_FILE_NAME = `${COMMAND_NAME}.md`;
@@ -40,7 +41,7 @@ describe("opencode custom command Big Pickle E2E (real)", () => {
       throw new Error(`Refusing to overwrite existing OpenCode command file: ${commandFile}`);
     }
 
-    const projectDir = await mkdtemp(path.join(tmpdir(), "paseo-opencode-big-pickle-"));
+    const projectDir = await createTempDir("paseo-opencode-big-pickle-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
     let ctx: DaemonTestContext | undefined;
 
@@ -102,7 +103,7 @@ describe("opencode custom command Big Pickle E2E (real)", () => {
       if (!commandDirExisted) {
         await rmdir(commandDir).catch(() => undefined);
       }
-      await rm(projectDir, { recursive: true, force: true });
+      await removeTempDir(projectDir);
     }
   }, 120_000);
 });

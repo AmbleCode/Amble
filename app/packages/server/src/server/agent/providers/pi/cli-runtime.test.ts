@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
@@ -11,6 +10,7 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { PiRpcAgentClient } from "./agent.js";
 import { PiCliRuntime } from "./cli-runtime.js";
 import type { PiRuntimeLaunch } from "./runtime.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 type PiChild = ChildProcessWithoutNullStreams & {
   stdin: PassThrough;
@@ -171,7 +171,7 @@ describe("PiCliRuntime", () => {
   });
 
   test("starts Pi behind the session's launch wrap and talks to it through the wrap", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "pi-launch-wrap-"));
+    const root = await createTempDir("pi-launch-wrap-", { cleanup: "manual" });
     try {
       const fakePi = path.join(root, "fake-pi.mjs");
       await writeFile(
@@ -223,7 +223,7 @@ describe("PiCliRuntime", () => {
         await session.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
@@ -808,7 +808,7 @@ test("reads complete persisted history instead of compacted RPC context", async 
     await expect(runtime.getHistory()).rejects.toThrow("Missing Pi transcript ancestor");
   } finally {
     await runtime.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -835,6 +835,6 @@ test("permits the unpersisted empty new session but refuses a missing resumed tr
     await expect(resumed.getHistory()).rejects.toThrow("ENOENT");
   } finally {
     await resumed.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

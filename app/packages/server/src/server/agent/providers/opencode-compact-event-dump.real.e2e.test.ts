@@ -1,7 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
@@ -11,12 +8,13 @@ import {
   getRealProviderConfig,
 } from "../../daemon-e2e/real-provider-test-config.js";
 import { OpenCodeServerManager } from "./opencode/server-manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const OPENCODE_REAL_TEST_MODEL = getRealProviderConfig("opencode").model;
 const logger = pino({ level: "silent" });
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "opencode-compact-dump-"));
+  return createTempDirSync("opencode-compact-dump-", { cleanup: "manual" });
 }
 
 function waitForTurnToFinish(session: {
@@ -116,7 +114,7 @@ describe("OpenCode compact event dump (real)", () => {
         ),
       ).toEqual([]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 120_000);
 });

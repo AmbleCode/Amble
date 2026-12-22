@@ -2,7 +2,6 @@
 import { constants as bufferConstants } from "node:buffer";
 import { execFile } from "node:child_process";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -12,6 +11,7 @@ const execFileAsync = promisify(execFile);
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const SESSION_CWD = "/tmp/paseo-claude-renamed-import";
 
@@ -68,7 +68,7 @@ async function importSession(sessionId: string) {
 }
 
 beforeEach(async () => {
-  configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-renamed-"));
+  configDir = await createTempDir("paseo-claude-renamed-", { cleanup: "manual" });
   previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
   process.env.CLAUDE_CONFIG_DIR = configDir;
 });
@@ -79,7 +79,7 @@ afterEach(async () => {
   } else {
     process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
   }
-  await fs.rm(configDir, { recursive: true, force: true });
+  await removeTempDir(configDir);
 });
 
 describe("importing a renamed Claude session", () => {

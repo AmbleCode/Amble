@@ -2,10 +2,8 @@
 import {
   chmod,
   mkdir as makeDir,
-  mkdtemp,
   readFile as readFsFile,
   realpath,
-  rm,
   writeFile as writeFsFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -46,6 +44,7 @@ import {
   isStaleProviderSessionError,
   StaleProviderSessionError,
 } from "./stale-provider-session-error.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("long concurrent plugin and child streams retain text-sized history through archive and release it on delete", () => {
   const fixture = fileURLToPath(new URL("./test-utils/plugin-stream-memory.ts", import.meta.url));
@@ -3124,7 +3123,7 @@ async function readIfPresent(file: string): Promise<string> {
 describe("timed-out plugin catalogue refresh", () => {
   test("stops the ACP probe stuck in session/new and keeps the provider's running agent", async () => {
     const logger = createTestLogger();
-    const home = await mkdtemp(join(tmpdir(), "paseo-acp-refresh-timeout-"));
+    const home = await createTempDir("paseo-acp-refresh-timeout-", { cleanup: "manual" });
     const catalogCwd = join(home, "catalog");
     const storage = new AgentStorage(join(home, "agents"), logger);
     const script = join(home, "agent.cjs");
@@ -3203,7 +3202,7 @@ describe("timed-out plugin catalogue refresh", () => {
       await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
       await plugins.shutdown();
       await storage.flush();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 });
@@ -3244,7 +3243,9 @@ describe("plugin provider launch and status", () => {
 
     try {
       // Canonicalize mkdtemp so Windows 8.3 short temp paths (RUNNER~1) match realpath().
-      const home = await realpath(await mkdtemp(join(tmpdir(), "paseo-plugin-local-bin-")));
+      const home = await realpath(
+        await createTempDir("paseo-plugin-local-bin-", { cleanup: "manual" }),
+      );
       try {
         const emptyPathDir = join(home, "empty-path");
         const localBinDir = join(home, ".local", "bin");
@@ -3319,7 +3320,7 @@ describe("plugin provider launch and status", () => {
         const restrictedClient = definition.createClient(logger, { env: { PATH: emptyPathDir } });
         expect(await restrictedClient.isAvailable()).toBe(false);
       } finally {
-        await rm(home, { recursive: true, force: true });
+        await removeTempDir(home);
       }
     } finally {
       process.env.PATH = originalPath;
@@ -3630,7 +3631,7 @@ test.each([true, false, "error", "wrong-session", "missing"] as const)(
 );
 
 test("plugin without a runtime safety capability uses baseline collection without a query", async () => {
-  const home = await mkdtemp(join(tmpdir(), "plugin-baseline-cleanup-"));
+  const home = await createTempDir("plugin-baseline-cleanup-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   const harness = createProviderHarness();
@@ -3659,7 +3660,7 @@ test("plugin without a runtime safety capability uses baseline collection withou
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await registry.shutdown();
     await storage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -3776,7 +3777,7 @@ test.each(["goose", "hermes", "mistral-vibe"])(
 
 test("preserves a deferred ACP background job on steer and cancels it on explicit Stop through AgentManager", async () => {
   const logger = createTestLogger();
-  const home = await mkdtemp(join(tmpdir(), "paseo-acp-deferred-daemon-"));
+  const home = await createTempDir("paseo-acp-deferred-daemon-", { cleanup: "manual" });
   const storage = new AgentStorage(join(home, "agents"), logger);
   let cancelCount = 0;
   let promptCount = 0;
@@ -4026,13 +4027,13 @@ test("preserves a deferred ACP background job on steer and cancels it on explici
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
     await storage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("reopens cleanly for mode changes and follow-up sends initiated while Stop is closing a slow ACP process", async () => {
   const logger = createTestLogger();
-  const home = await mkdtemp(join(tmpdir(), "paseo-acp-slow-stop-"));
+  const home = await createTempDir("paseo-acp-slow-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(home, "agents"), logger);
   const script = join(home, "slow-stop-agent.cjs");
   const { writeFile } = await import("node:fs/promises");
@@ -4128,7 +4129,7 @@ test("reopens cleanly for mode changes and follow-up sends initiated while Stop 
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
     await storage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -4520,7 +4521,7 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
   }
 
   test("retires a hung resumable plugin ACP child on Stop and transparently reloads on the next prompt", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-plugin-acp-e2e-resumable-"));
+    const dir = await createTempDir("paseo-plugin-acp-e2e-resumable-", { cleanup: "manual" });
     const logger = createTestLogger();
     const pidLog = join(dir, "pids.log");
     const methodLog = join(dir, "methods.jsonl");
@@ -4577,12 +4578,12 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
     } finally {
       await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
       await plugins.shutdown();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   test("retires a hung non-resumable plugin ACP child on Stop and surfaces a clear error state", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-plugin-acp-e2e-nonresumable-"));
+    const dir = await createTempDir("paseo-plugin-acp-e2e-nonresumable-", { cleanup: "manual" });
     const logger = createTestLogger();
     const pidLog = join(dir, "pids.log");
     const methodLog = join(dir, "methods.jsonl");
@@ -4629,13 +4630,15 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
     } finally {
       await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
       await plugins.shutdown();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 });
 
 test("plugin provider receives only { type, data, mimeType } for uploaded images while timeline retains uploadedImage metadata", async () => {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), "paseo-plugin-uploaded-img-")));
+  const dir = await realpath(
+    await createTempDir("paseo-plugin-uploaded-img-", { cleanup: "manual" }),
+  );
   const logger = createTestLogger();
   const uploadDir = join(dir, "uploads", "upload_img_1");
   await makeDir(uploadDir, { recursive: true });
@@ -4815,12 +4818,12 @@ test("plugin provider receives only { type, data, mimeType } for uploaded images
   } finally {
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });
 
 test("surfaces inline session.runtime_failed before session.prompt_result without retrying as stale", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-plugin-inline-failure-"));
+  const dir = await createTempDir("paseo-plugin-inline-failure-", { cleanup: "manual" });
   const logger = createTestLogger();
   let promptAttempts = 0;
 
@@ -4874,12 +4877,12 @@ test("surfaces inline session.runtime_failed before session.prompt_result withou
   } finally {
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });
 
 test("propagates ACP createSessionObserver subsessions, nested timelines, replay, and close through AgentManager", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-acp-subsession-e2e-"));
+  const dir = await createTempDir("paseo-acp-subsession-e2e-", { cleanup: "manual" });
   const logger = createTestLogger();
   const executable = join(dir, "acp-subsession.cjs");
   await writeFsFile(
@@ -5127,12 +5130,12 @@ lines.on("line", (line) => {
   } finally {
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });
 
 test("deferred ACP (AGY-shaped) mid-turn send: non-deferred replaces with prompt before turn_started, deferred steers T1, and expired deferred starts T2", async () => {
-  const home = await mkdtemp(join(tmpdir(), "paseo-agy-midturn-"));
+  const home = await createTempDir("paseo-agy-midturn-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   let notifyAgent: ((message: AcpStreamMessage) => void) | null = null;
@@ -5418,7 +5421,7 @@ test("deferred ACP (AGY-shaped) mid-turn send: non-deferred replaces with prompt
     await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
     await plugins.shutdown();
     await storage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 

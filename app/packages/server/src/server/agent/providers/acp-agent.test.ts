@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter, once } from "node:events";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -72,6 +72,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { buildStringCommandShellInvocation } from "../../../utils/string-command-shell.js";
 import { asInternals } from "../../test-utils/class-mocks.js";
 import * as spawnUtils from "../../../utils/spawn.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("buildACPClientCapabilities", () => {
   test("enables terminal execution on the host while keeping filesystem operations with the agent by default", () => {
@@ -3390,7 +3391,7 @@ describe("ACPAgentClient import listing deadlines", () => {
   test.runIf(process.platform !== "win32")(
     "reclaims the stalled listing provider after its launcher exits",
     async () => {
-      const fixtureDir = await mkdtemp(path.join(tmpdir(), "paseo-acp-listing-"));
+      const fixtureDir = await createTempDir("paseo-acp-listing-", { cleanup: "manual" });
       const fixturePath = path.join(fixtureDir, "launcher.cjs");
       const readyPath = path.join(fixtureDir, "listing-ready");
       const pidsPath = path.join(fixtureDir, "pids.json");
@@ -3482,7 +3483,7 @@ describe("ACPAgentClient import listing deadlines", () => {
         for (const pid of Object.values(pids)) {
           if (isRunning(pid)) process.kill(pid, "SIGKILL");
         }
-        await rm(fixtureDir, { recursive: true, force: true });
+        await removeTempDir(fixtureDir);
       }
     },
     10_000,
@@ -3898,7 +3899,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
         await session.close();
       }
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 });
@@ -5193,7 +5194,7 @@ describe("ACPAgentSession close() tree-kill", () => {
 
 describe("ACPAgentSession initialization cleanup", () => {
   test("rejects a resume whose working directory was deleted instead of crashing", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-acp-deleted-cwd-"));
+    const root = await createTempDir("paseo-acp-deleted-cwd-", { cleanup: "manual" });
     const deletedCwd = path.join(root, "worktree");
     const terminator = new FakeTerminator();
     const session = new ACPAgentSession(
@@ -5216,7 +5217,7 @@ describe("ACPAgentSession initialization cleanup", () => {
       await expect(session.initializeResumedSession()).rejects.toThrow("ENOENT");
       expect(terminator.terminated).toHaveLength(1);
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
@@ -6031,7 +6032,7 @@ interface SilentCloseProvider {
 }
 
 async function startSilentCloseProvider(): Promise<SilentCloseProvider> {
-  const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-silent-close-"));
+  const dir = await createTempDir("paseo-acp-silent-close-", { cleanup: "manual" });
   const agentScript = path.join(dir, "agent.mjs");
   const pidFile = path.join(dir, "agent.pid");
   await writeFile(agentScript, SILENT_CLOSE_ACP_AGENT);
@@ -6067,7 +6068,7 @@ async function startSilentCloseProvider(): Promise<SilentCloseProvider> {
       if (pid !== null && isProcessAlive(pid)) {
         process.kill(pid, "SIGKILL");
       }
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     },
   };
 }
@@ -6124,12 +6125,12 @@ describe("ACPAgentSession after its provider process exits", () => {
   afterEach(async () => {
     await session?.close();
     session = null;
-    if (dir) await rm(dir, { recursive: true, force: true });
+    if (dir) await removeTempDir(dir);
     dir = null;
   });
 
   async function startExitingProvider(): Promise<ACPAgentSession> {
-    dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-exiting-"));
+    dir = await createTempDir("paseo-acp-exiting-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, EXITING_ACP_AGENT);
     session = new ACPAgentSession(
@@ -6278,7 +6279,7 @@ describe("ACP idle runtime cleanup", () => {
   });
 
   test("retains a quiet terminal after a finished turn, then waits a fresh idle hour after exit", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-idle-"));
+    const dir = await createTempDir("paseo-acp-idle-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, PERMISSIVE_MODEL_ACP_AGENT);
     const session = new ACPAgentSession(
@@ -6385,7 +6386,7 @@ describe("ACP idle runtime cleanup", () => {
     } finally {
       await cleanup.close();
       await session.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 });
@@ -6396,7 +6397,7 @@ describe("custom ACP provider with configured models", () => {
   let session: AgentSession | null = null;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-configured-models-"));
+    dir = await createTempDir("paseo-acp-configured-models-", { cleanup: "manual" });
     agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, PERMISSIVE_MODEL_ACP_AGENT);
   });
@@ -6404,7 +6405,7 @@ describe("custom ACP provider with configured models", () => {
   afterEach(async () => {
     await session?.close();
     session = null;
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   });
 
   function buildRegistry(
@@ -6501,7 +6502,7 @@ describe("ACPAgentSession launch wrap against an ACP agent", () => {
   const fakeAgentPath = fileURLToPath(new URL("./test-utils/fake-acp-agent.mjs", import.meta.url));
 
   test("starts the agent and its terminals behind the session's wrap", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-acp-wrap-"));
+    const root = await createTempDir("paseo-acp-wrap-", { cleanup: "manual" });
     const record = path.join(root, "launches.jsonl");
     const launcher = path.join(root, "launcher.cjs");
     await writeFile(
@@ -6553,7 +6554,7 @@ describe("ACPAgentSession launch wrap against an ACP agent", () => {
       ]);
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 });
@@ -6672,7 +6673,7 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
   }
 
   test("waits for a responsive ACP child to settle on interrupt without killing the process", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-responsive-int-"));
+    const dir = await createTempDir("paseo-acp-responsive-int-", { cleanup: "manual" });
     const pidLog = path.join(dir, "pids.log");
     const methodLog = path.join(dir, "methods.jsonl");
     const scriptPath = await writeControllableAcpScript(dir, {
@@ -6710,14 +6711,14 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
       expect(pids).toEqual([firstPid]);
     } finally {
       await session.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   });
 
   test.each(["load", "resume"] as const)(
     "kills a hung %s-resumable ACP child after grace timeout and transparently reloads through AgentManager on the next prompt",
     async (resumeMode) => {
-      const dir = await mkdtemp(path.join(tmpdir(), `paseo-acp-hung-${resumeMode}-`));
+      const dir = await createTempDir(`paseo-acp-hung-${resumeMode}-`, { cleanup: "manual" });
       const pidLog = path.join(dir, "pids.log");
       const methodLog = path.join(dir, "methods.jsonl");
       const scriptPath = await writeControllableAcpScript(dir, {
@@ -6804,13 +6805,13 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
         ).toBe(true);
       } finally {
         await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
-        await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+        await removeTempDir(dir);
       }
     },
   );
 
   test("kills a hung non-resumable ACP child and surfaces a clear retirement error without wedging the turn", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-hung-nonresumable-"));
+    const dir = await createTempDir("paseo-acp-hung-nonresumable-", { cleanup: "manual" });
     const pidLog = path.join(dir, "pids.log");
     const methodLog = path.join(dir, "methods.jsonl");
     const scriptPath = await writeControllableAcpScript(dir, {
@@ -6852,12 +6853,12 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
       );
     } finally {
       await session.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   });
 
   test("fails only the affected session when history replay emits an oversized notification line", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-oversized-replay-"));
+    const dir = await createTempDir("paseo-acp-oversized-replay-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     const pidFile = path.join(dir, "agent.pid");
     await writeFile(
@@ -6904,12 +6905,12 @@ lines.on("line", (line) => {
       await vi.waitFor(() => expect(isProcessAlive(pid)).toBe(false), { timeout: 3_000 });
     } finally {
       await session.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   }, 15_000);
 
   test("fails only the prompt turn when an ACP response exceeds 64 MiB and keeps the session open", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-oversized-response-"));
+    const dir = await createTempDir("paseo-acp-oversized-response-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(
       agentScript,
@@ -6995,7 +6996,7 @@ lines.on("line", (line) => {
       );
     } finally {
       await session.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   }, 15_000);
 
@@ -7273,7 +7274,7 @@ rl.on("line", (line) => {
   }
 
   test("creates a session when switching to a model that omits thought_level even if thinkingOptionId is configured", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-model-thinking-"));
+    const dir = await createTempDir("paseo-acp-model-thinking-", { cleanup: "manual" });
     const scriptPath = await writeModelDependentThinkingAcpScript(dir);
     const client = createModelThinkingClient(scriptPath);
     let session: AgentSession | null = null;
@@ -7290,12 +7291,12 @@ rl.on("line", (line) => {
       });
     } finally {
       await session?.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   });
 
   test("clears startup thinkingOptionId when switching to a non-reasoning model even if requested matches startup default", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-model-thinking-same-"));
+    const dir = await createTempDir("paseo-acp-model-thinking-same-", { cleanup: "manual" });
     const scriptPath = await writeModelDependentThinkingAcpScript(dir);
     const client = createModelThinkingClient(scriptPath);
     let session: AgentSession | null = null;
@@ -7312,7 +7313,7 @@ rl.on("line", (line) => {
       });
     } finally {
       await session?.close();
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   });
 
@@ -7324,7 +7325,7 @@ rl.on("line", (line) => {
   ])(
     "starts with requested level %s on %s and reports %s",
     async (requestedThinking, model, expected) => {
-      const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-model-thinking-narrow-"));
+      const dir = await createTempDir("paseo-acp-model-thinking-narrow-", { cleanup: "manual" });
       const scriptPath = await writeModelDependentThinkingAcpScript(dir);
       const client = createModelThinkingClient(scriptPath);
       let session: AgentSession | null = null;
@@ -7341,7 +7342,7 @@ rl.on("line", (line) => {
         });
       } finally {
         await session?.close();
-        await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+        await removeTempDir(dir);
       }
     },
   );
@@ -7353,7 +7354,7 @@ rl.on("line", (line) => {
   ])(
     "fails startup when %s returns Invalid params for thinking level %s",
     async (model, thinkingOptionId) => {
-      const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-model-thinking-invalid-"));
+      const dir = await createTempDir("paseo-acp-model-thinking-invalid-", { cleanup: "manual" });
       const scriptPath = await writeModelDependentThinkingAcpScript(dir);
       const client = createModelThinkingClient(scriptPath);
       try {
@@ -7366,12 +7367,7 @@ rl.on("line", (line) => {
           }),
         ).rejects.toThrow(/Invalid params/i);
       } finally {
-        await rm(dir, {
-          recursive: true,
-          force: true,
-          maxRetries: 10,
-          retryDelay: 100,
-        });
+        await removeTempDir(dir);
       }
     },
   );
@@ -7680,7 +7676,7 @@ rl.on("line", (line) => {
       expectedTitle: "Check the build",
     },
   ])("$label", async ({ sessionInfoTitle, expectedTitle }) => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-import-title-"));
+    const dir = await createTempDir("paseo-acp-import-title-", { cleanup: "manual" });
     const sessionId = "acp-session-import-title";
     const scriptPath = await writeImportTitleAcpScript(dir, {
       sessionId,
@@ -7718,7 +7714,7 @@ rl.on("line", (line) => {
       expect((await storage.get(imported.id))?.title).toBe(expectedTitle);
     } finally {
       await Promise.all(manager.listAgents().map((item) => manager.closeAgent(item.id)));
-      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(dir);
     }
   });
 });
@@ -7859,10 +7855,8 @@ rl.on("line", (line) => {
   }
 
   async function openModelSession(options?: { model: string; thinkingOptionId: string }) {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-switch-"));
-    onTestFinished(() =>
-      rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
-    );
+    const dir = await createTempDir("paseo-acp-switch-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(dir));
     const client = createModelThinkingClient(await writeModelDependentThinkingAcpScript(dir));
     const session = await client.createSession({ provider: "acp", cwd: dir, ...options });
     onTestFinished(() => session.close());

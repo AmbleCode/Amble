@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -7,12 +6,13 @@ import { AgentStorage } from "./agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import type { AgentClient, AgentSession, AgentSessionConfig } from "./agent-sdk-types.js";
 import { AgentTimeline } from "./timeline/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function fixture(
   provider = "claude",
   options: { nativeTools?: boolean; restricted?: boolean } = {},
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-core-"));
+  const directory = await createTempDir("amble-manager-core-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(directory, "agents"), logger);
   const id = "00000000-0000-4000-8000-000000000178";
@@ -111,7 +111,7 @@ async function fixture(
       !path.basename(directory).startsWith("amble-manager-core-")
     )
       throw new Error("Invalid temporary target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   return { manager, storage, id, create, resume, timeline, directory };
 }

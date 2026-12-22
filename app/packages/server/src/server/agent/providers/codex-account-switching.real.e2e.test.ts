@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
@@ -11,6 +11,7 @@ import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerClient } from "./codex/app-server-transport.js";
 import { createCodexContinuationResolver } from "./codex/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Explicit opt-in: this uses two existing native logins and makes five live turns.
 // It never copies credentials or opens an existing personal conversation.
@@ -33,7 +34,7 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_SWITCH === "1")(
     const [accountA, accountB] = accounts;
     const homes = accounts.map(([, profile]) => profile.env!.CODEX_HOME!);
     expect(new Set(homes).size, "accounts must have separate native homes").toBe(2);
-    const root = await mkdtemp(path.join(tmpdir(), "amble-codex-live-switch-"));
+    const root = await createTempDir("amble-codex-live-switch-", { cleanup: "manual" });
     const logger = createTestLogger();
     const definitions = buildProviderRegistry(logger, {
       providerOverrides: Object.fromEntries(accounts),
@@ -318,7 +319,7 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_SWITCH === "1")(
       console.log(JSON.stringify(receipt));
       snapshots.destroy();
       await Promise.all(Object.values(clients).map((client) => client.shutdown?.()));
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   300_000,

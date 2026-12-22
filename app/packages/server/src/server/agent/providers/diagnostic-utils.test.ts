@@ -1,5 +1,4 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -8,6 +7,7 @@ import {
   readCommandVersionOutput,
   toDiagnosticErrorMessage,
 } from "./diagnostic-utils.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
@@ -15,13 +15,13 @@ afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   }
 });
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-diagnostic-path-"));
+  const dir = createTempDirSync("paseo-diagnostic-path-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

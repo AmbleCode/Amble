@@ -1,15 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AsyncLocalStorage, createHook } from "node:async_hooks";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  utimesSync,
-  statSync,
-  readFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, readdirSync, rmSync, utimesSync, statSync, readFileSync } from "node:fs";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
 import { projectTimelineRows } from "../timeline-projection.js";
@@ -20,6 +11,7 @@ import {
   isProviderImageMarkdown,
   renderProviderImageOutputAsAssistantMarkdown,
 } from "./provider-image-output.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const HASH = "a".repeat(64);
 
@@ -30,7 +22,7 @@ let testHome: string | null = null;
 let materializeProviderImage: typeof import("./provider-image-output.js").materializeProviderImage;
 
 function useTempPaseoHome(): string {
-  testHome = mkdtempSync(path.join(os.tmpdir(), "paseo-provider-images-"));
+  testHome = createTempDirSync("paseo-provider-images-", { cleanup: "manual" });
   process.env.PASEO_HOME = testHome;
   return testHome;
 }
@@ -186,7 +178,7 @@ afterEach(() => {
     process.env.PASEO_HOME = originalPaseoHome;
   }
   if (testHome) {
-    rmSync(testHome, { recursive: true, force: true });
+    removeTempDirSync(testHome);
     testHome = null;
   }
 });
@@ -199,7 +191,7 @@ describe("materializeProviderImage", () => {
     });
     expect(existsSync(first.path)).toBe(true);
 
-    rmSync(path.dirname(first.path), { recursive: true, force: true });
+    removeTempDirSync(path.dirname(first.path));
 
     const second = await materializeProviderImage({
       data: "ZGVmNDU2",

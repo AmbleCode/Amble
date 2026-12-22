@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OpenCode } from "@opencode/client";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { createServer, request as requestHttp } from "node:http";
 import type { AddressInfo } from "node:net";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -38,6 +37,7 @@ import {
   collectPermissions,
   collectProviderSubagents,
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 /** Where the OpenCode server runs: named by the user, found running, or started by Amble. */
 type Mode = "explicit" | "discovered" | "owned";
@@ -61,7 +61,7 @@ interface FixtureOptions {
 }
 
 async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<Fixture> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-v2-shared-"));
+  const root = await createTempDir("paseo-opencode-v2-shared-", { cleanup: "manual" });
   const project = path.join(root, "project");
   await mkdir(project, { recursive: true });
   const bridge = new OpenCodeBridge({
@@ -161,7 +161,7 @@ async function stopFixture(fixture: Fixture | undefined) {
   const proxy = fixture.bridgeProxy;
   if (proxy) await new Promise<void>((resolve) => proxy.close(() => resolve()));
   await fixture.userHub?.close();
-  await rm(fixture.root, { recursive: true, force: true });
+  await removeTempDir(fixture.root);
 }
 
 /** The create request Hub sends for an execution: its MCP endpoint, preapproval, and env. */

@@ -1,11 +1,10 @@
 import { getEventListeners } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { JsonlRpcProcess } from "../jsonl-rpc-process.js";
 import { establishOmpProtocol, type OmpProtocolTransport } from "./protocol-session.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 function transportHarness() {
   let receiveMessage: ((message: Record<string, unknown>) => void) | null = null;
@@ -49,7 +48,7 @@ afterEach(() => {
 
 describe("establishOmpProtocol", () => {
   it("reports an unavailable working directory during startup", async () => {
-    const root = await mkdtemp(join(tmpdir(), "omp-startup-"));
+    const root = await createTempDir("omp-startup-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
     const transport = new JsonlRpcProcess({
       launch: { command: process.execPath, args: ["--version"], cwd: join(root, "missing") },
@@ -61,7 +60,7 @@ describe("establishOmpProtocol", () => {
       ).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await transport.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 

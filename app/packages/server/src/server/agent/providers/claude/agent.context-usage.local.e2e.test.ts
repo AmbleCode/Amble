@@ -1,10 +1,11 @@
 import { createServer } from "node:http";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.js";
 import { ClaudeAgentClient } from "./agent.js";
+import { removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 // Exercise the real Claude Code process against a local Messages API fixture.
 // The input counter's location is the only difference between the two backends.
@@ -131,7 +132,7 @@ test.each([
           server.closeAllConnections();
           await new Promise<void>((resolve) => server.close(() => resolve()));
         } finally {
-          await rm(cwd, { recursive: true, force: true });
+          await removeTempDir(cwd);
         }
       }
     }

@@ -1,17 +1,17 @@
-import { mkdtemp, mkdir, rm, writeFile, readFile, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createRemoteGatewayWorkspace } from "./gateway-tools.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function workspace() {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-gateway-"));
+  const root = await createTempDir("amble-remote-gateway-", { cleanup: "manual" });
   roots.push(root);
   await writeFile(join(root, "main.ts"), "const value = 1;\n", "utf8");
   await writeFile(join(root, "secret.txt"), "private", "utf8");

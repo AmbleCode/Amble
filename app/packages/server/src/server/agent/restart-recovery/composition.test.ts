@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -17,6 +17,7 @@ import {
   type RestartRecoveryGuard,
   RESTART_RECOVERY_PROMPT,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred() {
   let resolve!: () => void;
@@ -27,7 +28,7 @@ function deferred() {
 }
 
 async function fixture(historyPromotion = false) {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-restart-composition-"));
+  const root = await createTempDir("amble-restart-composition-", { cleanup: "manual" });
   const a = path.join(root, "a");
   const b = path.join(root, "b");
   await Promise.all([mkdir(a), mkdir(b)]);
@@ -205,7 +206,7 @@ async function fixture(historyPromotion = false) {
       !path.basename(absolute).startsWith("amble-restart-composition-")
     )
       throw new Error("Fixture cleanup boundary changed");
-    await rm(absolute, { recursive: true, force: true });
+    await removeTempDir(absolute);
   });
   return {
     record,

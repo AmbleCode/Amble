@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, test } from "vitest";
@@ -7,6 +6,7 @@ import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import { GenericACPAgentClient } from "./generic-acp-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("GenericACPAgentClient archived history", () => {
   test("replays an archived session whose working directory was removed", async () => {
@@ -143,7 +143,7 @@ async function withFakeACPAgent(
     pidPath: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const testDir = await mkdtemp(path.join(tmpdir(), "paseo-acp-archived-history-"));
+  const testDir = await createTempDir("paseo-acp-archived-history-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     const loadRequestsPath = path.join(testDir, "load-requests.json");
@@ -156,7 +156,7 @@ async function withFakeACPAgent(
       pidPath,
     });
   } finally {
-    await rm(testDir, { recursive: true, force: true });
+    await removeTempDir(testDir);
   }
 }
 

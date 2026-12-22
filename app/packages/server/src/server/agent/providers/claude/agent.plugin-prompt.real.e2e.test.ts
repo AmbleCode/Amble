@@ -1,10 +1,11 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { ClaudeAgentClient } from "./agent.js";
+import { removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const claudeBinary = process.env.PASEO_E2E_CLAUDE_PLUGIN_BIN;
 
@@ -92,6 +93,6 @@ test.skipIf(!claudeBinary)("streams the prompt of a Claude plugin's idle turn", 
   } finally {
     unsubscribe();
     await session.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

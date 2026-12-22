@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import os from "node:os";
 import path from "node:path";
 import { execSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { experimental_createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -16,6 +15,7 @@ import type { AgentClient, AgentProvider, AgentSessionConfig } from "./agent-sdk
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { parseAgentMessage } from "./agent-messages/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 interface StructuredContent {
   [key: string]: unknown;
@@ -301,7 +301,7 @@ async function killTerminalIfPresent(terminalId: string | null | undefined): Pro
 }
 
 beforeAll(async () => {
-  tempRoot = await mkdtemp(path.join(os.tmpdir(), "mcp-parity-e2e-"));
+  tempRoot = await createTempDir("mcp-parity-e2e-", { cleanup: "manual" });
   parentAgentCwd = await makeCwd("parent-agent-cwd");
   worktreeRepoCwd = await makeCwd("worktree-repo");
 
@@ -345,7 +345,7 @@ afterAll(async () => {
   await agentScopedClient?.close();
   await topLevelClient?.close();
   await daemonHandle?.close();
-  await rm(tempRoot, { recursive: true, force: true });
+  await removeTempDir(tempRoot);
 });
 
 describe("Suite A: Core Fixes", () => {

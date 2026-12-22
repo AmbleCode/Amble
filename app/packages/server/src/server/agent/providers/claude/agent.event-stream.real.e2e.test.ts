@@ -9,9 +9,6 @@
  * These tests run when the shared Claude provider availability gate passes.
  */
 import { beforeAll, beforeEach, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import {
@@ -24,6 +21,7 @@ import {
   createRealProviderClient,
   getRealProviderConfig,
 } from "../../../daemon-e2e/real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -33,7 +31,7 @@ const logger = pino({ level: "silent" });
 const client = createRealProviderClient("claude", logger);
 
 function tmpCwd(prefix: string): string {
-  return mkdtempSync(path.join(tmpdir(), prefix));
+  return createTempDirSync(prefix, { cleanup: "manual" });
 }
 
 function isTerminalEvent(event: AgentStreamEvent): boolean {
@@ -76,7 +74,7 @@ async function createSession(params?: {
 async function cleanupSession(handle: { cwd: string; session: AgentSession }): Promise<void> {
   await handle.session.close().catch(() => undefined);
   try {
-    rmSync(handle.cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(handle.cwd);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EBUSY" && code !== "ENOTEMPTY" && code !== "EPERM") {

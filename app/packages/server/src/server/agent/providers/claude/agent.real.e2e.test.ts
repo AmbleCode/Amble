@@ -1,6 +1,5 @@
 import { describe, expect, test, beforeAll, beforeEach } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
@@ -20,12 +19,13 @@ import { findExecutable } from "../../../../executable-resolution/executable-res
 import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { claudeQuery } from "./query.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const logger = pino({ level: "silent" });
 const client = createRealProviderClient("claude", logger);
 
 function tmpCwd(prefix: string): string {
-  return mkdtempSync(path.join(tmpdir(), prefix));
+  return createTempDirSync(prefix, { cleanup: "manual" });
 }
 
 function createEmptyPrompt(): AsyncGenerator<SDKUserMessage, void, undefined> {
@@ -172,7 +172,7 @@ async function createSession(params?: {
 async function cleanupSession(handle: { cwd: string; session: AgentSession }): Promise<void> {
   await handle.session.close().catch(() => undefined);
   try {
-    rmSync(handle.cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(handle.cwd);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EBUSY" && code !== "ENOTEMPTY" && code !== "EPERM") {

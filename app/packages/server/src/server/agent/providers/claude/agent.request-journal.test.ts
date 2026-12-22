@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -8,6 +7,7 @@ import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import { projectTimelineRows } from "../../timeline-projection.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 describe("Claude session request journal replay", () => {
   let root: string;
@@ -15,14 +15,14 @@ describe("Claude session request journal replay", () => {
   let configDir: string;
 
   beforeEach(() => {
-    root = mkdtempSync(path.join(os.tmpdir(), "claude-request-journal-"));
+    root = createTempDirSync("claude-request-journal-", { cleanup: "manual" });
     cwd = path.join(root, "repo");
     configDir = path.join(root, "claude");
     mkdirSync(cwd);
   });
 
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
 
   async function replay(records: unknown[]): Promise<AgentTimelineItem[]> {
