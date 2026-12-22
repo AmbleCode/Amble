@@ -2816,7 +2816,7 @@ export const ptBRLocalePorted = {
       providerUpdates: {
         title: "Atualizações das CLIs dos provedores",
         label: "Atualizar automaticamente as CLIs dos provedores",
-        hint: "Verificar a cada 5 horas e instalar atualizações compatíveis com o Amble neste computador. As sessões em andamento e os comandos CLI personalizados permanecem inalterados.",
+        hint: "Verifica ao ser ativado e depois a cada 5 horas. As CLIs que você instalou passam para as versões mais novas do provedor; as cópias do Amble passam para as versões do seu build do Amble. Chats abertos e comandos personalizados não mudam.",
         loading: "Carregando a configuração de atualização deste computador…",
         saving: "Salvando…",
         offline: "Conecte-se a este computador para alterar as atualizações automáticas.",
