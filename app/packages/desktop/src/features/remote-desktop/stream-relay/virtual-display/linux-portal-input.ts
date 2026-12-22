@@ -129,6 +129,8 @@ export function encodePortalInput(event: StreamInputEvent): Buffer | null {
     bytes.writeInt16LE(event.dy, 10);
     return bytes;
   }
+  // Relative motion, pen and touch are not part of the portal pipe's command set.
+  if (event.kind !== "key") return null;
   const code = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (code === undefined) return null;
   bytes[4] = event.down === false ? 5 : 4;
