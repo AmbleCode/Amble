@@ -21,10 +21,10 @@ custom command has no automatic update action. An explicit `start` with `update:
 rechecks eligibility and prepares the bundled version. For a system CLI this installs
 a separate Amble-managed copy and selects it for new sessions; it does not overwrite
 the system binary or stop running sessions. A Amble-managed override may be replaced.
-The Claude Code recipe is pinned to 2.1.326, the version the pinned Claude Agent SDK
-bundles and the oldest that can take MCP servers from the host
-(`CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION`). `recipes.test.ts` fails when the pin
-falls below that minimum. It also retains native Mods and Opus 5.5 support. The Claude model
+The Claude Code recipe is pinned to 2.1.354, the version the pinned Claude Agent SDK
+bundles and the oldest that runs Opus 5.6 and Sonnet 5.6. `recipes.test.ts` fails when
+the pin falls below the oldest version that can take MCP servers from the host
+(`CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION`, 2.1.326). It also retains native Mods and Opus 5.5 support. The Claude model
 manifest gates Opus 5.5 by the selected host's CLI version. Updating a CLI alone
 does not add a model to an older Amble host's catalog; the host build must include
 that manifest entry.

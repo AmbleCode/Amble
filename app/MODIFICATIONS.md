@@ -47,6 +47,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/permissions.md`
 - `docs/plugins.md`
 - `docs/product.md`
+- `docs/protocol-compatibility.md`
 - `docs/providers.md`
 - `docs/qa.md`
 - `docs/relay-endpoint-security.md`
@@ -1981,6 +1982,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/server-manager.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-harness.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-scripted-server.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/api.ts`
