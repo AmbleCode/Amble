@@ -67,6 +67,7 @@ export const PluginFundingLinkSchema = z.object({
 });
 export const PluginRequirementsSummarySchema = z.object({
   paseo: z.string().optional(),
+  app: z.string().optional(),
 });
 /** Open wire string so future registry grades do not reject listings on older daemons. */
 export const PluginHealthGradeSchema = z.string().min(1);
@@ -311,7 +312,7 @@ export const PublishedPluginDetailSchema = PublishedPluginSchema.extend({
   history: z.array(PluginRevisionSchema).optional(),
 });
 export const PluginRegistryIndexSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.number().int(),
   registry: z.object({
     name: z.string(),
     url: z.string().url(),

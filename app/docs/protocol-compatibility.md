@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Protocol Compatibility
 
 The app and the daemon are separate products that ship separately. A user updates the app from an app store or a desktop auto-update; they update the daemon when they feel like it. Every combination happens in the wild: new app against an old daemon, old app against a new daemon, and both sides months apart.
@@ -54,6 +56,21 @@ its delivery semantics.
 On capable daemons, connecting creates no timeline or event demand. Client subscriptions own their network membership,
 release it on unsubscribe, and restore it after reconnect. Raw message observers inspect traffic
 without requesting streams. Application caches and which agents are visible remain caller-owned.
+
+## Breaks in 0.2.8
+
+0.2.8 changes these parts of the protocol without keeping the old form (owner decision 2026-12-22).
+The general rules above still apply to everything else.
+
+- **Finish notifications.** `notifyOnFinish` is removed from the `create_agent` and `send_agent_prompt`
+  tool inputs; agent subscriptions replace it. Callers that still send it are not notified.
+- **Rejected connections.** `hello.rejected` carries open strings for `reason` and `accepts` and an
+  optional `message`.
+- **Workspaces without a project.** `projectId`, `projectName` and the project placement fields can be
+  null. Daemons send that only to clients that advertise `projectlessWorkspaces`.
+- **Tool preapproval.** `ToolPolicy.preapproved` also accepts `{ kind: "tool" }`, with optional
+  `unmatched` and `denyMessage`.
+- **Pairing offers.** Connection offer version 3 is new; apps older than 0.2.8 reject it.
 
 ## Terminal ANSI replay
 
