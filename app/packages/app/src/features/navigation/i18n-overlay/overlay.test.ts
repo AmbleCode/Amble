@@ -133,17 +133,22 @@ import { mergeResources } from "./merge";
 // removal (also removed from the navigation/app-background section). Only that key changed.
 // Re-pinned 2026-12-19 for all ten locales: the voice message strings went with the second composer
 // microphone (owner request), and browserPressGuard gained its two Bypass/Full Access strings.
+// Re-pinned 2026-12-21 for all ten locales, compared key by key with 48c99a131 (which reproduced the
+// previous pins). The new groups mcpServer, simulators and tunnels are excluded below. The reviewed
+// differences left are the removed "Open Bot settings" row (botsSettings.openBotSettings and its
+// hint), settings.integrations.github.tokenHint now saying how to let Bots write to issues, and the
+// Russian and Arabic plural forms for the label removal and project selection counts.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "0c8010256ecd95ce71718cafca0f609cb25751589ee8f9bc20fb8f4cc5ac6eb6",
-  en: "dc473409b82d57745a985035466f631080ce0895e10ac4464238d2397dc34fbe",
-  es: "c47e7322ef9e077b59e6563548483c74d852f7495ddf65c3fb8a5674ccab8840",
-  fr: "958566dc5a86beb9948fcc33b9dada64dd6ed0712cab0b1167b8672f7ef693d5",
-  ja: "8f00ac26cc14e0ee50d27d580b7531025433338bb069124a0b4f6d1e43b3dc56",
-  ko: "1244d5aa706f19a12eb530d2f43d32562cfe1fc7d4b018758318c69b1b91bcbb",
-  "pt-BR": "01e379124e68aedd4a5db76177bb5cb70e3b0784118e1672dbd6ae5d62b6eab9",
-  ru: "a9b48c82f084f66f6f4a1e7ad99ef717110d9f6c2b9b585fab5ae9a1d8d2f65d",
-  "zh-CN": "176cc12c4f4a16d8ab73164e2a2be2e9a02c04bce6afc6a1bf57f68de872aa61",
-  uk: "bb68ecbc346db4a54267e7d5e6a280c2eb266e9d3897ecf83c60794f45a5aaa4",
+  ar: "f635fecf9b2b28d5e299c53126e1445ab07cc7e3d5cc4e125d0bc79cecfa5adf",
+  en: "594ca04e9343bd0b0ba20394902b85c00cb5d93d56bc779f60e37bae272ae4bc",
+  es: "ce34d693b2490c53d2e6165ef34ea1d5de17ab6692fad4b61a231a655135744c",
+  fr: "408000c97001b0dd3606767cdb4793e3d0930216a8180671015863a817f4384e",
+  ja: "56203393d82dfb074c0bf403d862e9308c0a2dbacba3140065ad71f57d6d04be",
+  ko: "94cc6e25a2cf92ae2cd2f011914b228b28419bf5f0a3614264541be0b69c50a6",
+  "pt-BR": "21ec47e4e619d25540c05128ea49baac94f728c574ebe58682eb6a66dcec7b90",
+  ru: "5bab7667b2022364a183abfacb64f721179ec102a49095a144be5f7ca74280a3",
+  "zh-CN": "59e36270b77977d2de8dd1f81e7766eb3edf535aafce0680f5d7f4fb8d8b1fd7",
+  uk: "7ce402e1be89b53c10e14cd5d7c30f758d467f2c82e0857e7749ae8b506e04bd",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -168,6 +173,10 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
+  "mcpServer",
+  "simulators",
+  "tunnels",
   "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
