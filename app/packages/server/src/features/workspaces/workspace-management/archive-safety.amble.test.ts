@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino, { type Logger } from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -16,12 +15,13 @@ import {
   type ArchiveResult,
 } from "../../../server/workspace-archive-service.js";
 import { createWorktree, type WorktreeConfig } from "../../../utils/worktree.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -74,7 +74,7 @@ function createGitHubServiceStub(): ForgeService {
 }
 
 function createGitRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "workspace-archive-service-"));
+  const tempDir = createTempDirSync("workspace-archive-service-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });

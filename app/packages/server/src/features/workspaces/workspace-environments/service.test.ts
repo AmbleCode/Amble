@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile, type FileHandle } from "node:fs/promises";
+import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 import { existsSync, promises as fs } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -21,6 +21,7 @@ import {
 } from "./index.js";
 import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
 import { waitForProcessExit } from "../../../test-utils/process-probe.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const scope = { projectId: "project-a", workspaceId: "workspace-a" };
 const isTemporaryRuntimeFile = (file: string) => file.endsWith(".tmp");
@@ -85,7 +86,7 @@ async function fixture(overrideRunner?: EnvironmentRunner) {
     throw new Error(
       "ENVIRONMENT_FIXTURE_NATIVE_HELPER_UNAVAILABLE: prepare the existing owned-process helper in the isolated workspace.",
     );
-  const dir = await mkdtemp(join(tmpdir(), "amble-environment-"));
+  const dir = await createTempDir("amble-environment-", { cleanup: "manual" });
   const script = join(dir, "recipe.cjs");
   await writeFile(script, fixtureScript);
   const command = (action: string) => ({
@@ -188,7 +189,7 @@ afterEach(async () => {
     await resource.service.dispose();
     // Only the resolved, explicitly created temporary fixture root is removed.
     expect(resource.dir.startsWith(join(tmpdir(), "amble-environment-"))).toBe(true);
-    await rm(resource.dir, { recursive: true, force: true });
+    await removeTempDir(resource.dir);
   }
   vi.restoreAllMocks();
 });

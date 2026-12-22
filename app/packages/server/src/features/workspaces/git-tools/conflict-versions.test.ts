@@ -1,17 +1,16 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, writeFile, readFile, rm, unlink } from "node:fs/promises";
-import os from "node:os";
+import { writeFile, readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { assertDeveloperHistoricalSourceAccess } from "../../../server/file-explorer/service.js";
 import { ConflictVersions, type ConflictContext } from "./conflict-versions.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-conflict-versions-"));
+  const cwd = await createTempDir("amble-conflict-versions-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "-b", "main");

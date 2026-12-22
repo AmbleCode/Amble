@@ -1,19 +1,19 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
   RepositoryReads,
   type RepositoryReadContext,
   type RepositoryReadPorts,
 } from "./repository-reads.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const cwd of roots.splice(0)) await rm(cwd, { recursive: true, force: true, maxRetries: 5 });
+  for (const cwd of roots.splice(0)) await removeTempDir(cwd);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-history-"));
+  const cwd = await createTempDir("amble-history-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "-b", "main");

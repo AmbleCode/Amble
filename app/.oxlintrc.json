@@ -328,94 +328,12 @@
                 "mkdtempSync",
                 "rmSync"
               ],
-              "features/workspaces/file-observer-limits/limits.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/file-observer-limits/pending-events.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-history/git-tree.test.ts": ["mkdtempSync", "rmSync"],
-              "features/workspaces/git-tools/commit-details.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/compound-authority.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/conflict-versions.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/legacy-lease.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/lfs-runtime.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/lfs-working.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/line-selection.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/maintenance.real-runner.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/maintenance.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/metadata-authority-scheduling.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/workspaces/git-tools/metadata-authority.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/mutation-queue.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/network-lifecycle-service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/project-policy-store.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/recovery.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/refs-details.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/refs-service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/remote-config-proof.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/remote-protection-store.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/remote-publication.test.ts": ["mkdtemp", "rm"],
+              "features/workspaces/git-tools/remote-config-proof.test.ts": ["mkdtemp"],
+              "features/workspaces/git-tools/remote-publication.test.ts": ["mkdtemp"],
               "features/workspaces/git-tools/replay-artifact-hash.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-editor.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-journal.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-plans.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-readiness.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-runtime.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-self-node.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/replay-service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/repository-reads.integration.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/workspaces/git-tools/repository-reads.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/repository-settings.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/stash-authority.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/stash-details.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/stash-recovery.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/stash-service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/submodule-lifecycle.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/submodule-metadata.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/submodule-observations.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/workspaces/git-tools/worktree-details.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/git-tools/worktree-lifecycle.test.ts": ["mkdtemp", "rm"],
+              "features/workspaces/git-tools/replay-editor.test.ts": ["rm"],
               "features/workspaces/workspace-cleanup/directory-size.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-environments/repository.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-environments/service.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-management/archive-safety.amble.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/workspaces/workspace-management/board-session.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-management/bots-home-project.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/workspaces/workspace-management/card-activity.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/workspaces/workspace-management/cleanup-removal.test.ts": [
-                "mkdtempSync",
-                "rm"
-              ],
-              "features/workspaces/workspace-management/host.test.ts": ["mkdtemp", "rm"],
               "features/workspaces/workspace-management/registry-commit.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-management/session.test.ts": ["mkdtemp", "rm"],
-              "features/workspaces/workspace-management/worktree-admission.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/workspaces/worktree-bootstrap/worktree-bootstrap.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/workspaces/worktree-relationships/service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "integrations/ag-ui/config.test.ts": ["mkdtempSync", "rmSync"],
               "integrations/ag-ui/host.test.ts": ["mkdtempSync", "rmSync"],
               "integrations/ag-ui/registration.test.ts": ["mkdtempSync", "rmSync"],

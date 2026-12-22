@@ -1,32 +1,20 @@
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  mkdtemp,
-  writeFile,
-  rm,
-  readFile,
-  chmod,
-  symlink,
-  rename,
-  link,
-  unlink,
-  mkdir,
-} from "node:fs/promises";
-import os from "node:os";
+import { writeFile, readFile, chmod, symlink, rename, link, unlink, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, type GitToolsPorts } from "./index.js";
 import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
 import { assertDeveloperSourceAccess } from "../../../server/file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 const services = new Set<GitToolsService>();
 afterEach(async () => {
   await Promise.all([...services].map((service) => service.dispose()));
   services.clear();
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-git-tools-recovery-"));
+  const cwd = await createTempDir("amble-git-tools-recovery-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "--initial-branch=main");
@@ -135,7 +123,7 @@ test("existing remote credentials are omitted, while configured local fetch work
   );
   expect(JSON.stringify((await f.snapshot()).remotes)).not.toContain("secret");
   await f.git("remote", "remove", "credentialed");
-  const bare = await mkdtemp(path.join(os.tmpdir(), "amble-git-tools-bare-"));
+  const bare = await createTempDir("amble-git-tools-bare-", { cleanup: "manual" });
   roots.push(bare);
   await runGitCommand(["init", "--bare"], { cwd: bare });
   await f.git("remote", "add", "origin", bare);
@@ -231,7 +219,7 @@ test("large unrelated change does not block selected staging, bounded preview st
 });
 test("directory junction or symlink cannot substitute an outside file", async () => {
   const f = await fixture();
-  const outside = await mkdtemp(path.join(os.tmpdir(), "amble-git-outside-"));
+  const outside = await createTempDir("amble-git-outside-", { cleanup: "manual" });
   roots.push(outside);
   await writeFile(path.join(outside, "secret.txt"), "private");
   await symlink(
@@ -336,7 +324,7 @@ test("known mutation with unavailable final state returns a coded unknown result
 });
 test("foreign gitfile cannot choose another project's metadata", async () => {
   const f = await fixture();
-  const foreign = await mkdtemp(path.join(os.tmpdir(), "amble-git-foreign-"));
+  const foreign = await createTempDir("amble-git-foreign-", { cleanup: "manual" });
   roots.push(foreign);
   await runGitCommand(["init", "--initial-branch=main"], { cwd: foreign });
   await rename(path.join(f.cwd, ".git"), path.join(f.cwd, ".saved-git"));
@@ -345,7 +333,7 @@ test("foreign gitfile cannot choose another project's metadata", async () => {
 });
 test("foreign commondir is denied while the registered metadata directory remains", async () => {
   const f = await fixture();
-  const foreign = await mkdtemp(path.join(os.tmpdir(), "amble-git-common-foreign-"));
+  const foreign = await createTempDir("amble-git-common-foreign-", { cleanup: "manual" });
   roots.push(foreign);
   await runGitCommand(["init", "--initial-branch=main"], { cwd: foreign });
   await writeFile(path.join(f.cwd, ".git", "commondir"), path.join(foreign, ".git") + "\n");
@@ -353,7 +341,7 @@ test("foreign commondir is denied while the registered metadata directory remain
 });
 test("foreign symlink metadata cannot replace registered repository authority", async () => {
   const f = await fixture();
-  const foreign = await mkdtemp(path.join(os.tmpdir(), "amble-git-symlink-foreign-"));
+  const foreign = await createTempDir("amble-git-symlink-foreign-", { cleanup: "manual" });
   roots.push(foreign);
   await runGitCommand(["init", "--initial-branch=main"], { cwd: foreign });
   await rename(path.join(f.cwd, ".git"), path.join(f.cwd, ".saved-git"));
@@ -461,7 +449,7 @@ test.each(["refs/heads", "logs/refs", "objects"])(
     const f = await fixture(),
       foreign = await fixture();
     const target = path.join(f.cwd, ".git", relative);
-    await rm(target, { recursive: true, force: true });
+    await removeTempDir(target);
     await symlink(
       path.join(foreign.cwd, ".git", relative),
       target,

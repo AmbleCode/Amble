@@ -1,18 +1,16 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { WorkspaceBoardResult } from "@getpaseo/protocol/workspace-board";
 import { createWorkspaceManagementSession } from "./session.js";
 import type { WorkspaceManagementHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).toReversed()) await close();
 });
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-board-delivery-"));
-  cleanup.push(() => rm(home, { recursive: true, force: true }));
+  const home = await createTempDir("amble-board-delivery-", { cleanup: "manual" });
+  cleanup.push(() => removeTempDir(home));
   let projectAllowed = true;
   const workspaces = new Set(["visible"]);
   const result: WorkspaceBoardResult = {
