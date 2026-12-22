@@ -3,7 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { resolveChatMemory, type MemoryAccessPorts, type MemoryChatFacts } from "./access.js";
+import {
+  isOwnersBotChat,
+  resolveChatMemory,
+  type MemoryAccessPorts,
+  type MemoryChatFacts,
+} from "./access.js";
 import { HostMemory } from "./store.js";
 
 let directory: string;
@@ -90,4 +95,18 @@ test("a chat that was ever shared stays without memory, as do its helpers", asyn
   shared.clear();
   expect(await of("mine")).toBeNull();
   expect(await of("ofMine")).toBeNull();
+});
+
+test("shares the owner's facts with their own Bot chats only", async () => {
+  const gets = (id: string) => isOwnersBotChat(ports(), id);
+  expect(await gets("bot")).toBe(true);
+  chats.appBot = { ...chats.bot, owner: chats.phone.owner };
+  expect(await gets("appBot")).toBe(true);
+  chats.slackBot = { ...chats.bot, owner: chats.slack.owner };
+  chats.delegatedBot = { ...chats.bot, owner: chats.delegated.owner };
+  chats.helperBot = { ...chats.bot, internal: true };
+  for (const id of ["mine", "slackBot", "delegatedBot", "helperBot", "unknown"])
+    expect(await gets(id), id).toBe(false);
+  shared.add("bot");
+  expect(await gets("bot")).toBe(false);
 });

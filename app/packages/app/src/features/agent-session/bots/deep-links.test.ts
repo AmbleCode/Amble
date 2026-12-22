@@ -3,6 +3,7 @@ import {
   buildBotsPageLink,
   emptyDotsData,
   readBotsLocation,
+  readLinkedAsk,
   selectBotsLocation,
   type DotsData,
 } from "./model";
@@ -79,5 +80,19 @@ describe("/dots links", () => {
     expect(route).toBe("/dots?specialist=writer&panel=computer&conversation=chat%201");
     expect(readBotsLocation(route!)).toEqual({ dotId: "writer" });
     expect(botConversationRouteFor(data, { serverId: "other", agentId: "agent" })).toBeNull();
+  });
+});
+
+describe("links that open a Bot with words ready", () => {
+  it("takes `bot` as another name for the Bot's id", () => {
+    expect(readBotsLocation("/dots?bot=writer&ask=hello")).toEqual({ dotId: "writer" });
+    expect(readBotsLocation("/dots?specialist=a&bot=b")).toEqual({ dotId: "a" });
+  });
+
+  it("keeps the words, up to a limit, and ignores blank ones", () => {
+    expect(readLinkedAsk("Sum up my week")).toBe("Sum up my week");
+    expect(readLinkedAsk("  ")).toBeNull();
+    expect(readLinkedAsk(undefined)).toBeNull();
+    expect(readLinkedAsk("a".repeat(9000))).toHaveLength(8000);
   });
 });
