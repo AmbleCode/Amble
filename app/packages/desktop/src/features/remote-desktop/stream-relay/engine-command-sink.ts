@@ -56,6 +56,17 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     return Promise.resolve({ status: "opened", ...outcome.session, sessionId: input.sessionId });
   }
 
+  /**
+   * True only while the daemon session is a live control session on this native
+   * owner connection. The elevated input relay asks this before it opens, and
+   * again on every viewer frame; view sessions and ended sessions are false.
+   */
+  isControlSession(sessionId: string): boolean {
+    const localSessionId = this.localSessionIds.get(sessionId);
+    if (localSessionId === undefined) return false;
+    return this.engine.getSession(localSessionId)?.grant === "control";
+  }
+
   stop(sessionId: string): void {
     const localSessionId = this.localSessionIds.get(sessionId);
     if (localSessionId === undefined) return;

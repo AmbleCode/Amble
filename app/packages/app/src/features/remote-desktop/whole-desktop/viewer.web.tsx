@@ -1,5 +1,6 @@
 /* oxlint-disable unicorn/prefer-add-event-listener */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,11 @@ import {
 import { DesktopTrackpad } from "./trackpad";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
+import { createDesktopViewerElevated } from "./elevated-viewer";
+import { createDesktopViewerGamepad } from "./gamepad-viewer";
+import type { GamepadController } from "../remote-app/gamepad-controller";
+import type { ElevatedInputStatus } from "../remote-app/elevated-input-controller";
+import { getDesktopHost } from "@/desktop/host";
 import { DesktopMouseOptions } from "./input-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
@@ -734,6 +740,7 @@ function DesktopViewerForHost({
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setSendGamepad,
     setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
   const compactViewer = useIsCompactFormFactor();
@@ -863,6 +870,20 @@ function DesktopViewerForHost({
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
+  const { t: tElevated } = useTranslation();
+  const elevatedRef = useRef<ReturnType<typeof createDesktopViewerElevated>>(null);
+  const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
+  // True only after the host answered the gamepad probe; the Settings item shows then.
+  const gamepadRef = useRef<GamepadController | null>(null);
+  const [gamepadSupported, setGamepadSupported] = useState(false);
+  const toggleGamepad = useCallback(
+    () => setSendGamepad(!inputPreferenceRef.current.sendGamepad),
+    [setSendGamepad],
+  );
+  useEffect(() => {
+    // A toggled setting takes effect at once: turning it off lifts every held button.
+    gamepadRef.current?.refresh();
+  }, [viewingPreference.sendGamepad, clientActive, panelActive]);
   const [clipboardMessage, setClipboardMessage] = useState("");
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
@@ -886,6 +907,9 @@ function DesktopViewerForHost({
   pointerModeRef.current = pointerMode;
   const [draggingOwner, setDraggingOwner] = useState<object | null>(null);
   const [screens, setScreens] = useState<StreamDesktopScreen[]>([]);
+  // Read per input event by elevated input: one display is the whole virtual screen.
+  const screensRef = useRef(screens);
+  screensRef.current = screens;
   const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false);
   const openDisplaySettings = useCallback(() => setDisplaySettingsOpen(true), []);
   const closeDisplaySettings = useCallback(() => setDisplaySettingsOpen(false), []);
@@ -1297,8 +1321,52 @@ function DesktopViewerForHost({
           fail("STREAM_UNAVAILABLE");
           return;
         }
+        // Browser and phone viewers never get this (no desktop key bridge). It stays
+        // dormant until the host reports a protected window.
+        let sendingFallback = false;
+        const elevated = createDesktopViewerElevated({
+          bridge: getDesktopHost()?.elevatedViewer,
+          peer,
+          directInput: session.directInput === true,
+          computerId: serverId,
+          pointerCoversScreen: () => screensRef.current.length === 1,
+          redeliver: (events) => {
+            sendingFallback = true;
+            try {
+              for (const event of events) routeInput(event);
+            } finally {
+              sendingFallback = false;
+            }
+          },
+        });
+        elevatedRef.current = elevated;
+        const offElevated = elevated?.onChange((next) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setElevatedStatus(next);
+        });
+        const gamepad = createDesktopViewerGamepad({
+          peer,
+          directInput: session.directInput === true,
+          enabled: () => inputPreferenceRef.current.sendGamepad,
+          admitted: () =>
+            !disposed &&
+            !terminal &&
+            currentEffectOwner.current === effectOwner &&
+            clientActiveRef.current &&
+            panelActiveRef.current &&
+            document.visibilityState === "visible" &&
+            liveReported &&
+            mediaConnected,
+        });
+        gamepadRef.current = gamepad;
+        const offGamepad = gamepad?.onSupportChange((value) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setGamepadSupported(value);
+        });
+        gamepad?.start();
         peer.setInputProtectedHandler?.((value) => {
-          if (!disposed && currentEffectOwner.current === effectOwner) setInputProtected(value);
+          if (!disposed && currentEffectOwner.current === effectOwner) {
+            setInputProtected(value);
+            elevated?.setProtected(value);
+          }
         });
         // A hidden document is neither measuring nor recovering. Polling then
         // costs nothing and cannot spend the session's recovery budget; the
@@ -1383,6 +1451,7 @@ function DesktopViewerForHost({
         });
         const mapInput = createDesktopInputMapper(() => inputPreferenceRef.current);
         const routeInput = createDesktopInputRoute({
+          elevated: (event) => !sendingFallback && elevated?.take(event) === true,
           direct: (event) =>
             session.directInput === true && peer.sendInput?.(JSON.stringify(event)) === true,
           relay: (event) => client.sendDesktopNativeInput(session.sessionId, event),
@@ -1627,6 +1696,14 @@ function DesktopViewerForHost({
           stopFreshness();
           detachInput();
           attachedStream = null;
+          offElevated?.();
+          offGamepad?.();
+          gamepad?.stop();
+          if (gamepadRef.current === gamepad) gamepadRef.current = null;
+          setGamepadSupported(false);
+          elevated?.dispose();
+          if (elevatedRef.current === elevated) elevatedRef.current = null;
+          setElevatedStatus(null);
           peer.close();
           video.srcObject = null;
           video.remove();
@@ -2170,6 +2247,14 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {gamepadSupported && control && controlAllowed && (
+                      <DropdownMenuItem
+                        selected={viewingPreference.sendGamepad}
+                        onSelect={toggleGamepad}
+                      >
+                        {tElevated("gamepad.toggle")}
+                      </DropdownMenuItem>
+                    )}
                     {keyBar.byDefault && protocol === "native" && control && (
                       <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
                         Show keyboard tools
@@ -2384,6 +2469,28 @@ function DesktopViewerForHost({
           Interaction.
         </Text>
       )}
+      {live && elevatedStatus?.phase === "enrolling" && elevatedStatus.code ? (
+        <View testID="elevated-enrollment-prompt" accessibilityLiveRegion="polite">
+          <Text style={styles.feedback}>{tElevated("elevatedInput.enrollTitle")}</Text>
+          <Text style={styles.feedback} testID="elevated-enrollment-code">
+            {tElevated("elevatedInput.enrollCode", { code: elevatedStatus.code })}
+          </Text>
+          <Text style={styles.feedback}>{tElevated("elevatedInput.enrollBody")}</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Button onPress={() => void elevatedRef.current?.confirmEnrollment()}>
+              {tElevated("elevatedInput.enrollConfirm")}
+            </Button>
+            <Button variant="secondary" onPress={() => elevatedRef.current?.cancelEnrollment()}>
+              {tElevated("elevatedInput.enrollCancel")}
+            </Button>
+          </View>
+        </View>
+      ) : null}
+      {live && elevatedStatus?.phase === "waiting" ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          {tElevated("elevatedInput.enrollWaiting")}
+        </Text>
+      ) : null}
       {live && inputProtected ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           Windows is protecting this window. Remote input can’t reach it; answer it at the computer.

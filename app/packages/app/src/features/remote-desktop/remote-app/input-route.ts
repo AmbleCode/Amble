@@ -14,6 +14,11 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 const SETTLE_MS = 500;
 
 export interface DesktopInputRouteOptions {
+  /**
+   * Elevated input (COMPAT(elevatedChannel)). True means the event was taken and
+   * goes no further. Absent, or false, leaves routing exactly as it was.
+   */
+  elevated?(event: StreamInputEvent): boolean;
   /** Sends on the direct channel, or returns false when it cannot. */
   direct(event: StreamInputEvent): boolean;
   relay(event: StreamInputEvent): void;
@@ -36,6 +41,7 @@ export function createDesktopInputRoute(
   const relayedHolds = new Set<string>();
   let relayedAt = -Infinity;
   return (event) => {
+    if (options.elevated?.(event) === true) return;
     const move = event.kind === "pointer" && event.down === undefined;
     const settled = relayedHolds.size === 0 && (move || now() - relayedAt >= SETTLE_MS);
     if (settled && options.direct(event)) return;

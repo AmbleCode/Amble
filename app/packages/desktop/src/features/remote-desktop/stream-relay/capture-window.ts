@@ -8,6 +8,8 @@ import type {
   StreamVideoPreference,
   StreamBitrateResult,
 } from "@getpaseo/protocol/remote-desktop";
+import type { ElevatedViewerMessage } from "@getpaseo/protocol/desktop-elevated-channel";
+import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
 import type {
   StreamCaptureEndReason,
   StreamCaptureHandle,
@@ -66,6 +68,14 @@ export interface CaptureWindowHandle {
   setInputProtected?(value: boolean): void;
   /** Validated input events received on that channel. */
   onInput?(listener: (event: StreamInputEvent) => void): () => void;
+  /** Bounded elevated-input messages received on that channel (COMPAT(elevatedChannel)). */
+  onElevated?(listener: (message: ElevatedViewerMessage) => void): () => void;
+  /** One elevated-input message for the viewer, on that channel. */
+  sendElevated?(text: string): void;
+  /** Bounded gamepad messages received on that channel (COMPAT(gamepadChannel)). */
+  onGamepad?(listener: (message: GamepadViewerMessage) => void): () => void;
+  /** One gamepad message for the viewer, on that channel. */
+  sendGamepad?(text: string): void;
   /**
    * COMPAT(peerState): optional. Reports the capture page's peer connection
    * state. A factory that does not implement it keeps the legacy behavior in
@@ -352,7 +362,17 @@ function prepareDirectInput(captureWindow: CaptureWindowHandle, input: StreamCap
   captureWindow.setDirectInput?.(wanted);
   return (): (() => void) => {
     const off = wanted && input.onInput ? captureWindow.onInput?.(input.onInput) : undefined;
-    return off ?? (() => {});
+    // Elevated messages ride the same channel and the same `wanted` gate.
+    const offElevated =
+      wanted && input.onElevated ? captureWindow.onElevated?.(input.onElevated) : undefined;
+    // Gamepad messages ride the same channel and the same `wanted` gate.
+    const offGamepad =
+      wanted && input.onGamepad ? captureWindow.onGamepad?.(input.onGamepad) : undefined;
+    return () => {
+      off?.();
+      offElevated?.();
+      offGamepad?.();
+    };
   };
 }
 
@@ -490,6 +510,8 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
           peerConnected = value;
         },
         onFailed: () => endOnce("capture-error"),
+        // A peer that stopped carrying media ends any elevated session on it.
+        onLost: () => input.onElevatedEnd?.(),
       });
       // A topology event may have landed while readiness and the initial
       // binding were still pending, so re-check the resolved target against the
@@ -547,6 +569,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
       releaseInput: () => {
         if (!ended) held.release();
       },
+      sendElevated: (text) => {
+        if (!ended) captureWindow.sendElevated?.(text);
+      },
+      sendGamepad: (text) => {
+        if (!ended) captureWindow.sendGamepad?.(text);
+      },
       stop: async () => {
         if (ended) return;
         ended = true;
@@ -564,7 +592,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
   private subscribePeerState(
     captureWindow: CaptureWindowHandle,
     held: HeldInputLedger,
-    control: { isEnded(): boolean; setConnected(value: boolean): void; onFailed(): void },
+    control: {
+      isEnded(): boolean;
+      setConnected(value: boolean): void;
+      onFailed(): void;
+      onLost(): void;
+    },
   ): () => void {
     const off = captureWindow.onPeerState?.((state) => {
       if (control.isEnded()) return;
@@ -578,6 +611,7 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
           // peer reports connected again.
           control.setConnected(false);
           held.release();
+          control.onLost();
           return;
         case "failed":
           control.onFailed();

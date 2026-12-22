@@ -170,4 +170,30 @@ describe("consumer conversation context parsing", () => {
       truncated: false,
     });
   });
+
+  it("reads Grok's data export, one conversation per entry", () => {
+    const result = parseConversationInput(
+      JSON.stringify({
+        conversations: [
+          {
+            conversation: { id: "c1", title: "Trip" },
+            responses: [
+              { response: { sender: "human", message: "Where should we go?" } },
+              { response: { sender: "ASSISTANT", message: "Lisbon." } },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(result).toMatchObject({
+      status: "ready",
+      conversations: [
+        {
+          source: "grok",
+          title: "Trip",
+          transcript: "You:\nWhere should we go?\n\nAssistant:\nLisbon.",
+        },
+      ],
+    });
+  });
 });
