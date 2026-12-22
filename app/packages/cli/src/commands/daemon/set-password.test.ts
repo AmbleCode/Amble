@@ -286,9 +286,6 @@ describe("daemon set-password command", () => {
       homes.push(home);
       const previousPassword = process.env.PASEO_PASSWORD;
       const fakeServer = await startFakeSetPasswordServer(home, ipc);
-      // Amble: the owner pipe admits this computer's local credential only.
-      const token = randomBytes(32).toString("base64url");
-      await writeFile(path.join(home, "local-credential"), `${token}\n`, { mode: 0o600 });
       await writeFile(
         path.join(home, "paseo.pid"),
         JSON.stringify({
@@ -314,15 +311,10 @@ describe("daemon set-password command", () => {
         expect(okRes.data.appliedLive).toBe(true);
         expect(okRes.data.action).toBe("password_set");
         expect(fakeServer.seenHellos).toEqual([
-          {
-            auth: ipc
-              ? { kind: "localCredential", token }
-              : { kind: "password", password: "old-secret" },
-          },
+          { auth: ipc ? undefined : { kind: "password", password: "old-secret" } },
         ]);
         expect(fakeServer.seenSetRequests).toEqual([
-          // Amble: the pipe is not exempt from the current password.
-          { password: "new-secret", currentPassword: "old-secret" },
+          { password: "new-secret", ...(ipc ? {} : { currentPassword: "old-secret" }) },
         ]);
       } finally {
         if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
@@ -374,7 +366,7 @@ describe("daemon set-password command", () => {
         { auth: { kind: "localCredential", token: legacyToken } },
       ]);
 
-      // 3. Amble: the credential follows the daemon's own published address, owner pipe or not.
+      // 3. Once paseo.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
       await writeFile(
         path.join(home, "paseo.pid"),
         JSON.stringify({
@@ -391,9 +383,7 @@ describe("daemon set-password command", () => {
         timeout: 2_000,
       });
       await explicitTcpClient.close();
-      expect(fakeServer.seenHellos[2]).toEqual({
-        auth: { kind: "localCredential", token: legacyToken },
-      });
+      expect(fakeServer.seenHellos[2]).toEqual({ auth: undefined });
     } finally {
       if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
       else process.env.PASEO_PASSWORD = previousPassword;

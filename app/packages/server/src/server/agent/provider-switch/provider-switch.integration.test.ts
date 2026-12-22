@@ -486,29 +486,6 @@ describe("AgentManager provider switching", () => {
     expect(claude.createdSessions[0]!.receivedPrompts).toHaveLength(2);
   });
 
-  it("refuses to switch a chat with tool preapprovals to a provider that cannot enforce them", async () => {
-    const { cwd, manager, pi } = createHarness();
-    const mcpServers = { hub: { type: "http" as const, url: "https://hub.test/mcp" } };
-    const toolPolicy = { preapproved: [{ kind: "mcp" as const, server: "hub", tool: "reply" }] };
-    const created = await manager.createAgent(
-      { provider: "claude", cwd, mcpServers, toolPolicy },
-      randomUUID(),
-      {},
-    );
-    await runAndWaitIdle(manager, created.id, "On Claude", "msg-1");
-
-    await expect(
-      manager.switchAgentProvider(created.id, {
-        toProvider: "pi",
-        prompt: "Continue on Pi",
-        messageId: "msg-2",
-      }),
-    ).rejects.toThrow("cannot preapprove exact MCP tools");
-
-    expect(manager.getAgent(created.id)?.provider).toBe("claude");
-    expect(pi.createdSessions).toHaveLength(0);
-  });
-
   it("switches a closed agent directly from SQLite history without booting the old provider", async () => {
     const { cwd, manager, claude, codex } = createHarness();
     const created = await manager.createAgent(

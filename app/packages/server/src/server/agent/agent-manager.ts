@@ -263,12 +263,7 @@ import {
   foldHookFeatureValues,
   type ProviderOptionsPatch,
 } from "./option-controls.js";
-import {
-  answerFromToolPolicy,
-  inheritToolPolicy,
-  isDaemonOnlyToolPolicy,
-  preapprovedMcpTools,
-} from "./tool-policy.js";
+import { answerFromToolPolicy, inheritToolPolicy, preapprovedMcpTools } from "./tool-policy.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
@@ -4398,8 +4393,6 @@ export class AgentManager {
       };
       options = { ...options, env: request.env, metadata: request.metadata ?? options.metadata };
     }
-    // A requested policy is checked here, where it is still told apart from the daemon's own.
-    if (config.toolPolicy) this.requireToolPolicySupport(config);
     config = await this.withInheritedToolPolicy(config, options.labels, options.owner);
     // This entry receives a current explicit creation request, not handle metadata.
     declareExternalMcpServers(config.mcpServers);
@@ -13343,13 +13336,6 @@ export class AgentManager {
       config.toolPolicy,
       parent?.config?.toolPolicy ?? undefined,
     );
-    // A subagent must not escape a refusal someone set on its parent.
-    if (
-      toolPolicy &&
-      parent?.config?.toolPolicy?.unmatched === "deny" &&
-      parent.owner?.kind !== "daemon"
-    )
-      this.requireToolPolicySupport({ ...config, toolPolicy });
     return toolPolicy ? { ...config, toolPolicy } : config;
   }
 
@@ -14193,19 +14179,7 @@ export class AgentManager {
 
   private applyProviderConfiguration(config: AgentSessionConfig): AgentSessionConfig {
     this.validateToolPolicyServers(config);
-    if (!config.toolPolicy || isDaemonOnlyToolPolicy(config.toolPolicy)) return config;
-    return this.requireToolPolicySupport(config);
-  }
-
-  /** Refuses a provider that cannot enforce the policy, before anything of it starts. */
-  private requireToolPolicySupport(config: AgentSessionConfig): AgentSessionConfig {
-    const definition = this.providerDefinitions.get(config.provider);
-    if (!definition?.applyToolPolicy) {
-      throw new Error(
-        `Provider '${config.provider}' cannot preapprove exact MCP tools for unattended execution`,
-      );
-    }
-    return definition.applyToolPolicy(config, config.toolPolicy);
+    return config;
   }
 
   private validateToolPolicyServers(config: AgentSessionConfig): void {

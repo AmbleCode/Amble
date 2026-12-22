@@ -2591,6 +2591,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-launch-config.test.ts`
 - `packages/server/src/server/agent/provider-launch-config.ts`
 - `packages/server/src/server/agent/provider-options.test.ts`
+- `packages/server/src/server/agent/provider-options.ts`
 - `packages/server/src/server/agent/provider-registry-wrap.test.ts`
 - `packages/server/src/server/agent/provider-registry.test.ts`
 - `packages/server/src/server/agent/provider-registry.ts`
@@ -2917,6 +2918,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/host-name.ts`
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
+- `packages/server/src/server/hub/execution-controller.test.ts`
+- `packages/server/src/server/hub/execution-controller.ts`
 - `packages/server/src/server/hub/execution-session.websocket.test.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
 - `packages/server/src/server/hub/relationship-controller.ts`

@@ -105,5 +105,5 @@ the daemon does not retry revocation in the background.
 
 The consumer is a hosted service that is not part of this repository. It keeps its own copy of the
 Hub wire schemas and has no runtime or build dependency on this repository.
-Its `hub-e2e` ACP provider accepts only exact tool names on the injected `hub` MCP server. Other
-custom ACP providers remain unsupported for unattended preapproval.
+Its `hub-e2e` ACP provider is an ordinary custom ACP provider here. The daemon answers its
+permission requests from the [tool policy](providers.md#tool-policy), as for every provider.

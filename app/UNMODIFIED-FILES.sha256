@@ -3277,7 +3277,6 @@ ed0078c9c8ecca3a37db38e1115f1f0fd4fc52ee96ba6ea491f09a9382344892  app/packages/s
 72e4e59577d6e5f4458386e6bd37100b04485785a0b66a5afe0ff7eb801b530f  app/packages/server/src/server/agent/provider-history-timestamps.ts
 e55f3c8efd7c1b1e3458e0dd0b313f357173927a6fdc1bcc198960fcee607b02  app/packages/server/src/server/agent/provider-installation/provider-update-operation.ts
 f0555c7e39ab296f23ed5fc49edde254baa591a5906af7d7070db005476ebfe3  app/packages/server/src/server/agent/provider-notices.ts
-a0d7dac2be86dbb6eb039b4243df04051328c59956a4976366dc4c8305db0fcd  app/packages/server/src/server/agent/provider-options.ts
 345e07a558880611e8f926e5cabbc51323c859d39048a7cf6879b1aa7225007c  app/packages/server/src/server/agent/provider-refresh-deadline.ts
 941a684de529b9e894cbfaa49ee4bc79758d393ad2665db1246493ec3c2fb386  app/packages/server/src/server/agent/provider-refresh-schedule.ts
 d879687c37770fa04f6433f1870f32b8c0670dfd37f02f0e1d607e56bb581915  app/packages/server/src/server/agent/provider-runtime.test.ts
@@ -3698,8 +3697,6 @@ e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/s
 9cd3e02c2dc940b5ae016f8a081ceefe93fd88ee0edbc27c7e1bf7e4a956009b  app/packages/server/src/server/host-machine-kind.ts
 c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/server/src/server/hostnames.test.ts
 2c11d24f5d047b7b86f21c2f1e15482be97ad4c96f1cd3de3a37fe7c85479e2b  app/packages/server/src/server/hostnames.ts
-0736cdabcea532d9e58a6753f922ec40cd29f3afa3e2c8eae6d654bc431248a0  app/packages/server/src/server/hub/execution-controller.test.ts
-3a44a39a253187fec507201d63debdf49f1f8e4194884f12e9a165cf063cb3cb  app/packages/server/src/server/hub/execution-controller.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 19a00dddbd3079bf11d9af31afa83a01020f18c69b16c50ec07e4470c70c1cda  app/packages/server/src/server/hub/provider-policy.real.e2e.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts

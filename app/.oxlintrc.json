@@ -1324,7 +1324,6 @@
               "server/orchestration-skills/internal/skill-names.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/setup-import-scan.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/setup-import.test.ts": ["mkdtemp", "rm"],
-              "server/owner-ipc-credential.test.ts": ["mkdtemp", "rm"],
               "server/peer/claims-persistence.test.ts": ["mkdtempSync", "rmSync"],
               "server/peer/connection-persistence.test.ts": ["mkdtempSync", "rmSync"],
               "server/persisted-config.compatibility.test.ts": ["mkdtempSync", "rmSync"],

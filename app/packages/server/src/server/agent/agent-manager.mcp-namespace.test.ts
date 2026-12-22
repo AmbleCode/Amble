@@ -220,7 +220,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   const toolPolicy = {
@@ -252,7 +252,7 @@ test.each([
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   if (kind === "disabled") manager.setPaseoToolsEnabled(false);
@@ -495,10 +495,9 @@ test.each(["stdio", "http", "sse"] as const)(
   async (transport) => {
     const client = new McpCapableTestAgentClient();
     const { manager, storage, workdir } = namespaceCollisionFixture(client);
-    const applyToolPolicy = vi.fn((config: AgentSessionConfig) => config);
     manager.updateProviderRegistry({
       clients: { codex: client },
-      providerDefinitions: { codex: { enabled: true, applyToolPolicy } },
+      providerDefinitions: { codex: { enabled: true } },
     });
     const external =
       transport === "stdio"
