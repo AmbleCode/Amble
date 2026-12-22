@@ -25,10 +25,11 @@ export function NewBotModal({ close, agentAddress }: { close(): void; agentAddre
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
   const Screen = SHARED_SCREENS["new-bot"];
-  const location = useMemo<SharedLocation>(
-    () => ({ view: "new-bot", params: agentAddress ? { agentAddress } : {} }),
-    [agentAddress],
-  );
+  const location = useMemo<SharedLocation>(() => {
+    const params: Record<string, string> = {};
+    if (agentAddress) params.agentAddress = agentAddress;
+    return { view: "new-bot", params };
+  }, [agentAddress]);
   return (
     <AdaptiveModalSheet
       visible
