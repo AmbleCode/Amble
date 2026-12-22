@@ -10,6 +10,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -29,6 +30,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -65,6 +67,7 @@ export const arLocalePorted = {
   botsStanding: botsStandingResources["ar"],
   workspaceCleanup: workspaceCleanupResources["ar"],
   botsPets: botsPetsResources["ar"],
+  elevatedInput: elevatedInputResources["ar"],
   chatHistory: chatHistoryResources["ar"],
   attachmentReader: attachmentReaderResources["ar"],
   botsPersonMemory: botsPersonMemoryResources["ar"],
@@ -85,6 +88,7 @@ export const arLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ar"],
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
+  botsMoveData: botsMoveDataResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
   botsTracking: botsTrackingResources["ar"],
   botCheckpoints: botsHermesResources["ar"].checkpoints,
@@ -1769,6 +1773,7 @@ export const arLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {

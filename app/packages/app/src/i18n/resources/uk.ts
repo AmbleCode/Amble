@@ -52,6 +52,7 @@ import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -71,6 +72,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -197,6 +199,7 @@ const ukBase = {
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
+  elevatedInput: elevatedInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
@@ -217,6 +220,7 @@ const ukBase = {
   workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
+  botsMoveData: botsMoveDataResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -1101,6 +1105,7 @@ const ukBase = {
     attachments: {
       addImage: "Додати зображення",
       pasteImage: "Вставити зображення",
+      showPastedText: "Показати в полі введення",
       addFile: "Завантажити файл",
       addIssueOrPr: "Додати issue або PR",
       addIssueOrPr_mr: "Додати issue або MR",
@@ -1469,6 +1474,7 @@ const ukBase = {
       sources: {
         claude: "Claude",
         chatgpt: "ChatGPT",
+        grok: "Grok",
         other: "Інший застосунок",
       },
       project: "Проєкт",
