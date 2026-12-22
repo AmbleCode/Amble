@@ -108,6 +108,7 @@ paths = [
   '''^app/packages/server/src/integrations/chat-platforms/synology-chat\.test\.ts$''',
   '''^app/packages/server/src/integrations/supabase/account-access\.test\.ts$''',
   '''^app/packages/server/src/integrations/trello/context\.test\.ts$''',
+  '''^app/packages/server/src/server/push/web-push\.test\.ts$''',
   '''^app/packages/server/src/server/orchestration-skills/setup-import\.test\.ts$''',
 ]
 
