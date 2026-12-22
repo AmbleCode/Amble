@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -14,10 +12,11 @@ import {
 } from "./agent-apps.js";
 import { ConnectorAccountStore } from "./store.js";
 import { ConnectorsError, ConnectorsService } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 function launch(overrides: Partial<ToolConnectionLaunch> = {}): ToolConnectionLaunch {
@@ -122,7 +121,7 @@ describe("agents that never receive the computer's app servers", () => {
 
 async function service(agents?: ConnectorAgentManagerView, oauthToken?: () => string | null) {
   let oauthState: McpOauthStatus = { state: "connected" };
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-agent-apps-"));
+  const dir = await createTempDir("amble-agent-apps-", { cleanup: "manual" });
   dirs.push(dir);
   const registry: McpServerRegistry = {};
   const connectors = new ConnectorsService({

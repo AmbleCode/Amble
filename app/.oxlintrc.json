@@ -301,23 +301,6 @@
                 "mkdtemp",
                 "rm"
               ],
-              "features/connections/api-keys/api-keys.test.ts": ["mkdtempSync", "rmSync"],
-              "features/connections/build-clients.test.ts": ["mkdtempSync", "rmSync"],
-              "features/connections/connectors/agent-apps.test.ts": ["mkdtemp", "rm"],
-              "features/connections/connectors/service-oauth-options.test.ts": ["mkdtemp", "rm"],
-              "features/connections/connectors/service.test.ts": ["mkdtemp", "rm"],
-              "features/connections/connectors/tools.test.ts": ["mkdtemp", "rm"],
-              "features/connections/device-access/device-access.test.ts": ["mkdtempSync", "rmSync"],
-              "features/connections/integration-context/connections.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/connections/integration-context/service.test.ts": ["mkdtempSync", "rmSync"],
-              "features/connections/plan/plan.test.ts": ["mkdtemp", "rm"],
-              "features/connections/service-connections/oauth/refresh.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/conversations/chat-drain/restart-loop-guard.test.ts": [
                 "mkdtempSync",
                 "rmSync"
