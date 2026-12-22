@@ -84,6 +84,15 @@ export interface ElevatedInputControllerOptions {
   retryAfterMs?: number;
   /** Close the service session this long after the window stops being protected. */
   idleCloseMs?: number;
+  /**
+   * True only while the captured surface is known, from the authenticated
+   * session on the owner connection and never from the relay, to be the whole
+   * virtual screen exactly (one display). The service maps pointer fractions to
+   * the whole virtual screen, so with any other surface a click would land
+   * somewhere the person did not aim. Without it, pointer events stay ordinary
+   * input and only keys, wheel and text go elevated. Absent means false.
+   */
+  pointerCoversScreen?: () => boolean;
   maxHeldEvents?: number;
   maxQueuedFrames?: number;
   now?: () => number;
@@ -125,6 +134,12 @@ export function createElevatedInputController(
   const maxHeld = options.maxHeldEvents ?? 16;
   const maxQueued = options.maxQueuedFrames ?? 64;
   const now = options.now ?? Date.now;
+  /** Fail closed: a pointer event is elevated only for fractions of a known whole screen. */
+  const pointerOk = (event: StreamInputEvent) =>
+    event.kind !== "pointer" ||
+    (event.space === "normalized" && options.pointerCoversScreen?.() === true);
+  const eligible = (event: StreamInputEvent) =>
+    elevatedInputPlaintext(event) !== null && pointerOk(event);
 
   let state: ElevatedInputStatus = { phase: "idle" };
   let protectedNow = false;
@@ -380,6 +395,23 @@ export function createElevatedInputController(
     }
   };
 
+  /** Whether elevated input may consider this event at all; ends the session if a display changed under a held button. */
+  const admitted = (
+    event: StreamInputEvent,
+    release: boolean,
+    item: { id: string } | null,
+  ): boolean => {
+    if (release ? !pressedElevated.has(item!.id) : !protectedNow) return false;
+    if (event.kind !== "pointer" || pointerOk(event)) return true;
+    if (release) {
+      // The display set changed under a held button: end the session, which
+      // lets the service release it, instead of releasing somewhere else.
+      teardown(true);
+      set({ phase: "ended", reason: "display-changed" });
+    }
+    return false;
+  };
+
   const mayStart = () =>
     state.phase === "idle" ||
     ((state.phase === "unavailable" || state.phase === "ended") && now() >= retryAt);
@@ -414,20 +446,22 @@ export function createElevatedInputController(
       const item = hold(event);
       // A release follows its press: elevated if the press was, ordinary if it was not.
       const release = item !== null && !item.down;
-      if (release ? !pressedElevated.has(item.id) : !protectedNow) return false;
+      if (!admitted(event, release, item)) return false;
+      const track = () => {
+        if (item?.down) pressedElevated.add(item.id);
+        if (release) pressedElevated.delete(item.id);
+      };
       if (state.phase === "opening" || state.phase === "handshaking") {
         // Everything waits, in order, so a failed handshake hands the caller exactly
         // the sequence it would have sent anyway (bounded; overflow goes ordinary).
         if (held.length >= maxHeld) return false;
         held.push(event);
-        if (item?.down && elevatedInputPlaintext(event)) pressedElevated.add(item.id);
-        if (release) pressedElevated.delete(item.id);
+        if (!item?.down || eligible(event)) track();
         return true;
       }
       const plaintext = elevatedInputPlaintext(event);
       // Pointer moves and anything the service cannot take stay ordinary input.
-      if (plaintext === null) return false;
-      if (state.phase !== "ready" || !session) return false;
+      if (plaintext === null || state.phase !== "ready" || !session) return false;
       if (queued >= maxQueued) {
         // Never reorder or silently drop sealed input: give up on this session.
         teardown(true);
@@ -435,8 +469,7 @@ export function createElevatedInputController(
         return false;
       }
       sealAndSend(session, generation, plaintext);
-      if (item?.down) pressedElevated.add(item.id);
-      if (release) pressedElevated.delete(item.id);
+      track();
       return true;
     },
     stop() {

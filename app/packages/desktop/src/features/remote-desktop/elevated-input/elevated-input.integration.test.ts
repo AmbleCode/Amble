@@ -403,6 +403,8 @@ async function startViewer(
     /** An old host: the messages go nowhere. */
     oldHost?: boolean;
     pinTo?: Uint8Array | null;
+    /** Whether the captured surface is the whole virtual screen; defaults to one display. */
+    covers?: () => boolean;
     enrollConfirm?: boolean;
     store?: ElevatedDeviceKeyStore;
     controller?: { openTimeoutMs?: number; handshakeTimeoutMs?: number; retryAfterMs?: number };
@@ -450,6 +452,7 @@ async function startViewer(
     pins,
     computerId: "computer",
     transport,
+    pointerCoversScreen: options.covers ?? (() => true),
     fallback: (events) => ordinary.push(...events),
     openTimeoutMs: 400,
     handshakeTimeoutMs: 2000,
@@ -910,3 +913,48 @@ describe("elevated input: no service installed", () => {
       }
     });
   });
+
+describe("elevated input: more than one display", () => {
+  test("pointer events stay ordinary and never reach the service; keys, text and wheel still go elevated", async () => {
+    const { service, viewer } = await world("security-prompts", {
+      viewer: { covers: () => false },
+    });
+    viewer.controller.setProtected(true);
+    const events: StreamInputEvent[] = [
+      click(true),
+      click(false),
+      { kind: "key", key: "Escape", code: "Escape", down: true },
+      { kind: "key", key: "Escape", code: "Escape", down: false },
+      { kind: "text", text: "12" },
+    ];
+    for (const event of events) viewer.offer(event);
+    await until(() => service.delivered.length === 3, "keys and text");
+    expect(service.delivered.map((d) => d.command.kind)).toEqual(["key", "key", "text"]);
+    expect(service.badPlaintext).toEqual([]);
+    expect(viewer.ordinary).toEqual([click(true), click(false)]);
+  });
+
+  test("a display added while a button is held ends the session instead of releasing elsewhere", async () => {
+    let one = true;
+    const { service, viewer } = await world("security-prompts", { viewer: { covers: () => one } });
+    viewer.controller.setProtected(true);
+    viewer.offer(click(true));
+    await until(() => service.delivered.length === 1, "press");
+    one = false;
+    viewer.offer(click(false));
+    expect(viewer.controller.status()).toMatchObject({ phase: "ended", reason: "display-changed" });
+    await until(() => service.sockets.size === 0, "pipe closed");
+    expect(service.delivered.length).toBe(1);
+    expect(viewer.ordinary).toEqual([click(false)]);
+  });
+
+  test("a pointer in screen pixels is never elevated", async () => {
+    const { service, viewer } = await world("security-prompts");
+    viewer.controller.setProtected(true);
+    const pixels: StreamInputEvent = { kind: "pointer", x: 10, y: 10, down: true, button: "left" };
+    viewer.offer(pixels);
+    await wait(60);
+    expect(service.delivered).toEqual([]);
+    expect(viewer.ordinary).toEqual([pixels]);
+  });
+});

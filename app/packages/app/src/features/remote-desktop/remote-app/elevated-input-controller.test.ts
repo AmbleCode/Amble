@@ -19,7 +19,9 @@ const click = (down: boolean): StreamInputEvent => ({
   space: "normalized",
 });
 
-async function rig(options: { channelOpen?: boolean; maxHeldEvents?: number } = {}) {
+async function rig(
+  options: { channelOpen?: boolean; maxHeldEvents?: number; covers?: () => boolean } = {},
+) {
   const sent: string[] = [];
   const handlers = new Set<(message: ElevatedHostMessage) => void>();
   const fallback: StreamInputEvent[] = [];
@@ -43,6 +45,7 @@ async function rig(options: { channelOpen?: boolean; maxHeldEvents?: number } = 
     openTimeoutMs: 20,
     handshakeTimeoutMs: 20,
     idleCloseMs: 10,
+    pointerCoversScreen: "covers" in options ? options.covers : () => true,
     ...(options.maxHeldEvents ? { maxHeldEvents: options.maxHeldEvents } : {}),
   });
   return {
@@ -105,5 +108,23 @@ describe("elevated input controller", () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(f.controller.status()).toMatchObject({ phase: "unavailable", reason: "denied" });
     expect(f.fallback).toEqual([click(true)]);
+  });
+
+  test("pointer events are never elevated unless the whole screen is known, keys still are", async () => {
+    for (const covers of [undefined, () => false]) {
+      const f = await rig({ covers });
+      f.controller.setProtected(true);
+      // While opening: a press is not held for elevation, a key is.
+      expect(f.controller.send(click(true))).toBe(false);
+      expect(f.controller.send(click(false))).toBe(false);
+      expect(f.controller.send({ kind: "key", key: "a", down: true })).toBe(true);
+    }
+  });
+
+  test("a pointer in screen pixels is never elevated, even with a known screen", async () => {
+    const f = await rig({ covers: () => true });
+    f.controller.setProtected(true);
+    expect(f.controller.send({ kind: "pointer", x: 5, y: 5, down: true })).toBe(false);
+    expect(f.controller.send(click(true))).toBe(true);
   });
 });

@@ -491,6 +491,20 @@ export interface DesktopStreamRelayBridge {
   onMessage?: (handler: (message: unknown) => void) => Promise<() => void> | (() => void);
 }
 
+/**
+ * This computer's elevated-input device key, held by the desktop main process.
+ * The private key never crosses; `signTranscript` accepts only a device session
+ * transcript for an ephemeral key this window was issued.
+ */
+export interface DesktopElevatedViewerBridge {
+  publicKey(): Promise<Uint8Array>;
+  newEphemeral(): Promise<Uint8Array>;
+  signTranscript(transcript: Uint8Array): Promise<Uint8Array>;
+  ecdh(ephemeralPublic: Uint8Array, peerEphemeralPublic: Uint8Array): Promise<Uint8Array>;
+  getPin(computerId: string): Promise<Uint8Array | null>;
+  setPin(computerId: string, serviceKey: Uint8Array): Promise<void>;
+}
+
 /** Presence of the optional Windows elevated input service on this computer. */
 export interface DesktopElevatedInputBridge {
   available(): Promise<{ available: boolean }>;
@@ -1271,6 +1285,8 @@ export interface DesktopHostBridge {
   streamRelay?: DesktopStreamRelayBridge;
   /** COMPAT(elevatedInput): absent on older desktop builds. */
   elevatedInput?: DesktopElevatedInputBridge;
+  /** COMPAT(elevatedInput): this computer as a viewing device. Absent on older builds and in browsers. */
+  elevatedViewer?: DesktopElevatedViewerBridge;
   /** COMPAT(virtualDisplaySetup): older desktop builds omit it. */
   virtualDisplay?: DesktopVirtualDisplayBridge;
   previewRtc?: DesktopPreviewRtcBridge;

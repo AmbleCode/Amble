@@ -40,7 +40,7 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
 - Fallback: when `open` returns anything but `opened` (no pipe, denied, busy),
   the viewer is told and keeps today's protected-window path. With no service
   installed, ordinary input never reaches the elevated code (tested).
-- Viewer: `app/.../remote-app/elevated-input-controller.ts` takes an
+- Viewer controller: `app/.../remote-app/elevated-input-controller.ts` takes an
   `ElevatedDeviceKeyStore` and pins, runs the handshake over those messages, and
   carries key, mouse press and release, wheel and text as sealed frames only
   while the host's `input-protected` notice is true. Pointer moves stay
@@ -50,21 +50,54 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
   `RemotePeer` has optional `sendElevated` / `setElevatedHandler` (the browser
   peer implements them; the phone WebView page does not).
 
+- Desktop viewer signing path: `viewer-ipc.ts` (preload `elevatedViewer`) lets
+  the Amble window use the `safeStorage` device key without the private key
+  crossing. It returns the public key, single-use ephemeral points, an ECDH
+  secret for an ephemeral this same window was issued, and a signature over one
+  shape only: the device session transcript, naming this device's key and an
+  ephemeral this window was issued. It is not a general signing oracle. Pins can
+  be read and written (bounded). The renderer store
+  (`remote-app/desktop-elevated-key-store.ts`) checks every answer's exact size.
+- `whole-desktop/viewer.web.tsx` builds the controller through
+  `elevated-viewer.ts` only when the desktop key bridge exists, the session has
+  the direct channel, and the peer carries elevated messages. Browsers and the
+  phone viewer never get it (no bridge; browsers are not eligible). It is dormant
+  until the host reports a protected window, then sends `elevated-open`; any
+  answer but `opened` leaves ordinary input exactly as it was.
+
+Pointer coordinates (fails closed): the service maps `0..16384` fractions to the
+whole virtual screen, while the viewer's fractions are of the captured surface.
+The host and daemon are untrusted, so the viewer never lets them describe a
+display rectangle. Elevated POINTER events are sent only when `normalized`
+fractions are used and the session's own display list (from the authenticated
+owner connection, not the relay) has exactly one display, which is then the
+whole virtual screen; it is re-read on every event. With more displays, or a
+window source, pointer events stay ordinary input (the protected-window notice
+still applies) and only keys, wheel and text go elevated. If the display set
+changes while a button is held, the session ends so the service releases it.
+Native-side option, not done here: a sealed display rectangle the service
+validates against its own monitor list would make multiple displays work.
+
+Wheel: travel is clamped to 50 notches per axis and a zero event is dropped,
+because the service rejects both; ordinary input has no such cap.
+
+Sealed frames must carry at least one plaintext byte (25 bytes after the type),
+matching the service.
+
 Not wired:
 
-- No screen constructs the controller. The desktop viewer key lives in this
-  process (`device-key-store.ts`, `safeStorage`); the renderer has no IPC to
-  sign with it, and mobile key stores do not exist. `viewer.web.tsx` and
-  `viewer.native.tsx` are unchanged.
+- Enrollment on the viewer. The controller is given no confirmation prompt, so a
+  device with no pinned service key reports "not enrolled" and stays ordinary.
+  There is also an ordering question for the native side: an unknown device is
+  refused straight after its hello, before the service key reaches the viewer,
+  yet `--enroll` asks for the code the viewer shows, which needs both keys.
+- The phone viewer (WebView page and mobile key stores).
 - Settings: the native pipe has no read command. The device list and saved
   levels are in `grants.txt`, written only by administrators and read by the
   `--list` command; the pipe gives a device only its own level in `READY`.
   So `DesktopElevatedInputBridge.devices` and `.request` stay absent and the
   selector stays hidden. A device's own request is its hello, which the service
   records in `pending.txt` for `--enroll`; raising happens only at the computer.
-- Pointer coordinates: the viewer sends `normalized` fractions of the captured
-  surface; the service treats them as fractions of the whole virtual screen.
-  They agree only when the captured display is the whole virtual screen.
 - No level works until the installed acceptance below passes.
 
 Lets an approved viewing device answer Windows prompts that ordinary Amble input
@@ -137,8 +170,8 @@ On a desktop viewer, other programs there can also drive the viewer window.
   implement `ElevatedDeviceKeyStore`.
 - Wire, read against `native/wire.h` and `session.cpp` on the native branch
   (PR 642): the length counts the type byte and the payload, frame types 1 to 6
-  and refusal codes 1 to 5 match, and the plaintext allow-list matches what
-  `elevatedInputCommand` produces. Not yet run against the compiled service.
+  and refusal codes 1 to 5 match, the sealed minimum is 25 on both sides, and
+  the plaintext allow-list matches what `elevatedInputCommand` produces. Not yet run against the compiled service.
 
 ## Setup technique
 

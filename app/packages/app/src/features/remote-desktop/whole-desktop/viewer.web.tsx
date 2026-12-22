@@ -83,6 +83,8 @@ import {
 import { DesktopTrackpad } from "./trackpad";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
+import { createDesktopViewerElevated } from "./elevated-viewer";
+import { getDesktopHost } from "@/desktop/host";
 import { DesktopMouseOptions } from "./input-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
@@ -885,6 +887,9 @@ function DesktopViewerForHost({
   pointerModeRef.current = pointerMode;
   const [draggingOwner, setDraggingOwner] = useState<object | null>(null);
   const [screens, setScreens] = useState<StreamDesktopScreen[]>([]);
+  // Read per input event by elevated input: one display is the whole virtual screen.
+  const screensRef = useRef(screens);
+  screensRef.current = screens;
   const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false);
   const openDisplaySettings = useCallback(() => setDisplaySettingsOpen(true), []);
   const closeDisplaySettings = useCallback(() => setDisplaySettingsOpen(false), []);
@@ -1296,8 +1301,29 @@ function DesktopViewerForHost({
           fail("STREAM_UNAVAILABLE");
           return;
         }
+        // Browser and phone viewers never get this (no desktop key bridge). It stays
+        // dormant until the host reports a protected window.
+        let sendingFallback = false;
+        const elevated = createDesktopViewerElevated({
+          bridge: getDesktopHost()?.elevatedViewer,
+          peer,
+          directInput: session.directInput === true,
+          computerId: serverId,
+          pointerCoversScreen: () => screensRef.current.length === 1,
+          redeliver: (events) => {
+            sendingFallback = true;
+            try {
+              for (const event of events) routeInput(event);
+            } finally {
+              sendingFallback = false;
+            }
+          },
+        });
         peer.setInputProtectedHandler?.((value) => {
-          if (!disposed && currentEffectOwner.current === effectOwner) setInputProtected(value);
+          if (!disposed && currentEffectOwner.current === effectOwner) {
+            setInputProtected(value);
+            elevated?.setProtected(value);
+          }
         });
         // A hidden document is neither measuring nor recovering. Polling then
         // costs nothing and cannot spend the session's recovery budget; the
@@ -1382,6 +1408,7 @@ function DesktopViewerForHost({
         });
         const mapInput = createDesktopInputMapper(() => inputPreferenceRef.current);
         const routeInput = createDesktopInputRoute({
+          elevated: (event) => !sendingFallback && elevated?.take(event) === true,
           direct: (event) =>
             session.directInput === true && peer.sendInput?.(JSON.stringify(event)) === true,
           relay: (event) => client.sendDesktopNativeInput(session.sessionId, event),
@@ -1626,6 +1653,7 @@ function DesktopViewerForHost({
           stopFreshness();
           detachInput();
           attachedStream = null;
+          elevated?.dispose();
           peer.close();
           video.srcObject = null;
           video.remove();

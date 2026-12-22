@@ -55,9 +55,25 @@ describe("elevated pipe codec", () => {
     const sealed = encodeElevatedPipeFrame({
       type: "sealed-input",
       counter: 258,
-      sealed: bytes(16, 0),
+      sealed: bytes(17, 0),
     });
-    expect(Array.from(sealed.slice(0, 5 + 8))).toEqual([25, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 1, 2]);
+    expect(Array.from(sealed.slice(0, 5 + 8))).toEqual([26, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 1, 2]);
+  });
+
+  test("a sealed frame needs at least one plaintext byte, as the native service requires", () => {
+    // counter 8 + tag 16 = 24 is an empty plaintext: the service refuses it, so TS never builds or accepts it.
+    expect(code(() => encodeElevatedPipeFrame({ type: "sealed-input", counter: 1, sealed: bytes(16, 1) }))).toBe(
+      "malformed",
+    );
+    const raw = new Uint8Array(24);
+    raw[7] = 1;
+    expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(6, raw)))).toBe("malformed");
+    const smallest = new Uint8Array(25);
+    smallest[7] = 1;
+    expect(decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(6, smallest))).toMatchObject({
+      type: "sealed-input",
+      counter: 1,
+    });
   });
 
   test("maps level and refusal bytes exactly", () => {

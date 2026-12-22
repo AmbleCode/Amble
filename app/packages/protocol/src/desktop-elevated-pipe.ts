@@ -83,7 +83,8 @@ function payloadAllowed(type: number, length: number): boolean {
     case ELEVATED_FRAME_TYPE.refused:
       return length === 1;
     case ELEVATED_FRAME_TYPE.sealedInput:
-      return length >= 8 + TAG && length <= 8 + MAX_SEALED_PLAINTEXT + TAG;
+      // At least one plaintext byte, as the native service requires (counter + tag + 1).
+      return length >= 8 + TAG + 1 && length <= 8 + MAX_SEALED_PLAINTEXT + TAG;
     default:
       return false;
   }

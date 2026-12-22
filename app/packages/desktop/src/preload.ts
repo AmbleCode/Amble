@@ -275,6 +275,18 @@ const desktopBridge = {
   elevatedInput: {
     available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
   },
+  // Mirrors features/remote-desktop/elevated-input/viewer-ipc.ts; the private key never crosses.
+  elevatedViewer: {
+    publicKey: () => ipcRenderer.invoke("lyre:elevated-viewer:public-key"),
+    newEphemeral: () => ipcRenderer.invoke("lyre:elevated-viewer:ephemeral"),
+    signTranscript: (transcript: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:sign", transcript),
+    ecdh: (own: unknown, peer: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:ecdh", own, peer),
+    getPin: (computerId: unknown) => ipcRenderer.invoke("lyre:elevated-viewer:pin-get", computerId),
+    setPin: (computerId: unknown, serviceKey: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:pin-set", computerId, serviceKey),
+  },
   previewRtc: {
     start: (input: unknown) => ipcRenderer.invoke("lyre:preview-rtc:start", input),
     forward: (message: unknown) => ipcRenderer.invoke("lyre:preview-rtc:forward", message),
