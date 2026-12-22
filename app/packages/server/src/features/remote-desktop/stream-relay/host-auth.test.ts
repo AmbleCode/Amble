@@ -1,6 +1,5 @@
 import { EventEmitter } from "node:events";
 import { randomUUID } from "node:crypto";
-import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
@@ -15,11 +14,12 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { StreamGrants } from "./grants.js";
 import { PrivateStreamRelayHost, createStreamRelayAdmission } from "./host.js";
+import { removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 interface Rig {

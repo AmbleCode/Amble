@@ -320,14 +320,6 @@
               "features/providers/credential-pool/claude-code-lock.test.ts": ["rmSync"],
               "features/providers/credential-pool/seed.test.ts": ["rmSync"],
               "features/providers/provider-keys/usage.test.ts": ["mkdtemp", "rm"],
-              "features/remote-desktop/host-apps/discovery.test.ts": ["mkdtemp", "rm"],
-              "features/remote-desktop/stream-relay/host-auth.test.ts": ["rmSync"],
-              "features/remote-desktop/stream-relay/relay-socket-flow.test.ts": ["rmSync"],
-              "features/remote-desktop/stream-relay/remote-desktop.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-desktop/video-thumbnails/cache.test.ts": ["mkdtemp", "rm"],
               "features/remote-routes/public-links/owner-routes.test.ts": ["mkdtempSync", "rmSync"],
               "features/remote-routes/public-links/public-links.test.ts": ["mkdtempSync", "rmSync"],
               "features/remote-routes/remote-access/access.test.ts": ["mkdtempSync"],
