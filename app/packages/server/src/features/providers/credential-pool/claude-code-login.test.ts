@@ -1,15 +1,6 @@
 // Claude Code's shared sign-in file: it is never half written, a file that cannot be read is not a
 // sign-out, and tokens a refresh already paid for are kept until they can be saved.
-import {
-  existsSync,
-  linkSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -21,6 +12,7 @@ import { poolAccountHome, projectPool, type ProfileStore } from "./projection.js
 import { refreshPoolEntry } from "./refresh.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { seedPool } from "./seed.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const CORRUPT = '{"claudeAiOauth": {"accessTo';
 const FAR = 9e12;
@@ -28,11 +20,11 @@ const FAR = 9e12;
 let dir: string;
 let file: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-claude-login-"));
+  dir = createTempDirSync("pool-claude-login-", { cleanup: "manual" });
   file = path.join(dir, ".claude", ".credentials.json");
   mkdirSync(path.dirname(file), { recursive: true });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function signIn(name: string, expiresAt = FAR): void {
   writeFileSync(

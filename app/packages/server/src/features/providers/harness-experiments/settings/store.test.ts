@@ -1,11 +1,11 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { createHarnessExperimentService } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("execution-host store is bounded, private to the host home, persistent and fails closed on corruption", async () => {
-  const home = await mkdtemp(join(tmpdir(), "amble-harness-store-"));
+  const home = await createTempDir("amble-harness-store-", { cleanup: "manual" });
   const file = join(home, "harness-experiments.json");
   try {
     let service = createHarnessExperimentService(home, async (id) => (id === "p" ? {} : null));
@@ -27,6 +27,6 @@ test("execution-host store is bounded, private to the host home, persistent and 
       service.dispose();
     }
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

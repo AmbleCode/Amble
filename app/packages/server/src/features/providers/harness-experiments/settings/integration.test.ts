@@ -1,5 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
@@ -12,11 +11,12 @@ import { Session } from "../../../../server/session.js";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "../../../../server/authorization/index.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { createHarnessExperimentService } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test.each(["adaptive", "harness2"] as const)(
   "%s human host admission reaches the real managed loop and persists only its bounded report; off stays baseline",
   async (harness) => {
-    const home = await mkdtemp(join(tmpdir(), "amble-harness-integration-"));
+    const home = await createTempDir("amble-harness-integration-", { cleanup: "manual" });
     const cwd = join(home, "project");
     await mkdir(cwd);
     const source = "PRIVATE_FIXTURE_OWNER_SOURCE\n".repeat(240);
@@ -170,7 +170,7 @@ test.each(["adaptive", "harness2"] as const)(
       await manager.flushForShutdown();
       await managed?.close();
       await service.dispose();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   },
 );

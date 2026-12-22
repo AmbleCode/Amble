@@ -317,75 +317,9 @@
               "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
               "features/mobile-viewer/client-preview/access.test.ts": ["mkdtemp"],
               "features/native-builds/connected-build/service.test.ts": ["rm"],
-              "features/providers/connected-cli-agents/find-tools.test.ts": ["mkdtemp", "rm"],
-              "features/providers/connected-cli-agents/service.test.ts": ["mkdtemp", "rm"],
-              "features/providers/credential-pool/account-room.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/claude-code-lock.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/credential-pool/claude-code-login.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/credential-pool/claude-keychain.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/credential-pool/pool.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/projection.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/refresh.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/seed.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/service.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/credential-pool/start-order-room.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/harness-experiments/evaluation/journal.integration.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/harness-experiments/evaluation/journal.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/harness-experiments/settings/integration.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/providers/harness-experiments/settings/store.test.ts": ["mkdtemp", "rm"],
-              "features/providers/opencode-session-migration/session-migration.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/providers/provider-install/host.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/installer-probe-directory.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/providers/provider-install/installer.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/opencode-recognition.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/opencode-v2-native.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/prepare-manifest.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/prepare-prerequisites.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/providers/provider-install/prepare.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/service.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-install/system-runtime.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-instruction-delivery/agy-instructions.real.e2e.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/providers/provider-keys/accounts.test.ts": ["mkdtempSync", "rmSync"],
-              "features/providers/provider-keys/opencode-go-usage.test.ts": ["mkdtemp", "rm"],
+              "features/providers/credential-pool/claude-code-lock.test.ts": ["rmSync"],
+              "features/providers/credential-pool/seed.test.ts": ["rmSync"],
               "features/providers/provider-keys/usage.test.ts": ["mkdtemp", "rm"],
-              "features/providers/provider-setup/initial-defaults.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/providers/provider-setup/installation.test.ts": ["mkdtemp", "rm"],
               "features/queueing/database-recovery/recovery.test.ts": ["mkdtemp", "rm"],
               "features/queueing/host-queue/details.test.ts": ["mkdtemp", "rm"],
               "features/queueing/host-queue/edit-place.delivery.test.ts": ["mkdtemp", "rm"],

@@ -1,13 +1,14 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm, stat } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { stat } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { findExecutableWithoutProbing } from "../../../executable-resolution/executable-resolution.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import { prepareAgyInstructions } from "./agy-instructions.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface RpcMessage {
   id?: number | string;
@@ -164,7 +165,7 @@ describe.skipIf(process.env.LYRE_LIVE_AGY !== "1")(
         },
       );
       const profileArgs = hasProfile ? ["--app_data_dir", "antigravity-lyre"] : [];
-      const cwd = await mkdtemp(join(tmpdir(), "amble-agy-live-history-"));
+      const cwd = await createTempDir("amble-agy-live-history-", { cleanup: "manual" });
       try {
         const codeword = `amblehistory${randomUUID().replaceAll("-", "")}`;
         const prepared = await prepareAgyInstructions({ commandIsNative: true })({
@@ -193,7 +194,7 @@ describe.skipIf(process.env.LYRE_LIVE_AGY !== "1")(
           await prepared.dispose();
         }
       } finally {
-        await rm(cwd, { recursive: true, force: true });
+        await removeTempDir(cwd);
       }
     }, 400_000);
   },

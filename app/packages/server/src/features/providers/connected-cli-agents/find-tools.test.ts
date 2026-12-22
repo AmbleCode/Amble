@@ -1,12 +1,12 @@
-import { mkdtemp, writeFile, access, rm, chmod } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, access, chmod } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { findCliTools, locateCliTool } from "./find-tools.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("CLI executable lookup", () => {
   it("locates an executable on PATH and by literal path without running it", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "amble-cli-lookup-"));
+    const directory = await createTempDir("amble-cli-lookup-", { cleanup: "manual" });
     const previousPath = process.env.PATH;
     const marker = join(directory, "executed");
     const filename = join(
@@ -29,7 +29,7 @@ describe("CLI executable lookup", () => {
       expect(await locateCliTool(directory)).toBe("not-found");
     } finally {
       process.env.PATH = previousPath;
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
   it("bounds IO and reports failed or timed-out lookup as unknown", async () => {

@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProviderPoolRequestSchema } from "@getpaseo/protocol/credential-pool";
@@ -8,12 +7,13 @@ import type { FetchLike, GetLike } from "./oauth.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
 import { CredentialPoolSessionPort } from "./session-port.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-service-"));
+  dir = createTempDirSync("pool-service-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function reply(status: number, body: unknown) {
   return { status, headers: { get: () => null }, text: async () => JSON.stringify(body) };
