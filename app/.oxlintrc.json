@@ -412,7 +412,6 @@
               "server/file-explorer/service.posix.test.ts": ["mkdtemp", "rm"],
               "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
               "server/file-observer/index.test.ts": ["rm"],
-              "server/file-upload/index.test.ts": ["mkdtempSync", "rmSync"],
               "server/hub/provider-policy.real.e2e.test.ts": ["mkdtemp", "rmSync"],
               "server/hub/relationship-controller.test.ts": ["mkdtemp", "rm", "rmSync"],
               "server/hub/relationship-liveness.test.ts": ["mkdtemp", "rm"],
