@@ -12,7 +12,6 @@ f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
 24b954f22b36e9c4828c985a330840af8226d07d0373018f8b52e5b9b7d2970e  app/docs/opencode-global-event-baseline.md
-190900733437d083a7d092f2c24f08e71aa28887e70348a000b101dac5f7be88  app/docs/protocol-compatibility.md
 78761a0ecde0f2d719b91551a9268975ddb80b8716c49e825afd2da7c3b7155d  app/docs/protocol-validation.md
 a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refactors/session-decomposition-plan.md
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
@@ -4260,8 +4259,6 @@ cff0a5281281c60eb361978939c12b7ab27dadece67f54f0fe8b5fba19708775  app/packages/s
 9ef8d4c83f22bb2aba6a6f37339c2c68813c82c666ac3fa7feff0b32871ad856  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-streamed-text-memory.ts
 ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-timeline.ts
 88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
-70be990fe03be3dcb992a6540e43c4bdcb6eb0f0bb2e36645ebcb4ce4d33a6e6  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts
-09142ed41394d61eda475c00eca302772297abcdcd1124b7c681f3941fcbe574  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts
 af1c763b345e68b4e1a93016c613f7c8a6af51e5697f0e94f16065929e4b8564  app/packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts
 eb85da9208659a97fd186c9733a3cacf5cb61f18673a7de9059a323666c1f772  app/packages/server/src/server/agent/providers/opencode/v2/capabilities.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
