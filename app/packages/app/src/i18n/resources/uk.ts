@@ -37,6 +37,7 @@ import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
+import { simulatorsResources } from "./simulators";
 import { cloudUsageResources } from "./cloud-usage";
 import { quickAccessResources } from "./quick-access";
 import { modelCatalogueResources } from "./model-catalogue";
@@ -177,6 +178,7 @@ const ukBase = {
   orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
+  simulators: simulatorsResources.uk,
   cloudUsage: cloudUsageResources.uk,
   quickAccess: quickAccessResources.uk,
   modelCatalogue: modelCatalogueResources.uk,
