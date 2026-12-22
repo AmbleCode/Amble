@@ -2,12 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import {
-  SettingsCard,
-  SettingsDetailRow,
-  SettingsRow,
-  SettingsSection,
-} from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import {
@@ -165,7 +160,7 @@ export function BotApprovalsSheet({
         <SettingsSection title={t("botsSettings.approvalsDefaults")}>
           <SettingsCard>
             {KIND_DEFAULTS.map(([label, hint]) => (
-              <SettingsDetailRow key={label} label={t(label)} hint={t(hint)} />
+              <SettingsRow key={label} label={t(label)} hint={t(hint)} />
             ))}
           </SettingsCard>
         </SettingsSection>

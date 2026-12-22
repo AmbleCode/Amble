@@ -14,6 +14,7 @@ import type {
 import type {
   BotComputerPolicyRequest,
   BotComputerPolicyResult,
+  BotComputerTarget,
 } from "@getpaseo/protocol/bot-computer";
 
 export interface ApprovalsPorts {
@@ -26,8 +27,8 @@ export interface ApprovalsPorts {
 export interface ApprovalsChat {
   botId: string;
   target: BotConnectionTarget;
-  /** The Bot has a computer on this host, so it may hold saved computer answers. */
-  computer: boolean;
+  /** Set when the Bot has a computer on this host, so it may hold saved computer answers. */
+  computer: BotComputerTarget | null;
 }
 
 export type AllowedItem = { key: string; botId: string | null } & (
@@ -42,7 +43,7 @@ export type AllowedItem = { key: string; botId: string | null } & (
     }
   | {
       type: "computer-answer";
-      target: BotConnectionTarget;
+      target: BotComputerTarget;
       id: string;
       name: string;
       kind: "delete" | "send" | "post";
@@ -140,13 +141,13 @@ export async function loadAllowed(
     });
     if (!computer) continue;
     await attempt(async () => {
-      const result = await ports.computer({ action: "policy_read", ...target });
+      const result = await ports.computer({ action: "policy_read", ...computer });
       for (const entry of result.standing ?? [])
         add({
           key: `computer:${entry.id}`,
           botId,
           type: "computer-answer",
-          target,
+          target: computer,
           id: entry.id,
           name: entry.host ? `${entry.verb} · ${entry.host}` : entry.verb,
           kind: entry.kind,

@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { loadAllowed, revokeAllowed, type ApprovalsChat, type ApprovalsPorts } from "./model";
 
 const target = { agentId: "agent", workspaceId: "/w", dotId: "bot" };
-const chats: ApprovalsChat[] = [{ botId: "bot", target, computer: true }];
+const chats: ApprovalsChat[] = [
+  { botId: "bot", target, computer: { serverId: "host", ...target } },
+];
 
 function ports(overrides: Partial<Record<string, unknown>> = {}) {
   const sent: Array<{ action: string }> = [];
