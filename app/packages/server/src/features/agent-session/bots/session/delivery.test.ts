@@ -165,6 +165,7 @@ test.each([false, true])(
       botConnections: false,
       botConnectionsV2: false,
       botAccess: false,
+      botApprovalDefaults: false,
       botResponsibilities: false,
       botSourceRules: false,
       botsWireNames: true,

@@ -169,7 +169,13 @@ export function RoomPane({
           snapPoints={SNAP_POINTS}
           testID="bots-next-room-space"
         >
-          <SpacesPlace data={data} hosts={hosts} notify={notify} openChat={openSpaceChat} />
+          <SpacesPlace
+            data={data}
+            hosts={hosts}
+            notify={notify}
+            openChat={openSpaceChat}
+            leave={closeSpace}
+          />
         </AdaptiveModalSheet>
       ) : null}
     </View>

@@ -352,6 +352,8 @@ export const ru: Readonly<Record<Source, string>> = {
     "Профили недоступны, пока этот компьютер не подключится и не начнёт поддерживать профили Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Пока не удалось сохранить изменения ботов. Черновики сохранены. Повторите чуть позже.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "Исходный разговор недоступен. Снова подключите его компьютер и повторите попытку.",
   "Loading…": "Загрузка…",
   "Unnamed bot": "Бот без имени",
   Back: "Назад",
@@ -682,6 +684,13 @@ export const ru: Readonly<Record<Source, string>> = {
     "Составляет понятное обновление статуса по работе, которой вы поделились.",
   "Researches a question across sources and returns cited findings.":
     "Исследует вопрос по разным источникам и возвращает выводы со ссылками.",
+  "Outside agent": "Внешний агент",
+  "Connected. Create the Bot to use it.": "Подключено. Создайте Bot, чтобы использовать его.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Ссылка просит подключить этот адрес. Пока вы не подтвердите, ничего не отправляется.",
+  "This address is not encrypted.": "Этот адрес не зашифрован.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Подключить внешнего агента может только владелец на обновлённом компьютере.",
   "{0}: keywords": "{0}: ключевые слова",
   "Only when the first message has one. Blank: always.":
     "Только если в первом сообщении есть одно из них. Пусто: всегда.",
