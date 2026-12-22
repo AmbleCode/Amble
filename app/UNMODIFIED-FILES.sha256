@@ -4490,6 +4490,7 @@ d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/s
 e7615d6aba2b455f56e7692c1102650a04a5e5420889440adb287469ccbefd32  app/packages/server/src/server/daemon-e2e/creation-status.e2e.test.ts
 e21e964858e51fb9b6c800f917b746d5c76dd531e180802d34eb96cc3b27ceec  app/packages/server/src/server/daemon-e2e/daemon-shutdown.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
+87788efbd94d4c2ec43ebd0ea4f64244e3270e4405bc562f5ec6782fd89974b8  app/packages/server/src/server/daemon-e2e/frame-compression.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
 410edf7886b6a07eed131ae57b0b30584fd5dda827b0f5696b168d260d18dc0f  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
 f3e73c071879465e8e004b154024f7351dd2377ea93d3753c53d9ac30f7ee1a9  app/packages/server/src/server/daemon-e2e/hoplite-fixture.cjs
