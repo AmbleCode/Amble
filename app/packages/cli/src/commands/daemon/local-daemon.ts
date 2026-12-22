@@ -8,6 +8,7 @@ import {
   resolvePaseoHome,
   readAmbleEnv,
 } from "@getpaseo/server/daemon-control";
+import { sourceLoaderExecArgv } from "@getpaseo/server/source-loader";
 const require = createRequire(import.meta.url);
 export function resolveServerRunnerFromDir(currentDir: string): string | null {
   const packageJsonPath = path.join(currentDir, "package.json");
@@ -61,7 +62,7 @@ export async function launchLocalDaemon(options: {
     return await startDaemonInstance({
       home: resolvePaseoHome({ PASEO_HOME: options.home }),
       command: process.execPath,
-      args: [...(entry.endsWith(".ts") ? ["--import", "tsx"] : []), entry],
+      args: [...sourceLoaderExecArgv(entry), entry],
       env: process.env,
       mode: options.foreground ? "deployment" : "managed",
       // A daemon-only/headless install opts into the local-owner IPC listener with

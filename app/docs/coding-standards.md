@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Coding Standards
 
 The core instinct: AI-generated code hedges — it covers every case, layers over instead of cutting in, scatters uncertainty everywhere, wraps in case. A senior engineer commits — to a shape, a boundary, a name, a happy path, a type — and lets everything else fall into place. Every rule below catches a different form of indecision.
@@ -73,6 +75,12 @@ For testing rules, see [testing.md](testing.md).
 - Centralize policy. The same discriminator (`plan`, `provider`, `kind`, `status`) branched in 3+ files → policy table, not another `else if` per case.
 - New features get a home before implementation. A feature smeared across 5 shared files is the same slop as a flat-peer namespace.
 - Don't drop new files at the nearest root just because placement is unclear — say so and ask.
+
+## Lucide icons
+
+Import one icon per statement from its file: `import Check from "lucide-react-native/icons/check"`. Import `LucideProvider` from `lucide-react-native/context`; the package does not export that path, so `patches/lucide-react-native+*.patch` adds it. The bare `lucide-react-native` barrel evaluates all 1,858 icons and puts them in the web entry chunk, so lint bans it (type imports such as `LucideIcon` are fine).
+
+Plugins name icons as strings, so `plugins/lucide-catalog` answers "is this a Lucide name" from a generated name list and loads the barrel with `import()` when a plugin icon is first drawn. After upgrading `lucide-react-native`, run `npm run generate:lucide-icon-names --workspace=@getpaseo/app`; `names.test.ts` fails until you do.
 
 ## Refactoring is a bolt-on test
 

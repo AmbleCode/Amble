@@ -47,6 +47,7 @@ export {
   isSameDaemonInstance,
   readDaemonConfigSummary,
   readDaemonInstance,
+  readLocalCredentialForTarget,
   resolvePaseoHome,
   waitForDaemonReady,
   type DaemonConfigSummary,

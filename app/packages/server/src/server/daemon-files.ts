@@ -20,6 +20,7 @@ import { withWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 // Keep persisted-config schemas, daemon bootstrap, and terminal-worker reaping out of this graph.
 export { resolvePaseoHome } from "./paseo-home.js";
 export { ensurePrivateDirectory } from "./private-files.js";
+export { readLocalCredential, readLocalCredentialForTarget } from "./local-credential.js";
 export {
   isSamePidLock as isSameDaemonInstance,
   type PidLockInfo as DaemonInstance,

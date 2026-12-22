@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Agent stream disclosures
 
 Expanding or collapsing something in the chat timeline (a turn's summary line, a tool-call group,
@@ -98,7 +100,15 @@ The keyboard never changes the list's size, padding or offset. `KeyboardTranslat
 and the composer together on the UI thread, and the composer viewport clips the top of the list
 while the keyboard is open. Do not add a keyboard-sized inset to keep that content reachable: it can
 only commit after the motion, and while detached or holding nothing corrects for it, so every row
-jumps by the keyboard height after the keyboard settles.
+jumps by the keyboard height after the keyboard settles. A flick toward the clipped end closes the
+keyboard instead (`useFlickKeyboardDismiss`), and the whole list is in view again.
+
+The phone command center's results are inverted, so their clipped end is the far end, and a
+reservation there moves no row: the offset counts from the near end. `KeyboardLiftReservation`
+(`packages/app/src/keyboard/shift`) sits at that end, sized to the lift every frame, so every row
+scrolls into view. As it shrinks, the scroll view clamps the offset in the same layout pass, so
+far-end rows hold at the top edge. Do not clamp with `scrollTo` instead: on Android a scroll command
+lands a frame after the transform it follows, and the rows dip by the keyboard's first step.
 
 ### The hold
 

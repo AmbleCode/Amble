@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
 export const routeSchema = z.discriminatedUnion("store", [
@@ -7,13 +8,6 @@ export const routeSchema = z.discriminatedUnion("store", [
       store: z.literal("opencode-db"),
       path: z.string().min(1),
       credentialId: z.string().min(1),
-    })
-    .strict(),
-  z
-    .object({
-      store: z.literal("omp"),
-      path: z.string().min(1),
-      credentialId: z.number().int().positive(),
     })
     .strict(),
 ]);

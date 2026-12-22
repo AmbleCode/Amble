@@ -15,6 +15,7 @@ const entries = {
   "./server/usage": "server",
   "./server/acp": "server",
   "./internal/lifecycle": "server",
+  "./internal/process-backend": "server",
   "./internal/windows-command": "server",
   "./client": "client",
   "./client/host": "client",
@@ -646,21 +647,48 @@ describe("plugin agent tools SDK boundary", () => {
     expect(
       typeErrors(`
       import { z } from "zod";
-      import { defineAgentTool, type PluginServerContext, type AgentToolResult, type AgentToolContext, type AgentToolDefinition } from "@getpaseo/plugin/server";
+      import {
+        defineAgentTool,
+        type PluginServerContext,
+        type PluginSessionOpenCapabilities,
+        type AgentToolResult,
+        type AgentToolContext,
+        type AgentToolDefinition,
+      } from "@getpaseo/plugin/server";
       const tool: AgentToolDefinition = defineAgentTool({
         name: "create_issue",
         description: "Create an issue",
         input: z.object({ title: z.string(), count: z.string().transform(Number) }),
-        async execute(input, { agent, paseo, signal }) {
+        async execute(input, { agent, paseo, notifications, signal }) {
           const count: number = input.count;
           // @ts-expect-error input is inferred from the schema
           input.missing;
+          await notifications.send({
+            title: "Issue created",
+            body: input.title,
+            open: { type: "agent", agentId: agent.id },
+          });
           return { text: agent.id + input.title, structuredContent: { count } };
         },
       });
       export default function contribute(server: PluginServerContext) {
         server.addHook("agent.open.before", async ({ request }) => {
           const title: string | null = request.title;
+          const capabilities: PluginSessionOpenCapabilities = request.capabilities;
+          const toolsCap: boolean = capabilities.tools;
+          const disabled: readonly string[] = capabilities.disabledTools;
+          const promptCap: boolean = capabilities.appendSystemPrompt;
+          const mcpCap: boolean = capabilities.mcpServers;
+          void toolsCap;
+          void disabled;
+          void promptCap;
+          void mcpCap;
+          // @ts-expect-error capabilities is read-only
+          request.capabilities = capabilities;
+          // @ts-expect-error capabilities fields are read-only
+          request.capabilities.tools = false;
+          // @ts-expect-error disabledTools is read-only
+          request.capabilities.disabledTools.push("list_agents");
           // @ts-expect-error labels are read-only
           request.labels.x = "changed";
           if (request.labels.x !== "y") return;
@@ -673,7 +701,7 @@ describe("plugin agent tools SDK boundary", () => {
         server.addHook("agent.open.before", async ({ request }) => {
           const background: boolean = request.background;
           if (background) return;
-          // A hook written before background and metadata returns its own object without them.
+          // A hook written before background, metadata, and capabilities returns its own object without them.
           return {
             agentId: request.agentId, workspaceId: request.workspaceId, provider: request.provider,
             cwd: request.cwd, reason: request.reason, purpose: request.purpose, title: request.title,
@@ -692,7 +720,7 @@ describe("lifecycle hook SDK types", () => {
   it("infers payloads and replacement requests and requires async handlers and new names", () => {
     expect(
       typeErrors(`
-      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap } from "@getpaseo/plugin/server";
+      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap, PluginArchiveWarning } from "@getpaseo/plugin/server";
       import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
       export default function contribute(server: PluginServerContext) {
         server.addHook("worktree.create.before", async ({ request }) => {
@@ -739,6 +767,17 @@ describe("lifecycle hook SDK types", () => {
           // @ts-expect-error Trust status is read-only.
           workspace.untrusted = false;
         });
+        server.addHook("workspace.archive.before", async ({ workspace }, { signal }) => {
+          const cwd: string = workspace.cwd;
+          if (signal.aborted || cwd === "/") return;
+          const warning: PluginArchiveWarning = { message: "Preview is live.", code: "preview.live" };
+          return { warnings: [warning] };
+        });
+        server.addHook("workspace.archive.before", async () => {});
+        // @ts-expect-error A warning needs a message.
+        server.addHook("workspace.archive.before", async () => ({ warnings: [{ code: "preview.live" }] }));
+        // @ts-expect-error The archive check reports warnings; it has no request to replace.
+        server.addHook("workspace.archive.before", async ({ request }) => request);
         server.addHook("workspace.create.before", async ({ request }) => ({ ...request, title: "Changed" }));
         server.addHook("workspace.create.before", async () => {});
         server.addHook("agent.open.before", async () => {});
@@ -811,6 +850,40 @@ describe("lifecycle hook SDK types", () => {
         server.on("agent.turn_ended", () => {});
         return () => {};
       }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("workspace archive SDK boundary", () => {
+  it("archives with options, reports warnings, and keeps the positional request id", () => {
+    expect(
+      typeErrors(`
+      import type { PaseoApi, PaseoArchiveWarning, PaseoWorkspaceArchiveResult } from "@getpaseo/client";
+      async function archive(paseo: PaseoApi, forwardedRequestId?: string) {
+        const result: PaseoWorkspaceArchiveResult = await paseo.workspaces.archive("wks", {
+          force: true,
+          requestId: "archive-1",
+        });
+        const warnings: PaseoArchiveWarning[] | undefined = result.warnings;
+        const message: string | undefined = warnings?.[0]?.message;
+        const plugin: { id: string; name: string } | undefined = warnings?.[0]?.plugin;
+        await paseo.workspaces.archive("wks");
+        await paseo.workspaces.archive("wks", {});
+        await paseo.workspaces.ref("wks").archive({ force: true });
+        // Deprecated: a positional request id keeps compiling.
+        await paseo.workspaces.archive("wks", "archive-2");
+        await paseo.workspaces.ref("wks").archive("archive-3");
+        // Deprecated: an optional request id forwarded from a caller keeps compiling.
+        await paseo.workspaces.archive("wks", forwardedRequestId);
+        await paseo.workspaces.ref("wks").archive(forwardedRequestId);
+        await paseo.workspaces.ref("wks").archive();
+        // @ts-expect-error force is a boolean
+        await paseo.workspaces.archive("wks", { force: "yes" });
+        void message;
+        void plugin;
+      }
+      void archive;
     `),
     ).toEqual([]);
   });
@@ -911,6 +984,21 @@ describe("plugin subscription SDK boundary", () => {
 });
 
 describe("sidebar data SDK boundary", () => {
+  it("keeps a project's kind non-null while a workspace may have no project", () => {
+    expect(
+      typeErrors(`
+      import type { PluginProjectSnapshot, PluginWorkspaceSnapshot } from "@getpaseo/plugin";
+      function read(project: PluginProjectSnapshot, workspace: PluginWorkspaceSnapshot) {
+        const kind: "git" | "non_git" | "directory" = project.kind;
+        const workspaceProjectKind: PluginProjectSnapshot["kind"] | null = workspace.projectKind;
+        // @ts-expect-error a project always has a kind
+        const missing: PluginProjectSnapshot["kind"] = null;
+        void kind; void workspaceProjectKind; void missing;
+      }
+    `),
+    ).toEqual([]);
+  });
+
   it("accepts references and preserves string-id panel consumers", () => {
     expect(
       typeErrors(`
@@ -920,6 +1008,15 @@ describe("sidebar data SDK boundary", () => {
         const snapshot: PluginWorkspaceSnapshot | null = useWorkspace(workspace);
         const workspaceIssues: unknown = snapshot?.metadata.issues;
         void workspaceIssues;
+        if (snapshot) {
+          const owner: ProjectRef | null = snapshot.project;
+          const projectFields: [string | null, string | null, string | null, "git" | "non_git" | "directory" | null] = [snapshot.projectId, snapshot.projectDisplayName, snapshot.projectRootPath, snapshot.projectKind];
+          // @ts-expect-error a workspace may belong to no project
+          const projectKey: string = snapshot.project.key;
+          void owner; void projectFields; void projectKey;
+        }
+        const ownedBy: readonly WorkspaceRef[] = useWorkspaces({ where: item => item.project?.key === "project-key" });
+        void ownedBy;
         const title: string | null = useWorkspace("workspace", item => item.name);
         const status = useAgent(agent, item => ({ status: item.status }), (a, b) => a?.status === b?.status);
         const agentSnapshot = useAgent(agent);
@@ -1238,6 +1335,169 @@ describe("provider icon SDK boundary", () => {
   });
 });
 
+describe("agent chat SDK boundary", () => {
+  it("exposes AgentChat and its props from client UI", () => {
+    expect(
+      typeErrors(`
+      import type { PluginClientContext, PluginScreenProps } from "@getpaseo/plugin/client";
+      import {
+        AgentChat,
+        type AgentChatComposer,
+        type AgentChatProps,
+      } from "@getpaseo/plugin/client/ui";
+
+      const plain: AgentChatComposer = { controls: "none", placeholder: "Message this agent" };
+
+      function Screen({ host, params }: PluginScreenProps) {
+        const props: AgentChatProps = { agentId: params.agentId ?? "", hostId: host.id };
+        return (
+          <>
+            <AgentChat {...props} />
+            <AgentChat agentId="agent-1" composer={plain} />
+            <AgentChat agentId="agent-1" composer={{ controls: "all" }} />
+            <AgentChat agentId="agent-1" composer={false} testID="chat" />
+            {/* @ts-expect-error agentId is required */}
+            <AgentChat hostId={host.id} />
+            {/* @ts-expect-error composer is false or options, never true */}
+            <AgentChat agentId="agent-1" composer={true} />
+            {/* @ts-expect-error controls is "all" or "none" */}
+            <AgentChat agentId="agent-1" composer={{ controls: "some" }} />
+          </>
+        );
+      }
+
+      export default function contribute(client: PluginClientContext) {
+        client.addScreen({ id: "main", title: "Main", Component: Screen });
+        return () => {};
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("ACP session observer SDK boundary", () => {
+  it("exposes createSessionObserver and AcpSessionObserver types without breaking root invariants", () => {
+    expect(
+      typeErrors(`
+      import {
+        runAcpProvider,
+        type AcpSessionObserver,
+        type AcpSessionObserverContext,
+        type AcpSessionObserverEvent,
+        type AcpTransformer,
+      } from "@getpaseo/plugin/server/acp";
+
+      const transformer: AcpTransformer = {
+        createSessionObserver(context: AcpSessionObserverContext): AcpSessionObserver {
+          const childOpened: AcpSessionObserverEvent = {
+            type: "session.opened",
+            sessionId: "child-1",
+            parentSessionId: context.sessionId,
+            toolCallId: "call-1",
+            capabilities: [],
+            restoration: "parent",
+            cwd: context.cwd,
+            title: context.nativeSessionId,
+          };
+          context.emit(childOpened);
+          // @ts-expect-error observer session.opened must set restoration: "parent"
+          context.emit({ type: "session.opened", sessionId: "c", parentSessionId: context.sessionId, capabilities: [], restoration: "core", cwd: context.cwd });
+          // @ts-expect-error observer session.opened requires parentSessionId
+          context.emit({ type: "session.opened", sessionId: "c", capabilities: [], restoration: "parent", cwd: context.cwd });
+          return {
+            onToolCall(snapshot) {
+              void snapshot.id;
+            },
+            onTurnEnd(outcome) {
+              void outcome.state;
+            },
+            async onReady() {},
+            async onClose() {},
+          };
+        },
+      };
+
+      void runAcpProvider({
+        id: "acp-subsession",
+        label: "ACP Subsession",
+        command: ["agent", "acp"],
+        transformers: [transformer],
+      });
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("ACP transformer SDK boundary", () => {
+  it("types toolCallTimeline returning an AcpToolCallTimelineResult or undefined", () => {
+    expect(
+      typeErrors(`
+      import type {
+        AcpToolCallContext,
+        AcpToolCallSnapshot,
+        AcpToolCallTimelineResult,
+        AcpTransformer,
+      } from "@getpaseo/plugin/server/acp";
+
+      function mapSteps(
+        call: AcpToolCallSnapshot,
+        context: AcpToolCallContext,
+      ): AcpToolCallTimelineResult | undefined {
+        if (call.name !== "update_steps") return undefined;
+        if (call.status === "in_progress" && context.previous === undefined) return { items: [] };
+        return {
+          items: [
+            {
+              type: "todo",
+              id: "acp-plan",
+              items: [{ text: call.title, completed: call.status === "completed" }],
+            },
+          ],
+        };
+      }
+
+      const valid: AcpTransformer = {
+        toolCallTimeline: mapSteps,
+      };
+
+      const invalidBareItem: AcpTransformer = {
+        // @ts-expect-error toolCallTimeline must return { items } or undefined, not a bare item
+        toolCallTimeline() {
+          return {
+            type: "todo",
+            id: "acp-plan",
+            items: [{ text: "Step", completed: false }],
+          };
+        },
+      };
+
+      const invalidBareArray: AcpTransformer = {
+        // @ts-expect-error toolCallTimeline must return { items } or undefined, not a bare array
+        toolCallTimeline() {
+          return [];
+        },
+      };
+
+      const invalidItem: AcpTransformer = {
+        // @ts-expect-error toolCallTimeline items must be ProviderTimelineItem
+        toolCallTimeline() {
+          return { items: [{ type: "not_a_timeline_item" }] };
+        },
+      };
+
+      const invalidPrimitive: AcpTransformer = {
+        // @ts-expect-error toolCallTimeline cannot return a primitive
+        toolCallTimeline() {
+          return 42;
+        },
+      };
+
+      void [valid, invalidBareItem, invalidBareArray, invalidItem, invalidPrimitive];
+    `),
+    ).toEqual([]);
+  });
+});
+
 describe("composer pill item SDK boundary", () => {
   it("types addComposerPillItem, PluginComposerPillItemProps, and ComposerPill", () => {
     expect(
@@ -1386,6 +1646,116 @@ describe("HtmlFrame SDK boundary", () => {
   });
 });
 
+describe("plugin actions and shortcuts SDK boundary", () => {
+  it("lets a plugin add actions and keybindings, handle them in scopes, and show their keys", () => {
+    expect(
+      typeErrors(`
+      import {
+        useActionHandler,
+        useActionScope,
+        type PluginActionContribution,
+        type PluginActionEvent,
+        type PluginActionScope,
+        type PluginClientContext,
+        type PluginCommandCenterActionItem,
+        type PluginCommandCenterItemContribution,
+        type PluginKeybindingContribution,
+        type PluginWorkspacePanelProps,
+      } from "@getpaseo/plugin/client";
+      import { Shortcut, type ShortcutProps } from "@getpaseo/plugin/client/ui";
+      import { useState } from "react";
+      import { Pressable, Text, TextInput, View } from "react-native";
+
+      function DecisionList({ active }: { active: boolean }) {
+        const [index, setIndex] = useState(0);
+        const scope: PluginActionScope | null = useActionScope("list", { active });
+        useActionHandler("decision.next", (event: PluginActionEvent) => {
+          if (event.action !== "decision.next") return { handled: false };
+          setIndex(index + 1);
+        }, { scope });
+        return <TextInput placeholder={String(index)} />;
+      }
+
+      function DecisionPanel({ theme }: PluginWorkspacePanelProps) {
+        const [canSubmit] = useState(true);
+        useActionScope("decision");
+        useActionHandler("decision.submit", async () => {}, { enabled: canSubmit });
+        const badge: ShortcutProps = { action: "decision.submit" };
+        return (
+          <View>
+            <DecisionList active />
+            <Pressable onPress={() => {}}>
+              <Text style={{ color: theme.colors.foreground }}>Submit</Text>
+              <Shortcut {...badge} />
+            </Pressable>
+          </View>
+        );
+      }
+
+      export default function contribute(client: PluginClientContext) {
+        const open: PluginActionContribution = {
+          id: "open",
+          title: "Open Inbox",
+          icon: "Inbox",
+          context: "global",
+          run: ({ openScreen }) => openScreen({ screenId: "inbox" }),
+        };
+        const removers: Array<() => void> = [
+          client.addAction(open),
+          client.addAction({ id: "decision.next", title: "Next decision", context: "global" }),
+          client.addAction({
+            id: "decision.submit",
+            title: "Submit decision",
+            context: "workspace",
+            async run({ workspace, workspaceLayout }) {
+              workspaceLayout.open({ panelId: workspace.id });
+            },
+          }),
+          client.addAction({
+            id: "agent.summarize",
+            title: "Summarize agent",
+            context: "agent",
+            run: ({ agent }) => void agent.id,
+          }),
+        ];
+        const binding: PluginKeybindingContribution = { action: "open", combo: "Mod+Shift+I" };
+        const row: PluginCommandCenterActionItem = { id: "next", action: "decision.next" };
+        // Items written before action rows keep their title.
+        const command: PluginCommandCenterItemContribution = {
+          id: "legacy",
+          title: " Legacy ",
+          icon: "Inbox",
+          context: "global",
+          onSelect() {},
+        };
+        void command.title.trim();
+        removers.push(
+          client.addKeybinding(binding),
+          client.addKeybinding({ action: "decision.next", combo: "J", when: { scope: "list" } }),
+          client.addKeybinding({ id: "decision.next-arrow", action: "decision.next", combo: "ArrowDown", when: { scope: "list" } }),
+          client.addCommandCenterItem({ id: "open-inbox", action: "open", keywords: ["decisions"] }),
+          client.addCommandCenterItem(row),
+          client.addWorkspacePanel({ id: "decisions", title: "Decisions", icon: "Inbox", Component: DecisionPanel }),
+        );
+        // @ts-expect-error a global action's run receives no workspace
+        client.addAction({ id: "bad", title: "Bad", context: "global", run: ({ workspace }) => void workspace });
+        // @ts-expect-error an action declares where it runs
+        client.addAction({ id: "no-context", title: "No context" });
+        // @ts-expect-error a keybinding names the action it runs
+        client.addKeybinding({ combo: "K" });
+        // @ts-expect-error SDK v1 bindings take only a scope condition
+        client.addKeybinding({ action: "open", combo: "K", when: { editable: false } });
+        // @ts-expect-error Shortcut names an action
+        void (<Shortcut />);
+        return () => {
+          for (const remove of removers) remove();
+        };
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
 describe("plugin chat footer item SDK boundary", () => {
   it("exposes addChatFooterItem with identity, host props, and openScreen", () => {
     expect(
@@ -1431,6 +1801,283 @@ describe("plugin chat footer item SDK boundary", () => {
         // @ts-expect-error Component is required
         client.addChatFooterItem({ id: "missing-component" });
         return remove;
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("sidebarView controller SDK boundary", () => {
+  it("types scoped client.sidebarView controller methods and cleanup", () => {
+    expect(
+      typeErrors(`
+      import type { PluginCleanup } from "@getpaseo/plugin";
+      import type {
+        PluginClientContext,
+        PluginSidebarViewController,
+      } from "@getpaseo/plugin/client";
+
+      export default function contribute(client: PluginClientContext) {
+        const controller: PluginSidebarViewController = client.sidebarView;
+        const active: boolean = controller.isActive("agents");
+        const selected: Promise<void> = controller.select("agents");
+        const restored: Promise<void> = controller.selectDefault();
+        const toggled: Promise<void> = controller.toggle("agents");
+        const unsubscribe: PluginCleanup = controller.subscribe(() => {});
+        void [active, selected, restored, toggled];
+        // @ts-expect-error sidebarView is readonly
+        client.sidebarView = controller;
+        // @ts-expect-error selectDefault takes no arguments
+        void controller.selectDefault("agents");
+        return () => {
+          unsubscribe();
+        };
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("theme fontSize SDK boundary", () => {
+  it("exposes PluginFontSizes and optional theme.fontSize matching PluginTheme", () => {
+    expect(
+      typeErrors(`
+      import type { PluginFontSizes, PluginTheme } from "@getpaseo/plugin";
+      import type { PluginClientContext, PluginScreenProps, PluginSidebarViewProps } from "@getpaseo/plugin/client";
+
+      function readSizes(theme: PluginTheme): number {
+        const fontSize: PluginFontSizes | undefined = theme.fontSize;
+        if (!fontSize) return 14;
+        const sum =
+          fontSize.sm +
+          fontSize.base +
+          fontSize.lg +
+          fontSize.xl +
+          fontSize["2xl"] +
+          fontSize["3xl"] +
+          fontSize["4xl"] +
+          fontSize.content +
+          fontSize.code;
+        // @ts-expect-error fontSize tokens are readonly
+        fontSize.base = 20;
+        // @ts-expect-error xs is not part of PluginFontSizes
+        void fontSize.xs;
+        return sum;
+      }
+
+      function Screen({ theme }: PluginScreenProps) {
+        void readSizes(theme);
+        return null;
+      }
+
+      function Sidebar({ theme }: PluginSidebarViewProps) {
+        void readSizes(theme);
+        return null;
+      }
+
+      export default function contribute(client: PluginClientContext) {
+        client.addScreen({ id: "main", title: "Main", Component: Screen });
+        client.addSidebarView({ id: "view", title: "View", Component: Sidebar });
+        return () => {};
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("project icon SDK boundary", () => {
+  it("exposes ProjectIcon and ProjectIconProps from client UI", () => {
+    expect(
+      typeErrors(`
+      import type { PluginClientContext, PluginSidebarViewProps, ProjectRef } from "@getpaseo/plugin/client";
+      import { ProjectIcon, type ProjectIconProps } from "@getpaseo/plugin/client/ui";
+
+      function Sidebar({ navigation }: PluginSidebarViewProps) {
+        const project: ProjectRef = {
+          kind: "project",
+          key: '["host-a","proj-1"]',
+          hostId: "host-a",
+          id: "proj-1",
+        };
+        const fullProps: ProjectIconProps = {
+          project,
+          size: 20,
+          displayName: "Demo",
+          testID: "demo-project-icon",
+        };
+        return (
+          <>
+            <ProjectIcon project={project} />
+            <ProjectIcon {...fullProps} />
+            {/* @ts-expect-error project is required */}
+            <ProjectIcon size={16} />
+            {/* @ts-expect-error project must be a ProjectRef */}
+            <ProjectIcon project="proj-1" />
+          </>
+        );
+      }
+
+      export default function contribute(client: PluginClientContext) {
+        void navigationRefCheck;
+        client.addSidebarView({ id: "projects", title: "Projects", Component: Sidebar });
+        return () => {};
+      }
+      function navigationRefCheck() {}
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("usage source SDK boundary", () => {
+  it("accepts UsageSourceRegistration with and without optional locatorEnvKeys", () => {
+    expect(
+      typeErrors(`
+      import { z } from "zod";
+      import type { PluginServerContext } from "@getpaseo/plugin/server";
+      import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+
+      export default function contribute(server: PluginServerContext) {
+        const legacy: UsageSourceRegistration = {
+          id: "legacy-usage",
+          label: "Legacy",
+          providers: ["acme"],
+          input: z.object({}),
+          discover: async () => [],
+          fetch: async () => ({ status: "available", windows: [] }),
+        };
+        server.registerUsageSource(legacy);
+        server.registerUsageSource({
+          id: "declared-usage",
+          label: "Declared",
+          provider: "acme",
+          providers: ["acme"],
+          locatorEnvKeys: ["ACME_CONFIG_DIR"] as const,
+          input: z.object({}),
+          discover: async () => [],
+          fetch: async () => ({ status: "available", windows: [] }),
+        });
+        server.registerUsageSource({
+          id: "bad-locator-keys",
+          label: "Bad",
+          // @ts-expect-error locatorEnvKeys must be string[]
+          locatorEnvKeys: [123],
+          input: z.object({}),
+          discover: async () => [],
+          fetch: async () => ({ status: "available", windows: [] }),
+        });
+        return () => {};
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("sidebar footer icon SDK boundary", () => {
+  it("requires addSidebarFooterIcon and types SidebarFooterIcon with PluginIcon, label, and badge tone", () => {
+    expect(
+      typeErrors(`
+      import type {
+        PluginClientContext,
+        PluginIconProps,
+        PluginSidebarItemProps,
+      } from "@getpaseo/plugin/client";
+      import {
+        SidebarFooterIcon,
+        type SidebarFooterIconBadge,
+        type SidebarFooterIconBadgeTone,
+        type SidebarFooterIconProps,
+      } from "@getpaseo/plugin/client/ui";
+
+      function CustomGlyph({ size, color }: PluginIconProps) {
+        void [size, color];
+        return null;
+      }
+
+      function InboxIcon({ currentScreen, openScreen }: PluginSidebarItemProps) {
+        const tone: SidebarFooterIconBadgeTone = "warning";
+        const badge: SidebarFooterIconBadge = { text: "3", tone };
+        const fullProps: SidebarFooterIconProps = {
+          icon: "Inbox",
+          label: "Review queue",
+          active: currentScreen?.screenId === "inbox",
+          badge,
+          onPress: () => openScreen({ screenId: "inbox" }),
+        };
+        return <SidebarFooterIcon {...fullProps} />;
+      }
+
+      function SvgAlertIcon({ openPopover }: PluginSidebarItemProps) {
+        return (
+          <SidebarFooterIcon
+            icon={{ svg: '<svg viewBox="0 0 24 24"></svg>' }}
+            badge={{ text: "!", tone: "danger", accessibilityLabel: "1 error" }}
+            onPress={() => openPopover(() => null)}
+          />
+        );
+      }
+
+      function CustomGlyphIcon() {
+        return (
+          <SidebarFooterIcon
+            icon={CustomGlyph}
+            badge={{ text: "2", tone: "default" }}
+            onPress={() => {}}
+          />
+        );
+      }
+
+      function AccentBellIcon() {
+        return (
+          <SidebarFooterIcon
+            icon="Bell"
+            badge={{ text: "1", tone: "accent" }}
+            onPress={() => {}}
+          />
+        );
+      }
+
+      function InvalidFooterIcons() {
+        return (
+          <>
+            {/* @ts-expect-error invalid badge tone */}
+            <SidebarFooterIcon icon="Bell" badge={{ text: "1", tone: "info" }} onPress={() => {}} />
+            {/* @ts-expect-error icon is required */}
+            <SidebarFooterIcon onPress={() => {}} />
+            {/* @ts-expect-error onPress is required */}
+            <SidebarFooterIcon icon="Bell" />
+          </>
+        );
+      }
+      void InvalidFooterIcons;
+
+      export default function contribute(client: PluginClientContext) {
+        // Required on PluginClientContext (must be directly callable without optional chaining).
+        const stopInbox = client.addSidebarFooterIcon({
+          id: "inbox",
+          title: "Inbox",
+          Component: InboxIcon,
+        });
+        const stopSvg = client.addSidebarFooterIcon({
+          id: "svg-alert",
+          title: "Alert",
+          Component: SvgAlertIcon,
+        });
+        const stopCustom = client.addSidebarFooterIcon({
+          id: "custom-glyph",
+          title: "Custom",
+          Component: CustomGlyphIcon,
+        });
+        const stopBell = client.addSidebarFooterIcon({
+          id: "bell",
+          title: "Bell",
+          Component: AccentBellIcon,
+        });
+        return () => {
+          stopBell();
+          stopCustom();
+          stopSvg();
+          stopInbox();
+        };
       }
     `),
     ).toEqual([]);

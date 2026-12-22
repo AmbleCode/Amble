@@ -51,6 +51,7 @@ function readWindowChromeMode(): DesktopWindowChromeMode {
 }
 
 interface AttachedBrowserRegistration {
+  partition: string;
   browserId: string;
   serverId: string;
   workspaceId: string;
@@ -550,8 +551,15 @@ const desktopBridge = {
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
-    clearProfile: (legacyBrowserIds: string[], hostServerIds?: string[]) =>
-      ipcRenderer.invoke("paseo:browser:clear-profile", legacyBrowserIds, hostServerIds),
+    clearProfile: (
+      input?: string[] | { slug?: string; legacyBrowserIds?: string[]; hostServerIds?: string[] },
+      hostServerIds?: string[],
+    ) =>
+      ipcRenderer.invoke(
+        "paseo:browser:clear-profile",
+        // Amble's settings page passes the two lists positionally.
+        Array.isArray(input) ? { legacyBrowserIds: input, hostServerIds } : input,
+      ),
     ensureHostProxy: (input: BrowserProxyEnsureInput) =>
       ipcRenderer.invoke(
         "paseo:browser-proxy:ensure-host",

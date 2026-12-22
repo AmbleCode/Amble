@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import { resolveCallerAgentId } from "../../utils/caller-agent.js";
@@ -122,7 +123,46 @@ function buildWorktreeWorkspaceSource(options: WorkspaceCreateOptions, path: str
   }
 }
 
+function buildManagedWorkspaceSource(options: WorkspaceCreateOptions) {
+  assertOptionsAbsent([options.path], "--path cannot be set with --isolation managed");
+  assertOptionsAbsent([options.project], "--project cannot be set with --isolation managed");
+  assertOptionsAbsent(
+    [
+      options.mode,
+      options.worktreeSlug,
+      options.newBranch,
+      options.base,
+      options.branch,
+      options.prNumber,
+      options.forge,
+    ],
+    "Worktree options require --isolation worktree",
+  );
+  return { kind: "managed_directory" as const };
+}
+
 export function buildWorkspaceSource(options: WorkspaceCreateOptions) {
+  if (options.isolation === "managed") {
+    return buildManagedWorkspaceSource(options);
+  }
+  if (options.isolation === undefined) {
+    if (
+      options.path !== undefined ||
+      options.project !== undefined ||
+      options.mode !== undefined ||
+      options.worktreeSlug !== undefined ||
+      options.newBranch !== undefined ||
+      options.base !== undefined ||
+      options.branch !== undefined ||
+      options.prNumber !== undefined ||
+      options.forge !== undefined
+    ) {
+      throw new Error(
+        "--isolation <local|worktree|managed> is required when specifying path, project, or worktree options",
+      );
+    }
+    return buildManagedWorkspaceSource(options);
+  }
   const callerPath =
     options.path === undefined ? undefined : resolveCallerPath(options.path, options.daemonTarget);
   if (options.isolation === "local") {

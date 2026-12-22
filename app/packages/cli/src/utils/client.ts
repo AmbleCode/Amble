@@ -6,19 +6,16 @@ import {
   type DaemonClient,
 } from "@getpaseo/client/node/lean";
 import type { HelloClientInfo, HelloClientPlatform } from "@getpaseo/protocol/daemon-clients";
+import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import {
   waitForDaemonReady,
   resolvePaseoHome,
   type DaemonInstance,
+  readLocalCredential,
   readLocalCredentialForTarget,
 } from "@getpaseo/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
 export type { DaemonTarget } from "./daemon-target.js";
-import {
-  buildDaemonWebSocketUrl,
-  normalizeHostPort,
-  parseConnectionUri,
-} from "@getpaseo/protocol/daemon-endpoints";
 import { getOrCreateCliClientId } from "./client-id.js";
 import { resolveCliVersion } from "../version.js";
 
@@ -27,6 +24,11 @@ export interface ConnectOptions {
   timeout?: number;
   instance?: DaemonInstance;
   preferLocalCredential?: boolean;
+  /**
+   * `false` asks the daemon to refuse a dirty worktree with a confirmable fingerprint
+   * instead of answering with archive warnings.
+   */
+  archiveWarnings?: boolean;
 }
 export function resolveClientPaseoHome(
   target: DaemonTarget,
@@ -41,9 +43,6 @@ export function defaultConnectTimeout(target: DaemonTarget, directTimeout = 15_0
   }
   return directTimeout;
 }
-type TransportTarget =
-  | { type: "tcp"; url: string }
-  | { type: "ipc"; url: string; socketPath: string };
 
 export function getDaemonHost(options: ConnectOptions): string {
   return describeDaemonTarget(options.target);
@@ -95,102 +94,6 @@ function tlsUrlForBareHost(host: string): string | null {
   } catch {
     return null;
   }
-}
-
-export function normalizeDaemonHost(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  if (trimmed.startsWith("tcp://")) {
-    try {
-      const parsed = parseConnectionUri(trimmed);
-      const endpoint = normalizeHostPort(
-        parsed.isIpv6 ? `[${parsed.host}]:${parsed.port}` : `${parsed.host}:${parsed.port}`,
-      );
-      const query = new URLSearchParams();
-      if (parsed.useTls) {
-        query.set("ssl", "true");
-      }
-      if (parsed.password) {
-        query.set("password", parsed.password);
-      }
-      const queryString = query.toString();
-      const suffix = queryString ? `?${queryString}` : "";
-      return `tcp://${endpoint}${suffix}`;
-    } catch {
-      return null;
-    }
-  }
-
-  if (
-    trimmed.startsWith("unix://") ||
-    trimmed.startsWith("pipe://") ||
-    trimmed.startsWith("\\\\.\\pipe\\")
-  ) {
-    return trimmed.startsWith("\\\\.\\pipe\\") ? `pipe://${trimmed}` : trimmed;
-  }
-
-  if (trimmed.startsWith("/") || trimmed.startsWith("~")) {
-    return `unix://${trimmed}`;
-  }
-
-  // Windows absolute paths (e.g. C:\Users\foo) are filesystem paths, not TCP or IPC targets.
-  if (/^[A-Za-z]:[/\\]/.test(trimmed)) {
-    return null;
-  }
-
-  if (/^\d+$/.test(trimmed)) {
-    return `127.0.0.1:${trimmed}`;
-  }
-
-  return trimmed.includes(":") ? trimmed : null;
-}
-
-function stripIpcPrefix(trimmed: string): string {
-  if (trimmed.startsWith("unix://")) return trimmed.slice("unix://".length).trim();
-  if (trimmed.startsWith("pipe://")) return trimmed.slice("pipe://".length).trim();
-  return trimmed;
-}
-
-export function resolveDaemonTarget(host: string): TransportTarget {
-  const trimmed = normalizeDaemonHost(host);
-  if (!trimmed) {
-    throw new Error(`Invalid daemon target: ${host}`);
-  }
-  if (
-    trimmed.startsWith("unix://") ||
-    trimmed.startsWith("pipe://") ||
-    trimmed.startsWith("\\\\.\\pipe\\")
-  ) {
-    const socketPath = stripIpcPrefix(trimmed);
-    if (!socketPath) {
-      throw new Error("Invalid IPC daemon target: missing socket path");
-    }
-    const isUnixSocket = trimmed.startsWith("unix://");
-    return {
-      type: "ipc",
-      url: isUnixSocket ? `ws+unix://${socketPath}:/ws` : "ws://localhost/ws",
-      socketPath,
-    };
-  }
-
-  if (trimmed.startsWith("tcp://")) {
-    const parsed = parseConnectionUri(trimmed);
-    const endpoint = normalizeHostPort(
-      parsed.isIpv6 ? `[${parsed.host}]:${parsed.port}` : `${parsed.host}:${parsed.port}`,
-    );
-    return {
-      type: "tcp",
-      url: buildDaemonWebSocketUrl(endpoint, { useTls: parsed.useTls }),
-    };
-  }
-
-  return {
-    type: "tcp",
-    url: `ws://${trimmed}/ws`,
-  };
 }
 
 export function resolveDaemonPassword(host: string): string | undefined {
@@ -247,27 +150,40 @@ function resolveCliClientInfo(): HelloClientInfo {
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
   const timeout = options.timeout ?? defaultConnectTimeout(options.target);
-  const host =
-    options.target.kind === "endpoint"
-      ? options.target.host
-      : (
-          await waitForDaemonReady(options.target.home, {
-            timeoutMs: timeout,
-            instance: options.instance,
-          })
-        ).listen;
   const home = resolveClientPaseoHome(options.target);
-  const credential = resolveDaemonCredential(host, home, {
-    preferLocalCredential: options.preferLocalCredential,
-  });
+  // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
+  // Already running pre-IPC supervisors publish only listen (no ownerEndpoint).
+  // Never retry a failed owner socket over TCP.
+  const target =
+    options.target.kind === "instance"
+      ? await waitForDaemonReady(home, { timeoutMs: timeout, instance: options.instance })
+      : { listen: options.target.host, ownerEndpoint: undefined };
+  const host = target.ownerEndpoint ?? target.listen;
+  // The owner pipe asks for this computer's local credential and never gets PASEO_PASSWORD.
+  // Read it from the selected home: a legacy supervisor's lock does not list the pipe.
+  const readCredential = () =>
+    target.ownerEndpoint ? readLocalCredential(home) : readLocalCredentialForTarget(home, host);
+  let credential: ReturnType<typeof resolveDaemonCredential>;
+  if (target.ownerEndpoint) {
+    const token = readCredential();
+    credential = token ? { kind: "localCredential", token } : null;
+  } else {
+    credential = resolveDaemonCredential(host, home, {
+      preferLocalCredential: options.preferLocalCredential,
+    });
+  }
   const client = await createLeanRpcHostClient(host, {
     clientId: await getOrCreateCliClientId(home),
     clientType: "cli",
     clientInfo: resolveCliClientInfo(),
     appVersion: resolveCliVersion(),
+    capabilities: {
+      [CLIENT_CAPS.projectlessWorkspaces]: true,
+      [CLIENT_CAPS.workspaceArchiveWarnings]: options.archiveWarnings !== false,
+    },
     ...(credential?.kind === "password" ? { password: credential.password } : {}),
     ...(credential?.kind === "localCredential"
-      ? { localCredential: () => readLocalCredentialForTarget(home, host) ?? undefined }
+      ? { localCredential: () => readCredential() ?? undefined }
       : {}),
     connectTimeoutMs: timeout,
     reconnect: { enabled: false },
@@ -318,40 +234,20 @@ const FULL_AGENT_UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
  * Returns the full agent ID if found, null otherwise.
  */
 export function resolveAgentId(idOrName: string, agents: AgentLike[]): string | null {
-  if (!idOrName || agents.length === 0) {
-    return null;
-  }
+  const matches = matchAgents(idOrName, agents);
+  return matches.length === 1 ? matches[0]!.id : null;
+}
 
+export function matchAgents<T extends AgentLike>(idOrName: string, agents: T[]): T[] {
+  if (!idOrName) return [];
   const query = idOrName.toLowerCase();
+  const exact = agents.filter((agent) => agent.id.toLowerCase() === query);
+  if (exact.length || FULL_AGENT_UUID_PATTERN.test(query)) return exact;
 
-  // A complete agent UUID is an exact identity, never a name search fallback.
-  if (FULL_AGENT_UUID_PATTERN.test(idOrName)) {
-    return agents.find((a) => a.id.toLowerCase() === query)?.id ?? null;
-  }
+  const prefixes = agents.filter((agent) => agent.id.toLowerCase().startsWith(query));
+  if (prefixes.length) return prefixes;
 
-  // Try exact ID match first
-  const exactMatch = agents.find((a) => a.id === idOrName);
-  if (exactMatch) {
-    return exactMatch.id;
-  }
-
-  // Try ID prefix match
-  const prefixMatches = agents.filter((a) => a.id.toLowerCase().startsWith(query));
-  if (prefixMatches.length === 1 && prefixMatches[0]) {
-    return prefixMatches[0].id;
-  }
-
-  // Try title/name match (case-insensitive)
-  const titleMatches = agents.filter((a) => a.title?.toLowerCase() === query);
-  if (titleMatches.length === 1 && titleMatches[0]) {
-    return titleMatches[0].id;
-  }
-
-  // Try partial title match
-  const partialTitleMatches = agents.filter((a) => a.title?.toLowerCase().includes(query));
-  if (partialTitleMatches.length === 1 && partialTitleMatches[0]) {
-    return partialTitleMatches[0].id;
-  }
-
-  return null;
+  const titles = agents.filter((agent) => agent.title?.toLowerCase() === query);
+  if (titles.length) return titles;
+  return agents.filter((agent) => agent.title?.toLowerCase().includes(query));
 }

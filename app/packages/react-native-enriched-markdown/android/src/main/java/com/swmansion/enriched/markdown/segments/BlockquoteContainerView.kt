@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.segments
 
 import android.content.ClipData
@@ -407,7 +408,7 @@ class BlockquoteContainerView(
       val innerWidth = (width - leftInset - rightInset).coerceAtLeast(1f)
 
       val segments = splitASTIntoSegments(node)
-      val rendered = MarkdownSegmentRenderer.render(segments, config, context, null, null, style)
+      val rendered = MarkdownSegmentRenderer.render(segments, config, context, null, null, style, measureOnly = true)
 
       val fontSize = style.fontSize
       val breakStrategy = BreakStrategyUtils.resolveBreakStrategy(null)

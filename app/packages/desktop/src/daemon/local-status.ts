@@ -5,7 +5,7 @@ import {
   isSameDaemonInstance,
   readLocalCredentialForTarget,
   type DaemonInstance,
-} from "@getpaseo/server/daemon-control";
+} from "@getpaseo/server/daemon-files";
 
 const STATUS_TIMEOUT_MS = 5_000;
 const STATUS_MAX_BYTES = 65_536;

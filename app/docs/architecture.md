@@ -55,7 +55,7 @@ The heart of Amble. A Node.js process that:
 - Streams agent output in real time via a timeline model
 - Provides agent-to-agent tools through a transport-neutral tool catalog, with MCP as one adapter
 - Optionally connects outbound to a relay for remote access
-- Optionally serves the browser web client from the same HTTP server (self-hosting guide: public-docs/web-ui.md)
+- Optionally serves the browser web client from the same HTTP server (self-hosting guide: public-docs/server/web-ui.md)
 
 All paths are under `packages/server/src/`.
 
@@ -100,6 +100,7 @@ workspace for a directory clears it. The store lives in memory and resets on dae
 | `server/agent/agent-storage.ts` | File-backed JSON persistence at `$PASEO_HOME/agents/`                          |
 | `server/agent/tools/`           | Transport-neutral catalog for workspaces, agents, permissions, and automation  |
 | `server/agent/mcp-server.ts`    | Thin MCP adapter that registers the Amble tool catalog with the MCP SDK        |
+| `server/mcp-server/`            | MCP Server for outside clients: `/mcp`, ephemeral tunnel isolation, tokens ([docs](mcp-server.md)) |
 | `server/agent/providers/`       | Provider adapters (see "Agent providers" below)                                |
 | `server/orchestration-skills/`  | Bundled catalog, host selection, convergence, and skill-directory transactions |
 | `server/relay-transport.ts`     | Outbound relay connection with E2E encryption                                  |
@@ -490,9 +491,9 @@ Providers that can accept native tool definitions should set `supportsNativePase
 ```
 $PASEO_HOME/
 ├── agents/{cwd-with-dashes}/{agent-id}.json   # Agent record
-├── paseo.db                                    # Daemon database (SQLite): agent timelines
+├── paseo.db                                    # Daemon database (SQLite): agent timelines, message queues, MCP Server tokens
 ├── projects/projects.json                      # Project registry
-├── projects/workspaces.json                    # Workspace registry
+├── projects/workspaces.v2.json                 # Workspace registry (see data-model.md)
 ├── projects/icons/                             # Custom project icon images
 ├── schedules/                                  # Scheduled-agent definitions and runs
 ├── config.json                                 # Daemon config (mutable)

@@ -45,7 +45,9 @@ fall back to creating a fresh agent when continuation was requested.
 
 Hub owns conversation keys, trigger policy, execution records, and the mapping to workspace/agent
 IDs. None of these routing concepts are part of the generic daemon RPCs. Creation accepts ordinary
-provider configuration, exact MCP tool policy, environment, and workspace/worktree selection.
+provider configuration, [tool policy](providers.md#tool-policy), environment, and workspace/worktree
+selection. A policy asks about unmatched requests unless it says `unmatched: "deny"`; the older
+`hub.execution.agent.create.request` defaults to `deny`.
 Private session configuration is persisted for recovery and is not exposed in agent snapshots.
 Provider controls remain provider-native; see [providers.md](providers.md).
 

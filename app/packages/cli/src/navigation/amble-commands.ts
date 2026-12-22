@@ -19,7 +19,7 @@ export interface CommandManifestEntry {
   readonly args: readonly string[];
   readonly description: string;
   readonly hidden?: boolean;
-  readonly load: (context: CommandLoadContext) => Promise<Command>;
+  readonly load: (context: CommandLoadContext, subArgv?: readonly string[]) => Promise<Command>;
 }
 
 // These read the other commands (discovery, completion, in-chat help), so they need all of them.

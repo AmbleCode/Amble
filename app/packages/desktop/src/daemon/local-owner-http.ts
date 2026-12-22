@@ -1,4 +1,6 @@
 import http from "node:http";
+import path from "node:path";
+import { readLocalCredentialForTarget } from "@getpaseo/server/daemon-files";
 import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
 
 type LocalOwnerFeature =
@@ -87,12 +89,24 @@ function ownerIpcSocketPaths(status: {
   return paths;
 }
 
+/**
+ * The daemon's owner pipe asks for the local credential. Amble's desktop pipe does not, and on a
+ * host with a password an unexpected credential there counts as a failed password attempt.
+ */
+function isDaemonOwnerPipe(socketPath: string): boolean {
+  return (
+    socketPath.startsWith("\\\\.\\pipe\\paseo-owner-") ||
+    /^owner-[0-9a-f]{16}\.sock$/.test(path.posix.basename(socketPath))
+  );
+}
+
 function requestOverSocket(
   socketPath: string,
   feature: LocalOwnerFeature,
   route: string,
   body?: unknown,
   signal?: AbortSignal,
+  credential?: string | null,
 ): Promise<unknown> {
   const unavailable = () => unavailableError(feature);
   return new Promise<unknown>((resolve, reject) => {
@@ -101,7 +115,10 @@ function requestOverSocket(
         socketPath,
         path: "/api/" + feature + route,
         method: body ? "POST" : "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
+        },
         signal,
       },
       (response) => {
@@ -186,7 +203,10 @@ export async function requestLocalOwnerForCapturedDaemon(
   let transportError: unknown = null;
   for (const socketPath of socketPaths) {
     try {
-      return await requestOverSocket(socketPath, feature, route, body, signal);
+      const credential = isDaemonOwnerPipe(socketPath)
+        ? readLocalCredentialForTarget(target.home, socketPath)
+        : null;
+      return await requestOverSocket(socketPath, feature, route, body, signal, credential);
     } catch (error) {
       // A daemon response (denial, malformed body) is authoritative: report
       // it instead of masking it with another path's transport failure.

@@ -6,7 +6,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import type { AppReleaseChannel } from "./app-update-rollout.js";
+import type { AppReleaseChannel } from "./app-update-types.js";
 import type { AppUpdateCheckResult, AppUpdateInstallResult } from "./app-update-service.js";
 
 export type HostUpdatePhase = "starting" | "downloading" | "installing" | "complete";

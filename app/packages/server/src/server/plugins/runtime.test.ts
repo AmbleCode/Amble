@@ -2016,7 +2016,7 @@ export default function contribute(server: { registerProvider(provider: Provider
     await runtime.stopAll();
   });
 
-  it("explains that an index.ts plugin was made for an older Paseo version", async () => {
+  it("explains that an index.ts plugin was made for an older foundation version", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
     temporaryDirectories.push(directory);
     await Promise.all([
@@ -2026,7 +2026,7 @@ export default function contribute(server: { registerProvider(provider: Provider
     const runtime = createTestRuntime();
 
     await expect(runtime.startPlugin("legacy", directory)).rejects.toThrow(
-      "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+      "This plugin uses an older foundation entry point and cannot run in Amble. Ask its author to migrate to index.client.tsx and/or index.server.ts entry points. Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-migration",
     );
   });
 

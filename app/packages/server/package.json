@@ -1,11 +1,11 @@
 {
   "name": "@getpaseo/server",
-  "version": "0.19.0-beta.1",
+  "version": "0.22.3",
   "description": "Amble backend server",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/AmbleCode/Amble.git",
     "directory": "packages/server"
   },
   "files": [
@@ -225,12 +225,12 @@
     "@chat-adapter/state-memory": "4.43.0",
     "@chat-adapter/teams": "4.43.0",
     "@chat-adapter/telegram": "4.43.0",
-    "@getpaseo/client": "0.19.0-beta.1",
+    "@getpaseo/client": "0.22.3",
     "@getpaseo/document-readers": "0.1.0",
-    "@getpaseo/highlight": "0.19.0-beta.1",
-    "@getpaseo/plugin": "file:../plugin",
-    "@getpaseo/protocol": "0.19.0-beta.1",
-    "@getpaseo/relay": "0.19.0-beta.1",
+    "@getpaseo/highlight": "0.22.3",
+    "@getpaseo/plugin": "0.22.3",
+    "@getpaseo/protocol": "0.22.3",
+    "@getpaseo/relay": "0.22.3",
     "@isaacs/ttlcache": "2.1.4",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -267,7 +267,7 @@
     "semver": "7.8.6",
     "sharp": "0.35.5",
     "strip-ansi": "7.1.2",
-    "tar": "^8.0.2",
+    "tar": "8.0.2",
     "tree-kill": "1.2.2",
     "typescript": "5.9.3",
     "undici": "7.30.5",
@@ -275,7 +275,7 @@
     "which": "5.0.0",
     "ws": "8.23.2",
     "yaml": "2.9.1",
-    "yauzl": "^3.4.0",
+    "yauzl": "3.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -287,7 +287,7 @@
     "@types/qrcode": "1.5.6",
     "@types/uuid": "9.0.8",
     "@types/ws": "8.18.1",
-    "@types/yauzl": "^3.4.0",
+    "@types/yauzl": "3.4.0",
     "@vitest/ui": "4.1.12",
     "ai": "5.0.78",
     "cross-env": "10.1.0",
