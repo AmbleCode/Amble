@@ -347,7 +347,6 @@
               "server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
               "server/local-credential.test.ts": ["rmSync"],
-              "server/local-model/session.test.ts": ["mkdtemp", "rm"],
               "server/managed-processes/orphan-servers.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/internal/bundled-hatch-skill.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/internal/catalog.test.ts": ["mkdtemp", "rm"],
