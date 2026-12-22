@@ -1,6 +1,9 @@
-# Elevated remote input (design; TypeScript half wired, no level working)
+# Elevated remote input (design; both halves built, no level working)
 
-Built so far, all TypeScript, none of it proven against a real service:
+Built so far, none of it proven against a real service:
+
+- `native/`: the stage 1 Windows service candidate (C++). Unpackaged, uninstalled, not
+  signed, and never run as a service; see `native/README.md`.
 
 - `packages/protocol/src/desktop-permission-levels.ts`,
   `desktop-elevated-session.ts` and `desktop-elevated-crypto.ts`: level rules,
