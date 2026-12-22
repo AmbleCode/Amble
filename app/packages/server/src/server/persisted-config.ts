@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
+import { cloudPreinstalledProviders } from "../features/providers/provider-setup/initial-defaults.js";
 import { readFile } from "node:fs/promises";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
@@ -900,6 +901,17 @@ function warnDiscardedSpeechKeys(
   }
 }
 
+/** A new home's configuration. An Amble Cloud computer starts with the agents its image ships with
+ * switched on, signed in or not: signing in is the person's first step there. */
+function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
+  const config = structuredClone(DEFAULT_PERSISTED_CONFIG);
+  const providers = config.agents?.providers;
+  for (const id of cloudPreinstalledProviders(env)) {
+    if (providers?.[id]) providers[id] = { ...providers[id], enabled: true };
+  }
+  return config;
+}
+
 export function loadPersistedConfig(
   paseoHome: string,
   logger?: LoggerLike,
@@ -910,12 +922,10 @@ export function loadPersistedConfig(
 
   if (!existsSync(configPath)) {
     try {
+      const fresh = newHomeConfig();
       const defaults = initialization?.desktopManaged
-        ? {
-            ...DEFAULT_PERSISTED_CONFIG,
-            daemon: { ...DEFAULT_PERSISTED_CONFIG.daemon, listen: desktopDaemonListen(paseoHome) },
-          }
-        : DEFAULT_PERSISTED_CONFIG;
+        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
+        : fresh;
       writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
       log?.info(`Initialized config file at ${configPath}`);
     } catch (err) {
@@ -959,7 +969,7 @@ export async function loadPersistedConfigAsync(
       );
     }
     try {
-      raw = JSON.stringify(DEFAULT_PERSISTED_CONFIG, null, 2) + "\n";
+      raw = JSON.stringify(newHomeConfig(), null, 2) + "\n";
       await writePrivateFileAtomic(configPath, raw);
       log?.info(`Initialized config file at ${configPath}`);
     } catch (initializationError) {
