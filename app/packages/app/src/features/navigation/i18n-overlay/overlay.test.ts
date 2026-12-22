@@ -452,6 +452,16 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "failedReply.continueAction",
   "failedReply.continueMessage",
   "importSession.handoff.sources.grok",
+  "botCostHistory.thisWeekEstimate",
+  "botCostHistory.tokensAllBots",
+  "botCostHistory.tokensCache",
+  "botCostHistory.tokensCost",
+  "botCostHistory.tokensExport",
+  "botCostHistory.tokensNone",
+  "botCostHistory.tokensNote",
+  "botCostHistory.tokensSection",
+  "botCostHistory.tokensTotals",
+  "botCostHistory.tokensUnavailable",
 ];
 
 interface Node {
