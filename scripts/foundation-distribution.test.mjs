@@ -21,6 +21,7 @@ import {
   registryVersion,
   resolveVsix,
   validateNpmEntries,
+  publishArguments,
 } from './foundation-distribution.mjs';
 
 const requireApp = createRequire(new URL('../app/package.json', import.meta.url));
@@ -1289,7 +1290,14 @@ test('the extension producer verifies both candidates and publishes the dependen
   assert.equal(steps[gate].env, undefined, 'The acceptance gate receives no publication token.');
   assert.equal(steps[agentsPublish].if, 'inputs.publish');
   assert.equal(vsJobPermissions()['id-token'], 'write');
-  assert.ok(!JSON.stringify(steps).includes('VSCE_PAT'), 'No stored Marketplace token.');
+  // Only the two publish steps receive the token; no build or test step may see it.
+  assert.deepEqual(
+    steps.filter((step) => JSON.stringify(step).includes('VSCE_PAT')).map((step) => step.run),
+    [
+      'node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode --publish',
+      'node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish',
+    ],
+  );
   assert.equal(
     steps[agentsPublish].env.AMBLE_VSCODE_RELEASE_READY,
     '${{ vars.AMBLE_VSCODE_RELEASE_READY }}',
@@ -1312,4 +1320,13 @@ test('the extension producer verifies both candidates and publishes the dependen
   assert.equal(report.if, '${{ !inputs.publish }}');
   assert.match(report.run, /installed together in an isolated VS Code/);
   assert.match(report.run, /real scratch host was not run here and remains an owner gate/);
+});
+
+test('publishes with VSCE_PAT when the environment has one and OIDC otherwise', () => {
+  assert.deepEqual(publishArguments('a.vsix', { VSCE_PAT: 'x' }), [
+    'publish',
+    '--packagePath',
+    'a.vsix',
+  ]);
+  assert.deepEqual(publishArguments('a.vsix', {}), ['publish', '--oidc', '--packagePath', 'a.vsix']);
 });

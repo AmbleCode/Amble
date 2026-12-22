@@ -17,6 +17,8 @@ on:
     secrets:
       NPM_TOKEN:
         required: false
+      VSCE_PAT:
+        required: false
       AMBLE_GITHUB_APP_CLIENT_ID:
         required: false
       AMBLE_GITHUB_APP_SLUG:
@@ -122,7 +124,8 @@ jobs:
     if: inputs.vscode && (!inputs.publish || vars.AMBLE_VSCODE_RELEASE_READY == 'true') && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && (!inputs.publish || vars.AMBLE_PACKAGE_LANE_READY == 'true')
     runs-on: ubuntu-24.04
     environment: ${{ inputs.publish && 'vscode-release' || '' }}
-    # Marketplace Trusted Publishing: vsce exchanges this run's OIDC token, so no secret is stored.
+    # The publish steps use VSCE_PAT from the vscode-release environment when it is set, and
+    # Marketplace Trusted Publishing (this run's OIDC token) otherwise.
     permissions:
       contents: read
       id-token: write
@@ -233,11 +236,13 @@ jobs:
         if: inputs.publish
         env:
           AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode --publish
       - name: Publish the checked Amble Agents VSIX after its dependency, without rebuilding or changing its version
         if: inputs.publish
         env:
           AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish
       # An attempt that stays "attempting" is an uncertain result: reconcile it, do not rerun.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
