@@ -119,6 +119,7 @@ export const ScheduleUpdateRequestSchema = z.object({
   cadence: ScheduleCadenceSchema.optional(),
   newAgentConfig: ScheduleUpdateNewAgentConfigSchema.optional(),
   // COMPAT(botRunTarget): optional; `{type:"local"}` clears a Cloud target.
+  briefOutsideText: z.boolean().optional(),
   runOn: ScheduleRunOnSchema.optional(),
   // COMPAT(scheduleContextFrom): sent only to a host that advertises it. Null clears it.
   contextFrom: z.string().min(1).nullable().optional(),

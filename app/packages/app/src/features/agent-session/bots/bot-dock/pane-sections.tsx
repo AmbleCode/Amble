@@ -10,6 +10,7 @@ import type { ConversationBotPanel } from "./conversation-slot";
 import { ChatListSection } from "./chat-list";
 import { botChatRows, type BotChatRow } from "./data";
 import { CheckInsSection, useCheckIns } from "../check-ins";
+import { MorningBriefSection } from "../morning-brief";
 import { BotConnectorEvents } from "../connector-events-panel";
 import { useEventTriggerSlot } from "../../../events-and-schedules/event-triggers";
 import { TrackingSection } from "../tracking";
@@ -208,6 +209,13 @@ function RunFrequencyControls({
     <>
       <BotSettingsGroupTitle>{t("Schedule")}</BotSettingsGroupTitle>
       <RunFrequencySection model={model} onManage={onManage} />
+      <MorningBriefSection
+        serverId={serverId}
+        agentId={agentId}
+        active={active}
+        chat={chat}
+        dot={dot}
+      />
       <BotSettingsGroupTitle>
         {t("botsCheckIns.title", { defaultValue: "Check-ins" })}
       </BotSettingsGroupTitle>

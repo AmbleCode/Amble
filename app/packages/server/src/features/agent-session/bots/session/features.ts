@@ -28,6 +28,8 @@ export function botsSessionFeatureFlags(session: {
       session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,
     // COMPAT(botTracking, ADR-0179): the host keeps the Owner's page Trackings.
     botTracking: session.allowsBotCapability("tracking"),
+    // COMPAT(botMorningBrief): the host adds what is waiting across Bots to a morning brief.
+    botMorningBrief: session.allowsBotCapability("bots"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.
     agUiProviders: session.allowsBotCapability("agUi"),
     // COMPAT(botRoomTranscript, ADR-0186): the host reads one attributed transcript for a Project room.

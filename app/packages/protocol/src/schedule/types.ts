@@ -131,6 +131,9 @@ export const StoredScheduleSchema = z.object({
   // COMPAT(scheduleContextFrom): added in Amble 0.2.7, remove gate once the host floor includes
   // it. The id of the schedule whose last result is added to this one's prompt at each run.
   contextFrom: z.string().optional(),
+  // COMPAT(botMorningBrief): added in 0.2.8. Only on a morning brief: also copy check-in text that
+  // may come from mail or the web. Set by the person in Bot settings; agent tools cannot set it.
+  briefOutsideText: z.boolean().optional(),
   status: ScheduleStatusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -206,6 +209,7 @@ export interface UpdateScheduleInput {
   runOn?: ScheduleRunOn;
   /** Null stops reading another schedule's result. */
   contextFrom?: string | null;
+  briefOutsideText?: boolean;
   maxRuns?: number | null;
   expiresAt?: string | null;
 }
