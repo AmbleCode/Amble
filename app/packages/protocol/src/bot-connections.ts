@@ -361,8 +361,8 @@ export type BotAskKind = z.infer<typeof BotAskKindSchema>;
 export const BotAccessRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("access_read") }),
   // Both answer with `bot-ask-kinds`, sent only to a host with `server_info.features.botApprovalDefaults`.
-  z.strictObject({ action: z.literal("access_read_kinds") }),
-  z.strictObject({
+  z.object({ action: z.literal("access_read_kinds") }),
+  z.object({
     action: z.literal("access_set_kind"),
     kind: BotAskKindSchema,
     askEveryTime: z.boolean(),
@@ -418,7 +418,7 @@ export interface BotAccessResult {
   type: "bot-access";
   access: BotAccessSnapshot;
 }
-export const BotAskKindsResultSchema = z.strictObject({
+export const BotAskKindsResultSchema = z.object({
   type: z.literal("bot-ask-kinds"),
   askEveryTime: z.array(BotAskKindSchema).max(4),
 });
