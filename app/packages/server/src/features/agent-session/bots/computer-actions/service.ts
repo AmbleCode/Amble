@@ -719,7 +719,7 @@ export class BotsComputerService {
       host: hostOf(targetUrl),
       deniedByPolicy: false,
       standing: null,
-      defaultAsk: policy.preview === true,
+      defaultAsk: policy.preview === true || (await this.asksKind(business)),
       ownerCanAnswer: true,
       standingAvailable: true,
       target: { url: targetUrl, protectedPorts: this.ports.protectedPorts },
@@ -735,6 +735,9 @@ export class BotsComputerService {
     // The always-ask kinds reach the Owner even with the dry run off. `other` adds nothing.
     if (gate.outcome === "ask")
       await this.holdForApproval(access, target, action, kind, url, policy, current, business);
+  }
+  private async asksKind(kind: BotsActionKind): Promise<boolean> {
+    return (await this.ports.policy?.asksKind?.(kind)) ?? false;
   }
   /** The classified business kind of one action, from host-known fields. */
   private businessKind(
@@ -787,6 +790,9 @@ export class BotsComputerService {
    * other value is false, so the Owner is asked exactly as before. The decider gets a frozen copy of the
    * policy and no way back into this service.
    */
+  private async mayAutoAllow(business: BotsActionKind): Promise<boolean> {
+    return !alwaysAsks(business) && !(await this.asksKind(business));
+  }
   private async autoAllowed(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
@@ -838,8 +844,10 @@ export class BotsComputerService {
     | { kind: "ask" }
   > {
     const reviewer = this.ports.reviewer;
+    // Neither reviewer answers for a kind the Owner set to ask every time.
     if (!reviewer || alwaysAsks(business) || business === "credential_change")
       return { kind: "ask" };
+    if (await this.asksKind(business)) return { kind: "ask" };
     const element =
       action.action === "click" || action.action === "type"
         ? (elementAt(
@@ -904,7 +912,7 @@ export class BotsComputerService {
     ]);
     // Smart mode is design-only; it must never resolve an always-ask kind even if a decider says so.
     if (
-      !alwaysAsks(business) &&
+      (await this.mayAutoAllow(business)) &&
       (await this.autoAllowed(access, target, kind, policy, url, current, digest))
     )
       return;

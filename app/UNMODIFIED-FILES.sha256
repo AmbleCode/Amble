@@ -4099,10 +4099,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 934756b2a77f89ee687fa6cabd57ca09020e2c8996312892160f102d8a54fa7c  app/packages/server/src/server/agent/providers/claude/feature-definitions.ts
 26745cc36078552c8afa8b6ada88174f5ba4ceb0a4aec52141240b14fa1ac0e5  app/packages/server/src/server/agent/providers/claude/import-descriptor-scheduler.ts
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
-beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
-f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
-7903bf02587f220d1718b676c651e308bb6c650d5bcca07e60ac9d49e459672e  app/packages/server/src/server/agent/providers/claude/models.test.ts
-c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
 405e68c19b297f86bbddcc29a0b67c959a562defcb9e0fc088a94502c892d96c  app/packages/server/src/server/agent/providers/claude/options.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
 1f9464e9940d0836e3deef790f5ef15eb76d18374a53624cd605e50abc750db4  app/packages/server/src/server/agent/providers/claude/partial-json.ts
