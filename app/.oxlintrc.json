@@ -389,7 +389,6 @@
               "server/agent/providers/pi/cli-runtime.test.ts": ["mkdtemp"],
               "server/agent/providers/provider-image-output.posix.test.ts": ["rmSync"],
               "server/agent/respectful-acp-probing.test.ts": ["mkdtemp", "rm"],
-              "server/archive/workspace-archive-list.e2e.test.ts": ["mkdtempSync", "rmSync"],
               "server/auto-archive-on-merge/archive-if-safe.test.ts": ["mkdtempSync", "rmSync"],
               "server/auto-archive-on-merge/behavior.test.ts": ["mkdtempSync", "rmSync"],
               "server/bootstrap.smoke.test.ts": ["rm"],
