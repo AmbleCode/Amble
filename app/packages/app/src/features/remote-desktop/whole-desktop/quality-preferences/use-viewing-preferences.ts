@@ -61,6 +61,7 @@ export function useDesktopViewerViewingPreferences(hostId: string) {
       setCaptureSystemShortcuts: setter("captureSystemShortcuts"),
       setSwapMouseButtons: setter("swapMouseButtons"),
       setReverseScrolling: setter("reverseScrolling"),
+      setSendGamepad: setter("sendGamepad"),
       setShowStats: setter("showStats"),
       setShowCompactStats: setter("showCompactStats"),
       setShowKeyboardTools: setter("showKeyboardTools"),
