@@ -18,13 +18,27 @@ export const ADDON_WEB_STATUS_PREFIX = "/addon-web-status/";
 // Registered in packages/protocol/src/errors.ts.
 export const ADDON_WEB_FILE_DAMAGED = "ADDON_WEB_FILE_DAMAGED";
 
-/** Add-on id -> the host name of its private origin. */
-const SERVED: Readonly<Record<string, string>> = {
-  "video-editor": "addon-video-editor",
+/** How one add-on's interface is served. */
+export interface AddonWebProfile {
+  /** The host name of its private origin. */
+  host: string;
+  /**
+   * Shown in its own web view, cross-origin isolated (`SharedArrayBuffer`), instead of a frame in
+   * the app page. The app page cannot be isolated without breaking its own https images and fonts.
+   */
+  isolated?: boolean;
+  /** Owner-approved (2026-12-22): the add-on's scripting runs agent-written code in a worker. */
+  allowEval?: boolean;
+}
+
+/** Add-on id -> how it is served. Anything else on `paseo://addon-*` answers 404. */
+export const ADDON_WEB_SERVED: Readonly<Record<string, AddonWebProfile>> = {
+  "video-editor": { host: "addon-video-editor" },
+  "amble-daw": { host: "addon-amble-daw", isolated: true, allowEval: true },
 };
 
 export function addonWebFrameSources(scheme: string): string[] {
-  return Object.values(SERVED).map((host) => `${scheme}://${host}`);
+  return Object.values(ADDON_WEB_SERVED).map((profile) => `${scheme}://${profile.host}`);
 }
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -48,10 +62,13 @@ const TYPES: Readonly<Record<string, string>> = {
   ".cube": "text/plain; charset=utf-8",
 };
 
-export function addonWebContentPolicy(ancestors: readonly string[]): string {
+export function addonWebContentPolicy(
+  ancestors: readonly string[],
+  profile: Pick<AddonWebProfile, "allowEval"> = {},
+): string {
   return [
     "default-src 'self'",
-    "script-src 'self' 'wasm-unsafe-eval'",
+    `script-src 'self' 'wasm-unsafe-eval'${profile.allowEval ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
@@ -90,7 +107,12 @@ export function createAddonWebServer(input: {
   warn?: (message: string) => void;
 }): AddonWebServer {
   const warn = input.warn ?? ((message: string) => console.warn(message));
-  const policy = addonWebContentPolicy(input.ancestors);
+  const policies = new Map(
+    Object.entries(ADDON_WEB_SERVED).map(([id, profile]) => [
+      id,
+      addonWebContentPolicy(input.ancestors, profile),
+    ]),
+  );
 
   async function interfaceDirectory(
     addon: string,
@@ -145,32 +167,38 @@ export function createAddonWebServer(input: {
       warn(`[addon-web] ${ADDON_WEB_FILE_DAMAGED}: ${addon}/${name} does not match its manifest`);
       return notFound();
     }
-    return new Response(new Uint8Array(bytes), {
-      status: 200,
-      headers: {
-        "Content-Type": type,
-        "Content-Security-Policy": policy,
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-cache",
-      },
-    });
+    const headers: Record<string, string> = {
+      "Content-Type": type,
+      "Content-Security-Policy": policies.get(addon) ?? addonWebContentPolicy(input.ancestors),
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-cache",
+    };
+    if (ADDON_WEB_SERVED[addon]?.isolated) {
+      // Cross-origin isolation, so the page may use SharedArrayBuffer. Everything it loads is its own.
+      headers["Cross-Origin-Opener-Policy"] = "same-origin";
+      headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+      headers["Cross-Origin-Resource-Policy"] = "same-origin";
+    }
+    return new Response(new Uint8Array(bytes), { status: 200, headers });
   }
 
   async function status(addon: string): Promise<Response> {
-    const host = SERVED[addon];
+    const host = ADDON_WEB_SERVED[addon]?.host;
     const directory = await interfaceDirectory(addon);
     return Response.json({ addon, origin: `paseo://${host}`, installed: directory !== null });
   }
 
   return {
     respond(url) {
-      const addon = Object.keys(SERVED).find((id) => SERVED[id] === url.host);
+      const addon = Object.keys(ADDON_WEB_SERVED).find(
+        (id) => ADDON_WEB_SERVED[id]?.host === url.host,
+      );
       // Everything on an add-on origin is answered here: the app's own files are never served there.
       if (addon) return file(addon, url.pathname);
       if (url.host.startsWith("addon-")) return Promise.resolve(notFound());
       if (!url.pathname.startsWith(ADDON_WEB_STATUS_PREFIX)) return null;
       const id = url.pathname.slice(ADDON_WEB_STATUS_PREFIX.length);
-      return Object.hasOwn(SERVED, id) ? status(id) : Promise.resolve(notFound());
+      return Object.hasOwn(ADDON_WEB_SERVED, id) ? status(id) : Promise.resolve(notFound());
     },
   };
 }
