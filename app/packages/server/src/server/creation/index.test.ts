@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type {
@@ -11,13 +10,12 @@ import type {
   WorkspaceDescriptorPayload,
 } from "@getpaseo/protocol/messages";
 import { CreationService, type CreationInput } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const silentLogger = pino({ level: "silent" });
 const directories: string[] = [];
 afterEach(async () => {
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
 });
 function deferred() {
   let resolve!: () => void;
@@ -70,7 +68,7 @@ const agent: AgentSnapshotPayload = {
   labels: {},
 };
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), "creation-lifecycle-"));
+  const directory = await createTempDir("creation-lifecycle-", { cleanup: "manual" });
   directories.push(directory);
   const service = new CreationService(directory, silentLogger);
   const provider = deferred();
@@ -223,7 +221,7 @@ test("omitted resource IDs are generated once and preserved on replay", async ()
 
 test("restart after a committed agent without a prompt completes without recreating the agent", async () => {
   const f = await fixture();
-  const recoveredDirectory = await mkdtemp(join(tmpdir(), "creation-checkpoint-"));
+  const recoveredDirectory = await createTempDir("creation-checkpoint-", { cleanup: "manual" });
   directories.push(recoveredDirectory);
   f.input.hasPrompt = false;
   let starts = 0;
@@ -244,7 +242,7 @@ test.each(["failure", "killed"] as const)(
   "a keyed agent creation without a prompt that stops after the agent is saved completes on retry (%s)",
   async (stop) => {
     const f = await fixture();
-    const recoveredDirectory = await mkdtemp(join(tmpdir(), "creation-agent-saved-"));
+    const recoveredDirectory = await createTempDir("creation-agent-saved-", { cleanup: "manual" });
     directories.push(recoveredDirectory);
     let starts = 0;
     const input: CreationInput = {

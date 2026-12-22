@@ -390,8 +390,6 @@
               "server/agent/providers/provider-image-output.posix.test.ts": ["rmSync"],
               "server/agent/respectful-acp-probing.test.ts": ["mkdtemp", "rm"],
               "server/bootstrap.smoke.test.ts": ["rm"],
-              "server/creation/creation.e2e.test.ts": ["mkdtemp", "rm"],
-              "server/creation/index.test.ts": ["mkdtemp", "rm"],
               "server/daemon-client.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/agent-archive-detach-updates.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/agent-archive-overlap.e2e.test.ts": ["mkdtempSync"],

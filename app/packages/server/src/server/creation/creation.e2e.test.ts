@@ -6,8 +6,7 @@ import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
 import { WebSocket } from "ws";
 import { SessionInboundMessageSchema, WSOutboundMessageSchema } from "@getpaseo/protocol/messages";
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import pino from "pino";
@@ -23,6 +22,7 @@ import {
   ProviderOptionsValidationError,
 } from "../agent/provider-options.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function createCreationDaemon(options: Parameters<typeof createTestPaseoDaemon>[0] = {}) {
   const agentClients = options.agentClients ?? createTestAgentClients();
@@ -49,7 +49,7 @@ test("creation progresses before agent readiness and continues after the disconn
   const ready = deferred<CreationSnapshot>();
   const disconnected = deferred<void>();
   const cleaned = deferred<void>();
-  const directory = await mkdtemp(join(tmpdir(), "creation-wire-"));
+  const directory = await createTempDir("creation-wire-", { cleanup: "manual" });
   let agents = 0;
   let prompts = 0;
   const daemon = await createCreationDaemon({
@@ -147,7 +147,7 @@ test("creation progresses before agent readiness and continues after the disconn
     await client.close();
     await observer.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(directory);
   }
 }, 60000);
 
@@ -197,7 +197,7 @@ async function connectCreationPeer(port: number) {
 test.each([false, true])(
   "workspace identity does not depend on subscribing (first subscribe=%s)",
   async (subscribe) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-identity-"));
+    const directory = await createTempDir("creation-identity-", { cleanup: "manual" });
     const daemon = await createCreationDaemon();
     const peer = await connectCreationPeer(daemon.port);
     try {
@@ -216,7 +216,7 @@ test.each([false, true])(
     } finally {
       peer.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(directory);
     }
   },
   60000,
@@ -225,7 +225,7 @@ test.each([false, true])(
 test.each(["create_agent_request", "agent.create.request"] as const)(
   "legacy and modern agent RPCs share one creation identity (first %s)",
   async (type) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-agent-identity-"));
+    const directory = await createTempDir("creation-agent-identity-", { cleanup: "manual" });
     let creations = 0;
     const daemon = await createCreationDaemon({
       agentClients: createTestAgentClients({
@@ -272,14 +272,14 @@ test.each(["create_agent_request", "agent.create.request"] as const)(
     } finally {
       peer.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(directory);
     }
   },
   60000,
 );
 
 test("legacy keyed creation preserves checkout error codes", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "creation-checkout-error-"));
+  const directory = await createTempDir("creation-checkout-error-", { cleanup: "manual" });
   execFileSync("git", ["init", "-b", "main", directory], { stdio: "pipe" });
   execFileSync(
     "git",
@@ -312,14 +312,14 @@ test("legacy keyed creation preserves checkout error codes", async () => {
   } finally {
     peer.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(directory);
   }
 }, 60000);
 
 test.each(["agent", "workspace"] as const)(
   "%s creation succeeds when the provider rejects its initial prompt",
   async (kind) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-prompt-rejected-"));
+    const directory = await createTempDir("creation-prompt-rejected-", { cleanup: "manual" });
     const rejection = "Input exceeds the maximum length of 1048576 characters.";
     let sessions = 0;
     let prompts = 0;
@@ -403,14 +403,14 @@ test.each(["agent", "workspace"] as const)(
       unsubscribe();
       await client.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(directory);
     }
   },
   60000,
 );
 
 test("combined worktree and agent creation owns setup on the workspace and replays one identity", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "workspace-owned-setup-"));
+  const directory = await createTempDir("workspace-owned-setup-", { cleanup: "manual" });
   const daemon = await createCreationDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -463,14 +463,14 @@ test("combined worktree and agent creation owns setup on the workspace and repla
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(directory);
   }
 }, 60000);
 
 test.each(["create_agent_request", "agent.create.request"] as const)(
   "%s rejects agent worktree placement at the wire boundary",
   async (type) => {
-    const directory = await mkdtemp(join(tmpdir(), "agent-worktree-rejected-"));
+    const directory = await createTempDir("agent-worktree-rejected-", { cleanup: "manual" });
     const daemon = await createCreationDaemon();
     const peer = await connectCreationPeer(daemon.port);
     try {
@@ -489,7 +489,7 @@ test.each(["create_agent_request", "agent.create.request"] as const)(
     } finally {
       peer.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   },
 );
@@ -503,7 +503,7 @@ test.each([
 ] as const)(
   "%s (%s) names a workspace from an inline screenshot with %s metadata generation",
   async (route, sourceKind, mode) => {
-    const root = await mkdtemp(join(tmpdir(), "creation-image-title-"));
+    const root = await createTempDir("creation-image-title-", { cleanup: "manual" });
     const cwd = join(root, "project");
     await mkdir(cwd);
     try {
@@ -566,7 +566,7 @@ test.each([
         await daemon.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   20_000,
@@ -579,7 +579,7 @@ test.each([
 ] as const)(
   "automatic workspace naming uses the draft model before any agent has focus (%s, %s)",
   async (route, kind) => {
-    const root = await mkdtemp(join(tmpdir(), "creation-auto-name-draft-"));
+    const root = await createTempDir("creation-auto-name-draft-", { cleanup: "manual" });
     const cwd = join(root, "project");
     await mkdir(cwd);
     if (kind === "worktree") await initializeSetupRepository(cwd);
@@ -642,14 +642,14 @@ test.each([
         await daemon.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   20_000,
 );
 
 test("creation clamps image attachments before provider dispatch and later turns stay usable", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "creation-image-clamp-"));
+  const directory = await createTempDir("creation-image-clamp-", { cleanup: "manual" });
   const prompts: AgentPromptInput[] = [];
   const daemon = await createCreationDaemon({
     agentClients: createTestAgentClients({
@@ -739,14 +739,14 @@ test("creation clamps image attachments before provider dispatch and later turns
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(directory);
   }
 }, 60000);
 
 test.each(["create_agent_request", "agent.create.request", "directory", "worktree"] as const)(
   "%s creation rejects oversized image attachments before provisioning resources",
   async (kind) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-image-limit-"));
+    const directory = await createTempDir("creation-image-limit-", { cleanup: "manual" });
     const daemon = await createCreationDaemon();
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const peer = await connectCreationPeer(daemon.port);
@@ -786,7 +786,7 @@ test.each(["create_agent_request", "agent.create.request", "directory", "worktre
       peer.close();
       await client.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(directory);
     }
   },
   60000,
@@ -823,7 +823,7 @@ async function initializeSetupRepository(directory: string): Promise<void> {
 }
 
 test("Hub-shaped keyed agent worktree creation uses workspace setup and preserves resource identity", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "keyed-agent-workspace-setup-"));
+  const directory = await createTempDir("keyed-agent-workspace-setup-", { cleanup: "manual" });
   const daemon = await createCreationDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const peer = await connectCreationPeer(daemon.port);
@@ -881,7 +881,7 @@ test("Hub-shaped keyed agent worktree creation uses workspace setup and preserve
     peer.close();
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(directory);
   }
 }, 60000);
 
@@ -918,7 +918,7 @@ test.each(
 )(
   "$type (idempotencyKey=$idempotencyKey) reports $errorCode when the provider throws",
   async ({ type, idempotencyKey, thrown, errorCode }) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-provider-error-"));
+    const directory = await createTempDir("creation-provider-error-", { cleanup: "manual" });
     const daemon = await createCreationDaemon({
       agentClients: createTestAgentClients({
         beforeCreateSession: async (config) => {
@@ -938,14 +938,14 @@ test.each(
     } finally {
       peer.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(directory);
     }
   },
   60000,
 );
 
 test("a keyed creation without a prompt that a shutdown interrupts after the agent is saved completes when retried", async () => {
-  const root = await mkdtemp(join(tmpdir(), "creation-shutdown-"));
+  const root = await createTempDir("creation-shutdown-", { cleanup: "manual" });
   const cwd = join(root, "project");
   await mkdir(cwd);
   const key = "hub-conversation-issue-1";
@@ -1012,6 +1012,6 @@ test("a keyed creation without a prompt that a shutdown interrupts after the age
   } finally {
     await second?.close();
     await first.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60000);
