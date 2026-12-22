@@ -65,6 +65,8 @@ export const SOURCES = [
 
   // Needs you: approvals and questions
   "Needs you",
+  "Now",
+  "Mark done",
   "Approvals and questions",
   "Nothing needs you",
   "When a Bot asks you something or finds something for you, it shows up here.",

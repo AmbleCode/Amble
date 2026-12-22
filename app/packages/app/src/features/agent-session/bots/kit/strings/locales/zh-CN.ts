@@ -54,6 +54,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "无法创建此 Bot。请重试。",
 
   "Needs you": "需要你",
+  Now: "现在",
+  "Mark done": "标记为完成",
   "Approvals and questions": "审批和提问",
   "Nothing needs you": "没有需要你处理的事",
   "When a Bot asks you something or finds something for you, it shows up here.":
