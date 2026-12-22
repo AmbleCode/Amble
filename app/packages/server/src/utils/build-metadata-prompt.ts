@@ -27,7 +27,7 @@ export interface BuildMetadataPromptOptions {
   trailing?: string;
   hostInstructions?: string;
   workspaceGitService?: RepoRootResolver;
-  projectConfigStore: Pick<ProjectConfigStore, "read">;
+  projectConfigStore?: Pick<ProjectConfigStore, "read">;
 }
 
 export async function buildMetadataPrompt(options: BuildMetadataPromptOptions): Promise<string> {
@@ -71,7 +71,7 @@ function renderHostInstructions(
 async function readProjectMetadataOverrides(
   options: Pick<BuildMetadataPromptOptions, "cwd" | "workspaceGitService" | "projectConfigStore">,
 ): Promise<PaseoMetadataGeneration | undefined> {
-  if (!options.workspaceGitService) {
+  if (!options.workspaceGitService || !options.projectConfigStore) {
     return undefined;
   }
   try {

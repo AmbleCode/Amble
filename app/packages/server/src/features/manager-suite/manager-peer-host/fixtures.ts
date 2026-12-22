@@ -830,6 +830,7 @@ export async function createReceivingHost(
     worktreeRoot: null,
     baseBranch: null,
     isPaseoOwnedWorktree: false,
+    isPaseoOwnedDirectory: false,
     mainRepoRoot: null,
     createdAt: now,
     updatedAt: now,

@@ -17,6 +17,8 @@ import type {
   AgentSessionConfig,
   AgentPersistenceHandle,
   AgentLaunchContext,
+  AgentCreateSessionOptions,
+  AgentResumeSessionOptions,
 } from "../agent-sdk-types.js";
 import type { CopilotContinuationResolver } from "./copilot/index.js";
 import {
@@ -26,6 +28,7 @@ import {
 } from "../provider-launch-config.js";
 import {
   ACPAgentClient,
+  type ACPAgentSession,
   type ACPConfigFeatureOption,
   type ACPBeforeModeWriteResult,
   type ACPProviderModeWriteResult,
@@ -177,17 +180,21 @@ export class CopilotACPAgentClient extends ACPAgentClient {
   override async createSession(
     config: AgentSessionConfig,
     context?: AgentLaunchContext,
+    options?: AgentCreateSessionOptions,
   ): Promise<AgentSession> {
-    return this.accountRuntime.createSession(config, context, (c, l) => super.createSession(c, l));
+    return this.accountRuntime.createSession(config, context, (c, l) =>
+      super.createSession(c, l, options),
+    );
   }
 
   override async resumeSession(
     handle: AgentPersistenceHandle,
     overrides?: Partial<AgentSessionConfig>,
     context?: AgentLaunchContext,
-  ): Promise<AgentSession> {
+    options?: AgentResumeSessionOptions,
+  ): Promise<ACPAgentSession> {
     return this.accountRuntime.resumeSession(handle, overrides, context, (h, o, l) =>
-      super.resumeSession(h, o, l),
+      super.resumeSession(h, o, l, options),
     );
   }
 

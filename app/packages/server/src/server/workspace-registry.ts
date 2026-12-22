@@ -27,6 +27,7 @@ import {
   type StoredRecords,
   WorkspaceRegistryStorageError,
 } from "./workspace-registry-storage.js";
+import { writeJsonFileAtomic, type AtomicWriteOptions } from "./atomic-file.js";
 import { applyRecordPatch } from "./record-patch.js";
 import { areEquivalentPaths } from "../utils/path.js";
 import {

@@ -83,7 +83,8 @@ export function createWorkspaceManagementHost(options: {
     get: (id: string) => options.workspaces.get(id),
     listProject: async (projectId: string) =>
       (await options.workspaces.listAll()).filter(
-        (workspace) => workspace.projectId === projectId && !workspace.archivedAt,
+        (workspace): workspace is typeof workspace & { projectId: string } =>
+          workspace.projectId === projectId && !workspace.archivedAt,
       ),
   };
   const board = createWorkspaceBoardService({

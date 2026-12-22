@@ -234,7 +234,9 @@ function createPerClientTargetResolver(
       projectConfigStore: deps.projectConfigStore,
     });
     if (projectConfig?.preview?.backendMode !== "per-client") return null;
-    const project = await deps.projectRegistry.get(workspace.projectId);
+    const project = workspace.projectId
+      ? await deps.projectRegistry.get(workspace.projectId)
+      : null;
     const snapshot = await deps.workspaceGitService.getSnapshot(workspace.cwd).catch(() => null);
     return {
       workspaceId: target.workspaceId,
@@ -277,7 +279,7 @@ function createSharedContentItems(
     hostName: deps.sharedContentHostName,
     projectIdFor: async (workspaceId) => {
       const workspace = await deps.workspaceRegistry.get(workspaceId);
-      if (!workspace || workspace.archivedAt || workspace.untrustedSource) return null;
+      if (!workspace?.projectId || workspace.archivedAt || workspace.untrustedSource) return null;
       const project = await deps.projectRegistry.get(workspace.projectId);
       return project && !project.archivedAt ? workspace.projectId : null;
     },
@@ -431,7 +433,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   });
   const resolveNativeWorkspace = async (workspaceId: string) => {
     const workspace = await deps.workspaceRegistry.get(workspaceId);
-    if (!workspace || workspace.archivedAt || workspace.untrustedSource) return null;
+    if (!workspace?.projectId || workspace.archivedAt || workspace.untrustedSource) return null;
     const project = await deps.projectRegistry.get(workspace.projectId);
     if (!project || project.archivedAt) return null;
     const revision = createHash("sha256")
@@ -611,7 +613,9 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     const targets = [];
     for (const workspace of await deps.workspaceRegistry.listActive()) {
       if (selectedWorkspaceId && workspace.workspaceId !== selectedWorkspaceId) continue;
-      const project = await deps.projectRegistry.get(workspace.projectId);
+      const project = workspace.projectId
+        ? await deps.projectRegistry.get(workspace.projectId)
+        : null;
       targets.push({
         projectId: workspace.projectId,
         workspaceId: workspace.workspaceId,

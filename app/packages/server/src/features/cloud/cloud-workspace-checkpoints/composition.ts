@@ -62,19 +62,20 @@ function createAutomaticCloudProjectSync(options: AutomaticSyncOptions): CloudPr
           .filter((project) => !project.archivedAt)
           .map((project) => project.projectId),
       );
-      return (await workspaces.listAll())
-        .filter(
-          (workspace) =>
-            !workspace.archivedAt &&
-            !workspace.background &&
-            activeProjects.has(workspace.projectId),
-        )
-        .map((workspace) => ({
-          workspaceId: workspace.workspaceId,
-          projectId: workspace.projectId,
-          name: workspace.title ?? workspace.displayName,
-          lastOpenedAt: Date.parse(workspace.updatedAt),
-        }));
+      // Sync consent is per project, so a workspace without one is never a candidate.
+      return (await workspaces.listAll()).flatMap((workspace) => {
+        const { projectId } = workspace;
+        if (workspace.archivedAt || workspace.background) return [];
+        if (!projectId || !activeProjects.has(projectId)) return [];
+        return [
+          {
+            workspaceId: workspace.workspaceId,
+            projectId,
+            name: workspace.title ?? workspace.displayName,
+            lastOpenedAt: Date.parse(workspace.updatedAt),
+          },
+        ];
+      });
     },
     watch: options.watch,
     acquireRestoreAuthority: async (consent) =>

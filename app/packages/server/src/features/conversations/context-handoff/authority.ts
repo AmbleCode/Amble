@@ -22,7 +22,7 @@ interface Identity {
 }
 interface Approval {
   identity: Identity;
-  projectId: string;
+  projectId: string | null;
 }
 
 /** The creator's current grant and an approval bound to this agent, runtime and location. */
@@ -62,7 +62,7 @@ export class ContextHandoffAuthority {
       current.session === identity.session
     );
   }
-  private assertPrincipal(agent: ManagedAgent, _projectId: string): void {
+  private assertPrincipal(agent: ManagedAgent, _projectId: string | null): void {
     if (agent.owner?.kind === "daemon" || !agent.workspaceId)
       throw new Error("CONTEXT_HANDOFF_DENIED");
     if (!agent.owner) return; // Existing host Owner chats remain local, without a cloud/device dependency.
@@ -99,8 +99,10 @@ export class ContextHandoffAuthority {
       } catch {
         throw new Error("CONTEXT_HANDOFF_DENIED");
       }
-      const project = await this.dependencies.projects.get(workspace.projectId);
-      if (!project || project.archivedAt) throw new Error("CONTEXT_HANDOFF_DENIED");
+      if (workspace.projectId) {
+        const project = await this.dependencies.projects.get(workspace.projectId);
+        if (!project || project.archivedAt) throw new Error("CONTEXT_HANDOFF_DENIED");
+      }
       this.assertPrincipal(agent, workspace.projectId);
       try {
         const within = relative(await realpath(workspace.cwd), await realpath(identity.cwd));

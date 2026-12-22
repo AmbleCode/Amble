@@ -887,15 +887,6 @@ interface LifecycleMutationTail {
   archive?: { requestedArchivedAt?: string; result: Promise<{ archivedAt: string }> };
 }
 
-export interface ArchivedQueueBoundary {
-  /** Message IDs currently queued or awaiting startup purge for `agentId`. */
-  pendingIds(agentId: string): readonly string[];
-  /** Clears the recipient's durable queue on archive and reports whether storage succeeded. */
-  clearArchived(
-    agentId: string,
-  ): Promise<{ cleared: true } | { cleared: false; unclearedIds: readonly string[] }>;
-}
-
 interface LifecycleMutationTail {
   settled: Promise<void>;
   archive?: { requestedArchivedAt?: string; result: Promise<{ archivedAt: string }> };
