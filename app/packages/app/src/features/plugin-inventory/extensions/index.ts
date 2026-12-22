@@ -1,4 +1,5 @@
 export { VscodiumRemoteView } from "./vscodium-remote-view";
+export { VscodiumInstall } from "./vscodium-install";
 export { resolveInstalledStatus, type HostPluginsState } from "./installed-state";
 export { useInstalledExtensions } from "./use-installed-extensions";
 export {
