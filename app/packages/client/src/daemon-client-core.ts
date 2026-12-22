@@ -1186,6 +1186,9 @@ export interface UpdateScheduleOptions {
   runOn?: ScheduleRunOn;
   // COMPAT(scheduleContextFrom): null stops reading another schedule's result.
   contextFrom?: string | null;
+  // COMPAT(botMorningBrief): only for a morning brief schedule.
+  briefOutsideText?: boolean;
+  briefLeftOut?: string[];
   maxRuns?: number | null;
   expiresAt?: string | null;
   requestId?: string;
@@ -8833,6 +8836,10 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(options.cadence !== undefined ? { cadence: options.cadence } : {}),
         ...(options.newAgentConfig !== undefined ? { newAgentConfig: options.newAgentConfig } : {}),
         ...(options.runOn !== undefined && !omitCloudRunOn ? { runOn: options.runOn } : {}),
+        ...(options.briefOutsideText !== undefined
+          ? { briefOutsideText: options.briefOutsideText }
+          : {}),
+        ...(options.briefLeftOut !== undefined ? { briefLeftOut: options.briefLeftOut } : {}),
         ...(options.maxRuns !== undefined ? { maxRuns: options.maxRuns } : {}),
         ...(options.expiresAt !== undefined ? { expiresAt: options.expiresAt } : {}),
         ...(options.checkInAnswered ? { checkInAnswered: true } : {}),

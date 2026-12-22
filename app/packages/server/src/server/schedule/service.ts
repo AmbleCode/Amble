@@ -28,6 +28,7 @@ import {
   type ScheduleResponsibilityLease,
   type SkippedScheduleWindow,
 } from "../../features/agent-session/bots/schedule-guard/index.js";
+import { PersonPresence } from "../../features/agent-session/bots/morning-brief/presence.js";
 import {
   BOT_RUN_TARGET_DELEGATED,
   BOT_RUN_TARGET_SKIPPED,
@@ -449,6 +450,19 @@ function buildRunOutput(params: {
   return null;
 }
 
+/** What a run is given besides its prompt: another result to read, and the morning brief's choice. */
+function runInputPatch(input: UpdateScheduleInput): Partial<StoredSchedule> {
+  return {
+    ...(input.contextFrom !== undefined ? { contextFrom: input.contextFrom ?? undefined } : {}),
+    ...(input.briefOutsideText !== undefined
+      ? { briefOutsideText: input.briefOutsideText || undefined }
+      : {}),
+    ...(input.briefLeftOut !== undefined
+      ? { briefLeftOut: input.briefLeftOut.length ? input.briefLeftOut : undefined }
+      : {}),
+  };
+}
+
 type ScheduleAgentManager = Pick<
   AgentRunController,
   | "getAgent"
@@ -466,6 +480,7 @@ type ScheduleAgentManager = Pick<
     | "createAgent"
     | "createAgentFromRecord"
     | "getRegisteredProviderIds"
+    | "listAgents"
     | "resumeAgentFromPersistence"
     | "runAgent"
     | "waitForAgentEvent"
@@ -686,6 +701,7 @@ export class ScheduleService {
   }
 
   private readonly logger: Logger;
+  private readonly presence: PersonPresence;
   private readonly agentManager: ScheduleAgentManager;
   private readonly agentStorage: AgentStorage;
   private readonly createAgent: BoundCreateAgentCommand;
@@ -726,6 +742,10 @@ export class ScheduleService {
       this.logger,
       (schedule, change) => this.syncHeartbeat(schedule, change),
     );
+    this.presence = new PersonPresence(
+      join(options.paseoHome, "bot", "bots", "person-presence.json"),
+      () => this.now(),
+    );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
     this.resolveModelRetirement = options.resolveModelRetirement;
@@ -743,6 +763,14 @@ export class ScheduleService {
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
       listSchedules: () => this.store.list(),
+      personAway: () => this.presence.away(),
+      listAgents: () =>
+        this.agentManager.listAgents().map((agent) => ({
+          agentId: agent.id,
+          name: agent.config.title ?? "",
+          waiting: [...agent.pendingPermissions.values()].map((request) => request.kind),
+          working: agent.lifecycle === "running",
+        })),
       createReservedSchedule: (id, requestDigest, record, assertCurrent) =>
         this.store.createReserved(id, requestDigest, record, assertCurrent),
       buildScheduleRecord: (input, fields) => this.buildScheduleRecord(input, fields),
@@ -1166,9 +1194,7 @@ export class ScheduleService {
         updated = { ...updated, runOn: input.runOn };
       }
 
-      if (input.contextFrom !== undefined) {
-        updated = { ...updated, contextFrom: input.contextFrom ?? undefined };
-      }
+      updated = { ...updated, ...runInputPatch(input) };
 
       if (input.maxRuns !== undefined) {
         updated = { ...updated, maxRuns: normalizeMaxRuns(input.maxRuns) };
@@ -1838,17 +1864,18 @@ ${options.eventContext}`,
             this.lookupSchedule,
             options,
           );
-          const executing = chained.schedule;
-          const result = this.runner
-            ? await this.runner(executing, runId)
-            : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
+          const input = await this.botsCoordinator.withMorningBrief(chained, now, manual);
+          const executing = input.schedule;
+          const result = input.skipped
+            ? { agentId: null, output: input.skipped, outsideContent: false }
+            : await this.perform(executing, runId, manual, cancellationActivity, trigger);
           await this.finishRun({
             scheduleId: schedule.id,
             runId,
             status: "succeeded",
             agentId: result.agentId,
             output: result.output,
-            outsideContent: runOutsideContent(trigger, chained, result),
+            outsideContent: runOutsideContent(trigger, input, result),
             error: null,
             targetGone: false,
             manual,
@@ -1948,6 +1975,19 @@ ${options.eventContext}`,
       return { ...schedule, updatedAt: runningRun.startedAt, runs: [...schedule.runs, runningRun] };
     });
     return requireSchedule(updated, scheduleId);
+  }
+
+  private perform(
+    ...run: Parameters<ScheduleService["executeSchedule"]>
+  ): ReturnType<ScheduleService["executeSchedule"]> {
+    return this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run);
+  }
+
+  /** A person sent, approved or scheduled something: an away break ends. */
+  notePersonAction(): void {
+    void this.presence.note().catch((error: unknown) => {
+      this.logger.warn({ err: error }, "Could not record the person's last action");
+    });
   }
 
   private async finishRun(params: {
