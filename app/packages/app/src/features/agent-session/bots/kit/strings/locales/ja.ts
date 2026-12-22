@@ -387,6 +387,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "Back to chat": "チャットに戻る",
   "{{label}}, {{count}} waiting for you": "{{label}}、{{count}} 件が対応待ち",
   "That is not part of Amble's Bots.": "それは Amble の Bot の一部ではありません。",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "リンクがこのテキストを入力欄に入れました。送信を押すまで何も送られません。",
   Show: "表示",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "この Bot をこのデバイスで表示できませんでした。DOTS_ROSTER_UNSAVED",

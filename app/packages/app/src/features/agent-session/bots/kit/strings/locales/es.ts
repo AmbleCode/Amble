@@ -387,6 +387,8 @@ export const es: Readonly<Record<Source, string>> = {
   "Back to chat": "Volver al chat",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} te esperan",
   "That is not part of Amble's Bots.": "Eso no forma parte de los Bots de Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Un enlace puso este texto en el cuadro. No se envía nada hasta que pulses Enviar.",
   Show: "Mostrar",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "No se pudo mostrar este Bot en este dispositivo. DOTS_ROSTER_UNSAVED",

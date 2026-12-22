@@ -382,6 +382,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "Back to chat": "채팅으로 돌아가기",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}}개 확인 대기",
   "That is not part of Amble's Bots.": "이것은 Amble Bot의 일부가 아닙니다.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "링크가 이 글을 입력란에 넣었습니다. 보내기를 누르기 전에는 아무것도 전송되지 않습니다.",
   Show: "표시",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "이 기기에서 이 Bot을 표시하지 못했습니다. DOTS_ROSTER_UNSAVED",

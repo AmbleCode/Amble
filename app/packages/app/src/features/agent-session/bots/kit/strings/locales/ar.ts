@@ -375,6 +375,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "Back to chat": "العودة إلى المحادثة",
   "{{label}}, {{count}} waiting for you": "{{label}}، {{count}} في انتظارك",
   "That is not part of Amble's Bots.": "هذا ليس جزءاً من Bots في Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "وضع رابط هذا النص في المربع. لن يُرسل شيء حتى تضغط إرسال.",
   Show: "إظهار",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "تعذّر إظهار هذا Bot على هذا الجهاز. DOTS_ROSTER_UNSAVED",

@@ -368,6 +368,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Back to chat": "返回聊天",
   "{{label}}, {{count}} waiting for you": "{{label}}，{{count}} 项等你处理",
   "That is not part of Amble's Bots.": "这不属于 Amble 的 Bot。",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "链接已将此文本放入输入框。点击发送之前不会发送任何内容。",
   Show: "显示",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "无法在此设备上显示此 Bot。DOTS_ROSTER_UNSAVED",

@@ -351,6 +351,7 @@ export const SOURCES = [
   "Back to chat",
   "{{label}}, {{count}} waiting for you",
   "That is not part of Amble's Bots.",
+  "A link put this text in the box. Nothing is sent until you press Send.",
   "Show",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED",
   "Hidden Bots ({{count}})",
