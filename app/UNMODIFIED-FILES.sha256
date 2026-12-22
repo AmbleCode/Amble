@@ -4051,6 +4051,8 @@ f8dbe0fdb7839b1e8f619be0143e33e35fe86a6e9b8514b4aef26f988ffaad89  app/packages/s
 72170df3c79bc7a3bd00ae417a1ff29aae768e1d513cfe7b7c4df4535a4b06b2  app/packages/server/scripts/voice-roundtrip-debug.ts
 e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/server/src/executable-resolution/executable-resolution.probe.test.ts
 3fadf7653da5982d8490e3a55091f8c25bbbde4534c7a07bd0afe910235515b1  app/packages/server/src/executable-resolution/which.d.ts
+38bedd0247b5dd0177cc154bda64bffb5c8040a4bb3968f95afa08623f7c9021  app/packages/server/src/process-launcher/internal/worker-source.ts
+7c574c8a0801f3f76c840516c884181aa6ae9cad579168f94bdda3a728ab57a7  app/packages/server/src/process-launcher/process-launcher.test.ts
 68d8ddcf451ac2960ae72d69f8fced479e9d06a449fe315fe0acb79c4c15acd2  app/packages/server/src/server/agent-history-search.test.ts
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
