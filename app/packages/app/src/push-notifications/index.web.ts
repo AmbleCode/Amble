@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { startBrowserPush, stopBrowserPush } from "./internal/browser-push";
 import type { RevokePushNotificationsInput, StartPushNotificationsInput } from "./internal/types";
 
