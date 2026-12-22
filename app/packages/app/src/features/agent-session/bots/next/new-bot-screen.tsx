@@ -25,12 +25,7 @@ import {
 } from "../kit/components";
 import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
-import {
-  applyBotTemplate,
-  botTemplate,
-  clearBotTemplate,
-  type BotTemplate,
-} from "./bot-templates";
+import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
 import { TemplateLibrary } from "./template-library";
 
 export default function NewBotScreen() {
@@ -64,7 +59,7 @@ export default function NewBotScreen() {
       setTemplateId(template.id);
       setBrowsing(false);
     },
-    [instructions, name, title]
+    [instructions, name, title],
   );
 
   const startBlank = useCallback(() => {
@@ -97,17 +92,13 @@ export default function NewBotScreen() {
           provider: agent.provider,
           model: "agent",
         };
-        repository.change((current) =>
-          selectBotsModel(current, bot.id, binding)
-        );
+        repository.change((current) => selectBotsModel(current, bot.id, binding));
       }
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
     } catch (failure) {
       setError(
-        failure instanceof Error
-          ? failure.message
-          : t("Couldn't create the Bot. Try again.")
+        failure instanceof Error ? failure.message : t("Couldn't create the Bot. Try again."),
       );
     } finally {
       setBusy(false);
@@ -171,12 +162,7 @@ export default function NewBotScreen() {
         <BotLookField choice={mascot} onChange={setMascot} />
         <TextField isRequired>
           <Label>{t("Name")}</Label>
-          <Input
-            placeholder={t("Research")}
-            value={name}
-            onChangeText={setName}
-            autoFocus
-          />
+          <Input placeholder={t("Research")} value={name} onChangeText={setName} autoFocus />
         </TextField>
         <TextField>
           <Label>{t("What it does")}</Label>

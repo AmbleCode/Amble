@@ -82,8 +82,8 @@ export function NewProjectModal({
         repository.change((current) =>
           editBotsProject(addBotsProject(current, id, spaceId), id, {
             name: name.trim(),
-          })
-        )
+          }),
+        ),
       );
     } catch {
       saved = false;
@@ -97,16 +97,12 @@ export function NewProjectModal({
         <Button variant="outline" onPress={close}>
           {t("Cancel")}
         </Button>
-        <Button
-          disabled={!name.trim()}
-          onPress={submit}
-          testID="bots-next-new-project-submit"
-        >
+        <Button disabled={!name.trim()} onPress={submit} testID="bots-next-new-project-submit">
           {t("Create project")}
         </Button>
       </View>
     ),
-    [close, name, submit, t]
+    [close, name, submit, t],
   );
   return (
     <AdaptiveModalSheet
