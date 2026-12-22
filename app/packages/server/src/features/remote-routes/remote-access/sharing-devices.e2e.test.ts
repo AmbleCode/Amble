@@ -446,7 +446,7 @@ describe("changing or ending access while the device is connected", () => {
     expect(await attempt(() => second.client.fetchAgentTimeline(agent.id))).toBe("refused");
   }, 120_000);
 
-  test.fails("A: reducing it to settings only stops terminal output too", async () => {
+  test("A: reducing it to settings only stops terminal output too", async () => {
     const { terminal, second, setPermissions } = await watching();
     expect(await setPermissions(["daemon.read"])).toMatchObject({ ok: true });
     await pause(1500);
