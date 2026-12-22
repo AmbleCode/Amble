@@ -108,7 +108,10 @@ export function ReattachedPanelsListener() {
           index: value.index,
         });
         if (!cancelled) navigateToHostWorkspaceRoute(destination);
-      })().catch(() => rejectDetachedWorkspaceTab(token));
+      })().catch((error) => {
+        console.warn("LYRE_TAB_RECEIVE_FAILED", error);
+        rejectDetachedWorkspaceTab(token);
+      });
     });
     void Promise.resolve(subscription).then((stop) => {
       if (cancelled) stop?.();

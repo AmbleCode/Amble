@@ -14,12 +14,16 @@ on:
         description: "Diagnostic: run one end-to-end spec (path under app/packages/app) alone (empty runs the matrix)"
         required: false
         default: ""
+      e2e_repeat:
+        description: "Diagnostic: with e2e_spec, run the spec this many times (Playwright --repeat-each)"
+        required: false
+        default: ""
   push:
     branches: ["release/**"]
 
 concurrency:
   # A diagnostic single-file or single-spec dispatch must not cancel the full run on the same branch.
-  group: full-tests-${{ github.ref }}-${{ inputs.browser_file }}-${{ inputs.e2e_spec }}
+  group: full-tests-${{ github.ref }}-${{ inputs.browser_file }}-${{ inputs.e2e_spec }}-${{ inputs.e2e_repeat }}
   cancel-in-progress: true
 
 permissions:
@@ -153,6 +157,7 @@ jobs:
         env:
           BROWSER_FILE: ${{ inputs.browser_file }}
           E2E_SPEC: ${{ inputs.e2e_spec }}
+          E2E_REPEAT: ${{ inputs.e2e_repeat }}
         run: |
           set -uo pipefail
           mkdir -p "$REPORTS"
@@ -231,6 +236,7 @@ jobs:
               if [ -n "${E2E_SPEC:-}" ]; then
                 # Diagnostic: one spec alone, no shard.
                 selection=("$E2E_SPEC")
+                if [ -n "${E2E_REPEAT:-}" ]; then selection+=(--repeat-each="$E2E_REPEAT"); fi
                 case "$E2E_SPEC" in *conversation-sharing*) main=false ;; esac
               else
                 selection=(--shard="$n/$APP_E2E_SHARDS" --grep-invert "standalone conversation route")

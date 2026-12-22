@@ -2471,7 +2471,8 @@ function WorkspaceScreenContent({
           removeResidentBrowserWebview(tab.target.browserId);
           void getDesktopHost()?.browser?.unregisterWorkspaceBrowser?.(tab.target.browserId);
         }
-      } catch {
+      } catch (error) {
+        console.warn("LYRE_TAB_MOVE_FAILED", error);
         toast.error(t("workspace.tabs.toasts.failedToMove"));
       } finally {
         cancelDetachedWorkspaceDestination(destinationToken);

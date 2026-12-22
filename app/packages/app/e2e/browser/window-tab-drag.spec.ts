@@ -22,6 +22,20 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
       }),
     ),
   );
+  // Printed only when the test fails, so a rejected move names its own cause.
+  const started = Date.now();
+  const diagnostics: string[] = [];
+  const watch = (target: Page, name: string) => {
+    target.on("console", (message) => {
+      const text = message.text();
+      if (message.type() === "error" || /LYRE_TAB|Could not move/.test(text))
+        diagnostics.push(`${Date.now() - started}ms ${name} ${message.type()} ${text}`);
+    });
+    target.on("pageerror", (error) =>
+      diagnostics.push(`${Date.now() - started}ms ${name} pageerror ${error.message}`),
+    );
+  };
+  watch(page, "main");
   const pending = new Map<
     string,
     { source: Page; target?: Page; route: string; paneId?: string; index?: number }
@@ -48,6 +62,7 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           accepted?: boolean;
         },
       ) => {
+        diagnostics.push(`${Date.now() - started}ms harness ${action} ${JSON.stringify(value)}`);
         if (action === "prepare") pending.set(value.token, { source: target, route: value.route });
         if (action === "drop") {
           const drag = pending.get(value.token)!;
@@ -81,6 +96,7 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           child = await page.context().newPage();
           pending.set(value.token, { source: target, target: child, route: value.route });
           await install(child, value.token);
+          watch(child, "detached");
           // The desktop host returns once the window exists; the page loads on its own and
           // answers through the transfer receipt, so a slow first load must not hold this call.
           void child.goto(new URL(value.route, page.url()).href).catch(() => undefined);
@@ -221,6 +237,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
     await expect(tab(page, agents[0].id)).toBeVisible();
     await expect(tab(page, agents[1].id)).toBeVisible();
     await expect.poll(() => detached.isClosed()).toBe(true);
+  } catch (error) {
+    console.log("TAB-DRAG DIAGNOSTICS\n" + diagnostics.join("\n"));
+    throw error;
   } finally {
     await detached.close().catch(() => undefined);
   }
