@@ -110,7 +110,9 @@ export function BotDataMoveRows({
             key={from}
             label={t("botsMoveData.action", names)}
             hint={t("botsMoveData.hint", names)}
-            onPress={busy ? undefined : () => void move(from, names)}
+            onPress={() => {
+              if (!busy) void move(from, names);
+            }}
           />
         );
       })}
