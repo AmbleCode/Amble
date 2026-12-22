@@ -102,6 +102,9 @@ export interface BotsFrameProps {
   loading?: boolean;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
+  /** Words a link asked to place in a Bot's box, unsent. */
+  linkedAsk?: { dotId: string; text: string } | null;
+  onLinkedAskTaken?(): void;
   /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
   linkedPage?: { spaceId: string; pageId?: string } | null;
   /** A chat a link names (`&conversation=`), shown with the Bot's computer when `panel` says so. */
@@ -148,6 +151,7 @@ interface ColumnProps {
   openRoom(projectId: string): void;
   newBot(): void;
   newProject(): void;
+  browseTemplates(): void;
   /** Opens Home beside the selector; on a phone the Bots tab is Home. */
   openHome?: () => void;
   /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
@@ -467,28 +471,36 @@ function CreatingModal({
   close,
   created,
 }: {
-  creating: "bot" | "project" | null;
+  creating: Creating;
   close(): void;
   created(projectId: string): void;
 }) {
-  if (creating === "bot") return <NewBotModal close={close} />;
+  if (creating === "bot" || creating === "template")
+    return <NewBotModal close={close} templates={creating === "template"} />;
   return creating ? <NewProjectModal close={close} created={created} /> : null;
 }
+
+type Creating = "bot" | "template" | "project" | null;
 
 /** The New bot or New project modal, while one is open; asking past a limit says so instead. */
 function useCreating(data: DotsData, setNotice: (message: string) => void) {
   const { t } = useBotsStrings();
-  const [creating, setCreating] = useState<"bot" | "project" | null>(null);
+  const [creating, setCreating] = useState<Creating>(null);
   const bots = data.dots.length;
   const projects = data.projects?.length ?? 0;
-  const newBot = useCallback(() => {
-    if (bots >= BOT_LIMIT) {
-      setNotice(t("Bot limit reached. Delete a bot before adding another."));
-      return;
-    }
-    setNotice("");
-    setCreating("bot");
-  }, [bots, setNotice, t]);
+  const openNewBot = useCallback(
+    (as: "bot" | "template") => {
+      if (bots >= BOT_LIMIT) {
+        setNotice(t("Bot limit reached. Delete a bot before adding another."));
+        return;
+      }
+      setNotice("");
+      setCreating(as);
+    },
+    [bots, setNotice, t],
+  );
+  const newBot = useCallback(() => openNewBot("bot"), [openNewBot]);
+  const browseTemplates = useCallback(() => openNewBot("template"), [openNewBot]);
   const newProject = useCallback(() => {
     if (projects >= PROJECT_LIMIT) {
       setNotice(t("Project limit reached. Delete a project before adding another."));
@@ -498,7 +510,7 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
     setCreating("project");
   }, [projects, setNotice, t]);
   const closeCreating = useCallback(() => setCreating(null), []);
-  return { creating, newBot, newProject, closeCreating };
+  return { creating, newBot, browseTemplates, newProject, closeCreating };
 }
 
 function FrameBody({
@@ -507,6 +519,8 @@ function FrameBody({
   loading = false,
   hosts,
   linkedBotId,
+  linkedAsk,
+  onLinkedAskTaken,
   linkedPage,
   linkedChat,
   showBotsSettings,
@@ -536,6 +550,7 @@ function FrameBody({
     dotId: string;
     key: string;
     text: string;
+    append?: boolean;
   } | null>(null);
   const textRequestSequence = useRef(0);
   /** The Bot panel: which Bot, the part of its settings asked for, and a key for each ask. */
@@ -616,7 +631,10 @@ function FrameBody({
     },
     [nextChatKey, t],
   );
-  const { creating, newBot, newProject, closeCreating } = useCreating(data, setNotice);
+  const { creating, newBot, browseTemplates, newProject, closeCreating } = useCreating(
+    data,
+    setNotice,
+  );
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -732,16 +750,23 @@ function FrameBody({
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
   const continueTo = useCallback(
-    (id: string, text: string) => {
+    (id: string, text: string, append?: boolean) => {
       leaveRoutines();
       textRequestSequence.current += 1;
-      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text });
+      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text, append });
       setBotId(id);
       setChatPushed(true);
       setHome(null);
     },
     [leaveRoutines],
   );
+  // A link's words go below anything already typed, and the person is told where they came from.
+  useEffect(() => {
+    if (!linkedAsk) return;
+    continueTo(linkedAsk.dotId, linkedAsk.text, true);
+    setNotice(t("A link put this text in the box. Nothing is sent until you press Send."));
+    onLinkedAskTaken?.();
+  }, [continueTo, linkedAsk, onLinkedAskTaken, t]);
   const consumeTextRequest = useCallback((key: string) => {
     setTextRequest((current) => (current?.key === key ? null : current));
   }, []);
@@ -923,6 +948,7 @@ function FrameBody({
     openRoom,
     newBot,
     newProject,
+    browseTemplates,
     openHome: size === "compact" ? undefined : openHome,
     openChats,
   };

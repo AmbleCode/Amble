@@ -519,12 +519,20 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
           data: { status: "completed" },
         } as const;
         const { seq } = await agentManager.appendTimelineItem(agentId, report);
+        // A schedule skipped while the computer was off tells an unloaded Bot's conversation.
+        const notice = {
+          type: "notification",
+          level: "warning",
+          message: "A scheduled run was skipped.",
+        } as const;
+        await agentManager.appendTimelineItem(agentId, notice);
         const page = await agentManager.fetchTimeline(agentId, { direction: "tail" });
         expect(page.rows.map((row) => row.item)).toContainEqual({
           type: "assistant_message",
           text: "kept across the restart",
         });
         expect(page.rows.find((row) => row.seq === seq)?.item).toEqual(report);
+        expect(page.rows.map((row) => row.item)).toContainEqual(expect.objectContaining(notice));
         expect(agentManager.getAgent(agentId)).toBeNull();
         await expect(agentManager.appendTimelineItem(randomUUID(), report)).rejects.toThrow(
           "Unknown agent",

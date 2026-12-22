@@ -18,11 +18,12 @@ import { useBotsStrings } from "../kit/strings";
 import { SHARED_SCREENS } from "./screens";
 
 const NEW_BOT: SharedLocation = { view: "new-bot", params: {} };
+const NEW_BOT_TEMPLATES: SharedLocation = { view: "new-bot", params: { templates: "1" } };
 /** As many projects as one device holds. */
 export const PROJECT_LIMIT = 64;
 
 /** New Bot's form: templates, a look, a name, what it does and how it should work. */
-export function NewBotModal({ close }: { close(): void }) {
+export function NewBotModal({ close, templates }: { close(): void; templates?: boolean }) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
   const Screen = SHARED_SCREENS["new-bot"];
@@ -36,7 +37,7 @@ export function NewBotModal({ close }: { close(): void }) {
     >
       {Screen ? (
         <ContentSizedScreen.Provider value>
-          <SharedScreen location={NEW_BOT}>
+          <SharedScreen location={templates ? NEW_BOT_TEMPLATES : NEW_BOT}>
             <Screen />
           </SharedScreen>
         </ContentSizedScreen.Provider>
