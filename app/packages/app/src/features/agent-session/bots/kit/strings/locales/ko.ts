@@ -676,6 +676,13 @@ export const ko: Readonly<Record<Source, string>> = {
     "공유한 작업을 바탕으로 명확한 상태 업데이트를 작성합니다.",
   "Researches a question across sources and returns cited findings.":
     "여러 출처에서 질문을 조사하고 인용된 결과를 반환합니다.",
+  "Outside agent": "외부 에이전트",
+  "Connected. Create the Bot to use it.": "연결되었습니다. 사용하려면 Bot을 만드세요.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "링크에서 이 주소에 연결하도록 요청했습니다. 확인하기 전에는 아무것도 보내지 않습니다.",
+  "This address is not encrypted.": "이 주소는 암호화되지 않습니다.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "최신 버전의 컴퓨터에서 소유자만 외부 에이전트를 연결할 수 있습니다.",
   "{0}: keywords": "{0}: 키워드",
   "Only when the first message has one. Blank: always.":
     "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",

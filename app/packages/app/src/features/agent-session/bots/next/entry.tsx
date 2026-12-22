@@ -31,7 +31,7 @@ import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
-import { readLinkedAsk } from "../model";
+import { readLinkedAgentAddress, readLinkedAsk } from "../model";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
 import { createNamedBot } from "./new-bot";
@@ -216,6 +216,16 @@ export function NextBotsScreen() {
     appRouter.setParams({ ask: undefined });
   }, [ask, askedBotExists, linkedBot]);
   const takeLinkedAsk = useCallback(() => setLinkedAsk(null), []);
+  // `?agentAddress=` opens New Bot to connect that agent, once; the form asks before connecting.
+  const [linkedAgent, setLinkedAgent] = useState<string | null>(null);
+  const { agentAddress } = params;
+  useEffect(() => {
+    if (agentAddress === undefined || !snapshot.ready) return;
+    const address = readLinkedAgentAddress(agentAddress);
+    if (address) setLinkedAgent(address);
+    appRouter.setParams({ agentAddress: undefined });
+  }, [agentAddress, snapshot.ready]);
+  const takeLinkedAgent = useCallback(() => setLinkedAgent(null), []);
   const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
   const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
@@ -241,6 +251,8 @@ export function NextBotsScreen() {
               linkedBotId={linkedBot}
               linkedAsk={linkedAsk}
               onLinkedAskTaken={takeLinkedAsk}
+              linkedAgent={linkedAgent}
+              onLinkedAgentTaken={takeLinkedAgent}
               linkedPage={linkedPage}
               linkedChat={linkedChat}
               showBotsSettings={showBotsSettings}

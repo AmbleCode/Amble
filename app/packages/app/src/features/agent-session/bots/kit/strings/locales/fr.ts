@@ -695,6 +695,13 @@ export const fr: Readonly<Record<Source, string>> = {
     "Rédige un point d'avancement clair à partir du travail que vous avez partagé.",
   "Researches a question across sources and returns cited findings.":
     "Recherche une question dans plusieurs sources et renvoie des conclusions citées.",
+  "Outside agent": "Agent externe",
+  "Connected. Create the Bot to use it.": "Connecté. Créez le Bot pour l’utiliser.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Un lien demande à connecter cette adresse. Rien n’est envoyé avant votre confirmation.",
+  "This address is not encrypted.": "Cette adresse n’est pas chiffrée.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Seul le propriétaire peut connecter un agent externe, sur un ordinateur à jour.",
   "{0}: keywords": "{0} : mots-clés",
   "Only when the first message has one. Blank: always.":
     "Seulement si le premier message en contient un. Vide : toujours.",

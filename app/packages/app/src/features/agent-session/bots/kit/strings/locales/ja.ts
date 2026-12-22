@@ -684,6 +684,13 @@ export const ja: Readonly<Record<Source, string>> = {
     "共有された作業から明確なステータス更新を作成します。",
   "Researches a question across sources and returns cited findings.":
     "複数の情報源から疑問を調べ、出典付きの調査結果を返します。",
+  "Outside agent": "外部エージェント",
+  "Connected. Create the Bot to use it.": "接続しました。使うには Bot を作成してください。",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "リンクがこのアドレスへの接続を求めています。確認するまで何も送信されません。",
+  "This address is not encrypted.": "このアドレスは暗号化されていません。",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "外部エージェントを接続できるのは所有者だけです（コンピューターが最新である必要があります）。",
   "{0}: keywords": "{0}: キーワード",
   "Only when the first message has one. Blank: always.":
     "最初のメッセージにキーワードがある場合のみ。空欄なら常に。",

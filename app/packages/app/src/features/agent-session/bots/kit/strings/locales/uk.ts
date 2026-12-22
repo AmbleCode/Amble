@@ -684,6 +684,13 @@ export const uk: Readonly<Record<Source, string>> = {
     "Складає чітке оновлення статусу за роботою, якою ви поділилися.",
   "Researches a question across sources and returns cited findings.":
     "Досліджує питання за різними джерелами й повертає висновки з посиланнями.",
+  "Outside agent": "Зовнішній агент",
+  "Connected. Create the Bot to use it.": "Підключено. Створіть Bot, щоб користуватися ним.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Посилання просить підключити цю адресу. Нічого не надсилається, доки ви не підтвердите.",
+  "This address is not encrypted.": "Ця адреса не зашифрована.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Підключити зовнішнього агента може лише власник на оновленому комп’ютері.",
   "{0}: keywords": "{0}: ключові слова",
   "Only when the first message has one. Blank: always.":
     "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",

@@ -684,6 +684,13 @@ export const ru: Readonly<Record<Source, string>> = {
     "Составляет понятное обновление статуса по работе, которой вы поделились.",
   "Researches a question across sources and returns cited findings.":
     "Исследует вопрос по разным источникам и возвращает выводы со ссылками.",
+  "Outside agent": "Внешний агент",
+  "Connected. Create the Bot to use it.": "Подключено. Создайте Bot, чтобы использовать его.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Ссылка просит подключить этот адрес. Пока вы не подтвердите, ничего не отправляется.",
+  "This address is not encrypted.": "Этот адрес не зашифрован.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Подключить внешнего агента может только владелец на обновлённом компьютере.",
   "{0}: keywords": "{0}: ключевые слова",
   "Only when the first message has one. Blank: always.":
     "Только если в первом сообщении есть одно из них. Пусто: всегда.",
