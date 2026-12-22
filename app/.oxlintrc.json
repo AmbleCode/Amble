@@ -328,8 +328,6 @@
                 "mkdtempSync",
                 "rmSync"
               ],
-              "features/voice/pronunciation-addon/install.test.ts": ["mkdtemp", "rm"],
-              "features/voice/watch-live-runtime/install.test.ts": ["mkdtemp", "rm"],
               "features/work-tracking/proactive-nudges/proactive-nudges.test.ts": [
                 "mkdtempSync",
                 "rmSync"
