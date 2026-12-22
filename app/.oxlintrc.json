@@ -294,73 +294,8 @@
               "features/agent-session/bots/folder-move/moved-bots.test.ts": ["rm"],
               "features/agent-session/bots/folder-move/other-places.test.ts": ["rm"],
               "features/agent-session/safe-rewind/write-authorization.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/app-preview/inspect.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/app-preview/readiness.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/app-preview/static.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/app-preview/verification.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/app-development/native-app-preview/android-driver.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/android-jdk.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/android-managed-setup.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/android-sdk-packages.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/artifact-path.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/build-diagnostic-path.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/discovery.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/expo-project.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/filesystem.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/flutter-project.test.ts": ["mkdtemp"],
-              "features/app-development/native-app-preview/flutter-readiness.test.ts": ["rm"],
-              "features/app-development/native-app-preview/ios-capture-system.test.ts": ["mkdtemp"],
-              "features/app-development/native-app-preview/ios-driver.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/ios-filesystem.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/live-touch.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/local-viewer.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/owner-native-authority.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/app-development/native-app-preview/system-driver-composition.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/validation/fetch-project.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/xcode-project-metadata.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/xctest-build.test.ts": ["mkdtemp", "rm"],
-              "features/app-development/native-app-preview/xctest-filesystem.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/native-app-preview/xctest-helper.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/app-development/project-tools/resolve.test.ts": ["mkdtemp", "rm"],
+              "features/app-development/native-app-preview/local-viewer.test.ts": ["rm"],
+              "features/app-development/native-app-preview/xctest-build.test.ts": ["rm"],
               "features/browser-access/checkout-vault/checkout-vault.test.ts": [
                 "mkdtempSync",
                 "rmSync"

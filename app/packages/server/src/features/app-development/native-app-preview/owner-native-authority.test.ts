@@ -1,7 +1,4 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
 import {
@@ -12,16 +9,17 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import { createOwnerNativePreviewAuthority } from "./owner-native-authority.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const home = () => {
-  const value = mkdtempSync(path.join(tmpdir(), "amble-owner-native-"));
+  const value = createTempDirSync("amble-owner-native-", { cleanup: "manual" });
   homes.push(value);
   return value;
 };
 afterEach(() => {
   closeTestSnapshots();
-  for (const value of homes.splice(0)) rmSync(value, { recursive: true, force: true });
+  for (const value of homes.splice(0)) removeTempDirSync(value);
 });
 
 const scope = {

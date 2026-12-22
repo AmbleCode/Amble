@@ -1,8 +1,8 @@
 import path from "node:path";
-import os from "node:os";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, realpath, writeFile } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
 import { createSystemNativePreviewDriver } from "./system-driver.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const fixture = vi.hoisted(() => ({
   android: { inspect: vi.fn(), launch: vi.fn() },
@@ -23,13 +23,15 @@ afterEach(async () => {
   for (const root of roots.splice(0)) {
     if (!path.basename(root).startsWith("amble-driver-composition-"))
       throw new Error("Unexpected fixture");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
   vi.clearAllMocks();
 });
 
 test("retains passive Expo targets and explicit project setup alongside native launch", async () => {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-driver-composition-")));
+  const root = await realpath(
+    await createTempDir("amble-driver-composition-", { cleanup: "manual" }),
+  );
   roots.push(root);
   await writeFile(
     path.join(root, "package.json"),
@@ -77,7 +79,9 @@ test("denies withdrawn authority before either inspection or native launch", asy
 });
 
 test("composes Flutter only for opted-in actual framework projects", async () => {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-driver-composition-")));
+  const root = await realpath(
+    await createTempDir("amble-driver-composition-", { cleanup: "manual" }),
+  );
   roots.push(root);
   await mkdir(path.join(root, "lib"));
   await mkdir(path.join(root, "android/app/src/main"), { recursive: true });
