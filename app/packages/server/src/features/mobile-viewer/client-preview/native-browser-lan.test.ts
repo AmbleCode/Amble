@@ -1,7 +1,4 @@
 import { createHash, createHmac } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import {
   NATIVE_PREVIEW_CREDENTIAL_CONTEXT,
@@ -16,6 +13,7 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PreviewAccess } from "./access.js";
 import { allowsNativeBrowserLanProof } from "./native-browser-lan.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const binding: NativeBrowserLanBinding = {
   serverId: "host",
   deviceId: "device-1",
@@ -66,7 +64,7 @@ test("native upgrade proof requires the full grant and a bounded time window", (
     expect(allowsNativeBrowserLanProof({ ...input, proof: bad })).toBe(false);
 });
 test("saved native proof survives single-use enrollment and is revoked with its exact device", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-native-browser-proof-"));
+  const home = await createTempDir("amble-native-browser-proof-", { cleanup: "manual" });
   try {
     const store = new PairingSnapshot(home);
     const access = new PreviewAccess(store, () => undefined);
@@ -118,6 +116,6 @@ test("saved native proof survives single-use enrollment and is revoked with its 
     ).toBe(false);
   } finally {
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

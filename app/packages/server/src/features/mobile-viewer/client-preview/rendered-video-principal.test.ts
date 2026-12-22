@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { createServer } from "node:net";
 import { expect, test, vi } from "vitest";
 import {
@@ -11,9 +8,10 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { PreviewRtcSessions } from "./rtc-sessions.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("paired rendered video uses the RTC principal identity and denies other peers and app viewers", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-render-video-principal-"));
+  const home = await createTempDir("amble-render-video-principal-", { cleanup: "manual" });
   const target = { workspaceId: "workspace-one", scriptName: "web" };
   const service = createServer((socket) => socket.end());
   await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
@@ -141,6 +139,6 @@ test("paired rendered video uses the RTC principal identity and denies other pee
     host.close();
     closeTestSnapshots();
     await new Promise<void>((resolve) => service.close(() => resolve()));
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

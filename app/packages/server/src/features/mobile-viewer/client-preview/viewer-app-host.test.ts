@@ -1,16 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // A real daemon, because the fault this covers was in bootstrap: the control was built and
 // never handed to the connection server, so Share app told people to update a current computer.
 test("a current host serves the viewers' app choice and keeps its access check", async () => {
   const ctx = await createDaemonTestContext({ pluginsEnabled: false, mcpEnabled: false });
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-viewer-app-"));
+  const directory = await createTempDir("amble-viewer-app-", { cleanup: "manual" });
   const connect = (sessionPermissions: DaemonPermission[]) =>
     new DaemonClient({ url: `ws://127.0.0.1:${ctx.daemon.port}/ws`, sessionPermissions });
   const reader = connect(["daemon.read"]);
@@ -55,6 +53,6 @@ test("a current host serves the viewers' app choice and keeps its access check",
     await worker.close();
     await reader.close();
     await ctx.cleanup();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });

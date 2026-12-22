@@ -1,14 +1,13 @@
 import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import { expect, test } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test("direct app-viewer leases survive billing expiry but cannot cross IPC/relay or revocation", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-direct-host-"));
+  const home = await createTempDir("amble-direct-host-", { cleanup: "manual" });
   const target = { workspaceId: "app", scriptName: "web" };
   const host = new PrivatePreviewHost({
     pairings: new PairingSnapshot(home),
@@ -75,7 +74,7 @@ test("direct app-viewer leases survive billing expiry but cannot cross IPC/relay
 });
 
 test("listener withdrawal cannot issue a late lease after asynchronous runtime validation", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-direct-withdraw-"));
+  const home = await createTempDir("amble-direct-withdraw-", { cleanup: "manual" });
   let resume!: () => void;
   const pending = new Promise<void>((resolve) => {
     resume = resolve;

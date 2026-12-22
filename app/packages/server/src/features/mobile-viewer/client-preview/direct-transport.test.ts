@@ -7,9 +7,7 @@ import {
   PREVIEW_DIRECT_ACCEPTED,
 } from "@getpaseo/protocol/preview-direct";
 import { createServer } from "node:http";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   createClientChannel,
@@ -22,7 +20,7 @@ import { attachDirectPreviewChannel } from "./direct-transport.js";
 import { PrivatePreviewHost } from "./host.js";
 
 async function fixture() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-direct-wire-"));
+  const home = await createTempDir("amble-direct-wire-", { cleanup: "manual" });
   let mutations = 0;
   const app = createServer((req, res) => {
     if (req.url === "/mutate") mutations++;
@@ -372,6 +370,7 @@ test("captured encrypted write cannot replay on same socket or a fresh socket wi
   }
 });
 import { identityWireRequest } from "../../pairing/client-identity/testing.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const rm: typeof originalrm = (...args) => {
   closeTestSnapshots();
