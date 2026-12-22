@@ -14,10 +14,11 @@ const brief = (name = "Morning brief", agentId = "chief") =>
 
 const asWritten = (schedule: StoredSchedule) => ({ schedule, outsideContent: false });
 
-function coordinator(listSchedules: () => Promise<StoredSchedule[]>) {
+function coordinator(listSchedules: () => Promise<StoredSchedule[]>, away = false) {
   const host = {
     logger: pino({ level: "silent" }),
     listSchedules,
+    personAway: async () => away,
     listAgents: () => [
       { agentId: "scout", name: "Scout", waiting: ["question"], working: false },
       { agentId: "coding", name: "Refactor", waiting: ["tool"], working: true },
@@ -57,5 +58,14 @@ describe("a morning brief run", () => {
     expect(await value.withMorningBrief(asWritten(schedule), new Date())).toEqual(
       asWritten(schedule),
     );
+  });
+
+  it("is skipped while the person is away, unless they run it", async () => {
+    const value = coordinator(async () => [], true);
+    const skipped = await value.withMorningBrief(asWritten(brief()), new Date());
+    expect(skipped.skipped).toMatch(/^Skipped while you were away/);
+    const manual = await value.withMorningBrief(asWritten(brief()), new Date(), true);
+    expect(manual.skipped).toBeUndefined();
+    expect(manual.schedule.prompt).toContain("Scout: 1 question");
   });
 });

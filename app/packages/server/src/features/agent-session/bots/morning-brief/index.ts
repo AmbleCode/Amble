@@ -15,6 +15,10 @@ const CHECK_IN_NAMES = /^Check-in(?: \(on request\))?: /u;
 const NEEDS_LINE = /^[ \t>*-]*needs you:[ \t]*(.*)$/gimu;
 const NOTHING = /^(?:nothing|none|n\/a|no action)(?![\p{L}\p{N}])|^-+$/iu;
 
+/** What a brief or look records, without a model turn, during an away break. */
+export const AWAY_OUTPUT =
+  "Skipped while you were away: nothing from you in 14 days. It starts again once you do something.";
+
 const DAY_MS = 24 * 60 * 60_000;
 /** A first brief looks one day back; a brief after a weekend or a break looks at most this far. */
 const MAX_LOOKBACK_MS = 7 * DAY_MS;
@@ -72,7 +76,8 @@ function oneLine(value: string, limit: number): string {
 function since(brief: StoredSchedule, now: Date): number {
   let last = 0;
   for (const run of brief.runs) {
-    if (run.status === "succeeded") last = Math.max(last, Date.parse(run.startedAt));
+    if (run.status === "succeeded" && run.output !== AWAY_OUTPUT)
+      last = Math.max(last, Date.parse(run.startedAt));
   }
   return Math.max(last || now.getTime() - DAY_MS, now.getTime() - MAX_LOOKBACK_MS);
 }
