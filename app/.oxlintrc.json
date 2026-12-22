@@ -409,7 +409,6 @@
               "server/daemon-e2e/pi-rewind.real.e2e.test.ts": ["mkdtemp"],
               "server/daemon-e2e/provider-subagent-archive.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/stop-unresponsive-pi-omp.real.e2e.test.ts": ["mkdtempSync"],
-              "server/database/daemon-database.test.ts": ["mkdtempSync", "rmSync"],
               "server/dictation/dictation-stream-manager.test.ts": ["mkdtempSync", "rmSync"],
               "server/file-explorer/service.posix.test.ts": ["mkdtemp", "rm"],
               "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
