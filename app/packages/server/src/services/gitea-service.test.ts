@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -16,6 +15,7 @@ import {
   type TeaCommandRunner,
 } from "./gitea-service.js";
 import { isPlatform } from "../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 type Responder = (args: string[]) => TeaCommandResult | Promise<TeaCommandResult>;
 
@@ -3759,7 +3759,7 @@ describe("Gitea CLI executable resolution", () => {
     "probeGiteaHost and detectGiteaFamilySoftware invoke the resolved tea executable",
     async () => {
       const originalPath = process.env.PATH;
-      const tempDir = mkdtempSync(join(tmpdir(), "gitea-probe-cli-"));
+      const tempDir = createTempDirSync("gitea-probe-cli-", { cleanup: "manual" });
       const earlierDir = join(tempDir, "earlier-bin");
       const workingDir = join(tempDir, "working-bin");
       mkdirSync(earlierDir);
@@ -3796,7 +3796,7 @@ exit 1
         await expect(detectGiteaFamilySoftware("forge.acme.it")).resolves.toBe("forgejo");
       } finally {
         process.env.PATH = originalPath;
-        rmSync(tempDir, { recursive: true, force: true });
+        removeTempDirSync(tempDir);
       }
     },
   );

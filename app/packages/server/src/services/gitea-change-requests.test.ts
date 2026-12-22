@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,7 @@ import {
   TeaAuthenticationError,
   type TeaCommandRunner,
 } from "./gitea-service.js";
+import { removeTempDir } from "../test-utils/temp-dir.js";
 
 const PR2_WORKDIR_NOTE = "cwd-free";
 
@@ -1553,7 +1554,7 @@ describe("Gitea-family ChangeRequestSource polling", () => {
       expect(harness.turns[1]!.prompt).toContain("Change request merged.");
     } finally {
       await harness.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   }, 30_000);
 

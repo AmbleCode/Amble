@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, it, vi } from "vitest";
@@ -11,13 +10,14 @@ import {
   GitHubAuthenticationError,
   probeGitHubHost,
 } from "./github-service.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const exec = promisify(execFile);
 const gh = await findExecutable("gh");
 
 it.skipIf(!gh)("authenticates an Enterprise workspace with an expired inactive login", async () => {
   if (!gh) throw new Error("Missing GitHub CLI");
-  const root = await mkdtemp(join(tmpdir(), "paseo-enterprise-auth-"));
+  const root = await createTempDir("paseo-enterprise-auth-", { cleanup: "manual" });
   const host = "github.localhost";
   let activeLoginValid = true;
   const api = createServer((request, response) => {
@@ -101,6 +101,6 @@ it.skipIf(!gh)("authenticates an Enterprise workspace with an expired inactive l
   } finally {
     vi.unstubAllEnvs();
     await new Promise<void>((resolve) => api.close(() => resolve()));
-    await rm(root, { force: true, recursive: true });
+    await removeTempDir(root);
   }
 });
