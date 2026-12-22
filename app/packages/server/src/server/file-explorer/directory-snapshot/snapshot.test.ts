@@ -1,20 +1,20 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { assertDeveloperSourceAccess } from "../service.js";
 import { isDeveloperSourcePath } from "../developer-source-policy.js";
 import { createDirectorySnapshot, type DirectorySnapshotInput } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const root of roots.splice(0)) await fs.rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 async function fixture() {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(tmpdir(), "amble-snapshot-")));
+  const root = await fs.realpath(await createTempDir("amble-snapshot-", { cleanup: "manual" }));
   roots.push(root);
   const source = path.join(root, "source");
   const destination = path.join(root, "destinations");

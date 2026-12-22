@@ -1,15 +1,15 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { promises as importFs } from "node:fs";
 import { importExplorerFile } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "amble-import-"));
+  const root = await createTempDir("amble-import-", { cleanup: "manual" });
   roots.push(root);
   const input = {
     root,

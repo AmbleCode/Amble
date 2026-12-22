@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, writeFile, readFile, rm, mkdir, symlink, link } from "node:fs/promises";
-import os from "node:os";
+import { writeFile, readFile, mkdir, symlink, link } from "node:fs/promises";
 import path from "node:path";
 import {
   assertDeveloperHistoricalSourceAccess,
@@ -8,13 +7,13 @@ import {
   getExplorerFileVersion,
   importExplorerFile,
 } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-regular-files-"));
+  const root = await createTempDir("amble-regular-files-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
