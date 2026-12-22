@@ -39,7 +39,7 @@ export class GeminiACPAgentClient extends GenericACPAgentClient {
       env: { ...launch.env, ...(native ? geminiAccountEnv(home) : { GEMINI_CLI_HOME: home }) },
     };
   }
-  private bindHome(session: AgentSession, home: string): AgentSession {
+  private bindHome<T extends AgentSession>(session: T, home: string): T {
     const describe = session.describePersistence.bind(session);
     session.describePersistence = () => {
       const handle = describe();
@@ -65,7 +65,7 @@ export class GeminiACPAgentClient extends GenericACPAgentClient {
     overrides?: Partial<AgentSessionConfig>,
     launch?: AgentLaunchContext,
     options?: AgentResumeSessionOptions,
-  ): Promise<AgentSession> {
+  ): ReturnType<GenericACPAgentClient["resumeSession"]> {
     const home = this.selectedHome(launch);
     const pinned = this.pinnedLaunch(home, launch);
     const origin = handle.metadata?.geminiHomeKey;
