@@ -290,6 +290,13 @@ function stateNote(
   return null;
 }
 
+function sharedTitle(computerName: string | null, t: ReturnType<typeof useTranslation>["t"]) {
+  const title = t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" });
+  if (!computerName) return title;
+  const on = t("botsPersonMemory.computer", { defaultValue: "On {{name}}", name: computerName });
+  return `${title} · ${on}`;
+}
+
 function PersonFactsLive({
   serverId,
   computerName,
@@ -383,16 +390,7 @@ function PersonFactsLive({
       : t("botsPersonMemory.noMatch", {
           defaultValue: "No memories match your search.",
         }));
-  const title = computerName
-    ? `${t("botsPersonMemory.title", {
-        defaultValue: "Shared with all your Bots",
-      })} · ${t("botsPersonMemory.computer", {
-        defaultValue: "On {{name}}",
-        name: computerName,
-      })}`
-    : t("botsPersonMemory.title", {
-        defaultValue: "Shared with all your Bots",
-      });
+  const title = sharedTitle(computerName, t);
   return (
     <>
       <SettingsSection
