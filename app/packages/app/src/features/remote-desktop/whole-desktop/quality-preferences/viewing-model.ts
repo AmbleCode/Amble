@@ -17,6 +17,11 @@ export const DesktopViewingPreferenceSchema = z.strictObject({
   showLocalCursor: z.boolean(),
   muteWhenInactive: z.boolean(),
   audioMuted: z.boolean(),
+  /** What the viewer asks of the host's audio encoder; "default" changes nothing. */
+  audioQuality: z
+    .enum(["default", "stereo", "high", "highest"])
+    .catch("default")
+    .default("default"),
 });
 export type DesktopViewingPreference = z.infer<typeof DesktopViewingPreferenceSchema>;
 export const DEFAULT_DESKTOP_VIEWING: DesktopViewingPreference = {
@@ -34,4 +39,5 @@ export const DEFAULT_DESKTOP_VIEWING: DesktopViewingPreference = {
   showLocalCursor: false,
   muteWhenInactive: true,
   audioMuted: false,
+  audioQuality: "default",
 };

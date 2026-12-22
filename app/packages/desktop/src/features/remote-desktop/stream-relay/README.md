@@ -270,6 +270,20 @@ See [native/audio evidence](../../../../../../../docs/releases/history/2026-09-2
 for local real-helper and Electron loopback proof, retained exploration, and
 remaining installed/paired release gates.
 
+### Audio quality and what limits it (measured, Electron 44 / Chromium 152)
+
+The capture page sends one stereo audio track and nothing in this folder sets
+its encoder, so the viewer's answer decides it (see the viewer's
+`tuneOpusAnswer`). Measured with Electron loopback trials:
+
+- Chromium offers only stereo Opus (`opus/48000/2`). It does not offer the
+  multichannel Opus codec, and a six-channel Web Audio destination reaches
+  WebRTC as a two-channel track, so 5.1 and 7.1 cannot be carried here.
+- Windows loopback (`getDisplayMedia` audio) arrives as a one-channel track,
+  so a stereo tier raises quality but keeps a mono picture of the sound until
+  that is changed. macOS (worklet destination) is two-channel.
+- Linux has no system audio capture in this code and none was proven, so none is offered.
+
 ## Optional virtual screen (conditional 0.1.4.1 update)
 
 The owner-only daemon command reaches the trusted local Electron engine. On

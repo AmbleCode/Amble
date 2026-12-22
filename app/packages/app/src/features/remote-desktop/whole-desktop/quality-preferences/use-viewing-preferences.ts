@@ -68,6 +68,7 @@ export function useDesktopViewerViewingPreferences(hostId: string) {
       setShowLocalCursor: setter("showLocalCursor"),
       setMuteWhenInactive: setter("muteWhenInactive"),
       setAudioMuted: setter("audioMuted"),
+      setAudioQuality: setter("audioQuality"),
     };
   }, [update]);
   return { preference: current.preference, ready: current.seeded, ...setters };

@@ -9,7 +9,9 @@ import {
   type StreamSignal,
 } from "@getpaseo/protocol/remote-desktop";
 import {
+  NATIVE_AUDIO_STATS_SANITIZER_SOURCE,
   NATIVE_AUDIO_SYNC_SOURCE,
+  NATIVE_OPUS_ANSWER_SOURCE,
   NATIVE_STATS_SANITIZER_SOURCE,
   NATIVE_TRACK_JOIN_SOURCE,
 } from "./native-page-helpers.generated";
@@ -90,6 +92,43 @@ export interface RemoteInboundVideoStats {
   codec?: RemoteVideoCodec;
   decoder?: RemoteVideoEngineKind;
   encoder?: RemoteVideoEngineKind;
+}
+
+/**
+ * What the viewer asks of the host's audio encoder. "default" leaves the
+ * negotiated offer untouched, which today is a mono-coded Opus stream near
+ * 32 kbps. The other tiers request stereo Opus at a ceiling in kbps.
+ */
+export type RemoteAudioQuality = "default" | "stereo" | "high" | "highest";
+
+/** The Opus bitrate each non-default tier asks for. Measured on Electron 44. */
+export const REMOTE_AUDIO_KBPS: Readonly<Record<Exclude<RemoteAudioQuality, "default">, number>> = {
+  stereo: 64,
+  high: 128,
+  highest: 256,
+};
+
+/** The ceiling for a tier in kbps, or 0 when the offer should be answered as given. */
+export function remoteAudioKbps(quality: RemoteAudioQuality | undefined): number {
+  return quality && quality !== "default" ? REMOTE_AUDIO_KBPS[quality] : 0;
+}
+
+/**
+ * One bounded audio inbound report: the codec family, cumulative counters and
+ * nothing that identifies the host or the network. The channel count in codec
+ * statistics is the codec's (2 for Opus) and says nothing about how the sender
+ * coded the audio, so it is left out.
+ */
+export interface RemoteInboundAudioStats {
+  type: "inbound-rtp";
+  kind: "audio";
+  streamKey: number;
+  codec?: "opus" | "other";
+  bytesReceived?: number;
+  packetsReceived?: number;
+  packetsLost?: number;
+  /** Interarrival jitter in seconds, as reported by the engine. */
+  jitter?: number;
 }
 
 export interface RemotePeer {
@@ -316,13 +355,19 @@ export function nativeStatsSanitizerSource(): string {
 export function nativeStatsReaderSource(): string {
   return `(async function readBoundedVideoStats(peer) {
   const sanitize = ${NATIVE_STATS_SANITIZER_SOURCE};
+  const sanitizeAudio = ${NATIVE_AUDIO_STATS_SANITIZER_SOURCE};
   try {
     const report = await peer.getStats();
-    return sanitize(report);
+    return sanitize(report).concat(sanitizeAudio(report));
   } catch {
     return [];
   }
 })`;
+}
+
+/** `tuneOpusAnswer` as an expression for the authored native page. */
+export function nativeOpusAnswerSource(): string {
+  return NATIVE_OPUS_ANSWER_SOURCE;
 }
 
 /** `separateAudioSyncGroup` as an expression for the authored native page. */
@@ -353,18 +398,140 @@ export function toStreamCandidate(candidate: RemotePeerCandidate): StreamSignal 
 export const SEPARATE_AUDIO_DECLARATION = "a=x-amble-separate-audio";
 
 /**
+ * Asks the sender for stereo Opus at a bitrate ceiling by rewriting the Opus
+ * lines of the answer. The sender takes its stereo and bitrate limits from the
+ * answer, not from its own offer (measured: an offer-only change leaves 32 kbps
+ * mono-coded audio). Other codecs and sections are left as they are, and a
+ * zero or negative ceiling returns the answer untouched. Self-contained so the
+ * native page can embed it.
+ */
+export function tuneOpusAnswer(sdp: string, kbps: number): string {
+  if (!(kbps > 0) || kbps > 510) return sdp;
+  const lines = sdp.split("\r\n");
+  const params = "stereo=1;sprop-stereo=1;maxaveragebitrate=" + Math.round(kbps * 1000);
+  const opusRtpmap = (line: string) => /^a=rtpmap:(\d+) opus\/48000\/2$/i.exec(line)?.[1];
+  const opus = new Set<string>();
+  const hasFormat = new Set<string>();
+  let inAudio = false;
+  for (const line of lines) {
+    if (line.startsWith("m=")) inAudio = line.startsWith("m=audio");
+    const id = inAudio ? opusRtpmap(line) : undefined;
+    if (id) opus.add(id);
+    const fmtp = /^a=fmtp:(\d+) /.exec(line);
+    if (fmtp?.[1]) hasFormat.add(fmtp[1]);
+  }
+  if (opus.size === 0) return sdp;
+  const rewrite = (id: string, rest: string): string => {
+    const kept = rest
+      .split(";")
+      .map((item) => item.trim())
+      .filter((item) => item && !/^(?:stereo|sprop-stereo|maxaveragebitrate)=/i.test(item));
+    return "a=fmtp:" + id + " " + kept.concat(params).join(";");
+  };
+  const out: string[] = [];
+  inAudio = false;
+  for (const line of lines) {
+    if (line.startsWith("m=")) inAudio = line.startsWith("m=audio");
+    const fmtp = inAudio ? /^a=fmtp:(\d+) (.*)$/.exec(line) : null;
+    if (fmtp?.[1] && opus.has(fmtp[1])) {
+      out.push(rewrite(fmtp[1], fmtp[2] ?? ""));
+      continue;
+    }
+    out.push(line);
+    const mapped = inAudio ? opusRtpmap(line) : undefined;
+    // No format line yet: add one straight after the codec's own line.
+    if (mapped && !hasFormat.has(mapped)) out.push("a=fmtp:" + mapped + " " + params);
+  }
+  return out.join("\r\n");
+}
+
+/**
+ * Reduces a stats report to the inbound audio stream: codec family and
+ * cumulative counters. Bounded and self-contained like
+ * `sanitizeInboundVideoStats`, so the native page can embed it.
+ */
+export function sanitizeInboundAudioStats(report: RemoteStatsLike): RemoteInboundAudioStats[] {
+  const entries: Array<readonly [string, unknown]> = [];
+  const reportEntries = Array.isArray(report) ? report : report.entries();
+  for (const entry of reportEntries) {
+    entries.push(entry);
+    if (entries.length === 128) break;
+  }
+  const MAX_COUNTER = 9007199254740991;
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const entry of entries) {
+    const value = entry[1];
+    if (value && typeof value === "object") {
+      const stat = value as Record<string, unknown>;
+      byId.set(String(entry[0]), stat);
+      if (typeof stat.id === "string" && stat.id.length <= 256) byId.set(stat.id, stat);
+    }
+  }
+  const bounded = (value: unknown, max: number): number | undefined =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max
+      ? value
+      : undefined;
+  const isInboundAudio = (stat: Record<string, unknown>): boolean =>
+    stat.type === "inbound-rtp" &&
+    (stat.kind === "audio" || stat.mediaType === "audio") &&
+    stat.isRemote !== true;
+  const streamKey = (stat: Record<string, unknown>): number => {
+    let hash = 0;
+    const key = String(stat.ssrc ?? stat.id ?? "");
+    for (let index = 0; index < key.length && index < 256; index += 1)
+      hash = (hash * 31 + key.charCodeAt(index)) | 0;
+    return Math.abs(hash);
+  };
+  const codecFamily = (stat: Record<string, unknown>): "opus" | "other" | undefined => {
+    const codec = typeof stat.codecId === "string" ? byId.get(stat.codecId) : undefined;
+    const mime = typeof codec?.mimeType === "string" ? codec.mimeType.toLowerCase() : "";
+    if (mime.length === 0 || mime.length > 256) return undefined;
+    return mime === "audio/opus" ? "opus" : "other";
+  };
+  const sanitize = (stat: Record<string, unknown>): RemoteInboundAudioStats => {
+    const sanitized: RemoteInboundAudioStats = {
+      type: "inbound-rtp",
+      kind: "audio",
+      streamKey: streamKey(stat),
+    };
+    const codec = codecFamily(stat);
+    if (codec) sanitized.codec = codec;
+    const fields: Array<[string, unknown, number]> = [
+      ["bytesReceived", stat.bytesReceived, MAX_COUNTER],
+      ["packetsReceived", stat.packetsReceived, MAX_COUNTER],
+      ["packetsLost", stat.packetsLost, MAX_COUNTER],
+      ["jitter", stat.jitter, 2147483648],
+    ];
+    for (const field of fields) {
+      const value = bounded(field[1], field[2]);
+      if (value !== undefined) (sanitized as unknown as Record<string, unknown>)[field[0]] = value;
+    }
+    return sanitized;
+  };
+  const result: RemoteInboundAudioStats[] = [];
+  for (const stat of new Set(byId.values())) {
+    if (!isInboundAudio(stat)) continue;
+    result.push(sanitize(stat));
+    if (result.length === 2) break;
+  }
+  return result;
+}
+
+/**
  * Applies one host signal. An offer produces the answer to send back; a
  * candidate is added and produces nothing.
  */
 export async function applyRemoteSignal(
   peer: RemotePeer,
   signal: StreamSignal,
+  options?: { audioQuality?: RemoteAudioQuality },
 ): Promise<StreamSignal | null> {
   if (signal.kind === "offer") {
     await peer.setRemoteDescription({ type: "offer", sdp: signal.sdp });
     const answer = await peer.createAnswer();
-    const sdp = peer.localDescription?.sdp ?? answer.sdp;
-    if (!sdp) return null;
+    const created = peer.localDescription?.sdp ?? answer.sdp;
+    if (!created) return null;
+    const sdp = tuneOpusAnswer(created, remoteAudioKbps(options?.audioQuality));
     await peer.setLocalDescription({ type: "answer", sdp });
     if (separateAudioSyncGroup(signal.sdp) === signal.sdp) return { kind: "answer", sdp };
     return { kind: "answer", sdp: `${sdp}${SEPARATE_AUDIO_DECLARATION}\r\n` };
@@ -532,7 +699,10 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
         );
       };
     },
-    getStats: async () => sanitizeInboundVideoStats(await peer.getStats()),
+    getStats: async () => {
+      const report = await peer.getStats();
+      return [...sanitizeInboundVideoStats(report), ...sanitizeInboundAudioStats(report)];
+    },
     close: () => peer.close(),
   };
 }
