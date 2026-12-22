@@ -42,6 +42,7 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -78,6 +79,7 @@ export const enDelta = {
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   botCostHistory: botCostHistoryResources["en"],
+  browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
   simulators: simulatorsResources.en,
   worktreeDirectory: worktreeDirectoryResources.en,

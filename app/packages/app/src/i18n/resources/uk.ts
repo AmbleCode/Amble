@@ -28,6 +28,7 @@ import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
+import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
 import { worktreeDirectoryResources } from "./worktree-directory";
@@ -54,6 +55,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -175,6 +177,7 @@ const ukBase = {
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
   agentNotifications: agentNotificationsResources.uk,
@@ -202,6 +205,7 @@ const ukBase = {
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
   elevatedInput: elevatedInputResources["uk"],
+  gamepad: gamepadInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],

@@ -86,6 +86,8 @@ import { DesktopTrackpad } from "./trackpad";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { createDesktopViewerElevated } from "./elevated-viewer";
+import { createDesktopViewerGamepad } from "./gamepad-viewer";
+import type { GamepadController } from "../remote-app/gamepad-controller";
 import type { ElevatedInputStatus } from "../remote-app/elevated-input-controller";
 import { getDesktopHost } from "@/desktop/host";
 import { DesktopCodecOption } from "./codec-option";
@@ -752,6 +754,7 @@ function DesktopViewerForHost({
     setSwapMouseButtons,
     setReverseScrolling,
     setPreferModernCodecs,
+    setSendGamepad,
     setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
   const compactViewer = useIsCompactFormFactor();
@@ -884,6 +887,17 @@ function DesktopViewerForHost({
   const { t: tElevated } = useTranslation();
   const elevatedRef = useRef<ReturnType<typeof createDesktopViewerElevated>>(null);
   const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
+  // True only after the host answered the gamepad probe; the Settings item shows then.
+  const gamepadRef = useRef<GamepadController | null>(null);
+  const [gamepadSupported, setGamepadSupported] = useState(false);
+  const toggleGamepad = useCallback(
+    () => setSendGamepad(!inputPreferenceRef.current.sendGamepad),
+    [setSendGamepad],
+  );
+  useEffect(() => {
+    // A toggled setting takes effect at once: turning it off lifts every held button.
+    gamepadRef.current?.refresh();
+  }, [viewingPreference.sendGamepad, clientActive, panelActive]);
   const [clipboardMessage, setClipboardMessage] = useState("");
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
@@ -1344,6 +1358,25 @@ function DesktopViewerForHost({
         const offElevated = elevated?.onChange((next) => {
           if (!disposed && currentEffectOwner.current === effectOwner) setElevatedStatus(next);
         });
+        const gamepad = createDesktopViewerGamepad({
+          peer,
+          directInput: session.directInput === true,
+          enabled: () => inputPreferenceRef.current.sendGamepad,
+          admitted: () =>
+            !disposed &&
+            !terminal &&
+            currentEffectOwner.current === effectOwner &&
+            clientActiveRef.current &&
+            panelActiveRef.current &&
+            document.visibilityState === "visible" &&
+            liveReported &&
+            mediaConnected,
+        });
+        gamepadRef.current = gamepad;
+        const offGamepad = gamepad?.onSupportChange((value) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setGamepadSupported(value);
+        });
+        gamepad?.start();
         peer.setInputProtectedHandler?.((value) => {
           if (!disposed && currentEffectOwner.current === effectOwner) {
             setInputProtected(value);
@@ -1679,6 +1712,10 @@ function DesktopViewerForHost({
           detachInput();
           attachedStream = null;
           offElevated?.();
+          offGamepad?.();
+          gamepad?.stop();
+          if (gamepadRef.current === gamepad) gamepadRef.current = null;
+          setGamepadSupported(false);
           elevated?.dispose();
           if (elevatedRef.current === elevated) elevatedRef.current = null;
           setElevatedStatus(null);
@@ -2225,6 +2262,14 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {gamepadSupported && control && controlAllowed && (
+                      <DropdownMenuItem
+                        selected={viewingPreference.sendGamepad}
+                        onSelect={toggleGamepad}
+                      >
+                        {tElevated("gamepad.toggle")}
+                      </DropdownMenuItem>
+                    )}
                     {keyBar.byDefault && protocol === "native" && control && (
                       <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
                         Show keyboard tools

@@ -1,4 +1,8 @@
 import {
+  parseGamepadHostMessage,
+  type GamepadHostMessage,
+} from "@getpaseo/protocol/desktop-gamepad-channel";
+import {
   parseElevatedHostMessage,
   type ElevatedHostMessage,
 } from "@getpaseo/protocol/desktop-elevated-channel";
@@ -134,6 +138,12 @@ export interface RemotePeer {
   setElevatedHandler?(handler: (message: ElevatedHostMessage) => void): void;
   /** The host's latest encoder report, or null before the first one. */
   readonly hostStats?: HostStats | null;
+  /**
+   * COMPAT(gamepadChannel): gamepad messages on that same channel. A peer
+   * without them leaves these out and the viewer never offers gamepads.
+   */
+  sendGamepad?(text: string): boolean;
+  setGamepadHandler?(handler: (message: GamepadHostMessage) => void): void;
   /**
    * Sanitized consumer reads only aggregate inbound media counters. A peer
    * implementation returns the same bounded shape the browser peer produces,
@@ -489,6 +499,7 @@ export function createWebRtcPeer(
   let onInputProtected: ((value: boolean) => void) | null = null;
   let onElevated: ((message: ElevatedHostMessage) => void) | null = null;
   let hostStats: HostStats | null = null;
+  let onGamepad: ((message: GamepadHostMessage) => void) | null = null;
   peer.ondatachannel = (event) => {
     if (event.channel.label !== DIRECT_INPUT_CHANNEL) return;
     inputChannel = event.channel;
@@ -499,6 +510,8 @@ export function createWebRtcPeer(
       if (elevated) onElevated?.(elevated);
       const stats = parseHostStats(message.data);
       if (stats) hostStats = stats;
+      const gamepad = parseGamepadHostMessage(message.data);
+      if (gamepad) onGamepad?.(gamepad);
     });
   };
   return {
@@ -510,6 +523,18 @@ export function createWebRtcPeer(
     },
     setElevatedHandler: (handler) => {
       onElevated = handler;
+    },
+    setGamepadHandler: (handler) => {
+      onGamepad = handler;
+    },
+    sendGamepad: (data) => {
+      if (inputChannel?.readyState !== "open") return false;
+      try {
+        inputChannel.send(data);
+        return true;
+      } catch {
+        return false;
+      }
     },
     sendElevated: (data) => {
       if (inputChannel?.readyState !== "open") return false;
