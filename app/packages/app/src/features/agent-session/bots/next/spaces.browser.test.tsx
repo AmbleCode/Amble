@@ -8,6 +8,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { buildDraftStoreKey, buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useDraftStore } from "@/stores/draft-store";
 import { emptyDotsData, type DotsData } from "../model";
 import { preparePageChat } from "./page-chat";
@@ -20,17 +21,13 @@ const host = vi.hoisted(() => ({
     fetchAgent(input: { agentId: string }): Promise<{ agent: { id: string; workspaceId: string } }>;
   },
 }));
-const navigation = vi.hoisted(() => ({ navigateToWorkspace: vi.fn() }));
 const store = vi.hoisted(() => ({
   data: null as unknown,
   snapshot: null as unknown,
   listeners: new Set<() => void>(),
 }));
 
-vi.mock("@/stores/navigation-active-workspace-store", async (importActual) => ({
-  ...(await importActual<Record<string, unknown>>()),
-  navigateToWorkspace: navigation.navigateToWorkspace,
-}));
+vi.mock("@/stores/navigation-active-workspace-store", { spy: true });
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   // Every name the settings tree imports must exist, drawn or not.
@@ -143,7 +140,7 @@ afterEach(async () => {
   cleanup = null;
   store.listeners.clear();
   host.client = null;
-  navigation.navigateToWorkspace.mockClear();
+  vi.mocked(navigateToWorkspace).mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -201,6 +198,7 @@ async function mount(width = 960, seed: DotsData = device()) {
   await page.viewport(width < 600 ? width : 1200, 900);
   store.data = seed;
   store.snapshot = null;
+  vi.mocked(navigateToWorkspace).mockImplementation(() => "");
   const calls = { openChat: vi.fn(), notify: vi.fn(), leave: vi.fn() };
   const container = document.createElement("div");
   Object.assign(container.style, {
@@ -329,8 +327,8 @@ describe("Spaces in the new layout", () => {
     it(`${width}px: opens the chat that made a page where it ran, closing what Spaces is shown in`, async () => {
       const calls = await mount(width, written());
       await openSourceChat();
-      await expect.poll(() => navigation.navigateToWorkspace.mock.calls.length).toBe(1);
-      expect(navigation.navigateToWorkspace).toHaveBeenCalledWith({
+      await expect.poll(() => navigateToWorkspace.mock.calls.length).toBe(1);
+      expect(navigateToWorkspace).toHaveBeenCalledWith({
         serverId: "host",
         workspaceId: "w1",
         target: { kind: "agent", agentId: "agent-1" },
@@ -346,7 +344,7 @@ describe("Spaces in the new layout", () => {
     await openSourceChat();
     await expect.poll(() => calls.openChat.mock.calls.length).toBe(1);
     expect(calls.openChat.mock.calls[0][0]).toMatchObject(chat);
-    expect(navigation.navigateToWorkspace).not.toHaveBeenCalled();
+    expect(navigateToWorkspace).not.toHaveBeenCalled();
   });
 
   it("moves between Space tabs with the arrow keys", async () => {
