@@ -55,6 +55,9 @@ export const ar: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "تعذّر إنشاء Bot. حاول مرة أخرى.",
 
   "Needs you": "تحتاج إليك",
+  "Keep going": "متابعة",
+  "Stop here": "توقف هنا",
+  "Stopped at its time limit": "توقف عند الحد الزمني",
   "Approvals and questions": "الموافقات والأسئلة",
   "Nothing needs you": "لا شيء يحتاج إليك",
   "When a Bot asks you something or finds something for you, it shows up here.":

@@ -22,6 +22,8 @@ import { rosterStyles } from "./roster-styles";
 import { TeamChats } from "./team-chats";
 import { teamChats } from "./team-chats-model";
 import { useBotRowFacts } from "./use-row-facts";
+import { newestAgentChatByDot } from "./row-facts-model";
+import { LimitStops, limitStops } from "./limit-stops";
 import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
@@ -161,6 +163,10 @@ export function BotsOverview({
   const working = hub.working.length + teams.filter((team) => team.bucket === "working").length;
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const { unreadBotIds, unreadRoomIds } = useBotsUnread(data);
+  const stopped = useMemo(() => {
+    const stops = limitStops(bots, facts, newestAgentChatByDot(data.chats));
+    return stops.length ? <LimitStops stops={stops} /> : null;
+  }, [bots, facts, data.chats]);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const toggleSchedule = useCallback(
     (dotId: string, paused: boolean) => {
@@ -216,6 +222,7 @@ export function BotsOverview({
         hasBots={bots.length > 0 || teams.length > 0}
         known={known}
         approvals={approvals}
+        stopped={stopped}
         selectDot={selectDot}
         openProject={openProject}
       />

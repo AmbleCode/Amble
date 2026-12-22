@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { CircleCheck } from "lucide-react-native";
@@ -100,6 +100,7 @@ export function NeedsYou({
   hasBots,
   known,
   approvals,
+  stopped,
   selectDot,
   openProject,
 }: {
@@ -110,6 +111,8 @@ export function NeedsYou({
   /** Whether the computer has said what its Bots are doing. */
   known: boolean;
   approvals?: PendingApprovals;
+  /** Runs waiting on Keep going or Stop here; drawn with what needs the person. */
+  stopped?: ReactNode;
   selectDot(id: string): void;
   openProject?(id: string): void;
 }) {
@@ -150,7 +153,13 @@ export function NeedsYou({
       (a, b) => Number(a.item.reason === "failed") - Number(b.item.reason === "failed"),
     );
   }, [needs, teams, openProject, select, t]);
-  const pending = approvals?.count ? <ApprovalsRow approvals={approvals} /> : null;
+  const pending =
+    approvals?.count || stopped ? (
+      <>
+        {stopped}
+        {approvals?.count ? <ApprovalsRow approvals={approvals} /> : null}
+      </>
+    ) : null;
   if (!hasBots) return pending;
   if (!entries.length) {
     if (pending || !known) return pending;

@@ -58,6 +58,9 @@ export const ja: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Bot を作成できませんでした。もう一度お試しください。",
 
   "Needs you": "対応が必要",
+  "Keep going": "続ける",
+  "Stop here": "ここで終了",
+  "Stopped at its time limit": "時間の上限で停止しました",
   "Approvals and questions": "承認と質問",
   "Nothing needs you": "対応が必要なものはありません",
   "When a Bot asks you something or finds something for you, it shows up here.":

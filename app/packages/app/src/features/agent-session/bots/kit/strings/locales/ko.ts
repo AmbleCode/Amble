@@ -58,6 +58,9 @@ export const ko: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
 
   "Needs you": "확인 필요",
+  "Keep going": "계속하기",
+  "Stop here": "여기서 중지",
+  "Stopped at its time limit": "시간 제한에서 중지됨",
   "Approvals and questions": "승인 및 질문",
   "Nothing needs you": "확인할 항목이 없습니다",
   "When a Bot asks you something or finds something for you, it shows up here.":

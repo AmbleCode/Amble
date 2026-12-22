@@ -57,6 +57,9 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Não foi possível criar o Bot. Tente novamente.",
 
   "Needs you": "Precisam de você",
+  "Keep going": "Continuar",
+  "Stop here": "Parar aqui",
+  "Stopped at its time limit": "Parou no limite de tempo",
   "Approvals and questions": "Aprovações e perguntas",
   "Nothing needs you": "Nada precisa de você",
   "When a Bot asks you something or finds something for you, it shows up here.":
