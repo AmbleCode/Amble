@@ -132,6 +132,8 @@ import type {
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
   PaseoWorktreeListResponse,
+  ManagedWorktreeEntry,
+  ListManagedWorktreesResponse,
   PaseoWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
@@ -6560,6 +6562,19 @@ export class DaemonClientCore extends AmbleClientHost {
       message: { type: "paseo_worktree_list_request", cwd: input.cwd, repoRoot: input.repoRoot },
       responseType: "paseo_worktree_list_response",
     });
+  }
+
+  /** Worktrees Amble manages on this host, for Settings. Remove one with archivePaseoWorktree({ worktreePath, scope: "worktree" }). */
+  async listManagedWorktrees(requestId?: string): Promise<{ worktrees: ManagedWorktreeEntry[] }> {
+    const payload: ListManagedWorktreesResponse["payload"] = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "list_managed_worktrees_request" },
+      responseType: "list_managed_worktrees_response",
+    });
+    if (payload.error) {
+      throw new Error(payload.error);
+    }
+    return { worktrees: payload.worktrees };
   }
 
   async archivePaseoWorktree(

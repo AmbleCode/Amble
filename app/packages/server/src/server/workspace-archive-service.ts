@@ -41,6 +41,7 @@ import {
 } from "../features/workspaces/workspace-management/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
 import type { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
+import { notifyWorktreeChanged } from "./worktree-retention/trigger.js";
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
@@ -204,7 +205,12 @@ export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,
 ): Promise<ArchiveResult> {
-  return runWithGitCommandPriority("high", () => archiveByScopeWithPriority(dependencies, request));
+  const result = await runWithGitCommandPriority("high", () =>
+    archiveByScopeWithPriority(dependencies, request),
+  );
+  // ADR-0448: a single best-effort call; it never throws and never fails the archive.
+  notifyWorktreeChanged("archived");
+  return result;
 }
 
 async function archiveByScopeWithPriority(

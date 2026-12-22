@@ -40,6 +40,7 @@ import {
 } from "./worktree-metadata.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { unlinkLinksPointingOutsideWorktree } from "../server/worktree-retention/unlink-outside-links.js";
 import {
   runGitCommand as executeGitCommand,
   type GitCommandOptions,
@@ -1684,6 +1685,12 @@ async function deletePaseoWorktreeAtRepositoryRoot({
       await pruneWorktreesBestEffort(cwd);
       return;
     }
+  }
+
+  // Links that lead outside the worktree are unlinked first, so no removal below can follow one.
+  if (await pathExists(resolvedWorktree)) {
+    assertLive();
+    await unlinkLinksPointingOutsideWorktree(resolvedWorktree);
   }
 
   // Upstream asks for a clean-only removal with `force: false`; Amble's callers ask for the same

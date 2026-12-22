@@ -24,6 +24,7 @@ import type { ServiceProxySubsystem } from "./service-proxy.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import {
   getWorktreeSetupCommands,
+  listPaseoWorktrees,
   resolveWorktreeRuntimeEnv,
   runWorktreeSetupCommands,
   type WorktreeConfig,
@@ -37,6 +38,11 @@ import type {
 } from "./paseo-worktree-service.js";
 import type { ArchiveDependencies } from "./workspace-archive-service.js";
 import { toWireError } from "./wire-error.js";
+import {
+  listManagedWorktrees,
+  type ManagedWorktreeAgentRef,
+  type ManagedWorktreeWorkspaceRef,
+} from "./worktree-retention/list-managed.js";
 import {
   archiveCommand,
   createPaseoWorktreeCommand,
@@ -182,6 +188,52 @@ export async function handlePaseoWorktreeListRequest(
         worktrees: [],
         error: toCheckoutError(error),
         requestId,
+      },
+    });
+  }
+}
+
+/** ADR-0448: worktrees Amble manages, for Settings. Removal goes through the archive request. */
+export async function handleListManagedWorktreesRequest(
+  dependencies: {
+    emit: EmitSessionMessage;
+    paseoHome?: string;
+    worktreesRoot?: string;
+    workspaceGitService: Pick<WorkspaceGitService, "getSnapshot">;
+    listWorkspaces: () => Promise<readonly ManagedWorktreeWorkspaceRef[]>;
+    listAgents: () => readonly ManagedWorktreeAgentRef[];
+    listTerminalCwds: () => readonly string[];
+  },
+  msg: Extract<SessionInboundMessage, { type: "list_managed_worktrees_request" }>,
+): Promise<void> {
+  const { requestId } = msg;
+  try {
+    const worktrees = await listManagedWorktrees({
+      listWorkspaces: dependencies.listWorkspaces,
+      listWorktreesForRepo: (repoRoot) =>
+        listPaseoWorktrees({
+          cwd: repoRoot,
+          paseoHome: dependencies.paseoHome,
+          worktreesRoot: dependencies.worktreesRoot,
+        }),
+      listAgents: dependencies.listAgents,
+      listTerminalCwds: dependencies.listTerminalCwds,
+      getAheadOfOrigin: async (worktreePath) => {
+        const snapshot = await dependencies.workspaceGitService.getSnapshot(worktreePath);
+        return snapshot.git.hasRemote ? snapshot.git.aheadOfOrigin : null;
+      },
+    });
+    dependencies.emit({
+      type: "list_managed_worktrees_response",
+      payload: { requestId, worktrees, error: null },
+    });
+  } catch (error) {
+    dependencies.emit({
+      type: "list_managed_worktrees_response",
+      payload: {
+        requestId,
+        worktrees: [],
+        error: error instanceof Error ? error.message : String(error),
       },
     });
   }

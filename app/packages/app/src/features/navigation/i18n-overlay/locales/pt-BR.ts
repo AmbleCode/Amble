@@ -29,6 +29,7 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -62,6 +63,7 @@ export const ptBRDelta = {
   botCostHistory: botCostHistoryResources["pt-BR"],
   agentLimit: agentLimitResources["pt-BR"],
   worktreeDirectory: worktreeDirectoryResources["pt-BR"],
+  worktreeRetention: worktreeRetentionResources["pt-BR"],
   agentNotifications: agentNotificationsResources["pt-BR"],
   secureKeys: secureKeysResources["pt-BR"],
   agentReplyDelivery: agentReplyDeliveryResources["pt-BR"],
