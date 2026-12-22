@@ -109,8 +109,7 @@ function FactEditor({
       <Field
         label={t("botsPersonMemory.fieldLabel", { defaultValue: "Fact" })}
         hint={t("botsPersonMemory.fieldHint", {
-          defaultValue:
-            "Given to every Bot at the start of a new conversation. Older conversations keep what they had.",
+          defaultValue: "Given to every Bot when a conversation starts or resumes.",
         })}
       >
         <FormTextInput

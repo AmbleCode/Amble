@@ -3411,6 +3411,7 @@ async function assemblePaseoDaemon({
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    ownerSharedPrompt,
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
@@ -3454,6 +3455,7 @@ async function assemblePaseoDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.

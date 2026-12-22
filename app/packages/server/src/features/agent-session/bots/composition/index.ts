@@ -140,6 +140,7 @@ import {
 import { createChordsMemoryMount, createChordsMemoryReviewRpc } from "../memory-mount/index.js";
 import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory } from "../person-memory/index.js";
+import { fenceMemoryContext } from "../../../agent-tools/agent-memory/memory-fence.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import {
@@ -1918,8 +1919,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const chordsMemory = chordsMemoryBinding
     ? createChordsMemoryMount({
-        personFactsText: (authorize) => botsPersonMemory.snapshotText(authorize),
-        everyBotInstructionsText: (authorize) => botsPersonMemory.instructionsText(authorize),
         resolveBot: chordsMemoryBinding.resolveBot,
         authorizeBot: chordsMemoryBinding.authorizeBot,
         memoryEnabled: chordsMemoryBinding.memoryEnabled,
@@ -2456,5 +2455,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    /**
+     * For the owner's own Bot chats: shared facts, fenced as reference data, then the owner's
+     * instructions for every Bot, which are instructions and so not fenced.
+     */
+    ownerSharedPrompt: async () => {
+      const facts = await botsPersonMemory.snapshotText(async () => true);
+      const instructions = await botsPersonMemory.instructionsText(async () => true);
+      return [fenceMemoryContext(facts), instructions].filter(Boolean).join("\n\n");
+    },
   };
 }
