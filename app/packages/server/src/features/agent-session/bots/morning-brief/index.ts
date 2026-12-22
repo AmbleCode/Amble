@@ -30,8 +30,35 @@ export interface BriefAgent {
   working: boolean;
 }
 
-export const isMorningBrief = (schedule: StoredSchedule): boolean =>
-  schedule.name === MORNING_BRIEF_NAME && schedule.target.type === "agent";
+/** The fixed name of the Chief of Staff's looks between briefs. */
+export const CHIEF_LOOK_NAME = "Chief of Staff look";
+
+/** A brief or a look: the runs that are given what is waiting. */
+export const isChiefRun = (schedule: StoredSchedule): boolean =>
+  (schedule.name === MORNING_BRIEF_NAME || schedule.name === CHIEF_LOOK_NAME) &&
+  schedule.target.type === "agent";
+
+/** A look takes the choices made on the brief of the same conversation, and counts from its runs too. */
+export function withBriefChoices(
+  run: StoredSchedule,
+  schedules: readonly StoredSchedule[],
+): StoredSchedule {
+  if (run.name !== CHIEF_LOOK_NAME || run.target.type !== "agent") return run;
+  const { agentId } = run.target;
+  const brief = schedules.find(
+    (entry) =>
+      entry.name === MORNING_BRIEF_NAME &&
+      entry.target.type === "agent" &&
+      entry.target.agentId === agentId,
+  );
+  if (!brief) return run;
+  return {
+    ...run,
+    briefLeftOut: brief.briefLeftOut,
+    briefOutsideText: brief.briefOutsideText,
+    runs: [...brief.runs, ...run.runs],
+  };
+}
 
 function oneLine(value: string, limit: number): string {
   const text = redactForArchive(value)

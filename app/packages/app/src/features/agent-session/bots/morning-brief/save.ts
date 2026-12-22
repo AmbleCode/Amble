@@ -5,7 +5,14 @@ import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { prepareBotsSchedule } from "../amble-workflows/schedule-enrollment";
 import { botsConversationTarget, validateBotsConversationTarget } from "../amble-workflows/target";
 import type { Dot, DotChat } from "../model";
-import { briefCron, MORNING_BRIEF_NAME, MORNING_BRIEF_PROMPT } from "./model";
+import {
+  briefCron,
+  CHIEF_LOOK_NAME,
+  CHIEF_LOOK_PROMPT,
+  MORNING_BRIEF_NAME,
+  MORNING_BRIEF_PROMPT,
+  onAgent,
+} from "./model";
 
 type Client = NonNullable<ReturnType<ReturnType<typeof getHostRuntimeStore>["getClient"]>>;
 type Cadence = Parameters<Client["scheduleCreate"]>[0]["cadence"];
@@ -26,6 +33,8 @@ export interface BriefChange {
   held: readonly ScheduleSummary[];
   /** This Bot's own conversations: the Chief of Staff never leaves itself out. */
   ownAgentIds: readonly string[];
+  /** Looks on any chat: they stop with the brief and move with the role. */
+  looks: readonly ScheduleSummary[];
 }
 
 function done<T extends { error: string | null }>(result: T): T {
@@ -92,4 +101,46 @@ export async function saveBrief(input: BriefChange): Promise<void> {
   if (input.saved) await adjust(input, input.saved, cadence);
   else if (input.next) await create(input, cadence);
   for (const other of input.held) done(await input.client.scheduleDelete({ id: other.id }));
+  await carryLooks(input);
+}
+
+async function carryLooks(input: BriefChange) {
+  const { client, agentId, looks, next } = input;
+  const own = looks.find((look) => onAgent(look, agentId));
+  if (!next) {
+    if (own?.status === "active") done(await client.schedulePause({ id: own.id }));
+    return;
+  }
+  const others = input.held.length ? looks.filter((look) => !onAgent(look, agentId)) : [];
+  const running = others.find((look) => look.status === "active");
+  if (running) await saveLooks({ client, agentId, own, cadence: running.cadence as Cadence });
+  for (const other of others) done(await client.scheduleDelete({ id: other.id }));
+}
+
+/** Turns the looks of this chat on at a cadence, or off when there is none. */
+export async function saveLooks(input: {
+  client: Client;
+  agentId: string;
+  own: ScheduleSummary | undefined;
+  cadence: Cadence | null;
+}): Promise<void> {
+  const { client, agentId, own, cadence } = input;
+  if (!cadence) {
+    if (own?.status === "active") done(await client.schedulePause({ id: own.id }));
+    return;
+  }
+  if (!own) {
+    done(
+      await client.scheduleCreate({
+        name: CHIEF_LOOK_NAME,
+        prompt: CHIEF_LOOK_PROMPT,
+        taskMode: "ask",
+        cadence,
+        target: { type: "agent", agentId },
+      }),
+    );
+    return;
+  }
+  done(await client.scheduleUpdate({ id: own.id, cadence }));
+  if (own.status !== "active") done(await client.scheduleResume({ id: own.id }));
 }
