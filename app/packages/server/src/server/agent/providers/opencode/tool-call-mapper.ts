@@ -45,6 +45,16 @@ export function readOpenCodeMcpTool(
   return matches.length === 1 ? matches[0] : undefined;
 }
 
+/** A tool loaded on demand is shown as itself, not as the `amble_call` that carried it. */
+function unwrapToolCall(name: string, input: unknown): { name: string; input: unknown } {
+  if (name === "amble_call" && input && typeof input === "object") {
+    const call = input as { name?: unknown; arguments?: unknown };
+    if (typeof call.name === "string" && call.name)
+      return { name: `amble_${call.name}`, input: call.arguments ?? null };
+  }
+  return { name, input };
+}
+
 export function mapOpencodeToolCall(params: OpencodeToolCallParams): ToolCallTimelineItem | null {
   const parsed = OpencodeRawToolCallSchema.safeParse(params);
   if (!parsed.success) {
@@ -56,8 +66,7 @@ export function mapOpencodeToolCall(params: OpencodeToolCallParams): ToolCallTim
   if (callId === null) {
     return null;
   }
-  const name = raw.toolName.trim();
-  const input = raw.input ?? null;
+  const { name, input } = unwrapToolCall(raw.toolName.trim(), raw.input ?? null);
   const output = raw.output ?? null;
   const error = raw.error ?? null;
   const rawStatus = typeof raw.status === "string" ? raw.status : undefined;
