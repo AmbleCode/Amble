@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.js";
