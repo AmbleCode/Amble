@@ -851,7 +851,6 @@ export async function createReceivingHost(
   );
   const configuredProvider = {
     enabled: true,
-    applyToolPolicy: (config: AgentSessionConfig) => config,
   };
   const agents = new AgentManager({
     clients: { [providerId]: client },

@@ -283,8 +283,7 @@ describe("daemon bearer auth", () => {
     });
     try {
       await client.connect();
-      // Over the owner pipe a password change still asks for the current password.
-      expect(client.getLastServerInfoMessage()?.localCredentialAuth).toBe(false);
+      expect(client.getLastServerInfoMessage()?.localCredentialAuth).toBe(true);
       expect(client.getLastServerInfoMessage()?.serverId).toBe(daemonHandle.daemon.getServerId());
     } finally {
       await client.close();

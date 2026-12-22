@@ -71,15 +71,11 @@ export function readLocalCredentialForTarget(home: string, target: string): stri
   try {
     const lock = JSON.parse(readFileSync(resolvePidFilePath(home), "utf8")) as {
       listen?: unknown;
-      ownerEndpoint?: unknown;
     };
+    if (typeof lock.listen !== "string") return null;
     const selected = normalizeTarget(target);
-    if (!selected) return null;
-    // The owner pipe is a second address of the same daemon and asks for the same credential.
-    const served = [lock.listen, lock.ownerEndpoint].some(
-      (address) => typeof address === "string" && normalizeTarget(address) === selected,
-    );
-    if (!served) return null;
+    const listening = normalizeTarget(lock.listen);
+    if (!selected || !listening || selected !== listening) return null;
     return readLocalCredential(home);
   } catch {
     return null;

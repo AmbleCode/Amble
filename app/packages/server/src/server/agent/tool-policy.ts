@@ -1,5 +1,4 @@
 import type { McpToolRef, ToolPolicy, ToolRef } from "@getpaseo/protocol/agent-types";
-import { stripVoiceModeToolPolicy } from "../voice-config.js";
 import type { AgentPermissionRequest, AgentPermissionResponse } from "./agent-sdk-types.js";
 
 // Never blank: some providers abort the turn on a refusal that carries no message.
@@ -32,17 +31,6 @@ export function inheritToolPolicy(
     unmatched: "deny",
     ...(denyMessage !== undefined ? { denyMessage } : {}),
   };
-}
-
-/**
- * Whether the policy holds only what the daemon adds itself: the refusal for a daemon-owned agent
- * and voice mode's speak approvals. A caller did not ask for either, so a provider that cannot
- * enforce a policy still runs with them. Anything else is refused for such a provider.
- */
-export function isDaemonOnlyToolPolicy(policy: ToolPolicy): boolean {
-  const rest = stripVoiceModeToolPolicy(policy);
-  if (!rest) return true;
-  return rest.preapproved.length === 0 && rest.unmatched === "deny" && !rest.denyMessage;
 }
 
 /** The MCP approvals, for providers that can also be told about them natively. */

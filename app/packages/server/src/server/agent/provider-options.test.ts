@@ -136,16 +136,6 @@ describe("provider-owned option schemas", () => {
 });
 
 describe("native preapproval hints", () => {
-  test("Pi refuses a tool policy it cannot enforce", () => {
-    const registry = buildProviderRegistry(createTestLogger());
-    expect(() =>
-      registry.pi.applyToolPolicy(
-        { provider: "pi", cwd: "/tmp" },
-        { preapproved: [{ kind: "tool", name: "bash" }], unmatched: "deny" },
-      ),
-    ).toThrow("cannot preapprove exact MCP tools for unattended execution");
-  });
-
   test("Codex approves the granted server tool without narrowing the server", () => {
     expect(
       applyCodexToolPolicy(

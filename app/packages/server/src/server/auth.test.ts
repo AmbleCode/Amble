@@ -254,28 +254,26 @@ describe("agent MCP caller resolver", () => {
     });
   });
 
-  test("authenticates the local credential as owner and a bare request as nobody", async () => {
-    const localCredential = "l".repeat(43);
-    for (const passwordHash of [undefined, CORRECT_PASSWORD_HASH]) {
-      expect(
-        await resolveAgentMcpCaller({
-          authorizationHeader: undefined,
-          queryCallerAgentId: "agent-2",
-          resolveAgentToken,
-          localCredential,
-          passwordHash,
-        }),
-      ).toEqual({ kind: "unauthorized" });
-      expect(
-        await resolveAgentMcpCaller({
-          authorizationHeader: `Bearer ${localCredential}`,
-          queryCallerAgentId: "agent-2",
-          resolveAgentToken,
-          localCredential,
-          passwordHash,
-        }),
-      ).toEqual({ kind: "owner", callerAgentId: "agent-2" });
-    }
+  test("authenticates IPC as owner on both passwordless and password-protected daemons", async () => {
+    expect(
+      await resolveAgentMcpCaller({
+        authorizationHeader: undefined,
+        localIpc: true,
+        queryCallerAgentId: undefined,
+        resolveAgentToken,
+        passwordHash: undefined,
+      }),
+    ).toEqual({ kind: "owner", callerAgentId: undefined });
+
+    expect(
+      await resolveAgentMcpCaller({
+        authorizationHeader: undefined,
+        localIpc: true,
+        queryCallerAgentId: "agent-2",
+        resolveAgentToken,
+        passwordHash: CORRECT_PASSWORD_HASH,
+      }),
+    ).toEqual({ kind: "owner", callerAgentId: "agent-2" });
   });
 
   test("authenticates daemon password as owner and surfaces throttled verification", async () => {

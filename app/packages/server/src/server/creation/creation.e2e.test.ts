@@ -21,7 +21,6 @@ import { createTestAgentClient, createTestAgentClients } from "../test-utils/fak
 import {
   LaunchWrapUnsupportedError,
   ProviderOptionsValidationError,
-  ToolPolicyUnsupportedError,
 } from "../agent/provider-options.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 
@@ -902,41 +901,7 @@ function failedCreationErrorCode(message: SessionOutboundMessage): string | unde
   throw new Error(`Expected a failed agent creation, got ${JSON.stringify(message)}`);
 }
 
-test.each(agentCreationRpcs)(
-  "$type (idempotencyKey=$idempotencyKey) reports tool_policy_unsupported from a provider that cannot preapprove tools",
-  async ({ type, idempotencyKey }) => {
-    const directory = await mkdtemp(join(tmpdir(), "creation-tool-policy-"));
-    const daemon = await createCreationDaemon({
-      agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
-    });
-    const peer = await connectCreationPeer(daemon.port);
-    try {
-      const result = await peer.request({
-        type,
-        requestId: "tool-policy",
-        ...(idempotencyKey ? { idempotencyKey } : {}),
-        config: {
-          provider: "pi",
-          cwd: directory,
-          mcpServers: { hub: { type: "http", url: "http://127.0.0.1:1/mcp" } },
-          toolPolicy: { preapproved: [{ kind: "mcp", server: "hub", tool: "finish" }] },
-        },
-      });
-      expect(failedCreationErrorCode(result)).toBe("tool_policy_unsupported");
-    } finally {
-      peer.close();
-      await daemon.close();
-      await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
-    }
-  },
-  60000,
-);
-
 const providerFailures = [
-  {
-    thrown: () => new ToolPolicyUnsupportedError("plugin-direct"),
-    errorCode: "tool_policy_unsupported",
-  },
   {
     thrown: () =>
       new ProviderOptionsValidationError("codex", [{ path: ["effort"], message: "Invalid" }]),

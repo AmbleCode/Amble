@@ -318,7 +318,6 @@ export interface AgentManagerProviderState {
         | "nativeSessionStoreKey"
         | "validateOptions"
         | "applyOptions"
-        | "applyToolPolicy"
       > & {
         label?: string;
         directKeySource?: string;
@@ -804,7 +803,6 @@ export class ProviderSnapshotManager {
           keySource?.agent === definition.derivedFromProviderId ? keySource.id : undefined,
         validateOptions: definition.validateOptions,
         applyOptions: definition.applyOptions,
-        applyToolPolicy: definition.applyToolPolicy,
         nativeSessionStoreKey: definition.nativeSessionStoreKey,
       };
       if (definition.enabled) {

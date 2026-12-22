@@ -11,7 +11,7 @@ import type { DerivableAdapter, ProviderDerivationState } from "@getpaseo/plugin
 import { resolveHostDistribution } from "../../features/host-presence/host-distribution/index.js";
 import { nativeContinuationOptions } from "../../features/providers/provider-keys/index.js";
 import type { CodexContinuationResolver } from "./providers/codex/index.js";
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { z } from "zod";
 
 import type {
@@ -84,11 +84,7 @@ import {
 import { ClaudeProviderOptionsSchema } from "./providers/claude/options.js";
 import { CodexProviderOptionsSchema } from "./providers/codex/options.js";
 import { OpenCodeProviderOptionsSchema } from "./providers/opencode/options.js";
-import {
-  ToolPolicyUnsupportedError,
-  validateProviderOptions,
-  mergeProviderOptions,
-} from "./provider-options.js";
+import { validateProviderOptions, mergeProviderOptions } from "./provider-options.js";
 import { mapPersistenceHandle, wrapSessionProvider } from "./provider-session-mapping.js";
 import { parseSavedLocalModel } from "../../features/models/local-model/index.js";
 import { PiProviderOptionsSchema } from "./providers/pi/options.js";
@@ -126,16 +122,11 @@ export interface ProviderDefinition extends AgentProviderDefinition {
    */
   derivedFromProviderId: string | null;
   optionsSchema: z.ZodType<ProviderOptions>;
-  supportsExactMcpPreapproval: boolean;
   supportsLaunchWrap: boolean;
   validateOptions: (options: ProviderOptions | undefined) => ProviderOptions | undefined;
   applyOptions: (
     config: AgentSessionConfig,
     options: ProviderOptions | undefined,
-  ) => AgentSessionConfig;
-  applyToolPolicy: (
-    config: AgentSessionConfig,
-    toolPolicy: ToolPolicy | undefined,
   ) => AgentSessionConfig;
   createClient: (logger: Logger) => AgentClient;
   resolveCreateConfig: (input: ResolveAgentCreateConfigInput) => ResolveAgentCreateConfigResult;
@@ -166,7 +157,6 @@ export interface ProviderDefinition extends AgentProviderDefinition {
 export interface RegisteredProviderDefinition extends AgentProviderDefinition {
   requiresConfiguration?: boolean;
   iconSvg?: string;
-  supportsExactMcpPreapproval: boolean;
   supportsLaunchWrap: boolean;
   createClient: (logger: Logger, runtimeSettings?: ProviderRuntimeSettings) => AgentClient;
   /** Build on a built-in adapter; the plugin supplies its environment and catalogue. */
@@ -266,10 +256,8 @@ interface ResolvedProvider {
 
 interface ProviderContract {
   optionsSchema: z.ZodType<ProviderOptions>;
-  supportsExactMcpPreapproval: boolean;
   /** Sessions spawn their harness behind an `agent.open.before` wrap. */
   supportsLaunchWrap?: boolean;
-  applyToolPolicy?: (provider: string, toolPolicy: ToolPolicy) => ToolPolicy;
 }
 
 const EmptyProviderOptionsSchema: z.ZodType<ProviderOptions> = z.object({}).strict();
@@ -278,75 +266,38 @@ const EmptyProviderOptionsSchema: z.ZodType<ProviderOptions> = z.object({}).stri
 const PROVIDER_CONTRACTS: Record<string, ProviderContract> = {
   claude: {
     optionsSchema: ClaudeProviderOptionsSchema,
-    supportsExactMcpPreapproval: true,
     supportsLaunchWrap: true,
   },
   codex: {
     optionsSchema: CodexProviderOptionsSchema,
-    supportsExactMcpPreapproval: true,
     supportsLaunchWrap: true,
   },
   copilot: {
     optionsSchema: EmptyProviderOptionsSchema,
-    supportsExactMcpPreapproval: false,
     supportsLaunchWrap: true,
   },
   opencode: {
     optionsSchema: OpenCodeProviderOptionsSchema,
-    supportsExactMcpPreapproval: true,
     supportsLaunchWrap: true,
   },
   pi: {
     optionsSchema: PiProviderOptionsSchema,
-    supportsExactMcpPreapproval: false,
     supportsLaunchWrap: true,
   },
   omp: {
     optionsSchema: OmpProviderOptionsSchema,
-    supportsExactMcpPreapproval: false,
     supportsLaunchWrap: true,
   },
 };
 
 const UNSUPPORTED_PROVIDER_CONTRACT: ProviderContract = {
   optionsSchema: EmptyProviderOptionsSchema,
-  supportsExactMcpPreapproval: false,
 };
 
 // A user-defined ACP provider is a local command, which starts behind the wrap.
 const CUSTOM_ACP_PROVIDER_CONTRACT: ProviderContract = {
   optionsSchema: ACPProviderOptionsSchema,
-  supportsExactMcpPreapproval: false,
   supportsLaunchWrap: true,
-};
-
-const HUB_E2E_PROVIDER_ID = "hub-e2e";
-const HUB_E2E_MCP_SERVER = "hub";
-const HUB_E2E_TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
-// The cross-repository Hub harness owns this synthetic provider ID. It exercises the production
-// registry path without extending exact-preapproval support to user-defined ACP providers.
-const HUB_E2E_PROVIDER_CONTRACT: ProviderContract = {
-  ...CUSTOM_ACP_PROVIDER_CONTRACT,
-  optionsSchema: EmptyProviderOptionsSchema,
-  supportsExactMcpPreapproval: true,
-  applyToolPolicy: (provider, toolPolicy) => {
-    for (const grant of toolPolicy.preapproved) {
-      if (
-        grant.kind !== "mcp" ||
-        grant.server !== HUB_E2E_MCP_SERVER ||
-        !HUB_E2E_TOOL_NAME.test(grant.tool)
-      ) {
-        throw new ToolPolicyUnsupportedError(
-          provider,
-          `Provider '${provider}' accepts only exact MCP tool grants for the injected '${HUB_E2E_MCP_SERVER}' server`,
-        );
-      }
-    }
-    return {
-      ...toolPolicy,
-      preapproved: toolPolicy.preapproved.map((grant) => ({ ...grant })),
-    };
-  },
 };
 
 function nativeServiceRuntime(
@@ -995,22 +946,10 @@ function createRegistryEntry(
           resolved.runtimeSettings?.env?.LYRE_NATIVE_ACCOUNT_VERIFIED === "1")),
     derivedFromProviderId: resolved.derivedFromProviderId,
     optionsSchema: resolved.contract.optionsSchema,
-    supportsExactMcpPreapproval: resolved.contract.supportsExactMcpPreapproval,
     supportsLaunchWrap: resolved.contract.supportsLaunchWrap === true,
     validateOptions: (options) =>
       validateProviderOptions(provider, resolved.contract.optionsSchema, options),
     applyOptions: (config, options) => ({ ...config, providerOptions: options }),
-    applyToolPolicy: (config, toolPolicy) => {
-      if (toolPolicy && !resolved.contract.supportsExactMcpPreapproval) {
-        throw new ToolPolicyUnsupportedError(provider);
-      }
-      return {
-        ...config,
-        toolPolicy: toolPolicy
-          ? (resolved.contract.applyToolPolicy?.(provider, toolPolicy) ?? toolPolicy)
-          : undefined,
-      };
-    },
     createClient: (providerLogger: Logger) =>
       createResolvedProviderClient(providerLogger, provider, resolved),
     resolveCreateConfig: modelClient.resolveCreateConfig ?? resolveDefaultAgentCreateConfig,
@@ -1335,10 +1274,7 @@ function addDerivedProviders(
                 : {}),
           });
         },
-        contract:
-          providerId === HUB_E2E_PROVIDER_ID
-            ? HUB_E2E_PROVIDER_CONTRACT
-            : CUSTOM_ACP_PROVIDER_CONTRACT,
+        contract: CUSTOM_ACP_PROVIDER_CONTRACT,
       });
       continue;
     }
@@ -1493,7 +1429,6 @@ export function buildProviderRegistry(
         ),
       contract: {
         optionsSchema: z.record(z.string(), z.json()),
-        supportsExactMcpPreapproval: definition.supportsExactMcpPreapproval,
         supportsLaunchWrap: definition.supportsLaunchWrap,
       },
     });

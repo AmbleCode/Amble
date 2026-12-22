@@ -89,7 +89,7 @@ async function fixture(
   const timeline = new AgentTimeline();
   const manager = new AgentManager({
     clients: { [provider]: client },
-    providerDefinitions: { [provider]: { enabled: true, applyToolPolicy: (config) => config } },
+    providerDefinitions: { [provider]: { enabled: true } },
     registry: storage,
     timeline,
     logger,

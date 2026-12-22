@@ -280,10 +280,7 @@ export function createRequireBearerMiddleware(
 ): RequestHandler {
   return (req, res, next) => {
     const password = resolveDaemonPasswordHash(auth);
-    // The owner pipe needs a credential even on a daemon without a password: any process of
-    // this OS user, an agent included, can open it.
-    const ownerPipe = isOwnerSocket(req.socket);
-    if ((!password && !ownerPipe) || shouldBypassBearerAuth(req.method, req.path)) {
+    if (!password || isOwnerSocket(req.socket) || shouldBypassBearerAuth(req.method, req.path)) {
       next();
       return;
     }
@@ -292,7 +289,7 @@ export function createRequireBearerMiddleware(
       try {
         const token = extractHttpBearerToken(req.header("authorization"));
         const localCredential =
-          (ownerPipe || req.path === "/api/status") && isLocalSocketRequest(req)
+          req.path === "/api/status" && isLocalSocketRequest(req)
             ? auth?.localCredential?.()
             : null;
         const isLocal =
@@ -301,10 +298,7 @@ export function createRequireBearerMiddleware(
           token !== null &&
           matchesLocalCredential(localCredential, token);
         if (!isLocal) {
-          // Without a password there is nothing else to check the token against.
-          const verification = password
-            ? await verifyDaemonPasswordToken(auth, token)
-            : { ok: false, throttled: false };
+          const verification = await verifyDaemonPasswordToken(auth, token);
           if (!verification.ok) {
             onReject?.({
               path: req.path,
@@ -397,8 +391,7 @@ export interface ResolveAgentMcpCallerInput {
   authorizationHeader: string | undefined;
   queryCallerAgentId: string | undefined;
   resolveAgentToken: (token: string) => string | null;
-  /** This computer's local credential; pass it only for a request over a local transport. */
-  localCredential?: string | null;
+  localIpc?: boolean;
   passwordHash: string | undefined;
   verifyPassword?: (token: string) => Promise<DaemonPasswordVerification>;
 }
@@ -412,7 +405,7 @@ export interface ResolveAgentMcpCallerInput {
  * Resolution order:
  * 1. Per-agent capability token -> agent caller strictly bound to its agentId
  *    (rejects mismatched `?callerAgentId=` with `forbidden`).
- * 2. This computer's local credential -> owner caller. The transport alone proves nothing.
+ * 2. Local IPC without an agent token -> owner caller.
  * 3. Configured daemon password -> owner caller (or `throttled` under rate limit).
  * 4. Anything else -> `unauthorized`.
  */
@@ -420,7 +413,11 @@ export async function resolveAgentMcpCaller(
   input: ResolveAgentMcpCallerInput,
 ): Promise<AgentMcpCaller> {
   const token = extractHttpBearerToken(input.authorizationHeader);
-  if (token === null) return { kind: "unauthorized" };
+  if (token === null) {
+    if (input.localIpc && !input.authorizationHeader)
+      return { kind: "owner", callerAgentId: input.queryCallerAgentId || undefined };
+    return { kind: "unauthorized" };
+  }
 
   const boundAgentId = input.resolveAgentToken(token);
   if (boundAgentId !== null) {
@@ -431,10 +428,6 @@ export async function resolveAgentMcpCaller(
       };
     }
     return { kind: "agent", agentId: boundAgentId };
-  }
-
-  if (input.localCredential && matchesLocalCredential(input.localCredential, token)) {
-    return { kind: "owner", callerAgentId: input.queryCallerAgentId || undefined };
   }
 
   if (input.passwordHash) {

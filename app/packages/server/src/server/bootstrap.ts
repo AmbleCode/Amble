@@ -4902,7 +4902,7 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        // Authentication already required an owner credential for a URL without a caller id.
+        // Authentication already required the owner pipe or a credential for an unscoped URL.
         const owner =
           !boundAgentId &&
           !Object.hasOwn(req.query, "callerAgentId") &&

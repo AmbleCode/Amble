@@ -20121,7 +20121,7 @@ describe("tool policy", () => {
 
   const unseen = { permissionEvents: [], showedPending: false, permissionAttention: [] };
 
-  test("refuses a Pi agent with a tool policy before opening a session", async () => {
+  test("creates a Pi agent with a tool policy", async () => {
     const workdir = mkdtempSync(join(tmpdir(), "agent-manager-tool-policy-pi-"));
     const manager = new AgentManager({
       clients: { pi: new TestAgentClient("pi") },
@@ -20129,13 +20129,13 @@ describe("tool policy", () => {
       logger,
     });
     try {
-      await expect(
-        manager.createAgent(
-          { provider: "pi", cwd: workdir, toolPolicy: { preapproved: [], unmatched: "deny" } },
-          undefined,
-          { workspaceId: undefined },
-        ),
-      ).rejects.toMatchObject({ code: "tool_policy_unsupported" });
+      const agent = await manager.createAgent(
+        { provider: "pi", cwd: workdir, toolPolicy: { preapproved: [], unmatched: "deny" } },
+        undefined,
+        { workspaceId: undefined },
+      );
+      expect(agent.config.toolPolicy).toEqual({ preapproved: [], unmatched: "deny" });
+      await manager.closeAgent(agent.id);
     } finally {
       rmSync(workdir, { recursive: true, force: true });
     }
