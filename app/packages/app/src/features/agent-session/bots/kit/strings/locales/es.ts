@@ -648,4 +648,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Redacta una actualización de estado clara a partir del trabajo que has compartido.",
   "Researches a question across sources and returns cited findings.":
     "Investiga una pregunta en varias fuentes y devuelve hallazgos con citas.",
+  "{0}: keywords": "{0}: palabras clave",
+  "Only when the first message has one. Blank: always.":
+    "Solo cuando el primer mensaje contiene una. En blanco: siempre.",
+  "Save keywords": "Guardar palabras clave",
 };
