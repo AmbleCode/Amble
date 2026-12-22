@@ -18,6 +18,7 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { SELF_HOSTED_REMOTE_DOCS_URL } from "@/features/remote-desktop/remote-viewing-allowance";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore, type DaemonServerInfo } from "@/stores/session-store";
+import { useOperatorFeatureDisabled } from "@/runtime/operator-features";
 import type { Theme } from "@/styles/theme";
 import {
   EditingTextInput as TextInput,
@@ -56,7 +57,17 @@ export interface PairDeviceSectionProps {
   onOpenPassword?: () => void;
 }
 
-export function PairDeviceSection({ serverId, onClose, onOpenPassword }: PairDeviceSectionProps) {
+export function PairDeviceSection(props: PairDeviceSectionProps) {
+  const disabled = useOperatorFeatureDisabled(props.serverId, "devices.pair");
+  if (disabled) return null;
+  return <PairDeviceSectionEnabled {...props} />;
+}
+
+function PairDeviceSectionEnabled({
+  serverId,
+  onClose,
+  onOpenPassword,
+}: PairDeviceSectionProps) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const runtimeSnapshot = useHostRuntimeSnapshot(serverId);

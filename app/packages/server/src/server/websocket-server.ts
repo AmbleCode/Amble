@@ -315,6 +315,7 @@ import {
   isUnmeteredViewingRoute,
   resolveAttestedViewingRoute,
 } from "../features/remote-routes/remote-access-time/index.js";
+import { operatorPolicyServerInfo } from "../features/operator-policy/index.js";
 
 export interface ExternalSocketMetadata {
   transport: "relay" | "hub";
@@ -3894,6 +3895,7 @@ export class VoiceAssistantWebSocketServer {
       ...this.restartRecoveryFor(session),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
       desktopManaged: this.daemonRuntimeConfig?.desktopManaged === true,
+      ...operatorPolicyServerInfo(),
       // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Display-only.
       ...(this.cloudComputerId
         ? {
