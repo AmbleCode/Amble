@@ -1,11 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "vitest";
 import { modelLendingEligibility, providerAccountSharingPolicy } from "./eligibility.js";
 import { ModelLendingStore } from "./store.js";
 import { ModelLendingService } from "./service.js";
 import { ModelLendingDailyCounter } from "./daily-counter.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test("blocks identified account access while allowing API profiles and uncertain sources", () => {
   const definitions = {
@@ -82,7 +82,7 @@ test("eligibility carries the saved provider name so clients do not show the opa
 });
 
 test("new account restrictions deny persisted grants without deleting accounts or saved choices", () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-account-sharing-"));
+  const home = createTempDirSync("amble-account-sharing-", { cleanup: "manual" });
   try {
     const definitions = {
       opaqueGithub: { enabled: true, cliAccountSource: "copilot" },
@@ -109,12 +109,12 @@ test("new account restrictions deny persisted grants without deleting accounts o
     expect(service.get().grant).toHaveLength(3);
     expect(readFileSync(file, "utf8")).toBe(before);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("old grants remain removable but admission rechecks live policy and unsafe saves do not persist", () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-eligibility-"));
+  const home = createTempDirSync("amble-eligibility-", { cleanup: "manual" });
   try {
     const file = path.join(home, "model-lending.json");
     const old = JSON.stringify({
@@ -143,12 +143,12 @@ test("old grants remain removable but admission rechecks live policy and unsafe 
     release();
     service.set({ grant: [], limits: {} });
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("missing eligibility permits grants but still requires an owner grant for inference", () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-eligibility-"));
+  const home = createTempDirSync("amble-eligibility-", { cleanup: "manual" });
   try {
     const store = new ModelLendingStore(home, ["opencode", "local"], true);
     expect(store.get().grant).toEqual([{ provider: "opencode" }, { provider: "local" }]);
@@ -158,12 +158,12 @@ test("missing eligibility permits grants but still requires an owner grant for i
     expect(service.allows("new-source", "model")).toBe(true);
     expect(service.grantedProviders()).toEqual(new Set(["new-source"]));
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("migration excludes known account access and live reclassification revokes an uncertain grant", () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-eligibility-"));
+  const home = createTempDirSync("amble-eligibility-", { cleanup: "manual" });
   try {
     const definitions = {
       subscription: { enabled: true, cliAccountSource: "claude" },
@@ -184,7 +184,7 @@ test("migration excludes known account access and live reclassification revokes 
     expect(service.get().grant).toEqual([{ provider: "uncertain" }]);
     release();
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
