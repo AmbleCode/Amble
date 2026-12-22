@@ -27,6 +27,8 @@ export interface DirectInputLease {
 export interface DirectInputGate {
   lease(lease: DirectInputLease): void;
   input(event: StreamInputEvent): void;
+  /** True while the daemon's latest confirmation still holds. Elevated frames need it too. */
+  leased(): boolean;
   dispose(): void;
 }
 
@@ -97,6 +99,7 @@ export function createDirectInputGate(options: DirectInputGateOptions): DirectIn
       }
       hold(event, at);
     },
+    leased: () => !disposed && now() < expiresAt,
     dispose: () => {
       disposed = true;
       waiting = [];
