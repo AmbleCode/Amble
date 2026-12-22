@@ -4,6 +4,7 @@ import { createDesktopElevatedKeyStore } from "../remote-app/desktop-elevated-ke
 import {
   createElevatedInputController,
   type ElevatedInputController,
+  type ElevatedInputStatus,
 } from "../remote-app/elevated-input-controller";
 import type { RemotePeer } from "../remote-app/signals";
 
@@ -12,6 +13,11 @@ export interface DesktopViewerElevated {
   setProtected(value: boolean): void;
   /** True when elevated input took the event; the caller then sends nothing else. */
   take(event: StreamInputEvent): boolean;
+  status(): ElevatedInputStatus;
+  onChange(listener: (status: ElevatedInputStatus) => void): () => void;
+  /** After the person confirmed the code matches the computer's. */
+  confirmEnrollment(): Promise<boolean>;
+  cancelEnrollment(): void;
   dispose(): void;
 }
 
@@ -56,6 +62,10 @@ export function createDesktopViewerElevated(options: {
   return {
     setProtected: (value) => controller.setProtected(value),
     take: (event) => controller.send(event),
+    status: () => controller.status(),
+    onChange: (listener) => controller.onChange(listener),
+    confirmEnrollment: () => controller.confirmEnrollment(),
+    cancelEnrollment: () => controller.cancelEnrollment(),
     dispose: () => controller.stop(),
   };
 }

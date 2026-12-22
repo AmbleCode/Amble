@@ -71,6 +71,8 @@ export type ElevatedOpenStatus = z.infer<typeof ElevatedOpenStatusSchema>;
 
 export const ELEVATED_END_REASONS = [
   "closed",
+  /** The service answered an unknown device with ENROLL_PENDING and closed. Not a refusal. */
+  "pending",
   "refused",
   "malformed",
   "overload",

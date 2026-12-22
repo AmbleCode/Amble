@@ -24,7 +24,9 @@ import { enrollmentCodeFor } from "./desktop-elevated-crypto.js";
 const raw = async (key: CryptoKey) => new Uint8Array(await crypto.subtle.exportKey("raw", key));
 
 /** The service side, using the reference crypto the native service must match. */
-async function fakeService(options: { tamper?: boolean; refuse?: "not-granted" } = {}) {
+async function fakeService(
+  options: { tamper?: boolean; refuse?: "not-granted"; pending?: boolean } = {},
+) {
   const identity = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
     "sign",
     "verify",
@@ -42,6 +44,11 @@ async function fakeService(options: { tamper?: boolean; refuse?: "not-granted" }
   const link: ElevatedFrameLink = {
     async send(frame) {
       if (frame.type === "hello-device") {
+        if (options.pending) {
+          inbox.push(frame);
+          outbox.push({ type: "enroll-pending", serviceKey });
+          return;
+        }
         if (options.refuse) {
           outbox.push({ type: "refused", code: options.refuse });
           return;
@@ -114,6 +121,40 @@ describe("elevated device handshake", () => {
     });
     expect(mismatch).toEqual({ status: "failed", reason: "service-key-mismatch" });
     expect(again.inbox.map((f) => f.type)).toEqual(["hello-device"]);
+  });
+
+  test("an unknown device gets ENROLL_PENDING: a code to match, nothing signed, nothing pinned", async () => {
+    const store = await createFakeElevatedDeviceKeyStore();
+    const service = await fakeService({ pending: true });
+    const result = await runElevatedDeviceHandshake(store, service.link, { pinned: null });
+    expect(result).toMatchObject({ status: "enrolling", pinned: false });
+    if (result.status !== "enrolling") throw new Error("expected enrolling");
+    expect(result.code).toBe(await enrollmentCodeFor(await store.getPublicKey(), result.serviceKey));
+    expect(result.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+    expect(service.inbox.map((f) => f.type)).toEqual(["hello-device"]);
+  });
+
+  test("a pending answer from the pinned key says only that approval is missing; another key is a hard failure", async () => {
+    const store = await createFakeElevatedDeviceKeyStore();
+    const service = await fakeService({ pending: true });
+    const first = await runElevatedDeviceHandshake(store, service.link, { pinned: null });
+    if (first.status !== "enrolling") throw new Error("expected enrolling");
+    const same = await runElevatedDeviceHandshake(store, service.link, { pinned: first.serviceKey });
+    expect(same).toMatchObject({ status: "enrolling", pinned: true });
+    const other = await fakeService({ pending: true });
+    const pinnedToThis = await runElevatedDeviceHandshake(store, other.link, {
+      pinned: first.serviceKey,
+    });
+    // `other` is a different service identity than the pin.
+    expect(pinnedToThis).toEqual({ status: "failed", reason: "service-key-mismatch" });
+  });
+
+  test("a granted but unpinned device with no confirm hook is told to enroll, and signs nothing", async () => {
+    const store = await createFakeElevatedDeviceKeyStore();
+    const service = await fakeService();
+    const result = await runElevatedDeviceHandshake(store, service.link, { pinned: null });
+    expect(result).toMatchObject({ status: "enrolling", pinned: false });
+    expect(service.inbox.map((f) => f.type)).toEqual(["hello-device"]);
   });
 
   test("a declined enrollment never sends a proof or saves a pin", async () => {

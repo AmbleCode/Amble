@@ -6,7 +6,6 @@ import {
   type ElevatedHostMessage,
 } from "@getpaseo/protocol/desktop-elevated-channel";
 import {
-  enrollElevatedDevice,
   runElevatedDeviceHandshake,
   type ElevatedDeviceKeyStore,
   type ElevatedDeviceSession,
@@ -55,12 +54,21 @@ export type ElevatedInputPhase =
   /** The service refused this device or lowered its level; sending stopped. */
   | "refused"
   /** The relay session ended; a later protected window may start a new one. */
-  | "ended";
+  | "ended"
+  /**
+   * The service does not know this device. `code` must be matched with the
+   * computer's; nothing is pinned until the person calls `confirmEnrollment`.
+   */
+  | "enrolling"
+  /** The pinned service has not approved this device yet; tries again after a back-off. */
+  | "waiting";
 
 export interface ElevatedInputStatus {
   phase: ElevatedInputPhase;
   level?: DesktopPermissionLevel;
   refusal?: ElevatedRefusal;
+  /** The enrollment code to match, while enrolling. */
+  code?: string;
   /** Why the last attempt did not become ready. */
   reason?: string;
 }
@@ -71,11 +79,6 @@ export interface ElevatedInputControllerOptions {
   /** Names the computer in `pins`. */
   computerId: string;
   transport: ElevatedInputTransport;
-  /**
-   * Enrollment only: show `code`, resolve true after the person matched it with
-   * the code on the computer. Without it, an unenrolled device never connects.
-   */
-  confirmEnrollment?: (code: string, serviceKey: Uint8Array) => Promise<boolean>;
   /** Events held for a handshake that then failed; the caller sends them as ordinary input. */
   fallback?: (events: StreamInputEvent[]) => void;
   openTimeoutMs?: number;
@@ -109,6 +112,14 @@ export interface ElevatedInputController {
    * input; false means the caller sends it as it always did.
    */
   send(event: StreamInputEvent): boolean;
+  /**
+   * Call only after the person confirmed the code matches the one the computer
+   * showed. Saves the service key as the pin; the next protected window then
+   * connects with it. False when nothing is waiting for confirmation.
+   */
+  confirmEnrollment(): Promise<boolean>;
+  /** Discards the pending enrollment; nothing is pinned and a back-off applies. */
+  cancelEnrollment(): void;
   /** Ends any service session and forgets a refusal; used when the session itself ends. */
   stop(): void;
 }
@@ -151,6 +162,8 @@ export function createElevatedInputController(
   let queued = 0;
   let chain: Promise<unknown> = Promise.resolve();
   let retryAt = 0;
+  /** Set while `enrolling`: the key the person is being asked to trust. */
+  let enrolling: { serviceKey: Uint8Array } | null = null;
   let hostLacksElevated = false;
   /** A REFUSED frame the host relayed, kept in case the end message overtakes the handshake. */
   let sawRefusal: ElevatedRefusal | undefined;
@@ -228,6 +241,8 @@ export function createElevatedInputController(
   };
 
   const hostEnded = (reason: string) => {
+    // The service answered ENROLL_PENDING and closed: the handshake in flight finishes this.
+    if (reason === "pending" && state.phase === "handshaking") return;
     // A late end from the host is the echo of our own close; it must not replace
     // the reason this attempt already failed or ended for.
     if (state.phase === "unavailable" || state.phase === "ended") return;
@@ -352,21 +367,7 @@ export function createElevatedInputController(
       pinned = null;
     }
     if (mine !== generation) return;
-    if (!pinned && !options.confirmEnrollment) {
-      teardown(true);
-      flushHeldToOrdinary();
-      set({ phase: "unavailable", reason: "not-enrolled" });
-      return;
-    }
-    const result = pinned
-      ? await runElevatedDeviceHandshake(options.store, link, { pinned })
-      : await enrollElevatedDevice(
-          options.store,
-          options.pins,
-          options.computerId,
-          link,
-          options.confirmEnrollment!,
-        );
+    const result = await runElevatedDeviceHandshake(options.store, link, { pinned });
     if (mine !== generation) return;
     if (result.status === "refused") {
       teardown(true);
@@ -374,10 +375,24 @@ export function createElevatedInputController(
       set({ phase: "refused", refusal: result.code });
       return;
     }
+    if (result.status === "enrolling") {
+      teardown(false);
+      flushHeldToOrdinary();
+      retryAt = now() + retryAfterMs;
+      if (result.pinned) {
+        // The key is already trusted; only the computer's approval is missing. Back off.
+        set({ phase: "waiting", reason: "pending" });
+        return;
+      }
+      enrolling = { serviceKey: result.serviceKey };
+      set({ phase: "enrolling", code: result.code });
+      return;
+    }
     if (result.status === "failed") {
       teardown(true);
       flushHeldToOrdinary();
-      retryAt = now() + retryAfterMs;
+      // A different service key than the pin is a hard failure: never retried, never re-pinned.
+      retryAt = result.reason === "service-key-mismatch" ? Infinity : now() + retryAfterMs;
       set({ phase: "unavailable", reason: result.reason });
       return;
     }
@@ -416,8 +431,11 @@ export function createElevatedInputController(
   };
 
   const mayStart = () =>
-    state.phase === "idle" ||
-    ((state.phase === "unavailable" || state.phase === "ended") && now() >= retryAt);
+    (state.phase === "idle" ||
+      state.phase === "unavailable" ||
+      state.phase === "ended" ||
+      state.phase === "waiting") &&
+    now() >= retryAt;
 
   return {
     status: () => ({ ...state }),
@@ -475,7 +493,29 @@ export function createElevatedInputController(
       track();
       return true;
     },
+    async confirmEnrollment() {
+      const pending = enrolling;
+      if (!pending || state.phase !== "enrolling") return false;
+      try {
+        await options.pins.set(options.computerId, pending.serviceKey);
+      } catch {
+        return false;
+      }
+      if (enrolling !== pending) return false;
+      enrolling = null;
+      retryAt = 0;
+      set({ phase: "idle" });
+      if (protectedNow) void start();
+      return true;
+    },
+    cancelEnrollment() {
+      if (!enrolling) return;
+      enrolling = null;
+      retryAt = now() + retryAfterMs;
+      set({ phase: "idle" });
+    },
     stop() {
+      enrolling = null;
       offTransport();
       const hadSession = state.phase !== "idle";
       teardown(hadSession && state.phase !== "unavailable");

@@ -117,6 +117,8 @@ async function startFakeService(options: {
   grants: Map<string, DesktopPermissionLevel>;
   stall?: boolean;
   oversizeAfterHello?: boolean;
+  /** An older service that refuses an unknown device instead of answering ENROLL_PENDING. */
+  legacyUnknown?: boolean;
 }) {
   const path = testPipePath();
   const identity: ElevatedDeviceIdentity = await generateElevatedDeviceIdentity();
@@ -161,6 +163,14 @@ async function startFakeService(options: {
         deviceKey = frame.deviceKey;
         requests.push(hex(deviceKey));
         const saved = options.grants.get(hex(deviceKey));
+        if (!saved && !options.legacyUnknown) {
+          // The contract: record the request, name the identity, sign nothing, close.
+          phase = "closed";
+          closedByService.push("enroll-pending");
+          send({ type: "enroll-pending", serviceKey: identity.publicKey });
+          socket.end();
+          return;
+        }
         if (!saved) return refuse("unknown-device", "unknown-device");
         if (saved === "standard") return refuse("not-granted", "not-granted");
         if (options.stall) return; // accepted, never answered
@@ -392,7 +402,6 @@ interface Viewer {
   pins: ReturnType<typeof createFakeElevatedServicePins>;
   store: ElevatedDeviceKeyStore;
   devicePublic: Uint8Array;
-  enrollmentCodes: string[];
 }
 
 async function startViewer(
@@ -405,7 +414,6 @@ async function startViewer(
     pinTo?: Uint8Array | null;
     /** Whether the captured surface is the whole virtual screen; defaults to one display. */
     covers?: () => boolean;
-    enrollConfirm?: boolean;
     store?: ElevatedDeviceKeyStore;
     controller?: { openTimeoutMs?: number; handshakeTimeoutMs?: number; retryAfterMs?: number };
   } = {},
@@ -417,7 +425,6 @@ async function startViewer(
   const sentToHost: string[] = [];
   const hostMessages: ElevatedHostMessage[] = [];
   const handlers = new Set<(message: ElevatedHostMessage) => void>();
-  const enrollmentCodes: string[] = [];
   let outgoing = 0;
   const deliverToHost = (text: string) => {
     sentToHost.push(text);
@@ -458,14 +465,6 @@ async function startViewer(
     handshakeTimeoutMs: 2000,
     retryAfterMs: 60_000,
     idleCloseMs: 60_000,
-    ...(options.enrollConfirm
-      ? {
-          confirmEnrollment: async (code: string) => {
-            enrollmentCodes.push(code);
-            return true;
-          },
-        }
-      : {}),
     ...options.controller,
   });
   cleanups.push(async () => {
@@ -483,7 +482,6 @@ async function startViewer(
     pins,
     store,
     devicePublic: await store.getPublicKey(),
-    enrollmentCodes,
   };
 }
 
@@ -498,6 +496,7 @@ async function world(
     grant?: "view" | "control";
     stall?: boolean;
     oversizeAfterHello?: boolean;
+    legacyUnknown?: boolean;
     noService?: boolean;
     withElevated?: boolean;
     relay?: { handshakeTimeoutMs?: number };
@@ -513,6 +512,7 @@ async function world(
     grants,
     ...(options.stall ? { stall: true } : {}),
     ...(options.oversizeAfterHello ? { oversizeAfterHello: true } : {}),
+    ...(options.legacyUnknown ? { legacyUnknown: true } : {}),
   });
   cleanups.push(() => service.close());
   const pipe = options.noService ? testPipePath() : service.path;
@@ -604,26 +604,15 @@ const move: StreamInputEvent = { kind: "pointer", x: 4000, y: 9000, space: "norm
     expect(service.delivered).toEqual([]);
   });
 
-  test("first use enrolls: the same code is shown on the viewer, the pin is saved, input then flows", async () => {
-    const { service, viewer, devicePublic } = await world("security-prompts", {
-      pinned: false,
-      viewer: { enrollConfirm: true },
-    });
+  test("a granted device with no pin is shown the code and pins nothing by itself", async () => {
+    const { service, viewer, devicePublic } = await world("security-prompts", { pinned: false });
     viewer.controller.setProtected(true);
     viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "delivery after enrollment");
-    expect(viewer.enrollmentCodes).toEqual([
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    expect(viewer.controller.status().code).toBe(
       await enrollmentCodeFor(devicePublic, service.identity.publicKey),
-    ]);
-    expect(await viewer.pins.get("computer")).toEqual(service.identity.publicKey);
-  });
-
-  test("an unenrolled device with no way to confirm never connects further and stays ordinary", async () => {
-    const { service, viewer } = await world("security-prompts", { pinned: false });
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-    expect(viewer.controller.status().reason).toBe("not-enrolled");
+    );
+    expect(await viewer.pins.get("computer")).toBeNull();
     expect(viewer.ordinary).toEqual([click(true)]);
     expect(service.delivered).toEqual([]);
   });
@@ -644,14 +633,13 @@ const move: StreamInputEvent = { kind: "pointer", x: 4000, y: 9000, space: "norm
     expect(service.delivered).toEqual([]);
   });
 
-  test("an unknown device is refused, its request is recorded for the computer, nothing is delivered", async () => {
-    const { service, viewer, devicePublic } = await world("none");
+  test("an older service that refuses an unknown device is still handled as a refusal", async () => {
+    const { service, viewer, devicePublic } = await world("none", { legacyUnknown: true });
     viewer.controller.setProtected(true);
     viewer.offer(click(true));
     await until(() => viewer.controller.status().phase === "refused", "refused");
     expect(viewer.controller.status().refusal).toBe("unknown-device");
     expect(service.requests).toEqual([hex(devicePublic)]);
-    expect(service.delivered).toEqual([]);
     expect(viewer.ordinary).toEqual([click(true)]);
   });
 
@@ -956,5 +944,132 @@ describe("elevated input: more than one display", () => {
     await wait(60);
     expect(service.delivered).toEqual([]);
     expect(viewer.ordinary).toEqual([pixels]);
+  });
+});
+
+describe("elevated input: enrollment end to end", () => {
+  async function unknown(pinned = false) {
+    const w = await world("none", {
+      pinned,
+      viewer: { controller: { retryAfterMs: 60 } },
+    });
+    return w;
+  }
+
+  test("unknown device, pending, code shown, confirmed, admin grants, next attempt delivers the click", async () => {
+    const { service, viewer, grants, devicePublic } = await unknown();
+    viewer.controller.setProtected(true);
+    viewer.offer(click(true));
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    // The service recorded the request, signed nothing, and closed.
+    expect(service.requests).toEqual([hex(devicePublic)]);
+    expect(service.closedByService).toEqual(["enroll-pending"]);
+    const code = viewer.controller.status().code;
+    expect(code).toBe(await enrollmentCodeFor(devicePublic, service.identity.publicKey));
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+    // Held input went back to ordinary input; nothing is pinned yet.
+    expect(viewer.ordinary).toEqual([click(true)]);
+    expect(await viewer.pins.get("computer")).toBeNull();
+    // The person matches the code, then confirms.
+    expect(await viewer.controller.confirmEnrollment()).toBe(true);
+    expect(await viewer.pins.get("computer")).toEqual(service.identity.publicKey);
+    // The computer has not granted yet: the service answers pending again, and the controller waits.
+    await until(() => viewer.controller.status().phase === "waiting", "waiting");
+    expect(service.connections).toBe(2);
+    // The administrator grants at the computer.
+    grants.set(hex(devicePublic), "security-prompts");
+    await wait(80); // past the back-off
+    viewer.controller.setProtected(false);
+    viewer.controller.setProtected(true);
+    viewer.offer(click(true));
+    viewer.offer(click(false));
+    await until(() => service.delivered.length === 2, "delivery after the grant");
+    expect(viewer.controller.status().phase).toBe("ready");
+    expect(service.delivered[0]!.command).toMatchObject({ kind: "mouse", action: "down" });
+    expect(service.connections).toBe(3);
+  });
+
+  test("cancel discards: nothing pinned, a back-off applies, and confirm then does nothing", async () => {
+    const { service, viewer } = await unknown();
+    viewer.controller.setProtected(true);
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    viewer.controller.cancelEnrollment();
+    expect(viewer.controller.status().phase).toBe("idle");
+    expect(await viewer.controller.confirmEnrollment()).toBe(false);
+    expect(await viewer.pins.get("computer")).toBeNull();
+    // Inside the back-off a protected window does not ask the service again.
+    viewer.controller.setProtected(false);
+    viewer.controller.setProtected(true);
+    await wait(20);
+    expect(service.connections).toBe(1);
+    expect(viewer.controller.status().phase).toBe("idle");
+  });
+
+  test("a code that does not match is never pinned: only the person's confirmation pins, and only the shown key", async () => {
+    const { service, viewer } = await unknown();
+    viewer.controller.setProtected(true);
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    for (let i = 0; i < 5; i += 1) {
+      viewer.controller.setProtected(false);
+      viewer.controller.setProtected(true);
+    }
+    await wait(30);
+    expect(await viewer.pins.get("computer")).toBeNull();
+    expect(viewer.controller.status().phase).toBe("enrolling");
+    // Declining is cancelling; confirming pins exactly the key whose code was shown.
+    expect(await viewer.controller.confirmEnrollment()).toBe(true);
+    expect(await viewer.pins.get("computer")).toEqual(service.identity.publicKey);
+  });
+
+  test("a service key that changes after the pin is a hard failure, never re-pinned, never retried", async () => {
+    const { service, viewer } = await unknown();
+    const old = (await generateElevatedDeviceIdentity()).publicKey;
+    await viewer.pins.set("computer", old);
+    viewer.controller.setProtected(true);
+    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+    expect(viewer.controller.status().reason).toBe("service-key-mismatch");
+    await wait(100); // past the normal back-off
+    for (let i = 0; i < 4; i += 1) {
+      viewer.controller.setProtected(false);
+      viewer.controller.setProtected(true);
+    }
+    await wait(40);
+    expect(service.connections).toBe(1);
+    expect(await viewer.pins.get("computer")).toEqual(old);
+    expect(viewer.controller.status().phase).toBe("unavailable");
+  });
+
+  test("flooding protected-window changes while waiting or enrolling never loops", async () => {
+    const { service, viewer } = await world("none", {
+      pinned: false,
+      viewer: { controller: { retryAfterMs: 10_000 } },
+    });
+    viewer.controller.setProtected(true);
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    for (let i = 0; i < 30; i += 1) {
+      viewer.controller.setProtected(false);
+      viewer.controller.setProtected(true);
+      viewer.offer(click(true));
+    }
+    await viewer.controller.confirmEnrollment();
+    await until(() => viewer.controller.status().phase === "waiting", "waiting");
+    for (let i = 0; i < 30; i += 1) {
+      viewer.controller.setProtected(false);
+      viewer.controller.setProtected(true);
+    }
+    await wait(60);
+    expect(service.connections).toBe(2);
+    expect(viewer.controller.status().phase).toBe("waiting");
+  });
+
+  test("an old or absent host leaves enrollment out of it entirely", async () => {
+    const { service, viewer } = await world("none", { pinned: false, viewer: { oldHost: true } });
+    viewer.controller.setProtected(true);
+    viewer.offer(click(true));
+    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+    expect(viewer.controller.status().reason).toBe("absent");
+    expect(await viewer.controller.confirmEnrollment()).toBe(false);
+    expect(viewer.ordinary).toEqual([click(true)]);
+    expect(service.connections).toBe(0);
   });
 });

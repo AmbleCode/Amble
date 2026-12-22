@@ -27,6 +27,8 @@ export interface ElevatedViewerChannel {
 
 export type ElevatedRelayEnd =
   | "closed"
+  /** The service said it does not know the device and closed. Not a refusal. */
+  | "pending"
   | "refused"
   | "malformed"
   | "overload"
@@ -129,6 +131,10 @@ export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
           session.serviceSeen === "hello" &&
           session.phase === "proof-sent") ||
         frame.type === "refused" ||
+        // Only as the answer to the device's hello, once, from the service to the device.
+        (frame.type === "enroll-pending" &&
+          session.serviceSeen === "none" &&
+          session.phase === "hello-sent") ||
         (frame.type === "sealed-input" && session.serviceSeen === "ready");
       if (!allowed) return end(session, "malformed");
       if (frame.type === "hello-service") session.serviceSeen = "hello";
@@ -138,6 +144,7 @@ export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
       }
       session.channel.send(encodeElevatedPipeFrame(frame));
       if (frame.type === "refused") return end(session, "refused");
+      if (frame.type === "enroll-pending") return end(session, "pending");
       arm(session);
     }
   };

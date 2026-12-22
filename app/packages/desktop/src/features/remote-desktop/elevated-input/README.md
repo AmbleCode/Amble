@@ -84,13 +84,33 @@ because the service rejects both; ordinary input has no such cap.
 Sealed frames must carry at least one plaintext byte (25 bytes after the type),
 matching the service.
 
+Enrollment (TypeScript half; the service half is on the native branch):
+
+- Pipe frame 7, `ENROLL_PENDING{serviceKey65}`, travels service to device only.
+  An unknown device gets it after its hello; the service records the request,
+  signs nothing, derives nothing, and closes. The relay forwards it only as the
+  answer to the device's hello, and a viewer sending it is cut off. The relay
+  ends that session as `pending` (not `refused`); other REFUSED codes are
+  unchanged, and an older service that still refuses an unknown device is
+  handled as before.
+- The device computes the code from both identity keys and the controller shows
+  phase `enrolling` with it. Nothing is pinned. Only `confirmEnrollment()`,
+  called after the person confirms the code matches the one the computer
+  showed, saves the key whose code was shown; `cancelEnrollment()` discards it.
+- A pin that differs from the key the service presents is a hard failure: never
+  re-pinned, never retried. After confirming, the next protected window connects
+  with the pin; if the computer has not granted yet the service answers pending
+  again, the controller shows `waiting` and backs off (30 seconds by default,
+  nothing starts on its own, no loop). A granted device with no pin is told to
+  enroll the same way.
+- `viewer.web.tsx` shows the code with Confirm and Cancel (strings in all ten
+  locales under `elevatedInput.enroll*`), or the waiting line.
+- Open on the native side: it must send frame 7 for unknown devices; until it
+  does, a real service still answers REFUSED unknown-device, which the viewer
+  treats as a refusal and cannot enroll from.
+
 Not wired:
 
-- Enrollment on the viewer. The controller is given no confirmation prompt, so a
-  device with no pinned service key reports "not enrolled" and stays ordinary.
-  There is also an ordering question for the native side: an unknown device is
-  refused straight after its hello, before the service key reaches the viewer,
-  yet `--enroll` asks for the code the viewer shows, which needs both keys.
 - The phone viewer (WebView page and mobile key stores).
 - Settings: the native pipe has no read command. The device list and saved
   levels are in `grants.txt`, written only by administrators and read by the

@@ -53,6 +53,13 @@ export type ElevatedHandshakeFailure =
 export type ElevatedHandshakeResult =
   | { status: "ready"; session: ElevatedDeviceSession; serviceKey: Uint8Array }
   | { status: "refused"; code: ElevatedRefusal }
+  /**
+   * The service does not know this device (or the device has no pin yet). The
+   * session is over and nothing is pinned: the person must match `code` with
+   * the computer's before `serviceKey` is trusted. `pinned` is true when this
+   * key is already the pin, so only the computer's approval is missing.
+   */
+  | { status: "enrolling"; code: string; serviceKey: Uint8Array; pinned: boolean }
   | { status: "failed"; reason: ElevatedHandshakeFailure };
 
 export class ElevatedDeviceSession {
@@ -95,6 +102,17 @@ export async function runElevatedDeviceHandshake(
 
     const hello = await link.receive();
     if (hello.type === "refused") return { status: "refused", code: hello.code };
+    if (hello.type === "enroll-pending") {
+      // A different key than the pin is never re-pinned silently.
+      if (options.pinned && !same(options.pinned, hello.serviceKey))
+        return { status: "failed", reason: "service-key-mismatch" };
+      return {
+        status: "enrolling",
+        code: await enrollmentCodeFor(deviceKey, hello.serviceKey),
+        serviceKey: hello.serviceKey,
+        pinned: options.pinned !== null,
+      };
+    }
     if (hello.type !== "hello-service") return { status: "failed", reason: "unexpected-frame" };
     if (options.pinned && !same(options.pinned, hello.serviceKey))
       return { status: "failed", reason: "service-key-mismatch" };
@@ -113,6 +131,9 @@ export async function runElevatedDeviceHandshake(
 
     if (!options.pinned) {
       const code = await enrollmentCodeFor(deviceKey, hello.serviceKey);
+      // Without a confirmation hook the person confirms later, outside this session.
+      if (!options.confirm)
+        return { status: "enrolling", code, serviceKey: hello.serviceKey, pinned: false };
       if (!options.confirm || !(await options.confirm(code, hello.serviceKey)))
         return { status: "failed", reason: "declined" };
     }

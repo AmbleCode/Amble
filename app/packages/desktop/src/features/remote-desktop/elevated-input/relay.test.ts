@@ -294,6 +294,67 @@ describe("elevated input relay", () => {
     expect(relay.size).toBe(0);
   });
 
+  const point = () => Object.assign(new Uint8Array(65), { 0: 4 });
+  const helloFrame = () =>
+    encodeElevatedPipeFrame({
+      type: "hello-device",
+      deviceKey: point(),
+      deviceEphemeral: point(),
+    });
+
+  test("forwards ENROLL_PENDING to the viewer and ends the session as pending, not refused", async () => {
+    const service = await startTestService((_frame, socket) =>
+      socket.write(encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: point() })),
+    );
+    cleanup.push(service.close);
+    const relay = relayFor(service.path);
+    const v = viewer();
+    await relay.open({ deviceId: "d1", sessionId: "s1", channel: v.channel });
+    relay.fromViewer("d1", helloFrame());
+    await vi.waitFor(() => expect(v.ended).toEqual(["pending"]));
+    expect(v.frames).toEqual([{ type: "enroll-pending", serviceKey: point() }]);
+    expect(relay.size).toBe(0);
+  });
+
+  test("ENROLL_PENDING is service-to-device only: never from a viewer, never out of order", async () => {
+    const service = await contractService();
+    const relay = relayFor(service.path);
+    const fromViewer = encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: point() });
+    const v = viewer();
+    await relay.open({ deviceId: "d1", sessionId: "s1", channel: v.channel });
+    expect(relay.fromViewer("d1", fromViewer)).toBe(false);
+    expect(v.ended).toEqual(["malformed"]);
+    expect(service.received).toEqual([]);
+    // A service that sends it before the device spoke, or after its own hello, is cut off.
+    for (const early of [true, false]) {
+      const rogue = await startTestService((frame, socket) => {
+        const pending = encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: point() });
+        if (!early && frame.type === "hello-device") {
+          socket.write(
+            encodeElevatedPipeFrame({
+              type: "hello-service",
+              serviceKey: point(),
+              serviceEphemeral: point(),
+              challenge: new Uint8Array(32),
+              serviceSignature: new Uint8Array(64),
+            }),
+          );
+          socket.write(pending);
+        }
+      });
+      cleanup.push(rogue.close);
+      const rogueRelay = relayFor(rogue.path);
+      const w = viewer();
+      await rogueRelay.open({ deviceId: "d2", sessionId: "s2", channel: w.channel });
+      if (early) {
+        await vi.waitFor(() => expect(rogue.sockets.size).toBe(1));
+        for (const socket of rogue.sockets)
+          socket.write(encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: point() }));
+      } else rogueRelay.fromViewer("d2", helloFrame());
+      await vi.waitFor(() => expect(w.ended).toEqual(["malformed"]));
+    }
+  });
+
   test("one session per device, bounded in total", async () => {
     const service = await contractService();
     const relay = relayFor(service.path, { maxSessions: 2 });

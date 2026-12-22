@@ -1,5 +1,6 @@
 /* oxlint-disable unicorn/prefer-add-event-listener */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,7 @@ import { DesktopTrackpad } from "./trackpad";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { createDesktopViewerElevated } from "./elevated-viewer";
+import type { ElevatedInputStatus } from "../remote-app/elevated-input-controller";
 import { getDesktopHost } from "@/desktop/host";
 import { DesktopMouseOptions } from "./input-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
@@ -864,6 +866,9 @@ function DesktopViewerForHost({
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
+  const { t: tElevated } = useTranslation();
+  const elevatedRef = useRef<ReturnType<typeof createDesktopViewerElevated>>(null);
+  const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
   const [clipboardMessage, setClipboardMessage] = useState("");
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
@@ -1319,6 +1324,10 @@ function DesktopViewerForHost({
             }
           },
         });
+        elevatedRef.current = elevated;
+        const offElevated = elevated?.onChange((next) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setElevatedStatus(next);
+        });
         peer.setInputProtectedHandler?.((value) => {
           if (!disposed && currentEffectOwner.current === effectOwner) {
             setInputProtected(value);
@@ -1653,7 +1662,10 @@ function DesktopViewerForHost({
           stopFreshness();
           detachInput();
           attachedStream = null;
+          offElevated?.();
           elevated?.dispose();
+          if (elevatedRef.current === elevated) elevatedRef.current = null;
+          setElevatedStatus(null);
           peer.close();
           video.srcObject = null;
           video.remove();
@@ -2410,6 +2422,28 @@ function DesktopViewerForHost({
           Interaction.
         </Text>
       )}
+      {live && elevatedStatus?.phase === "enrolling" && elevatedStatus.code ? (
+        <View testID="elevated-enrollment-prompt" accessibilityLiveRegion="polite">
+          <Text style={styles.feedback}>{tElevated("elevatedInput.enrollTitle")}</Text>
+          <Text style={styles.feedback} testID="elevated-enrollment-code">
+            {tElevated("elevatedInput.enrollCode", { code: elevatedStatus.code })}
+          </Text>
+          <Text style={styles.feedback}>{tElevated("elevatedInput.enrollBody")}</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Button onPress={() => void elevatedRef.current?.confirmEnrollment()}>
+              {tElevated("elevatedInput.enrollConfirm")}
+            </Button>
+            <Button variant="secondary" onPress={() => elevatedRef.current?.cancelEnrollment()}>
+              {tElevated("elevatedInput.enrollCancel")}
+            </Button>
+          </View>
+        </View>
+      ) : null}
+      {live && elevatedStatus?.phase === "waiting" ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          {tElevated("elevatedInput.enrollWaiting")}
+        </Text>
+      ) : null}
       {live && inputProtected ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           Windows is protecting this window. Remote input can’t reach it; answer it at the computer.

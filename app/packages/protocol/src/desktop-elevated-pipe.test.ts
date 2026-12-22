@@ -31,6 +31,7 @@ const samples: ElevatedPipeFrame[] = [
   { type: "ready", level: "administrator-windows" },
   { type: "refused", code: "busy" },
   { type: "sealed-input", counter: 0x1_0000_0002, sealed: bytes(40, 9) },
+  { type: "enroll-pending", serviceKey: point(3) },
 ];
 
 const code = (run: () => unknown) => {
@@ -58,6 +59,22 @@ describe("elevated pipe codec", () => {
       sealed: bytes(17, 0),
     });
     expect(Array.from(sealed.slice(0, 5 + 8))).toEqual([26, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 1, 2]);
+  });
+
+  test("enroll-pending carries exactly one service key point and nothing else", () => {
+    const frame = encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: point(3) });
+    expect(Array.from(frame.slice(0, 5))).toEqual([66, 0, 0, 0, 7]);
+    expect(frame.length).toBe(4 + 66);
+    for (const size of [0, 1, 64, 66, 130])
+      expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(7, bytes(size, 4))))).toBe(
+        "malformed",
+      );
+    // Not a point: the first byte must be 4.
+    expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(7, bytes(65, 3))))).toBe(
+      "malformed",
+    );
+    expect(() => encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(65, 3) })).toThrow();
+    expect(() => encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(64, 4) })).toThrow();
   });
 
   test("a sealed frame needs at least one plaintext byte, as the native service requires", () => {
@@ -114,7 +131,7 @@ describe("elevated pipe codec", () => {
 
   test("rejects empty, unknown and wrong-size frames", () => {
     expect(code(() => new ElevatedPipeDecoder().push(new Uint8Array(5)))).toBe("empty");
-    for (const type of [0, 7, 255])
+    for (const type of [0, 8, 255])
       expect(code(() => new ElevatedPipeDecoder().push(Uint8Array.of(1, 0, 0, 0, type)))).toBe(
         "unknown-type",
       );

@@ -74,6 +74,9 @@ describe("elevated channel messages", () => {
       parseElevatedHostMessage(encodeElevatedMessage({ type: "elevated-end", reason: "revoked" })),
     ).toEqual({ type: "elevated-end", reason: "revoked" });
     expect(parseElevatedHostMessage(encodeElevatedMessage({ type: "elevated-open" }))).toBeNull();
+    expect(
+      parseElevatedHostMessage(encodeElevatedMessage({ type: "elevated-end", reason: "pending" })),
+    ).toEqual({ type: "elevated-end", reason: "pending" });
   });
 
   test("unknown fields, values, types and oversize input are dropped", () => {
