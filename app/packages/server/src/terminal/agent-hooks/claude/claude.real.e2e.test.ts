@@ -1,13 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawnSync } from "node:child_process";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as pty from "node-pty";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTerminal, resolvePaseoCliBinDir, type TerminalSession } from "../../terminal.js";
 import { installRegisteredAgentHooks } from "../provider-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface ActivityPost {
   terminalId: string;
@@ -26,7 +25,7 @@ const claudeAvailability = checkClaudeAvailability();
 afterEach(() => {
   while (temporaryDirs.length > 0) {
     const dir = temporaryDirs.pop();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    if (dir) removeTempDirSync(dir);
   }
 });
 
@@ -60,7 +59,7 @@ function checkClaudeAvailability(): ClaudeAvailability {
 }
 
 function createTempDir(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   return dir;
 }

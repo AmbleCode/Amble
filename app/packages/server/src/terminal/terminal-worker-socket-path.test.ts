@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,6 +9,7 @@ import {
   resolveTerminalWorkerSocketPath,
   TerminalWorkerSocketPathError,
 } from "./terminal-worker-socket-path.js";
+import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const temporaryDirs: string[] = [];
 
@@ -57,7 +58,7 @@ afterEach(async () => {
     openServers.splice(0).map((server) => new Promise((resolve) => server.close(resolve))),
   );
   for (const dir of temporaryDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
@@ -147,7 +148,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker socket path", () => {
     } catch (error) {
       caught = error;
     }
-    rmSync("/tmp/paseo-2000000000", { recursive: true, force: true });
+    removeTempDirSync("/tmp/paseo-2000000000");
     expect(caught).toBeInstanceOf(TerminalWorkerSocketPathError);
     const rejected = (caught as TerminalWorkerSocketPathError).rejected;
     expect(rejected).toHaveLength(3);

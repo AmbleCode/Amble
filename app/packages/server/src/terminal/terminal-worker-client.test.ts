@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { isPlatform } from "../test-utils/platform.js";
 import { encodeFrame, FrameDecoder, TerminalWorkerFrameError } from "./terminal-worker-frames.js";
@@ -13,12 +12,13 @@ import {
 } from "./terminal-worker-client.js";
 import { launchTerminalWorker } from "./terminal-worker-launch.js";
 import { terminalWorkerRecordPath } from "./terminal-worker-record.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const temporaryDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of temporaryDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
@@ -52,7 +52,7 @@ describe("terminal worker frames", () => {
 
 describe("terminal worker authentication", () => {
   it("closes a connection with the wrong secret and accepts the record's secret", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "tw-auth-"));
+    const paseoHome = createTempDirSync("tw-auth-", { cleanup: "manual" });
     temporaryDirs.push(paseoHome);
     const { record, recordPath } = await launchTerminalWorker({
       paseoHome,
@@ -126,7 +126,7 @@ it("bounds a stalled framed writer to one chunk and resumes in order", async () 
 describe("terminal worker socket probe", () => {
   function socketPath(): string {
     if (isPlatform("win32")) return `\\\\.\\pipe\\paseo-tw-probe-${randomUUID()}`;
-    const directory = mkdtempSync(path.join(tmpdir(), "tw-probe-"));
+    const directory = createTempDirSync("tw-probe-", { cleanup: "manual" });
     temporaryDirs.push(directory);
     return path.join(directory, "w.sock");
   }
