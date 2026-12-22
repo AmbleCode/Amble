@@ -7249,6 +7249,12 @@ const ukBase = {
     pageReload: "Перезавантажити",
     pageReadOnly: "Лише читання",
     publishedNoReply: "Комп’ютер не відповів. Перевірте цей матеріал перед повторною спробою.",
+    comment: "Коментар",
+    commentHint: "Що змінити?",
+    commentSendTo: "Надіслати {{name}}",
+    commentSent: "Надіслано: {{name}}",
+    commentFailed: "Не надіслано: {{reason}}",
+    commentNoBot: "Тут ще немає Bot із чатом.",
   },
   designContext: {
     retry: "Повторити",

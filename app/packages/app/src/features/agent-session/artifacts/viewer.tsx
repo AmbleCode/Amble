@@ -29,6 +29,8 @@ export interface ArtifactViewerProps {
   reading?: boolean;
   actions?: ReactNode;
   problem?: ReactNode;
+  /** Below the item. */
+  footer?: ReactNode;
 }
 
 export function ArtifactViewer({
@@ -42,6 +44,7 @@ export function ArtifactViewer({
   reading = false,
   actions,
   problem,
+  footer,
 }: ArtifactViewerProps) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
@@ -125,6 +128,7 @@ export function ArtifactViewer({
           )}
         </ScrollView>
       )}
+      {footer}
     </View>
   );
 }
