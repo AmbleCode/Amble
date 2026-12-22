@@ -1086,6 +1086,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-settings/index.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`
+- `packages/app/src/push-notifications/index.web.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.ts`
 - `packages/app/src/review/comment-sheet.tsx`

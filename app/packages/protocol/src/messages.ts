@@ -7202,6 +7202,8 @@ export const ServerInfoStatusPayloadSchema = z
         usageHistory: z.boolean().optional(),
         // COMPAT(usageHistoryAgents): added in Amble 0.2.8, remove gate after 2027-12-21.
         usageHistoryAgents: z.boolean().optional(),
+        // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
+        webPushPublicKey: z.string().optional(),
         // COMPAT(botEventConditions): added in Amble 0.2.8, remove gate after 2027-12-21.
         botEventConditions: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
