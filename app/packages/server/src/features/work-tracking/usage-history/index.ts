@@ -3,6 +3,12 @@
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import type { UsageHistoryInput, UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import {
+  savedAgentDirectory,
+  type AgentDirectoryClient,
+  type SavedAgent,
+} from "./server/agentDirectory.js";
+import type { ProviderConfigClient } from "./server/claudeHomes.js";
 import { fetchJson } from "./server/usage/rates.js";
 import { createUsageService, type UsageService } from "./server/usage/service.js";
 
@@ -24,10 +30,31 @@ function serviceFor(home: string): UsageService {
   return service;
 }
 
+// One directory object per home: the service holds lookups and shares scans by its identity.
+const directories = new Map<
+  string,
+  { list: () => Promise<SavedAgent[]>; client: AgentDirectoryClient & ProviderConfigClient }
+>();
+
+function directoryFor(home: string, list: () => Promise<SavedAgent[]>) {
+  let held = directories.get(home);
+  if (!held) {
+    const entry = { list, client: savedAgentDirectory(() => entry.list()) };
+    held = entry;
+    directories.set(home, held);
+  }
+  held.list = list;
+  return held.client;
+}
+
 /** Reads local coding-agent usage history for one host home without leaving the daemon. */
 export function readUsageHistorySummary(
   home: string,
   input: UsageHistoryInput,
+  listAgents?: () => Promise<SavedAgent[]>,
 ): Promise<UsageHistorySummary> {
-  return serviceFor(home).readSummary(input);
+  return serviceFor(home).readSummary(
+    input,
+    listAgents ? directoryFor(home, listAgents) : undefined,
+  );
 }
