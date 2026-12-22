@@ -15,7 +15,8 @@ contextBridge.exposeInMainWorld(
   "ambleAddonRelay",
   Object.freeze({
     toHost(text: unknown) {
-      if (typeof text === "string" && text.length <= MAX_TEXT) ipcRenderer.sendToHost(CHANNEL, text);
+      if (typeof text === "string" && text.length <= MAX_TEXT)
+        ipcRenderer.sendToHost(CHANNEL, text);
     },
     onHostMessage(callback: unknown) {
       if (typeof callback === "function") deliver = callback as (text: string) => void;

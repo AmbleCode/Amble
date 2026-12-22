@@ -133,8 +133,15 @@ describe("add-on web interfaces from an installed plugin", () => {
     const root = path.join(home, "addons", "amble-daw-1.0.0-0123abcd", "editor-web");
     await mkdir(root, { recursive: true });
     await writeFile(path.join(root, "index.html"), "<p>daw</p>");
-    await writeFile(path.join(root, "manifest.json"), JSON.stringify({ files: { "index.html": entry("<p>daw</p>") } }));
-    const server = createAddonWebServer({ addonsDirectory: path.join(home, "none"), downloadsDirectory: path.join(home, "addons"), ancestors: ["paseo:"] });
+    await writeFile(
+      path.join(root, "manifest.json"),
+      JSON.stringify({ files: { "index.html": entry("<p>daw</p>") } }),
+    );
+    const server = createAddonWebServer({
+      addonsDirectory: path.join(home, "none"),
+      downloadsDirectory: path.join(home, "addons"),
+      ancestors: ["paseo:"],
+    });
     const page = await get(server, "paseo://addon-amble-daw/index.html");
     expect(await page!.text()).toBe("<p>daw</p>");
     expect(page!.headers.get("cross-origin-opener-policy")).toBe("same-origin");

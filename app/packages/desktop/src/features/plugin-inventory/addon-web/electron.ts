@@ -64,8 +64,7 @@ export function setupAddonWebGuests(input: {
   guestPreloadPath: string;
 }): AddonWebGuests {
   const sessions = new Set<unknown>();
-  const isolated = () =>
-    Object.entries(ADDON_WEB_SERVED).filter(([, profile]) => profile.isolated);
+  const isolated = () => Object.entries(ADDON_WEB_SERVED).filter(([, profile]) => profile.isolated);
   const ownOrigins = new Set(isolated().map(([, profile]) => `${input.scheme}://${profile.host}`));
 
   return {
@@ -120,7 +119,8 @@ export function setupAddonWebGuests(input: {
           } catch {
             allowed = false;
           }
-          if (!allowed) input.warn("[addon-web] a guest request outside its own origin was blocked");
+          if (!allowed)
+            input.warn("[addon-web] a guest request outside its own origin was blocked");
           callback({ cancel: !allowed });
         });
       }

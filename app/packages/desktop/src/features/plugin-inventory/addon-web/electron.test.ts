@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { ADDON_WEB_RELAY_CHANNEL, addonWebPartition, isolatedAddonForSource, setupAddonWebGuests } from "./electron.js";
+import {
+  ADDON_WEB_RELAY_CHANNEL,
+  addonWebPartition,
+  isolatedAddonForSource,
+  setupAddonWebGuests,
+} from "./electron.js";
 import { addonWebContentPolicy, addonWebFrameSources } from "./index.js";
 
 const guests = () =>
@@ -28,12 +33,18 @@ describe("isolated add-on web views", () => {
     }
     const view = guests();
     expect(view.allowAttach({ src: "paseo://addon-amble-daw/index.html", partition })).toBe(true);
-    expect(view.allowAttach({ src: "paseo://addon-amble-daw/index.html", partition: "persist:x" })).toBe(false);
+    expect(
+      view.allowAttach({ src: "paseo://addon-amble-daw/index.html", partition: "persist:x" }),
+    ).toBe(false);
     expect(view.allowAttach({ src: "paseo://addon-amble-daw/index.html" })).toBe(false);
   });
 
   it("replaces what the page asked for and drops other attributes", () => {
-    const prefs: Record<string, unknown> = { nodeIntegration: true, preload: "/evil.js", preloadURL: "x" };
+    const prefs: Record<string, unknown> = {
+      nodeIntegration: true,
+      preload: "/evil.js",
+      preloadURL: "x",
+    };
     const params: Record<string, string> = {
       src: "paseo://addon-amble-daw/index.html",
       partition: addonWebPartition("amble-daw"),
@@ -41,7 +52,13 @@ describe("isolated add-on web views", () => {
       webpreferences: "nodeIntegration=yes",
     };
     guests().configureAttach(prefs as never, params);
-    expect(prefs).toMatchObject({ nodeIntegration: false, contextIsolation: true, sandbox: true, webviewTag: false, preload: "/app/guest-preload.js" });
+    expect(prefs).toMatchObject({
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webviewTag: false,
+      preload: "/app/guest-preload.js",
+    });
     expect("preloadURL" in prefs).toBe(false);
     expect(Object.keys(params).sort()).toEqual(["partition", "src"]);
   });
