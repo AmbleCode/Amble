@@ -145,7 +145,7 @@ describe("shared person-level facts model", () => {
 });
 
 describe("matchesMemorySearch", () => {
-  it("needs every word, in any of the texts, whatever the case", () => {
+  test("needs every word, in any of the texts, whatever the case", () => {
     expect(matchesMemorySearch("", "anything")).toBe(true);
     expect(matchesMemorySearch("  TEA green ", "Likes green tea")).toBe(true);
     expect(matchesMemorySearch("tea research", "Likes tea", "Research Bot")).toBe(true);
