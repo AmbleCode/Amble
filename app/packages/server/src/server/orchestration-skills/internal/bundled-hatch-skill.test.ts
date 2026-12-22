@@ -1,22 +1,19 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { listSkillCatalog, readSkillCatalogEntry } from "./catalog.js";
 import { resolveBundledSkillsDir } from "./paths.js";
 import type { SkillTargets } from "./operations.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const temporaryRoots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(
-    temporaryRoots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
+  await Promise.all(temporaryRoots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function bundledTargets(): Promise<SkillTargets> {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-bundled-skills-"));
+  const home = await createTempDir("amble-bundled-skills-", { cleanup: "manual" });
   temporaryRoots.push(home);
   return {
     sourceDir: resolveBundledSkillsDir(),
