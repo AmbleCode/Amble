@@ -2475,8 +2475,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
-    /** Shared facts, fenced as reference data, for the owner's own Bot chats. */
-    ownerSharedPrompt: async () =>
-      fenceMemoryContext(await botsPersonMemory.snapshotText(async () => true)),
+    /**
+     * For the owner's own Bot chats: shared facts, fenced as reference data, then the owner's
+     * instructions for every Bot, which are instructions and so not fenced.
+     */
+    ownerSharedPrompt: async () => {
+      const facts = await botsPersonMemory.snapshotText(async () => true);
+      const instructions = await botsPersonMemory.instructionsText(async () => true);
+      return [fenceMemoryContext(facts), instructions].filter(Boolean).join("\n\n");
+    },
   };
 }

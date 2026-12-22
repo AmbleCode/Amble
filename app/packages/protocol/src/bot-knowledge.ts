@@ -623,3 +623,13 @@ export type BotKnowledgeSkill = z.infer<typeof BotKnowledgeSkillSchema>;
 export type BotKnowledgeSkillGrant = z.infer<typeof BotKnowledgeSkillGrantSchema>;
 export type BotKnowledgeCleanupPreview = z.infer<typeof BotKnowledgeCleanupPreviewSchema>;
 export type BotKnowledgeCleanupReceipt = z.infer<typeof BotKnowledgeCleanupReceiptSchema>;
+
+/**
+ * The owner's "Instructions for every Bot" are kept as one person fact with this reserved id, so
+ * no new message is needed. Hosts and apps deliver it as instructions, apart from the facts.
+ */
+export const EVERY_BOT_INSTRUCTIONS_ID = "every-bot-instructions";
+
+export function renderEveryBotInstructions(text: string): string {
+  return `Instructions the owner gives every Bot:\n\n${text}`;
+}
