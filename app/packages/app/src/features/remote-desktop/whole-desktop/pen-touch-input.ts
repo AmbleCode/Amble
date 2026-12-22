@@ -368,7 +368,7 @@ export function attachPenTouchInput(options: PenTouchOptions) {
       release();
   };
 
-  const events: Array<[string, (event: never) => void]> = [
+  const events: Array<[string, EventListener]> = [
     ["pointerdown", onDown],
     ["pointermove", onMove],
     ["pointerup", onUp],

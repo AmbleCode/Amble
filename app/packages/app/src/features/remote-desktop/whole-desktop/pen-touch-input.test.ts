@@ -73,7 +73,7 @@ function rig(
   let time = 0;
   const frames: Array<() => void> = [];
   const input = attachPenTouchInput({
-    element: surface,
+    element: surface as never,
     send: (event) => sent.push(event),
     active: () => flags.active,
     modes: () => ({ pen: flags.pen, touch: flags.touch }),

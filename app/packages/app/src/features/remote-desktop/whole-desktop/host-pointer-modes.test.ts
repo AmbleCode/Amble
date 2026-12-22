@@ -181,7 +181,7 @@ describe("viewer to host chain", () => {
       removeEventListener: () => undefined,
     };
     const input = attachPenTouchInput({
-      element: surface,
+      element: surface as never,
       send: (event) => wire.push(JSON.stringify(event)),
       active: () => true,
       modes: () => ({ pen: true, touch: true }),
