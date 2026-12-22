@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { createConnectedBuildSession } from "./session.js";
 import type { ConnectedBuildService } from "./service.js";
 import { createConnectedBuildService } from "./service.js";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("connected build feature session", () => {
   it("denies before service work and never turns Viewer access into a workspace grant", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-connected-denial-"));
+    const directory = await createTempDir("amble-connected-denial-", { cleanup: "manual" });
     const service = createConnectedBuildService({
       serverId: "server",
       directory: path.join(directory, "state"),
@@ -38,11 +38,11 @@ describe("connected build feature session", () => {
     } finally {
       await session.dispose();
       await service.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
   it("rechecks outgoing authority after an admitted operation", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-connected-session-"));
+    const directory = await createTempDir("amble-connected-session-", { cleanup: "manual" });
     const root = path.join(directory, "project");
     await mkdir(root);
     let authorized = true;
@@ -90,11 +90,11 @@ describe("connected build feature session", () => {
     } finally {
       await session.dispose();
       await service.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
   it("fences revocation during the final asynchronous authorization before emitting source data", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-connected-egress-"));
+    const directory = await createTempDir("amble-connected-egress-", { cleanup: "manual" });
     const root = path.join(directory, "project");
     await mkdir(root);
     let authorized = true;
@@ -149,7 +149,7 @@ describe("connected build feature session", () => {
     } finally {
       await session.dispose();
       await service.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 });
