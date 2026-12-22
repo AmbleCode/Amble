@@ -353,10 +353,6 @@
                 "mkdtempSync",
                 "rmSync"
               ],
-              "server/store-submission/session-credential-storage.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "server/workspace-registry.damaged-file.test.ts": ["mkdtemp", "rm", "rmdir"],
               "services/quota-fetcher/service.test.ts": ["mkdtempSync", "rmSync"],
               "terminal/agent-hooks/grok/grok.test.ts": ["mkdtempSync", "rmSync"],
