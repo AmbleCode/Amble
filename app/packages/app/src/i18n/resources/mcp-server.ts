@@ -1502,8 +1502,178 @@ const zhCN: McpServerStrings = {
   },
 };
 
+/** Not yet reviewed by a native speaker. */
+const uk: McpServerStrings = {
+  title: "MCP-сервер",
+  unavailable: "Під’єднайтеся до цього комп’ютера, щоб змінити MCP-сервер.",
+  unsupported: "Оновіть Amble на цьому комп’ютері, щоб запустити MCP-сервер.",
+  loadFailed: "Не вдалося завантажити MCP-сервер: {{message}}",
+  server: {
+    section: "Сервер",
+    enable: "Увімкнути MCP-сервер",
+    enableHint: "Надавати інструменти Amble через HTTP за адресою /mcp на цьому комп’ютері",
+    statusListening: "Очікує з’єднань",
+    statusStopped: "Зупинено",
+    saveFailed: "Не вдалося зберегти: {{message}}",
+  },
+  urls: {
+    section: "URL-адреси",
+    network: "Ця мережа",
+    local: "Цей комп’ютер",
+    none: "Увімкніть MCP-сервер, щоб отримати URL-адресу",
+    tunnel: "Тунель",
+    tunnelHint: "Публічна HTTPS-адреса для клієнтів у хмарі",
+    tunnelAdd: "Додати тунель",
+    tunnelRequiresAuth: "Щоб користуватися тунелем, увімкніть Bearer-токени або OAuth",
+    tunnelConnecting: "Під’єднання...",
+    tunnelReconnecting: "Повторне під’єднання...",
+    tunnelOpensWhenOn: "{{provider}} · Відкриється, коли MCP-сервер увімкнено",
+    tunnelEphemeral: "{{provider}} · Змінюється після перезапуску",
+    tunnelFailed: "Не вдалося відкрити тунель",
+    tunnelStop: "Зупинити тунель",
+    tunnelActions: "Дії з тунелем",
+    customUrl: "Власна URL-адреса",
+    customUrlHint:
+      "Ваша власна HTTPS-адреса, що переспрямовує на цей комп’ютер, наприклад зворотний проксі",
+    customUrlAdd: "Додати власну URL-адресу",
+    customUrlEdit: "Редагувати",
+    customUrlRemove: "Вилучити",
+    customUrlActions: "Дії з власною URL-адресою",
+    customUrlPlaceholder: "https://mcp.example.com",
+  },
+  guides: {
+    section: "Інструкції з налаштування",
+    none: "Увімкніть MCP-сервер, щоб побачити кроки налаштування",
+    connect: "Під’єднати клієнт",
+    connectHint: "Кроки для Claude, ChatGPT, Claude Code, Codex, Cursor та інших",
+  },
+  auth: {
+    section: "Автентифікація",
+    bearerTokens: "Bearer-токени",
+    bearerTokensHint: "Для клієнтів, яким ви даєте токен, як-от Claude Code, Codex і Cursor",
+    oauth: "OAuth",
+    oauthHint: "Для клієнтів, які виконують вхід, як-от Claude і ChatGPT",
+    oauthActions: "Дії OAuth",
+    lastWayInHint:
+      "Обов’язково, доки налаштовано тунель. Спершу ввімкніть інший спосіб або зупиніть тунель.",
+    noAuthTitle: "Bearer-токени й OAuth вимкнено",
+    noAuthDescription:
+      "Кожен клієнт, який може відкрити MCP URL, отримує наведений нижче типовий доступ. Перелічені тут токени та входи знову діятимуть, щойно ви ввімкнете будь-який зі способів.",
+    defaultAccess: "Типовий доступ",
+    defaultAccessNone: "Немає (без інструментів)",
+    defaultAccessNoneHint: "Жодні інструменти не доступні, доки ви не виберете рівень доступу",
+    defaultAccessCustom: "Власний",
+  },
+  access: {
+    empty: "Поки що немає токенів чи входів.",
+    lastUsed: "Востаннє використано: {{time}}",
+    neverUsed: "Ще не використовувався",
+    revoke: "Відкликати",
+    revokeTitle: "Відкликати {{label}}?",
+    revokeMessage: "{{label}} одразу втратить доступ.",
+    revokeFailed: "Не вдалося відкликати: {{message}}",
+    createToken: "Створити токен",
+    createTokenHint: "Для одного застосунку чи скрипту з окремим доступом",
+    signedIn: "Вхід виконано",
+    createCode: "Створити код підтвердження",
+    createCodeHint: "Підтверджує один вхід на його сторінці в браузері",
+    waiting: "Очікує на схвалення",
+    waitingHint: "Повернення на {{host}} · Код {{code}}",
+    review: "Переглянути",
+    loadFailed: "Не вдалося завантажити токени та входи: {{message}}",
+  },
+  presets: {
+    label: "Доступ",
+    read: "Лише читання",
+    orchestrate: "Оркестрація",
+    full: "Повний",
+    readHint: "Бачить комп’ютери, робочі простори й агентів.",
+    orchestrateHint: "Також запускає агентів і надсилає їм запити.",
+    fullHint: "Також створює й архівує робочі простори та керує розкладами.",
+  },
+  token: {
+    title: "Створити токен",
+    name: "Назва",
+    namePlaceholder: "Мій застосунок",
+    create: "Створити токен",
+    copyNow:
+      "Скопіюйте цей токен зараз. Amble зберігає лише його відбиток і не зможе показати його знову.",
+    failed: "Не вдалося створити токен: {{message}}",
+  },
+  approval: {
+    title: "Схвалити вхід",
+    description: "{{app}} хоче використовувати інструменти Amble на {{host}}.",
+    returnsTo: "Повертає на",
+    codeHint: "Схвалюйте, лише якщо сторінка входу показує той самий код.",
+    approve: "Схвалити",
+    deny: "Відхилити",
+    failed: "Не вдалося відповісти на запит входу: {{message}}",
+  },
+  code: {
+    title: "Створити код підтвердження",
+    hint: "Введіть код на сторінці входу в полі «Enter an approval code». Він діє один раз і спливає за 10 хвилин.",
+    create: "Створити код",
+    failed: "Не вдалося створити код: {{message}}",
+  },
+  connect: {
+    title: "Під’єднати клієнт",
+    other: "Інший MCP-клієнт",
+    url: "URL MCP",
+    config: "Налаштування",
+    noAuthNotice:
+      "Bearer-токени й OAuth вимкнено. Кожен, хто може відкрити цю URL-адресу, отримує типовий доступ.",
+    message: "Повідомлення",
+    open: "Відкрити {{app}}",
+    docs: "Документація MCP для {{app}}",
+    needsPublic: "{{app}} під’єднується з інтернету. Спершу додайте тунель або власну URL-адресу.",
+    needsSignIn: "{{app}} не вміє надсилати токен. Спершу ввімкніть OAuth.",
+    needsHostUpdate: "Оновіть Amble на цьому комп’ютері, щоб {{app}} міг увійти.",
+    tokenSteps: {
+      hermes:
+        "Створіть токен нижче.\nДодайте наведені нижче налаштування до ~/.hermes/config.yaml.\nУ Hermes виконайте /reload mcp або почніть новий сеанс.",
+      openclaw:
+        "Створіть токен нижче.\nВиконайте наведену нижче команду, щоб зберегти Amble разом із токеном.",
+      "claude-code": "Створіть токен нижче.\nВиконайте наведену нижче команду в терміналі.",
+      codex:
+        "Створіть токен нижче.\nВиконайте наведені нижче команди в терміналі.\nCodex зчитує токен з AMBLE_MCP_TOKEN під час запуску, тож задайте цю змінну й у профілі своєї оболонки.",
+      cursor: "Створіть токен нижче.\nДодайте наведені нижче налаштування до ~/.cursor/mcp.json.",
+      other:
+        "Створіть токен нижче.\nДодайте віддалений MCP-сервер з URL MCP і надсилайте токен у заголовку Authorization як Bearer <token>.",
+    },
+    signInSteps: {
+      hermes:
+        "Додайте наведені нижче налаштування до ~/.hermes/config.yaml.\nВиконайте hermes mcp login amble у терміналі, а потім схваліть вхід в Amble.\nУ Hermes виконайте /reload mcp або почніть новий сеанс.",
+      claude:
+        "Виберіть «Відкрити Claude», а потім «Add».\nВиберіть «Connect», а потім схваліть вхід в Amble.",
+      chatgpt:
+        "Скопіюйте URL MCP, а потім виберіть «Відкрити ChatGPT».\nВиберіть +, а потім «Add custom MCP server». Вставте URL-адресу й виберіть OAuth.\nСтворіть його як плагін, установіть і схваліть вхід в Amble.",
+      poke: "Виберіть «Відкрити Poke», а потім додайте інтеграцію.\nСхваліть вхід в Amble.",
+      grok: "Скопіюйте повідомлення, а потім виберіть «Відкрити Grok Bot».\nНадішліть повідомлення будь-якому зі своїх ботів Grok, а потім схваліть вхід в Amble.\nУсі ваші боти Grok користуються спільним підключенням.",
+      "claude-code":
+        "Виконайте наведену нижче команду в терміналі.\nУ Claude Code виконайте /mcp, виберіть amble та ввійдіть.\nСхваліть вхід в Amble.",
+      cursor:
+        "Додайте наведені нижче налаштування до ~/.cursor/mcp.json.\nУ налаштуваннях MCP програми Cursor увійдіть до amble.\nСхваліть вхід в Amble.",
+      openclaw:
+        "Виконайте команди там, де працює OpenClaw.\nКоли відкриється вхід, схваліть його в Amble.",
+      codex:
+        "Виконайте наведені нижче команди в терміналі.\nКоманда входу відкриє браузер. Увійдіть там, а потім схваліть вхід в Amble.",
+      other:
+        "Додайте віддалений MCP-сервер з URL MCP.\nУвійдіть, коли застосунок попросить, а потім схваліть вхід в Amble.",
+    },
+    noAuthSteps: {
+      hermes:
+        "Додайте наведені нижче налаштування до ~/.hermes/config.yaml.\nУ Hermes виконайте /reload mcp або почніть новий сеанс.",
+      openclaw: "Виконайте наведену нижче команду, щоб зберегти Amble.",
+      "claude-code": "Виконайте наведену нижче команду в терміналі.",
+      codex: "Виконайте наведену нижче команду в терміналі.",
+      cursor: "Додайте наведені нижче налаштування до ~/.cursor/mcp.json.",
+      other: "Додайте віддалений MCP-сервер з URL MCP.",
+    },
+  },
+};
+
 export const mcpServer: Record<
-  "en" | "ar" | "es" | "fr" | "ja" | "ko" | "pt-BR" | "ru" | "zh-CN",
+  "en" | "ar" | "es" | "fr" | "ja" | "ko" | "pt-BR" | "ru" | "uk" | "zh-CN",
   McpServerStrings
 > = {
   en,
@@ -1514,5 +1684,6 @@ export const mcpServer: Record<
   ko,
   "pt-BR": ptBR,
   ru,
+  uk,
   "zh-CN": zhCN,
 };
