@@ -4069,7 +4069,6 @@ b15ccc44c0cfe2df57bb192f3cc47972d7e701fce779296c05ccffd3f1e77a2d  app/packages/s
 195144b652c4bbca1cc5682ee081ef4f57d47db792e4e416c5b1f618a7aececc  app/packages/server/src/server/agent/providers/claude/agent.history.test.ts
 a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts
 8b97a5b6f8cd0eba9a21f2b8e6d1614f9812e88caff7cf67640ccc364e6d386e  app/packages/server/src/server/agent/providers/claude/agent.import-large-record.test.ts
-22c88b4807c749c093b6408fc3672a7e5c15af7c5d9499f5c02d5597a4c71622  app/packages/server/src/server/agent/providers/claude/agent.import-titles.test.ts
 9f9f18217e2362b88389848e0d471fb9dc37ecf1dabb2eae832df851ec35f4e8  app/packages/server/src/server/agent/providers/claude/agent.live-settings.test.ts
 2dff3b02499a6cea27abab5d9b6799c736a7b18f8ea07ea6745fa7e1d542409f  app/packages/server/src/server/agent/providers/claude/agent.max-effort.real.e2e.test.ts
 120499877d68bd2f9ea2c41784c27c2edb747d2e0b2b297368557a240c916b43  app/packages/server/src/server/agent/providers/claude/agent.mode-catalog.test.ts
@@ -4091,7 +4090,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
 f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
 c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
-405e68c19b297f86bbddcc29a0b67c959a562defcb9e0fc088a94502c892d96c  app/packages/server/src/server/agent/providers/claude/options.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
 1f9464e9940d0836e3deef790f5ef15eb76d18374a53624cd605e50abc750db4  app/packages/server/src/server/agent/providers/claude/partial-json.ts
 d0f0ccb36a9198e3c31a11819351ff50c2ffba77517abe81a72299f221e8ce9d  app/packages/server/src/server/agent/providers/claude/project-dir.test.ts
@@ -4145,7 +4143,6 @@ adfab47456f77a81fc72a2cce4fe9e351a733ee0f85bb110be2702897e6f8bd2  app/packages/s
 337fbc82e2ca02587782e9514caebbf1c369ea044fb7632b646773e948b10982  app/packages/server/src/server/agent/providers/codex/async-questions.ts
 3767fbc352751937c187af788d1d8c8c1b9574d9763806f1dbf23968d738af91  app/packages/server/src/server/agent/providers/codex/background-inventory.ts
 7ee215b4da2e8764e058904d40e4da2acbe3847827fb84bf0d67cc36441bd0e0  app/packages/server/src/server/agent/providers/codex/collab-replay.test.ts
-1b1ea701f61dfe1aecabd1f4586ae956ca968ac8c81a375ea92c5ef2fa42c7b3  app/packages/server/src/server/agent/providers/codex/options.ts
 807e9eea97e16b265159d805170af8e2266c1fe8b8f2a505b91e0c8c945ec775  app/packages/server/src/server/agent/providers/codex/rate-limit-usage.test.ts
 54aa5ed0be4ae7243cee27aabce21114b1219c21ea627115ebf3f8c487bdd3be  app/packages/server/src/server/agent/providers/codex/rate-limit-usage.ts
 08989b612698a0647c9d74b273e8066f73eee274bba6fb9f8865675d4de4eaac  app/packages/server/src/server/agent/providers/codex/rewind.test.ts
@@ -4172,7 +4169,6 @@ d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/s
 629cdf94874305ad2754b5caebf689b719f1880ad1fdc771c163f4dd6d62f829  app/packages/server/src/server/agent/providers/metrics.test.ts
 b5e20d8f44e3b54620a9d796f997d71d2075d15286b6b8e49fe03b400eb58020  app/packages/server/src/server/agent/providers/metrics.ts
 d4a7c983180e4901e7a36cbeff4eb3124d0ce75181b4db218a6c9f09be753c42  app/packages/server/src/server/agent/providers/mock-load-test-agent-rewind.test.ts
-af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/server/src/server/agent/providers/mock-load-test-agent.test.ts
 64ca8a310c443e88ffbcdca3f4c54d259520287b09cc9198bfdc6a8ddc8577db  app/packages/server/src/server/agent/providers/mock-slow-provider.ts
 ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/server/src/server/agent/providers/model-label.ts
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
@@ -4186,13 +4182,11 @@ b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/s
 4048b69bcb4df4c5d66c0f2256e3476282e515124909d5f9b24a6e29c68f976b  app/packages/server/src/server/agent/providers/omp/history-hooks.ts
 75f1839894286e634903b5d69778c7f1a1d7b3b65e84d58100e91c4c70f7af2e  app/packages/server/src/server/agent/providers/omp/history.e2e.test.ts
 be80e2158512fc043bcc8dcf4d90366a6ed2dbba42b3e3a8f5e0b11edc6f6dc0  app/packages/server/src/server/agent/providers/omp/history.ts
-9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
 6118917cb69a07d58d8e85e7e6363777bb4412111846b196cb680f5a51b31e38  app/packages/server/src/server/agent/providers/omp/installation.ts
 ce8360118969e76a5f060d25f6b475b43deb66580bcbdb319b371b08ff20c94a  app/packages/server/src/server/agent/providers/omp/integration-extension.test.ts
 3186a91950c77e0c4de1054a191ac8b1dc936818cf83878d57c7543b6bc4b425  app/packages/server/src/server/agent/providers/omp/map-omp-model.test.ts
 42bac8350a4a99ddb0bc7002f9a8743d4b8fe282cd1c70da39ea46525dc82f03  app/packages/server/src/server/agent/providers/omp/map-omp-model.ts
 20730465606cd569825e952bd302cc23876d78ecfab3dd68b6bada90e851b6b3  app/packages/server/src/server/agent/providers/omp/mcp-bridge.test.ts
-4d65941ae7b12c5a2c35d7e12ed1a95580708d8da11ea9f46400c0372d84bafe  app/packages/server/src/server/agent/providers/omp/message-history.ts
 b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/server/src/server/agent/providers/omp/metrics.ts
 7e3a18b5cc11fccafff9c81ab73868e1c474a87cb8237c1957d91dedcc62f10e  app/packages/server/src/server/agent/providers/omp/protocol-session.test.ts
 4c14460b41c24cacade06f5459bbbe77c44d013b3c52c240f4a7c76e6301c6f8  app/packages/server/src/server/agent/providers/omp/protocol-session.ts
@@ -4212,9 +4206,7 @@ abb688f8010a357b0304085dac0e124de3160e027a6d562ece67772ef6d83d22  app/packages/s
 e618152797c916de3636db42e33012a593fa5f78d5346da2d5df9876799f3487  app/packages/server/src/server/agent/providers/omp/todo-mapper.ts
 a7bb9253918824105d12ee42422265e5c0ba200c17a7a2c3bbdefff1cdcf0c72  app/packages/server/src/server/agent/providers/omp/tool-call-id.test.ts
 a61260ed17066c07a7f9eba5ae2fadc30064bf975f41419a37a8d81364fe2d89  app/packages/server/src/server/agent/providers/omp/tool-call-id.ts
-c85cb82380f788461755a2e210b10a558f9ccd0a7c7f682851ed065cb896c9b0  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.test.ts
 a0ff8c31438999ae8fb3d71614892cef14910110fbab7443a05b14eeb7237083  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.ts
-221c78ffcbccd7238d75b7f4257908cc9e831a0214d96a1e9ef8fd46054e16a2  app/packages/server/src/server/agent/providers/omp/tool-result-images.ts
 42bb3f966b140b5ce2dfaa527b486f1e26934092c3534d9ef87e5c33cae65c9e  app/packages/server/src/server/agent/providers/omp/usage-poller.test.ts
 01e8f66600fa11f26dd6985e7c4fca42c12e9545b5eb03ac1ba607a90d7ab409  app/packages/server/src/server/agent/providers/omp/usage-poller.ts
 ecbbec175a38dcd9aa3514be6b2d72b6a2844ae4a4681a1491d87f197bdf7ac1  app/packages/server/src/server/agent/providers/omp/v17-rpc-compat.test.ts
@@ -4247,10 +4239,7 @@ ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/s
 88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
 70be990fe03be3dcb992a6540e43c4bdcb6eb0f0bb2e36645ebcb4ce4d33a6e6  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts
 09142ed41394d61eda475c00eca302772297abcdcd1124b7c681f3941fcbe574  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts
-af1c763b345e68b4e1a93016c613f7c8a6af51e5697f0e94f16065929e4b8564  app/packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts
-eb85da9208659a97fd186c9733a3cacf5cb61f18673a7de9059a323666c1f772  app/packages/server/src/server/agent/providers/opencode/v2/capabilities.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
-755d53a010c80044447d0db9e639864ab7c6404f3362f7ae1c6898d84c7a5699  app/packages/server/src/server/agent/providers/opencode/v2/configuration.test.ts
 470c922169012951834858c84838ec7f30acdb469824207e1d90c3834c35b0f7  app/packages/server/src/server/agent/providers/opencode/v2/external-server.test.ts
 a1f46603b78d1d38bbc87df4da542cf5bdbcba64ee0c0d803576da1e84ab8ba5  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
 ab2188080c3117c372463145b6c63e08cfa3ce0cd720628d8b83ec80484f1a2f  app/packages/server/src/server/agent/providers/opencode/v2/mapping.test.ts
@@ -4311,21 +4300,16 @@ d49afd60af5d57cd8ad85e25cea9dee701f7935c209f94cae495233e28c28d38  app/packages/s
 fea610d5b76fbbcf47fd95e546baadedbac0bb299dce0f6d78d0d707960bc41c  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/fixtures/foreground.json
 85056fb66256bdcc1e7da64a4ee3a39d6f49c6c824154fcbdc641b73be2b6771  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/index.test.ts
 c6411417e451670ae1d4205a6456896f07d24a08f876509288f14d50c15bf9fe  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/index.ts
-1cd07228caef61e3721f5df05d20e89bfc95f244df0e9253f911b4475555a381  app/packages/server/src/server/agent/providers/pi/history-mapper.ts
 d3611e533927cc9e7ce6a0eed13362118b98316b378f58eddc4d9613a09d10a9  app/packages/server/src/server/agent/providers/pi/metrics.ts
 f476d592a87ac7f16e4b5a68660935e9b65149fd95a04f36920e1e6e0509844b  app/packages/server/src/server/agent/providers/pi/rewind.ts
 e863f41b6a553831410e0c7bd63b408a9c9ed6c0fc538fee052848e6532f62b4  app/packages/server/src/server/agent/providers/pi/rpc-types.ts
 5b46393b4f8fe27a7f4659a354cb8a8a5083221f17983c3d53bf6fd29e8c6f5b  app/packages/server/src/server/agent/providers/pi/runtime.ts
 5d78943739f9e9dcc2ab4ad5d9692ef440cc1d2ce2f42f9153107f0f1dcc4d41  app/packages/server/src/server/agent/providers/pi/test-utils/fake-pi.ts
-0ca5fc6df7bf3262d787f13a5a6063c5fd252a0d9e6b304efb90946b4e3a3f3e  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts
-2f9a06b628fe3f2ee001d45eeb8609f88ba5db046c94a8c8a69cb0eab9cc12d2  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.ts
 d9f8d42b54faf6fcb48540534774583a34c6e3996c49d08a54d2c3ddc031b797  app/packages/server/src/server/agent/providers/pi/transcript.ts
 aef19ced72e1b8244c9354b0bd4b1a7e637b18d4c4d2b5b379d4dd09c4cdd35d  app/packages/server/src/server/agent/providers/pi/usage-poller.test.ts
 79aa9151a6d31f6bb2c80161fe1112408960a47b901c4e38ad2d959712372c9c  app/packages/server/src/server/agent/providers/pi/usage-poller.ts
 70d1ed73a185c12dfd60152b72661a6cee7f5c3d10ff839092e313822592847e  app/packages/server/src/server/agent/providers/provider-availability.posix.test.ts
 b2e5b1d6d5536f7977ef77ffd0b710ea27b4d59ebaa376de82ef248f0da4f724  app/packages/server/src/server/agent/providers/provider-image-output.posix.test.ts
-d441d5c829ca4bc4d92a877da4e63c9411e339d5ec05e0e9d2990e67b026c321  app/packages/server/src/server/agent/providers/provider-image-output.test.ts
-4a34994b06346ae60ad1af72c5aa5a82c14dd0d86bd3a8640e32974ca935fef3  app/packages/server/src/server/agent/providers/provider-image-output.ts
 18391e1c5d8e41c53a969364a8d883a8c12ba4b50e04d2ed61d5db0561ea16f4  app/packages/server/src/server/agent/providers/provider-runner.test.ts
 bca2fec5e50a4552fbcf797a27fe6ff99f1d87011add55ad94b57f1fc2c2c96e  app/packages/server/src/server/agent/providers/provider-runner.ts
 5d63b656391aab68c5d59f8d65a158bc4a24dd0f00070c8866ae34d230c5011e  app/packages/server/src/server/agent/providers/provider-windows-launch.test.ts
@@ -4339,7 +4323,6 @@ ffc32fe50670c2e86d4790a657b2803ed5edd3ad4ec3d05310833c0a59c24472  app/packages/s
 f22b377286abc7c2724d7c0138b14bd62ea931651a72532487fe70ea09ea3666  app/packages/server/src/server/agent/providers/tool-call-args.test.ts
 2813ccbee96934f0bcf9655f226673b5a371c4a36190474997f42d834d7aba59  app/packages/server/src/server/agent/providers/tool-call-args.ts
 dd675b109da6af2f205e554c89efb7beaecd409fe0240b0450e36670a75afe74  app/packages/server/src/server/agent/providers/tool-call-detail-primitives.ts
-4a96b7880bbf8348eacc99ac5174bdf9162dc96ef7bc3613fbdc99da3f8ff428  app/packages/server/src/server/agent/providers/tool-call-mapper-utils.ts
 326c77dad9d054321260eba714fb72242da50e8584bac3c60c76edc683639a85  app/packages/server/src/server/agent/providers/tool-call-read-gutter.test.ts
 c21e5bdcb659aa4a5f292e5da20edbb232b27b74f04ffb2bd42d469c580ea6e7  app/packages/server/src/server/agent/providers/trae-acp-agent.ts
 489fd2267d44dd38c8fc4a29e5dff0093f54c0caaeaf48c1612725a464209dde  app/packages/server/src/server/agent/restart-recovery/index.test.ts

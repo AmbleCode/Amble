@@ -24,7 +24,7 @@ import path from "node:path";
 import { Readable, Writable } from "node:stream";
 import { setImmediate } from "node:timers/promises";
 
-import type { ProviderCatalogRefreshMode } from "@getpaseo/plugin/server/provider";
+import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@getpaseo/plugin/server/provider";
 import { resolveDaemonVersion } from "../../daemon-version.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import type { ProcessTerminator } from "../../../utils/tree-kill.js";
@@ -325,6 +325,7 @@ export const DEFAULT_ACP_CAPABILITIES: AgentCapabilityFlags = {
   supportsSessionListing: true,
   supportsDynamicModes: true,
   supportsMcpServers: true,
+  supportsAppendSystemPrompt: false,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
   supportsRewindConversation: false,
@@ -1153,7 +1154,10 @@ export class ACPAgentClient implements AgentClient {
     this.usageProvider = options.usageProvider;
     this.terminateProcess = options.terminateProcess ?? terminateWithTreeKill;
     this.prepareInstructions = options.prepareInstructions;
-    this.capabilities = options.capabilities ?? DEFAULT_ACP_CAPABILITIES;
+    this.capabilities = {
+      supportsAppendSystemPrompt: false,
+      ...(options.capabilities ?? DEFAULT_ACP_CAPABILITIES),
+    };
     this.logger = options.logger.child({
       module: "agent",
       provider: options.provider,
@@ -1180,6 +1184,17 @@ export class ACPAgentClient implements AgentClient {
     this.interruptKillGraceMs = options.interruptKillGraceMs;
     this.extensionCommandsParser = options.extensionCommandsParser;
     this.now = options.now ?? Date.now;
+  }
+
+  resolveCapabilities(providerOptions?: ProviderOptions): AgentCapabilityFlags {
+    const parsed = ACPProviderOptionsSchema.safeParse(providerOptions ?? {});
+    if (!parsed.success || parsed.data.supportsMcpServers === undefined) {
+      return this.capabilities;
+    }
+    return {
+      ...this.capabilities,
+      supportsMcpServers: parsed.data.supportsMcpServers,
+    };
   }
 
   async createSession(
@@ -1211,11 +1226,7 @@ export class ACPAgentClient implements AgentClient {
         beforeModeWriter: this.beforeModeWriter,
         thinkingOptionWriter: this.thinkingOptionWriter,
         prepareInstructions: this.prepareInstructions,
-        capabilities: {
-          ...this.capabilities,
-          supportsMcpServers:
-            providerOptions.supportsMcpServers ?? this.capabilities.supportsMcpServers,
-        },
+        capabilities: this.resolveCapabilities(providerOptions),
         configuredModelIds: options?.configuredModelIds,
         agentId: launchContext?.agentId,
         launchEnv: launchContext?.env,
@@ -1237,7 +1248,7 @@ export class ACPAgentClient implements AgentClient {
     overrides?: Partial<AgentSessionConfig>,
     launchContext?: AgentLaunchContext,
     options?: AgentResumeSessionOptions,
-  ): Promise<AgentSession> {
+  ): Promise<ACPAgentSession> {
     if (handle.provider !== this.provider) {
       throw new Error(`Cannot resume ${handle.provider} handle with ${this.provider} provider`);
     }
@@ -1274,11 +1285,7 @@ export class ACPAgentClient implements AgentClient {
       beforeModeWriter: this.beforeModeWriter,
       thinkingOptionWriter: this.thinkingOptionWriter,
       prepareInstructions: this.prepareInstructions,
-      capabilities: {
-        ...this.capabilities,
-        supportsMcpServers:
-          providerOptions.supportsMcpServers ?? this.capabilities.supportsMcpServers,
-      },
+      capabilities: this.resolveCapabilities(providerOptions),
       handle,
       resumePurpose: options?.purpose,
       configuredModelIds: options?.configuredModelIds,
@@ -2074,6 +2081,22 @@ export class ACPAgentClient implements AgentClient {
     return {
       command: prefix.command,
       args: [...prefix.args, ...this.defaultCommand.slice(1)],
+    };
+  }
+
+  async resolveUsageLaunch(): Promise<ProviderLaunch | undefined> {
+    const prefix = await resolveProviderLaunch({
+      commandConfig: this.runtimeSettings?.command,
+      defaultBinary: this.defaultCommand[0],
+    });
+    const args =
+      prefix.source === "override"
+        ? prefix.args
+        : [...prefix.args, ...this.defaultCommand.slice(1)];
+    return {
+      command: prefix.command,
+      args,
+      env: createProviderEnv({ baseEnv: process.env, runtimeSettings: this.runtimeSettings }),
     };
   }
 

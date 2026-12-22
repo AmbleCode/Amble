@@ -1913,6 +1913,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.env.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.error-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.history-load.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.import-titles.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.interrupt-restart-regression.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.model-switch-history.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.redesign.test.ts`
@@ -1928,6 +1929,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/metrics.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
 - `packages/server/src/server/agent/providers/claude/models.test.ts`
+- `packages/server/src/server/agent/providers/claude/options.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
@@ -1943,6 +1945,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/codex/app-server-transport.ts`
 - `packages/server/src/server/agent/providers/codex/instruction-snapshot.ts`
 - `packages/server/src/server/agent/providers/codex/launch.ts`
+- `packages/server/src/server/agent/providers/codex/options.ts`
 - `packages/server/src/server/agent/providers/codex/rewind.ts`
 - `packages/server/src/server/agent/providers/codex/test-utils/fake-app-server.ts`
 - `packages/server/src/server/agent/providers/codex/tool-call-mapper.test.ts`
@@ -1956,6 +1959,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/jsonl-rpc-process.ts`
 - `packages/server/src/server/agent/providers/kiro-acp-agent.ts`
 - `packages/server/src/server/agent/providers/message-content-stream.ts`
+- `packages/server/src/server/agent/providers/mock-load-test-agent.test.ts`
 - `packages/server/src/server/agent/providers/mock-load-test-agent.ts`
 - `packages/server/src/server/agent/providers/omp/agent.test.ts`
 - `packages/server/src/server/agent/providers/omp/agent.ts`
@@ -1964,10 +1968,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/omp/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/omp/form-question.ts`
 - `packages/server/src/server/agent/providers/omp/history-mapper.test.ts`
+- `packages/server/src/server/agent/providers/omp/host-tools.test.ts`
 - `packages/server/src/server/agent/providers/omp/host-tools.ts`
 - `packages/server/src/server/agent/providers/omp/html-form.ts`
 - `packages/server/src/server/agent/providers/omp/integration-extension.ts`
 - `packages/server/src/server/agent/providers/omp/mcp-bridge.ts`
+- `packages/server/src/server/agent/providers/omp/message-history.ts`
 - `packages/server/src/server/agent/providers/omp/metrics.test.ts`
 - `packages/server/src/server/agent/providers/omp/provider-config.ts`
 - `packages/server/src/server/agent/providers/omp/rpc-types.ts`
@@ -1977,6 +1983,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/omp/test-utils/fake-omp.ts`
 - `packages/server/src/server/agent/providers/omp/test-utils/omp-harness.ts`
 - `packages/server/src/server/agent/providers/omp/tool-call-detail.ts`
+- `packages/server/src/server/agent/providers/omp/tool-call-mapper.test.ts`
+- `packages/server/src/server/agent/providers/omp/tool-result-images.ts`
 - `packages/server/src/server/agent/providers/omp/usage-reference.test.ts`
 - `packages/server/src/server/agent/providers/omp/usage-reference.ts`
 - `packages/server/src/server/agent/providers/opencode-agent.list-models-timeout.test.ts`
@@ -2005,9 +2013,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/api.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/background-inventory.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/bridge-plugin.mjs`
+- `packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/capabilities.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/children.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/children.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/configuration.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/configuration.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/external-runtime.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/external-server.ts`
@@ -2038,11 +2049,17 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
 - `packages/server/src/server/agent/providers/pi/history-mapper.test.ts`
+- `packages/server/src/server/agent/providers/pi/history-mapper.ts`
 - `packages/server/src/server/agent/providers/pi/metrics.test.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.test.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.ts`
+- `packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts`
+- `packages/server/src/server/agent/providers/pi/tool-call-mapper.ts`
 - `packages/server/src/server/agent/providers/provider-availability.test.ts`
+- `packages/server/src/server/agent/providers/provider-image-output.test.ts`
+- `packages/server/src/server/agent/providers/provider-image-output.ts`
 - `packages/server/src/server/agent/providers/provider-update-checks.test.ts`
+- `packages/server/src/server/agent/providers/tool-call-mapper-utils.ts`
 - `packages/server/src/server/agent/providers/turn-metrics.test.ts`
 - `packages/server/src/server/agent/providers/turn-metrics.ts`
 - `packages/server/src/server/agent/providers/update-command.ts`
