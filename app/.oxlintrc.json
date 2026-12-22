@@ -413,10 +413,6 @@
               "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
               "server/file-observer/index.test.ts": ["rm"],
               "server/hub/relationship-remote.test.ts": ["rm"],
-              "server/migrations/backfill-workspace-id.migration.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "server/network/network.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/internal/controller.test.ts": ["mkdtemp", "rm"],
               "server/owner-ipc.test.ts": ["mkdtemp"],
