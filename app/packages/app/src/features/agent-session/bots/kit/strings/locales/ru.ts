@@ -651,4 +651,8 @@ export const ru: Readonly<Record<Source, string>> = {
     "Составляет понятное обновление статуса по работе, которой вы поделились.",
   "Researches a question across sources and returns cited findings.":
     "Исследует вопрос по разным источникам и возвращает выводы со ссылками.",
+  "{0}: keywords": "{0}: ключевые слова",
+  "Only when the first message has one. Blank: always.":
+    "Только если в первом сообщении есть одно из них. Пусто: всегда.",
+  "Save keywords": "Сохранить ключевые слова",
 };

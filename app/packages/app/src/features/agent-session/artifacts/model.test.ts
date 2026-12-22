@@ -7,6 +7,7 @@ import {
   latestVersion,
   mergeVersions,
   selectVersion,
+  artifactDownload,
 } from "./model";
 
 function version(id: string, number: number): ArtifactVersion {
@@ -45,5 +46,26 @@ describe("published artifact versions", () => {
     expect(artifactLineCount("")).toBe(0);
     expect(artifactLineCount("one")).toBe(1);
     expect(artifactLineCount("one\ntwo\n")).toBe(3);
+  });
+});
+
+describe("artifactDownload", () => {
+  const saved = { id: "v", version: 1, createdAt: "2026-12-21T00:00:00.000Z", content: "# Hi" };
+  const save = (kind: "markdown" | "html" | "diagram" | "image", title = "Q3 / plan") =>
+    artifactDownload({ kind, title }, saved as never);
+
+  it("names a file after the title with the kind's extension", () => {
+    expect(save("markdown")).toEqual({
+      name: "Q3 plan.md",
+      mimeType: "text/markdown",
+      content: "# Hi",
+    });
+    expect(save("html")?.name).toBe("Q3 plan.html");
+    expect(save("diagram")?.name).toBe("Q3 plan.md");
+    expect(save("markdown", " / ")?.name).toBe("artifact.md");
+  });
+
+  it("offers nothing for a kind without file bytes", () => {
+    expect(save("image")).toBeNull();
   });
 });

@@ -36,7 +36,7 @@ import {
 } from "./bridge-provisioning.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OpenCodeBridge } from "../bridge.js";
+import { wantsFullToolList, type OpenCodeBridge } from "../bridge.js";
 import { v2Environment } from "./safety.js";
 
 export interface V2Connection {
@@ -357,6 +357,7 @@ export class V2Runtime {
         exited,
         ...bridgeBindings(client, bridge, undefined, undefined, {
           compactTools: this.options.compactTools,
+          fullToolList: !this.options.compactTools && wantsFullToolList(settings?.env),
         }),
       };
       this.generations.add(generation);
