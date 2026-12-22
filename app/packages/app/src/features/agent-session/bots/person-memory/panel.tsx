@@ -20,6 +20,7 @@ import {
   type PersonFactsModel,
   type PersonFactsState,
 } from "./model";
+import { PersonFactsImport } from "./paste-import";
 
 /** What the Memory page needs from the host connection; the Owner session is the only caller. */
 export interface BotsPersonFactsPort {
@@ -377,6 +378,7 @@ function PersonFactsLive({
         ) : null}
       </View>
       {compact && editing !== "new" ? addButton : null}
+      {ready ? <PersonFactsImport model={model} state={state} maxChars={MAX_FACT} /> : null}
       {ready && state.facts.length ? (
         <Text style={settingsStyles.rowHint} testID="person-facts-count">
           {t("botsPersonMemory.count", {
