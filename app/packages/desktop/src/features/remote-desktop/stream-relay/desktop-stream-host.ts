@@ -20,6 +20,10 @@ import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
 import type { StreamCapturePipeline } from "./engine.js";
+import {
+  createElevatedHostForEngine,
+  type ElevatedHostLink,
+} from "../elevated-input/channel-bridge.js";
 import { getHostLockState } from "../../host-presence/lock-state/index.js";
 import type { WindowsSecureDesktopSession } from "./windows-secure-desktop/index.js";
 
@@ -144,7 +148,17 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
-  const engine = new DesktopStreamEngine({
+  // One relay per host. It is built only where the service can exist (Windows with native input)
+  // and connects to the pipe only when a viewer asks, so a host with no service installed never
+  // touches it and its input path is unchanged.
+  const elevated: ElevatedHostLink | undefined =
+    nativeInputAllowed && platform === "win32"
+      ? createElevatedHostForEngine({
+          authorized: (sessionId) => engine.elevatedAuthorized(sessionId),
+        })
+      : undefined;
+  const engine: DesktopStreamEngine = new DesktopStreamEngine({
+    ...(elevated ? { elevated } : {}),
     directory: {
       list: () => options.registry.list(),
       has: (sourceId) => options.registry.has(sourceId),
@@ -251,6 +265,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     bridge,
     close: async () => {
       bridge?.stop();
+      elevated?.close();
       await engine.close();
       for (const session of ownerDesktops.values()) session.close();
       ownerDesktops.clear();

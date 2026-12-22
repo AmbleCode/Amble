@@ -10,6 +10,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -65,6 +66,7 @@ export const frLocalePorted = {
   botsStanding: botsStandingResources["fr"],
   workspaceCleanup: workspaceCleanupResources["fr"],
   botsPets: botsPetsResources["fr"],
+  elevatedInput: elevatedInputResources["fr"],
   chatHistory: chatHistoryResources["fr"],
   attachmentReader: attachmentReaderResources["fr"],
   botsPersonMemory: botsPersonMemoryResources["fr"],
