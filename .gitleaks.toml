@@ -27,6 +27,13 @@ paths = [
 ]
 
 [[allowlists]]
+description = "Reviewed test fixtures: throwaway P-256 test keys derived from fixed labels (tools/reference.mjs fixedKey), used only to check the native service against the TypeScript reference"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^app/packages/desktop/src/features/remote-desktop/elevated-input/native/vectors\.h$''',
+]
+
+[[allowlists]]
 description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
 targetRules = ["aws-access-token"]
 paths = [

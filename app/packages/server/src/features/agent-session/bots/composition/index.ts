@@ -34,6 +34,7 @@ import {
   BotsRuntimeService,
   BotsUsageHold,
   createBotsScheduleAdmission,
+  createBotsSwitchedOffRead,
   usageHoldDescription,
   type BotsRuntimeActiveOperation,
 } from "../runtime/index.js";
@@ -140,6 +141,7 @@ import {
 import { createChordsMemoryMount, createChordsMemoryReviewRpc } from "../memory-mount/index.js";
 import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory } from "../person-memory/index.js";
+import { fenceMemoryContext } from "../../../agent-tools/agent-memory/memory-fence.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import {
@@ -1286,6 +1288,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       usageHold: botsUsageHold,
     }),
   );
+  scheduleService.setBotsSwitchedOff(createBotsSwitchedOffRead(botsRuntime));
   scheduleService.setBotWakeObserver({
     failed: async (agentId, error) => {
       await botsUsageHold.observeFailure(agentId, [error]);
@@ -1920,7 +1923,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const chordsMemory = chordsMemoryBinding
     ? createChordsMemoryMount({
-        personFactsText: (authorize) => botsPersonMemory.snapshotText(authorize),
         resolveBot: chordsMemoryBinding.resolveBot,
         authorizeBot: chordsMemoryBinding.authorizeBot,
         memoryEnabled: chordsMemoryBinding.memoryEnabled,
@@ -2458,5 +2460,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    /** Shared facts, fenced as reference data, for the owner's own Bot chats. */
+    ownerSharedPrompt: async () =>
+      fenceMemoryContext(await botsPersonMemory.snapshotText(async () => true)),
   };
 }

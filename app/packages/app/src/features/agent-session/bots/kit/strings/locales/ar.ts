@@ -55,6 +55,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "تعذّر إنشاء Bot. حاول مرة أخرى.",
 
   "Needs you": "تحتاج إليك",
+  Now: "الآن",
+  "Mark done": "وضع علامة كمكتمل",
   "Approvals and questions": "الموافقات والأسئلة",
   "Nothing needs you": "لا شيء يحتاج إليك",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -373,6 +375,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "Back to chat": "العودة إلى المحادثة",
   "{{label}}, {{count}} waiting for you": "{{label}}، {{count}} في انتظارك",
   "That is not part of Amble's Bots.": "هذا ليس جزءاً من Bots في Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "وضع رابط هذا النص في المربع. لن يُرسل شيء حتى تضغط إرسال.",
   Show: "إظهار",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "تعذّر إظهار هذا Bot على هذا الجهاز. DOTS_ROSTER_UNSAVED",
@@ -614,6 +618,33 @@ export const ar: Readonly<Record<Source, string>> = {
     "أضف رسالة بعد @{0}. لم يُرسَل شيء. DOTS_MENTION_EMPTY",
   Templates: "القوالب",
   "Browse templates": "تصفّح القوالب",
+  "Answers questions about your business data and shows where each number came from.":
+    "يجيب عن أسئلة حول بيانات عملك ويبيّن مصدر كل رقم.",
+  "Market Watch": "مراقبة السوق",
+  "What it needs": "ما يحتاجه",
+  "Try asking": "جرّب أن تسأل",
+  "Use template": "استخدام القالب",
+  "Search templates": "البحث في القوالب",
+  "Give it the files or the app that hold your data.":
+    "أعطه الملفات أو التطبيق الذي يحتوي على بياناتك.",
+  "Tell it which competitors, markets and sources matter.":
+    "أخبره بالمنافسين والأسواق والمصادر المهمة.",
+  "Give it your calendar, tasks or messages.": "أعطه تقويمك أو مهامك أو رسائلك.",
+  "Tell it which meeting, or give it your calendar.": "أخبره بالاجتماع، أو أعطه تقويمك.",
+  "Give it the work to report on.": "أعطه العمل المطلوب تقديم تقرير عنه.",
+  "Give it a question. Web access helps.": "أعطه سؤالاً. الوصول إلى الويب يساعد.",
+  "What were our sales last quarter?": "كم بلغت مبيعاتنا في الربع الماضي؟",
+  "Which products are growing and which are shrinking?": "ما المنتجات التي تنمو وأيها يتراجع؟",
+  "What did our competitors announce this week?": "ماذا أعلن منافسونا هذا الأسبوع؟",
+  "What changed in our market this month?": "ما الذي تغيّر في سوقنا هذا الشهر؟",
+  "Plan my day.": "خطّط يومي.",
+  "What can wait until tomorrow?": "ما الذي يمكن تأجيله إلى الغد؟",
+  "Brief me for my next meeting.": "جهّزني لاجتماعي القادم.",
+  "What should I ask in this meeting?": "ماذا ينبغي أن أسأل في هذا الاجتماع؟",
+  "Draft my weekly update.": "اكتب مسودة تقريري الأسبوعي.",
+  "What is blocked right now?": "ما المتوقف حالياً؟",
+  "Compare the main options and cite sources.": "قارن الخيارات الرئيسية واذكر المصادر.",
+  "What is the evidence for this claim?": "ما الدليل على هذا الادعاء؟",
   "Change template": "تغيير القالب",
   "Start from scratch": "ابدأ من الصفر",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
