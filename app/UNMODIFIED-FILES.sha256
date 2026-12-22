@@ -114,6 +114,7 @@ df2a87645ae666b2960deb8fbef08904033647239a217223192a16cafa407df0  app/packages/a
 d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/app/e2e/browser/permission-steer.real.spec.ts
 65f6ee29a91e597c4ef1569d1f54eb02c65ef9fed2a4b20413b2ee90229f650f  app/packages/app/e2e/browser/plan-approval.claude.real.spec.ts
 88061faeb97686381fda2a920bfd254163ed70712d375a04467e5c9fbb99527b  app/packages/app/e2e/browser/plan-card-markdown.spec.ts
+49bdbae0efca2c191b4e399e4b8637302ed5e55631ebb6638745f8810163cf39  app/packages/app/e2e/browser/plugin-agent-chat.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 c1d9d006badad8130d9108cb6754f304fb29c85e75a2a061e989db3c6449655e  app/packages/app/e2e/browser/plugin-clipboard.spec.ts
@@ -1881,6 +1882,7 @@ d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/a
 7b56f4bbe99520c41ba6a6b1d02844458da8337fe1b223921d80dfe4d172f376  app/packages/app/src/plugins/notification-open.ts
 a632f554ffaab8f4524a441d3b50b42dc736d1df032a7b2c1cee35f9f886b6b6  app/packages/app/src/plugins/plugin-list.ts
 30e639a16ab87a2da8ffa0cfcac4a45f739d18762ea43894b3f222fffbe16359  app/packages/app/src/plugins/popover.tsx
+cf7a156a166d542345f311905a2b93ea8802d2a54bbb2d6b948479117420dc01  app/packages/app/src/plugins/react-native/agent-chat.tsx
 26cc0bc4b5091a43673238420f29f7ef4b6cb3cdb380bac613a6c1f1578a1048  app/packages/app/src/plugins/react-native/clipboard.ts
 e852c935776a07ebb410aff51fb14de1699ff88c9c5635283222d7df382fd580  app/packages/app/src/plugins/react-native/clipboard.web.ts
 d19ddc9846c024991d76fa4b5203f2a64ce459b30ee4a0f1aea2df468140aa67  app/packages/app/src/plugins/react-native/composer-controls.browser.test.tsx
