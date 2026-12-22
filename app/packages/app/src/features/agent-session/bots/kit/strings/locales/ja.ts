@@ -649,4 +649,8 @@ export const ja: Readonly<Record<Source, string>> = {
     "共有された作業から明確なステータス更新を作成します。",
   "Researches a question across sources and returns cited findings.":
     "複数の情報源から疑問を調べ、出典付きの調査結果を返します。",
+  "{0}: keywords": "{0}: キーワード",
+  "Only when the first message has one. Blank: always.":
+    "最初のメッセージにキーワードがある場合のみ。空欄なら常に。",
+  "Save keywords": "キーワードを保存",
 };
