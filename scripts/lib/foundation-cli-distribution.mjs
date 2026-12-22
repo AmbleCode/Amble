@@ -301,7 +301,7 @@ export function distributionManifest(original, versions, library, sourceVersions
   manifest.repository = { type: 'git', url: 'git+https://github.com/AmbleCode/Amble.git' };
   manifest.bugs = { url: 'https://github.com/AmbleCode/Amble/issues' };
   manifest.publishConfig = { access: 'public' };
-  manifest.files = ['dist', 'bin', 'legal', 'LICENSE', 'PASEO-LICENSE', 'README.md'];
+  manifest.files = ['dist', 'bin', 'legal', 'LICENSE', 'NOTICE', 'PASEO-LICENSE', 'README.md'];
   const sourceNames = new Map(publishLibraries.map((name) => [sourcePackageName(name), name]));
   for (const [name, version] of Object.entries(manifest.dependencies ?? {})) {
     // The server imports the plugin SDK under its upstream key, linked to that workspace.
