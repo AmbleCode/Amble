@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
@@ -13,16 +10,17 @@ import {
 import { isOwnerPrincipal } from "../../pairing/owner-connection-authority/index.js";
 import { RemoteAccess } from "./access.js";
 import { isDeveloperRecord, viewerFromDeveloper } from "./viewer-conversion.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 function home() {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-viewer-conversion-"));
+  const dir = createTempDirSync("amble-viewer-conversion-", { cleanup: "manual" });
   homes.push(dir);
   return dir;
 }
 afterEach(() => {
   closeTestSnapshots();
-  for (const dir of homes.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of homes.splice(0)) removeTempDirSync(dir);
 });
 
 const grant = { projectId: "approved", workspaceId: "ws", targetId: "app", grant: "view" as const };

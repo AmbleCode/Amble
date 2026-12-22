@@ -320,51 +320,9 @@
               "features/providers/credential-pool/claude-code-lock.test.ts": ["rmSync"],
               "features/providers/credential-pool/seed.test.ts": ["rmSync"],
               "features/providers/provider-keys/usage.test.ts": ["mkdtemp", "rm"],
-              "features/remote-routes/public-links/owner-routes.test.ts": ["mkdtempSync", "rmSync"],
-              "features/remote-routes/public-links/public-links.test.ts": ["mkdtempSync", "rmSync"],
+              "features/remote-routes/public-links/public-links.test.ts": ["rmSync"],
               "features/remote-routes/remote-access/access.test.ts": ["mkdtempSync"],
-              "features/remote-routes/remote-access/admission.test.ts": ["mkdtempSync"],
-              "features/remote-routes/remote-access/device-permissions.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/direct.test.ts": ["mkdtempSync"],
-              "features/remote-routes/remote-access/host-capabilities-store.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/invitation-readiness.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/invitation-type-boundary.test.ts": [
-                "mkdtempSync"
-              ],
-              "features/remote-routes/remote-access/limited-device.e2e.test.ts": [
-                "mkdtempSync",
-                "rm"
-              ],
-              "features/remote-routes/remote-access/limited-device.test.ts": [
-                "mkdtempSync",
-                "rm",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/nearby-pairing.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/owner-account-preview.test.ts": ["mkdtempSync"],
               "features/remote-routes/remote-access/owner-account.test.ts": ["mkdtempSync"],
-              "features/remote-routes/remote-access/owner-lan-messages.test.ts": ["mkdtemp", "rm"],
-              "features/remote-routes/remote-access/owner-lan.test.ts": ["mkdtemp"],
-              "features/remote-routes/remote-access/viewer-conversion.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/remote-routes/remote-access/wake-setting.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/retrieval/semantic-search/service.test.ts": ["mkdtemp", "rm"],
               "features/review/native-review/session-handler.test.ts": ["mkdtemp", "rm"],
               "features/review/project-review/index.test.ts": ["mkdtemp", "rm"],

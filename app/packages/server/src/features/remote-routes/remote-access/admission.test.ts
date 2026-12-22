@@ -10,18 +10,17 @@ import {
   signClientIdentity,
 } from "@getpaseo/relay/e2ee";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync as originalrmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { rmSync as originalrmSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import { RemoteOwnerAdmission, admissionFailureCode } from "./index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test.each([true, false])(
   "authenticated owner admission advertises only enabled relay routing (enabled=%s), independently of preview",
   async (enabled) => {
-    const home = mkdtempSync(join(tmpdir(), "amble-owner-routing-"));
+    const home = createTempDirSync("amble-owner-routing-", { cleanup: "manual" });
     const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const socket = Object.assign(new EventEmitter(), {
       send: vi.fn(async (_data: string) => {}),
@@ -73,7 +72,7 @@ test.each([
 ])(
   "an owner preview-offer request is $expected when the door supplies a preview offer: $supplied",
   async ({ supplied, expected }) => {
-    const home = mkdtempSync(join(tmpdir(), "amble-owner-preview-offer-"));
+    const home = createTempDirSync("amble-owner-preview-offer-", { cleanup: "manual" });
     const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const socket = Object.assign(new EventEmitter(), {
       send: vi.fn(async (_data: string) => {}),
@@ -115,7 +114,7 @@ test.each([
 );
 
 test("an overlay admission denies enrollment and advertises the live overlay route", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-overlay-"));
+  const home = createTempDirSync("amble-owner-overlay-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const overlayOffer = {
     kind: "amble-owner-overlay-v1" as const,
@@ -184,7 +183,7 @@ test("an overlay admission denies enrollment and advertises the live overlay rou
 });
 
 test("a stored Developer record is admitted as a Viewer with no permissions and no Developer scope", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-developer-lan-routing-"));
+  const home = createTempDirSync("amble-developer-lan-routing-", { cleanup: "manual" });
   const admissionStore = new PairingSnapshot(home);
   const admission = new RemoteOwnerAdmission(admissionStore, "host");
   const socket = Object.assign(new EventEmitter(), {
@@ -219,7 +218,7 @@ test("a stored Developer record is admitted as a Viewer with no permissions and 
 test.each(["ready", "failed", "revoked"] as const)(
   "owner message limits promote only after live session attachment (%s)",
   async (outcome) => {
-    const home = mkdtempSync(join(tmpdir(), "amble-owner-message-admission-"));
+    const home = createTempDirSync("amble-owner-message-admission-", { cleanup: "manual" });
     const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const socket = Object.assign(new EventEmitter(), {
       send: vi.fn(async (_data: string) => {}),
@@ -263,7 +262,7 @@ test.each(["ready", "failed", "revoked"] as const)(
 );
 
 test("a device self-revocation removes only its own principal from the host paired list", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-self-revoke-"));
+  const home = createTempDirSync("amble-owner-self-revoke-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const peers: EventEmitter[] = [];
   try {
@@ -295,7 +294,7 @@ test("a device self-revocation removes only its own principal from the host pair
 });
 
 test("a revocation request cannot name a principal other than the one its credential proves", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-revoke-scope-"));
+  const home = createTempDirSync("amble-owner-revoke-scope-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   try {
     const first = admission.access.approve({ permissions: [...OWNER_PERMISSIONS] });
@@ -330,7 +329,7 @@ test("a revocation request cannot name a principal other than the one its creden
 });
 
 test("Free relay messaging admits while the live-preview stream is denied", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-free-messaging-"));
+  const home = createTempDirSync("amble-owner-free-messaging-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const socket = Object.assign(new EventEmitter(), {
     send: vi.fn(async (_data: string) => {}),
@@ -369,7 +368,7 @@ test("Free relay messaging admits while the live-preview stream is denied", asyn
 });
 
 test("unpaired or revoked devices cannot obtain an owner ready response or relay metadata", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-routing-denied-"));
+  const home = createTempDirSync("amble-owner-routing-denied-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const sockets: EventEmitter[] = [];
   try {
@@ -402,7 +401,7 @@ test("unpaired or revoked devices cannot obtain an owner ready response or relay
 
 test("enrollment leaves delivery open for the client and bounds abandoned exchanges", async () => {
   vi.useFakeTimers();
-  const home = mkdtempSync(join(tmpdir(), "amble-admission-"));
+  const home = createTempDirSync("amble-admission-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const socket = Object.assign(new EventEmitter(), {
     send: vi.fn(async (_data: string) => {}),
@@ -451,7 +450,7 @@ test("enrollment leaves delivery open for the client and bounds abandoned exchan
 });
 
 test("an unknown invitation surfaces its own verdict instead of a generic refusal", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-admission-invitation-"));
+  const home = createTempDirSync("amble-admission-invitation-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const socket = Object.assign(new EventEmitter(), {
     send: vi.fn(async (_data: string) => {}),
@@ -495,7 +494,7 @@ test("an unknown invitation surfaces its own verdict instead of a generic refusa
 
 test("preview ownership transfer cancels the owner deadline while stalled owner challenge sends remain bounded", async () => {
   vi.useFakeTimers();
-  const home = mkdtempSync(join(tmpdir(), "amble-admission-lifetime-"));
+  const home = createTempDirSync("amble-admission-lifetime-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const socket = () => {
     const peer = Object.assign(new EventEmitter(), {
@@ -534,7 +533,7 @@ test("preview ownership transfer cancels the owner deadline while stalled owner 
 });
 
 test("a full owner RPC session reserves one installation slot and releases it on close", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-capacity-"));
+  const home = createTempDirSync("amble-owner-capacity-", { cleanup: "manual" });
   const releases: Array<() => void> = [];
   const reserve = vi.fn((_principalId: string) => {
     const release = vi.fn();
@@ -574,7 +573,7 @@ test("a full owner RPC session reserves one installation slot and releases it on
 });
 
 test("an owner capacity refusal denies the session with a descriptive code before any RPC is released", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-capacity-deny-"));
+  const home = createTempDirSync("amble-owner-capacity-deny-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(
     new PairingSnapshot(home),
     "host",
@@ -607,7 +606,7 @@ test("an owner capacity refusal denies the session with a descriptive code befor
 });
 
 test("the overlay listener refuses preview account enrollment before the preview fallback", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-overlay-preview-"));
+  const home = createTempDirSync("amble-owner-overlay-preview-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   try {
     for (const envelope of [
@@ -675,7 +674,7 @@ const rmSync: typeof originalrmSync = (...args) => {
 test.each([false, true])(
   "Viewer desktop admission is denied even with legacy desktop scope=%s",
   async (legacyGrant) => {
-    const home = mkdtempSync(join(tmpdir(), "amble-viewer-desktop-"));
+    const home = createTempDirSync("amble-viewer-desktop-", { cleanup: "manual" });
     const store = new PairingSnapshot(home);
     const appRevoked = vi.fn();
     const preview = new PreviewAccess(store, appRevoked);
@@ -739,7 +738,7 @@ async function admitWith(
   setup: (admission: RemoteOwnerAdmission, principalId: string) => void,
   accept: () => Promise<void> = async () => {},
 ) {
-  const home = mkdtempSync(join(tmpdir(), "amble-owner-transient-"));
+  const home = createTempDirSync("amble-owner-transient-", { cleanup: "manual" });
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const socket = Object.assign(new EventEmitter(), {
     send: vi.fn(async (_data: string) => {}),

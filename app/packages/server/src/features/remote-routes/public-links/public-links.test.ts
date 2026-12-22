@@ -1,14 +1,12 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import http from "node:http";
 import net from "node:net";
@@ -23,16 +21,17 @@ import {
   ServiceProxyRouteRegistry,
 } from "../../../server/service-proxy.js";
 import { PublicLinkStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const home = () => {
-  const value = mkdtempSync(path.join(tmpdir(), "amble-public-links-"));
+  const value = createTempDirSync("amble-public-links-", { cleanup: "manual" });
   homes.push(value);
   return value;
 };
 afterEach(() => {
   vi.useRealTimers();
-  for (const value of homes.splice(0)) rmSync(value, { recursive: true, force: true });
+  for (const value of homes.splice(0)) removeTempDirSync(value);
 });
 
 describe("public link store", () => {
