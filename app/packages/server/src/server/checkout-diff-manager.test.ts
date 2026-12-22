@@ -166,11 +166,24 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       await expect.poll(() => revisions, { timeout: 10_000 }).toBeGreaterThan(before);
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
-      await expect.poll(() => updates.length, { timeout: 10_000 }).toBe(1);
-      const changed = updates[0].files.find((file) => file.path === "x.ts");
-      expect(changed?.hunks[0]?.lines).toContainEqual(
-        expect.objectContaining({ type: "add", content: "const value = 2;" }),
-      );
+      // A refresh still in flight when the edit lands can deliver the snapshot that holds the
+      // edit in more than one piece, so wait for the update that carries it.
+      const addedLines = () =>
+        updates.flatMap(
+          (update) =>
+            update.files
+              .find((file) => file.path === "x.ts")
+              ?.hunks.flatMap((hunk) => hunk.lines) ?? [],
+        );
+      await expect
+        .poll(
+          () =>
+            addedLines().some((line) => line.type === "add" && line.content === "const value = 2;"),
+          {
+            timeout: 10_000,
+          },
+        )
+        .toBe(true);
     } finally {
       await legacy.unsubscribe();
       await modern.release();
