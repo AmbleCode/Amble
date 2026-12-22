@@ -327,7 +327,7 @@ describe("Spaces in the new layout", () => {
     it(`${width}px: opens the chat that made a page where it ran, closing what Spaces is shown in`, async () => {
       const calls = await mount(width, written());
       await openSourceChat();
-      await expect.poll(() => navigateToWorkspace.mock.calls.length).toBe(1);
+      await expect.poll(() => vi.mocked(navigateToWorkspace).mock.calls.length).toBe(1);
       expect(navigateToWorkspace).toHaveBeenCalledWith({
         serverId: "host",
         workspaceId: "w1",
