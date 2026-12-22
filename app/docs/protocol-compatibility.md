@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Protocol Compatibility
 
 The app and the daemon are separate products that ship separately. A user updates the app from an app store or a desktop auto-update; they update the daemon when they feel like it. Every combination happens in the wild: new app against an old daemon, old app against a new daemon, and both sides months apart.
@@ -68,6 +70,14 @@ to an explicit full snapshot: omitting restore on an ANSI-era host selects its d
 Explicit caller restore modes and history counts pass through unchanged. JSON snapshot
 wire declarations remain accepted, but JSON snapshot frames have no rendering runtime.
 Terminals require `terminal-restore-modes`; older hosts show an update message without attaching.
+
+## Bot playbook requests
+
+An accepted break, decided by the owner on 2026-12-22. Playbooks became part of skills, through
+skill keywords, so `list_playbooks`, `save_playbook`, `delete_playbook` and the `playbooks` result
+were removed without compatibility handlers. An 0.2.7 app cannot manage playbooks on an 0.2.8
+computer. The computer refuses the request as unknown, and the app says playbooks need a newer
+Amble on that computer, although the app is the side to update.
 
 ## Binary chunking
 
