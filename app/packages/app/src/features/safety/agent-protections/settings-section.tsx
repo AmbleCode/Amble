@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import {
   AGENT_PROTECTION_KEYS,
   type AgentProtectionKey,
@@ -10,6 +11,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
@@ -103,18 +105,30 @@ function Connected({ client }: { client: AgentProtectionsClient }) {
     if (!inFlight.current) void refresh();
   }, [refresh]);
 
+  const statusHint = useMemo(
+    () => (
+      <Text
+        testID="agent-protections-status"
+        style={failure ? settingsStyles.rowError : localStyles.hint}
+        accessibilityRole={failure ? "alert" : "text"}
+      >
+        {t(`agentProtections.status.${failure ?? "loading"}`)}
+      </Text>
+    ),
+    [failure, t],
+  );
+
   return (
     <SettingsSection
       title={t("agentProtections.title")}
       info={t("agentProtections.info")}
       testID="agent-protections-settings"
     >
-      <View style={settingsStyles.card}>
-        {AGENT_PROTECTION_KEYS.map((key, index) => (
+      <SettingsCard>
+        {AGENT_PROTECTION_KEYS.map((key) => (
           <ProtectionRow
             key={key}
             protection={key}
-            bordered={index > 0}
             // Unknown state reads as protected, which is what the host does.
             value={protections?.[key] !== false}
             disabled={pending || !protections}
@@ -122,37 +136,26 @@ function Connected({ client }: { client: AgentProtectionsClient }) {
           />
         ))}
         {failure || !protections ? (
-          <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-            <View style={settingsStyles.rowContent}>
-              <Text
-                testID="agent-protections-status"
-                style={failure ? settingsStyles.rowError : settingsStyles.rowHint}
-                accessibilityRole={failure ? "alert" : "text"}
-              >
-                {t(`agentProtections.status.${failure ?? "loading"}`)}
-              </Text>
-            </View>
+          <SettingsRow hint={statusHint}>
             {failure ? (
               <Button variant="outline" size="sm" onPress={retry} disabled={pending}>
                 {t("agentProtections.retry")}
               </Button>
             ) : null}
-          </View>
+          </SettingsRow>
         ) : null}
-      </View>
+      </SettingsCard>
     </SettingsSection>
   );
 }
 
 function ProtectionRow({
   protection,
-  bordered,
   value,
   disabled,
   onChange,
 }: {
   protection: AgentProtectionKey;
-  bordered: boolean;
   value: boolean;
   disabled: boolean;
   onChange: (key: AgentProtectionKey, on: boolean) => void;
@@ -161,11 +164,7 @@ function ProtectionRow({
   const title = t(`agentProtections.items.${protection}.title`);
   const toggle = useCallback((on: boolean) => onChange(protection, on), [onChange, protection]);
   return (
-    <View style={[settingsStyles.row, bordered ? settingsStyles.rowBorder : null]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{title}</Text>
-        <Text style={settingsStyles.rowHint}>{t(`agentProtections.items.${protection}.hint`)}</Text>
-      </View>
+    <SettingsRow label={title} hint={t(`agentProtections.items.${protection}.hint`)}>
       <Switch
         value={value}
         onValueChange={toggle}
@@ -173,6 +172,15 @@ function ProtectionRow({
         accessibilityLabel={title}
         testID={`agent-protection-${protection}`}
       />
-    </View>
+    </SettingsRow>
   );
 }
+
+const localStyles = StyleSheet.create((theme) => ({
+  hint: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginTop: theme.spacing[1],
+  },
+}));

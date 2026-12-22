@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
-import { SettingsRowTitle } from "@/components/settings/row-label";
+import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
@@ -257,26 +258,36 @@ export function Setting({
   if (failed) statusMessage = t(failureMessageKey(failureCode));
   else if (statusKey === "environmentOff" || statusKey === "unreadable")
     statusMessage = t(`dangerousCommands.status.${statusKey}`);
+  const hint =
+    description || statusMessage ? (
+      <>
+        {description ? (
+          <Text testID="dangerous-command-description" style={localStyles.hint}>
+            {t(description)}
+          </Text>
+        ) : null}
+        {statusMessage ? (
+          <Text
+            testID="dangerous-command-status"
+            style={failed ? settingsStyles.rowError : localStyles.hint}
+            accessibilityRole={failed ? "alert" : "text"}
+          >
+            {statusMessage}
+          </Text>
+        ) : null}
+      </>
+    ) : undefined;
+  const failureCodeHint = useMemo(
+    () => (
+      <Text selectable style={settingsStyles.diagnosticCode} testID="dangerous-command-failure-code">
+        {diagnostic}
+      </Text>
+    ),
+    [diagnostic],
+  );
   return (
     <View testID="dangerous-command-settings">
-      <View style={settingsStyles.row}>
-        <View style={settingsStyles.rowContent}>
-          <SettingsRowTitle label={t("dangerousCommands.title")} accessory={infoTip} />
-          {description ? (
-            <Text testID="dangerous-command-description" style={settingsStyles.rowHint}>
-              {t(description)}
-            </Text>
-          ) : null}
-          {statusMessage ? (
-            <Text
-              testID="dangerous-command-status"
-              style={failed ? settingsStyles.rowError : settingsStyles.rowHint}
-              accessibilityRole={failed ? "alert" : "text"}
-            >
-              {statusMessage}
-            </Text>
-          ) : null}
-        </View>
+      <SettingsRow label={t("dangerousCommands.title")} labelAccessory={infoTip} hint={hint}>
         {onChange ? (
           <Switch
             value={policy?.effectiveMode === "floor" && policy.fileState !== "unreadable"}
@@ -286,21 +297,23 @@ export function Setting({
             testID="dangerous-command-toggle"
           />
         ) : null}
-      </View>
+      </SettingsRow>
       {failed && onRetry ? (
-        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <Text
-            selectable
-            style={settingsStyles.diagnosticCode}
-            testID="dangerous-command-failure-code"
-          >
-            {diagnostic}
-          </Text>
+        <SettingsRow hint={failureCodeHint}>
           <Button variant="outline" size="sm" onPress={onRetry} disabled={pending}>
             {t("dangerousCommands.retry")}
           </Button>
-        </View>
+        </SettingsRow>
       ) : null}
     </View>
   );
 }
+
+const localStyles = StyleSheet.create((theme) => ({
+  hint: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginTop: theme.spacing[1],
+  },
+}));
