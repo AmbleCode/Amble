@@ -413,10 +413,6 @@
               "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
               "server/file-observer/index.test.ts": ["rm"],
               "server/hub/relationship-remote.test.ts": ["rm"],
-              "server/mcp-server/index.test.ts": ["mkdtemp", "rm"],
-              "server/mcp-server/internal/credential-store.test.ts": ["mkdtemp", "rm"],
-              "server/mcp-server/internal/http-server.test.ts": ["mkdtemp", "rm"],
-              "server/mcp-server/internal/signing-key.test.ts": ["mkdtemp", "rm"],
               "server/message-receipts/index.test.ts": ["mkdtemp", "rm"],
               "server/migrations/backfill-workspace-id.migration.test.ts": [
                 "mkdtempSync",
