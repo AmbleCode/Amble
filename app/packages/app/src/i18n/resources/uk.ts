@@ -28,6 +28,7 @@ import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
+import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
 import { worktreeDirectoryResources } from "./worktree-directory";
@@ -173,6 +174,7 @@ const ukBase = {
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
   agentNotifications: agentNotificationsResources.uk,
