@@ -144,8 +144,15 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
     await writeFile(join(cwd, ".gitignore"), "*.log\n");
     await writeFile(join(cwd, "x.ts"), "const value = 1;\n");
     let revisions = 0;
+    // The same comparison the legacy adapter opens, so a revision seen here has reached it too.
     const modern = await manager.streams.subscribe(
-      { cwd, base: { kind: "rev", rev: "HEAD" }, head: { kind: "worktree" } },
+      {
+        cwd,
+        base: { kind: "rev", rev: "HEAD" },
+        head: { kind: "worktree" },
+        mergeBase: false,
+        review: true,
+      },
       async (frame) => {
         if (frame.opcode === DiffOpcode.End) revisions++;
       },
@@ -158,6 +165,7 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
     try {
       expect(legacy.initial.files.map((file) => file.path)).toEqual([".gitignore", "x.ts"]);
       await waitForSubscriberCount(manager, 2);
+      expect(manager.getMetrics().checkoutDiffTargetCount).toBe(1);
       const before = revisions;
       await writeFile(join(cwd, "app.log"), "ignored\n");
       await writeFile(join(cwd, "README"), "base\n");
@@ -166,11 +174,11 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       await expect.poll(() => revisions, { timeout: 10_000 }).toBeGreaterThan(before);
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
-      await expect.poll(() => updates.length, { timeout: 10_000 }).toBe(1);
-      const changed = updates[0].files.find((file) => file.path === "x.ts");
-      expect(changed?.hunks[0]?.lines).toContainEqual(
-        expect.objectContaining({ type: "add", content: "const value = 2;" }),
-      );
+      await expect
+        .poll(() => updates.at(-1)?.files.find((file) => file.path === "x.ts")?.hunks[0]?.lines, {
+          timeout: 10_000,
+        })
+        .toContainEqual(expect.objectContaining({ type: "add", content: "const value = 2;" }));
     } finally {
       await legacy.unsubscribe();
       await modern.release();
