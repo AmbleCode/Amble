@@ -233,21 +233,26 @@ for (const [width, theme] of SIZES) {
     try {
       if (width < 900) await page.getByTestId("bots-next-chat-back").click();
       await page.getByRole("button", { name: "Scheduled & activity", exact: true }).click();
-      const controls = page.getByTestId(`bot-activity-schedule-controls-${scheduleId}`);
-      await expect(controls).toBeVisible({ timeout: 45_000 });
-      await controls.getByRole("button", { name: "Pause", exact: true }).click();
-      await expect(controls.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
-      await expect
-        .poll(async () => (await client.scheduleInspect({ id: scheduleId })).schedule?.status)
-        .toBe("paused");
-      await controls.getByRole("button", { name: "Resume", exact: true }).click();
-      await expect(controls.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+      // Scheduled & activity only lists; a routine is changed in its Bot's Routines.
+      await expect(page.getByTestId(`bot-activity-schedule-${scheduleId}`)).toBeVisible({
+        timeout: 45_000,
+      });
+      await page.getByTestId("bot-activity-routines-digest").click();
+      const routines = page.getByTestId("bots-next-routines-place");
+      const active = routines.getByRole("switch", { name: "Daily digest is active" });
+      const status = async () =>
+        (await client.scheduleInspect({ id: scheduleId })).schedule?.status;
+      await active.click();
+      await expect.poll(status).toBe("paused");
+      await active.click();
+      await expect.poll(status).toBe("active");
+      await routines.getByText("Daily digest", { exact: true }).click();
       let asked = "";
       page.once("dialog", async (dialog) => {
         asked = dialog.message();
         await dialog.accept();
       });
-      await controls.getByRole("button", { name: "Run now", exact: true }).click();
+      await page.getByText("Run now", { exact: true }).click();
       await expect.poll(() => asked).toContain("Run this task now?");
       await expect
         .poll(async () => (await client.scheduleLogs({ id: scheduleId })).runs.length, {

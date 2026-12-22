@@ -6820,6 +6820,15 @@ export const ServerInfoStatusPayloadSchema = z
         botCapabilityDefaults: z.boolean().optional(),
         // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
         botTracking: z.boolean().optional(),
+        // COMPAT(botMorningBrief): added in 0.2.8. This computer adds what is waiting across the
+        // person's Bots to a "Morning brief" schedule. Absent hosts show no morning brief.
+        botMorningBrief: z.boolean().optional(),
+        // COMPAT(botChiefOfStaff): added in 0.2.8. A morning brief can leave Bots out. Absent hosts
+        // show no list of covered Bots.
+        botChiefOfStaff: z.boolean().optional(),
+        // COMPAT(botChiefOfStaffLooks): added in 0.2.8. Looks between briefs also get what is
+        // waiting. Absent hosts offer no looks.
+        botChiefOfStaffLooks: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
         // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
