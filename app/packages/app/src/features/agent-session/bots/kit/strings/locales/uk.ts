@@ -678,4 +678,8 @@ export const uk: Readonly<Record<Source, string>> = {
     "Складає чітке оновлення статусу за роботою, якою ви поділилися.",
   "Researches a question across sources and returns cited findings.":
     "Досліджує питання за різними джерелами й повертає висновки з посиланнями.",
+  "{0}: keywords": "{0}: ключові слова",
+  "Only when the first message has one. Blank: always.":
+    "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",
+  "Save keywords": "Зберегти ключові слова",
 };

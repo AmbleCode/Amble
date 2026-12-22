@@ -643,4 +643,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "根据你分享的工作起草清晰的状态更新。",
   "Researches a question across sources and returns cited findings.":
     "跨来源研究问题，并返回带有引用的发现。",
+  "{0}: keywords": "{0}：关键词",
+  "Only when the first message has one. Blank: always.":
+    "仅当第一条消息包含其中之一时。留空：始终。",
+  "Save keywords": "保存关键词",
 };

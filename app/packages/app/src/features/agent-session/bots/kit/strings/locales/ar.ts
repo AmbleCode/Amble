@@ -660,4 +660,8 @@ export const ar: Readonly<Record<Source, string>> = {
     "يصوغ تحديث حالة واضحًا من العمل الذي شاركته.",
   "Researches a question across sources and returns cited findings.":
     "يبحث في سؤال عبر المصادر ويعيد نتائج موثّقة بالمصادر.",
+  "{0}: keywords": "{0}: الكلمات المفتاحية",
+  "Only when the first message has one. Blank: always.":
+    "فقط عندما تحتوي الرسالة الأولى على إحداها. فارغ: دائمًا.",
+  "Save keywords": "حفظ الكلمات المفتاحية",
 };
