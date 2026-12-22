@@ -328,35 +328,6 @@
                 "mkdtempSync",
                 "rmSync"
               ],
-              "features/work-tracking/proactive-nudges/proactive-nudges.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/work-tracking/reply-costs/bot-history.test.ts": ["mkdtemp", "rm"],
-              "features/work-tracking/reply-costs/reply-costs.test.ts": ["mkdtemp", "rm"],
-              "features/work-tracking/usage-history/server/usage/antigravity.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/work-tracking/usage-history/server/usage/cursor.test.ts": ["mkdtemp"],
-              "features/work-tracking/usage-history/server/usage/opencode.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/work-tracking/usage-history/server/usage/rates.test.ts": ["mkdtemp", "rm"],
-              "features/work-tracking/usage-history/server/usage/service.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/work-tracking/usage-history/server/usage/transcripts.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/work-tracking/workspace-board/local-tasks.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/work-tracking/workspace-board/service.test.ts": ["mkdtempSync", "rmSync"],
               "features/workspaces/file-observer-limits/limits.test.ts": ["mkdtemp", "rm"],
               "features/workspaces/file-observer-limits/pending-events.test.ts": ["mkdtemp", "rm"],
               "features/workspaces/git-history/git-tree.test.ts": ["mkdtempSync", "rmSync"],
