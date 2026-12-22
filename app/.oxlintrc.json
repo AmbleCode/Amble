@@ -425,7 +425,6 @@
                 "rmSync"
               ],
               "server/speech/providers/local/sherpa/sherpa-tts.test.ts": ["mkdtempSync", "rmSync"],
-              "server/test-utils/paseo-daemon.test.ts": ["mkdtemp", "rm"],
               "server/utils/diff-highlighter.test.ts": ["mkdtempSync", "rmSync"],
               "server/workspace-archive-service.test.ts": ["mkdtempSync", "rmSync"],
               "server/workspace-archive-undo.e2e.test.ts": ["mkdtempSync"],
