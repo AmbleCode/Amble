@@ -371,7 +371,6 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
 6f15eba4c70563cba1d666406dd0455be4ac56eb4b0e67b4c68efbb828a9f8e5  app/packages/app/e2e/support/recovery-app.tsx
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js
-94170dc43f6bff621d94ded38cfaa4ec07e1e483157cb53dbde4066f8015da5a  app/packages/app/gpui/README.md
 cce31c538d8f48bf5d1c92bef5f0a1a5c3fd5264bbe7df37d601430f036f437a  app/packages/app/maestro/.gitignore
 b3a0f5ecd3788b4b66756355fac17e2b7632473306131f2e13a924afb6556893  app/packages/app/maestro/README.md
 8cbf2020590be40f1eb147feddd89df0bcea8a383585f276fd72b7455b581082  app/packages/app/maestro/command-autocomplete.yaml
@@ -1259,8 +1258,6 @@ b8a396a9c9e5952380f46403c179a7266b5e358880566d5a31394f5827ec5605  app/packages/a
 83a583f2ca08916a0dbe3d071b3b3917ef855d2fc802d7a005269206214bb786  app/packages/app/src/composer/native-pasted-image.test.ts
 7ebc103788e1cc89dec6cc71a2289854d0f3a7520567236d27a62426e0bc6fe4  app/packages/app/src/composer/native-pasted-image.ts
 3b236ab445cc22d5bfb994ae0a590cab216b512c35c23d667b0312c6c78d08f9  app/packages/app/src/composer/pasted-text.browser.test.ts
-c489529af65564069b812be9fa56ff4cadd5080d9ec714762fcd37d1cd844601  app/packages/app/src/composer/pasted-text.ts
-af9ce156e7290433ee63c7c122ab16993544fb3accd30510e76ae8a5c32b80b6  app/packages/app/src/composer/pasted-text.web.ts
 dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/app/src/composer/provider-switch/index.ts
 847bd05f36f04c509f3b7de23e5b4c5193757a82288beb2ce6b9f299cfcf48a3  app/packages/app/src/composer/provider-switch/provider-switch.test.ts
 4c6110a9e10200d0d148e0385832ce33013a096d56a1312ef0b0174a2f1c1abc  app/packages/app/src/composer/provider-switch/store.test.ts
@@ -2943,7 +2940,6 @@ e4a8753562fd83209bac909490dc57ddf616bc85a0e1771d57ad264b32f5df55  app/packages/p
 0fb34ef27bf456ee5880fc4fbf7d66a945ab41c2fd69bffd74a3a890b31904e9  app/packages/plugin/tsconfig.examples.json
 edc341b9f0d1033790b6d171409f281098c30dc43c8de8b07af7a677d5a61508  app/packages/plugin/tsconfig.json
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/protocol/LICENSE
-0634430babe370e9a592108e05105ab0b6a99e8be6510fdfb2fb839e197785a8  app/packages/protocol/scripts/compile-validation-aot.mjs
 568e5e6f852bdbf354e070588e30f5e8a2ad5def9b17d55cfc23e54ba589a245  app/packages/protocol/scripts/watch-validation-aot.mjs
 e641ef28f724978c1a81a6fe70952c369f052703862add0c15cc88fb8a74ec82  app/packages/protocol/src/addresses.ts
 79a11ac7b7d3f0ef9a1991bd570428d9ba89ad9eb2a62b30d73e5df3a6d1fb9f  app/packages/protocol/src/agent-feature-schemas.test.ts
@@ -3047,7 +3043,6 @@ a946986dbc20cb46f17b7e76fd4fde22d5098f9556a1aa7c69a31d95704b0671  app/packages/p
 844641bc1f1559d1e205831f733402e56370ed402bc379baadd9046e6831f60a  app/packages/protocol/src/websocket-message-limit.ts
 ec8d8fee223a7cfb8da77846b8a4c1537989037863cc7913f1b5050cfd562875  app/packages/protocol/src/workspace-labels.ts
 aed48f67c4a205421bd9c5c72f8be75036665fb2d60a9a2fde0fdae0e6d963a1  app/packages/protocol/tests/fixtures/plugin-overview.json
-3462b61e27b638b2cfd4263cf7a828b594b88603eddb6dd82262308ba0edcc85  app/packages/protocol/tests/published-declarations.test.ts
 9b5dfc9e317ebd89e77f951036916efc3fb195f87dc68357e9c54bce97be3d98  app/packages/react-native-enriched-markdown/.gitignore
 b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57  app/packages/react-native-enriched-markdown/COPY-ICON-LICENSE
 42430f8ede032f5a42494728ada2712e1f2794d1c8b2e4b3d24551a12b06badf  app/packages/react-native-enriched-markdown/LICENSE
@@ -3995,8 +3990,6 @@ f8dbe0fdb7839b1e8f619be0143e33e35fe86a6e9b8514b4aef26f988ffaad89  app/packages/s
 72170df3c79bc7a3bd00ae417a1ff29aae768e1d513cfe7b7c4df4535a4b06b2  app/packages/server/scripts/voice-roundtrip-debug.ts
 e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/server/src/executable-resolution/executable-resolution.probe.test.ts
 3fadf7653da5982d8490e3a55091f8c25bbbde4534c7a07bd0afe910235515b1  app/packages/server/src/executable-resolution/which.d.ts
-38bedd0247b5dd0177cc154bda64bffb5c8040a4bb3968f95afa08623f7c9021  app/packages/server/src/process-launcher/internal/worker-source.ts
-7c574c8a0801f3f76c840516c884181aa6ae9cad579168f94bdda3a728ab57a7  app/packages/server/src/process-launcher/process-launcher.test.ts
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
 8a9a985db19842afca1e375623264d2a7213520790d8d6c70059f771217da3fa  app/packages/server/src/server/agent/agent-metrics.test.ts
@@ -4050,7 +4043,6 @@ ed83046f1f3baa4ce5fbe7a2e6f68c8ba05e3da6b43a2cffee53832f0bd3f09e  app/packages/s
 c54570dac05b9c478b48f3ea1487fec40db80efdafff36ab02d5a0ddb63d7966  app/packages/server/src/server/agent/providers/claude/agent.background-subagent.test.ts
 cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/server/src/server/agent/providers/claude/agent.context-switch.real.e2e.test.ts
 bc13cc16cbfb430fb758d6758d5fff1c7422d549210186bbe5a102c891ecc679  app/packages/server/src/server/agent/providers/claude/agent.context-usage.local.e2e.test.ts
-b2d33d2c63150ed297bf77a4b14101b3f6ca0bcafae66d2529cf591f784a213e  app/packages/server/src/server/agent/providers/claude/agent.context-window.test.ts
 b15ccc44c0cfe2df57bb192f3cc47972d7e701fce779296c05ccffd3f1e77a2d  app/packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts
 195144b652c4bbca1cc5682ee081ef4f57d47db792e4e416c5b1f618a7aececc  app/packages/server/src/server/agent/providers/claude/agent.history.test.ts
 a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts
@@ -4223,8 +4215,6 @@ cff0a5281281c60eb361978939c12b7ab27dadece67f54f0fe8b5fba19708775  app/packages/s
 9ef8d4c83f22bb2aba6a6f37339c2c68813c82c666ac3fa7feff0b32871ad856  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-streamed-text-memory.ts
 ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-timeline.ts
 88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
-70be990fe03be3dcb992a6540e43c4bdcb6eb0f0bb2e36645ebcb4ce4d33a6e6  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts
-09142ed41394d61eda475c00eca302772297abcdcd1124b7c681f3941fcbe574  app/packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
 470c922169012951834858c84838ec7f30acdb469824207e1d90c3834c35b0f7  app/packages/server/src/server/agent/providers/opencode/v2/external-server.test.ts
 a1f46603b78d1d38bbc87df4da542cf5bdbcba64ee0c0d803576da1e84ab8ba5  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
@@ -4378,7 +4368,6 @@ d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/s
 539ff8aaefc9ce3bb4efeb3702c8b1637818100d9ed3528b71c08a6eb1b57986  app/packages/server/src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts
 e21e964858e51fb9b6c800f917b746d5c76dd531e180802d34eb96cc3b27ceec  app/packages/server/src/server/daemon-e2e/daemon-shutdown.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
-b2ac3a0ba8d36e4c9d4a1595becec5eb40e4453d709918c4997821cfe1444e42  app/packages/server/src/server/daemon-e2e/frame-compression.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
 410edf7886b6a07eed131ae57b0b30584fd5dda827b0f5696b168d260d18dc0f  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
 f3e73c071879465e8e004b154024f7351dd2377ea93d3753c53d9ac30f7ee1a9  app/packages/server/src/server/daemon-e2e/hoplite-fixture.cjs
@@ -5012,18 +5001,11 @@ dbc6693c6d6f98dadc7586351021da80b4f851141b047d4759df61538182df6e  app/scripts/de
 83532a6181c171ee86e262fb9819892b6822b029c9bd480529074afceca5312d  app/scripts/emit-release-env.mjs
 82b3d96e970cc50122126c32179769c82f2626dea15fbd1f7265a54cd7ef934a  app/scripts/fix-lockfile.mjs
 c5f07d4fa232a934ce13bdae1c47ee556ba167999b0189e830ba9f814c970a3b  app/scripts/github-release.mjs
-61288ed6d81a3f521d20298e4751659754fb87f7bb1d6c4c7a64c10251d8d5c6  app/scripts/gpui-nightly-publish.mjs
-8a5388fd735012b9d9dc63cd594e11584b36e82f8ea5605115919955edb0eef5  app/scripts/gpui-nightly-publish.test.mjs
 133cb66e4824087db3f2a3afc2d6bb22ae016bb0fe40d361d3d55474dd41fd1d  app/scripts/is-main-module.mjs
 68ca57ee9d4045f4ca5ca0080c4773ada8d5a69c7768baada26115f1dc476ffe  app/scripts/is-main-module.test.mjs
 c19c5b4c40d5abac38122d63cd72a5a11a9ea6a9fd0df60d404938a0b515332b  app/scripts/macos-xcrun-retry.sh
 1a9e0904b9ba8c0814e712e22d77aa04509589dd42a50ebe0c300c81da3147de  app/scripts/merge-mac-manifest.mjs
 99cb82f165e61491634265c3c807c4e7e533665902abcabceb4651998d97cd6e  app/scripts/merge-mac-manifest.test.mjs
-27405bd6962470b06a2208ebe2df18915434cf4b3d23d007b6c45be3ca88b297  app/scripts/nightly-cli-utils.mjs
-3403c54cc1645d24e9e9b7428a09417e9a334946aa7ede3e7fb0ae238afcf78b  app/scripts/nightly-publish.mjs
-901d52e3c36c594560088161320eefa91ff9cb208e7be743cdb4ab49e36888f4  app/scripts/nightly-publish.test.mjs
-f49ce95acfa7e8b97cffe546cd59100f62cfd020f4db3e75c494bbd9aaf37af9  app/scripts/nightly-release.mjs
-42ed2cfc1f329de912569b06dc23a0d707e25e1f17c9a5de121d9f65ce9c9d85  app/scripts/nightly-release.test.mjs
 fb62ce23b694383d99c57bd84925a100e2dfedc6d69f5132071f9fb3186dab03  app/scripts/npm-retry.mjs
 384eb3352a80e2c7c3756de15016fc8ac49e22c7a6158c13d727e3567d0aee14  app/scripts/oxlint/paseo-plugin.mjs
 38b900b2af4cdd86adfd097a9ef94df727b3b90d5c04eff7e9140f502002a150  app/scripts/oxlint/paseo-plugin.test.mjs
@@ -5037,7 +5019,6 @@ ad2b4d5540cc0ea94f1ee927375ffb8604135c8e9a218f18f0e9c1f1c7782f42  app/scripts/pu
 adfd7d5bccc19d8236c4df50c618fcbb4adffe346f91f41d25187e1745430cb2  app/scripts/push-current-release-tag.test.mjs
 982b544df046314b0ade9498275f0b22046b2856c1c46c4bacf60578df016140  app/scripts/reconcile-release.mjs
 9c2fda4536bbf8af1959730628bc295d9c41605c67eb1c223d259c7743043389  app/scripts/reconcile-release.test.mjs
-0925a8b8b457d04a52c4d4302e4b74d911fb319266f12a2e267d4f5a576ca566  app/scripts/release-triggers.test.mjs
 070d9e05ab6e05d048348a7b28be8e53142e81504e816e845519cf493d230f19  app/scripts/release-version-utils.mjs
 1f2bba97d9dc03410140211f2ab4bd302b07fdb7882ef5c88c9f624a234fb634  app/scripts/release-version-utils.test.mjs
 50998b0f4d0e7b0581c3b9f1b5c88ac93578ee24932a4cf3b9f4068f096b0ae5  app/scripts/seed-dev-home.mjs

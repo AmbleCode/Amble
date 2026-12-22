@@ -28,11 +28,11 @@ screen does not match it yet, the screen moves toward this file; the file does n
 
 Bots has three places. Put new things where they belong instead of adding a fourth.
 
-| Place         | What it holds                                   | Wide window                             | Compact                                   |
-| ------------- | ----------------------------------------------- | --------------------------------------- | ----------------------------------------- |
-| **List**      | Bots, their chats, search, New bot              | The Bot selector beside the app sidebar | The Bots tab                              |
-| **Chat**      | One conversation with one Bot or a room of Bots | The main pane                           | Pushed full screen                        |
-| **Bot panel** | Everything about one Bot                        | The right pane beside the chat          | A sheet, or swipe right-to-left in a chat |
+| Place         | What it holds                                   | Wide window                             | Compact                                      |
+| ------------- | ----------------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| **List**      | Bots, their chats, search, New bot              | The Bot selector beside the app sidebar | The Bots tab                                 |
+| **Chat**      | One conversation with one Bot or a room of Bots | The main pane                           | Pushed full screen                           |
+| **Bot panel** | Everything about one Bot                        | The right pane beside the chat          | A drawer from the right that follows a swipe |
 
 - **Home** is the list's landing state, one centred column (§5). Beside the selector it takes the
   chat's place; on a phone it is the Bots tab. It is not a fourth place.
