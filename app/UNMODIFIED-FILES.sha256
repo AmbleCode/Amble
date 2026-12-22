@@ -1259,8 +1259,6 @@ b8a396a9c9e5952380f46403c179a7266b5e358880566d5a31394f5827ec5605  app/packages/a
 83a583f2ca08916a0dbe3d071b3b3917ef855d2fc802d7a005269206214bb786  app/packages/app/src/composer/native-pasted-image.test.ts
 7ebc103788e1cc89dec6cc71a2289854d0f3a7520567236d27a62426e0bc6fe4  app/packages/app/src/composer/native-pasted-image.ts
 3b236ab445cc22d5bfb994ae0a590cab216b512c35c23d667b0312c6c78d08f9  app/packages/app/src/composer/pasted-text.browser.test.ts
-c489529af65564069b812be9fa56ff4cadd5080d9ec714762fcd37d1cd844601  app/packages/app/src/composer/pasted-text.ts
-af9ce156e7290433ee63c7c122ab16993544fb3accd30510e76ae8a5c32b80b6  app/packages/app/src/composer/pasted-text.web.ts
 dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/app/src/composer/provider-switch/index.ts
 847bd05f36f04c509f3b7de23e5b4c5193757a82288beb2ce6b9f299cfcf48a3  app/packages/app/src/composer/provider-switch/provider-switch.test.ts
 4c6110a9e10200d0d148e0385832ce33013a096d56a1312ef0b0174a2f1c1abc  app/packages/app/src/composer/provider-switch/store.test.ts
@@ -4101,10 +4099,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 934756b2a77f89ee687fa6cabd57ca09020e2c8996312892160f102d8a54fa7c  app/packages/server/src/server/agent/providers/claude/feature-definitions.ts
 26745cc36078552c8afa8b6ada88174f5ba4ceb0a4aec52141240b14fa1ac0e5  app/packages/server/src/server/agent/providers/claude/import-descriptor-scheduler.ts
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
-beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
-f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
-7903bf02587f220d1718b676c651e308bb6c650d5bcca07e60ac9d49e459672e  app/packages/server/src/server/agent/providers/claude/models.test.ts
-c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
 405e68c19b297f86bbddcc29a0b67c959a562defcb9e0fc088a94502c892d96c  app/packages/server/src/server/agent/providers/claude/options.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
 1f9464e9940d0836e3deef790f5ef15eb76d18374a53624cd605e50abc750db4  app/packages/server/src/server/agent/providers/claude/partial-json.ts

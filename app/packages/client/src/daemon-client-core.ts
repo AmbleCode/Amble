@@ -1192,6 +1192,7 @@ export interface UpdateScheduleOptions {
   maxRuns?: number | null;
   expiresAt?: string | null;
   requestId?: string;
+  checkInAnswered?: boolean;
 }
 export interface RenameBranchInput {
   cwd: string;
@@ -8841,6 +8842,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(options.briefLeftOut !== undefined ? { briefLeftOut: options.briefLeftOut } : {}),
         ...(options.maxRuns !== undefined ? { maxRuns: options.maxRuns } : {}),
         ...(options.expiresAt !== undefined ? { expiresAt: options.expiresAt } : {}),
+        ...(options.checkInAnswered ? { checkInAnswered: true } : {}),
       },
       responseType: "schedule/update/response",
     });
