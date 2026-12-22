@@ -65,7 +65,6 @@ c713d09019240cab2dce79d81baa7639fbaad311ac8c0737f688161ccbf90806  app/packages/a
 ed69651d135699b59eb7a70dba3b364ac386fc3e1d806282ed25445433bdfbbb  app/packages/app/e2e/browser/codex-plan-approval.spec.ts
 f7dd6ba60c758639e2eb7caae7aade5d069f856c72dcc54868d13bf3b32d093b  app/packages/app/e2e/browser/command-center-agent-controls.spec.ts
 991bea2dfb9e661cce0046e72da4428e3f2352b4c1fed0afe217f33b329a07ee  app/packages/app/e2e/browser/command-center-grouping.spec.ts
-def54da610aeeef41670761ff2a150b3b913868da1a15e683575ca8c9b8e4c3d  app/packages/app/e2e/browser/command-center-scroll.spec.ts
 1f215467bb480f2f3ca627c360a1074026ada72b4d048b0051ffa0d219afe6ff  app/packages/app/e2e/browser/command-center-workspace-actions.spec.ts
 7a8e3292050676e8d619089418f08c06424c4b053064cd8bac48dec7fb608fc2  app/packages/app/e2e/browser/compact-git-actions-menu.spec.ts
 83f8748b7979b244eaa47904ba2a09e5421fa082b21d6a4e4991eae9062c19bf  app/packages/app/e2e/browser/compact-workspace-header.spec.ts
@@ -309,7 +308,6 @@ ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/a
 08e0678f4d169616d1575d476462a8fb79290997e461dbcb7c5ff31430c38c07  app/packages/app/e2e/support/helpers/claude-workflow.ts
 5d8d72acaf89191df78d1d4cc1cfb22c22d1d80612f46711f1b7189ea8b49bd4  app/packages/app/e2e/support/helpers/command-center-agent-controls.ts
 9447431f3c2b3a407127db004ca098eff30dceb9c0283eea3e17683cc7b41bb1  app/packages/app/e2e/support/helpers/command-center-file-search.ts
-067813037598dd126b0dc58a1aae8ce46ce66a20369745bd2cd5eb6bb231d06f  app/packages/app/e2e/support/helpers/command-center-performance.ts
 0d27cbfb347bea604750f98ad220089483f34f84689b5d31467d71500768df30  app/packages/app/e2e/support/helpers/command-center-workspace-actions.ts
 2881c0167ceacd4177a7a3b104b1988ce5af0e595bbabdd60920e891305291ef  app/packages/app/e2e/support/helpers/compact-workspace-scripts.ts
 bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/app/e2e/support/helpers/composer-control-density.ts

@@ -115,6 +115,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/codex-speed.spec.ts`
 - `packages/app/e2e/browser/command-center-archive-directory-workspace.spec.ts`
 - `packages/app/e2e/browser/command-center-file-search.spec.ts`
+- `packages/app/e2e/browser/command-center-scroll.spec.ts`
 - `packages/app/e2e/browser/command-center-workspace-management.spec.ts`
 - `packages/app/e2e/browser/command-center-workspaces.spec.ts`
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
@@ -250,6 +251,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
 - `packages/app/e2e/support/helpers/codex-workspace-restore.ts`
+- `packages/app/e2e/support/helpers/command-center-performance.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
