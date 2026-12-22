@@ -169,6 +169,14 @@ describe("current -> previous release", () => {
     // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
     "native.preview.control.request":
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
+    // COMPAT(nativeClipboardSync): PNG writes and the `sync`/`images`/`auto` fields are sent only
+    // when the session negotiated nativeClipboardSync (app whole-desktop/viewer.web.tsx); the host
+    // refuses them otherwise (server whole-desktop/service.ts nativeClipboard). The engine reply
+    // carries image/concealed/empty only for those sync reads.
+    "stream.desktop.clipboard.write.request":
+      "COMPAT(nativeClipboardSync): viewer.web.tsx needs session.nativeClipboardSync; service.ts nativeClipboard refuses extras without it",
+    "stream.engine.clipboard.response":
+      "COMPAT(nativeClipboardSync): image, concealed and empty results answer only sync reads, which need the capability",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -262,6 +270,12 @@ describe("current -> previous release", () => {
     // which a 0.2.3 client cannot send.
     "native.preview.control.response":
       "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
+    // COMPAT(nativeClipboardSync): the image, concealed and empty results answer only sync reads,
+    // which are sent only after the host advertised nativeClipboardSync.
+    "stream.desktop.clipboard.read.response":
+      "COMPAT(nativeClipboardSync): image/concealed/empty answer only sync reads, which need the capability",
+    "stream.desktop.clipboard.write.response":
+      "COMPAT(nativeClipboardSync): shares the result schema; the new results answer only sync reads",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
