@@ -79,6 +79,8 @@ test("all viewing choices survive a device restart and stay isolated by host", a
     captureSystemShortcuts: true,
     swapMouseButtons: true,
     reverseScrolling: true,
+    capturedMouse: true,
+    sendPenTouch: true,
     showStats: true,
     showCompactStats: false,
     showKeyboardTools: true,
@@ -121,8 +123,14 @@ test("existing quality-only storage upgrades without losing saved video limits",
 
 test("existing viewing records retain choices and default new input options off", async () => {
   const storage = memory();
-  const { captureSystemShortcuts, swapMouseButtons, reverseScrolling, ...old } =
-    DEFAULT_DESKTOP_VIEWING;
+  const {
+    captureSystemShortcuts,
+    swapMouseButtons,
+    reverseScrolling,
+    capturedMouse,
+    sendPenTouch,
+    ...old
+  } = DEFAULT_DESKTOP_VIEWING;
   storage.data.set(
     "amble-desktop-quality-v1",
     JSON.stringify({
@@ -137,5 +145,7 @@ test("existing viewing records retain choices and default new input options off"
     zoom: 2,
     pointerMode: "trackpad",
   });
-  expect(captureSystemShortcuts || swapMouseButtons || reverseScrolling).toBe(false);
+  expect(
+    captureSystemShortcuts || swapMouseButtons || reverseScrolling || capturedMouse || sendPenTouch,
+  ).toBe(false);
 });

@@ -3,6 +3,7 @@ import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,6 +62,7 @@ export const esLocalePorted = {
   talkControl: talkControlResources["es"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["es"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["es"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],
   botsHandoffCard: botsHandoffCardResources["es"],
   botsHandoffRules: botsHandoffRulesResources["es"],

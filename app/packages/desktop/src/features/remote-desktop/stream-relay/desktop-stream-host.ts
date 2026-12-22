@@ -1,3 +1,4 @@
+import os from "node:os";
 import { clipboard, desktopCapturer, systemPreferences } from "electron";
 import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
@@ -13,9 +14,9 @@ import {
   type CaptureInputSink,
 } from "./capture-window.js";
 import { createElectronCaptureWindowFactory } from "./electron-capture-window.js";
-import { createWindowsInputSink } from "./input-windows.js";
+import { createWindowsInputSink, windowsPointerModes } from "./input-windows.js";
 import { createWindowsWindowSizeController } from "./window-size-windows.js";
-import { createMacInputSink } from "./input-macos.js";
+import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
@@ -102,6 +103,12 @@ function hostCapabilities(
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
     capabilities.directInput = true;
+  // COMPAT(pointerModes): advertised only with native input and the direct channel that carries it.
+  if (nativeInputAllowed && platform === "win32")
+    capabilities.pointerModes = windowsPointerModes(os.release());
+  else if (nativeInputAllowed && platform === "darwin")
+    capabilities.pointerModes = [...MAC_POINTER_MODES];
+  else delete capabilities.pointerModes;
   return capabilities;
 }
 

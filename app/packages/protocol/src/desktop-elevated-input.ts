@@ -52,6 +52,9 @@ export function elevatedInputCommand(event: StreamInputEvent): Record<string, un
       const dy = clampNotches(event.dy);
       return dx === 0 && dy === 0 ? null : { kind: "wheel", dx, dy };
     }
+    // Relative mouse, pen and touch stay on ordinary input: the elevated service has no shape for them.
+    default:
+      return null;
   }
 }
 

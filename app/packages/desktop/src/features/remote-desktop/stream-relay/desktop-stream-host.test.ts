@@ -87,6 +87,22 @@ describe("desktop stream host composition", () => {
       await host.close();
     }
   });
+  test("pointer modes follow the platform and are withheld without native input", async () => {
+    const { registry } = rig();
+    const modes = async (platform: NodeJS.Platform, nativeInputAllowed: boolean) => {
+      const host = createDesktopStreamHost({ registry, platform, nativeInputAllowed });
+      try {
+        return host.engine.getCapabilities().pointerModes;
+      } finally {
+        await host.close();
+      }
+    };
+    expect(await modes("darwin", true)).toEqual(["relative"]);
+    expect(await modes("win32", true)).toContain("relative");
+    expect(await modes("linux", true)).toBeUndefined();
+    expect(await modes("win32", false)).toBeUndefined();
+    expect(await modes("darwin", false)).toBeUndefined();
+  });
   test("only supported OS adapters advertise optional committed text", async () => {
     const { registry } = rig();
     const host = createDesktopStreamHost({ registry });

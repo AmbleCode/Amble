@@ -3,6 +3,7 @@ import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,6 +62,7 @@ export const jaLocalePorted = {
   talkControl: talkControlResources["ja"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ja"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ja"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ja"],
   botsApprovalCard: botsApprovalCardResources["ja"],
   botsHandoffCard: botsHandoffCardResources["ja"],
   botsHandoffRules: botsHandoffRulesResources["ja"],
