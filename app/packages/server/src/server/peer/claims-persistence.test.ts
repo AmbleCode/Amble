@@ -1,20 +1,20 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { PeerClaim } from "@getpaseo/protocol/peer-coordination";
 import { loadPeerClaims, savePeerClaims } from "./claims-persistence.js";
 import { createPeerRuntime } from "./runtime.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 function claimsFile(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-peer-claims-"));
+  const dir = createTempDirSync("paseo-peer-claims-", { cleanup: "manual" });
   tempDirs.push(dir);
   return path.join(dir, "peer-claims.json");
 }
 
 afterEach(() => {
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) removeTempDirSync(dir);
 });
 
 const repoKey = { host: "github.com", owner: "o", name: "r" };

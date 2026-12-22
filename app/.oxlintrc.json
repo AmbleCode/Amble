@@ -347,8 +347,6 @@
               "server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
               "server/local-credential.test.ts": ["rmSync"],
-              "server/peer/claims-persistence.test.ts": ["mkdtempSync", "rmSync"],
-              "server/peer/connection-persistence.test.ts": ["mkdtempSync", "rmSync"],
               "server/plugins/agent-tools-lifecycle.test.ts": ["mkdtemp", "rm"],
               "server/plugins/amble-design.e2e.test.ts": ["mkdtemp", "rm"],
               "server/plugins/builtin/addons.test.ts": ["mkdtempSync"],
