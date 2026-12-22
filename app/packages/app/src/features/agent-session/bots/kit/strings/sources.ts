@@ -559,6 +559,9 @@ export const SOURCES = [
   "Prepares a short briefing before a meeting so you walk in ready.",
   "Drafts a clear status update from the work you have shared.",
   "Researches a question across sources and returns cited findings.",
+  "{0}: keywords",
+  "Only when the first message has one. Blank: always.",
+  "Save keywords",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];
