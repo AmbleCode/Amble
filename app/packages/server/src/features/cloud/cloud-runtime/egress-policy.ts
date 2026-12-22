@@ -302,7 +302,7 @@ export function renderOpenNftRuleset(input: { uid: number }): string {
     ${user} limit rate over ${rate.megabytesPerSecond} mbytes/second burst ${rate.megabytesBurst} mbytes drop
     ${user} tcp dport 22 ct state new limit rate over ${rate.sshPerMinute}/minute burst ${rate.sshBurst} packets reject with tcp reset
     ${user} ct state new limit rate over ${rate.connectionsPerSecond}/second burst ${rate.connectionsBurst} packets drop
-    ${user} meta l4proto { icmp, ipv6-icmp } limit rate over ${rate.icmpPerSecond}/second drop
+    ${user} meta l4proto { icmp, icmpv6 } limit rate over ${rate.icmpPerSecond}/second drop
     ${user} ct state established,related accept
     ${user} ip daddr @blocked4 reject
     ${user} ip6 daddr @blocked6 reject
