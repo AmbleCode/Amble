@@ -110,7 +110,11 @@ export function registerElevatedViewerIpc(options: RegisterElevatedViewerIpcOpti
 
   ipcMain.handle(ELEVATED_VIEWER_COMMANDS.pinGet, async (event, computerId: unknown) => {
     trusted(event);
-    if (typeof computerId !== "string" || computerId.length < 1 || computerId.length > MAX_COMPUTER_ID)
+    if (
+      typeof computerId !== "string" ||
+      computerId.length < 1 ||
+      computerId.length > MAX_COMPUTER_ID
+    )
       throw new Error("ELEVATED_VIEWER_BAD_COMPUTER");
     return await options.pins.get(computerId);
   });

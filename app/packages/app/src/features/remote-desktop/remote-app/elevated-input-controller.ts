@@ -214,7 +214,11 @@ export function createElevatedInputController(
 
   const link: ElevatedFrameLink = {
     send: (frame) => {
-      if (!options.transport.send(encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame)))))
+      if (
+        !options.transport.send(
+          encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame))),
+        )
+      )
         throw new Error("channel closed");
     },
     receive: () => {
@@ -325,7 +329,11 @@ export function createElevatedInputController(
         if (mine !== generation) return false;
         const frame = await current.sealInput(plaintext);
         if (mine !== generation) return false;
-        if (!options.transport.send(encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame)))))
+        if (
+          !options.transport.send(
+            encodeElevatedMessage(elevatedFrameMessage(encodeElevatedPipeFrame(frame))),
+          )
+        )
           throw new Error("channel closed");
         return true;
       })
@@ -344,7 +352,10 @@ export function createElevatedInputController(
     inbox = [];
     sawRefusal = undefined;
     set({ phase: "opening" });
-    if (hostLacksElevated || !options.transport.send(encodeElevatedMessage({ type: "elevated-open" }))) {
+    if (
+      hostLacksElevated ||
+      !options.transport.send(encodeElevatedMessage({ type: "elevated-open" }))
+    ) {
       flushHeldToOrdinary();
       retryAt = now() + retryAfterMs;
       set({ phase: "unavailable", reason: hostLacksElevated ? "host-absent" : "channel-closed" });

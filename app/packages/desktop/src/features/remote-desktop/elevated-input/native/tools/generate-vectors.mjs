@@ -70,7 +70,14 @@ for (const [direction, counter, text] of samples) {
   const hand = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()]);
   if (Buffer.compare(hand, Buffer.from(sealed)) !== 0)
     throw new Error("session key does not match the reference");
-  sealedCases.push({ direction, counter, text, nonce: hex(nonce), aad: aad.toString(), sealed: hex(sealed) });
+  sealedCases.push({
+    direction,
+    counter,
+    text,
+    nonce: hex(nonce),
+    aad: aad.toString(),
+    sealed: hex(sealed),
+  });
 }
 
 const code = await crypto.enrollmentCodeFor(deviceKey.pub, serviceKey.pub);

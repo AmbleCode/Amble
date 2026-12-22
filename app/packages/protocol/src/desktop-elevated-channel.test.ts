@@ -27,7 +27,18 @@ describe("elevated channel base64", () => {
   });
 
   test("rejects padding errors, stray characters, whitespace and non canonical text", () => {
-    for (const bad of ["", "A", "AAA", "AA=A", "AA==AA==", "AA A", "AB==", "A===", "%%%%", "AAAA\n"])
+    for (const bad of [
+      "",
+      "A",
+      "AAA",
+      "AA=A",
+      "AA==AA==",
+      "AA A",
+      "AB==",
+      "A===",
+      "%%%%",
+      "AAAA\n",
+    ])
       expect(decodeElevatedBase64(bad)).toBeNull();
   });
 
@@ -95,9 +106,7 @@ describe("elevated channel messages", () => {
     }
     expect(parseElevatedViewerMessage(undefined)).toBeNull();
     expect(parseElevatedViewerMessage({ type: "elevated-open" })).toBeNull();
-    expect(
-      parseElevatedHostMessage('{"type":"elevated-end","reason":"because"}'),
-    ).toBeNull();
+    expect(parseElevatedHostMessage('{"type":"elevated-end","reason":"because"}')).toBeNull();
   });
 
   test("backward compatibility: existing parsers ignore every elevated message", () => {

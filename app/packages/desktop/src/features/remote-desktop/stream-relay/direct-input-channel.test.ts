@@ -337,9 +337,7 @@ describe("capture pipeline elevated input", () => {
       sourceId: "display",
       encoder: "software",
       grant,
-      ...(directInput
-        ? { directInput, onInput: () => {}, onElevated, onElevatedEnd }
-        : {}),
+      ...(directInput ? { directInput, onInput: () => {}, onElevated, onElevatedEnd } : {}),
       onEnded: () => {},
       onSignal: () => {},
     });

@@ -150,11 +150,15 @@ describe("elevated viewer key IPC", () => {
         "BAD_KEY",
       );
     for (const id of ["", "x".repeat(201), 5, null])
-      await expect(call(ELEVATED_VIEWER_COMMANDS.pinGet, win(1), id)).rejects.toThrow("BAD_COMPUTER");
-    await expect(call(ELEVATED_VIEWER_COMMANDS.pinSet, win(1), "c", new Uint8Array(65))).rejects.toThrow(
+      await expect(call(ELEVATED_VIEWER_COMMANDS.pinGet, win(1), id)).rejects.toThrow(
+        "BAD_COMPUTER",
+      );
+    await expect(
+      call(ELEVATED_VIEWER_COMMANDS.pinSet, win(1), "c", new Uint8Array(65)),
+    ).rejects.toThrow("BAD_PIN");
+    await expect(call(ELEVATED_VIEWER_COMMANDS.pinSet, win(1), "", point(1))).rejects.toThrow(
       "BAD_PIN",
     );
-    await expect(call(ELEVATED_VIEWER_COMMANDS.pinSet, win(1), "", point(1))).rejects.toThrow("BAD_PIN");
   });
 
   test("pins round trip and closing removes every handler", async () => {

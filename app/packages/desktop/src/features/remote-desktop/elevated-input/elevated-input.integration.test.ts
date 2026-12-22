@@ -182,7 +182,9 @@ async function startFakeService(options: {
           "deriveBits",
         ]);
         ephemeral = pair.privateKey;
-        const serviceEphemeral = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+        const serviceEphemeral = new Uint8Array(
+          await crypto.subtle.exportKey("raw", pair.publicKey),
+        );
         const challenge = new Uint8Array(randomBytes(32));
         values = {
           deviceKey,
@@ -191,7 +193,11 @@ async function startFakeService(options: {
           serviceEphemeral,
           challenge,
         };
-        const serviceSignature = await signElevatedTranscript(identity.privateKey, "service", values);
+        const serviceSignature = await signElevatedTranscript(
+          identity.privateKey,
+          "service",
+          values,
+        );
         phase = "proof";
         send({
           type: "hello-service",
@@ -205,7 +211,8 @@ async function startFakeService(options: {
     };
     const onProof = async (frame: ElevatedPipeFrame) => {
       {
-        if (frame.type !== "device-proof" || !values || !ephemeral) return refuse("malformed", "not-proof");
+        if (frame.type !== "device-proof" || !values || !ephemeral)
+          return refuse("malformed", "not-proof");
         // Verified against the granted key before any session key exists.
         if (!(await verifyElevatedTranscript(deviceKey, "device", values, frame.deviceSignature)))
           return refuse("bad-signature", "bad-signature");
@@ -255,7 +262,8 @@ async function startFakeService(options: {
       } catch {
         return cut("bad-framing");
       }
-      for (const frame of frames) chain = chain.then(() => onFrame(frame)).catch(() => cut("error"));
+      for (const frame of frames)
+        chain = chain.then(() => onFrame(frame)).catch(() => cut("error"));
     });
   };
 
@@ -387,7 +395,6 @@ async function startHost(options: {
     },
   };
 }
-
 
 // ---------------------------------------------------------------------------
 // The viewer: the real controller on an in-memory copy of the direct channel
@@ -543,364 +550,365 @@ const move: StreamInputEvent = { kind: "pointer", x: 4000, y: 9000, space: "norm
 
 // ---------------------------------------------------------------------------
 
-  test("security-prompts level delivers a click, key, text and wheel to a credential prompt", async () => {
-    const { service, viewer, host } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(move);
-    viewer.offer(click(true));
-    viewer.offer(click(false));
-    await until(() => viewer.controller.status().phase === "ready", "ready");
-    viewer.offer({ kind: "key", key: "Escape", code: "Escape", down: true });
-    viewer.offer({ kind: "key", key: "Escape", code: "Escape", down: false });
-    viewer.offer({ kind: "text", text: "1234" });
-    viewer.offer({ kind: "scroll", dx: 0, dy: 3 });
-    await until(() => service.delivered.length === 6, "six delivered events");
-    expect(service.delivered.map((d) => d.command)).toEqual([
-      { kind: "mouse", action: "down", x: 4000, y: 9000, button: "left", normalized: true },
-      { kind: "mouse", action: "up", x: 4000, y: 9000, button: "left", normalized: true },
-      { kind: "key", key: "Escape", code: "Escape", down: true },
-      { kind: "key", key: "Escape", code: "Escape", down: false },
-      { kind: "text", text: "1234" },
-      { kind: "wheel", dx: 0, dy: 3 },
-    ]);
-    expect(service.delivered.every((d) => d.target === "credential-prompt")).toBe(true);
-    expect(service.delivered.every((d) => d.level === "security-prompts")).toBe(true);
-    expect(service.badPlaintext).toEqual([]);
-    expect(service.dropped).toEqual([]);
-    // The pointer move stayed ordinary input; the sealed events were not sent twice.
-    expect(viewer.ordinary).toEqual([move]);
-    // The host never saw an elevated event as ordinary input.
-    expect(host.applied).toEqual([]);
-  });
+test("security-prompts level delivers a click, key, text and wheel to a credential prompt", async () => {
+  const { service, viewer, host } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(move);
+  viewer.offer(click(true));
+  viewer.offer(click(false));
+  await until(() => viewer.controller.status().phase === "ready", "ready");
+  viewer.offer({ kind: "key", key: "Escape", code: "Escape", down: true });
+  viewer.offer({ kind: "key", key: "Escape", code: "Escape", down: false });
+  viewer.offer({ kind: "text", text: "1234" });
+  viewer.offer({ kind: "scroll", dx: 0, dy: 3 });
+  await until(() => service.delivered.length === 6, "six delivered events");
+  expect(service.delivered.map((d) => d.command)).toEqual([
+    { kind: "mouse", action: "down", x: 4000, y: 9000, button: "left", normalized: true },
+    { kind: "mouse", action: "up", x: 4000, y: 9000, button: "left", normalized: true },
+    { kind: "key", key: "Escape", code: "Escape", down: true },
+    { kind: "key", key: "Escape", code: "Escape", down: false },
+    { kind: "text", text: "1234" },
+    { kind: "wheel", dx: 0, dy: 3 },
+  ]);
+  expect(service.delivered.every((d) => d.target === "credential-prompt")).toBe(true);
+  expect(service.delivered.every((d) => d.level === "security-prompts")).toBe(true);
+  expect(service.badPlaintext).toEqual([]);
+  expect(service.dropped).toEqual([]);
+  // The pointer move stayed ordinary input; the sealed events were not sent twice.
+  expect(viewer.ordinary).toEqual([move]);
+  // The host never saw an elevated event as ordinary input.
+  expect(host.applied).toEqual([]);
+});
 
-  test("outside a protected window the same events stay ordinary and no service session exists", async () => {
-    const { service, viewer } = await world("security-prompts");
-    const events = [move, click(true), click(false), { kind: "text", text: "a" } as const];
-    for (const event of events) viewer.offer(event);
-    await wait(60);
-    expect(viewer.ordinary).toEqual(events);
-    expect(service.connections).toBe(0);
-    expect(viewer.sentToHost).toEqual([]);
-  });
+test("outside a protected window the same events stay ordinary and no service session exists", async () => {
+  const { service, viewer } = await world("security-prompts");
+  const events = [move, click(true), click(false), { kind: "text", text: "a" } as const];
+  for (const event of events) viewer.offer(event);
+  await wait(60);
+  expect(viewer.ordinary).toEqual(events);
+  expect(service.connections).toBe(0);
+  expect(viewer.sentToHost).toEqual([]);
+});
 
-  test("a press sent elevated is released elevated even after the window stops being protected", async () => {
-    const { service, viewer } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "press");
-    viewer.controller.setProtected(false);
-    viewer.offer(click(false));
-    await until(() => service.delivered.length === 2, "release");
-    expect(service.delivered[1]!.command).toMatchObject({ action: "up" });
-    expect(viewer.ordinary).toEqual([]);
-  });
+test("a press sent elevated is released elevated even after the window stops being protected", async () => {
+  const { service, viewer } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "press");
+  viewer.controller.setProtected(false);
+  viewer.offer(click(false));
+  await until(() => service.delivered.length === 2, "release");
+  expect(service.delivered[1]!.command).toMatchObject({ action: "up" });
+  expect(viewer.ordinary).toEqual([]);
+});
 
-  test("a target the saved level does not reach is dropped by the service, not delivered", async () => {
-    const { service, viewer } = await world("security-prompts");
-    service.setTarget("administrator-window");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.dropped.length === 1, "drop");
-    expect(service.delivered).toEqual([]);
-  });
+test("a target the saved level does not reach is dropped by the service, not delivered", async () => {
+  const { service, viewer } = await world("security-prompts");
+  service.setTarget("administrator-window");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.dropped.length === 1, "drop");
+  expect(service.delivered).toEqual([]);
+});
 
-  test("a granted device with no pin is shown the code and pins nothing by itself", async () => {
-    const { service, viewer, devicePublic } = await world("security-prompts", { pinned: false });
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
-    expect(viewer.controller.status().code).toBe(
-      await enrollmentCodeFor(devicePublic, service.identity.publicKey),
-    );
-    expect(await viewer.pins.get("computer")).toBeNull();
-    expect(viewer.ordinary).toEqual([click(true)]);
-    expect(service.delivered).toEqual([]);
-  });
+test("a granted device with no pin is shown the code and pins nothing by itself", async () => {
+  const { service, viewer, devicePublic } = await world("security-prompts", { pinned: false });
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+  expect(viewer.controller.status().code).toBe(
+    await enrollmentCodeFor(devicePublic, service.identity.publicKey),
+  );
+  expect(await viewer.pins.get("computer")).toBeNull();
+  expect(viewer.ordinary).toEqual([click(true)]);
+  expect(service.delivered).toEqual([]);
+});
 
-  test("the same device at standard level is refused and nothing is delivered", async () => {
-    const { service, viewer } = await world("standard");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    viewer.offer(click(false));
-    await until(() => viewer.controller.status().phase === "refused", "refused");
-    expect(viewer.controller.status()).toMatchObject({ phase: "refused", refusal: "not-granted" });
-    expect(service.delivered).toEqual([]);
-    // What was held goes to ordinary input, and nothing more is sent sealed.
-    expect(viewer.ordinary).toEqual([click(true), click(false)]);
-    viewer.offer(click(true));
-    expect(viewer.ordinary.length).toBe(3);
-    await wait(40);
-    expect(service.delivered).toEqual([]);
-  });
+test("the same device at standard level is refused and nothing is delivered", async () => {
+  const { service, viewer } = await world("standard");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  viewer.offer(click(false));
+  await until(() => viewer.controller.status().phase === "refused", "refused");
+  expect(viewer.controller.status()).toMatchObject({ phase: "refused", refusal: "not-granted" });
+  expect(service.delivered).toEqual([]);
+  // What was held goes to ordinary input, and nothing more is sent sealed.
+  expect(viewer.ordinary).toEqual([click(true), click(false)]);
+  viewer.offer(click(true));
+  expect(viewer.ordinary.length).toBe(3);
+  await wait(40);
+  expect(service.delivered).toEqual([]);
+});
 
-  test("an older service that refuses an unknown device is still handled as a refusal", async () => {
-    const { service, viewer, devicePublic } = await world("none", { legacyUnknown: true });
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => viewer.controller.status().phase === "refused", "refused");
-    expect(viewer.controller.status().refusal).toBe("unknown-device");
-    expect(service.requests).toEqual([hex(devicePublic)]);
-    expect(viewer.ordinary).toEqual([click(true)]);
-  });
+test("an older service that refuses an unknown device is still handled as a refusal", async () => {
+  const { service, viewer, devicePublic } = await world("none", { legacyUnknown: true });
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "refused", "refused");
+  expect(viewer.controller.status().refusal).toBe("unknown-device");
+  expect(service.requests).toEqual([hex(devicePublic)]);
+  expect(viewer.ordinary).toEqual([click(true)]);
+});
 
-  test("a service key that differs from the pin is not trusted", async () => {
-    const { service, viewer } = await world("security-prompts", { pinned: false });
-    await viewer.pins.set("computer", (await generateElevatedDeviceIdentity()).publicKey);
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-    expect(viewer.controller.status().reason).toBe("service-key-mismatch");
-    expect(service.delivered).toEqual([]);
-    expect(viewer.ordinary).toEqual([click(true)]);
-  });
+test("a service key that differs from the pin is not trusted", async () => {
+  const { service, viewer } = await world("security-prompts", { pinned: false });
+  await viewer.pins.set("computer", (await generateElevatedDeviceIdentity()).publicKey);
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+  expect(viewer.controller.status().reason).toBe("service-key-mismatch");
+  expect(service.delivered).toEqual([]);
+  expect(viewer.ordinary).toEqual([click(true)]);
+});
 
-  test("a view-only session is refused before any pipe connection, and has no elevated channel handler", async () => {
-    const { service, host } = await world("security-prompts", { grant: "view" });
-    expect(host.started().onElevated).toBeUndefined();
-    expect(host.engine.elevatedAuthorized(host.started().sessionId)).toBe(false);
-    const sent: string[] = [];
-    host.link.message(host.started().sessionId, { type: "elevated-open" }, (text) => sent.push(text));
-    await until(() => sent.length === 1, "answer");
-    expect(parseElevatedHostMessage(sent[0])).toEqual({
-      type: "elevated-open-result",
-      status: "denied",
+test("a view-only session is refused before any pipe connection, and has no elevated channel handler", async () => {
+  const { service, host } = await world("security-prompts", { grant: "view" });
+  expect(host.started().onElevated).toBeUndefined();
+  expect(host.engine.elevatedAuthorized(host.started().sessionId)).toBe(false);
+  const sent: string[] = [];
+  host.link.message(host.started().sessionId, { type: "elevated-open" }, (text) => sent.push(text));
+  await until(() => sent.length === 1, "answer");
+  expect(parseElevatedHostMessage(sent[0])).toEqual({
+    type: "elevated-open-result",
+    status: "denied",
+  });
+  expect(service.connections).toBe(0);
+  expect(host.connectCalls).toEqual([]);
+});
+
+test("a session the daemon has not confirmed, or whose lease lapsed, is refused", async () => {
+  const { service, host, viewer } = await world("security-prompts");
+  host.advance(2_000); // the daemon stopped confirming
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+  expect(viewer.controller.status().reason).toBe("denied");
+  expect(service.connections).toBe(0);
+  expect(viewer.ordinary).toEqual([click(true)]);
+});
+
+test("withdrawing control mid session ends the service session and stops delivery", async () => {
+  const { service, host, viewer } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  host.lease(0);
+  await until(() => viewer.controller.status().phase === "ended", "ended");
+  await until(() => service.sockets.size === 0, "pipe closed");
+  viewer.offer(click(false));
+  await wait(40);
+  expect(service.delivered.length).toBe(1);
+  // The release the viewer owed goes ordinary because the session is gone.
+  expect(viewer.ordinary).toEqual([click(false)]);
+});
+
+test("a stalled daemon confirmation cuts the next frame off", async () => {
+  const { service, host, viewer } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  host.advance(5_000);
+  viewer.offer({ kind: "key", key: "a", down: true });
+  await until(() => viewer.controller.status().phase === "ended", "ended");
+  expect(service.delivered.length).toBe(1);
+});
+
+test("the session ending closes the pipe connection", async () => {
+  const { service, host, viewer } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  expect(service.sockets.size).toBe(1);
+  host.sink.stop("daemon-session");
+  await until(() => service.sockets.size === 0, "pipe closed");
+});
+
+test("lowering the saved level mid session stops delivery and the viewer stops sending", async () => {
+  const { service, grants, viewer, devicePublic } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  grants.set(hex(devicePublic), "standard");
+  viewer.offer(click(false));
+  await until(() => viewer.controller.status().phase === "refused", "refused");
+  expect(viewer.controller.status().refusal).toBe("not-granted");
+  expect(service.delivered.length).toBe(1);
+  expect(service.closedByService).toContain("lowered");
+  viewer.offer(click(true));
+  await wait(40);
+  expect(service.delivered.length).toBe(1);
+  expect(viewer.ordinary.at(-1)).toEqual(click(true));
+});
+
+describe("elevated input: a misbehaving path is cut off", () => {
+  const frameOf = (text: string) => parseElevatedViewerMessage(text);
+  const isSealed = (text: string) => {
+    const message = frameOf(text);
+    return message?.type === "elevated-frame" && Buffer.from(message.frame, "base64")[4] === 6;
+  };
+
+  async function attack(mutate: (text: string, sealedIndex: number) => string[]) {
+    let sealed = 0;
+    const w = await world("security-prompts", {
+      viewer: {
+        mutate: (text) => (isSealed(text) ? mutate(text, sealed++) : [text]),
+      },
     });
-    expect(service.connections).toBe(0);
+    w.viewer.controller.setProtected(true);
+    w.viewer.offer({ kind: "key", key: "a", down: true });
+    await until(() => w.viewer.controller.status().phase === "ready", "ready");
+    for (const key of ["b", "c", "d"] as const) w.viewer.offer({ kind: "key", key, down: true });
+    await until(() => w.service.closedByService.length > 0, "cut off");
+    return w;
+  }
+
+  test("a replayed frame ends the connection and is not delivered twice", async () => {
+    const w = await attack((text, index) => (index === 1 ? [text, text] : [text]));
+    expect(w.service.closedByService).toEqual(["counter-not-increasing"]);
+    expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a", "b"]);
+    await until(() => w.viewer.controller.status().phase === "ended", "viewer ended");
+  });
+
+  test("a reordered frame ends the connection and the late frame is not delivered", async () => {
+    let held: string | undefined;
+    const w = await attack((text, index) => {
+      if (index === 1) {
+        held = text;
+        return [];
+      }
+      if (index === 2) return [text, held!];
+      return [text];
+    });
+    expect(w.service.closedByService).toEqual(["counter-not-increasing"]);
+    expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a", "c"]);
+  });
+
+  test("a tampered frame ends the connection and is not delivered", async () => {
+    const w = await attack((text, index) => {
+      if (index !== 1) return [text];
+      const message = parseElevatedViewerMessage(text)!;
+      if (message.type !== "elevated-frame") return [text];
+      const bytes = Buffer.from(message.frame, "base64");
+      bytes[bytes.length - 1]! ^= 1;
+      return [encodeElevatedMessage(elevatedFrameMessage(bytes))];
+    });
+    expect(w.service.closedByService).toEqual(["authentication-failed"]);
+    expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a"]);
+    await until(() => w.viewer.controller.status().phase === "ended", "viewer ended");
+  });
+});
+
+test("a frame over the channel bound is dropped at the edge and the session carries on", async () => {
+  const { service, viewer } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  const huge = encodeElevatedBase64(new Uint8Array(ELEVATED_CHANNEL_MAX_FRAME_BYTES + 3));
+  expect(
+    parseElevatedViewerMessage(JSON.stringify({ type: "elevated-frame", frame: huge })),
+  ).toBeNull();
+  viewer.offer(click(false));
+  await until(() => service.delivered.length === 2, "second");
+});
+
+test("a frame inside the channel bound that is not a valid pipe frame ends the relay session", async () => {
+  const { host, viewer, service } = await world("security-prompts");
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => service.delivered.length === 1, "first");
+  // 4200 bytes: fits the channel, but no pipe frame of this type may be that long.
+  const frame = encodeRawElevatedPipeFrame(ELEVATED_FRAME_TYPE.sealedInput, new Uint8Array(4200));
+  host.started().onElevated?.({ type: "elevated-frame", frame: encodeElevatedBase64(frame) });
+  await until(
+    () => viewer.hostMessages.some((m) => m.type === "elevated-end" && m.reason === "malformed"),
+    "malformed end",
+  );
+  await until(() => service.sockets.size === 0, "pipe closed");
+});
+
+test("an oversize frame from the service ends the session", async () => {
+  const { viewer, service } = await world("security-prompts", { oversizeAfterHello: true });
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+  expect(service.delivered).toEqual([]);
+  expect(viewer.ordinary).toEqual([click(true)]);
+});
+
+test("a service that accepts and never answers times out and input stays ordinary", async () => {
+  const { viewer, service } = await world("security-prompts", { stall: true });
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  viewer.offer(click(false));
+  await until(() => viewer.controller.status().phase === "unavailable", "unavailable", 4000);
+  expect(viewer.hostMessages.some((m) => m.type === "elevated-end" && m.reason === "timeout")).toBe(
+    true,
+  );
+  expect(viewer.ordinary).toEqual([click(true), click(false)]);
+  expect(service.delivered).toEqual([]);
+});
+
+describe("elevated input: no service installed", () => {
+  const script: StreamInputEvent[] = [
+    move,
+    click(true),
+    { kind: "key", key: "a", down: true },
+    move,
+    click(false),
+    { kind: "key", key: "a", down: false },
+    { kind: "text", text: "hi" },
+    { kind: "scroll", dx: 0, dy: 1 },
+  ];
+
+  test("the pipe being absent falls back with exactly the ordinary sequence", async () => {
+    const { viewer, host } = await world("security-prompts", { noService: true });
+    viewer.controller.setProtected(true);
+    for (const event of script) viewer.offer(event);
+    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+    expect(viewer.ordinary).toEqual(script);
+    expect(viewer.controller.status().reason).toBe("unavailable");
+    // Later events are ordinary at once and nothing else is attempted.
+    const attempts = host.connectCalls.length;
+    for (const event of script) viewer.offer(event);
+    expect(viewer.ordinary).toEqual([...script, ...script]);
+    expect(host.connectCalls.length).toBe(attempts);
+  });
+
+  test("a host that cannot offer elevated input answers unavailable and ordinary input is unchanged", async () => {
+    const { viewer, host } = await world("security-prompts", { withElevated: false });
+    viewer.controller.setProtected(true);
+    for (const event of script) viewer.offer(event);
+    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
+    expect(viewer.hostMessages).toEqual([{ type: "elevated-open-result", status: "unavailable" }]);
+    expect(viewer.ordinary).toEqual(script);
     expect(host.connectCalls).toEqual([]);
   });
 
-  test("a session the daemon has not confirmed, or whose lease lapsed, is refused", async () => {
-    const { service, host, viewer } = await world("security-prompts");
-    host.advance(2_000); // the daemon stopped confirming
+  test("an old host that ignores the messages is detected as absent and never asked twice", async () => {
+    const { viewer } = await world("security-prompts", { viewer: { oldHost: true } });
     viewer.controller.setProtected(true);
-    viewer.offer(click(true));
+    for (const event of script) viewer.offer(event);
     await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-    expect(viewer.controller.status().reason).toBe("denied");
-    expect(service.connections).toBe(0);
-    expect(viewer.ordinary).toEqual([click(true)]);
-  });
-
-  test("withdrawing control mid session ends the service session and stops delivery", async () => {
-    const { service, host, viewer } = await world("security-prompts");
+    expect(viewer.controller.status().reason).toBe("absent");
+    expect(viewer.ordinary).toEqual(script);
+    expect(viewer.sentToHost.length).toBe(1);
+    viewer.controller.setProtected(false);
     viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    host.lease(0);
-    await until(() => viewer.controller.status().phase === "ended", "ended");
-    await until(() => service.sockets.size === 0, "pipe closed");
-    viewer.offer(click(false));
-    await wait(40);
-    expect(service.delivered.length).toBe(1);
-    // The release the viewer owed goes ordinary because the session is gone.
-    expect(viewer.ordinary).toEqual([click(false)]);
+    await wait(30);
+    expect(viewer.sentToHost.length).toBe(1);
   });
 
-  test("a stalled daemon confirmation cuts the next frame off", async () => {
-    const { service, host, viewer } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    host.advance(5_000);
-    viewer.offer({ kind: "key", key: "a", down: true });
-    await until(() => viewer.controller.status().phase === "ended", "ended");
-    expect(service.delivered.length).toBe(1);
-  });
-
-  test("the session ending closes the pipe connection", async () => {
-    const { service, host, viewer } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    expect(service.sockets.size).toBe(1);
-    host.sink.stop("daemon-session");
-    await until(() => service.sockets.size === 0, "pipe closed");
-  });
-
-  test("lowering the saved level mid session stops delivery and the viewer stops sending", async () => {
-    const { service, grants, viewer, devicePublic } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    grants.set(hex(devicePublic), "standard");
-    viewer.offer(click(false));
-    await until(() => viewer.controller.status().phase === "refused", "refused");
-    expect(viewer.controller.status().refusal).toBe("not-granted");
-    expect(service.delivered.length).toBe(1);
-    expect(service.closedByService).toContain("lowered");
-    viewer.offer(click(true));
-    await wait(40);
-    expect(service.delivered.length).toBe(1);
-    expect(viewer.ordinary.at(-1)).toEqual(click(true));
-  });
-
-describe("elevated input: a misbehaving path is cut off", () => {
-    const frameOf = (text: string) => parseElevatedViewerMessage(text);
-    const isSealed = (text: string) => {
-      const message = frameOf(text);
-      return message?.type === "elevated-frame" && Buffer.from(message.frame, "base64")[4] === 6;
-    };
-
-    async function attack(mutate: (text: string, sealedIndex: number) => string[]) {
-      let sealed = 0;
-      const w = await world("security-prompts", {
-        viewer: {
-          mutate: (text) => (isSealed(text) ? mutate(text, sealed++) : [text]),
-        },
-      });
-      w.viewer.controller.setProtected(true);
-      w.viewer.offer({ kind: "key", key: "a", down: true });
-      await until(() => w.viewer.controller.status().phase === "ready", "ready");
-      for (const key of ["b", "c", "d"] as const)
-        w.viewer.offer({ kind: "key", key, down: true });
-      await until(() => w.service.closedByService.length > 0, "cut off");
-      return w;
-    }
-
-    test("a replayed frame ends the connection and is not delivered twice", async () => {
-      const w = await attack((text, index) => (index === 1 ? [text, text] : [text]));
-      expect(w.service.closedByService).toEqual(["counter-not-increasing"]);
-      expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a", "b"]);
-      await until(() => w.viewer.controller.status().phase === "ended", "viewer ended");
-    });
-
-    test("a reordered frame ends the connection and the late frame is not delivered", async () => {
-      let held: string | undefined;
-      const w = await attack((text, index) => {
-        if (index === 1) {
-          held = text;
-          return [];
-        }
-        if (index === 2) return [text, held!];
-        return [text];
-      });
-      expect(w.service.closedByService).toEqual(["counter-not-increasing"]);
-      expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a", "c"]);
-    });
-
-    test("a tampered frame ends the connection and is not delivered", async () => {
-      const w = await attack((text, index) => {
-        if (index !== 1) return [text];
-        const message = parseElevatedViewerMessage(text)!;
-        if (message.type !== "elevated-frame") return [text];
-        const bytes = Buffer.from(message.frame, "base64");
-        bytes[bytes.length - 1]! ^= 1;
-        return [encodeElevatedMessage(elevatedFrameMessage(bytes))];
-      });
-      expect(w.service.closedByService).toEqual(["authentication-failed"]);
-      expect(w.service.delivered.map((d) => d.command.key)).toEqual(["a"]);
-      await until(() => w.viewer.controller.status().phase === "ended", "viewer ended");
-    });
-  });
-
-  test("a frame over the channel bound is dropped at the edge and the session carries on", async () => {
-    const { service, viewer } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    const huge = encodeElevatedBase64(new Uint8Array(ELEVATED_CHANNEL_MAX_FRAME_BYTES + 3));
-    expect(parseElevatedViewerMessage(JSON.stringify({ type: "elevated-frame", frame: huge }))).toBeNull();
-    viewer.offer(click(false));
-    await until(() => service.delivered.length === 2, "second");
-  });
-
-  test("a frame inside the channel bound that is not a valid pipe frame ends the relay session", async () => {
-    const { host, viewer, service } = await world("security-prompts");
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => service.delivered.length === 1, "first");
-    // 4200 bytes: fits the channel, but no pipe frame of this type may be that long.
-    const frame = encodeRawElevatedPipeFrame(ELEVATED_FRAME_TYPE.sealedInput, new Uint8Array(4200));
-    host.started().onElevated?.({ type: "elevated-frame", frame: encodeElevatedBase64(frame) });
-    await until(
-      () => viewer.hostMessages.some((m) => m.type === "elevated-end" && m.reason === "malformed"),
-      "malformed end",
-    );
-    await until(() => service.sockets.size === 0, "pipe closed");
-  });
-
-  test("an oversize frame from the service ends the session", async () => {
-    const { viewer, service } = await world("security-prompts", { oversizeAfterHello: true });
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-    expect(service.delivered).toEqual([]);
-    expect(viewer.ordinary).toEqual([click(true)]);
-  });
-
-  test("a service that accepts and never answers times out and input stays ordinary", async () => {
-    const { viewer, service } = await world("security-prompts", { stall: true });
-    viewer.controller.setProtected(true);
-    viewer.offer(click(true));
-    viewer.offer(click(false));
-    await until(() => viewer.controller.status().phase === "unavailable", "unavailable", 4000);
-    expect(viewer.hostMessages.some((m) => m.type === "elevated-end" && m.reason === "timeout")).toBe(
-      true,
-    );
-    expect(viewer.ordinary).toEqual([click(true), click(false)]);
-    expect(service.delivered).toEqual([]);
-  });
-
-describe("elevated input: no service installed", () => {
-    const script: StreamInputEvent[] = [
-      move,
-      click(true),
-      { kind: "key", key: "a", down: true },
-      move,
-      click(false),
-      { kind: "key", key: "a", down: false },
-      { kind: "text", text: "hi" },
-      { kind: "scroll", dx: 0, dy: 1 },
-    ];
-
-    test("the pipe being absent falls back with exactly the ordinary sequence", async () => {
-      const { viewer, host } = await world("security-prompts", { noService: true });
-      viewer.controller.setProtected(true);
-      for (const event of script) viewer.offer(event);
-      await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-      expect(viewer.ordinary).toEqual(script);
-      expect(viewer.controller.status().reason).toBe("unavailable");
-      // Later events are ordinary at once and nothing else is attempted.
-      const attempts = host.connectCalls.length;
-      for (const event of script) viewer.offer(event);
-      expect(viewer.ordinary).toEqual([...script, ...script]);
-      expect(host.connectCalls.length).toBe(attempts);
-    });
-
-    test("a host that cannot offer elevated input answers unavailable and ordinary input is unchanged", async () => {
-      const { viewer, host } = await world("security-prompts", { withElevated: false });
-      viewer.controller.setProtected(true);
-      for (const event of script) viewer.offer(event);
-      await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-      expect(viewer.hostMessages).toEqual([{ type: "elevated-open-result", status: "unavailable" }]);
-      expect(viewer.ordinary).toEqual(script);
+  test("ordinary input never touches the elevated path, with or without a service", async () => {
+    for (const noService of [true, false]) {
+      const { host } = await world("security-prompts", { noService });
+      host.started().onInput?.({ kind: "key", key: "a", down: true });
+      host.started().onInput?.(click(true));
+      expect(host.applied.length).toBe(2);
       expect(host.connectCalls).toEqual([]);
-    });
-
-    test("an old host that ignores the messages is detected as absent and never asked twice", async () => {
-      const { viewer } = await world("security-prompts", { viewer: { oldHost: true } });
-      viewer.controller.setProtected(true);
-      for (const event of script) viewer.offer(event);
-      await until(() => viewer.controller.status().phase === "unavailable", "unavailable");
-      expect(viewer.controller.status().reason).toBe("absent");
-      expect(viewer.ordinary).toEqual(script);
-      expect(viewer.sentToHost.length).toBe(1);
-      viewer.controller.setProtected(false);
-      viewer.controller.setProtected(true);
-      await wait(30);
-      expect(viewer.sentToHost.length).toBe(1);
-    });
-
-    test("ordinary input never touches the elevated path, with or without a service", async () => {
-      for (const noService of [true, false]) {
-        const { host } = await world("security-prompts", { noService });
-        host.started().onInput?.({ kind: "key", key: "a", down: true });
-        host.started().onInput?.(click(true));
-        expect(host.applied.length).toBe(2);
-        expect(host.connectCalls).toEqual([]);
-        expect(host.toViewer).toEqual([]);
-      }
-    });
+      expect(host.toViewer).toEqual([]);
+    }
   });
+});
 
 describe("elevated input: more than one display", () => {
   test("pointer events stay ordinary and never reach the service; keys, text and wheel still go elevated", async () => {

@@ -5,7 +5,11 @@ import { createDesktopViewerElevated } from "./elevated-viewer";
 
 const bridge = {} as DesktopElevatedViewerBridge;
 const peer = (parts: Partial<RemotePeer> = {}) =>
-  ({ sendElevated: vi.fn(() => true), setElevatedHandler: vi.fn(), ...parts }) as unknown as RemotePeer;
+  ({
+    sendElevated: vi.fn(() => true),
+    setElevatedHandler: vi.fn(),
+    ...parts,
+  }) as unknown as RemotePeer;
 const base = { computerId: "c", pointerCoversScreen: () => true, redeliver: () => {} };
 
 describe("desktop viewer elevated input", () => {
@@ -16,7 +20,9 @@ describe("desktop viewer elevated input", () => {
   });
 
   test("is never created without the direct channel or a peer that carries it", () => {
-    expect(createDesktopViewerElevated({ ...base, bridge, peer: peer(), directInput: false })).toBeNull();
+    expect(
+      createDesktopViewerElevated({ ...base, bridge, peer: peer(), directInput: false }),
+    ).toBeNull();
     expect(
       createDesktopViewerElevated({
         ...base,

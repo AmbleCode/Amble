@@ -129,7 +129,9 @@ describe("elevated device handshake", () => {
     const result = await runElevatedDeviceHandshake(store, service.link, { pinned: null });
     expect(result).toMatchObject({ status: "enrolling", pinned: false });
     if (result.status !== "enrolling") throw new Error("expected enrolling");
-    expect(result.code).toBe(await enrollmentCodeFor(await store.getPublicKey(), result.serviceKey));
+    expect(result.code).toBe(
+      await enrollmentCodeFor(await store.getPublicKey(), result.serviceKey),
+    );
     expect(result.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
     expect(service.inbox.map((f) => f.type)).toEqual(["hello-device"]);
   });
@@ -139,7 +141,9 @@ describe("elevated device handshake", () => {
     const service = await fakeService({ pending: true });
     const first = await runElevatedDeviceHandshake(store, service.link, { pinned: null });
     if (first.status !== "enrolling") throw new Error("expected enrolling");
-    const same = await runElevatedDeviceHandshake(store, service.link, { pinned: first.serviceKey });
+    const same = await runElevatedDeviceHandshake(store, service.link, {
+      pinned: first.serviceKey,
+    });
     expect(same).toMatchObject({ status: "enrolling", pinned: true });
     const other = await fakeService({ pending: true });
     const pinnedToThis = await runElevatedDeviceHandshake(store, other.link, {

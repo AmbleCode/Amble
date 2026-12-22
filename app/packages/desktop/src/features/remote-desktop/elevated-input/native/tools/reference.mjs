@@ -48,7 +48,13 @@ export function fixedKey(label) {
 }
 
 export const importPrivate = (key, usages, algorithm) =>
-  globalThis.crypto.subtle.importKey("jwk", key.jwk, { ...algorithm, namedCurve: "P-256" }, false, usages);
+  globalThis.crypto.subtle.importKey(
+    "jwk",
+    key.jwk,
+    { ...algorithm, namedCurve: "P-256" },
+    false,
+    usages,
+  );
 
 export const fixedChallenge = () =>
   createHash("sha256").update("amble-elevated-input vector challenge").digest();

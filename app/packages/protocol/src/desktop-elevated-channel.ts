@@ -119,10 +119,13 @@ export const parseElevatedViewerMessage = (data: unknown): ElevatedViewerMessage
 export const parseElevatedHostMessage = (data: unknown): ElevatedHostMessage | null =>
   parse(ElevatedHostMessageSchema, data);
 
-export const encodeElevatedMessage = (message: ElevatedViewerMessage | ElevatedHostMessage): string =>
-  JSON.stringify(message);
+export const encodeElevatedMessage = (
+  message: ElevatedViewerMessage | ElevatedHostMessage,
+): string => JSON.stringify(message);
 
-export const elevatedFrameMessage = (frame: Uint8Array): { type: "elevated-frame"; frame: string } => ({
+export const elevatedFrameMessage = (
+  frame: Uint8Array,
+): { type: "elevated-frame"; frame: string } => ({
   type: "elevated-frame",
   frame: encodeElevatedBase64(frame),
 });

@@ -52,7 +52,9 @@ describe("desktop elevated key store", () => {
   });
 
   test("a stored pin must be a point", async () => {
-    const { pins } = createDesktopElevatedKeyStore(bridge({ getPin: async () => new Uint8Array(3) }));
+    const { pins } = createDesktopElevatedKeyStore(
+      bridge({ getPin: async () => new Uint8Array(3) }),
+    );
     await expect(pins.get("c")).rejects.toThrow();
   });
 });

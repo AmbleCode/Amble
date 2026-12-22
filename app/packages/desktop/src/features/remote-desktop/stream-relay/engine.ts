@@ -390,9 +390,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
       session.directInput?.leased() !== true
     )
       return false;
-    return (
-      this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false
-    );
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
   }
 
   private handleElevated(session: EngineSession, message: ElevatedViewerMessage): void {

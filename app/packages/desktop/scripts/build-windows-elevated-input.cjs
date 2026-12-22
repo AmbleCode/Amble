@@ -49,7 +49,13 @@ function buildWindowsElevatedInput(arch, output, options = {}) {
   const batch = path.join(working, "compile.cmd");
   fs.writeFileSync(
     batch,
-    compileScript(arch, SERVICE_SOURCES, exe, working, "advapi32.lib wtsapi32.lib userenv.lib user32.lib"),
+    compileScript(
+      arch,
+      SERVICE_SOURCES,
+      exe,
+      working,
+      "advapi32.lib wtsapi32.lib userenv.lib user32.lib",
+    ),
   );
   (options.run || execFileSync)("cmd.exe", ["/d", "/c", batch], { cwd: working, stdio: "inherit" });
   checkPe(exe, arch);
@@ -80,7 +86,9 @@ module.exports = { buildWindowsElevatedInput, testWindowsElevatedInput, safePath
 
 if (require.main === module) {
   const mode = process.argv[2];
-  const output = path.resolve(process.argv[3] || path.join(__dirname, "../../../../LyreEngineering/artifacts/elevated-input"));
+  const output = path.resolve(
+    process.argv[3] || path.join(__dirname, "../../../../LyreEngineering/artifacts/elevated-input"),
+  );
   if (mode === "build") console.log(buildWindowsElevatedInput(process.argv[4] || "x64", output));
   else if (mode === "test") testWindowsElevatedInput(output);
   else {

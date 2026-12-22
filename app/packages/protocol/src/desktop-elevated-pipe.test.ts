@@ -66,25 +66,33 @@ describe("elevated pipe codec", () => {
     expect(Array.from(frame.slice(0, 5))).toEqual([66, 0, 0, 0, 7]);
     expect(frame.length).toBe(4 + 66);
     for (const size of [0, 1, 64, 66, 130])
-      expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(7, bytes(size, 4))))).toBe(
-        "malformed",
-      );
+      expect(
+        code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(7, bytes(size, 4)))),
+      ).toBe("malformed");
     // Not a point: the first byte must be 4.
     expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(7, bytes(65, 3))))).toBe(
       "malformed",
     );
-    expect(() => encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(65, 3) })).toThrow();
-    expect(() => encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(64, 4) })).toThrow();
+    expect(() =>
+      encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(65, 3) }),
+    ).toThrow();
+    expect(() =>
+      encodeElevatedPipeFrame({ type: "enroll-pending", serviceKey: bytes(64, 4) }),
+    ).toThrow();
   });
 
   test("a sealed frame needs at least one plaintext byte, as the native service requires", () => {
     // counter 8 + tag 16 = 24 is an empty plaintext: the service refuses it, so TS never builds or accepts it.
-    expect(code(() => encodeElevatedPipeFrame({ type: "sealed-input", counter: 1, sealed: bytes(16, 1) }))).toBe(
-      "malformed",
-    );
+    expect(
+      code(() =>
+        encodeElevatedPipeFrame({ type: "sealed-input", counter: 1, sealed: bytes(16, 1) }),
+      ),
+    ).toBe("malformed");
     const raw = new Uint8Array(24);
     raw[7] = 1;
-    expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(6, raw)))).toBe("malformed");
+    expect(code(() => decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(6, raw)))).toBe(
+      "malformed",
+    );
     const smallest = new Uint8Array(25);
     smallest[7] = 1;
     expect(decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(6, smallest))).toMatchObject({

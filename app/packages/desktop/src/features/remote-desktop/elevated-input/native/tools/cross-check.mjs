@@ -22,19 +22,49 @@ const values = {
 };
 
 const results = {
-  deviceSignature: await crypto.verifyElevatedTranscript(deviceKey.pub, "device", values, bytes(native.signatureDevice)),
-  serviceSignature: await crypto.verifyElevatedTranscript(serviceKey.pub, "service", values, bytes(native.signatureService)),
-  deviceSignatureNotAsService: !(await crypto.verifyElevatedTranscript(deviceKey.pub, "service", values, bytes(native.signatureDevice))),
+  deviceSignature: await crypto.verifyElevatedTranscript(
+    deviceKey.pub,
+    "device",
+    values,
+    bytes(native.signatureDevice),
+  ),
+  serviceSignature: await crypto.verifyElevatedTranscript(
+    serviceKey.pub,
+    "service",
+    values,
+    bytes(native.signatureService),
+  ),
+  deviceSignatureNotAsService: !(await crypto.verifyElevatedTranscript(
+    deviceKey.pub,
+    "service",
+    values,
+    bytes(native.signatureDevice),
+  )),
 };
 const key = await crypto.deriveElevatedSessionKey(
   await importPrivate(deviceEph, ["deriveBits"], { name: "ECDH" }),
   serviceEph.pub,
   values,
 );
-const opened = await crypto.openElevatedInput(key, "to-service", 76, native.counter, bytes(native.sealed));
+const opened = await crypto.openElevatedInput(
+  key,
+  "to-service",
+  76,
+  native.counter,
+  bytes(native.sealed),
+);
 results.sealedOpens = opened !== null && Buffer.from(opened).toString("hex") === native.plaintext;
-results.replayRejected = (await crypto.openElevatedInput(key, "to-service", native.counter, native.counter, bytes(native.sealed))) === null;
-results.wrongDirectionRejected = (await crypto.openElevatedInput(key, "to-device", 76, native.counter, bytes(native.sealed))) === null;
+results.replayRejected =
+  (await crypto.openElevatedInput(
+    key,
+    "to-service",
+    native.counter,
+    native.counter,
+    bytes(native.sealed),
+  )) === null;
+results.wrongDirectionRejected =
+  (await crypto.openElevatedInput(key, "to-device", 76, native.counter, bytes(native.sealed))) ===
+  null;
 console.log(results);
 if (!Object.values(results).every(Boolean)) {
   console.error("CROSS-CHECK FAILED");
