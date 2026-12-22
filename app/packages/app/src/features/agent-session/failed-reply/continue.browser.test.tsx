@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { FailedReplyCard } from "./card";
@@ -69,6 +69,7 @@ const find = (id: string) => element.querySelector<HTMLElement>(`[data-testid="$
 
 describe("Continue on a failed reply", () => {
   it("carries on a reply that had run steps, without sending the request again", async () => {
+    expect(i18n.exists("failedReply.continueAction")).toBe(true);
     show([asked, step, failed]);
     await act(async () => find("failed-reply-continue")!.click());
     expect(host.sendAgentMessage).toHaveBeenCalledWith(
