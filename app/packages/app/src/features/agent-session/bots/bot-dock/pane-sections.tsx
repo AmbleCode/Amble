@@ -210,6 +210,7 @@ function RunFrequencyControls({
       <BotSettingsGroupTitle>{t("Schedule")}</BotSettingsGroupTitle>
       <RunFrequencySection model={model} onManage={onManage} />
       <MorningBriefSection
+        data={data}
         serverId={serverId}
         agentId={agentId}
         active={active}

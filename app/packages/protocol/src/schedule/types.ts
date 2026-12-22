@@ -134,6 +134,9 @@ export const StoredScheduleSchema = z.object({
   // COMPAT(botMorningBrief): added in 0.2.8. Only on a morning brief: also copy check-in text that
   // may come from mail or the web. Set by the person in Bot settings; agent tools cannot set it.
   briefOutsideText: z.boolean().optional(),
+  // COMPAT(botChiefOfStaff): added in 0.2.8. Only on a morning brief: conversations of the Bots the
+  // Chief of Staff does not cover. Absent covers every Bot. Set by the person, not by agent tools.
+  briefLeftOut: z.array(z.string().max(128)).max(200).optional(),
   status: ScheduleStatusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -210,6 +213,7 @@ export interface UpdateScheduleInput {
   /** Null stops reading another schedule's result. */
   contextFrom?: string | null;
   briefOutsideText?: boolean;
+  briefLeftOut?: string[];
   maxRuns?: number | null;
   expiresAt?: string | null;
 }

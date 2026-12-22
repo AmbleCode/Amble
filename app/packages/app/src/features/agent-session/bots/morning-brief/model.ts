@@ -50,3 +50,57 @@ export function findMorningBrief(
     ) ?? null
   );
 }
+
+/** Briefs on other conversations: one Bot at a time is the Chief of Staff. */
+export function otherMorningBriefs(
+  schedules: readonly ScheduleSummary[],
+  agentId: string,
+): ScheduleSummary[] {
+  return schedules.filter(
+    (schedule) =>
+      schedule.name === MORNING_BRIEF_NAME &&
+      schedule.status !== "completed" &&
+      schedule.target.type === "agent" &&
+      schedule.target.agentId !== agentId,
+  );
+}
+
+export interface CoveredBot {
+  id: string;
+  name: string;
+  /** Its conversations on this computer; leaving the Bot out leaves these out. */
+  agentIds: string[];
+  covered: boolean;
+}
+
+/** The other Bots with a conversation on this computer, covered unless left out. */
+export function coveredBots(
+  data: {
+    dots: readonly { id: string; name: string }[];
+    chats: readonly { dotId: string; serverId: string | null; agentId: string | null }[];
+  },
+  serverId: string,
+  chiefDotId: string,
+  leftOut: readonly string[],
+): CoveredBot[] {
+  const out = new Set(leftOut);
+  return data.dots.flatMap((dot) => {
+    if (dot.id === chiefDotId) return [];
+    const agentIds = data.chats.flatMap((chat) =>
+      chat.dotId === dot.id && chat.serverId === serverId && chat.agentId ? [chat.agentId] : [],
+    );
+    if (!agentIds.length) return [];
+    const covered = !agentIds.some((id) => out.has(id));
+    return [{ id: dot.id, name: dot.name, agentIds, covered }];
+  });
+}
+
+/** The left-out list after one Bot is switched on or off. */
+export function leftOutAfter(
+  leftOut: readonly string[],
+  bot: CoveredBot,
+  covered: boolean,
+): string[] {
+  const rest = leftOut.filter((id) => !bot.agentIds.includes(id));
+  return covered ? rest : [...rest, ...bot.agentIds].slice(0, 200);
+}

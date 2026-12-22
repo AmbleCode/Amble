@@ -30,6 +30,8 @@ export function botsSessionFeatureFlags(session: {
     botTracking: session.allowsBotCapability("tracking"),
     // COMPAT(botMorningBrief): the host adds what is waiting across Bots to a morning brief.
     botMorningBrief: session.allowsBotCapability("bots"),
+    // COMPAT(botChiefOfStaff): the host limits a morning brief to the Bots it covers.
+    botChiefOfStaff: session.allowsBotCapability("bots"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.
     agUiProviders: session.allowsBotCapability("agUi"),
     // COMPAT(botRoomTranscript, ADR-0186): the host reads one attributed transcript for a Project room.
