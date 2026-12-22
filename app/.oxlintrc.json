@@ -324,23 +324,6 @@
               "features/remote-routes/remote-access/access.test.ts": ["mkdtempSync"],
               "features/remote-routes/remote-access/owner-account.test.ts": ["mkdtempSync"],
               "features/review/project-review/index.test.ts": ["rm"],
-              "features/safety/agent-protections/gate.test.ts": ["mkdtemp", "rm"],
-              "features/safety/agent-protections/settings.test.ts": ["mkdtemp", "rm"],
-              "features/safety/approval-policy/policy.test.ts": ["mkdtemp", "rm"],
-              "features/safety/approval-suggestions/index.test.ts": ["mkdtemp", "rm"],
-              "features/safety/computer-use/app-discovery.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/computer-use/bot-access.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/dangerous-commands/floor.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/sandbox-tools/config.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/sandbox-tools/host.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/sandbox-tools/sandbox-docker.local.e2e.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/safety/sandbox-tools/settings.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/secure-key-entry/daemon.test.ts": ["mkdtemp", "rm"],
-              "features/safety/secure-key-entry/destination.test.ts": ["mkdtempSync", "rmSync"],
-              "features/safety/secure-key-entry/devices.test.ts": ["mkdtempSync", "rmSync"],
               "features/store-publishing/local-publish/service.test.ts": ["mkdtemp", "rm"],
               "features/store-publishing/publish-setup/publish-setup.e2e.test.ts": [
                 "mkdtemp",
