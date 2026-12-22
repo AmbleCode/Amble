@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { ALWAYS_ON_OPT_OUT_LABEL } from "./always-on.js";
 import {
@@ -11,10 +8,11 @@ import {
   startAlwaysOnBackfill,
 } from "./always-on-backfill.js";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  while (dirs.length) await rm(dirs.pop()!, { recursive: true, force: true });
+  while (dirs.length) await removeTempDir(dirs.pop()!);
 });
 
 const bot = (id: string, patch: Partial<AlwaysOnCandidate> = {}): AlwaysOnCandidate => ({
@@ -27,7 +25,7 @@ const bot = (id: string, patch: Partial<AlwaysOnCandidate> = {}): AlwaysOnCandid
 });
 
 async function world(initial: AlwaysOnCandidate[], opts: { running?: boolean; cap?: number } = {}) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "always-on-"));
+  const dir = await createTempDir("always-on-", { cleanup: "manual" });
   dirs.push(dir);
   const schedules: { target: { type: string; agentId?: string }; id: string }[] = [];
   const state = { bots: initial, running: opts.running ?? true };
@@ -121,7 +119,7 @@ test.each([
 ] as const)(
   "a Bot whose saved choice is %s is given the expected runs",
   async (_name, chosen, added) => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "always-on-"));
+    const directory = await createTempDir("always-on-", { cleanup: "manual" });
     dirs.push(directory);
     const createOrReplace = vi.fn(async () => ({ id: "schedule" }));
     const descriptor = { version: 1, dotId: "dot", name: "Bot", instructions: "x", createdAt: 1 };

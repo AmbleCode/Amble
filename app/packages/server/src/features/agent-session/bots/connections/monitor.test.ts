@@ -1,7 +1,4 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import type {
   BotConnectionMonitorSource,
   BotConnectionTarget,
@@ -19,6 +16,7 @@ import {
   type BotsConnectionRuleCheckAcknowledgement,
 } from "./index.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const services: BotsConnectionsService[] = [];
@@ -646,7 +644,7 @@ it("preserves arbitrary acknowledgement writer uncertainty without reporting a c
 it("real guarded file persistence denies revocation during staging and preserves exact original bytes", async () => {
   const f = await ruleFixture();
   const baseline = f.getState();
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-guarded-ack-"));
+  const directory = await createTempDir("amble-bot-guarded-ack-", { cleanup: "manual" });
   try {
     const persistence = new FileBotsConnectionsPersistence(directory);
     await persistence.save("owner", baseline);
@@ -670,7 +668,7 @@ it("real guarded file persistence denies revocation during staging and preserves
     expect(checks).toBe(2);
     expect(await persistence.load("owner")).toEqual(next);
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 function heldOutput() {

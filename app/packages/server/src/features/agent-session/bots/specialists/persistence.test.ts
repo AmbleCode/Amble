@@ -1,19 +1,20 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { FileBotsSpecialistsPersistence, BotsSpecialistsService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0)) {
     if (!path.resolve(root).startsWith(path.resolve(os.tmpdir()) + path.sep))
       throw new Error("Unsafe cleanup path");
-    await rm(root, { force: true, recursive: true });
+    await removeTempDir(root);
   }
 });
 test("shared definitions survive a new service; malformed saved bytes remain untouched", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-bot-sharing-"));
+  const root = await createTempDir("amble-bot-sharing-", { cleanup: "manual" });
   roots.push(root);
   const persistence = new FileBotsSpecialistsPersistence(root);
   const access = { role: "owner" as const, current: () => true, allowsProject: async () => true };

@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   BotRunAuditRequestSchema,
@@ -13,10 +10,11 @@ import {
   FileBotsRunAuditPersistence,
   type BotsRunAuditAskPorts,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) await removeTempDir(directory);
 });
 
 const owner = { ownerAllowed: () => true };
@@ -25,7 +23,7 @@ const choice = { provider: "claude", model: "model-a", label: "Claude · Model A
 const question = { action: "ask" as const, question: "What failed yesterday?", ...choice };
 
 async function fixture(replies: string[], overrides: Partial<BotsRunAuditAskPorts> = {}) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-run-audit-ask-"));
+  const directory = await createTempDir("amble-run-audit-ask-", { cleanup: "manual" });
   roots.push(directory);
   const audit = new BotsRunAuditService(new FileBotsRunAuditPersistence(directory));
   await audit.startRun({

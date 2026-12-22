@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { FileBotsWorkflowsPersistence } from "./persistence.js";
 import type { BotsSlackRetirement } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 const record: BotsSlackRetirement = {
@@ -15,13 +15,12 @@ const record: BotsSlackRetirement = {
   revision: 1,
 };
 function fixture() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-bot-workflows-"));
+  const directory = createTempDirSync("amble-bot-workflows-", { cleanup: "manual" });
   directories.push(directory);
   return { directory, persistence: new FileBotsWorkflowsPersistence(directory) };
 }
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 test("retirement survives active metadata replacement and cannot be changed or removed by save", async () => {

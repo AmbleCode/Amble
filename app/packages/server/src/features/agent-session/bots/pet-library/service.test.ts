@@ -1,10 +1,10 @@
-import { mkdtemp, readdir, rm, symlink, writeFile, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, symlink, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FileBotsPetsStore } from "./file-store.js";
 import { BotsPetsError, BotsPetsService } from "./service.js";
 import { decodeBase64, readSheetSize } from "./sheet.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const OWNER = { actor: "owner", current: () => true };
 
@@ -48,11 +48,11 @@ function putRequest(id: string, sheet: Buffer, overrides: Record<string, unknown
 let root: string;
 let service: BotsPetsService;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), "pets-"));
+  root = await createTempDir("pets-", { cleanup: "manual" });
   service = new BotsPetsService(new FileBotsPetsStore(path.join(root, "pets")));
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 describe("sheet header reading", () => {

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   ArtifactsStorageError,
@@ -8,15 +7,16 @@ import {
   type StoredArtifact,
   type StoredArtifactVersion,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 
 afterEach(() => {
-  for (const directory of homes.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of homes.splice(0)) removeTempDirSync(directory);
 });
 
 function home(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "amble-artifacts-"));
+  const directory = createTempDirSync("amble-artifacts-", { cleanup: "manual" });
   homes.push(directory);
   return directory;
 }

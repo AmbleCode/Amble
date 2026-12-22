@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import {
   ARTIFACT_PAGE_VALUE_MAX_BYTES,
@@ -9,14 +8,15 @@ import {
   type ArtifactsResult,
 } from "@getpaseo/protocol/artifacts";
 import { createArtifactsService } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
-function host(home = mkdtempSync(path.join(tmpdir(), "amble-pages-"))) {
+function host(home = createTempDirSync("amble-pages-", { cleanup: "manual" })) {
   homes.push(home);
   const service = createArtifactsService({ hostHome: home });
   let sequence = 0;

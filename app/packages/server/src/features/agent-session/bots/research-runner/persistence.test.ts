@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FileBotsResearchAdmissions } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 const runId = "11111111-1111-4111-8111-111111111111";
 it("reserves once across service reconstruction and stores no query or result", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-research-admission-"));
+  const dir = await createTempDir("amble-research-admission-", { cleanup: "manual" });
   try {
     await new FileBotsResearchAdmissions(dir).reserve("owner", runId);
     await expect(new FileBotsResearchAdmissions(dir).reserve("owner", runId)).rejects.toThrow(
@@ -16,11 +16,11 @@ it("reserves once across service reconstruction and stores no query or result", 
     expect(await readFile(path.join(dir, owner, file), "utf8")).toBe("1\n");
     expect(path.join(owner, file)).not.toContain("owner");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });
 it("rejects malformed identity and non-directory/symlink metadata without resetting data", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-research-denial-"));
+  const dir = await createTempDir("amble-research-denial-", { cleanup: "manual" });
   try {
     const file = path.join(dir, "saved");
     await writeFile(file, "preserve");
@@ -37,6 +37,6 @@ it("rejects malformed identity and non-directory/symlink metadata without resett
     );
     expect(await readFile(file, "utf8")).toBe("preserve");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });

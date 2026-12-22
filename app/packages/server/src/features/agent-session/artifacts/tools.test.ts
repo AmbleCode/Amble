@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -9,19 +8,20 @@ import {
 } from "../../../server/agent/tools/paseo-tools.js";
 import type { AgentWorkflowAccess } from "../agent-workflow-discovery/authority.js";
 import { createArtifactsService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let cwd: string;
 let outside: string;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "artifact-tool-"));
+  root = createTempDirSync("artifact-tool-", { cleanup: "manual" });
   cwd = join(root, "work");
   outside = join(root, "outside");
   mkdirSync(cwd);
   mkdirSync(outside);
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(root));
 
 function catalog(withService = true, allowed = true) {
   const access: AgentWorkflowAccess = {

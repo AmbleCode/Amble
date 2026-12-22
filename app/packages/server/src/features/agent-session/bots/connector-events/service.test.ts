@@ -1,18 +1,16 @@
 // Cases adapted from Hermes Conduit notifier tests/test_event_routes.py (MIT),
 // github.com/kaishi00/hermes-conduit-notifier at e3a0af4, Copyright (c) 2026 Hermes Conduit.
 // Rewritten against Amble's host store; the untrusted-content regression is Amble's own.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { FileBotsConnectorEventsStore, frameConnectorEvent } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 const make = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-events-"));
+  const dir = createTempDirSync("amble-events-", { cleanup: "manual" });
   dirs.push(dir);
   const noticed: Array<{ agentId: string; text: string }> = [];
   const woken: Array<{ agentId: string; text: string }> = [];
@@ -137,7 +135,7 @@ describe("connector event rules", () => {
   });
 
   test("a failing delivery is logged as failed, not delivered", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-events-fail-"));
+    const dir = createTempDirSync("amble-events-fail-", { cleanup: "manual" });
     dirs.push(dir);
     const store = new FileBotsConnectorEventsStore(dir, {
       notice: async () => {

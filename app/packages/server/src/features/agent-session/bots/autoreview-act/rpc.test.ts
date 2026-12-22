@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,12 +6,13 @@ import { createBotsAutoReviewShadow } from "../autoreview-shadow/service.js";
 import { createBotsAutoReviewAct } from "./service.js";
 import { createBotsAutoReviewActRpc, type BotsAutoReviewActRpcAccess } from "./rpc.js";
 import { ACT_SIGNOFF_ACK, ACT_SIGNOFF_FILE } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const target = { serverId: "host", agentId: "bot-1", dotId: "dot", workspaceId: "ws" };
 const dirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 const owner: BotsAutoReviewActRpcAccess = {
   ownerId: "owner",
@@ -22,7 +22,7 @@ const owner: BotsAutoReviewActRpcAccess = {
 };
 
 async function setup(signed: boolean) {
-  const dir = await mkdtemp(path.join(tmpdir(), "act-rpc-"));
+  const dir = await createTempDir("act-rpc-", { cleanup: "manual" });
   dirs.push(dir);
   const shadow = createBotsAutoReviewShadow({ enabled: true, directory: dir });
   const act = createBotsAutoReviewAct({ directory: dir, log: shadow.log });

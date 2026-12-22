@@ -1,6 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
@@ -8,6 +7,7 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
 import { createChordsBotHardening } from "./hardening.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
+import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const label = (dotId: string) => ({
   [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
@@ -62,7 +62,7 @@ function fixture(
   const raised: string[] = [];
   const sent: string[] = [];
   const sentAttachments: Array<readonly UploadedFileAttachment[]> = [];
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "chords-hardening-"));
+  const paseoHome = createTempDirSync("chords-hardening-", { cleanup: "manual" });
   const notices: {
     caller: string;
     child: string;

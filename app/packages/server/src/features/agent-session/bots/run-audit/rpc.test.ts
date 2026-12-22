@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
   createBotsRunAuditRpc,
@@ -8,13 +5,14 @@ import {
   rejectBotsRunAuditFrame,
   BotsRunAuditService,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) await removeTempDir(directory);
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-audit-rpc-"));
+  const directory = await createTempDir("amble-bot-run-audit-rpc-", { cleanup: "manual" });
   roots.push(directory);
   const audit = new BotsRunAuditService(new FileBotsRunAuditPersistence(directory));
   for (let i = 0; i < 5; i += 1) {

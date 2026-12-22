@@ -3,14 +3,12 @@ import {
   existsSync,
   linkSync,
   mkdirSync,
-  mkdtempSync,
   realpathSync,
   renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type {
@@ -24,20 +22,21 @@ import {
   type ScratchFile,
 } from "./scratch.js";
 import { ScratchCleanup } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let base: string;
 let project: string;
 let outside: string;
 
 beforeEach(() => {
-  base = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-scratch-test-")));
+  base = realpathSync(createTempDirSync("amble-scratch-test-", { cleanup: "manual" }));
   project = path.join(base, "project");
   outside = path.join(base, "outside");
   mkdirSync(project);
   mkdirSync(outside);
 });
 afterEach(() => {
-  rmSync(base, { recursive: true, force: true });
+  removeTempDirSync(base);
 });
 
 function make(file: string, content = "scratch"): string {

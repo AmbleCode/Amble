@@ -1,21 +1,21 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { AgentPlanApproval } from "./approval.js";
 import { applyAgentPlan } from "./apply.js";
 import { AGENT_PLAN_CODES, AgentPlanError, createAgentPlan, type AgentPlan } from "./plan.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const PROJECT_ID = "inventory-studio";
 const roots: string[] = [];
 
 afterEach(async () => {
-  for (const root of roots.splice(0)) await fs.rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 async function fixture() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-agent-plan-"));
+  const directory = await createTempDir("amble-agent-plan-", { cleanup: "manual" });
   roots.push(directory);
   const root = path.join(directory, "project");
   await fs.mkdir(path.join(root, "src"), { recursive: true });
