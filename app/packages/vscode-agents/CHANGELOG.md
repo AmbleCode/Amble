@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.8
+
+Built from the Amble 0.2.8 app and client code. Works with 0.2.7 computers; new features need Amble 0.2.8 on the computer.
+
 ## 0.2.7
 
 Version match with Amble 0.2.7.
