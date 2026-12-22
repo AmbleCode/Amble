@@ -47,6 +47,7 @@ import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -82,6 +83,7 @@ export const enDelta = {
   agentLimit: agentLimitResources.en,
   simulators: simulatorsResources.en,
   worktreeDirectory: worktreeDirectoryResources.en,
+  worktreeRetention: worktreeRetentionResources.en,
   agentNotifications: agentNotificationsResources.en,
   secureKeys: secureKeysResources.en,
   agentReplyDelivery: agentReplyDeliveryResources.en,

@@ -333,6 +333,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.notifications.tone",
   // Added with the new worktree folder setting, present in all ten locales.
   "worktreeDirectory",
+  // Added with Settings > Worktrees (ADR-0448), present in all ten locales.
+  "worktreeRetention",
   // Work on this computer: new strings in all ten locales.
   "workOnThisComputer",
   // Added with per-agent notification controls, present in all ten locales.

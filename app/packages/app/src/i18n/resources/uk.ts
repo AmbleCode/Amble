@@ -32,6 +32,7 @@ import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
 import { worktreeDirectoryResources } from "./worktree-directory";
+import { worktreeRetentionResources } from "./worktree-retention";
 import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
@@ -177,6 +178,7 @@ const ukBase = {
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
+  worktreeRetention: worktreeRetentionResources.uk,
   agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
