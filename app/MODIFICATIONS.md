@@ -679,6 +679,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/presentation.tsx`
 - `packages/app/src/composer/input/state.test.ts`
 - `packages/app/src/composer/input/state.ts`
+- `packages/app/src/composer/pasted-text.ts`
+- `packages/app/src/composer/pasted-text.web.ts`
 - `packages/app/src/composer/pill-styles.ts`
 - `packages/app/src/composer/queue/actions.test.ts`
 - `packages/app/src/composer/queue/actions.ts`
@@ -1910,6 +1912,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
+- `packages/server/src/server/agent/providers/claude/agent.context-window.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.env.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.error-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.history-load.test.ts`
@@ -2000,6 +2003,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/server-manager.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-harness.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-scripted-server.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/api.ts`
