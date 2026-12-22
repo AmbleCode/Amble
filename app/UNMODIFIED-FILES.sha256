@@ -831,10 +831,6 @@ b6548757074259fca08435dadf00d31eb536fd73343f38568cc9496877f9a21f  app/packages/a
 017547dc4b3a78a01a31bea338788538cca8f4f3870a37250ba60d668f2f8b48  app/packages/app/src/components/assistant-turn-footer-label.ts
 0ec9b9ed67d1fc937cd226f3c0ed6264095898e6c7b722cfcc3e8d35a91212a2  app/packages/app/src/components/attachment-lightbox.test.tsx
 0bcb13f2475cbbd3a6b02f23e12b255dca26c73e7d99752e398257d7361a3441  app/packages/app/src/components/code-insets.ts
-12dece87c6c7351b58f7d2f54d172c97624b5c5e9bc8cc0c9f40861c4523c9ce  app/packages/app/src/components/compact-attachments/chips.tsx
-1dd758082a9c0301e72802c390feb0796345eeed91c47a31e8078471eb14dc90  app/packages/app/src/components/compact-attachments/compact-attachments.browser.test.tsx
-5c22956e63f1ee1d09b0c34ec9a2ad2a0cad9c7026f9cf3b36ace4720b24ad81  app/packages/app/src/components/compact-attachments/index.tsx
-53c352d6c2bd81f1c43f9aaf4c38b72c38b0ffe99a6020e56d2823b7ffa7edee  app/packages/app/src/components/compact-attachments/summary.tsx
 5f85e16581988ffa9166858bdfcd565dbc4a2c60e5f47634b3fe2d48663558e1  app/packages/app/src/components/connection-failure-copy.test.ts
 c45049c05673f3d642bb1f6c3557bec3fb04929f26daa9a90b68b19f9cbf645e  app/packages/app/src/components/connection-failure-copy.ts
 035a7279d7e538d70f02305b8635299b6fdb7037f6fc26c229113ba39e0b746c  app/packages/app/src/components/context-window-meter.utils.test.ts
