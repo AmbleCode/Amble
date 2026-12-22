@@ -21,6 +21,7 @@ import {
   type OwnerApprovalIntent,
   type OwnerApprovalRequest,
 } from "./approval-card-model";
+import { ownerWhyKey } from "./why-asked";
 
 const ThemedShield = withUnistyles(ShieldCheck);
 const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -211,10 +212,7 @@ export function OwnerApprovalCard({
   else if (state.kind === "expired") detail = t("This request expired before it was decided.");
   else detail = t("This request is no longer waiting for approval.");
   const offered = state.kind === "pending" ? (state.row.answers ?? []) : [];
-  const kindLabel =
-    state.kind === "pending" && state.row.actionKind && state.row.actionKind !== "other"
-      ? t(`botsApprovalCard.kind.${state.row.actionKind}`)
-      : null;
+  const reason = state.kind === "pending" ? t(ownerWhyKey(state.row)) : null;
 
   return (
     <View
@@ -231,7 +229,7 @@ export function OwnerApprovalCard({
         <Text style={styles.title} numberOfLines={3}>
           {title}
         </Text>
-        {kindLabel ? <Text style={styles.muted}>{kindLabel}</Text> : null}
+        {reason ? <Text style={styles.muted}>{reason}</Text> : null}
         <Text
           style={styles.muted}
           testID="owner-approval-card-state"

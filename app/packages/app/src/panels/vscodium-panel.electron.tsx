@@ -7,14 +7,14 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { getDesktopHost } from "@/desktop/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import {
+  refreshVscodiumIdeAvailability,
   useVscodiumIdeInstalled,
+  VscodiumInstall,
   VscodiumRemoteView,
 } from "@/features/plugin-inventory/extensions";
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel } from "@/panels/panel-registry";
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";
-import { router } from "expo-router";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { resolveWorkspaceFilePaths } from "@/workspace/file-open";
 import { vscodiumPanelPresentation } from "./vscodium-panel-shared";
 import {
@@ -46,14 +46,10 @@ function VscodiumPanel() {
   const [anchor, setAnchorElement] = useState<HTMLElement | null>(null);
   const anchorRef = useRef<HTMLElement | null>(null);
   const key = `${serverId}:${workspaceId}`;
-  const openAddons = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, "addons")),
-    [serverId],
-  );
   const initialFile = target.kind === "vscodium" ? target.initialFile : undefined;
 
   useEffect(() => {
-    if (!bridge || !workspaceDirectory || !isLocalWorkspace) return;
+    if (!bridge || !installed || !workspaceDirectory || !isLocalWorkspace) return;
     let cancelled = false;
     setSnapshot(null);
     const resolved = initialFile
@@ -70,6 +66,8 @@ function VscodiumPanel() {
           ...(lineStart ? { lineStart } : {}),
           ...(columnStart ? { columnStart } : {}),
         });
+        // Damaged or removed since the last check: offer the download again.
+        if (!next.installed) await refreshVscodiumIdeAvailability(true);
         if (!cancelled) setSnapshot(next);
       } catch {
         if (!cancelled)
@@ -82,7 +80,7 @@ function VscodiumPanel() {
     // A folder change or an explicit retry may (re)start the editor. Revealing the
     // same tab with another file must not reload its unsaved work.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt, bridge, isLocalWorkspace, workspaceDirectory]);
+  }, [attempt, bridge, installed, isLocalWorkspace, workspaceDirectory]);
 
   useEffect(() => {
     if (!snapshot?.running || !snapshot.url || !snapshot.partition) return;
@@ -176,12 +174,7 @@ function VscodiumPanel() {
     return (
       <View style={styles.center}>
         <Text style={styles.title}>{t("VSCodium IDE is not installed")}</Text>
-        <Text style={styles.hint}>
-          {t("Install it from Settings > Add-ons, then open a file again.")}
-        </Text>
-        <Button variant="outline" onPress={openAddons}>
-          {t("Open Add-ons")}
-        </Button>
+        <VscodiumInstall />
       </View>
     );
   }
@@ -202,21 +195,16 @@ function VscodiumPanel() {
       </View>
     );
   }
-  let failure = t("The IDE could not start. Retry, or reinstall it from Settings > Add-ons.");
-  if (snapshot.code === "IDE_WINDOW_OPEN") {
-    failure = t("Close the VSCodium IDE window, then open the file again.");
-  } else if (snapshot.code === "TOOL_RUNTIME_CORRUPT") {
-    failure = t("The downloaded IDE is damaged. Install it again from Settings > Add-ons.");
-  }
+  const failure =
+    snapshot.code === "IDE_WINDOW_OPEN"
+      ? t("Close the VSCodium IDE window, then open the file again.")
+      : t("The IDE could not start. Retry.");
   return (
     <View style={styles.center}>
       <Text style={styles.title}>{t("Could not open VSCodium IDE")}</Text>
       <Text style={styles.hint}>{failure}</Text>
       <Button variant="outline" onPress={bumpAttempt}>
         {t("Retry")}
-      </Button>
-      <Button variant="ghost" onPress={openAddons}>
-        {t("Open Add-ons")}
       </Button>
     </View>
   );

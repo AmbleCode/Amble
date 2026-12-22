@@ -16,9 +16,10 @@ const template = (id: string): BotTemplate => {
 };
 
 describe("Bot templates", () => {
-  it("offers the five approved templates with stable ids and their own starting names", () => {
+  it("offers the approved templates with stable ids and their own starting names", () => {
     expect(BOT_TEMPLATES.map((entry) => entry.id)).toEqual([
       "business-intelligence",
+      "market-watch",
       "plan-my-day",
       "meeting-briefing",
       "status-update",
@@ -26,6 +27,7 @@ describe("Bot templates", () => {
     ]);
     expect(BOT_TEMPLATES.map((entry) => entry.templateName)).toEqual([
       "Business Intelligence",
+      "Market Watch",
       "Plan My Day",
       "Meeting Briefing",
       "Status Update",
@@ -34,6 +36,8 @@ describe("Bot templates", () => {
     expect(new Set(BOT_TEMPLATES.map((entry) => entry.name)).size).toBe(BOT_TEMPLATES.length);
     for (const entry of BOT_TEMPLATES) {
       expect(entry.summary.trim()).not.toBe("");
+      expect(entry.needs.trim()).not.toBe("");
+      expect(entry.examples.length).toBeGreaterThan(0);
       expect(entry.line.trim()).not.toBe("");
       // New Bot's own limits; a template can never make an unsaveable Bot.
       expect(entry.name.length).toBeLessThanOrEqual(160);

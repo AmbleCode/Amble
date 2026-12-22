@@ -482,6 +482,14 @@ export function buildDotContext(
     .join("\n\n");
 }
 
+/** The longest message a link may put in a Bot's box. */
+const LINKED_ASK_LIMIT = 8000;
+/** The words a `?ask=` link asks to place, unsent, in a Bot's box; null when there are none. */
+export function readLinkedAsk(ask: string | undefined): string | null {
+  const text = ask?.slice(0, LINKED_ASK_LIMIT);
+  return text?.trim() ? text : null;
+}
+
 export type BotsLocation = { spaceId: string; pageId?: string } | { dotId: string };
 /** Both retained upstream in-document links and stable Amble /dots links resolve exact IDs. */
 export function readBotsLocation(href: string): BotsLocation | null {
@@ -496,7 +504,7 @@ export function readBotsLocation(href: string): BotsLocation | null {
     if (url.pathname !== "/dots") return null;
     const spaceId = url.searchParams.get("space");
     const pageId = url.searchParams.get("page");
-    const dotId = url.searchParams.get("specialist");
+    const dotId = url.searchParams.get("specialist") ?? url.searchParams.get("bot");
     if (spaceId)
       return { spaceId: id.parse(spaceId), ...(pageId ? { pageId: id.parse(pageId) } : {}) };
     if (dotId) return { dotId: id.parse(dotId) };

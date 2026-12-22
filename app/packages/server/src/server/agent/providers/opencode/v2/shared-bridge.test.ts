@@ -66,7 +66,7 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
   try {
     const plugin = {
       package: await bridge.materializeV2Plugin(),
-      options: bridge.sharedV2Connection(),
+      options: bridge.sharedV2Connection(undefined, { fullToolList: true }),
     };
     const module = await import(
       pathToFileURL(path.join(fileURLToPath(plugin.package), "server.js")).href
@@ -176,7 +176,10 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
     const releaseRestarted = restarted.bindSession({ sessionId: "paseo", env: {} });
     try {
       await expect(
-        rpc.bind({ sessionID: "paseo", ...restarted.sharedV2Connection() }),
+        rpc.bind({
+          sessionID: "paseo",
+          ...restarted.sharedV2Connection(undefined, { fullToolList: true }),
+        }),
       ).resolves.toEqual({ features: { mcpTools: true } });
     } finally {
       releaseRestarted();
@@ -243,7 +246,10 @@ test("a shared plugin rebinds a session after the previous bridge stops listenin
       previous.closeAllConnections();
     });
     await expect(
-      rpc.bind({ sessionID: "paseo", ...current.sharedV2Connection() }),
+      rpc.bind({
+        sessionID: "paseo",
+        ...current.sharedV2Connection(undefined, { fullToolList: true }),
+      }),
     ).resolves.toEqual(BOUND_WITHOUT_MCP);
   } finally {
     await dispose?.();
@@ -323,7 +329,7 @@ async function registerAtLocation(
   });
   return {
     bind: (owner: OpenCodeBridge, sessionID: string) =>
-      rpc.bind!({ sessionID, ...owner.sharedV2Connection() }),
+      rpc.bind!({ sessionID, ...owner.sharedV2Connection(undefined, { fullToolList: true }) }),
     visible: async (sessionID: string) => {
       const context = { sessionID, tools: { ...tools }, system: [] };
       for (const hook of hooks) await hook(context);
@@ -504,7 +510,9 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
       },
     });
     for (const sessionID of ["a", "b"])
-      await expect(rpc.bind({ sessionID, ...bridge.sharedV2Connection() })).resolves.toEqual({
+      await expect(
+        rpc.bind({ sessionID, ...bridge.sharedV2Connection(undefined, { fullToolList: true }) }),
+      ).resolves.toEqual({
         features: { mcpTools: true },
       });
     const requestFor = async (sessionID: string) => {

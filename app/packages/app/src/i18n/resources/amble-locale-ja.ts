@@ -10,8 +10,10 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -28,6 +30,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -64,10 +67,12 @@ export const jaLocalePorted = {
   botsStanding: botsStandingResources["ja"],
   workspaceCleanup: workspaceCleanupResources["ja"],
   botsPets: botsPetsResources["ja"],
+  elevatedInput: elevatedInputResources["ja"],
   chatHistory: chatHistoryResources["ja"],
   attachmentReader: attachmentReaderResources["ja"],
   botsPersonMemory: botsPersonMemoryResources["ja"],
   botsCheckIns: botsCheckInsResources["ja"],
+  botsMorningBrief: botsMorningBriefResources["ja"],
   botsReviewDelegate: botsReviewDelegateResources["ja"],
   chatExport: chatExportResources["ja"],
   quotes: quotesResources["ja"],
@@ -83,6 +88,7 @@ export const jaLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ja"],
   botsRoomTranscript: botsRoomTranscriptResources["ja"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ja"],
+  botsMoveData: botsMoveDataResources["ja"],
   botsLiveVoice: botsLiveVoiceResources["ja"],
   botsTracking: botsTrackingResources["ja"],
   botCheckpoints: botsHermesResources["ja"].checkpoints,
@@ -1793,6 +1799,7 @@ export const jaLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {

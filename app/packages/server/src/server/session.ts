@@ -1464,6 +1464,17 @@ function resolveFetchAgentsFilter(request: AgentDirectoryRequestMessage) {
   return request.filter;
 }
 
+/** Requests only a person makes; the Chief of Staff's away break counts from the last one. */
+const PERSON_ACTIONS = new Set<SessionInboundMessage["type"]>([
+  "create_agent_request",
+  "send_agent_message_request",
+  "agent_permission_response",
+  "schedule/create",
+  "schedule/update",
+  "schedule/resume",
+  "schedule/run-once",
+]);
+
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
   private readonly tunnelSession: TunnelSession | null;
@@ -4661,6 +4672,7 @@ export class Session {
    * delivery layer drops it and the client waits forever.
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
+    if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
     let release: (() => void) | undefined;
     if (this.cloudRuntimeAdmission && !CLOUD_COMPLETES_EXISTING_WORK(msg)) {
       try {
@@ -4784,11 +4796,18 @@ export class Session {
     return this.authorization.deviceToggles() !== null;
   }
 
-  /** A limited device gets terminal output and the files it opens, by their own toggles. */
+  /**
+   * A limited device gets terminal output and the files it opens, by their own toggles. For any
+   * other device they need workspace.read now: a subscription made before that was taken away
+   * stays open, and binary frames pass no other permission check.
+   */
   private maySeeBinary(frame: Uint8Array): boolean {
     const toggles = this.authorization.deviceToggles();
-    if (!toggles) return true;
     const kind = decodeBinaryFrame(frame)?.kind;
+    if (!toggles) {
+      if (kind !== "terminal" && kind !== "file_transfer") return true;
+      return this.authorization.allowsPermission("workspace.read");
+    }
     if (kind === "terminal") return toggles.has("terminal");
     return kind === "file_transfer" && toggles.has("files.read");
   }
