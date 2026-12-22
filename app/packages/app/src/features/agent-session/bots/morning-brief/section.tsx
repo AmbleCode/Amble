@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { botsMorningBriefResources } from "@/i18n/resources/bots-morning-brief";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { getDeviceTimeZone } from "@/utils/device-timezone";
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsGroupTitle } from "../bot-settings-pane";
 import { usePaneCardStyle } from "../settings/pane-rows";
@@ -17,12 +19,15 @@ import {
   type CoveredBot,
   coveredBots,
   DEFAULT_BRIEF_TIME,
+  findLooks,
+  LOOK_CHOICES,
+  onAgent,
   leftOutAfter,
   findMorningBrief,
   otherMorningBriefs,
   parseBriefTime,
 } from "./model";
-import { saveBrief } from "./save";
+import { saveBrief, saveLooks } from "./save";
 
 type T = ReturnType<typeof useTranslation>["t"];
 const DEFAULTS: Record<string, string> = botsMorningBriefResources.en;
@@ -59,6 +64,7 @@ function useBriefs(
   const { client, connected, active, agentId, version } = source;
   const [saved, setSaved] = useState<ScheduleSummary | null | undefined>(undefined);
   const [others, setOthers] = useState<ScheduleSummary[]>([]);
+  const [looks, setLooks] = useState<ScheduleSummary[]>([]);
   useEffect(() => {
     if (!active || !client || !connected) return undefined;
     let cancelled = false;
@@ -69,6 +75,7 @@ function useBriefs(
         if (!cancelled) {
           setSaved(findMorningBrief(result.schedules, agentId));
           setOthers(otherMorningBriefs(result.schedules, agentId));
+          setLooks(findLooks(result.schedules));
         }
         return undefined;
       })
@@ -79,7 +86,7 @@ function useBriefs(
       cancelled = true;
     };
   }, [active, agentId, client, connected, onFailed, version]);
-  return { saved, others };
+  return { saved, others, looks };
 }
 
 function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
@@ -90,7 +97,8 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
   const [error, setError] = useState<"errTime" | "errFailed" | null>(null);
   const failed = useCallback(() => setError("errFailed"), []);
   const source = { client, connected, active, agentId, version };
-  const { saved, others } = useBriefs(source, failed);
+  const { saved, others, looks } = useBriefs(source, failed);
+  const canLook = useHostFeature(serverId, "botChiefOfStaffLooks");
   const canCover = useHostFeature(serverId, "botChiefOfStaff");
   const [pending, setPending] = useState(false);
   const draft = useRef<string | null>(null);
@@ -136,10 +144,11 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
           typed: typed !== null,
           held: canCover && next ? others : [],
           ownAgentIds: chatsOf(data, dot),
+          looks: canLook ? looks : [],
         }),
       );
     },
-    [agentId, canCover, chat, client, data, dot, others, ready, run, saved, time],
+    [agentId, canCover, canLook, chat, client, data, dot, looks, others, ready, run, saved, time],
   );
 
   const update = useCallback(
@@ -161,6 +170,18 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
       update({ briefLeftOut: leftOutAfter(saved?.briefLeftOut ?? [], bot, covered) }),
     [saved, update],
   );
+  const look = looks.find((entry) => onAgent(entry, agentId));
+  const chooseLooks = useCallback(
+    (expression: string | null) => {
+      if (!ready) return;
+      const cadence = expression
+        ? { type: "cron" as const, expression, timezone: getDeviceTimeZone() }
+        : null;
+      void run(() => saveLooks({ client, agentId, own: look, cadence }));
+    },
+    [agentId, client, look, ready, run],
+  );
+
   const toggle = useCallback((next: boolean) => save(next), [save]);
   const changeTime = useCallback((text: string) => {
     draft.current = text;
@@ -212,17 +233,20 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
             />
           </View>
         ) : null}
-        {canCover && on ? (
-          <CoveredBots
+        {on ? (
+          <RoleDetails
+            saved={saved}
             data={data}
             serverId={serverId}
             chiefDotId={dot.id}
-            leftOut={saved?.briefLeftOut}
+            canCover={canCover}
+            canLook={canLook}
+            look={look}
             disabled={pending || !connected}
-            onChange={cover}
+            onCover={cover}
+            onLooks={chooseLooks}
           />
         ) : null}
-        <NextRun schedule={on ? saved : null} />
         {error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {tx(t, error)}
@@ -233,10 +257,118 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
   );
 }
 
+function LookChoices({
+  look,
+  disabled,
+  onChoose,
+}: {
+  look: ScheduleSummary | undefined;
+  disabled: boolean;
+  onChoose(expression: string | null): void;
+}) {
+  const { t } = useTranslation();
+  const cadence = look?.status === "active" ? look.cadence : null;
+  const chosen = cadence?.type === "cron" ? cadence.expression : null;
+  return (
+    <>
+      <Text style={styles.name}>{tx(t, "looks")}</Text>
+      <View style={styles.choices}>
+        <LookChoice
+          label={tx(t, "lookOff")}
+          expression={null}
+          selected={!cadence}
+          disabled={disabled}
+          onChoose={onChoose}
+        />
+        {LOOK_CHOICES.map((choice) => (
+          <LookChoice
+            key={choice.key}
+            label={tx(t, choice.key)}
+            expression={choice.cron}
+            selected={chosen === choice.cron}
+            disabled={disabled}
+            onChoose={onChoose}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
+function LookChoice({
+  label,
+  expression,
+  selected,
+  disabled,
+  onChoose,
+}: {
+  label: string;
+  expression: string | null;
+  selected: boolean;
+  disabled: boolean;
+  onChoose(expression: string | null): void;
+}) {
+  const press = useCallback(() => onChoose(expression), [expression, onChoose]);
+  const state = useMemo(() => ({ selected }), [selected]);
+  return (
+    <Button
+      variant={selected ? "secondary" : "ghost"}
+      size="sm"
+      disabled={disabled}
+      accessibilityState={state}
+      onPress={press}
+    >
+      {label}
+    </Button>
+  );
+}
+
 function NextRun({ schedule }: { schedule: ScheduleSummary | null | undefined }) {
   const { t } = useTranslation();
   if (!schedule?.nextRunAt) return null;
   return <Text style={styles.hint}>{tx(t, "next", { when: timeLabel(schedule.nextRunAt) })}</Text>;
+}
+
+/** What the role adds while it is on: who it covers, how often it looks and the next run. */
+function RoleDetails({
+  saved,
+  data,
+  serverId,
+  chiefDotId,
+  canCover,
+  canLook,
+  look,
+  disabled,
+  onCover,
+  onLooks,
+}: {
+  saved: ScheduleSummary;
+  data: Props["data"];
+  serverId: string;
+  chiefDotId: string;
+  canCover: boolean;
+  canLook: boolean;
+  look: ScheduleSummary | undefined;
+  disabled: boolean;
+  onCover(bot: CoveredBot, covered: boolean): void;
+  onLooks(expression: string | null): void;
+}) {
+  return (
+    <>
+      {canCover ? (
+        <CoveredBots
+          data={data}
+          serverId={serverId}
+          chiefDotId={chiefDotId}
+          leftOut={saved.briefLeftOut}
+          disabled={disabled}
+          onChange={onCover}
+        />
+      ) : null}
+      {canLook ? <LookChoices look={look} disabled={disabled} onChoose={onLooks} /> : null}
+      <NextRun schedule={saved} />
+    </>
+  );
 }
 
 function HolderNote({ data, others }: { data: Props["data"]; others: readonly ScheduleSummary[] }) {
@@ -314,6 +446,7 @@ const styles = StyleSheet.create((theme) => ({
   plain: { gap: theme.spacing[2] },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   hint: { flex: 1, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[1] },
   label: { flex: 1, gap: theme.spacing[1] },
   name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },

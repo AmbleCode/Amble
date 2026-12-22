@@ -6826,6 +6826,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botChiefOfStaff): added in 0.2.8. A morning brief can leave Bots out. Absent hosts
         // show no list of covered Bots.
         botChiefOfStaff: z.boolean().optional(),
+        // COMPAT(botChiefOfStaffLooks): added in 0.2.8. Looks between briefs also get what is
+        // waiting. Absent hosts offer no looks.
+        botChiefOfStaffLooks: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
         // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.

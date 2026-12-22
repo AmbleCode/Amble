@@ -1,6 +1,6 @@
 import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
-import { composeBriefFacts, isMorningBrief, type BriefAgent } from "./index.js";
+import { composeBriefFacts, isChiefRun, withBriefChoices, type BriefAgent } from "./index.js";
 
 const NOW = new Date("2026-12-21T14:00:00.000Z");
 
@@ -33,8 +33,21 @@ const compose = (schedules: StoredSchedule[], agents: BriefAgent[]) =>
 
 describe("morning brief", () => {
   it("is a Bot schedule with the fixed name", () => {
-    expect(isMorningBrief(brief)).toBe(true);
-    expect(isMorningBrief(schedule("a", "Morning brief 2", "chief"))).toBe(false);
+    expect(isChiefRun(brief)).toBe(true);
+    expect(isChiefRun(schedule("a", "Morning brief 2", "chief"))).toBe(false);
+  });
+
+  it("gives a look the choices made on its brief", () => {
+    const look = schedule("look", "Chief of Staff look", "chief");
+    expect(isChiefRun(look)).toBe(true);
+    const chosen = { ...brief, briefLeftOut: ["b"], briefOutsideText: true };
+    expect(withBriefChoices(look, [chosen])).toMatchObject({
+      id: "look",
+      briefLeftOut: ["b"],
+      briefOutsideText: true,
+    });
+    const elsewhere = schedule("x", "Morning brief", "other");
+    expect(withBriefChoices(look, [elsewhere])).toBe(look);
   });
 
   it("says so when there is nothing to report", () => {

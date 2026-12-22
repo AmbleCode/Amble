@@ -4,7 +4,10 @@ import {
   briefCron,
   briefTimeOf,
   coveredBots,
+  findLooks,
   findMorningBrief,
+  LOOK_CHOICES,
+  onAgent,
   leftOutAfter,
   otherMorningBriefs,
   parseBriefTime,
@@ -67,5 +70,13 @@ describe("morning brief schedule", () => {
     expect(leftOut).toEqual(["gone", "s1", "s2"]);
     expect(coveredBots(data, "host", "chief", leftOut)[0]?.covered).toBe(false);
     expect(leftOutAfter(leftOut, scout!, true)).toEqual(["gone"]);
+  });
+
+  it("finds looks and keeps them on weekdays", () => {
+    const look = summary({ id: "l", name: "Chief of Staff look" });
+    expect(findLooks([look, summary({})]).map((entry) => entry.id)).toEqual(["l"]);
+    expect(onAgent(look, "a")).toBe(true);
+    expect(onAgent(look, "b")).toBe(false);
+    expect(LOOK_CHOICES.every((choice) => choice.cron.endsWith("1-5"))).toBe(true);
   });
 });

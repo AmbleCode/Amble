@@ -15,7 +15,12 @@ import type { AgentRunOptions } from "../../../../server/agent/agent-sdk-types.j
 import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt.js";
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
-import { composeBriefFacts, isMorningBrief, type BriefAgent } from "../morning-brief/index.js";
+import {
+  composeBriefFacts,
+  isChiefRun,
+  withBriefChoices,
+  type BriefAgent,
+} from "../morning-brief/index.js";
 
 const RESPONSIBILITY_SCHEDULE_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
@@ -136,7 +141,7 @@ export class ScheduleBotsCoordinator {
   ): Promise<{ schedule: StoredSchedule; outsideContent: boolean }> {
     const { schedule } = asWritten;
     const admit = this.botAdmission;
-    if (!admit || !isMorningBrief(schedule) || schedule.target.type !== "agent") return asWritten;
+    if (!admit || !isChiefRun(schedule) || schedule.target.type !== "agent") return asWritten;
     const isBot = async (agentId: string) =>
       (await admit(agentId).catch(() => "ordinary" as const)) !== "ordinary";
     try {
@@ -156,7 +161,8 @@ export class ScheduleBotsCoordinator {
           agent.agentId === schedule.target.agentId ? { ...agent, working: false } : agent,
         );
       }
-      const facts = composeBriefFacts({ brief: schedule, schedules, agents, now });
+      const brief = withBriefChoices(schedule, schedules);
+      const facts = composeBriefFacts({ brief, schedules, agents, now });
       return {
         schedule: { ...schedule, prompt: `${schedule.prompt}\n\n${facts.text}` },
         outsideContent: asWritten.outsideContent || facts.outsideContent,

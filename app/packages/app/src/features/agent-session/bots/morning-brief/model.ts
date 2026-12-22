@@ -104,3 +104,32 @@ export function leftOutAfter(
   const rest = leftOut.filter((id) => !bot.agentIds.includes(id));
   return covered ? rest : [...rest, ...bot.agentIds].slice(0, 200);
 }
+
+/** The host recognises this name and adds what is waiting at each look. */
+export const CHIEF_LOOK_NAME = "Chief of Staff look";
+
+export const CHIEF_LOOK_PROMPT = [
+  "Look across my Bots using the list below and whatever sources are connected here.",
+  "Say only what needs me now, most urgent first. If nothing does, reply exactly: Nothing needs you.",
+  "Do not send, change, delete or buy anything.",
+].join("\n");
+
+/** How often it looks on weekdays. The choices follow OpenBot's. */
+export const LOOK_CHOICES = [
+  { key: "lookHourly", cron: "0 * * * 1-5" },
+  { key: "lookFour", cron: "0 */4 * * 1-5" },
+  { key: "lookTwice", cron: "0 12,16 * * 1-5" },
+  { key: "lookOnce", cron: "0 14 * * 1-5" },
+] as const;
+
+export function findLooks(schedules: readonly ScheduleSummary[]): ScheduleSummary[] {
+  return schedules.filter(
+    (schedule) =>
+      schedule.name === CHIEF_LOOK_NAME &&
+      schedule.status !== "completed" &&
+      schedule.target.type === "agent",
+  );
+}
+
+export const onAgent = (schedule: ScheduleSummary, agentId: string): boolean =>
+  schedule.target.type === "agent" && schedule.target.agentId === agentId;
