@@ -320,6 +320,7 @@ export const SOURCES = [
   "Saved computer",
   "Profiles are unavailable until this computer connects and supports Amble profiles.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.",
+  "Source conversation is unavailable. Reconnect its computer and try again.",
   "Loading…",
   "Unnamed bot",
   "Back",

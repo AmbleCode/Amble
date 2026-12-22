@@ -348,6 +348,8 @@ export const ja: Readonly<Record<Source, string>> = {
     "このコンピュータが接続され、Amble のプロファイルに対応するまで、プロファイルは利用できません。",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Bot の変更をまだ保存できていません。下書きは保持されています。しばらくしてからもう一度お試しください。",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "元の会話を開けません。そのコンピューターを再接続して、もう一度お試しください。",
   "Loading…": "読み込み中…",
   "Unnamed bot": "名前のない Bot",
   Back: "戻る",
