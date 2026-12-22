@@ -30,6 +30,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -87,6 +88,7 @@ export const ptBRLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
+  botsMoveData: botsMoveDataResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
