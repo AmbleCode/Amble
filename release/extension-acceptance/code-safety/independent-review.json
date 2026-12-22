@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "product": "code-safety",
+  "version": "0.1.0",
+  "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "The warning path works end to end in the installed daemon and the screenshot shows it arriving in chat. The code is small, local, read-only and never blocks or changes writes.",
+  "findings": [
+    "Viewing run used a temporarily patched mock provider; no real provider was tried, so mid-reply steering versus queued delivery is unverified on real providers.",
+    "Minor (by reading): if a mid-turn send is still in flight when the turn ends and then fails, the batch is put back in pending and is only sent at the end of a later turn (server/watcher.ts).",
+    "Source checks name commit 1370267bfa; the worktree HEAD is now e78e60ddc. No difference in this add-on's directory or app/packages/plugin showed in the diff stat."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read index.server.ts, watcher.ts, scan.ts, warning.ts, README, manifest.",
+    "42 tests and tsc exit 0 as recorded.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed warning-in-chat screenshot."
+  ]
+}

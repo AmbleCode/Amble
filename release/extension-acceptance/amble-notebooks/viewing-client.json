@@ -1,24 +1,23 @@
 {
   "schemaVersion": 1,
   "product": "amble-notebooks",
-  "observedAt": "2026-12-06T21:29:54.028Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "result": "pass with findings",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Created a folder and four notes, typed in the editor and confirmed the text autosaved",
+    "Used reading view and search",
+    "Opened the empty first-run view in a second workspace"
   ],
-  "pluginRowText": "A Amble Notebooks Write local Markdown notes and reference them from Amble agents. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins A Amble Notebooks amble-notebooks Write local Markdown notes and reference them from Amble agents. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "Source type check against the 0.2.8 host fails (see source-checks.json)"
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "9db6cbce4d4ff73f453e841f29157e7f1de364ae4728d50066f9a432e17d7bb3",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
-  },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+    "file": "amble-notebooks--reading--desktop-1440x900--dark.png",
+    "sha256": "7487365e705e7405f421294a94c5263363b6a128910cbfdfe91beb18350fdb37",
+    "committed": false
+  }
 }

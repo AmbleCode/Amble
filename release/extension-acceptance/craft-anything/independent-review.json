@@ -1,13 +1,26 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.0",
-  "archiveSha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.1.1",
+  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "reject",
+  "reviewerStatement": "The panel's main action, 'Start crafting', fails every time. The tools download and checksum install works, but users cannot start a project from the add-on.",
+  "findings": [
+    "Confirmed in source: client/panel.tsx creates the agent with config:{provider} where provider is a bare id; app/packages/client/src/index.ts parseProviderModel requires provider/model and throws.",
+    "Only workaround is the advanced 'Offer to every agent' switch and writing the request by hand.",
+    "Intro paragraph is unreadable in dark theme (confirmed in screenshot).",
+    "README itself says the end-to-end agent flow has never been exercised.",
+    "Minor: data goes to PASEO_HOME or ~/.paseo rather than the host-provided data directory (not tested without PASEO_HOME)."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read index.server.ts, server/*, shared/*, client/panel.tsx, SDK parseProviderModel.",
+    "All six pinned artifact hashes are 64 hex characters.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed new-project screenshot."
+  ]
 }

@@ -1,29 +1,35 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.0",
-  "archiveSha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
-  "observedAt": "2026-12-06T22:27:36.464Z",
-  "delivery": {
-    "sourceDigest": "98b0b80697c2bcb8c869a6373bc1e80f8a901aec461f712e5b05a3caf78c2a95",
-    "deliveryState": "candidate",
-    "blockers": [],
-    "compatibilityGaps": [],
-    "distributionGaps": [],
-    "memberCount": 21
-  },
+  "version": "0.1.1",
+  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "observedAt": "2026-12-22T03:37:56.801Z",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
   "steps": [
     {
       "name": "package tests (vitest)",
-      "command": "npx --no-install vitest run --root extensions/craft-anything",
+      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/craft-anything --maxWorkers=1",
+      "cwd": "<repo>/app",
       "exit": 0,
-      "output": "\n RUN  v4.1.12 <repo>/app/extensions/craft-anything\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  16:27:31\n   Duration  684ms (transform 100ms, setup 0ms, import 219ms, tests 38ms, environment 0ms)\n\n"
+      "seconds": 1,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/craft-anything\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  21:37:58\n   Duration  611ms (transform 97ms, setup 0ms, import 197ms, tests 42ms, environment 0ms)\n\n"
     },
     {
       "name": "TypeScript check (tsc --noEmit)",
-      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\craft-anything\\tsconfig.json",
+      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/craft-anything/tsconfig.json",
+      "cwd": "<repo>/app",
       "exit": 0,
+      "seconds": 5,
       "output": ""
     }
-  ]
+  ],
+  "source": {
+    "repository": "https://github.com/AmbleCode/amble-craft-anything",
+    "commit": "b54fcff6609eee4df55d5409427c6284bf5f98f3",
+    "matchesPin": true,
+    "zipMembers": 21,
+    "identicalToCommit": 21,
+    "differFromCommit": [],
+    "builtMembersNotInCommit": 0
+  }
 }

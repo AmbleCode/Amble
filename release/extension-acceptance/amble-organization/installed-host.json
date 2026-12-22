@@ -1,59 +1,61 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.1",
-  "archive": "amble-organization-0.1.0-preview.1.zip",
-  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
-  "observedAt": "2026-12-06T22:24:23.989Z",
+  "version": "0.1.0-preview.2",
+  "archive": "amble-organization-0.1.0-preview.2.zip",
+  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+  "observedAt": "2026-12-22T03:52:55.034Z",
   "cliVersion": "0.19.0-beta.1",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
       "name": "install from the extracted folder",
-      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization --json",
+      "args": "plugin add <test>\\install-amble-organization\\amble-organization --json",
       "exit": 0,
-      "stdout": "{\n  \"id\": \"amble-organization\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"addon\",\n  \"name\": \"Amble Organization\",\n  \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\"\n    }\n  }\n}\n",
+      "stdout": "{\n  \"id\": \"amble-organization\",\n  \"path\": \"<test>\\\\install-amble-organization\\\\amble-organization\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"addon\",\n  \"name\": \"Amble Organization\",\n  \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n  \"icon\": \"data:image/png;base64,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\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<test>\\\\install-amble-organization\\\\amble-organization\"\n    }\n  }\n}\n",
       "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
     },
     {
       "name": "list after install",
       "args": "plugin ls --json",
       "exit": 0,
-      "stdout": "[\n  {\n    \"id\": \"amble-organization\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"addon\",\n    \"name\": \"Amble Organization\",\n    \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\"\n      }\n    }\n  }\n]\n",
+      "stdout": "[\n  {\n    \"id\": \"amble-organization\",\n    \"path\": \"<test>\\\\install-amble-organization\\\\amble-organization\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"addon\",\n    \"name\": \"Amble Organization\",\n    \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n    \"icon\": \"data:image/png;base64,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\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<test>\\\\install-amble-organization\\\\amble-organization\"\n      }\n    }\n  }\n]\n",
       "stderr": ""
     },
     {
       "name": "plugin logs",
       "args": "plugin logs amble-organization",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:24:24.833Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:24:26.862Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:52:55.939Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:52:59.084Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
       "name": "reload",
       "args": "plugin reload amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "disable",
       "args": "plugin disable amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "enable",
       "args": "plugin enable amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "remove",
       "args": "plugin remove amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {

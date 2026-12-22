@@ -1,59 +1,61 @@
 {
   "schemaVersion": 1,
   "product": "amble-design",
-  "version": "0.1.0",
-  "archive": "amble-design-0.1.0.zip",
-  "archiveSha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
-  "observedAt": "2026-12-06T22:23:26.362Z",
+  "version": "0.2.1",
+  "archive": "amble-design-0.2.1.zip",
+  "archiveSha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
+  "observedAt": "2026-12-22T03:51:05.401Z",
   "cliVersion": "0.19.0-beta.1",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
       "name": "install from the extracted folder",
-      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design --json",
+      "args": "plugin add <test>\\install-amble-design\\amble-design --json",
       "exit": 0,
-      "stdout": "{\n  \"id\": \"amble-design\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 32,\n  \"category\": \"addon\",\n  \"name\": \"Amble Design\",\n  \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\"\n    }\n  }\n}\n",
+      "stdout": "{\n  \"id\": \"amble-design\",\n  \"path\": \"<test>\\\\install-amble-design\\\\amble-design\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 64,\n  \"category\": \"plugin\",\n  \"name\": \"Amble Design\",\n  \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n  \"icon\": \"data:image/png;base64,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\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<test>\\\\install-amble-design\\\\amble-design\"\n    }\n  }\n}\n",
       "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
     },
     {
       "name": "list after install",
       "args": "plugin ls --json",
       "exit": 0,
-      "stdout": "[\n  {\n    \"id\": \"amble-design\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 32,\n    \"category\": \"addon\",\n    \"name\": \"Amble Design\",\n    \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\"\n      }\n    }\n  }\n]\n",
+      "stdout": "[\n  {\n    \"id\": \"amble-design\",\n    \"path\": \"<test>\\\\install-amble-design\\\\amble-design\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 64,\n    \"category\": \"plugin\",\n    \"name\": \"Amble Design\",\n    \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n    \"icon\": \"data:image/png;base64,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\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<test>\\\\install-amble-design\\\\amble-design\"\n      }\n    }\n  }\n]\n",
       "stderr": ""
     },
     {
       "name": "plugin logs",
       "args": "plugin logs amble-design",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:23:27.146Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:23:34.032Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:51:06.297Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:51:23.927Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
       "name": "reload",
       "args": "plugin reload amble-design",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \namble-design          running     yes       <test>\\install-amble-design\\amble-design  -                 <test>\\install-amble-design\\amble-design                                          \n",
       "stderr": ""
     },
     {
       "name": "disable",
       "args": "plugin disable amble-design",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \namble-design          disabled    no        <test>\\install-amble-design\\amble-design  -                 <test>\\install-amble-design\\amble-design                                          \n",
       "stderr": ""
     },
     {
       "name": "enable",
       "args": "plugin enable amble-design",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \namble-design          running     yes       <test>\\install-amble-design\\amble-design  -                 <test>\\install-amble-design\\amble-design                                          \n",
       "stderr": ""
     },
     {
       "name": "remove",
       "args": "plugin remove amble-design",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \namble-design          disabled    no        <test>\\install-amble-design\\amble-design  -                 <test>\\install-amble-design\\amble-design                                          \n",
       "stderr": ""
     },
     {

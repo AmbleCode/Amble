@@ -1,17 +1,10 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
-  "observedAt": "2026-12-06T22:26:06.020Z",
-  "delivery": {
-    "sourceDigest": "cff924a39b8fb7f63a361216fcb59e2399a81727f389e9f48ec253b5c90f0337",
-    "deliveryState": "candidate",
-    "blockers": [],
-    "compatibilityGaps": [],
-    "distributionGaps": [],
-    "memberCount": 8
-  },
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "observedAt": "2026-12-22T03:36:55.229Z",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
   "steps": [
     {
       "name": "package tests (vitest)",
@@ -19,9 +12,20 @@
     },
     {
       "name": "TypeScript check (tsc --noEmit)",
-      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\github-panel\\tsconfig.json",
+      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/github-panel/tsconfig.json",
+      "cwd": "<repo>/app",
       "exit": 0,
+      "seconds": 5,
       "output": ""
     }
-  ]
+  ],
+  "source": {
+    "repository": "https://github.com/AmbleCode/amble-github-panel",
+    "commit": "f1c9c44eb200b9d46109aba89999eae6a7464b22",
+    "matchesPin": true,
+    "zipMembers": 8,
+    "identicalToCommit": 8,
+    "differFromCommit": [],
+    "builtMembersNotInCommit": 0
+  }
 }

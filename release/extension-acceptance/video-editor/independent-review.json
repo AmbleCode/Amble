@@ -1,13 +1,27 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.1.0",
-  "archiveSha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.2.1",
+  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "The desktop editor loads and exports: I probed the tester's desktop-export.mp4 and it holds H.264 plus AAC, 14.23 s, mean -26 dB. The browser (previous) editor drops all audio when any clip's file has no audio stream; it warns, but this should be fixed with priority.",
+  "findings": [
+    "Confirmed in source: client/export/fast-export.ts wraps renderOfflineMix in one try; one decode failure (client/audio/offline.ts, decode.ts) sets audioTrack=null for the whole export with no fallback. The warning is shown. Screen recordings without a microphone are a common trigger. Web clients use this editor.",
+    "Packaged-desktop detection was not exercised: the harness supplied the /addon-web-status answer. Host addon-web unit tests pass.",
+    "amble-plugin.json in the ZIP differs from the pinned commit only by the removed 'build' guard. 685 built files are not in the commit; editor-web/manifest.json hashes all 684 listed files correctly, but that does not prove they were built from the pinned upstream commit.",
+    "Recording and agent editing tools untested with a real model. Minor: stale inspector duration after split; Mac key symbol on Windows."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "888 tests and tsc 0.",
+    "Read export-audio.ts, fast-export.ts call path, offline.ts, decode.ts, editor-panel/frame message checks, media-store path guard.",
+    "ffprobe/volumedetect on desktop-export.mp4.",
+    "Verified editor-web manifest hashes.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed desktop export-dialog screenshot (it shows the dialog, not a finished export)."
+  ]
 }

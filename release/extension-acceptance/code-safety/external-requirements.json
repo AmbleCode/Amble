@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "product": "code-safety",
+  "version": "0.1.0",
+  "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
+  "kind": "test-record",
+  "statedBy": "Claude (testing agent)",
+  "recordedOn": "2026-12-22",
+  "ownerStatement": null,
+  "notLookedAt": [
+    "A real model provider",
+    "Mac, Linux"
+  ]
+}

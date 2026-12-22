@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.0",
-  "archiveSha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
-  "kind": "owner-approval",
-  "statedBy": "Jonathan Bakhit",
-  "recordedOn": "2026-12-06",
-  "statement": "all of them are fine to release",
-  "ownerReportedTrying": "none of the external parts",
+  "version": "0.1.1",
+  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "kind": "test-record",
+  "statedBy": "Claude (testing agent)",
+  "recordedOn": "2026-12-22",
+  "ownerStatement": null,
   "notLookedAt": [
-    "pressing the Install button that downloads a pinned third-party release"
-  ],
-  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+    "A project running to completion with a real model",
+    "Mac, Linux"
+  ]
 }

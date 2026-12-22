@@ -1,24 +1,23 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "observedAt": "2026-12-06T21:40:41.965Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.1.1",
+  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "result": "fail (starting a project)",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Opened the panel and installed the pinned tools 0.6.1 (download and checksum) into the test home",
+    "Filled in a project request and pressed \"Start crafting\": it failed with 'Expected config.provider in \"provider/model\" format'"
   ],
-  "pluginRowText": "A Amble Craft Anything Study how a website, app or game works and let your Amble agents build your own version. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins A Amble Craft Anything craft-anything Study how a website, app or game works and let your Amble agents build your own version. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything Installed Amble Craft Anything",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "\"Start crafting\" fails for every agent: the panel sends a provider without a model (client/panel.tsx)",
+    "Dark theme: the intro paragraph is unreadable"
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "74d847d056a5dbbd3de661cf63e83065ed5dd09a9466cfa58f183903205fa83d",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
-  },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+    "file": "craft-anything--new-project--desktop-1440x900--dark.png",
+    "sha256": "5f371ba4ac95bc0c23ed0271a7dfba60fcf350251adff7976aab6988e294b8b2",
+    "committed": false
+  }
 }

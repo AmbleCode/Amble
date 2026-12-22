@@ -1,13 +1,25 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "reject",
+  "reviewerStatement": "'Save budget' can never succeed, and monthly token budgets are a listed function. It also undermines the 'Autonomous within budget' mode, which tells Bots to work until a budget is over when no budget can be stored.",
+  "findings": [
+    "Confirmed in source: index.server.ts passes the whole RPC input to service.setBudget, which pushes {...input, advisory:true} including orgId into the strict budgetSchema; documentSchema.parse in store.write rejects it. Nothing is stored; existing data is not damaged.",
+    "No test calls setBudget, which is why 26/26 pass.",
+    "Consequence not stated by the tester: org_get_chart and budget warnings can never show any budget, so within-budget autonomy has no limit to reach.",
+    "The fix is small (destructure the four budget fields)."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read server/service.ts, store.ts, usage.ts, shared/model.ts, shared/actions.ts, index.server.ts, part of tools.ts.",
+    "Checked the Bot label lyre.song.agent.v1 is still the one the host uses.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed goals-budget screenshot (shows the form only, not the failure)."
+  ]
 }

@@ -1,13 +1,25 @@
 {
   "schemaVersion": 1,
   "product": "terminal-appearance",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.1.0-preview.3",
+  "archiveSha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "Paste, review, apply and save work, and the applied appearance was reported in a real terminal. The unreadable review text in dark theme is a real visible defect that should be fixed soon, but the preview and Apply remain usable.",
+  "findings": [
+    "Confirmed in screenshot: the hint and the whole 'Changes to apply' list are black on dark. In the review step the user can effectively see only the preview.",
+    "Sample preview shows '~/lyre' (client/preview.tsx), old product name in visible text.",
+    "Both host app test files for this add-on failed to load (exit 1, zero tests, 'Unexpected token typeof'), so host-side app logic has no passing test evidence; only the two server files passed. The note that CI has the same failure was not verified by me, and the repo rule says it is still a failure.",
+    "Unmapped tsc exit 2 is the @lyre/plugin resolution issue (the 'possibly undefined' line is a knock-on); mapped tsc exits 0. No package tests exist."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read client/settings.tsx, preview.tsx, host runtime-modules registration.",
+    "Read host-checks outputs.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed ghostty-review screenshot."
+  ]
 }

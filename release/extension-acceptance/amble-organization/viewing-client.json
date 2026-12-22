@@ -1,24 +1,22 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "observedAt": "2026-12-06T21:33:43.633Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "result": "fail (saving a budget)",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Created an organization, added two coordinators and a worker, added goals, moved a goal to in progress",
+    "Saved a monthly token budget: the server refused it and nothing was stored"
   ],
-  "pluginRowText": "A Amble Organization Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins A Amble Organization amble-organization Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "\"Save budget\" always fails: set_budget stores the request including orgId, which the strict budget schema rejects (server/service.ts setBudget)"
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "023f140a346dc12e4e0fea0ac59c76d564628bae34baa4891b5351978ce14cb4",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
-  },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+    "file": "amble-organization--org-chart--desktop-1440x900--dark.png",
+    "sha256": "fa79f4929176f5da6af9ab25ab6031cec800fc31c06b354c10a729c704f4c56f",
+    "committed": false
+  }
 }

@@ -1,24 +1,23 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "observedAt": "2026-12-06T22:04:30.127Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "result": "pass",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Opened the GitHub view on a demo repository: changed files, one diff, history",
+    "Staged a file and committed it",
+    "Disabled the add-on (the GitHub entry disappeared) and enabled it again (it returned)"
   ],
-  "pluginRowText": "G GitHub panel Adds the GitHub panel and Git tools to the Amble workspace Explorer. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins G GitHub panel github-panel Adds the GitHub panel and Git tools to the Amble workspace Explorer. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "With no Git identity configured the commit reports only \"The operation failed or its result is unknown\""
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "a60f920be59b1db1cc214f6daf32353ce1294cc26e196b586b26ba955c9bb618",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
-  },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+    "file": "github-panel--changes-diff--desktop-1440x900--dark.png",
+    "sha256": "2845a0e927b58c94a7def0ed9425764f6ae5620b00e6b43aa4e9e841b6033417",
+    "committed": false
+  }
 }
