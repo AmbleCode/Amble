@@ -324,41 +324,7 @@
               "features/remote-routes/remote-access/access.test.ts": ["mkdtempSync"],
               "features/remote-routes/remote-access/owner-account.test.ts": ["mkdtempSync"],
               "features/review/project-review/index.test.ts": ["rm"],
-              "features/store-publishing/local-publish/service.test.ts": ["mkdtemp", "rm"],
-              "features/store-publishing/publish-setup/publish-setup.e2e.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/store-publishing/publish-setup/publish-setup.test.ts": ["mkdtemp", "rm"],
-              "features/store-publishing/store-submission/credential-files.failure.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/store-publishing/store-submission/credential-files.finalization.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/credential-files.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/inspect.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/owner-scripts.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/project-code-consent.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/publish-cwd.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/store-publishing/store-submission/web-tool-launch.test.ts": [
                 "mkdtempSync",
                 "rmSync"
               ],
