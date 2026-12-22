@@ -1,19 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Dot, DotChat } from "../model";
-import { EMPTY_ROW_FACTS, type BotBudgetStop } from "./row-facts-model";
-
-vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
-vi.mock("../mascot", () => ({ DotMascot: () => null }));
-vi.mock("../styles", () => ({ useChordsStyles: () => ({}) }));
-vi.mock("./hub-styles", () => ({ hubStyles: {} }));
-vi.mock("../kit/strings", () => ({ useBotsStrings: () => ({ t: (text: string) => text }) }));
-vi.mock("@/components/ui/button", () => ({ Button: () => null }));
-
-const { limitStops } = await import("./limit-stops");
+import { limitStops } from "./limit-stops-model";
+import type { BotBudgetStop, BotRowFacts } from "./row-facts-model";
 
 const bot = (id: string) => ({ id, name: id }) as Dot;
 const chat = (dotId: string) => ({ dotId, draftId: dotId }) as DotChat;
-const facts = (stop: BotBudgetStop | null) => ({ ...EMPTY_ROW_FACTS, budgetStop: stop });
+const facts = (stop: BotBudgetStop | null) => ({ budgetStop: stop }) as BotRowFacts;
 
 describe("runs stopped at their limit", () => {
   it("offers only a confirmed running-time stop", () => {

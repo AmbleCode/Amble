@@ -4,36 +4,17 @@ import { Button } from "@/components/ui/button";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useBotsStrings } from "../kit/strings";
 import { DotMascot } from "../mascot";
-import type { Dot, DotChat } from "../model";
+import type { DotChat } from "../model";
 import { useChordsStyles } from "../styles";
 import { hubStyles } from "./hub-styles";
-import type { BotRowFacts } from "./row-facts-model";
+import { limitStops, type LimitStop } from "./limit-stops-model";
 
 /** Sent as the person's own message; a new turn starts with a fresh running-time allowance. */
 export const KEEP_GOING_MESSAGE = "Keep going from where you stopped.";
 export const STOP_HERE_MESSAGE =
   "Stop here. Answer from what you have so far, without doing more work.";
 
-export interface LimitStop {
-  dot: Dot;
-  chat: DotChat;
-}
-
-/** Bots whose newest conversation the host stopped at its running-time limit. */
-export function limitStops(
-  bots: readonly Dot[],
-  facts: ReadonlyMap<string, BotRowFacts>,
-  chats: ReadonlyMap<string, DotChat>,
-): LimitStop[] {
-  return bots.flatMap((dot) => {
-    const stop = facts.get(dot.id)?.budgetStop;
-    const chat = chats.get(dot.id);
-    // Only a confirmed stop is offered; a requested or refused one may still be running.
-    return stop?.state === "stopped" && stop.reason === "running_time" && chat
-      ? [{ dot, chat }]
-      : [];
-  });
-}
+export { limitStops, type LimitStop };
 
 export type SendToChat = (chat: DotChat, message: string) => Promise<void>;
 
