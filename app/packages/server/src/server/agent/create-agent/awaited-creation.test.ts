@@ -48,7 +48,7 @@ test.each(["session", "mcp"] as const)(
               owner: { kind: "device", principalId: "developer" },
               initialPrompt: "Do not run after revocation",
               background: true,
-              notifyOnFinish: false,
+              subscribe: false,
               assertCanRun,
               onCreated: async ({ agentId }) => {
                 readyId = agentId;

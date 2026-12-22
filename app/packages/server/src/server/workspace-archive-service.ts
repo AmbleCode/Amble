@@ -1,51 +1,40 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { commandRunHook } from "./command-run-hook.js";
-import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
-import { resolve } from "node:path";
-
 import type { Logger } from "pino";
 
+import type { ForgeService } from "../services/forge-service.js";
+import type { TerminalManager } from "../terminal/terminal-manager.js";
+import { createRealpathAwarePathMatcher } from "../utils/path.js";
+import { readWorktreeHeadReference } from "../utils/worktree.js";
 import type { AgentManager } from "./agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent/agent-storage.js";
-import type { WorkspaceGitService } from "./workspace-git-service.js";
-import type { ForgeService } from "../services/forge-service.js";
+import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
+import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
+import type { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
 import {
-  deletePaseoWorktree,
-  readWorktreeHeadReference,
-  isPaseoOwnedWorktreeCwd,
-  runWorktreeTeardownCommands,
-  WorktreeTeardownError,
-} from "../utils/worktree.js";
-import type { TerminalManager } from "../terminal/terminal-manager.js";
+  createWorkspaceArchive,
+  resolveWorkspaceBackingDirectoryPath,
+  type ArchivedWorkspaceResult,
+  type BlockedWorkspaceArchiveResult,
+  type WorkspaceArchiveRequest,
+  type WorkspaceArchiveRunResult,
+} from "./workspace-archive/index.js";
+import type { WorkspaceGitService } from "./workspace-git-service.js";
 import type {
   PersistedWorkspaceRecord,
   WorkspaceArchiveContext,
   WorkspaceRegistry,
 } from "./workspace-registry.js";
-import { createRealpathAwarePathMatcher, isRealpathInsideRoot } from "../utils/path.js";
-import { runWithGitCommandPriority } from "../utils/run-git-command.js";
-import {
-  readPaseoWorktreeMetadata,
-  setPaseoWorktreeUntrustedSource,
-} from "../utils/worktree-metadata.js";
-import {
-  WorkspaceAutomationBlockedError,
-  type UntrustedWorkspaceSource,
-} from "./workspace-automation-gate.js";
 import {
   assertArchiveEffect,
-  assertWorktreeArchiveSafe,
-  createWorktreeIdentityGuard,
-  DirtyWorktreeArchiveError,
   restorableAgentIds,
 } from "../features/workspaces/workspace-management/index.js";
-import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
-import type { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
   "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isPaseoOwnedWorktree" | "mainRepoRoot"
 > & {
+  isPaseoOwnedDirectory?: boolean;
   worktreeManagerPluginId?: string | null;
   untrustedSource?: PersistedWorkspaceRecord["untrustedSource"];
 };
@@ -62,9 +51,11 @@ export interface ArchiveDependencies {
   // Base directory that may hold worktrees across repositories.
   paseoWorktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
-  workspaceArchiveOperations?: Pick<WorkspaceArchiveOperations, "withCheckout">;
+  workspaceArchiveOperations?: Pick<WorkspaceArchiveOperations, "withCheckout"> &
+    Partial<Pick<WorkspaceArchiveOperations, "withBacking" | "waitForPendingRecovery" | "archive">>;
   github: ForgeService;
-  workspaceGitService: Pick<WorkspaceGitService, "getSnapshot" | "invalidateWorktrees">;
+  workspaceGitService: Pick<WorkspaceGitService, "invalidateWorktrees" | "scheduleRefreshForCwd">;
+  projectConfigStore: Pick<ProjectConfigStore, "read">;
   agentManager: Pick<AgentManager, "listAgents" | "getAgent" | "archiveAgent" | "archiveSnapshot">;
   agentStorage: Pick<AgentStorage, "listByWorkspace">;
   // Resolves the worktree at a path to its workspaceId for archive-by-path. The
@@ -73,9 +64,8 @@ export interface ArchiveDependencies {
   findWorkspaceIdForCwd: (cwd: string) => Promise<string | null>;
   getWorkspace?: (workspaceId: string) => Promise<PersistedWorkspaceRecord | null>;
   // Active (non-archived) workspaces, used to decide whether the workspace being
-  // archived is the last reference to its backing worktree directory, and to
-  // break a same-cwd tie in favor of the worktree-kind record when archiving by
-  // path (no explicit workspaceId).
+  // archived is the last reference to its backing directory, and to break a
+  // same-cwd tie in favor of the worktree-kind record when archiving by path.
   listActiveWorkspaces: () => Promise<ActiveWorkspaceRef[]>;
   // True when the registry holds records the list above cannot include.
   hasSkippedWorkspaceRecords: () => Promise<boolean>;
@@ -102,28 +92,9 @@ export type ArchiveScope =
   | { kind: "workspace"; workspaceId: string }
   | { kind: "worktree"; targetPath: string };
 
-export interface ArchiveResult {
-  archivedAgentIds: string[];
-  archivedWorkspaceIds: string[];
-  removedDirectory: boolean;
-  // The path and reason when archive could not safely remove the worktree.
-  directoryLeftBehind?: { path: string; reason: string };
-}
-
-export interface ArchiveByScopeRequest {
-  scope: ArchiveScope;
-  force?: boolean;
-  requestId: string;
-  confirmDiscardUncommittedChanges?: true;
-  uncommittedChangesFingerprint?: string;
-  // A workspace record can borrow a directory the caller never created, such as
-  // a scheduled run inside an existing checkout. Archive its record and agents
-  // but never inspect or delete that backing directory.
-  retainBackingDirectory?: boolean;
-  // Aborting cancels the archive at its next checkpoint. Removing the worktree directory is the
-  // point of no return: once it starts the archive completes.
-  signal?: AbortSignal;
-}
+export type { ArchivedWorkspaceResult, BlockedWorkspaceArchiveResult };
+export type ArchiveResult = WorkspaceArchiveRunResult;
+export type ArchiveByScopeRequest = WorkspaceArchiveRequest;
 
 // Cancellation carries the operation stamp even before the workspace record is archived.
 export class WorkspaceArchiveCanceledError extends Error {
@@ -146,38 +117,6 @@ export async function requireActiveWorkspaceForArchive(
   return workspace;
 }
 
-interface BackingDirectory {
-  path: string;
-  isPaseoOwnedWorktree: boolean;
-  // True when the directory backs a worktree workspace (or a worktree-scope
-  // archive), so a failed ownership proof means an Amble worktree directory
-  // is being left behind rather than a user's local checkout being ignored.
-  expectsPaseoOwnership: boolean;
-  // True only when this backing came from a workspace registry record
-  // matched to this path (the record is itself an ownership proof, passed
-  // through to deletePaseoWorktree). Disk-derived backings stay false:
-  // they must prove ownership on disk.
-  registryProven: boolean;
-  mainRepoRoot: string | null;
-  paseoWorktreesRoot: string | null;
-  worktreeManagerPluginId: string | null;
-  untrustedSource: UntrustedWorkspaceSource | null;
-  /** Active workspaces nested inside this one; their files are not this archive's to discard. */
-  nestedWorkspacePaths?: readonly string[];
-}
-
-interface ArchiveTarget {
-  backing: BackingDirectory | null;
-  teardownTargets: Array<{ workspaceId: string; cwd: string }>;
-  // Active workspaces sharing the resolved backing checkout when archive starts
-  // (including the records being archived and any active siblings). Keeps
-  // teardown approval scoped to the live checkout rather than historical
-  // archived records that previously occupied the same path.
-  checkoutWorkspaceIds: string[];
-  setupWorkspaceIds: string[];
-  workspaceIds: string[];
-}
-
 export async function resolveWorkspaceIdAtPath(
   dependencies: Pick<ArchiveDependencies, "findWorkspaceIdForCwd" | "listActiveWorkspaces">,
   targetPath: string,
@@ -196,640 +135,22 @@ export async function resolveWorkspaceBackingPath(
   workspace: ActiveWorkspaceRef,
   dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
 ): Promise<string> {
-  return (await resolveWorkspaceBackingDirectory(workspace, dependencies)).path;
+  return resolveWorkspaceBackingDirectoryPath(workspace, dependencies);
 }
 
-// Resolves the in-scope record set, tears each down
-// (agents + terminals + record), then removes the backing directory iff it is
-// Amble-owned AND no active workspace still references it.
+// Resolves the in-scope record set, runs safety checks before mutating anything,
+// tears each down (agents + terminals + record), then disposes the backing iff
+// it is Amble-owned AND no active workspace still references it.
 export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,
 ): Promise<ArchiveResult> {
-  return runWithGitCommandPriority("high", () => archiveByScopeWithPriority(dependencies, request));
-}
-
-async function archiveByScopeWithPriority(
-  dependencies: ArchiveDependencies,
-  request: ArchiveByScopeRequest,
-): Promise<ArchiveResult> {
-  const archivedAt = new Date().toISOString();
-  const checkpoint = () => {
-    if (request.signal?.aborted) {
-      throw new WorkspaceArchiveCanceledError(archivedAt);
-    }
-  };
-
-  checkpoint();
-  const runArchive = async (): Promise<ArchiveResult> => {
-    checkpoint();
-    const target = await resolveArchiveTarget(dependencies, request.scope);
-    const targetWorkspaceIds = target.workspaceIds;
-    const retainBackingDirectory = request.retainBackingDirectory === true;
-
-    let validatedGitDir: string | null;
-    let unreadableBacking = false;
-    try {
-      validatedGitDir = retainBackingDirectory
-        ? null
-        : await assertWorktreeArchiveSafe(target.backing, request);
-    } catch (error) {
-      // A worktree whose Git administration cannot be read still archives its records; only
-      // the directory decision changes. A workspace scope refuses outright so its record stays.
-      if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
-      if (request.scope.kind !== "worktree") throw error;
-      unreadableBacking = request.force !== true;
-      validatedGitDir = null;
-    }
-
-    await assertArchiveEffect(dependencies);
-
-    await stopWorkspaceSetups(dependencies, target.setupWorkspaceIds, request.requestId);
-    checkpoint();
-
-    if (targetWorkspaceIds.length > 0) {
-      await assertArchiveEffect(dependencies);
-      dependencies.markWorkspaceArchiving(targetWorkspaceIds, archivedAt);
-    }
-
-    let removedDirectory = false;
-    let directoryLeftBehind: ArchiveResult["directoryLeftBehind"];
-
-    try {
-      if (targetWorkspaceIds.length > 0) {
-        await dependencies.emitWorkspaceUpdatesForWorkspaceIds(targetWorkspaceIds);
-      }
-      checkpoint();
-
-      const { archivedAgents, archivedWorkspaceIds } = await archiveTargetRecords(
-        dependencies,
-        targetWorkspaceIds,
-        { requestId: request.requestId, checkpoint, archivedAt },
-      );
-      checkpoint();
-
-      if (target.backing?.mainRepoRoot) {
-        try {
-          await dependencies.workspaceGitService.getSnapshot(target.backing.mainRepoRoot, {
-            force: true,
-            reason: "archive-worktree",
-          });
-        } catch (error) {
-          dependencies.sessionLogger?.warn(
-            { err: error, cwd: target.backing.mainRepoRoot, requestId: request.requestId },
-            "Failed to force-refresh workspace git snapshot after archiving",
-          );
-        }
-      }
-
-      if (unreadableBacking && target.backing) {
-        directoryLeftBehind = {
-          path: target.backing.path,
-          reason: "Git could not check the worktree for uncommitted changes.",
-        };
-      } else if (target.backing !== null && !retainBackingDirectory) {
-        const removal = await maybeRemoveDirectory(
-          dependencies,
-          {
-            requestId: request.requestId,
-            force: request.force === true || request.confirmDiscardUncommittedChanges === true,
-            checkpoint,
-          },
-          target,
-          archivedWorkspaceIds,
-          validatedGitDir,
-        );
-        removedDirectory = removal.removedDirectory;
-        directoryLeftBehind = removal.directoryLeftBehind;
-      }
-
-      return {
-        archivedAgentIds: Array.from(archivedAgents),
-        archivedWorkspaceIds,
-        removedDirectory,
-        ...(directoryLeftBehind ? { directoryLeftBehind } : {}),
-      };
-    } finally {
-      if (targetWorkspaceIds.length > 0) {
-        dependencies.clearWorkspaceArchiving(targetWorkspaceIds);
-        await dependencies.emitWorkspaceUpdatesForWorkspaceIds(targetWorkspaceIds);
-      }
-    }
-  };
-
-  const checkoutPath = dependencies.workspaceArchiveOperations
-    ? await resolveArchiveCheckoutPath(dependencies, request.scope)
-    : null;
-  if (dependencies.workspaceArchiveOperations && checkoutPath) {
-    return dependencies.workspaceArchiveOperations.withCheckout(checkoutPath, runArchive);
-  }
-  return runArchive();
-}
-
-async function resolveArchiveCheckoutPath(
-  dependencies: ArchiveDependencies,
-  scope: ArchiveScope,
-): Promise<string | null> {
-  if (scope.kind === "workspace") {
-    const record =
-      (await dependencies.getWorkspace?.(scope.workspaceId)) ??
-      (await dependencies.listActiveWorkspaces()).find(
-        (workspace) => workspace.workspaceId === scope.workspaceId,
-      );
-    if (!record) {
-      return null;
-    }
-    return resolveWorkspaceBackingPath(record, dependencies);
-  }
-  return (await resolveBackingDirectory(scope.targetPath, dependencies)).path;
-}
-
-async function listActiveWorkspacesOnBacking(
-  activeWorkspaces: ActiveWorkspaceRef[],
-  backingPath: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
-): Promise<ActiveWorkspaceRef[]> {
-  const matchesBackingDirectory = createRealpathAwarePathMatcher(backingPath);
-  return (
-    await Promise.all(
-      activeWorkspaces.map(async (workspace) => {
-        const backingDirectory = await resolveWorkspaceBackingDirectory(workspace, dependencies);
-        return matchesBackingDirectory(backingDirectory.path) ? workspace : null;
-      }),
-    )
-  ).filter((workspace): workspace is ActiveWorkspaceRef => workspace !== null);
-}
-
-function firstUntrustedSource(
-  primary: UntrustedWorkspaceSource | null,
-  workspaces: ActiveWorkspaceRef[],
-): UntrustedWorkspaceSource | null {
-  return (
-    primary ??
-    workspaces.find((workspace) => Boolean(workspace.untrustedSource))?.untrustedSource ??
-    null
-  );
-}
-
-async function resolveArchiveTarget(
-  dependencies: ArchiveDependencies,
-  scope: ArchiveScope,
-): Promise<ArchiveTarget> {
-  const activeWorkspaces = await dependencies.listActiveWorkspaces();
-
-  if (scope.kind === "workspace") {
-    const workspaceId = scope.workspaceId;
-    const record =
-      (await dependencies.getWorkspace?.(workspaceId)) ??
-      activeWorkspaces.find((workspace) => workspace.workspaceId === workspaceId);
-    if (!record) {
-      dependencies.sessionLogger?.warn(
-        { workspaceId },
-        "Workspace not found for archive-by-scope; skipping",
-      );
-      return {
-        backing: null,
-        teardownTargets: [],
-        checkoutWorkspaceIds: [],
-        setupWorkspaceIds: [],
-        workspaceIds: [],
-      };
-    }
-    const isArchived = "archivedAt" in record && Boolean(record.archivedAt);
-    const backing = await resolveWorkspaceBackingDirectory(record, dependencies);
-    const activeOnCheckout = await listActiveWorkspacesOnBacking(
-      activeWorkspaces,
-      backing.path,
-      dependencies,
-    );
-    const checkoutWorkspaceIds = Array.from(
-      new Set([
-        ...(isArchived ? [] : [workspaceId]),
-        ...activeOnCheckout.map((workspace) => workspace.workspaceId),
-      ]),
-    );
-    // Archiving this workspace leaves its nested active workspaces in place; their files are
-    // not the outer archive's to discard.
-    const nestedWorkspacePaths = activeWorkspaces
-      .map((workspace) => workspace.worktreeRoot ?? workspace.cwd)
-      .filter(
-        (candidate) =>
-          resolve(candidate) !== resolve(backing.path) &&
-          isRealpathInsideRoot(backing.path, candidate),
-      );
-    return {
-      backing: {
-        ...backing,
-        nestedWorkspacePaths,
-        untrustedSource: firstUntrustedSource(
-          isArchived ? null : backing.untrustedSource,
-          activeOnCheckout,
-        ),
-      },
-      teardownTargets: isArchived ? [] : [{ workspaceId, cwd: record.cwd }],
-      checkoutWorkspaceIds,
-      setupWorkspaceIds: [workspaceId],
-      workspaceIds: isArchived ? [] : [workspaceId],
-    };
-  }
-
-  const backing = await resolveBackingDirectory(scope.targetPath, dependencies);
-  const matchesBackingDirectory = createRealpathAwarePathMatcher(backing.path);
-  const targetWorkspaces = await listActiveWorkspacesOnBacking(
-    activeWorkspaces,
-    backing.path,
-    dependencies,
-  );
-  const recordedId = await dependencies.findWorkspaceIdForCwd(backing.path);
-  const recorded = recordedId ? await dependencies.getWorkspace?.(recordedId) : null;
-  const record =
-    targetWorkspaces.find((workspace) => workspace.kind === "worktree") ??
-    (recorded && matchesBackingDirectory(recorded.worktreeRoot ?? recorded.cwd)
-      ? recorded
-      : null) ??
-    targetWorkspaces[0];
-  const resolvedBacking = record
-    ? await resolveWorkspaceBackingDirectory(record, dependencies)
-    : backing;
-  return {
-    backing: {
-      ...resolvedBacking,
-      untrustedSource: firstUntrustedSource(null, targetWorkspaces),
-    },
-    teardownTargets: targetWorkspaces.map((workspace) => ({
-      workspaceId: workspace.workspaceId,
-      cwd: workspace.cwd,
-    })),
-    checkoutWorkspaceIds: targetWorkspaces.map((workspace) => workspace.workspaceId),
-    setupWorkspaceIds: targetWorkspaces.map((workspace) => workspace.workspaceId),
-    workspaceIds: targetWorkspaces.map((workspace) => workspace.workspaceId),
-  };
-}
-
-async function stopWorkspaceSetups(
-  dependencies: ArchiveDependencies,
-  workspaceIds: string[],
-  requestId: string,
-): Promise<void> {
-  if (!dependencies.stopWorkspaceSetup) {
-    return;
-  }
-  const results = await Promise.allSettled(
-    workspaceIds.map((workspaceId) => dependencies.stopWorkspaceSetup!(workspaceId)),
-  );
-  for (const [index, result] of results.entries()) {
-    if (result?.status === "rejected") {
-      dependencies.sessionLogger?.warn(
-        { err: result.reason, workspaceId: workspaceIds[index], requestId },
-        "Failed to stop workspace setup during archive; continuing",
-      );
-    }
-  }
-}
-
-async function resolveWorkspaceBackingDirectory(
-  workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
-): Promise<BackingDirectory> {
-  const worktreeManagerPluginId = workspace.worktreeManagerPluginId ?? null;
-  const untrustedSource = workspace.untrustedSource ?? null;
-  if (workspace.isPaseoOwnedWorktree === false) {
-    return {
-      path: resolve(workspace.worktreeRoot ?? workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      expectsPaseoOwnership: false,
-      registryProven: false,
-      mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
-      worktreeManagerPluginId,
-      untrustedSource,
-    };
-  }
-  if (workspace.isPaseoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
-    return {
-      path: resolve(workspace.worktreeRoot),
-      isPaseoOwnedWorktree: true,
-      expectsPaseoOwnership: true,
-      registryProven: true,
-      mainRepoRoot: workspace.mainRepoRoot,
-      paseoWorktreesRoot: null,
-      worktreeManagerPluginId,
-      untrustedSource,
-    };
-  }
-  if (workspace.kind !== "worktree") {
-    return {
-      path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      expectsPaseoOwnership: false,
-      registryProven: false,
-      mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
-      worktreeManagerPluginId,
-      untrustedSource,
-    };
-  }
-
-  // COMPAT(archiveMissingWorkspacePlacement): worktree records created before v0.1.110
-  // lack durable backing ownership; remove filesystem discovery after 2027-01-17.
-  const backing = await resolveBackingDirectory(
-    workspace.worktreeRoot ?? workspace.cwd,
-    dependencies,
-  );
-  return {
-    ...backing,
-    mainRepoRoot: workspace.mainRepoRoot ?? backing.mainRepoRoot,
-    worktreeManagerPluginId: worktreeManagerPluginId ?? backing.worktreeManagerPluginId,
-    untrustedSource: untrustedSource ?? backing.untrustedSource,
-  };
-}
-
-async function resolveBackingDirectory(
-  cwd: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
-): Promise<BackingDirectory> {
-  const options = {
-    paseoHome: dependencies.paseoHome,
-    worktreesRoot: dependencies.paseoWorktreesBaseRoot,
-  };
-  const ownership = await isPaseoOwnedWorktreeCwd(cwd, options);
-  return {
-    path: resolve(ownership.allowed && ownership.worktreePath ? ownership.worktreePath : cwd),
-    isPaseoOwnedWorktree: ownership.allowed,
-    expectsPaseoOwnership: true,
-    registryProven: false,
-    mainRepoRoot: ownership.repoRoot ?? null,
-    paseoWorktreesRoot: ownership.worktreeRoot ?? null,
-    worktreeManagerPluginId: null,
-    untrustedSource: null,
-  };
-}
-
-async function archiveTargetRecords(
-  dependencies: ArchiveDependencies,
-  targetWorkspaceIds: string[],
-  options: {
-    requestId: string;
-    checkpoint: () => void;
-    archivedAt: string;
-  },
-): Promise<{ archivedAgents: Set<string>; archivedWorkspaceIds: string[] }> {
-  const archivedAgents = new Set<string>();
-  const archivedWorkspaceIds: string[] = [];
-
-  const results = await Promise.allSettled(
-    targetWorkspaceIds.map(async (workspaceId) => {
-      await assertArchiveEffect(dependencies);
-      const contents = await archiveWorkspaceContentsWithProgress(
-        dependencies,
-        workspaceId,
-        options.archivedAt,
-      );
-      // Agents and terminals are down, the record is not: an abort here leaves the workspace
-      // listed, and cancellation restores agents carrying this operation stamp.
-      options.checkpoint();
-      await assertArchiveEffect(dependencies);
-      await dependencies.archiveWorkspaceRecord(workspaceId, options.archivedAt);
-      return { workspaceId, agents: contents.agentIds };
-    }),
-  );
-
-  for (const result of results) {
-    if (result.status === "fulfilled") {
-      archivedWorkspaceIds.push(result.value.workspaceId);
-      for (const agentId of result.value.agents) {
-        archivedAgents.add(agentId);
-      }
-    } else if (result.reason instanceof WorkspaceArchiveCanceledError) {
-      throw result.reason;
-    } else {
-      dependencies.sessionLogger?.warn(
-        { err: result.reason, requestId: options.requestId },
-        "archiveByScope workspace teardown failed; continuing",
-      );
-    }
-  }
-
-  return { archivedAgents, archivedWorkspaceIds };
-}
-
-function directoryWithoutOwnership(
-  dependencies: ArchiveDependencies,
-  request: { requestId: string },
-  backing: ArchiveTarget["backing"],
-): { removedDirectory: boolean; directoryLeftBehind?: { path: string; reason: string } } {
-  // Missing ownership proof for a worktree-backed directory: the record
-  // still archives, but the directory is left in place and surfaced.
-  // Never delete an unproven directory.
-  if (!backing?.expectsPaseoOwnership) return { removedDirectory: false };
-  const reason =
-    "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
-  dependencies.sessionLogger?.warn(
-    { targetPath: backing.path, requestId: request.requestId },
-    `Worktree directory left in place during archive: ${reason}`,
-  );
-  return { removedDirectory: false, directoryLeftBehind: { path: backing.path, reason } };
-}
-
-async function maybeRemoveDirectory(
-  dependencies: ArchiveDependencies,
-  request: { requestId: string; force: boolean; checkpoint: () => void },
-  target: ArchiveTarget,
-  archivedWorkspaceIds: string[],
-  validatedGitDir: string | null,
-): Promise<{
-  removedDirectory: boolean;
-  directoryLeftBehind?: { path: string; reason: string };
-}> {
-  const backing = target.backing;
-  if (!backing?.isPaseoOwnedWorktree)
-    return directoryWithoutOwnership(dependencies, request, backing);
-
-  const identityIsCurrent = createWorktreeIdentityGuard(backing, validatedGitDir, () =>
-    // Git errors can contain untrusted paths from a changed marker. Retain only
-    // the bounded request identity in this recovery diagnostic.
-    dependencies.sessionLogger?.warn(
-      { requestId: request.requestId },
-      "Worktree identity changed during archive; workspace archived and directory retained",
-    ),
-  );
-  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
-
-  const archivedWorkspaceIdSet = new Set(archivedWorkspaceIds);
-  const teardownTargets = target.teardownTargets.filter((teardownTarget) =>
-    archivedWorkspaceIdSet.has(teardownTarget.workspaceId),
-  );
-
-  const teardownPlan = await resolveCheckoutTeardownPlan(
-    dependencies,
-    backing,
-    teardownTargets,
-    target.checkoutWorkspaceIds,
-  );
-  let untrustedBacking =
-    teardownPlan.untrustedBacking || Boolean(await dependencies.isCheckoutUntrusted(backing.path));
-  try {
-    for (const teardownTarget of uniqueTeardownTargets(teardownPlan.allowedTargets)) {
-      request.checkpoint();
-      await assertArchiveEffect(dependencies);
-      await runWorktreeTeardownCommands({
-        worktreePath: backing.path,
-        teardownCwd: teardownTarget.cwd,
-        repoRootPath: backing.mainRepoRoot ?? undefined,
-        assertCurrent: dependencies.assertCurrent,
-        signal: dependencies.signal,
-        prepareCommand: commandRunHook(dependencies.lifecycle, {
-          workspaceId: teardownTarget.workspaceId,
-          cwd: teardownTarget.cwd,
-          purpose: "teardown",
-        }),
-      });
-    }
-  } catch (error) {
-    if (error instanceof WorktreeTeardownError) {
-      dependencies.sessionLogger?.warn(
-        { err: error, targetPath: backing.path, requestId: request.requestId },
-        "Worktree teardown failed during archive; workspace already archived",
-      );
-      return { removedDirectory: false };
-    }
-    throw error;
-  }
-
-  // A record the list cannot include may still use this directory. Asked before listing, so a
-  // registry that only becomes readable in between cannot pass an empty list as complete.
-  if (await dependencies.hasSkippedWorkspaceRecords()) {
-    dependencies.sessionLogger?.warn(
-      { targetPath: backing.path, requestId: request.requestId },
-      "Worktree directory retained: the workspace registry has records that could not be read",
-    );
-    return { removedDirectory: false };
-  }
-  const remainingActive = await dependencies.listActiveWorkspaces();
-  if (
-    !(await isDirectoryUnreferenced(
-      remainingActive,
-      backing,
-      new Set(archivedWorkspaceIds),
-      dependencies,
-    ))
-  ) {
-    return { removedDirectory: false };
-  }
-
-  // Last chance to keep the directory. Teardown commands already ran, so a cancel here restores
-  // a workspace whose teardown hooks fired; that beats deleting what the user asked to keep.
-  request.checkpoint();
-  // Without a validated identity there is nothing to compare; an explicit force already
-  // accepted a worktree whose Git administration is missing.
-  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
-  try {
-    await assertArchiveEffect(dependencies);
-    await deletePaseoWorktree({
-      cwd: backing.mainRepoRoot,
-      worktreePath: backing.path,
-      teardownCwds: [],
-      worktreesRoot: backing.paseoWorktreesRoot ?? undefined,
-      paseoHome: dependencies.paseoHome,
-      worktreesBaseRoot: dependencies.paseoWorktreesBaseRoot,
-      assertCurrent: dependencies.assertCurrent,
-      signal: dependencies.signal,
-      preserveUncommittedChanges: dependencies.preserveUncommittedChanges,
-      registryProven: backing.registryProven,
-      worktreeManagers: dependencies.worktreeManagers,
-      worktreeManagerPluginId: backing.worktreeManagerPluginId,
-      removeReason: "archive",
-      force: request.force,
-      untrusted: untrustedBacking,
-    });
-    dependencies.workspaceGitService.invalidateWorktrees();
-    dependencies.github.invalidate({ cwd: backing.path });
-    return { removedDirectory: true };
-  } catch (error) {
-    dependencies.sessionLogger?.warn(
-      { err: error, targetPath: backing.path, requestId: request.requestId },
-      "Worktree disk removal failed during archive; workspace already archived",
-    );
-    return {
-      removedDirectory: false,
-      directoryLeftBehind: {
-        path: backing.path,
-        reason: error instanceof Error ? error.message : String(error),
-      },
-    };
-  }
-}
-
-async function resolveCheckoutTeardownPlan(
-  dependencies: ArchiveDependencies,
-  backing: BackingDirectory,
-  teardownTargets: Array<{ workspaceId: string; cwd: string }>,
-  checkoutWorkspaceIds: string[],
-): Promise<{
-  allowedTargets: Array<{ workspaceId: string; cwd: string }>;
-  untrustedBacking: boolean;
-}> {
-  const metadataUntrustedSource =
-    (await readPaseoWorktreeMetadata(backing.path).catch(() => null))?.untrustedSource ?? null;
-  const checkoutUntrusted = Boolean(backing.untrustedSource || metadataUntrustedSource);
-  const teardownGate = checkoutUntrusted
-    ? { allowed: [] as Array<{ workspaceId: string; cwd: string }>, blockedSource: null }
-    : await filterAllowedTeardownTargets(dependencies, teardownTargets, checkoutWorkspaceIds);
-  const untrustedSourceToPersist =
-    teardownTargets.length === 0 || metadataUntrustedSource
-      ? null
-      : (backing.untrustedSource ?? teardownGate.blockedSource);
-  if (untrustedSourceToPersist) {
-    // Runs inside workspaceArchiveOperations.withCheckout alongside Run setup approval,
-    // so retained pre-upgrade checkouts keep their block without racing approval clears.
-    await setPaseoWorktreeUntrustedSource(backing.path, untrustedSourceToPersist).catch(
-      () => false,
-    );
-  }
-  return {
-    allowedTargets: teardownGate.allowed,
-    untrustedBacking: checkoutUntrusted || teardownGate.allowed.length < teardownTargets.length,
-  };
-}
-
-async function filterAllowedTeardownTargets(
-  dependencies: ArchiveDependencies,
-  targets: Array<{ workspaceId: string; cwd: string }>,
-  checkoutWorkspaceIds: string[],
-): Promise<{
-  allowed: Array<{ workspaceId: string; cwd: string }>;
-  blockedSource: UntrustedWorkspaceSource | null;
-}> {
-  if (targets.length === 0) {
-    return { allowed: [], blockedSource: null };
-  }
-  if (typeof dependencies.assertWorkspaceAutomationAllowed !== "function") {
-    return { allowed: [], blockedSource: null };
-  }
-  const workspaceIdsToCheck = Array.from(
-    new Set([...targets.map((target) => target.workspaceId), ...checkoutWorkspaceIds]),
-  );
-  for (const workspaceId of workspaceIdsToCheck) {
-    try {
-      await dependencies.assertWorkspaceAutomationAllowed(workspaceId);
-    } catch (error) {
-      if (!(error instanceof WorkspaceAutomationBlockedError)) throw error;
-      // Every workspace in checkoutWorkspaceIds shares the same backing checkout;
-      // if any active workspace on it is blocked, skip teardown for the checkout.
-      return { allowed: [], blockedSource: error.source };
-    }
-  }
-  return { allowed: targets, blockedSource: null };
-}
-
-function uniqueTeardownTargets<T extends { cwd: string }>(targets: T[]): T[] {
-  const unique: T[] = [];
-  for (const candidate of targets) {
-    if (!unique.some((existing) => createRealpathAwarePathMatcher(existing.cwd)(candidate.cwd))) {
-      unique.push(candidate);
-    }
-  }
-  return unique;
+  // These callers have no warning dialog: a dirty worktree is refused (DirtyWorktreeArchiveError)
+  // rather than reported as a warning. The other checks still apply.
+  return createWorkspaceArchive(dependencies).archive({
+    ...request,
+    refuseUncommittedChanges: true,
+  });
 }
 
 export type ArchiveWorkspaceContentsDependencies = Pick<
@@ -851,15 +172,18 @@ export async function archiveWorkspaceContents(
   dependencies: ArchiveWorkspaceContentsDependencies,
   workspaceId: string,
   archivedAt = new Date().toISOString(),
+  options?: { actorAgentId?: string },
 ): Promise<Set<string>> {
-  return (await archiveWorkspaceContentsWithProgress(dependencies, workspaceId, archivedAt))
-    .agentIds;
+  return (
+    await archiveWorkspaceContentsWithProgress(dependencies, workspaceId, archivedAt, options)
+  ).agentIds;
 }
 
 async function archiveWorkspaceContentsWithProgress(
   dependencies: ArchiveWorkspaceContentsDependencies,
   workspaceId: string,
   archivedAt = new Date().toISOString(),
+  options?: { actorAgentId?: string },
 ): Promise<{ agentIds: Set<string>; newlyArchivedAgentIds: string[] }> {
   const archivedAgents = new Set<string>();
 
@@ -895,8 +219,16 @@ async function archiveWorkspaceContentsWithProgress(
     Promise.allSettled(
       agentIdsToArchive.map(async (agentId) => {
         await assertArchiveEffect(dependencies);
-        return dependencies.agentManager.getAgent(agentId)
-          ? dependencies.agentManager.archiveAgent(agentId, archivedAt)
+        const archiveOptions = options?.actorAgentId
+          ? { actorAgentId: options.actorAgentId }
+          : undefined;
+        if (dependencies.agentManager.getAgent(agentId)) {
+          return archiveOptions
+            ? dependencies.agentManager.archiveAgent(agentId, archivedAt, archiveOptions)
+            : dependencies.agentManager.archiveAgent(agentId, archivedAt);
+        }
+        return archiveOptions
+          ? dependencies.agentManager.archiveSnapshot(agentId, archivedAt, archiveOptions)
           : dependencies.agentManager.archiveSnapshot(agentId, archivedAt);
       }),
     ),
@@ -928,32 +260,6 @@ async function archiveWorkspaceContentsWithProgress(
   }
 
   return { agentIds: archivedAgents, newlyArchivedAgentIds };
-}
-
-// Active workspaces on the same checkout keep it alive. A manager can place
-// a checkout anywhere, so also protect nested workspaces when either checkout
-// is manager-owned.
-async function isDirectoryUnreferenced(
-  activeWorkspaces: ActiveWorkspaceRef[],
-  targetDirectory: BackingDirectory,
-  archivedWorkspaceIds: ReadonlySet<string>,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
-): Promise<boolean> {
-  const target = targetDirectory.path;
-  const matchesTarget = createRealpathAwarePathMatcher(target);
-  for (const workspace of activeWorkspaces) {
-    if (archivedWorkspaceIds.has(workspace.workspaceId)) continue;
-    const backingDirectory = await resolveWorkspaceBackingDirectory(workspace, dependencies);
-    if (matchesTarget(backingDirectory.path)) return false;
-    if (
-      (targetDirectory.worktreeManagerPluginId || backingDirectory.worktreeManagerPluginId) &&
-      (isRealpathInsideRoot(target, backingDirectory.path) ||
-        isRealpathInsideRoot(target, workspace.cwd))
-    ) {
-      return false;
-    }
-  }
-  return true;
 }
 
 export async function killTerminalsForWorkspace(

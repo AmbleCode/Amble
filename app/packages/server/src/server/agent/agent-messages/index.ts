@@ -1,6 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export {
   formatAgentMessage,
+  getNotificationOnlySourceAgentIds,
+  isNotificationOnlyPrompt,
   parseAgentMessage,
   parseAgentMessages,
   prepareAgentMessage,

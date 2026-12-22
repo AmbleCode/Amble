@@ -30,15 +30,13 @@ import {
   buildWorkspaceScriptPayloads,
   readPaseoConfigForProjection,
 } from "../../script-status-projection.js";
+import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
 import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../../tunnels/index.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "../../workspace-git-metadata.js";
 import type { ServiceProxySubsystem } from "../../service-proxy.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
-import {
-  getScriptConfigs,
-  isServiceScript,
-  readWorkspaceScriptConfig,
-} from "../../../utils/worktree.js";
+import { withDiscoveredScripts } from "../../../features/knowledge-and-memory/project-scripts/index.js";
+import { getScriptConfigs, isServiceScript } from "../../../utils/worktree.js";
 
 type WorkspaceScriptsPayload = WorkspaceDescriptorPayload["scripts"];
 
@@ -97,6 +95,7 @@ export function createWorkspaceScriptsService(deps: {
   projectRegistry: Pick<ProjectRegistry, "get">;
   getDaemonTcpPort?: (() => number | null) | null;
   serviceProxyPublicBaseUrl?: string | null;
+  projectConfigStore: Pick<ProjectConfigStore, "readForProjection" | "read">;
   workspaceRegistry: Pick<WorkspaceRegistry, "get">;
   workspaceRuntimeStore: Pick<WorkspaceRuntimeStore, "get">;
   getDaemonTcpHost: (() => string | null) | null;
@@ -126,6 +125,7 @@ export function createWorkspaceScriptsService(deps: {
     projectRegistry,
     getDaemonTcpPort,
     serviceProxyPublicBaseUrl,
+    projectConfigStore,
     workspaceRegistry,
     workspaceRuntimeStore,
     getDaemonTcpHost,
@@ -171,7 +171,11 @@ export function createWorkspaceScriptsService(deps: {
     }
     const scripts = buildWorkspaceScriptPayloads({
       workspaceId: workspace.workspaceId,
-      paseoConfig: await readPaseoConfigForProjection(workspace.cwd, logger),
+      paseoConfig: await readPaseoConfigForProjection({
+        workspaceDirectory: workspace.cwd,
+        logger,
+        projectConfigStore,
+      }),
       runtimeStore: scriptRuntimeStore,
       tunnelManager,
       workspaceDirectory: workspace.cwd,
@@ -310,8 +314,6 @@ export function createWorkspaceScriptsService(deps: {
     const globalServicePorts = await getGlobalServicePorts();
     const workspace = await getWorkspace(input.workspaceId);
     await assertAutomationAllowed(workspace.workspaceId);
-    const project = await projectRegistry.get(workspace.projectId);
-    const gitMetadata = resolveGitMetadata(workspace, project);
     const result = await spawnWorkspaceScript({
       repoRoot: workspace.cwd,
       workspaceId: workspace.workspaceId,
@@ -325,6 +327,7 @@ export function createWorkspaceScriptsService(deps: {
       runtimeStore: available.runtimeStore,
       terminalManager: available.terminalManager,
       tunnelManager,
+      projectConfigStore,
       globalServicePorts,
       logger,
       requireService: input.requireService,
@@ -405,7 +408,6 @@ export function createWorkspaceScriptsService(deps: {
   }): Promise<WorkspaceScriptPayload> {
     const available = requireAvailable();
     const workspace = await getWorkspace(input.workspaceId);
-    const project = await projectRegistry.get(workspace.projectId);
     const runtime = available.runtimeStore.get(input);
     if (!runtime || runtime.lifecycle !== "running") {
       throw new Error(`Script '${input.scriptName}' is not running`);
@@ -427,12 +429,7 @@ export function createWorkspaceScriptsService(deps: {
     // The launcher's terminal exit listener owns route removal and runtime state updates.
     await available.terminalManager.killTerminalAndWait(runtime.terminalId);
 
-    const script = (await buildSnapshot(workspace, project)).find(
-      (entry) => entry.scriptName === input.scriptName,
-    );
-    if (!script) {
-      throw new Error(`Script '${input.scriptName}' did not produce a status record`);
-    }
+    const script = await buildScriptPayload(workspace, input.scriptName);
     void emitStatusUpdate(workspace.workspaceId, workspace.cwd);
     return script;
   }
@@ -575,7 +572,10 @@ export function createWorkspaceScriptsService(deps: {
       const workspace = await getWorkspace(target.workspaceId);
       // Explicit scripts override discovered defaults. Admission needs their live
       // type, not the task catalog, service URLs, health or idle presentation.
-      const saved = await readWorkspaceScriptConfig(workspace.cwd);
+      const saved = withDiscoveredScripts(
+        workspace.cwd,
+        await projectConfigStore.read(workspace.cwd),
+      );
       if (saved.ok) {
         const declared = getScriptConfigs(saved.config).get(target.scriptName);
         if (declared) return isServiceScript(declared);

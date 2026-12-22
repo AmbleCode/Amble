@@ -58,9 +58,7 @@ beforeAll(async () => {
     agentClients: createTestAgentClients(),
     auth: { password: hashDaemonPassword(PASSWORD) },
   });
-  const token = daemon.daemon.agentManager.getMcpAuthToken();
-  if (!token) throw new Error("test daemon exposes no MCP capability root");
-  rootToken = token;
+  rootToken = daemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
   agentA = await createAgent("route agent A");
   agentB = await createAgent("route agent B");
 }, 30_000);
@@ -211,7 +209,7 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
       daemon: started,
       close: async () => void (await started.stop().catch(() => undefined)),
     };
-    socketRoot = socketDaemon.daemon.agentManager.getMcpAuthToken() ?? "";
+    socketRoot = socketDaemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
     const snapshot = await socketDaemon.daemon.agentManager.createAgent(
       { provider: "claude", cwd: tempCwd, title: "socket agent", modeId: "bypassPermissions" },
       undefined,

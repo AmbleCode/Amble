@@ -83,6 +83,7 @@ import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { DaemonConfigStore } from "./daemon-config-store.js";
 import type { ServiceProxySubsystem } from "./service-proxy.js";
 import { readPaseoConfigForProjection } from "./script-status-projection.js";
+import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "./workspace-git-metadata.js";
 import type { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
@@ -112,6 +113,7 @@ export interface PreviewCompositionDeps {
   projectRegistry: Pick<FileBackedProjectRegistry, "get" | "subscribeToMutations">;
   workspaceGitService: Pick<WorkspaceGitServiceImpl, "getSnapshot">;
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
+  projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
   serviceProxy: ServiceProxySubsystem;
   terminalManager: TerminalManager;
   scripts: Pick<WorkspaceScriptsService, "isConfiguredService" | "launch" | "list">;
@@ -216,13 +218,21 @@ export interface PreviewComposition {
 function createPerClientTargetResolver(
   deps: Pick<
     PreviewCompositionDeps,
-    "workspaceRegistry" | "projectRegistry" | "workspaceGitService" | "logger"
+    | "workspaceRegistry"
+    | "projectRegistry"
+    | "workspaceGitService"
+    | "projectConfigStore"
+    | "logger"
   >,
 ): (target: { workspaceId: string; scriptName: string }) => Promise<PreviewInstanceTarget | null> {
   return async (target) => {
     const workspace = await deps.workspaceRegistry.get(target.workspaceId);
     if (!workspace || workspace.archivedAt) return null;
-    const projectConfig = await readPaseoConfigForProjection(workspace.cwd, deps.logger);
+    const projectConfig = await readPaseoConfigForProjection({
+      workspaceDirectory: workspace.cwd,
+      logger: deps.logger,
+      projectConfigStore: deps.projectConfigStore,
+    });
     if (projectConfig?.preview?.backendMode !== "per-client") return null;
     const project = await deps.projectRegistry.get(workspace.projectId);
     const snapshot = await deps.workspaceGitService.getSnapshot(workspace.cwd).catch(() => null);

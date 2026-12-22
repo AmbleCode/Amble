@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -52,7 +53,7 @@ test.each([
     try {
       daemon = await createTestPaseoDaemon({
         paseoHomeRoot: path.join(cwd, "home"),
-        staticDir: path.join(cwd, "static"),
+        workDir: path.join(cwd, "static"),
         pluginsEnabled: false,
         agentClients: { codex: provider },
       });

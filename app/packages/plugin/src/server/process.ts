@@ -10,6 +10,7 @@ import os from "node:os";
 import { extname } from "node:path";
 import { PassThrough } from "node:stream";
 import { promisify } from "node:util";
+import { getProcessSpawnBackend } from "./process-internal/process-backend.js";
 import {
   findWindowsCommand,
   isWindowsCommandScript,
@@ -338,7 +339,8 @@ export function spawnProcess(
   }
 
   const { invocation, cacheKey } = resolved;
-  const child = spawn(invocation.command, invocation.args, {
+  const backend = getProcessSpawnBackend();
+  const effectiveSpawnOptions: SpawnOptions = {
     ...spawnOptions,
     env: withWindowsChildEnv(options?.env),
     shell: invocation.shell,
@@ -347,7 +349,10 @@ export function spawnProcess(
       invocation.windowsVerbatimArguments ?? spawnOptions.windowsVerbatimArguments,
     signal: options?.signal,
     windowsHide: true,
-  });
+  };
+  const child = backend
+    ? backend.spawn(invocation.command, invocation.args, effectiveSpawnOptions)
+    : spawn(invocation.command, invocation.args, effectiveSpawnOptions);
   if (cacheKey !== undefined) {
     // Evict stale cache entries if spawning the cached path fails without touching an "error" listener.
     child.once("close", (code) => {
@@ -366,8 +371,9 @@ export async function execCommand(
 ): Promise<ExecCommandResult> {
   const env = options?.env ?? process.env;
   const childEnv = withWindowsChildEnv(options?.env);
-  const runInvocation = (invocation: SpawnInvocation) =>
-    execFileAsync(invocation.command, invocation.args, {
+  const backend = getProcessSpawnBackend();
+  const runInvocation = (invocation: SpawnInvocation): Promise<ExecCommandResult> => {
+    const execOptions = {
       cwd: options?.cwd,
       env: childEnv,
       encoding: options?.encoding ?? "utf8",
@@ -378,7 +384,16 @@ export async function execCommand(
       shell: invocation.shell,
       windowsVerbatimArguments: invocation.windowsVerbatimArguments,
       windowsHide: true,
-    }) as Promise<ExecCommandResult>;
+    };
+    if (backend) {
+      return backend.execFile(invocation.command, invocation.args, execOptions);
+    }
+    return execFileAsync(
+      invocation.command,
+      invocation.args,
+      execOptions,
+    ) as Promise<ExecCommandResult>;
+  };
 
   const { invocation, cacheKey } = resolveSpawnInvocationWithCacheKey(
     command,

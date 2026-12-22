@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,7 +57,7 @@ describe("checkout git diff batching", () => {
     expect(result.diff).toContain("file-19.txt");
     const metrics = stopGitCommandMetrics();
     expect(
-      metrics.commands.filter(({ args }) => args[0] === "diff" && args.includes("--")),
+      metrics.commands.filter(({ args }) => args.includes("diff") && args.includes("--")),
     ).toHaveLength(1);
   });
 

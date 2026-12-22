@@ -7,6 +7,7 @@ import type {
   NativePreviewLease,
 } from "../../mobile-viewer/client-preview/index.js";
 import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { isOwnerSocket } from "../../../server/owner-ipc.js";
 
 export const LOCAL_NATIVE_PREVIEW_PATH = "/api/native-preview/local-owner";
 
@@ -30,6 +31,8 @@ export function mountLocalNativePreview(
     if (req.url !== LOCAL_NATIVE_PREVIEW_PATH) return;
     if (
       req.socket.remoteAddress !== undefined ||
+      // The owner pipe opens without a credential and this upgrade asks for none.
+      isOwnerSocket(req.socket) ||
       req.headers.origin !== undefined ||
       readEitherHeader(req.headers, "x-amble-server-id") !== identity.serverId ||
       readEitherHeader(req.headers, "x-amble-host-key") !== identity.daemonPublicKeyB64 ||

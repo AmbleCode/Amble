@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import {
+  countedBackgroundWork,
+  deriveAgentStateBucket,
+} from "@getpaseo/protocol/agent-state-bucket";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { createChangeRequestWatches } from "./index.js";
@@ -211,8 +215,15 @@ test("lists and stops each agent's subscription through the background work regi
       canStop: true,
     });
     expect(second).toMatchObject({ id: first.id, description: first.description });
-    expect(h.backgroundWork.summary("first")).toEqual({ count: 1, runningCount: 0 });
-    expect(h.backgroundWork.summary("second")).toEqual({ count: 1, runningCount: 0 });
+    expect(h.backgroundWork.summary("first")).toEqual({ count: 1 });
+    expect(h.backgroundWork.summary("second")).toEqual({ count: 1 });
+    expect(countedBackgroundWork(h.backgroundWork.summary("first"))).toBe(1);
+    expect(
+      deriveAgentStateBucket({
+        status: "idle",
+        backgroundWork: h.backgroundWork.summary("first"),
+      }),
+    ).toBe("waiting");
 
     await h.watches.subscribe("first", url);
     await h.observations.get(url)!.snapshot(initial);
@@ -230,6 +241,12 @@ test("lists and stops each agent's subscription through the background work regi
     expect(replacement.stopToken).not.toBe(first.stopToken);
     await h.backgroundWork.stopDaemon("first", replacement.id, replacement.stopToken!);
     expect(h.backgroundWork.summary("first")).toBeUndefined();
+    expect(
+      deriveAgentStateBucket({
+        status: "idle",
+        backgroundWork: h.backgroundWork.summary("first"),
+      }),
+    ).toBe("done");
     expect(h.backgroundWork.list("second")).toEqual([second]);
     expect(h.observations.size).toBe(1);
     await h.watches.unsubscribe("second", url);
@@ -957,7 +974,7 @@ test("wakes the owner once for an edited summary and preserves revisions across 
     expect(h.turns).toEqual([]);
     h.idle("owner");
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(h.turns).toHaveLength(1);
+    await vi.waitFor(() => expect(h.turns).toHaveLength(1));
     expect(h.turns[0]).toMatchObject({ recipientId: "owner" });
     expect(h.turns[0]!.prompt).toContain(`Updated comment: ${comment.url}`);
     expect(h.turns[0]!.prompt.match(/Updated comment:/g)).toHaveLength(1);
@@ -975,7 +992,7 @@ test("wakes the owner once for an edited summary and preserves revisions across 
       activity: [{ ...edited, updatedAt: "2026-11-27T12:00:00Z" }],
     });
     await vi.advanceTimersByTimeAsync(32_000);
-    expect(h.turns).toHaveLength(1);
+    await vi.waitFor(() => expect(h.turns).toHaveLength(1));
     expect(h.turns[0]!.prompt).toContain(`Updated comment: ${comment.url}`);
   } finally {
     await h.close();
@@ -1042,7 +1059,7 @@ test("recovers active watches even when pruning archived watchers cannot be writ
     });
     await h.watches.start();
     expect(h.backgroundWork.list("archived")).toEqual([]);
-    expect(h.backgroundWork.summary("active")).toEqual({ count: 1, runningCount: 0 });
+    expect(h.backgroundWork.summary("active")).toEqual({ count: 1 });
     await expect(h.watches.unsubscribe("archived", url)).resolves.toMatchObject({ removed: false });
     await expect(h.watches.subscribe("active", url)).resolves.toMatchObject({ subscribed: true });
     expect(await readFile(backup, "utf8")).toBe(stored);

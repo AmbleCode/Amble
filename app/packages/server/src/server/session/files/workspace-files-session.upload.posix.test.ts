@@ -8,6 +8,7 @@ import {
   WorkspaceFilesSession,
   type WorkspaceFilesSessionHost,
 } from "./workspace-files-session.js";
+import { FileObserver } from "../../file-explorer/observer.js";
 import { DownloadTokenStore } from "../../file-download/token-store.js";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { isPlatform } from "../../../test-utils/platform.js";
@@ -28,8 +29,10 @@ describe.skipIf(isPlatform("win32"))("WorkspaceFilesSession upload downloads (PO
         emit: (message) => emitted.push(message),
         emitBinary: async () => undefined,
         hasBinaryChannel: () => false,
+        retainWorkspaceDemand: () => () => {},
       };
       const subsystem = new WorkspaceFilesSession({
+        fileObserver: new FileObserver(),
         host,
         downloadTokenStore: new DownloadTokenStore({ ttlMs: 60_000 }),
         paseoHome: home,

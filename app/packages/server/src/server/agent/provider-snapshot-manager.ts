@@ -19,8 +19,10 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { Logger } from "pino";
+import type { UsageScope } from "@getpaseo/plugin/server/usage";
 import pLimit, { type LimitFunction } from "p-limit";
 
+import { invalidateExecutableCache } from "../../executable-resolution/executable-resolution.js";
 import { expandTilde } from "../../utils/path.js";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import {
@@ -51,6 +53,7 @@ import {
   runProviderRefreshWithDeadline,
 } from "./provider-refresh-deadline.js";
 import type { ManagedAgent } from "./agent-manager.js";
+
 import type { WorkspaceGitService } from "../workspace-git-service.js";
 import type { ManagedProcessRegistry } from "../managed-processes/managed-processes.js";
 import type { OpenCodeBridge } from "./providers/opencode/bridge.js";
@@ -108,6 +111,12 @@ import {
   systemProviderRefreshTimers,
   type ProviderRefreshTimers,
 } from "./provider-refresh-schedule.js";
+
+type TargetUsageScope = Extract<UsageScope, { kind: "session" }>;
+interface TargetUsageScopeCacheEntry {
+  at: number;
+  scope: Promise<TargetUsageScope>;
+}
 
 const DEFAULT_REFRESH_TIMEOUT_MS = 120_000;
 const MAX_REFRESH_TIMEOUT_MS = 2_147_483_647;
@@ -304,7 +313,12 @@ export interface AgentManagerProviderState {
       AgentProvider,
       Pick<
         ProviderDefinition,
-        "enabled" | "derivedFromProviderId" | "validateOptions" | "applyOptions" | "applyToolPolicy"
+        | "enabled"
+        | "derivedFromProviderId"
+        | "nativeSessionStoreKey"
+        | "validateOptions"
+        | "applyOptions"
+        | "applyToolPolicy"
       > & {
         label?: string;
         directKeySource?: string;
@@ -415,6 +429,7 @@ export class ProviderSnapshotManager {
   private baseProviderOverrides: Record<string, ProviderOverride> | undefined;
   private removedProviders: ReadonlySet<string>;
   private generation: RegistryGeneration;
+  private readonly targetUsageScopes = new Map<string, TargetUsageScopeCacheEntry>();
   private readonly shownModelRecords = new WeakMap<
     ProviderSnapshotRecord,
     ProviderSnapshotRecord
@@ -504,6 +519,7 @@ export class ProviderSnapshotManager {
   }
 
   async refreshSnapshotForCwd(options: ProviderSnapshotRefreshOptions): Promise<void> {
+    invalidateExecutableCache();
     const snapshotCwd = resolveSnapshotCwd(options.cwd);
     const target = createWorkspaceSnapshotTarget(snapshotCwd);
     const providers = this.resolveRefreshProviders(options.providers);
@@ -514,6 +530,7 @@ export class ProviderSnapshotManager {
   async refreshSettingsSnapshot(
     options: Omit<ProviderSnapshotRefreshOptions, "cwd"> = {},
   ): Promise<void> {
+    invalidateExecutableCache();
     const providers = this.resolveRefreshProviders(options.providers);
     await this.refreshAllTargets(providers ?? this.getProviderIds(), "manual");
   }
@@ -714,25 +731,46 @@ export class ProviderSnapshotManager {
     return this.createAgentManagerState(this.generation.definitions, this.providerClients);
   }
 
-  /** Enabled providers that configure their own env, for host usage discovery. */
-  listProviderEnvironments(): ProviderUsageEnvironment[] {
-    return this.generation.order.flatMap((provider) => {
-      const definition = this.generation.definitions[provider];
-      const runtimeSettings = definition?.configuration?.runtimeSettings;
-      if (!definition?.enabled || !runtimeSettings?.env) return [];
-      const baseProvider = definition.derivedFromProviderId ?? provider;
-      const env = createProviderEnv({ baseEnv: process.env, runtimeSettings });
-      const { command, args } = buildProviderUsageLaunch(baseProvider, runtimeSettings, env);
-      return [
-        {
+  /** Enabled providers that configure their own env or command, for host usage discovery. */
+  async listProviderEnvironments(): Promise<ProviderUsageEnvironment[]> {
+    const environments = await Promise.all(
+      this.generation.order.map(async (provider): Promise<ProviderUsageEnvironment | null> => {
+        const definition = this.generation.definitions[provider];
+        const runtimeSettings = definition?.configuration?.runtimeSettings;
+        if (!definition?.enabled || (!runtimeSettings?.env && !runtimeSettings?.command)) {
+          return null;
+        }
+        const baseProvider = definition.derivedFromProviderId ?? provider;
+        const client = this.ensureClient(provider, definition);
+        let resolvedLaunch: Awaited<ReturnType<NonNullable<AgentClient["resolveUsageLaunch"]>>>;
+        if (client.resolveUsageLaunch) {
+          try {
+            resolvedLaunch = await client.resolveUsageLaunch();
+          } catch (error) {
+            this.logger.warn(
+              { provider, err: error },
+              "Failed to resolve provider launch for usage discovery",
+            );
+          }
+        }
+        const env =
+          resolvedLaunch?.env ?? createProviderEnv({ baseEnv: process.env, runtimeSettings });
+        let launch: ProviderUsageEnvironment["launch"];
+        if (resolvedLaunch) {
+          launch = { command: resolvedLaunch.command, args: resolvedLaunch.args };
+        } else if (!client.resolveUsageLaunch) {
+          launch = buildProviderUsageLaunch(baseProvider, runtimeSettings, env);
+        }
+        return {
           provider: baseProvider,
           label: definition.label,
           env,
-          configuredEnvKeys: Object.keys(runtimeSettings.env),
-          launch: { command, args },
-        },
-      ];
-    });
+          configuredEnvKeys: Object.keys(runtimeSettings.env ?? {}),
+          ...(launch ? { launch } : {}),
+        };
+      }),
+    );
+    return environments.filter((entry): entry is ProviderUsageEnvironment => entry !== null);
   }
 
   private createAgentManagerState(
@@ -767,6 +805,7 @@ export class ProviderSnapshotManager {
         validateOptions: definition.validateOptions,
         applyOptions: definition.applyOptions,
         applyToolPolicy: definition.applyToolPolicy,
+        nativeSessionStoreKey: definition.nativeSessionStoreKey,
       };
       if (definition.enabled) {
         clients[provider] = this.ensureClient(provider, definition, providerClients);
@@ -870,6 +909,30 @@ export class ProviderSnapshotManager {
     const definition = this.generation.definitions[provider];
     if (!definition?.enabled) return undefined;
     return this.ensureClient(provider, definition).resolveUsageLaunch?.();
+  }
+
+  async resolveTargetUsageScope(target: { provider: string; model?: string }) {
+    let cached = this.targetUsageScopes.get(target.provider);
+    if (!cached || Date.now() - cached.at >= 60_000) {
+      const definition = this.generation.definitions[target.provider];
+      if (!definition?.enabled) return null;
+      const runtimeSettings = definition.configuration?.runtimeSettings;
+      const env = createProviderEnv({ baseEnv: process.env, runtimeSettings });
+      const scope = this.resolveUsageLaunch(target.provider).then((launch) => ({
+        kind: "session" as const,
+        provider: definition.derivedFromProviderId ?? target.provider,
+        env,
+        ...(launch ? { launch } : {}),
+      }));
+      cached = { at: Date.now(), scope };
+      this.targetUsageScopes.set(target.provider, cached);
+      void scope.catch(() => {
+        if (this.targetUsageScopes.get(target.provider)?.scope === scope)
+          this.targetUsageScopes.delete(target.provider);
+      });
+    }
+    const scope = await cached.scope;
+    return { ...scope, model: target.model };
   }
 
   /**
@@ -1313,6 +1376,7 @@ export class ProviderSnapshotManager {
     clients: Record<AgentProvider, AgentClient>,
     changed: ReadonlySet<AgentProvider>,
   ): void {
+    this.targetUsageScopes.clear();
     for (const provider of changed) {
       this.generation.providerStates.get(provider)?.discoveryLimit.clearQueue();
       this.usageActivityCache.delete(provider);
@@ -1477,7 +1541,7 @@ export class ProviderSnapshotManager {
           providerOptions: parent.effectiveOptions ?? parent.config.providerOptions,
         },
         controls: parent.controls,
-        availableModes: parent.availableModes ?? definition.modes ?? [],
+        availableModes: mergeAgentModeMetadata(parent.availableModes, definition.modes),
       }),
     };
   }
@@ -1886,6 +1950,7 @@ export class ProviderSnapshotManager {
     }
     if (!installationEntry) return "proceed";
     binding.refresh = undefined;
+    binding.retryError = undefined;
     binding.key = undefined;
     binding.failure = installationEntry;
     this.publishTargets([target.snapshotCwd]);
@@ -1976,9 +2041,10 @@ export class ProviderSnapshotManager {
           `Timed out resolving ${provider} catalogue key`,
         )
       : await Promise.resolve(undefined);
-    const key = JSON.stringify(
-      sharedKey === undefined ? ["target", snapshotCwd] : ["provider", sharedKey],
-    );
+    const key =
+      sharedKey === undefined
+        ? targetCatalogKey(snapshotCwd)
+        : JSON.stringify(["provider", sharedKey]);
     const known = this.catalogs.get(key)?.get(provider);
     const cached =
       !force && known !== undefined && (known.load !== undefined || (known.result && !known.stale));

@@ -212,7 +212,7 @@ test("a paired device's stamp is inherited and counts only while it is an Owner"
             provider: "codex/gpt-5.4",
             title: "Child",
             initialPrompt: "hello",
-            notifyOnFinish: false,
+            subscribe: false,
           },
         },
       }),

@@ -76,7 +76,7 @@ describe("renderPromptAttachmentAsText", () => {
       }),
     ).toBe(
       [
-        `Paseo review attachment (${mode})`,
+        `Amble review attachment (${mode})`,
         "CWD: /tmp/repo",
         "Base: main",
         "",

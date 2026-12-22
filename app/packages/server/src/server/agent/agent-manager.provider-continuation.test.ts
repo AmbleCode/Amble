@@ -1094,7 +1094,7 @@ async function createRoutedWorker(f: Awaited<ReturnType<typeof fixture>>, kind: 
           workspaceId: "workspace",
           cwd: f.agent.cwd,
           title: "Routed worker",
-          notifyOnFinish: false,
+          subscribe: false,
         }
       : {
           kind,

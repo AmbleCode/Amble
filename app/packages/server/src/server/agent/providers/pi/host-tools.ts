@@ -439,7 +439,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
       const active = pi.getActiveTools();
       if (active.includes("tool_search")) {
         sections.paseo_tools =
-          "Paseo host tools (namespace \`" +
+          "Amble host tools (namespace \`" +
           paseoToolsConfig.namespace.name +
           "\`: " +
           paseoToolsConfig.namespace.description +

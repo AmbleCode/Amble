@@ -3,7 +3,6 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import type { BotDocument } from "@getpaseo/protocol/bots";
-import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 
@@ -35,8 +34,6 @@ test(
     });
     const clients: Client[] = [];
     const connect = async (agentId: string) => {
-      const token = ctx.daemon.daemon.agentManager.getMcpAuthToken();
-      if (!token) throw new Error("No agent tool token");
       const client = new Client({ name: "bot-capabilities", version: "0" });
       await client.connect(
         new StreamableHTTPClientTransport(
@@ -45,7 +42,7 @@ test(
           ),
           {
             requestInit: {
-              headers: { Authorization: `Bearer ${deriveAgentMcpCapability(token, agentId)}` },
+              headers: { Authorization: ctx.daemon.mcpAuthorization(agentId) },
             },
           },
         ),

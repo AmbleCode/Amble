@@ -2,6 +2,9 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
+const isWindows = process.platform === "win32";
+const ciMaxWorkers = isWindows ? 2 : "100%";
+
 export default defineConfig({
   resolve: {
     alias: [
@@ -22,9 +25,9 @@ export default defineConfig({
     setupFiles: [path.resolve(__dirname, "./src/test-utils/vitest-setup.ts")],
     pool: "forks",
     fileParallelism: false,
-    // On 4-CPU CI runners, Vitest's default (availableParallelism - 1 = 3) leaves
-    // 25% of the runner idle during parallel unit suites. CLI --maxWorkers still overrides this.
-    maxWorkers: process.env.CI ? "100%" : undefined,
+    // On 4-CPU CI runners: non-Windows uses 100% of cores; Windows caps at 2 fork workers
+    // so 2 vCPUs remain free for spawned git/daemon/ConPTY/OS I/O. CLI --maxWorkers overrides this.
+    maxWorkers: process.env.CI ? ciMaxWorkers : undefined,
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
@@ -32,6 +35,7 @@ export default defineConfig({
       "**/.dev/**",
       "scripts/copy-native-assets.test.mjs",
       "src/utils/project-process.native.test.mts",
+      ...(isWindows ? ["**/*.posix.test.ts"] : []),
     ],
   },
 });

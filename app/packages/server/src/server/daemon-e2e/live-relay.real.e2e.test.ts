@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test } from "vitest";
 import pino from "pino";
 
@@ -82,7 +83,7 @@ describe("live hosted relay", () => {
       const initialAgents = await client.fetchAgents();
       const agent = await client.createAgent({
         provider: "codex",
-        cwd: daemon.staticDir,
+        cwd: daemon.workDir,
         title: "Live relay acceptance",
         modeId: "full-access",
       });
@@ -101,7 +102,7 @@ describe("live hosted relay", () => {
       expect(initialAgents.entries).toEqual([]);
       expect(agent).toMatchObject({
         provider: "codex",
-        cwd: daemon.staticDir,
+        cwd: daemon.workDir,
         status: "idle",
       });
       expect(finished).toMatchObject({ status: "idle" });

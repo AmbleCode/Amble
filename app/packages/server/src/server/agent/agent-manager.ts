@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
 import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
@@ -19,7 +20,6 @@ import {
   declareExternalMcpServers,
   projectMcpServers,
   withHostMcpServers,
-  type McpLaunchProjection,
 } from "../../features/mcp/mcp-servers/index.js";
 import {
   LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
@@ -111,12 +111,17 @@ import type {
   AttachedAgentTool,
   PluginSessionsRuntime,
   SessionOpenAgentFacts,
+  SessionOpenWireRequest,
 } from "../plugins/agent-tools.js";
 import { LaunchWrapUnsupportedError, ProviderOptionsValidationError } from "./provider-options.js";
 import type { AgentToolResult } from "@getpaseo/plugin/server";
 import type { RuntimeCleanupCandidate } from "./idle-runtime-cleanup/index.js";
 import { AgentNotFoundError, ensureAgentLoaded } from "./agent-loading.js";
-import { AgentTurnBusyError, AgentTurnChangedError } from "./agent-prompt.js";
+import {
+  AgentModeUnavailableError,
+  AgentTurnBusyError,
+  AgentTurnChangedError,
+} from "./agent-prompt.js";
 import { TimelineProjection, projectTimelineRows } from "./timeline-projection.js";
 import { lastAssistantMessageText } from "./assistant-message.js";
 import {
@@ -144,10 +149,14 @@ import {
   applyDangerousCommandFloor,
   clampResponse,
 } from "../../features/safety/dangerous-commands/index.js";
+import { dangerousCommandOf } from "../../features/safety/dangerous-commands/floor.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
-import type { PluginSessionOpenRequest } from "@getpaseo/plugin/server";
+import type {
+  PluginSessionOpenCapabilities,
+  PluginSessionOpenRequest,
+} from "@getpaseo/plugin/server";
 import {
   observeToolConnectionLaunch,
   readToolConnectionLaunch,
@@ -172,6 +181,7 @@ import {
   isDelegatedAgent,
   isOpenAgentTabLabel,
   PARENT_AGENT_ID_LABEL,
+  PARENT_SERVER_ID_LABEL,
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
@@ -190,7 +200,6 @@ import type { WorkspaceShareAuthority } from "../../features/conversations/works
 import { WORKSPACE_SHARE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type { Logger } from "pino";
 import type { ApiKeys } from "../../features/connections/api-keys/index.js";
-import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 import { z } from "zod";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
@@ -225,6 +234,7 @@ import {
   type SteerResult,
   type AgentStreamEvent,
   type AgentTimelineItem,
+  type TimelineDelivery,
   type AgentMetric,
   type AgentUsage,
   type AgentRuntimeInfo,
@@ -254,10 +264,12 @@ import {
   type ProviderOptionsPatch,
 } from "./option-controls.js";
 import {
-  buildUnattendedHubPermissionDenyResponse,
-  isUnattendedHubExecutionAgent,
-  type UnattendedPermissionPolicyAgent,
-} from "./unattended-permission-policy.js";
+  answerFromToolPolicy,
+  inheritToolPolicy,
+  isDaemonOnlyToolPolicy,
+  preapprovedMcpTools,
+} from "./tool-policy.js";
+import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
   type SerializableAgentConfig,
@@ -305,6 +317,7 @@ import {
   type ForegroundPromptStart,
   type ForegroundTurnWaiter,
   type PendingForegroundRun,
+  type SessionEvent,
 } from "./agent-run-state.js";
 import {
   invokeRewindCapability,
@@ -314,9 +327,19 @@ import {
 import { RewindReviews } from "../../features/agent-session/safe-rewind/index.js";
 import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
 import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
-import { parseAgentMessage, projectAgentMessages } from "./agent-messages/index.js";
+import {
+  getNotificationOnlySourceAgentIds,
+  parseAgentMessage,
+  projectAgentMessages,
+  type AgentPromptSource,
+} from "./agent-messages/index.js";
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
-import { stripInternalPaseoMcpServer, withRuntimePaseoMcpServer } from "./runtime-mcp-config.js";
+import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
+import {
+  hasInternalPaseoMcpServer,
+  stripInternalPaseoMcpServer,
+  withRuntimePaseoMcpServer,
+} from "./runtime-mcp-config.js";
 import { createOpeningAgentDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
 import { DefaultProviderExecutableNotFoundError } from "./provider-launch-config.js";
 import {
@@ -354,6 +377,7 @@ import {
   type DaemonBackgroundWorkInput,
   type DaemonBackgroundWorkKey,
 } from "./background-work/index.js";
+import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { buildSessionConfig, extractAttention } from "../persistence-hooks.js";
 
@@ -413,14 +437,23 @@ function toSerializableAgentConfig(config: AgentSessionConfig): SerializableAgen
     ...(config.model ? { model: config.model } : {}),
     ...(config.thinkingOptionId ? { thinkingOptionId: config.thinkingOptionId } : {}),
     ...(config.providerOptions !== undefined ? { providerOptions: config.providerOptions } : {}),
-    ...(config.toolPolicy
-      ? {
-          toolPolicy: { preapproved: config.toolPolicy.preapproved.map((grant) => ({ ...grant })) },
-        }
-      : {}),
+    ...(config.toolPolicy ? { toolPolicy: structuredClone(config.toolPolicy) } : {}),
     ...(config.systemPrompt ? { systemPrompt: config.systemPrompt } : {}),
     ...(config.mcpServers ? { mcpServers: config.mcpServers } : {}),
   };
+}
+
+/** The session lists the modes it accepts. A mode it does not list can never succeed. */
+function assertModeListed(
+  agent: Pick<ManagedAgent, "provider" | "availableModes">,
+  modeId: string,
+): void {
+  if (agent.availableModes.length === 0) return;
+  if (agent.availableModes.some((mode) => mode.id === modeId)) return;
+  const valid = agent.availableModes.map((mode) => mode.id).join(", ");
+  throw new AgentModeUnavailableError(
+    `Invalid mode "${modeId}" for ${agent.provider}. Valid modes are: ${valid}`,
+  );
 }
 
 export class AgentManagerShuttingDownError extends Error {
@@ -577,7 +610,6 @@ interface PreparedSessionConfig {
   storedConfig: AgentSessionConfig;
   launchConfig: AgentSessionConfig;
   paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
-  mcpProjection: McpLaunchProjection;
 }
 
 interface NormalizeConfigOptions {
@@ -684,7 +716,15 @@ export type UsageObservedListener = (
 
 export type AgentManagerEvent =
   | { type: "agent_state"; agent: ManagedAgent }
-  | { type: "agent_removed"; agentId: string; workspaceId?: string; internal: boolean }
+  | {
+      type: "agent_removed";
+      agentId: string;
+      workspaceId?: string;
+      internal: boolean;
+      title?: string | null;
+      wasActive?: boolean;
+      hasQueuedMessageFrom?: (subscriberAgentId: string) => boolean;
+    }
   | { type: "provider_subagent"; event: ProviderSubagentStoreEvent }
   | {
       /** Active rows anchored in `[retireFromSeq, seq)` left the conversation; they stay stored. */
@@ -699,6 +739,8 @@ export type AgentManagerEvent =
   | { type: "background_work"; agentId: string; items: AgentBackgroundWorkItem[] }
   /** The agent's history was rewritten (an archived attachment pruned) under a new epoch. */
   | { type: "timeline_replacement"; agentId: string; epoch: string }
+  /** The agents `agentId` awaits a finish notification from changed in number. */
+  | { type: "waiting_on"; agentId: string }
   | {
       type: "agent_stream";
       agentId: string;
@@ -784,18 +826,69 @@ export interface ManagedImportableSessionsResult {
   providerErrors: ImportableSessionProviderError[];
 }
 
-export type AgentAttentionCallback = (params: {
+export interface AgentAttentionEvent {
   agentId: string;
   provider: AgentProvider;
   reason: "finished" | "error" | "permission";
   sources?: readonly PromptNotificationSource[];
+  finishedTurnId?: string;
   /** When the agent's current unread attention started; null when the agent is read. */
   attentionTimestamp: Date | null;
   /** Host-written notification text that must stay free of page content and secrets. */
   notice?: { title: string; body: string };
-}) => void;
+}
 
-export type AgentArchivedCallback = (agentId: string) => Promise<void> | void;
+export type AgentAttentionCallback = (event: AgentAttentionEvent) => void;
+
+/** Which agents each agent awaits updates from. Agent subscriptions own the answer. */
+export interface AwaitedAgents {
+  awaitedCount(agentId: string): number;
+  localAwaitedCount?(agentId: string): number;
+  onAwaitedChange(listener: (agentId: string) => void): () => void;
+  beginAgentArchive?(agentId: string): () => void;
+}
+
+export interface AgentArchivedContext {
+  actorAgentId?: string;
+  title?: string | null;
+  wasActive: boolean;
+  hasQueuedMessageFrom?: (subscriberAgentId: string) => boolean;
+}
+
+export type AgentArchivedCallback = (
+  agentId: string,
+  context?: AgentArchivedContext,
+) => Promise<void> | void;
+
+export interface AgentRemovedContext {
+  title?: string | null;
+  wasActive: boolean;
+  hasQueuedMessageFrom?: (subscriberAgentId: string) => boolean;
+}
+
+export type AgentRemovedCallback = (
+  agentId: string,
+  context?: AgentRemovedContext,
+) => Promise<void> | void;
+
+export type AgentDetachedCallback = (agentId: string) => Promise<void> | void;
+
+export interface ArchivedQueueBoundary {
+  /** Message IDs currently queued or awaiting startup purge for `agentId`. */
+  pendingIds(agentId: string): readonly string[];
+  /** Sources of messages currently queued in memory for `agentId`, captured before clearing. */
+  pendingSources?(agentId: string): ReadonlyArray<AgentPromptSource | null>;
+  /** Clears the recipient's durable queue on archive and reports whether storage succeeded. */
+  clearArchived(
+    agentId: string,
+    options?: { actorAgentId?: string; recipientTitle?: string | null },
+  ): Promise<{ cleared: true } | { cleared: false; unclearedIds: readonly string[] }>;
+}
+
+interface LifecycleMutationTail {
+  settled: Promise<void>;
+  archive?: { requestedArchivedAt?: string; result: Promise<{ archivedAt: string }> };
+}
 
 export interface ArchivedQueueBoundary {
   /** Message IDs currently queued or awaiting startup purge for `agentId`. */
@@ -823,6 +916,7 @@ interface AgentManagerRescueTimeouts {
 }
 
 interface ProviderEnabledFlag {
+  nativeSessionStoreKey?: AgentClient["nativeSessionStoreKey"];
   enabled: boolean;
   /** Display name used in switching notices. */
   label?: string;
@@ -835,10 +929,6 @@ interface ProviderEnabledFlag {
   cliAccountSource?: NativeAccountProvider;
   cliAccountService?: string;
   cliAccountKey?: string;
-  applyToolPolicy?: (
-    config: AgentSessionConfig,
-    toolPolicy: ToolPolicy | undefined,
-  ) => AgentSessionConfig;
 }
 type ProviderEnabledMap = Partial<Record<AgentProvider, ProviderEnabledFlag>>;
 type ProviderClientMap = Partial<Record<AgentProvider, AgentClient>>;
@@ -882,6 +972,11 @@ export interface CreateAgentOptions {
   background?: boolean;
   /** Never serialized or passed to a provider. Owns this initialization only. */
   initializationAdmission?: AgentInitializationAdmission;
+}
+
+interface CreateAgentRegistrationOptions {
+  history: "discard" | "keep";
+  publishWhenReady?: boolean;
 }
 
 export interface AgentManagerOptions {
@@ -939,7 +1034,7 @@ export interface AgentManagerOptions {
   terminalManager?: TerminalManager | null;
   mcpBaseUrl?: string;
   mcpSocketPath?: string;
-  mcpAuthToken?: string;
+  mcpTokenRegistry?: AgentMcpTokenRegistry;
   pluginSessions?: PluginSessionsRuntime;
   paseoToolsEnabled?: boolean;
   paseoToolCatalogFactory?: PaseoToolCatalogFactory;
@@ -967,11 +1062,15 @@ export interface AgentPromptSubmissionOptions extends AgentRunOptions {
    * the inline image bytes on the timeline instead, so previous-release apps can show them.
    */
   uploadedImages?: readonly UploadedImage[];
+  /** Per-message uploaded images for multi-row queued batches so images never leak across rows. */
+  uploadedImagesByMessageId?: ReadonlyMap<string, readonly UploadedImage[]>;
 }
 
 export interface AgentPromptSteerOptions extends AgentSteerOptions {
   /** Daemon timeline metadata for uploaded image attachments; never forwarded to providers. */
   uploadedImages?: readonly UploadedImage[];
+  /** Per-message uploaded images for multi-row queued batches so images never leak across rows. */
+  uploadedImagesByMessageId?: ReadonlyMap<string, readonly UploadedImage[]>;
   /** Whether unavailable/rejected mid-turn steering may cancel and replace the running turn. */
   allowReplace?: boolean;
 }
@@ -981,6 +1080,38 @@ function stripSteerOptions(
 ): AgentPromptSubmissionOptions | undefined {
   if (!options) return undefined;
   const { clearPendingPermissions: _, allowReplace: _allowReplace, ...runOptions } = options;
+  return runOptions;
+}
+
+type TimelineImage = NonNullable<
+  Extract<AgentTimelineItem, { type: "user_message" }>["images"]
+>[number] & { id?: string };
+
+function formatSubmittedTimelineItem(input: {
+  item: AgentTimelineItem;
+  clientMessageId: string;
+  messageId: string | undefined;
+  perMessageImages: ReadonlyMap<string, readonly UploadedImage[]> | undefined;
+  inlinedImages: readonly TimelineImage[];
+}): AgentTimelineItem {
+  const { item, clientMessageId, messageId, perMessageImages, inlinedImages } = input;
+  if (item.type !== "user_message") return item;
+  const rowClientMessageId = item.clientMessageId ?? messageId ?? clientMessageId;
+  // A row carries the bytes of its own uploads, never another row's.
+  const rowIds = new Set(perMessageImages?.get(rowClientMessageId)?.map((image) => image.id));
+  const rowImages = inlinedImages.filter((image) => image.id && rowIds.has(image.id));
+  return {
+    ...item,
+    ...(messageId ? { messageId: item.clientMessageId ?? messageId } : {}),
+    ...(rowImages.length > 0 ? { images: rowImages } : {}),
+  };
+}
+
+/** Run options without any host-only admission field. */
+function toProviderRunOptions(options?: AgentPromptSubmissionOptions): AgentRunOptions | undefined {
+  const providerOptions: AgentPromptSubmissionOptions | undefined = providerRunOptions(options);
+  if (!providerOptions) return undefined;
+  const { uploadedImagesByMessageId: _byMsg, ...runOptions } = providerOptions;
   return runOptions;
 }
 
@@ -1044,6 +1175,7 @@ interface StreamEventFlags {
 type ActiveTurnTerminalDisposition = "closed_current" | "stale" | "untracked";
 
 interface HandleStreamEventOptions {
+  delivery?: TimelineDelivery;
   fromHistory?: boolean;
 }
 
@@ -1096,7 +1228,10 @@ interface ManagedAgentBase {
     Extract<AgentStreamEvent, { type: "permission_resolved" }>
   >;
   inFlightPermissionResponses: Set<string>;
-  pendingReplacement: boolean;
+  /** Requests the tool policy answered, whose resolution no client has to hear about. */
+  policyAnsweredPermissions: Set<string>;
+  /** Claims the next turn across a replacement or ready queued follow-up without falsifying raw lifecycle. */
+  pendingTurnClaim: "replacement" | "queued_follow_up" | null;
   persistence: AgentPersistenceHandle | null;
   lastUserMessageAt: Date | null;
   activeTurnId: string | null;
@@ -1105,6 +1240,7 @@ interface ManagedAgentBase {
   /** Provider-owned session metrics, replaced whole on every provider update. */
   sessionMetrics?: AgentMetric[];
   lastError?: string;
+  lastSettledTurnId?: string | null;
   /**
    * Set when a timeline write the run did not wait for failed, so the history is missing items.
    * Kept as `lastError` and an error lifecycle through the turn's end; the next run clears it.
@@ -1275,13 +1411,11 @@ interface AgentMetadataPatch {
   metadata?: Record<string, JsonValue | null>;
 }
 
-interface SessionEventQueueItem {
-  kind: "event";
-  event: AgentStreamEvent;
-}
+type SessionEventQueueItem =
+  | ({ kind: "event" } & SessionEvent)
+  | { kind: "barrier"; wait: Promise<unknown> };
 
 const MAX_PROVIDER_SUBAGENT_TIMELINE_BATCH = 256;
-
 const HISTORY_SAVE_ERROR_PREFIX = "Conversation history could not be saved";
 
 function normalizePersistenceForConfig(
@@ -1314,14 +1448,15 @@ interface SubscriptionRecord {
 }
 
 interface SteerEventBarrier {
-  events: AgentStreamEvent[];
+  events: SessionEvent[];
 }
 
-const BUSY_STATUSES: Set<AgentLifecycleStatus> = new Set(["initializing", "running"]);
+const STARTING_OR_RUNNING: Set<AgentLifecycleStatus> = new Set(["initializing", "running"]);
 const AgentIdSchema = z.guid();
 
-function isAgentBusy(status: AgentLifecycleStatus): boolean {
-  return BUSY_STATUSES.has(status);
+// Not the protocol's isAgentBusy, which also counts what the agent waits on after its turn.
+function isStartingOrRunning(status: AgentLifecycleStatus): boolean {
+  return STARTING_OR_RUNNING.has(status);
 }
 
 function isTurnTerminalEvent(event: AgentStreamEvent): boolean {
@@ -1484,7 +1619,10 @@ function shouldDetachFromArchivedParent(
 }
 
 function detachedAgentLabelPatch(labels: Record<string, string>): AgentLabelPatch {
-  const patch: AgentLabelPatch = { [PARENT_AGENT_ID_LABEL]: null };
+  const patch: AgentLabelPatch = {
+    [PARENT_AGENT_ID_LABEL]: null,
+    [PARENT_SERVER_ID_LABEL]: null,
+  };
   for (const label of Object.keys(labels)) {
     if (isOpenAgentTabLabel(label)) {
       patch[label] = null;
@@ -1585,6 +1723,7 @@ function toResumeOptionsFromStored(storedRecord: StoredAgentRecord) {
     owner: storedRecord.owner,
     background: storedRecord.background,
     attention: extractAttention(storedRecord),
+    lastSettledTurnId: storedRecord.lastSettledTurnId ?? null,
     approveProjectResources: !storedRecord.archivedAt,
   };
 }
@@ -1709,8 +1848,10 @@ export class AgentManager {
    * is only the last report, possibly from provider history or an earlier runtime, so workspace
    * activity and idle cleanup read this instead.
    */
+  private readonly pendingProviderStarts = new Set<Promise<unknown>>();
   private readonly runningProviderSubagents = new Map<string, Set<string>>();
   private readonly backgroundWork = new AgentBackgroundWorkStore();
+  private awaitedAgents?: AwaitedAgents;
   private readonly agentsAwaitingInitialSnapshotPersist = new Set<string>();
   private readonly sessionEventTails = new Map<string, Promise<void>>();
   private readonly sessionEventQueues = new Map<string, SessionEventQueueItem[]>();
@@ -1769,6 +1910,10 @@ export class AgentManager {
   private readonly nativeReviewClaims = new NativeReviewClaims();
   private readonly subscribers = new Set<SubscriptionRecord>();
   private readonly stopListeners = new Set<(agentId: string) => void>();
+  private queuedFollowUpHook: {
+    hasReadyFollowUp: (agentId: string) => boolean;
+    onForegroundTurnFinalized: (agentId: string) => void;
+  } | null = null;
   private readonly usageListeners = new Set<UsageObservedListener>();
   private readonly idFactory: () => string;
   private readonly registry?: AgentStorage;
@@ -1827,7 +1972,8 @@ export class AgentManager {
   private readonly agentStreamCoalescer: AgentStreamCoalescer;
   private mcpBaseUrl: string | null;
   private mcpSocketPath: string | null;
-  private readonly mcpAuthToken: string | null;
+  private readonly mcpTokenRegistry: AgentMcpTokenRegistry;
+  private readonly launchingAgents = new Set<string>();
   private readonly pluginSessions: PluginSessionsRuntime | undefined;
   private paseoToolsEnabled = true;
   private hostMcpServers: McpServerRegistry = {};
@@ -1853,6 +1999,8 @@ export class AgentManager {
   private appendSystemPrompt: string;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
+  private onAgentRemoved?: AgentRemovedCallback;
+  private onAgentDetached?: AgentDetachedCallback;
   private archivedQueueBoundary?: ArchivedQueueBoundary;
   private onWorkspaceStateMayHaveChanged?: (params: { cwd: string }) => void;
   private readonly onAgentClosedOrArchived?: AgentManagerOptions["onAgentClosedOrArchived"];
@@ -1948,7 +2096,7 @@ export class AgentManager {
     this.onAgentClosedOrArchived = options?.onAgentClosedOrArchived;
     this.mcpBaseUrl = options?.mcpBaseUrl ?? null;
     this.mcpSocketPath = options?.mcpSocketPath ?? null;
-    this.mcpAuthToken = options?.mcpAuthToken ?? null;
+    this.mcpTokenRegistry = options?.mcpTokenRegistry ?? new AgentMcpTokenRegistry();
     this.configurePaseoTools(options);
     this.resolvePaseoToolPolicy = options.resolvePaseoToolPolicy ?? (() => undefined);
     this.resolveWorkspaceProjectResourceApproval = options.resolveWorkspaceProjectResourceApproval;
@@ -2171,16 +2319,19 @@ export class AgentManager {
 
     this.clients.clear();
     this.sessionStoreProviders.clear();
-    const stores = new Map<string, AgentProvider[]>();
     for (const [provider, client] of Object.entries(input.clients)) {
-      if (client) {
-        this.clients.set(provider, client);
-        const key = client.nativeSessionStoreKey?.();
-        if (!key) continue;
-        const group = stores.get(key) ?? [];
-        group.push(provider);
-        stores.set(key, group);
-      }
+      if (client) this.clients.set(provider, client);
+    }
+    // Disabling a profile removes its client, but its unarchived agents still own threads.
+    const stores = new Map<string, AgentProvider[]>();
+    for (const provider of this.getConfiguredProviderIds()) {
+      const key =
+        this.clients.get(provider)?.nativeSessionStoreKey?.() ??
+        this.providerDefinitions.get(provider)?.nativeSessionStoreKey?.();
+      if (!key) continue;
+      const group = stores.get(key) ?? [];
+      group.push(provider);
+      stores.set(key, group);
     }
     for (const group of stores.values()) {
       // The first id represents this store for import filtering and serialization.
@@ -2354,6 +2505,14 @@ export class AgentManager {
     this.onAgentArchived = callback;
   }
 
+  setAgentRemovedCallback(callback: AgentRemovedCallback): void {
+    this.onAgentRemoved = callback;
+  }
+
+  setAgentDetachedCallback(callback: AgentDetachedCallback): void {
+    this.onAgentDetached = callback;
+  }
+
   setMcpBaseUrl(url: string | null): void {
     this.mcpBaseUrl = url;
   }
@@ -2391,7 +2550,7 @@ export class AgentManager {
       if (
         agent.lifecycle === "running" ||
         agent.lifecycle === "initializing" ||
-        agent.pendingReplacement ||
+        agent.pendingTurnClaim ||
         this.runs.getPendingRun(agent.id)
       )
         active++;
@@ -2456,7 +2615,7 @@ export class AgentManager {
     options: AgentPromptSubmissionOptions | undefined,
     operation: (options: AgentRunOptions | undefined) => Promise<{ result: T; turnId?: string }>,
   ): Promise<T> {
-    if (!hasPromptImages(prompt)) return (await operation(providerRunOptions(options))).result;
+    if (!hasPromptImages(prompt)) return (await operation(toProviderRunOptions(options))).result;
     const session = agent.session;
     const owned = this.imageInputLeases.get(agent.id) ?? new Set();
     const entry = {
@@ -2476,7 +2635,7 @@ export class AgentManager {
     this.imageInputLeases.set(agent.id, owned);
     try {
       const { result, turnId } = await operation({
-        ...providerRunOptions(options),
+        ...toProviderRunOptions(options),
         imageInputFiles: entry.lease,
       });
       if (entry.lease.admission === "dispatched") throw new Error("agent_request_outcome_unknown");
@@ -2841,23 +3000,32 @@ export class AgentManager {
         this.resolvePaseoToolPolicy(provider)?.disabledTools?.includes(name),
       ) ||
       (!(capabilities.supportsNativePaseoTools && this.paseoToolCatalogFactory) &&
-        !(
-          capabilities.supportsMcpServers &&
-          (this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken))
-        ))
+        !(capabilities.supportsMcpServers && (this.mcpBaseUrl || this.mcpSocketPath)))
     )
       return "Enable Amble tools for this provider in Agent software on this computer, then retry Manager.";
     return undefined;
   }
 
+  private syncAgentMcpTokenAfterLaunch(agentId: string, launchConfig: AgentSessionConfig): void {
+    if (!hasInternalPaseoMcpServer(launchConfig)) {
+      this.mcpTokenRegistry.revoke(agentId);
+    }
+  }
+
   /**
-   * Capability token the daemon's own MCP clients must present to the Agent MCP
-   * endpoint when a daemon password is configured. Read by the per-client
-   * session to authenticate its own MCP connection. Stays in the daemon — never
-   * sent to remote clients.
+   * Returns the active per-agent MCP capability token if one is issued for the
+   * agent, without minting a new token.
    */
-  getMcpAuthToken(): string | null {
-    return this.mcpAuthToken;
+  getAgentMcpToken(agentId: string): string | null {
+    return this.mcpTokenRegistry.get(agentId);
+  }
+
+  /**
+   * Returns whether `agentId` is currently launching or running as a live,
+   * non-closed agent eligible to use a per-agent MCP capability token.
+   */
+  isAgentMcpCallerActive(agentId: string): boolean {
+    return this.launchingAgents.has(agentId) || this.agents.has(agentId);
   }
 
   setAppendSystemPrompt(prompt: string | null | undefined): void {
@@ -2974,6 +3142,33 @@ export class AgentManager {
     return current !== undefined && current.token !== ignoreToken;
   }
 
+  hasPendingTurnWork(agentId: string): boolean {
+    const agent = this.agents.get(agentId);
+    if (!agent || agent.lifecycle !== "running") {
+      return false;
+    }
+    return !this.runs.isNotificationOnlyRun(agentId);
+  }
+
+  wasTurnNotificationOnly(agentId: string, turnId: string): boolean {
+    return this.runs.wasTurnNotificationOnly(agentId, turnId);
+  }
+
+  isRunTriggeredOnlyByNotificationFrom(
+    agentId: string,
+    excludedSourceIds: ReadonlySet<string>,
+  ): boolean {
+    return this.runs.isRunTriggeredOnlyByNotificationFrom(agentId, excludedSourceIds);
+  }
+
+  wasTurnTriggeredOnlyByNotificationFrom(
+    agentId: string,
+    turnId: string,
+    subscriberAgentId: string,
+  ): boolean {
+    return this.runs.wasTurnTriggeredOnlyByNotificationFrom(agentId, turnId, subscriberAgentId);
+  }
+
   hasInFlightRun(agentId: string, options?: { ignoreSwitchReservationToken?: string }): boolean {
     if (this.hasOtherProviderSwitchReservation(agentId, options?.ignoreSwitchReservationToken)) {
       return true;
@@ -3039,7 +3234,7 @@ export class AgentManager {
     return this.runForegroundMutation(agentId, async () => {
       if (this.runs.getRun(agentId)?.token !== runId || !this.agents.get(agentId)?.activeTurnId)
         return "not_running" as const;
-      return (await this.cancelAgentRunNow(agentId)).status;
+      return (await this.cancelAgentRunNow({ agentId, cause: "stop" })).status;
     });
   }
 
@@ -3154,6 +3349,30 @@ export class AgentManager {
   onStop(listener: (agentId: string) => void): () => void {
     this.stopListeners.add(listener);
     return () => this.stopListeners.delete(listener);
+  }
+
+  /**
+   * Coordinates foreground turn end with the message delivery queue so a ready queued follow-up
+   * claims the next turn seamlessly without flashing idle to clients.
+   */
+  setQueuedFollowUpHook(
+    hook: {
+      hasReadyFollowUp: (agentId: string) => boolean;
+      onForegroundTurnFinalized: (agentId: string) => void;
+    } | null,
+  ): void {
+    this.queuedFollowUpHook = hook;
+  }
+
+  /** Releases a queued follow-up turn claim when no ready follow-up remains and emits idle state. */
+  releasePendingTurnClaim(agentId: string): void {
+    const agent = this.agents.get(agentId);
+    if (!agent || agent.pendingTurnClaim !== "queued_follow_up") return;
+    if (this.hasInFlightRun(agentId)) return;
+    if (this.queuedFollowUpHook?.hasReadyFollowUp(agentId)) return;
+    agent.pendingTurnClaim = null;
+    this.touchUpdatedAt(agent);
+    this.emitState(agent);
   }
 
   subscribe(callback: AgentSubscriber, options?: SubscribeOptions): () => void {
@@ -3908,9 +4127,34 @@ export class AgentManager {
     return true;
   }
 
-  async listProviderSubagents(parentAgentId: string): Promise<ProviderSubagentDescriptor[]> {
+  async listProviderSubagents(
+    parentAgentId: string,
+    options?: { includeArchived?: boolean },
+  ): Promise<ProviderSubagentDescriptor[]> {
     this.requirePublicParent(parentAgentId);
-    return await this.providerSubagents.list(parentAgentId);
+    return await this.providerSubagents.list(parentAgentId, options);
+  }
+
+  async archiveProviderSubagents(
+    parentAgentId: string,
+    options?: {
+      subagentIds?: readonly string[];
+      parentSubagentId?: string | null;
+      archivedAt?: string;
+    },
+  ): Promise<{
+    archived: Array<{ subagentId: string; archivedAt: string }>;
+    skippedIds: string[];
+  }> {
+    this.requirePublicParent(parentAgentId);
+    const result = await this.providerSubagents.archiveFinished(parentAgentId, options);
+    for (const event of result.events) {
+      this.publishProviderSubagent(event);
+    }
+    return {
+      archived: result.archived,
+      skippedIds: result.skippedIds,
+    };
   }
 
   listAgentBackgroundWork(agentId: string): AgentBackgroundWorkItem[] {
@@ -3956,6 +4200,37 @@ export class AgentManager {
     return this.backgroundWork.summary(agentId);
   }
 
+  /**
+   * Whatever the agent started and still waits to hear from: its counted background work plus the
+   * agents it awaits a finish notification from. Clients read this one number.
+   */
+  getAgentWaitingOn(agentId: string): number {
+    return (
+      countedBackgroundWork(this.backgroundWork.summary(agentId)) +
+      (this.awaitedAgents?.awaitedCount(agentId) ?? 0)
+    );
+  }
+
+  /**
+   * Subset of `getAgentWaitingOn` backed by work on this host (counted background work plus local
+   * awaited agents, excluding remote-host subscriptions). Used by cross-host subscribers to prevent
+   * mutual cross-host cycles from latching at `waitingOn > 0`.
+   */
+  getAgentLocalWaitingOn(agentId: string): number {
+    return (
+      countedBackgroundWork(this.backgroundWork.summary(agentId)) +
+      (this.awaitedAgents?.localAwaitedCount?.(agentId) ??
+        this.awaitedAgents?.awaitedCount(agentId) ??
+        0)
+    );
+  }
+
+  /** Counts the agents each agent awaits, and announces a change in that count. */
+  setAwaitedAgents(awaited: AwaitedAgents): void {
+    this.awaitedAgents = awaited;
+    awaited.onAwaitedChange((agentId) => this.dispatch({ type: "waiting_on", agentId }));
+  }
+
   /** The live session started work that will start another turn by itself. */
   hasPendingWakeup(agentId: string): boolean {
     return this.agents.get(agentId)?.session.hasPendingWakeup?.() ?? false;
@@ -3971,15 +4246,36 @@ export class AgentManager {
 
   /** The children each loaded public agent's current runtime reports running. */
   async listProviderSubagentActivity(): Promise<ProviderSubagentDescriptor[]> {
-    const publicParents = Array.from(this.agents.values()).filter((agent) => !agent.internal);
-    const children = await Promise.all(
-      publicParents.map(async (agent) => {
-        const listed = await this.providerSubagents.list(agent.id);
-        const running = this.runningProviderSubagents.get(agent.id);
-        return listed.filter((child) => running?.has(child.id));
-      }),
+    // A provider can already be persisting a start before it enters the live set.
+    if (this.pendingProviderStarts.size) await Promise.allSettled(this.pendingProviderStarts);
+    if (!this.runningProviderSubagents.size) return [];
+    interface ParentActivity {
+      ids: ReadonlySet<string>;
+      children: ProviderSubagentDescriptor[];
+    }
+    const reads: ParentActivity[] = [];
+    const batch: Promise<ParentActivity>[] = [];
+    for (const parent of this.agents.values()) {
+      if (parent.internal) continue;
+      const ids = this.runningProviderSubagents.get(parent.id);
+      if (!ids?.size) continue;
+      batch.push(
+        this.providerSubagents.list(parent.id, { ids }).then((children) => ({ ids, children })),
+      );
+      if (batch.length === 128) {
+        reads.push(...(await Promise.all(batch)));
+        batch.length = 0;
+        await setImmediate();
+      }
+    }
+    reads.push(...(await Promise.all(batch)));
+    // Closing a runtime detaches its set, even if a replacement reports the same child IDs.
+    return reads.flatMap(({ ids, children }) =>
+      children.filter(
+        (child) =>
+          this.runningProviderSubagents.get(child.parentAgentId) === ids && ids.has(child.id),
+      ),
     );
-    return children.flat();
   }
 
   async getProviderSubagent(
@@ -4020,6 +4316,7 @@ export class AgentManager {
    */
   createAgentFromRecord(
     agentId: string,
+    purpose?: AgentResumePurpose,
     admission?: Pick<CreateAgentOptions, "initializationAdmission">,
   ): Promise<ManagedAgent> {
     const resolvedAgentId = validateAgentId(agentId, "createAgentFromRecord");
@@ -4051,7 +4348,7 @@ export class AgentManager {
               : {}),
           },
           // The stored agent's history is still its own; registration keeps it.
-          { history: "keep" },
+          { history: "keep", publishWhenReady: purpose === "history" },
         );
       }),
     );
@@ -4061,10 +4358,10 @@ export class AgentManager {
     config: AgentSessionConfig,
     resolvedAgentId: string,
     options: CreateAgentOptions,
-    historyOptions: { history: "discard" | "keep" } = { history: "discard" },
+    registration: CreateAgentRegistrationOptions = { history: "discard" },
   ): Promise<ManagedAgent> {
     return this.launchAgent(resolvedAgentId, () =>
-      this.createAgentSession(config, resolvedAgentId, options, historyOptions),
+      this.createAgentSession(config, resolvedAgentId, options, registration),
     );
   }
 
@@ -4072,7 +4369,7 @@ export class AgentManager {
     config: AgentSessionConfig,
     resolvedAgentId: string,
     options: CreateAgentOptions,
-    { history }: { history: "discard" | "keep" } = { history: "discard" },
+    { history, publishWhenReady }: CreateAgentRegistrationOptions,
   ): Promise<ManagedAgent> {
     this.cloudRuntimeAdmissionGuard?.();
     this.assertAcceptingAgentRegistrations();
@@ -4101,6 +4398,9 @@ export class AgentManager {
       };
       options = { ...options, env: request.env, metadata: request.metadata ?? options.metadata };
     }
+    // A requested policy is checked here, where it is still told apart from the daemon's own.
+    if (config.toolPolicy) this.requireToolPolicySupport(config);
+    config = await this.withInheritedToolPolicy(config, options.labels, options.owner);
     // This entry receives a current explicit creation request, not handle metadata.
     declareExternalMcpServers(config.mcpServers);
     await this.assertMcpCollisionBeforeReplace(config, resolvedAgentId);
@@ -4116,10 +4416,10 @@ export class AgentManager {
       provider: storedConfig.provider,
     });
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const launchContext = await this.buildLaunchContext(
+    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
-      storedConfig.cwd,
+      storedConfig,
       paseoToolPolicy,
       options?.env,
       {
@@ -4138,6 +4438,7 @@ export class AgentManager {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
+      paseoToolsDelivery,
       options.owner,
     );
     const createOptions = this.buildCreateSessionOptions(options);
@@ -4162,7 +4463,9 @@ export class AgentManager {
       background: options.background,
       launchEnv: options.env ? { ...options.env } : undefined,
       crossHostLocalWorker: options.crossHostLocalWorker,
+      publishWhenReady,
     });
+    this.syncAgentMcpTokenAfterLaunch(resolvedAgentId, providerLaunchConfig);
     this.accountSwitch.enrollRoutedChat(resolvedAgentId, options.routing);
     if (!agent.internal) {
       this.pluginLifecycle?.emit("agent.create.after", {
@@ -4259,7 +4562,8 @@ export class AgentManager {
     restoreHostRoleFlags(mergedConfig, record);
     assertManagerResumeContext(record, handle);
     const { initializationAdmission, ...registerOptions } = options ?? {};
-    const purpose = await resolveResumePurpose(record, resumeOptions?.purpose, mergedConfig.cwd);
+    const requestedPurpose = resumeOptions?.purpose;
+    const purpose = await resolveResumePurpose(record, requestedPurpose, mergedConfig.cwd);
     const currentResumeOptions = { purpose } satisfies AgentResumeSessionOptions;
 
     const launchEnv = record?.launchEnv;
@@ -4277,10 +4581,10 @@ export class AgentManager {
       recheckIfUnavailable: true,
     });
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const launchContext = await this.buildLaunchContext(
+    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
-      storedConfig.cwd,
+      storedConfig,
       paseoToolPolicy,
       launchEnv,
       {
@@ -4292,12 +4596,13 @@ export class AgentManager {
         background: options?.background,
         ...agentEntityData(record ?? options),
         approveProjectResources: options?.approveProjectResources === true,
-        internal: (record ?? options)?.internal,
+        internal: isInternalResume(storedConfig, record, options),
       },
     );
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
+      paseoToolsDelivery,
       registerOptions.owner ?? record?.owner,
     );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
@@ -4342,7 +4647,11 @@ export class AgentManager {
           : handle,
       restoring: true,
       importMissingHistory: true,
+      // A history read can need an interactive runtime when the working directory still exists.
+      // Its status must still reflect the read, which does not start a turn.
+      publishWhenReady: requestedPurpose === "history",
     });
+    this.syncAgentMcpTokenAfterLaunch(resolvedAgentId, providerLaunchConfig);
     return await this.settleStoredRewind(registered);
   }
 
@@ -4386,10 +4695,10 @@ export class AgentManager {
       { resolveDefaultModel: false },
     );
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const launchContext = await this.buildLaunchContext(
+    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
-      storedConfig.cwd,
+      storedConfig,
       paseoToolPolicy,
       undefined,
       {
@@ -4403,6 +4712,7 @@ export class AgentManager {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
+      paseoToolsDelivery,
       undefined,
     );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
@@ -4438,6 +4748,7 @@ export class AgentManager {
         initialTitle,
         publishWhenReady: true,
       });
+      this.syncAgentMcpTokenAfterLaunch(resolvedAgentId, providerLaunchConfig);
       for (const update of await this.providerSubagents.applyBatch(
         agent.id,
         imported.providerSubagentEvents ?? [],
@@ -4463,6 +4774,7 @@ export class AgentManager {
     options?: AgentReloadOptions & { requireVoiceSpeak?: boolean },
   ): Promise<ManagedAgent> {
     if (!options?.directKeyAdmission) this.accountSwitch.retireAccountContinuation(agentId);
+    if (!options?.directKeyAdmission) this.accountSwitch.retireAccountContinuation(agentId);
     return this.trackAgentRegistrationOperation(
       this.runLifecycleMutation(agentId, async () => {
         await this.reconcilePendingProviderSwitchUnlocked(agentId);
@@ -4481,6 +4793,10 @@ export class AgentManager {
     ).then((result) => ("agent" in result ? result.agent : result));
   }
 
+  /**
+   * Reconciles any open durable provider-switch intent left behind by a crash or partial failure.
+   * Safe to call before loading a stored agent or inspecting its history.
+   */
   /**
    * Reconciles any open durable provider-switch intent left behind by a crash or partial failure.
    * Safe to call before loading a stored agent or inspecting its history.
@@ -4893,10 +5209,10 @@ export class AgentManager {
 
     try {
       this.paseoToolPolicies.set(agentId, paseoToolPolicy);
-      const launchContext = await this.buildLaunchContext(
+      const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
         agentId,
         targetClient,
-        storedConfig.cwd,
+        storedConfig,
         paseoToolPolicy,
         source.launchEnv,
         {
@@ -4908,12 +5224,13 @@ export class AgentManager {
           labels: source.labels,
           metadata: source.metadata,
           approveProjectResources: true,
-          internal: source.internal,
+          internal: source.internal === true,
         },
       );
       const providerLaunchConfig = this.resolveProviderLaunchConfig(
         launchConfig,
         launchContext,
+        paseoToolsDelivery,
         source.owner,
       );
       const launchedOptions = this.launchOptionsFor({
@@ -4998,6 +5315,7 @@ export class AgentManager {
         previousSessions,
         restoring: true,
       });
+      this.syncAgentMcpTokenAfterLaunch(agentId, providerLaunchConfig);
 
       await this.timeline.completeProviderSwitch(scope, intent.id);
 
@@ -5038,7 +5356,10 @@ export class AgentManager {
     targetSession: AgentSession | undefined;
   }): Promise<void> {
     // The closed agent drops its plugin record; a launch that never closed it leaves the rollback to launchAgent.
-    if (params.closedExisting) this.detachPluginTools(params.agentId);
+    if (params.closedExisting) {
+      this.detachPluginTools(params.agentId);
+      this.mcpTokenRegistry.revoke(params.agentId);
+    }
     this.restoreToolPolicyOnSwitchFailure(
       params.agentId,
       params.hadPreviousPaseoToolPolicy,
@@ -5075,11 +5396,17 @@ export class AgentManager {
    * running keeps its plugin tools.
    */
   private async launchAgent<T>(agentId: string, launch: () => Promise<T>): Promise<T> {
+    this.launchingAgents.add(agentId);
     try {
       return await launch();
     } catch (error) {
       this.pluginSessions?.sessionLaunchFailed(agentId);
+      if (!this.agents.has(agentId)) {
+        this.mcpTokenRegistry.revoke(agentId);
+      }
       throw error;
+    } finally {
+      this.launchingAgents.delete(agentId);
     }
   }
 
@@ -5146,10 +5473,10 @@ export class AgentManager {
     );
     const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
     const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
-    const launchContext = await this.buildLaunchContext(
+    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
       agentId,
       client,
-      storedConfig.cwd,
+      storedConfig,
       paseoToolPolicy,
       existing.launchEnv,
       {
@@ -5169,6 +5496,7 @@ export class AgentManager {
       existing,
       launchConfig,
       launchContext,
+      paseoToolsDelivery,
       options,
     );
 
@@ -5262,13 +5590,18 @@ export class AgentManager {
         lastUsage: options?.accountFork || options?.freshContext ? undefined : preservedLastUsage,
         sessionMetrics: preservedSessionMetrics,
         lastError: preservedLastError,
+        lastSettledTurnId: existing.lastSettledTurnId ?? null,
         attention: preservedAttention,
         restoring: true,
         crossHostLocalWorker: existing.crossHostLocalWorker,
         managerContext: options?.managerContextTransition?.context ?? existing.managerContext,
         retainedIdentity: options?.freshContext || options?.accountFork ? existing : undefined,
       });
-      const settled = this.handGoalAfterFork(registered, agentId, options);
+      const synced = registered.then((snapshot) => {
+        this.syncAgentMcpTokenAfterLaunch(agentId, providerLaunchConfig);
+        return snapshot;
+      });
+      const settled = this.handGoalAfterFork(synced, agentId, options);
       return settleRewind
         ? settled.then((snapshot) => this.settleRewindAfterResume(snapshot))
         : settled.then((agent) => ({ agent, rewind: "none" as const }));
@@ -5282,6 +5615,7 @@ export class AgentManager {
       } else if (this.agents.get(agentId) === existing && !canceledRenewal) {
         existing.lifecycle = "error";
         existing.lastError = error instanceof Error ? error.message : String(error);
+        existing.lastSettledTurnId = randomUUID();
         this.raiseErrorAttention(existing);
         this.emitState(existing);
       }
@@ -5291,7 +5625,10 @@ export class AgentManager {
       this.accountSwitch.finishReloadScopes(agentId, options);
       if (!handedToRegistration) {
         // The closed agent drops its plugin record; a launch that never closed it leaves the rollback to launchAgent.
-        if (closedExisting) this.detachPluginTools(agentId);
+        if (closedExisting) {
+          this.detachPluginTools(agentId);
+          this.mcpTokenRegistry.revoke(agentId);
+        }
         if (hadPreviousPaseoToolPolicy) {
           this.paseoToolPolicies.set(agentId, previousPaseoToolPolicy);
         } else {
@@ -5749,11 +6086,13 @@ export class AgentManager {
     existing: ActiveManagedAgent,
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
+    paseoToolsDelivery: PaseoToolsDelivery,
     options?: { requireVoiceSpeak?: boolean },
   ): AgentSessionConfig {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
+      paseoToolsDelivery,
       existing.owner,
     );
     const mcpServers = stripInternalPaseoMcpServer(providerLaunchConfig).mcpServers ?? {};
@@ -5915,7 +6254,7 @@ export class AgentManager {
       agent.activeForegroundTurnId === null &&
       !this.runs.hasRun(agent.id) &&
       !this.providerSwitchReservations.has(agent.id) &&
-      !agent.pendingReplacement &&
+      !agent.pendingTurnClaim &&
       agent.pendingPermissions.size === 0 &&
       agent.inFlightPermissionResponses.size === 0 &&
       (this.collectingRuntimes.has(agent.id) || !this.lifecycleMutationTails.has(agent.id)) &&
@@ -6006,6 +6345,7 @@ export class AgentManager {
       persistError = error;
     }
     this.detachPluginTools(agentId);
+    this.mcpTokenRegistry.revoke(agentId);
     this.emitClosedAgent(closedAgent, {
       persist: false,
       emitState: persistError !== undefined ? true : options?.emitState,
@@ -6032,8 +6372,10 @@ export class AgentManager {
   private async cancelRunningProviderSubagents(parentAgentId: string): Promise<void> {
     const running = this.runningProviderSubagents.get(parentAgentId);
     this.runningProviderSubagents.delete(parentAgentId);
-    for (const subagent of await this.providerSubagents.list(parentAgentId)) {
-      if (!running?.has(subagent.id)) continue;
+    if (!running?.size) return;
+    for (const subagent of await this.providerSubagents.list(parentAgentId, {
+      ids: running,
+    })) {
       const event = await this.providerSubagents.apply(parentAgentId, subagent.provider, {
         type: "upsert",
         id: subagent.id,
@@ -6128,7 +6470,7 @@ export class AgentManager {
       candidate.activeForegroundTurnId !== null ||
       candidate.activeTurnId !== null ||
       this.runs.hasRun(candidate.id) ||
-      candidate.pendingReplacement ||
+      Boolean(candidate.pendingTurnClaim) ||
       candidate.pendingPermissions.size > 0 ||
       candidate.inFlightPermissionResponses.size > 0 ||
       this.systemNotifications.hasPending(candidate.id) ||
@@ -6159,20 +6501,66 @@ export class AgentManager {
     return false;
   }
 
-  async archiveAgent(agentId: string, archivedAt?: string): Promise<{ archivedAt: string }> {
+  beginAgentArchive(agentId: string): () => void {
+    return this.awaitedAgents?.beginAgentArchive?.(agentId) ?? (() => undefined);
+  }
+
+  /** Captures whether an agent currently has active work before archive/delete tears it down. */
+  capturePreClosureActiveState(agentId: string): {
+    wasActive: boolean;
+    hasQueuedMessageFrom: (subscriberAgentId: string) => boolean;
+  } {
+    const hasOwnNonQueueWork =
+      this.hasInFlightRun(agentId) ||
+      this.getAgentWaitingOn(agentId) > 0 ||
+      this.hasPendingWakeup(agentId) ||
+      this.hasPendingPermissions(agentId);
+    const pendingSources = this.archivedQueueBoundary?.pendingSources?.(agentId) ?? [];
+    const pendingIdCount = this.archivedQueueBoundary?.pendingIds(agentId).length ?? 0;
+    const hasAnyQueue = pendingSources.length > 0 || pendingIdCount > 0;
+    const queuedMessageSenders = new Set<string>();
+    for (const source of pendingSources) {
+      if (source?.kind === "agent-message") {
+        queuedMessageSenders.add(source.agentId);
+      }
+    }
+    return {
+      wasActive: hasOwnNonQueueWork || hasAnyQueue,
+      hasQueuedMessageFrom: (subscriberAgentId: string) =>
+        queuedMessageSenders.has(subscriberAgentId),
+    };
+  }
+
+  async archiveAgent(
+    agentId: string,
+    archivedAt?: string,
+    options?: { actorAgentId?: string },
+  ): Promise<{ archivedAt: string }> {
     this.accountSwitch.retireAccountContinuation(agentId);
     return this.runAgentArchive(agentId, archivedAt, () =>
-      this.archiveAgentUnlocked(agentId, archivedAt),
+      this.archiveAgentUnlocked(agentId, archivedAt, options),
     );
   }
 
-  async archiveAgentForClient(agentId: string): Promise<{ archivedAt: string }> {
+  async archiveAgentForClient(
+    agentId: string,
+    options?: { actorAgentId?: string },
+  ): Promise<{ archivedAt: string }> {
     return this.runAgentArchive(agentId, undefined, async () => {
-      if (this.getAgent(agentId)) {
-        if (this.hasInFlightRun(agentId)) await this.cancelAgentRun(agentId);
-        await this.clearAgentAttentionUnlocked(agentId).catch(() => undefined);
+      const preClosure = this.capturePreClosureActiveState(agentId);
+      const releaseArchiveGuard = this.awaitedAgents?.beginAgentArchive?.(agentId);
+      try {
+        if (this.getAgent(agentId)) {
+          if (this.hasInFlightRun(agentId)) await this.cancelAgentRun(agentId);
+          await this.clearAgentAttentionUnlocked(agentId).catch(() => undefined);
+        }
+        return await this.archiveAgentUnlocked(agentId, undefined, {
+          ...options,
+          preClosure,
+        });
+      } finally {
+        releaseArchiveGuard?.();
       }
-      return this.archiveAgentUnlocked(agentId);
     });
   }
 
@@ -6255,7 +6643,15 @@ export class AgentManager {
   private async archiveAgentUnlocked(
     agentId: string,
     requestedArchivedAt?: string,
+    options?: {
+      actorAgentId?: string;
+      preClosure?: {
+        wasActive: boolean;
+        hasQueuedMessageFrom: (subscriberAgentId: string) => boolean;
+      };
+    },
   ): Promise<{ archivedAt: string }> {
+    const preClosure = options?.preClosure ?? this.capturePreClosureActiveState(agentId);
     const agent = this.agents.get(agentId);
     if (!agent) {
       // A concurrent archive or runtime close may have retired or unloaded the live entry
@@ -6273,6 +6669,7 @@ export class AgentManager {
           const archived = await this.archiveSnapshotUnlocked(
             agentId,
             requestedArchivedAt ?? new Date().toISOString(),
+            { actorAgentId: options?.actorAgentId, preClosure },
           );
           if (!archived.archivedAt) {
             throw new Error(`Agent missing archivedAt after archive: ${agentId}`);
@@ -6313,7 +6710,10 @@ export class AgentManager {
       throw new Error(`Agent ${agentId} not found in storage after snapshot`);
     }
 
-    const archivedRecord = await this.markRecordArchived(stored, requestedArchivedAt);
+    const archivedRecord = await this.markRecordArchived(stored, requestedArchivedAt, {
+      actorAgentId: options?.actorAgentId,
+      preClosure,
+    });
     const { archivedAt } = archivedRecord;
     agent.updatedAt = new Date(archivedRecord.updatedAt);
     await this.closeAgentRuntime(agentId);
@@ -6323,6 +6723,7 @@ export class AgentManager {
     this.paseoToolPolicies.delete(agentId);
 
     await this.cascadeArchiveChildren(archivedRecord);
+    this.runs.discardAgentHistory(agentId);
 
     return { archivedAt };
   }
@@ -6392,7 +6793,15 @@ export class AgentManager {
   private async markRecordArchived(
     record: StoredAgentRecord,
     archivedAt = new Date().toISOString(),
+    options?: {
+      actorAgentId?: string;
+      preClosure?: {
+        wasActive: boolean;
+        hasQueuedMessageFrom: (subscriberAgentId: string) => boolean;
+      };
+    },
   ): Promise<ArchivedStoredAgentRecord> {
+    const preClosure = options?.preClosure ?? this.capturePreClosureActiveState(record.id);
     const archivedRecord = await this.persistArchivedRecord(record, {
       archivedAt: record.archivedAt ?? archivedAt,
       updatedAt: archivedAt,
@@ -6404,7 +6813,12 @@ export class AgentManager {
       this.dispatchStoredAgentState(archivedRecord);
     }
 
-    await this.fireAgentArchived(record.id);
+    await this.fireAgentArchived(record.id, {
+      actorAgentId: options?.actorAgentId,
+      title: archivedRecord.title,
+      wasActive: preClosure.wasActive,
+      hasQueuedMessageFrom: preClosure.hasQueuedMessageFrom,
+    });
 
     return archivedRecord;
   }
@@ -6428,13 +6842,21 @@ export class AgentManager {
     return archivedRecord;
   }
 
-  private async fireAgentArchived(agentId: string): Promise<void> {
+  private async fireAgentArchived(agentId: string, context?: AgentArchivedContext): Promise<void> {
     const boundary = this.archivedQueueBoundary;
     if (boundary) {
       let cleared = false;
       let unclearedIds: readonly string[] = [];
       try {
-        const result = await boundary.clearArchived(agentId);
+        const result = await boundary.clearArchived(
+          agentId,
+          context?.actorAgentId || context?.title !== undefined
+            ? {
+                ...(context?.actorAgentId ? { actorAgentId: context.actorAgentId } : {}),
+                ...(context?.title !== undefined ? { recipientTitle: context.title } : {}),
+              }
+            : undefined,
+        );
         cleared = result.cleared;
         if (!result.cleared) unclearedIds = result.unclearedIds;
       } catch (error) {
@@ -6459,7 +6881,7 @@ export class AgentManager {
       return;
     }
     try {
-      await callback(agentId);
+      await callback(agentId, context);
     } catch (error) {
       this.logger.warn({ err: error, agentId }, "onAgentArchived callback failed");
     }
@@ -6493,7 +6915,8 @@ export class AgentManager {
         pendingPermissions: new Map(),
         bufferedPermissionResolutions: new Map(),
         inFlightPermissionResponses: new Set(),
-        pendingReplacement: false,
+        policyAnsweredPermissions: new Set(),
+        pendingTurnClaim: null,
         activeForegroundTurnId: null,
         activeTurnId: null,
         activeTurnStartedAt: null,
@@ -6532,6 +6955,12 @@ export class AgentManager {
         `Cannot update settings while agent ${agentId} is switching providers without specifying expectedProvider`,
       );
     }
+  }
+
+  /** Throws AgentModeUnavailableError when the loaded agent's session does not list the mode. */
+  assertModeAvailable(agentId: string, modeId: string): void {
+    const agent = this.getAgent(agentId);
+    if (agent) assertModeListed(agent, modeId);
   }
 
   async setAgentMode(
@@ -6951,7 +7380,8 @@ export class AgentManager {
     const liveAgent = this.agents.get(agentId);
     if (liveAgent) {
       const previousParentAgentId = getParentAgentIdFromLabels(liveAgent.labels);
-      if (!previousParentAgentId) {
+      const hasParentServer = Boolean(liveAgent.labels[PARENT_SERVER_ID_LABEL]);
+      if (!previousParentAgentId && !hasParentServer) {
         await this.persistSnapshot(liveAgent);
         const record = await registry.get(agentId);
         if (!record) {
@@ -6964,6 +7394,7 @@ export class AgentManager {
       if (!record) {
         throw new Error(`Agent not found in storage after detach: ${agentId}`);
       }
+      await this.fireAgentDetached(agentId);
       return { record, live: true, previousParentAgentId };
     }
 
@@ -6972,7 +7403,8 @@ export class AgentManager {
       throw new Error(`Agent not found: ${agentId}`);
     }
     const previousParentAgentId = getParentAgentIdFromLabels(record.labels);
-    if (!previousParentAgentId) {
+    const hasParentServer = Boolean(record.labels?.[PARENT_SERVER_ID_LABEL]);
+    if (!previousParentAgentId && !hasParentServer) {
       return { record, live: false, previousParentAgentId: null };
     }
 
@@ -6980,7 +7412,17 @@ export class AgentManager {
     if (!result.record) {
       throw new Error(`Agent not found in storage after detach: ${agentId}`);
     }
+    await this.fireAgentDetached(agentId);
     return { record: result.record, live: false, previousParentAgentId };
+  }
+
+  private async fireAgentDetached(agentId: string): Promise<void> {
+    if (!this.onAgentDetached) return;
+    try {
+      await this.onAgentDetached(agentId);
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "onAgentDetached callback failed");
+    }
   }
 
   notifyAgentState(agentId: string): void {
@@ -7168,21 +7610,32 @@ export class AgentManager {
     this.dispatchStoredAgentState(nextRecord);
   }
 
-  async archiveSnapshot(agentId: string, archivedAt: string): Promise<StoredAgentRecord> {
+  async archiveSnapshot(
+    agentId: string,
+    archivedAt: string,
+    options?: { actorAgentId?: string },
+  ): Promise<StoredAgentRecord> {
     return this.runLifecycleMutation(agentId, () =>
-      this.archiveSnapshotUnlocked(agentId, archivedAt),
+      this.archiveSnapshotUnlocked(agentId, archivedAt, options),
     );
   }
 
   private async archiveSnapshotUnlocked(
     agentId: string,
     archivedAt: string,
+    options?: {
+      actorAgentId?: string;
+      preClosure?: {
+        wasActive: boolean;
+        hasQueuedMessageFrom: (subscriberAgentId: string) => boolean;
+      };
+    },
   ): Promise<StoredAgentRecord> {
     const registry = this.requireRegistry();
     // A stored-only archive can have waited behind a persisted resume. Reuse the
     // live archive transition so its newly acquired runtime is closed as well.
     if (this.agents.has(agentId)) {
-      await this.archiveAgentUnlocked(agentId, archivedAt);
+      await this.archiveAgentUnlocked(agentId, archivedAt, options);
       const archivedRecord = await registry.get(agentId);
       if (!archivedRecord) throw new Error(`Agent not found: ${agentId}`);
       return archivedRecord;
@@ -7192,6 +7645,7 @@ export class AgentManager {
     if (!record) {
       throw new Error(`Agent not found: ${agentId}`);
     }
+    const preClosure = options?.preClosure ?? this.capturePreClosureActiveState(agentId);
 
     // Archiving is the agent's latest change, as markRecordArchived records it for a loaded agent.
     const nextRecord = await this.persistArchivedRecord(record, {
@@ -7203,9 +7657,15 @@ export class AgentManager {
 
     this.paseoToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
+    this.mcpTokenRegistry.revoke(agentId);
     if (!nextRecord.internal) this.dispatchStoredAgentState(nextRecord);
 
-    await this.fireAgentArchived(agentId);
+    await this.fireAgentArchived(agentId, {
+      actorAgentId: options?.actorAgentId,
+      title: nextRecord.title,
+      wasActive: preClosure.wasActive,
+      hasQueuedMessageFrom: preClosure.hasQueuedMessageFrom,
+    });
     await this.cascadeArchiveChildren(nextRecord);
 
     return nextRecord;
@@ -7284,13 +7744,13 @@ export class AgentManager {
   }
 
   /**
-   * Replaces the prompt kept for a closed agent, so its next open starts from them.
+   * Replaces the prompt and tool policy kept for a closed agent, so its next open starts from them.
    * A reload that fails after closing the old session leaves the agent closed with the config it had
    * before the reload. A live agent is left alone: its config is the one its session runs with.
    */
   async rewriteClosedAgentConfig(options: {
     agentId: string;
-    config: Pick<AgentSessionConfig, "systemPrompt">;
+    config: Pick<AgentSessionConfig, "systemPrompt" | "toolPolicy">;
   }): Promise<void> {
     const { agentId, config } = options;
     await this.runLifecycleMutation(agentId, async () => {
@@ -7298,12 +7758,13 @@ export class AgentManager {
       const registry = this.requireRegistry();
       const record = await registry.get(agentId);
       if (!record) return;
-      const { systemPrompt: _systemPrompt, ...rest } = record.config ?? {};
+      const { systemPrompt: _systemPrompt, toolPolicy: _toolPolicy, ...rest } = record.config ?? {};
       await registry.upsert({
         ...record,
         config: {
           ...rest,
           ...(config.systemPrompt ? { systemPrompt: config.systemPrompt } : {}),
+          ...(config.toolPolicy ? { toolPolicy: structuredClone(config.toolPolicy) } : {}),
         },
       });
     });
@@ -7572,7 +8033,7 @@ export class AgentManager {
     agentId: string,
     prompt: AgentPromptInput,
     options?: AgentPromptSubmissionOptions,
-    onAccepted?: () => void,
+    onAccepted?: () => boolean | void | Promise<boolean | void>,
   ): Promise<boolean> {
     // Stopping commands must stay reachable while cloud or Bot admission is closed.
     const message = typeof prompt === "string" ? parseAgentMessage(prompt) : null;
@@ -7593,7 +8054,7 @@ export class AgentManager {
     prompt: AgentPromptInput,
     options?: AgentPromptSubmissionOptions,
     stopping = false,
-    onAccepted?: () => void,
+    onAccepted?: () => boolean | void | Promise<boolean | void>,
   ): Promise<boolean> {
     if (!stopping) await this.botTurnAdmission?.assertRunning(agentId);
     options?.assertCanRun?.();
@@ -7617,12 +8078,18 @@ export class AgentManager {
       return false;
     }
     this.accountSwitch.retireAccountContinuation(agentId);
-    onAccepted?.();
+    if (onAccepted) {
+      const admitted = await onAccepted();
+      if (admitted === false) {
+        return false;
+      }
+    }
     this.touchUpdatedAt(agent);
     if (options?.clientMessageId) {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
         taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
+        uploadedImagesByMessageId: options.uploadedImagesByMessageId,
         submittedAttachments: options.submittedAttachments,
       });
       this.emitState(agent);
@@ -7781,7 +8248,7 @@ export class AgentManager {
   }
 
   private trackPendingSubmittedPrompt(
-    options: AgentPromptSubmissionOptions | undefined,
+    options: AgentRunOptions | undefined,
     effectivePrompt: AgentPromptInput,
   ): void {
     if (!options?.clientMessageId) return;
@@ -7863,6 +8330,7 @@ export class AgentManager {
                 messageId: options.clientMessageId,
                 taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
+                uploadedImagesByMessageId: options.uploadedImagesByMessageId,
                 submittedAttachments: options.submittedAttachments,
               },
             );
@@ -7872,8 +8340,9 @@ export class AgentManager {
             provider: agent.provider,
             reason: "interrupted",
           });
-          this.finalizeForegroundTurn(agent);
+          const wakeFollowUp = this.finalizeForegroundTurn(agent);
           this.runs.settleForegroundRun(agentId, pendingRun.token);
+          if (wakeFollowUp) this.queuedFollowUpHook?.onForegroundTurnFinalized(agent.id);
         }
         return null;
       }
@@ -7900,13 +8369,13 @@ export class AgentManager {
           error: error.message,
           stale: true,
         });
-        agent.pendingReplacement = false;
+        agent.pendingTurnClaim = null;
         if (!agent.activeForegroundTurnId) agent.lifecycle = "idle";
         this.runs.settleForegroundRun(agentId, pendingRun.token);
         this.systemNotifications.wake(agentId);
         throw error;
       }
-      agent.pendingReplacement = false;
+      agent.pendingTurnClaim = null;
       const errorMsg = error instanceof Error ? error.message : "Failed to start turn";
       if (attempt.providerTurnAttempted)
         this.accountSwitch.rememberAccountStartFailure(
@@ -7926,6 +8395,7 @@ export class AgentManager {
             {
               messageId: options.clientMessageId,
               uploadedImages: options.uploadedImages,
+              uploadedImagesByMessageId: options.uploadedImagesByMessageId,
               submittedAttachments: options.submittedAttachments,
             },
           );
@@ -7935,7 +8405,8 @@ export class AgentManager {
           provider: agent.provider,
           error: errorMsg,
         });
-        this.finalizeForegroundTurn(agent);
+        const wakeFollowUp = this.finalizeForegroundTurn(agent);
+        if (wakeFollowUp) this.queuedFollowUpHook?.onForegroundTurnFinalized(agent.id);
       } finally {
         // A steer waiting on this start is released only once the run is cleared.
         this.runs.settleForegroundRun(agentId, pendingRun.token);
@@ -7951,7 +8422,7 @@ export class AgentManager {
   private startAdmittedProviderTurn(
     params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
     attempt: { providerTurnAttempted: boolean; harness?: { finalize?(): unknown } },
-    providerOptions: AgentRunOptions | undefined = providerRunOptions(params.options),
+    providerOptions: AgentRunOptions | undefined = toProviderRunOptions(params.options),
   ): Promise<{ turnId: string }> {
     const { agent, pendingRun, prompt, options } = params;
     const hostAdmitted =
@@ -8027,7 +8498,7 @@ export class AgentManager {
     params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
   ): Promise<void> {
     const { agent, agentId, pendingRun } = params;
-    agent.pendingReplacement = false;
+    agent.pendingTurnClaim = null;
     this.runs.settleForegroundStart(pendingRun, {
       status: "failed",
       error: "AGENT_GOAL_IDENTITY_CHANGED",
@@ -8206,7 +8677,7 @@ export class AgentManager {
     if (this.agents.get(agentId) !== agent || this.runs.getPendingRun(agentId) !== pendingRun)
       throw error;
     const errorMsg = error.message;
-    agent.pendingReplacement = false;
+    agent.pendingTurnClaim = null;
     this.runs.settleForegroundStart(pendingRun, { status: "failed", error: errorMsg });
     agent.lastError = errorMsg;
     if (!agent.activeForegroundTurnId) agent.lifecycle = "error";
@@ -8217,9 +8688,9 @@ export class AgentManager {
     this.emitState(agent);
     await this.appendSystemErrorTimelineMessage(agent, agent.provider, errorMsg);
     if (this.agents.get(agentId) === agent && agent.session === session) {
-      for (const event of pendingRun.stagedEvents.splice(0))
+      for (const { event, delivery } of pendingRun.stagedEvents.splice(0))
         if (getAgentStreamEventTurnId(event) === error.turnId)
-          this.enqueueSessionEvent(agentId, event);
+          this.enqueueSessionEvent(agentId, event, delivery);
       await this.drainSessionEvents(agentId);
     }
     throw error;
@@ -8347,8 +8818,13 @@ export class AgentManager {
     agent: ActiveManagedAgent,
     options: AgentPromptSubmissionOptions | undefined,
     accountContinuation: AccountContinuation,
+    prompt: AgentPromptInput,
   ): PendingForegroundRun {
-    const pendingRun = this.runs.createPendingRun(agent.id);
+    const notificationOnlySources = getNotificationOnlySourceAgentIds(prompt);
+    const pendingRun = this.runs.createPendingRun(agent.id, {
+      notificationOnly: notificationOnlySources !== null,
+      notificationOnlySources,
+    });
     if (options?.clientMessageId) {
       this.foregroundRunOwners.set(pendingRun, {
         clientMessageId: options.clientMessageId,
@@ -8432,11 +8908,10 @@ export class AgentManager {
     }
 
     const agent = existingAgent;
-    const isReplacement = agent.pendingReplacement;
     agent.lastError = undefined;
     agent.historySaveError = undefined;
 
-    const pendingRun = this.createForegroundRun(agent, options, accountContinuation);
+    const pendingRun = this.createForegroundRun(agent, options, accountContinuation, prompt);
     promptStart?.bind(pendingRun);
     if (switchReservationToken) {
       this.releaseProviderSwitchReservation(agentId, switchReservationToken);
@@ -8464,9 +8939,7 @@ export class AgentManager {
       }
       const { turnId, effectivePrompt } = startedTurn;
 
-      if (isReplacement) {
-        agent.pendingReplacement = false;
-      }
+      agent.pendingTurnClaim = null;
       const turnStartedAt = new Date();
       this.trackBackgroundTask(
         this.managedGoals.accepted(agentId, pendingRun.token, turnId).catch(() => {
@@ -8484,69 +8957,21 @@ export class AgentManager {
           this.emitState(agent, { persist: false });
         }),
       );
-      this.runs.settleForegroundStart(pendingRun, { status: "started", turnId });
       agent.activeForegroundTurnId = turnId;
       this.openActiveTurn(agent, turnId, turnStartedAt);
       agent.attention = { requiresAttention: false };
       agent.lifecycle = "running";
       this.setRestartRecoveryIntent(agent, turnId, options);
       this.touchUpdatedAt(agent);
-      // AgentManager owns the accepted-turn boundary. Publish liveness before the canonical
-      // prompt so clients can retire optimistic activity without painting an idle frame.
-      // The provider's duplicate start for this turn is suppressed at the ingestion boundary.
-      this.dispatchStream(
-        agent.id,
-        { type: "turn_started", provider: agent.provider, turnId },
-        { timestamp: turnStartedAt.toISOString() },
-      );
-      const stagedSubmittedPromptEcho = options?.clientMessageId
-        ? pendingRun.stagedEvents.find(
-            (event): event is Extract<AgentStreamEvent, { type: "timeline" }> =>
-              event.type === "timeline" &&
-              event.item.type === "user_message" &&
-              event.item.clientMessageId === options.clientMessageId,
-          )
-        : undefined;
-      this.rememberSubmittedGoalEcho(agent, turnId, stagedSubmittedPromptEcho);
-      if (options?.clientMessageId) {
-        // Not awaited: the start is already settled, so awaiting would let live provider events
-        // run ahead of the staged ones below. The timeline commits writes in call order, and
-        // stream handling waits for it before publishing anything else.
-        const clientMessageId = options.clientMessageId;
-        const write = this.recordSubmittedPrompt(
-          agent,
-          effectivePrompt,
-          clientMessageId,
-          "accepted",
-          {
-            messageId: clientMessageId,
-            turnId,
-            taskMode: options.taskMode,
-            uploadedImages: options.uploadedImages,
-            submittedAttachments: options.submittedAttachments,
-            providerMessageId:
-              stagedSubmittedPromptEcho?.item.type === "user_message"
-                ? stagedSubmittedPromptEcho.item.messageId
-                : undefined,
-            providerPromptText:
-              stagedSubmittedPromptEcho?.item.type === "user_message"
-                ? stagedSubmittedPromptEcho.item.text
-                : renderProviderPromptText(effectivePrompt),
-          },
-        ).finally(() => {
-          this.pendingSubmittedPrompts.delete(clientMessageId);
-        });
-        this.trackTimelineWrite(agent.id, write);
-      }
-      for (const stagedEvent of pendingRun.stagedEvents.splice(0)) {
-        const isAcceptedTurnStart =
-          stagedEvent.type === "turn_started" && getAgentStreamEventTurnId(stagedEvent) === turnId;
-        if (isAcceptedTurnStart || stagedEvent === stagedSubmittedPromptEcho) {
-          continue;
-        }
-        this.enqueueSessionEvent(agent.id, stagedEvent);
-      }
-      this.emitState(agent);
+      const submittedPromptReady = this.publishAcceptedForegroundStart({
+        agent,
+        pendingRun,
+        effectivePrompt,
+        turnId,
+        turnStartedAt,
+        options,
+        promptStart,
+      });
       this.logger.trace(
         {
           agentId,
@@ -8563,6 +8988,9 @@ export class AgentManager {
       this.runs.addWaiter(agent, turnStream.waiter);
 
       try {
+        if (submittedPromptReady) {
+          await submittedPromptReady;
+        }
         const acceptedTurnStartedEvent: AgentStreamEvent = {
           type: "turn_started",
           provider: agent.provider,
@@ -8605,12 +9033,130 @@ export class AgentManager {
     if (event.type === "turn_completed") this.accountSwitch.recordSuccess(agent);
   }
 
+  private publishAcceptedForegroundStart(params: {
+    agent: ActiveManagedAgent;
+    pendingRun: PendingForegroundRun;
+    effectivePrompt: AgentPromptInput;
+    turnId: string;
+    turnStartedAt: Date;
+    options: AgentPromptSubmissionOptions | undefined;
+    promptStart: ForegroundPromptStart | undefined;
+  }): Promise<void> | undefined {
+    const { agent, pendingRun, effectivePrompt, turnId, turnStartedAt, options, promptStart } =
+      params;
+    const stagedSubmittedPromptEcho = options?.clientMessageId
+      ? pendingRun.stagedEvents
+          .map(({ event }) => event)
+          .find(
+            (event): event is Extract<AgentStreamEvent, { type: "timeline" }> =>
+              event.type === "timeline" &&
+              event.item.type === "user_message" &&
+              event.item.clientMessageId === options.clientMessageId,
+          )
+      : undefined;
+    this.rememberSubmittedGoalEcho(agent, turnId, stagedSubmittedPromptEcho);
+    let submittedPromptReady: Promise<void> | undefined;
+    if (options?.clientMessageId) {
+      // Every accepted prompt (direct or queued) publishes canonical user_message(s) before
+      // turn_started and holds staged/live turn output and start settlement behind that boundary.
+      submittedPromptReady = this.publishAcceptedPromptAndTurnStart({
+        agent,
+        effectivePrompt,
+        clientMessageId: options.clientMessageId,
+        turnId,
+        turnStartedAt,
+        options,
+        stagedSubmittedPromptEcho,
+      });
+      promptStart?.holdStartUntil(submittedPromptReady);
+    } else {
+      this.dispatchStream(
+        agent.id,
+        { type: "turn_started", provider: agent.provider, turnId },
+        { timestamp: turnStartedAt.toISOString() },
+      );
+    }
+    this.runs.settleForegroundStart(pendingRun, { status: "started", turnId });
+    for (const { event: stagedEvent, delivery } of pendingRun.stagedEvents.splice(0)) {
+      const isAcceptedTurnStart =
+        stagedEvent.type === "turn_started" && getAgentStreamEventTurnId(stagedEvent) === turnId;
+      if (isAcceptedTurnStart || stagedEvent === stagedSubmittedPromptEcho) {
+        continue;
+      }
+      this.enqueueSessionEvent(agent.id, stagedEvent, delivery);
+    }
+    if (!submittedPromptReady) {
+      this.emitState(agent);
+    }
+    return submittedPromptReady;
+  }
+
+  private publishAcceptedPromptAndTurnStart(params: {
+    agent: ActiveManagedAgent;
+    effectivePrompt: AgentPromptInput;
+    clientMessageId: string;
+    turnId: string;
+    turnStartedAt: Date;
+    options: AgentPromptSubmissionOptions;
+    stagedSubmittedPromptEcho: Extract<AgentStreamEvent, { type: "timeline" }> | undefined;
+  }): Promise<void> {
+    const {
+      agent,
+      effectivePrompt,
+      clientMessageId,
+      turnId,
+      turnStartedAt,
+      options,
+      stagedSubmittedPromptEcho,
+    } = params;
+    const echoItem =
+      stagedSubmittedPromptEcho?.item.type === "user_message"
+        ? stagedSubmittedPromptEcho.item
+        : undefined;
+    const recordWrite = this.recordSubmittedPrompt(
+      agent,
+      effectivePrompt,
+      clientMessageId,
+      "accepted",
+      {
+        messageId: clientMessageId,
+        turnId,
+        taskMode: options.taskMode,
+        submittedAttachments: options.submittedAttachments,
+        uploadedImages: options.uploadedImages,
+        uploadedImagesByMessageId: options.uploadedImagesByMessageId,
+        providerMessageId: echoItem?.messageId,
+        providerPromptText: echoItem ? echoItem.text : renderProviderPromptText(effectivePrompt),
+      },
+    );
+    this.trackTimelineWrite(agent.id, recordWrite);
+    const promptReady = recordWrite
+      .catch(() => undefined)
+      .then(() => {
+        this.dispatchStream(
+          agent.id,
+          { type: "turn_started", provider: agent.provider, turnId },
+          { timestamp: turnStartedAt.toISOString() },
+        );
+        this.emitState(agent);
+        return undefined;
+      })
+      .finally(() => {
+        this.pendingSubmittedPrompts.delete(clientMessageId);
+      });
+    this.trackBackgroundTask(promptReady);
+    // Hold staged and live session events behind the canonical prompt + turn_started boundary.
+    this.enqueueSessionQueueItem(agent.id, { kind: "barrier", wait: promptReady });
+    return promptReady;
+  }
+
+  /** Returns true when a ready queued follow-up should be woken after `turn_completed` broadcasts. */
   private finalizeForegroundTurn(
     agent: ActiveManagedAgent,
     turnId?: string,
     notificationSources?: PromptNotificationSource[],
     suppressRoutineCompletion = false,
-  ): void {
+  ): boolean {
     const mutableAgent = agent;
     if (turnId) {
       this.runs.rememberFinalizedTurn(mutableAgent, turnId);
@@ -8618,9 +9164,23 @@ export class AgentManager {
     mutableAgent.activeForegroundTurnId = null;
     this.applyActiveTurnTerminal(mutableAgent, turnId);
     const terminalError = mutableAgent.lastError;
-    const shouldHoldBusyForReplacement = mutableAgent.pendingReplacement && !terminalError;
+    const hasReplacementClaim = mutableAgent.pendingTurnClaim === "replacement" && !terminalError;
+    const hasQueuedFollowUpClaim =
+      !hasReplacementClaim &&
+      !terminalError &&
+      Boolean(this.queuedFollowUpHook?.hasReadyFollowUp(agent.id));
+    if (hasReplacementClaim) {
+      mutableAgent.pendingTurnClaim = "replacement";
+    } else if (hasQueuedFollowUpClaim) {
+      mutableAgent.pendingTurnClaim = "queued_follow_up";
+    } else {
+      mutableAgent.pendingTurnClaim = null;
+    }
+    // Keep raw lifecycle truthful: only an active replacement holds lifecycle "running".
+    // A queued follow-up claim leaves lifecycle "idle" so in-flight run / Stop / wait checks see
+    // no phantom turn, while wire snapshots and turn_completed carry nextTurnPending continuity.
     let nextLifecycle: "running" | "error" | "idle";
-    if (shouldHoldBusyForReplacement) {
+    if (hasReplacementClaim) {
       nextLifecycle = "running";
     } else if (terminalError) {
       nextLifecycle = "error";
@@ -8628,7 +9188,7 @@ export class AgentManager {
       nextLifecycle = "idle";
     }
     mutableAgent.lifecycle = nextLifecycle;
-    if (this.acceptingAgentRegistrations && !shouldHoldBusyForReplacement)
+    if (this.acceptingAgentRegistrations && !hasReplacementClaim)
       mutableAgent.restartRecovery = undefined;
     const persistenceHandle =
       mutableAgent.session.describePersistence() ??
@@ -8649,14 +9209,20 @@ export class AgentManager {
         turnId,
         lifecycle: mutableAgent.lifecycle,
         terminalError,
-        pendingReplacement: mutableAgent.pendingReplacement,
+        pendingTurnClaim: mutableAgent.pendingTurnClaim,
       },
       "agent.manager.finalize",
     );
-    if (!shouldHoldBusyForReplacement) {
+    if (!mutableAgent.pendingTurnClaim) {
       this.touchUpdatedAt(mutableAgent);
-      this.emitState(mutableAgent, { notificationSources, suppressRoutineCompletion });
+      this.emitState(mutableAgent, {
+        notificationSources,
+        suppressRoutineCompletion,
+        finishedTurnId: turnId,
+      });
+      return false;
     }
+    return hasQueuedFollowUpClaim;
   }
 
   private openActiveTurn(agent: ActiveManagedAgent, turnId: string, startedAt: Date): void {
@@ -8745,12 +9311,16 @@ export class AgentManager {
                 ...(steered.status === "accepted" ? { turnId: expectedTurnId } : {}),
               };
             })
-          : await deliver(providerRunOptions(options));
+          : await deliver(toProviderRunOptions(options));
         if (admission.status === "accepted") {
           if (options?.notificationSource)
             this.runs.getPendingRun(agentId)?.notificationSources?.push(options.notificationSource);
           this.setRestartRecoveryIntent(agent, expectedTurnId, options);
           this.accountSwitch.markForegroundRunAmended(agentId);
+          this.runs.noteSteeredNotificationSources(
+            agent.id,
+            getNotificationOnlySourceAgentIds(validated),
+          );
           this.accountSwitch.rebaseAccountContinuation(agentId, tracker, prompt, options);
           await this.recordAcceptedSteer(
             agent,
@@ -8761,6 +9331,7 @@ export class AgentManager {
             options?.taskMode,
             options?.uploadedImages,
             options?.submittedAttachments,
+            options?.uploadedImagesByMessageId,
           );
           await this.persistSnapshot(agent);
         }
@@ -8917,7 +9488,7 @@ export class AgentManager {
                     };
                   },
                 )
-              : await deliver(providerRunOptions(options));
+              : await deliver(toProviderRunOptions(options));
             if (admission.status === "accepted") {
               if (options?.notificationSource)
                 this.runs
@@ -8925,6 +9496,10 @@ export class AgentManager {
                   ?.notificationSources?.push(options.notificationSource);
               this.setRestartRecoveryIntent(agent, expectedTurnId, options);
               this.accountSwitch.markForegroundRunAmended(agentId);
+              this.runs.noteSteeredNotificationSources(
+                agent.id,
+                getNotificationOnlySourceAgentIds(validated),
+              );
               this.accountSwitch.rebaseAccountContinuation(agentId, tracker, prompt, options);
               await this.recordAcceptedSteer(
                 agent,
@@ -8935,6 +9510,7 @@ export class AgentManager {
                 options?.taskMode,
                 options?.uploadedImages,
                 options?.submittedAttachments,
+                options?.uploadedImagesByMessageId,
               );
             }
             return admission;
@@ -8993,7 +9569,7 @@ export class AgentManager {
       this.steerEventBarriers
         .get(agent.id)
         ?.events.some(
-          (event) =>
+          ({ event }) =>
             ["turn_completed", "turn_canceled", "turn_failed"].includes(event.type) &&
             (!getAgentStreamEventTurnId(event) ||
               getAgentStreamEventTurnId(event) === expectedTurnId),
@@ -9038,8 +9614,8 @@ export class AgentManager {
         if (this.steerEventBarriers.get(agent.id) === barrier) {
           this.steerEventBarriers.delete(agent.id);
         }
-        for (const event of barrier.events) {
-          this.enqueueSessionEvent(agent.id, event);
+        for (const { event, delivery } of barrier.events) {
+          this.enqueueSessionEvent(agent.id, event, delivery);
         }
         await this.drainSessionEvents(agent.id);
       }
@@ -9128,12 +9704,12 @@ export class AgentManager {
             iterator: this.streamAgent(agent.id, prompt, options, promptStart),
           };
         }
-        agent.pendingReplacement = true;
+        agent.pendingTurnClaim = "replacement";
         agent.lifecycle = "running";
         this.touchUpdatedAt(agent);
         this.emitState(agent);
         try {
-          const result = await this.cancelAgentRunNow(agent.id, "replace");
+          const result = await this.cancelAgentRunNow({ agentId: agent.id, cause: "replace" });
           if (result.status === "refused") {
             throw new AgentRunCancellationError(agent.id, "replace");
           }
@@ -9142,7 +9718,7 @@ export class AgentManager {
             iterator: this.streamAgent(agent.id, prompt, options, promptStart),
           };
         } catch (error) {
-          agent.pendingReplacement = false;
+          agent.pendingTurnClaim = null;
           throw error;
         }
       });
@@ -9171,6 +9747,7 @@ export class AgentManager {
     taskMode?: PromptTaskMode,
     uploadedImages?: readonly UploadedImage[],
     submittedAttachments?: readonly AgentAttachment[],
+    uploadedImagesByMessageId?: ReadonlyMap<string, readonly UploadedImage[]>,
   ): Promise<void> {
     if (!clientMessageId) {
       return;
@@ -9179,6 +9756,7 @@ export class AgentManager {
       messageId: clientMessageId,
       taskMode,
       turnId: expectedTurnId,
+      uploadedImagesByMessageId,
       ...(providerMessageId ? { providerMessageId } : {}),
       ...(uploadedImages?.length ? { uploadedImages } : {}),
       ...(submittedAttachments?.length ? { submittedAttachments } : {}),
@@ -9201,7 +9779,7 @@ export class AgentManager {
     }
     if (
       (snapshot?.lifecycle === "running" || pendingRun?.start.status === "started") &&
-      !snapshot?.pendingReplacement
+      !snapshot?.pendingTurnClaim
     ) {
       return;
     }
@@ -9209,7 +9787,7 @@ export class AgentManager {
     if (
       !snapshot?.activeForegroundTurnId &&
       !pendingRun &&
-      !snapshot?.pendingReplacement &&
+      !snapshot?.pendingTurnClaim &&
       !continuation
     ) {
       throw new Error(`Agent ${agentId} has no pending run`);
@@ -9282,7 +9860,7 @@ export class AgentManager {
 
         if (
           (current.lifecycle === "running" || currentPendingRun?.start.status === "started") &&
-          !current.pendingReplacement
+          !current.pendingTurnClaim
         ) {
           finishOk();
           return true;
@@ -9293,7 +9871,7 @@ export class AgentManager {
           return true;
         }
 
-        if (!currentPendingRun && !current.activeForegroundTurnId && !current.pendingReplacement) {
+        if (!currentPendingRun && !current.activeForegroundTurnId && !current.pendingTurnClaim) {
           finishErr(new Error(`Agent ${agentId} run finished before starting`));
           return true;
         }
@@ -9397,7 +9975,7 @@ export class AgentManager {
         owner.continuation.agent !== agent ||
         owner.session !== agent.session ||
         this.accountContinuations.get(agentId) !== owner.continuation ||
-        agent.pendingReplacement ||
+        agent.pendingTurnClaim === "replacement" ||
         agent.activeForegroundTurnId !== pendingRun.start.turnId ||
         (turnId !== undefined && turnId !== pendingRun.start.turnId)
       ) {
@@ -9407,7 +9985,7 @@ export class AgentManager {
       // before this exact match.
       assertCurrent?.();
       this.accountSwitch.retireAccountContinuation(agentId);
-      return this.cancelAgentRunNow(agentId, {
+      return this.cancelExpectedAgentRunNow(agentId, {
         agent,
         session: owner.session,
         run: pendingRun,
@@ -9430,7 +10008,7 @@ export class AgentManager {
       const active = this.requireSessionAgent(agentId);
       if (run.kind === "foreground" && run.start.status === "started") {
         const expected = { agent: active, session: active.session, run, turnId: run.start.turnId };
-        return this.cancelAgentRunNow(agentId, expected);
+        return this.cancelExpectedAgentRunNow(agentId, expected);
       }
       const session = active.session;
       const current = () =>
@@ -9481,8 +10059,9 @@ export class AgentManager {
     if (switching)
       return this.runLifecycleMutation(agentId, async () => {
         if (!this.agents.has(agentId)) return { status: "settled" as const };
-        this.requireSessionAgent(agentId).pendingReplacement = false;
-        return this.cancelAgentRunNow(agentId, "stop");
+        const target = this.requireSessionAgent(agentId);
+        if (target.pendingTurnClaim === "replacement") target.pendingTurnClaim = null;
+        return this.cancelAgentRunNow({ agentId, cause: "stop" });
       });
     return this.cancelRun(agentId, "stop");
   }
@@ -9553,7 +10132,7 @@ export class AgentManager {
         "cancelAgentRun: acknowledged pending turn still active after timeout, clearing it",
       );
       this.runs.settleForegroundRun(agentId, run.token);
-      if (!agent.pendingReplacement) {
+      if (agent.pendingTurnClaim !== "replacement") {
         agent.lifecycle = "idle";
         this.touchUpdatedAt(agent);
         this.emitState(agent);
@@ -9603,8 +10182,11 @@ export class AgentManager {
         : undefined;
 
     const cancellation = this.runForegroundMutation(agentId, () => {
-      this.requireSessionAgent(agentId).pendingReplacement = false;
-      return this.cancelAgentRunNow(agentId, cause, stopEntry);
+      const target = this.requireSessionAgent(agentId);
+      if (target.pendingTurnClaim === "replacement") {
+        target.pendingTurnClaim = null;
+      }
+      return this.cancelAgentRunNow({ agentId, cause, stopEntry });
     });
     if (stopEntry) {
       stopEntry.resultPromise = cancellation;
@@ -9623,20 +10205,36 @@ export class AgentManager {
     }
   }
 
-  private async cancelAgentRunNow(
-    agentId: string,
-    causeOrExpected: RunCancellationCause | ExpectedForegroundCancellation = "stop",
-    stopEntry?: ActiveStopCancellation,
-  ): Promise<AgentRunCancellationResult> {
-    if (typeof causeOrExpected === "object") {
-      return this.cancelExpectedAgentRunNow(agentId, causeOrExpected);
+  private cancelPendingFollowUpClaim(
+    agent: ActiveManagedAgent,
+    cause: RunCancellationCause,
+  ): AgentRunCancellationResult {
+    if (cause === "stop") {
+      for (const listener of this.stopListeners) listener(agent.id);
     }
-    const cause = causeOrExpected;
+    agent.pendingTurnClaim = null;
+    this.touchUpdatedAt(agent);
+    this.emitState(agent);
+    return cause === "stop" ? { status: "settled" } : { status: "not_running" };
+  }
+
+  private async cancelAgentRunNow({
+    agentId,
+    cause,
+    stopEntry,
+  }: {
+    agentId: string;
+    cause: RunCancellationCause;
+    stopEntry?: ActiveStopCancellation;
+  }): Promise<AgentRunCancellationResult> {
     const agent = this.requireSessionAgent(agentId);
     const run =
       this.runs.getRun(agentId) ??
       (agent.lifecycle === "running" ? this.runs.trackAutonomousRun(agentId, null) : null);
     if (!run) {
+      if (agent.pendingTurnClaim === "queued_follow_up") {
+        return this.cancelPendingFollowUpClaim(agent, cause);
+      }
       return this.providerSwitchReservations.has(agentId)
         ? { status: "refused" }
         : { status: "not_running" };
@@ -9711,7 +10309,7 @@ export class AgentManager {
         "cancelAgentRun: acknowledged pending turn still active after timeout, clearing it",
       );
       this.runs.settleForegroundRun(agent.id, run.token);
-      if (!agent.pendingReplacement) {
+      if (agent.pendingTurnClaim !== "replacement") {
         agent.lifecycle = "idle";
         this.touchUpdatedAt(agent);
         this.emitState(agent);
@@ -10062,7 +10660,9 @@ export class AgentManager {
     if (mode !== "files") this.invalidateTimelineSnapshot(agentId);
     // An interactive session acquires its rewind lock without yielding: without an active run,
     // the rewind holds the run from its call, so no prompt starts while it reads the history.
-    const heldFromCall = this.hasInFlightRun(agentId) ? null : this.runs.createPendingRun(agentId);
+    const heldFromCall = this.hasInFlightRun(agentId)
+      ? null
+      : this.runs.createPendingRun(agentId, { holdsRewind: true });
     const scope: TimelineScope = { agentId };
     let providerMessageId: string;
     // Opening the rewind checks its target is active, before a running turn is canceled for it.
@@ -10081,7 +10681,7 @@ export class AgentManager {
       throw error;
     }
 
-    const lock = heldFromCall ?? this.runs.createPendingRun(agentId);
+    const lock = heldFromCall ?? this.runs.createPendingRun(agentId, { holdsRewind: true });
     try {
       this.logger.info(
         { agentId, provider: agent.provider, messageId, mode },
@@ -10408,13 +11008,38 @@ export class AgentManager {
     await this.timeline.delete({ agentId });
   }
 
-  notifyAgentRemoved(agent: Pick<StoredAgentRecord, "id" | "workspaceId" | "internal">): void {
+  async notifyAgentRemoved(
+    agent: Pick<StoredAgentRecord, "id" | "workspaceId" | "internal" | "title">,
+    context?: {
+      wasActive?: boolean;
+      hasQueuedMessageFrom?: (subscriberAgentId: string) => boolean;
+    },
+  ): Promise<void> {
+    this.runs.discardAgentHistory(agent.id);
     this.dispatch({
       type: "agent_removed",
       agentId: agent.id,
       workspaceId: agent.workspaceId,
       internal: agent.internal === true,
+      ...(agent.title !== undefined ? { title: agent.title } : {}),
+      ...(context?.wasActive !== undefined ? { wasActive: context.wasActive } : {}),
+      ...(context?.hasQueuedMessageFrom
+        ? { hasQueuedMessageFrom: context.hasQueuedMessageFrom }
+        : {}),
     });
+    const callback = this.onAgentRemoved;
+    if (!callback) return;
+    try {
+      await callback(agent.id, {
+        ...(agent.title !== undefined ? { title: agent.title } : {}),
+        wasActive: context?.wasActive ?? false,
+        ...(context?.hasQueuedMessageFrom
+          ? { hasQueuedMessageFrom: context.hasQueuedMessageFrom }
+          : {}),
+      });
+    } catch (error) {
+      this.logger.warn({ err: error, agentId: agent.id }, "onAgentRemoved callback failed");
+    }
   }
 
   /**
@@ -10430,14 +11055,16 @@ export class AgentManager {
 
   async getLastAssistantMessage(
     agentId: string,
-    cursor?: AgentCompletionCursor | null,
+    cursor?: AgentCompletionCursor | string | null,
   ): Promise<string | null> {
     const scope: TimelineScope = { agentId };
     const head = await this.timeline.describe(scope);
     if (!head) {
       return null;
     }
-    if (cursor === undefined) return await this.timeline.lastAssistantMessage(scope);
+    // A string selects one turn by id; a cursor selects the turn's exact rows.
+    if (cursor === undefined || typeof cursor === "string")
+      return await this.timeline.lastAssistantMessage(scope, cursor);
     if (
       !cursor ||
       cursor.agentId !== agentId ||
@@ -10584,7 +11211,7 @@ export class AgentManager {
     }
 
     const initialStatus = snapshot.lifecycle;
-    const initialBusy = isAgentBusy(initialStatus) || hasForegroundTurn;
+    const initialBusy = isStartingOrRunning(initialStatus) || hasForegroundTurn;
     const waitForActive = options?.waitForActive ?? false;
     if (!waitForActive && !initialBusy) {
       return {
@@ -10615,7 +11242,7 @@ export class AgentManager {
 
       let currentStatus: AgentLifecycleStatus = initialStatus;
       let hasStarted =
-        isAgentBusy(initialStatus) ||
+        isStartingOrRunning(initialStatus) ||
         Boolean(snapshot.activeForegroundTurnId) ||
         pendingForegroundRun?.start.status === "started";
       let terminalStatusOverride: AgentLifecycleStatus | null = null;
@@ -10689,7 +11316,7 @@ export class AgentManager {
               finish(pending);
               return;
             }
-            if (isAgentBusy(event.agent.lifecycle)) {
+            if (isStartingOrRunning(event.agent.lifecycle)) {
               hasStarted = true;
               return;
             }
@@ -10752,6 +11379,7 @@ export class AgentManager {
       storedRuntimeInfo?: AgentRuntimeInfo;
       sessionMetrics?: AgentMetric[];
       lastError?: string;
+      lastSettledTurnId?: string | null;
       attention?: AttentionState;
       /**
        * Bringing a known agent back, rather than starting a new one. Its timestamps and
@@ -10862,6 +11490,7 @@ export class AgentManager {
       }
 
       await this.refreshSessionState(managed, { emit: false });
+      const heldRequests = this.holdToolPolicyRequests(managed);
       this.assertAgentRegistrationActive(managed);
       managed.lifecycle = "idle";
       // Stamping now over a restored timestamp rewrote the workspace's "last used" in the
@@ -10874,6 +11503,10 @@ export class AgentManager {
       this.assertAgentRegistrationActive(managed);
       this.emitState(managed, { persist: false });
       this.subscribeToSession(managed);
+      for (const request of heldRequests) {
+        const { provider } = request;
+        this.enqueueSessionEvent(managed.id, { type: "permission_requested", provider, request });
+      }
       await this.drainSessionEvents(managed.id);
       this.assertAgentRegistrationActive(managed);
       registered = true;
@@ -11120,9 +11753,7 @@ export class AgentManager {
       return;
     }
     const hasNativeSpeak = launchContext.paseoTools?.tools.has("speak") === true;
-    const supportsHttpMcp =
-      session.capabilities.supportsMcpServers === true &&
-      session.capabilities.supportsHttpMcpServers !== false;
+    const supportsHttpMcp = supportsHttpMcpServers(session.capabilities);
     const hasMcpSpeak =
       // Modified by Amble: Amble's internal MCP server is named `amble` (runtime-mcp-config.ts).
       Boolean(launchConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]) && supportsHttpMcp;
@@ -11272,6 +11903,7 @@ export class AgentManager {
           storedRuntimeInfo?: AgentRuntimeInfo;
           sessionMetrics?: AgentMetric[];
           lastError?: string;
+          lastSettledTurnId?: string | null;
           attention?: AttentionState;
           persistence?: AgentPersistenceHandle;
           workspaceId?: string;
@@ -11282,29 +11914,30 @@ export class AgentManager {
         }
       | undefined;
   }): ActiveManagedAgent {
-    const { resolvedAgentId, session, config, effectiveOptions, now, options } = params;
+    const { resolvedAgentId, session, config, effectiveOptions, now, options = {} } = params;
     return {
       id: resolvedAgentId,
       provider: config.provider,
       cwd: config.cwd,
-      workspaceId: options?.workspaceId,
-      owner: options?.owner,
-      launchEnv: options?.launchEnv,
+      workspaceId: options.workspaceId,
+      owner: options.owner,
+      launchEnv: options.launchEnv,
       session,
-      capabilities: session.capabilities,
+      capabilities: { ...session.capabilities },
       config,
       // What the session opened with. Provider defaults edited later reach it when it next opens.
       effectiveOptions,
-      runtimeInfo: this.historySessions.has(session) ? options?.storedRuntimeInfo : undefined,
+      runtimeInfo: this.historySessions.has(session) ? options.storedRuntimeInfo : undefined,
       lifecycle: "initializing",
-      createdAt: options?.createdAt ?? now,
-      updatedAt: options?.updatedAt ?? now,
+      createdAt: options.createdAt ?? now,
+      updatedAt: options.updatedAt ?? now,
       availableModes: [],
       currentModeId: null,
       pendingPermissions: new Map<string, AgentPermissionRequest>(),
       bufferedPermissionResolutions: new Map(),
       inFlightPermissionResponses: new Set(),
-      pendingReplacement: false,
+      policyAnsweredPermissions: new Set(),
+      pendingTurnClaim: null,
       activeForegroundTurnId: null,
       activeTurnId: null,
       activeTurnStartedAt: null,
@@ -11312,14 +11945,15 @@ export class AgentManager {
       finalizedForegroundTurnIds: new Set<string>(),
       unsubscribeSession: null,
       persistence: normalizePersistenceForConfig(
-        options?.persistence ?? session.describePersistence(),
+        options.persistence ?? session.describePersistence(),
         config,
       ),
-      lastUserMessageAt: options?.lastUserMessageAt ?? null,
-      lastUsage: options?.lastUsage,
-      sessionMetrics: options?.sessionMetrics,
-      lastError: options?.lastError,
-      attention: resolveInitialAttention(options?.attention),
+      lastUserMessageAt: options.lastUserMessageAt ?? null,
+      lastUsage: options.lastUsage,
+      sessionMetrics: options.sessionMetrics,
+      lastError: options.lastError,
+      lastSettledTurnId: options.lastSettledTurnId ?? null,
+      attention: resolveInitialAttention(options.attention),
       internal: config.internal ?? false,
       background: params.background,
       ...agentEntityData(options),
@@ -11339,6 +11973,7 @@ export class AgentManager {
     await this.timeline.settled({ agentId: agent.id });
     this.agents.delete(agent.id);
     this.idleRuntimeActivity.forget(agent.id);
+    this.timeline.forgetResidentSizes(agent.id);
     this.previousStatuses.delete(agent.id);
     if (agent.unsubscribeSession) {
       agent.unsubscribeSession();
@@ -11365,7 +12000,8 @@ export class AgentManager {
       pendingPermissions: new Map(),
       bufferedPermissionResolutions: new Map(),
       inFlightPermissionResponses: new Set(),
-      pendingReplacement: false,
+      policyAnsweredPermissions: new Set(),
+      pendingTurnClaim: null,
       foregroundTurnWaiters: new Set(),
       finalizedForegroundTurnIds: new Set(),
       unsubscribeSession: null,
@@ -11395,7 +12031,9 @@ export class AgentManager {
   private discardRuntimeState(agentId: string): void {
     this.paseoToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
+    this.mcpTokenRegistry.revoke(agentId);
     this.clearProviderBackgroundWork(agentId);
+    this.runs.discardAgentHistory(agentId);
   }
 
   private emitClosedAgent(
@@ -11416,14 +12054,21 @@ export class AgentManager {
       return;
     }
     const agentId = agent.id;
-    const unsubscribe = agent.session.subscribe((event: AgentStreamEvent) => {
-      if (this.agents.get(agentId) === agent) this.noteAgentActivity(agentId);
-      this.enqueueSessionEvent(agentId, event);
-    });
+    const unsubscribe = agent.session.subscribe(
+      (event, delivery) => {
+        if (this.agents.get(agentId) === agent) this.noteAgentActivity(agentId);
+        this.enqueueSessionEvent(agentId, event, delivery);
+      },
+      { timelineOwner: true },
+    );
     agent.unsubscribeSession = unsubscribe;
   }
 
-  private enqueueSessionEvent(agentId: string, event: AgentStreamEvent): void {
+  private enqueueSessionEvent(
+    agentId: string,
+    event: AgentStreamEvent,
+    delivery?: TimelineDelivery,
+  ): void {
     this.logger.trace(
       {
         agentId,
@@ -11436,15 +12081,21 @@ export class AgentManager {
     );
     const steerBarrier = this.steerEventBarriers.get(agentId);
     if (steerBarrier) {
-      steerBarrier.events.push(event);
+      steerBarrier.events.push({ event, delivery });
       return;
     }
     const pendingRun = this.runs.getPendingRun(agentId);
     if (pendingRun?.start.status === "pending") {
-      pendingRun.stagedEvents.push(event);
+      // A question raised mid-rewind blocks the provider until answered, and the rewind ends only
+      // after that, so it must reach the client now instead of waiting for a turn that never starts.
+      if (pendingRun.holdsRewind && event.type === "permission_requested") {
+        this.enqueueSessionQueueItem(agentId, { kind: "event", event, delivery });
+        return;
+      }
+      pendingRun.stagedEvents.push({ event, delivery });
       return;
     }
-    this.enqueueSessionQueueItem(agentId, { kind: "event", event });
+    this.enqueueSessionQueueItem(agentId, { kind: "event", event, delivery });
   }
 
   private enqueueSessionQueueItem(agentId: string, item: SessionEventQueueItem): void {
@@ -11472,6 +12123,7 @@ export class AgentManager {
     while (batch.length < MAX_PROVIDER_SUBAGENT_TIMELINE_BATCH && queue.length > 0) {
       const next = queue[0];
       if (
+        next.kind !== "event" ||
         next.event.type !== "provider_subagent" ||
         next.event.provider !== provider ||
         next.event.event.type !== "timeline" ||
@@ -11488,7 +12140,7 @@ export class AgentManager {
   private async dispatchQueuedEvent(
     agentId: string,
     current: ActiveManagedAgent,
-    event: AgentStreamEvent,
+    { event, delivery }: SessionEvent,
     queue: SessionEventQueueItem[],
   ): Promise<void> {
     if (event.type === "provider_subagent" && event.event.type === "timeline") {
@@ -11517,7 +12169,7 @@ export class AgentManager {
       },
       "agent.manager.dequeue",
     );
-    await this.dispatchSessionEvent(current, event);
+    await this.dispatchSessionEvent(current, event, delivery);
   }
 
   private async pumpSessionEventQueue(agentId: string): Promise<void> {
@@ -11529,12 +12181,16 @@ export class AgentManager {
           return;
         }
         const head = queue.shift()!;
+        if (head.kind === "barrier") {
+          await head.wait.catch(() => undefined);
+          continue;
+        }
         const current = this.agents.get(agentId);
         if (!current || current.session == null) {
           continue;
         }
         try {
-          await this.dispatchQueuedEvent(agentId, current, head.event, queue);
+          await this.dispatchQueuedEvent(agentId, current, head, queue);
         } catch (err) {
           this.logger.error(
             { err, agentId, eventType: head.event.type },
@@ -11576,17 +12232,24 @@ export class AgentManager {
   private async dispatchSessionEvent(
     agent: ActiveManagedAgent,
     event: AgentStreamEvent,
+    delivery?: TimelineDelivery,
   ): Promise<void> {
     const terminalTurnId = getAgentStreamEventTurnId(event) ?? agent.activeForegroundTurnId;
     if (isTurnTerminalEvent(event) && terminalTurnId === agent.activeForegroundTurnId) {
       finishMultitaskTeam(this, agent.id);
     }
     if (event.type === "provider_subagent") {
-      const update = await this.providerSubagents.apply(agent.id, event.provider, event.event);
-      if (!update) return;
-      if (event.event.type === "upsert" && event.event.status === "running") {
-        this.markProviderSubagentRunning(agent.id, event.event.id);
+      const write = this.providerSubagents.apply(agent.id, event.provider, event.event);
+      const starting = event.event.type === "upsert" && event.event.status === "running";
+      if (starting) this.pendingProviderStarts.add(write);
+      let update;
+      try {
+        update = await write;
+        if (update && starting) this.markProviderSubagentRunning(agent.id, event.event.id);
+      } finally {
+        if (starting) this.pendingProviderStarts.delete(write);
       }
+      if (!update) return;
       this.publishProviderSubagent(update);
       return;
     }
@@ -11621,7 +12284,7 @@ export class AgentManager {
       "agent.manager.dispatch_session_event",
     );
 
-    const shouldNotifyWaiters = await this.handleStreamEvent(agent, event);
+    const shouldNotifyWaiters = await this.handleStreamEvent(agent, event, { delivery });
 
     if (!shouldNotifyWaiters) {
       return;
@@ -11945,37 +12608,86 @@ export class AgentManager {
       flags,
     });
 
-    if (!options?.fromHistory) {
-      if (isTurnTerminalEvent(event)) {
-        const pendingRun = this.runs.getPendingRun(agent.id);
-        const notificationSources = pendingRun?.notificationSources;
-        // A canceled turn is the person's own stop; it never reads as finished work.
-        const suppressRoutineCompletion =
-          pendingRun?.suppressRoutineCompletion === true || event.type === "turn_canceled";
-        const goalRunToken = pendingRun?.token;
-        this.runs.settleTerminalRun(agent.id, eventTurnId);
-        if (isForegroundEvent) {
-          this.finalizeForegroundTurn(
-            agent,
-            eventTurnId,
-            notificationSources,
-            suppressRoutineCompletion,
-          );
-        } else if (terminalDisposition !== "stale" && !agent.activeForegroundTurnId) {
-          // Publish autonomous readiness only after the tracked run has settled.
-          this.emitState(agent);
-        }
-        this.settleManagedGoalEvent(agent, event, goalRunToken, terminalDisposition);
-      }
-
-      if (flags.shouldDispatchEvent) {
-        this.dispatchStream(agent.id, event, { timestamp: new Date().toISOString() });
-      }
+    let wakeQueuedFollowUp = false;
+    if (isTurnTerminalEvent(event)) {
+      wakeQueuedFollowUp = this.finalizeStreamTurn({
+        agent,
+        event,
+        options,
+        isForegroundEvent,
+        eventTurnId,
+        terminalDisposition,
+      });
+    }
+    if (!options?.fromHistory && flags.shouldDispatchEvent) {
+      this.dispatchStream(agent.id, this.withNextTurnPending(agent, event), {
+        timestamp: new Date().toISOString(),
+      });
+    }
+    if (wakeQueuedFollowUp) {
+      this.queuedFollowUpHook?.onForegroundTurnFinalized(agent.id);
     }
 
     this.traceHandleStreamEventEnd(agent, event, eventTurnId, flags);
 
     return flags.shouldNotifyWaiters;
+  }
+
+  private withNextTurnPending(
+    agent: ActiveManagedAgent,
+    event: AgentStreamEvent,
+  ): AgentStreamEvent {
+    if (
+      agent.pendingTurnClaim !== null &&
+      (event.type === "turn_completed" || event.type === "turn_canceled")
+    ) {
+      return { ...event, nextTurnPending: true };
+    }
+    return event;
+  }
+
+  private finalizeStreamTurn(params: Omit<StreamEventDispatch, "flags">): boolean {
+    const { agent, event, options, isForegroundEvent, eventTurnId, terminalDisposition } = params;
+    // Keep the idle transition next to its state emission. A runtime refresh during the
+    // timeline write must not publish the finish before we can supply its turn ID.
+    if (
+      event.type === "turn_completed" &&
+      terminalDisposition !== "stale" &&
+      !isForegroundEvent &&
+      !agent.activeForegroundTurnId &&
+      agent.lifecycle !== "idle" &&
+      agent.pendingTurnClaim !== "replacement"
+    ) {
+      (agent as ActiveManagedAgent).lifecycle = agent.historySaveError ? "error" : "idle";
+    }
+
+    if (options?.fromHistory) return false;
+    const settledTurnId =
+      terminalDisposition !== "stale" ? (eventTurnId ?? randomUUID()) : undefined;
+    if (settledTurnId) {
+      agent.lastSettledTurnId = settledTurnId;
+    }
+    const pendingRun = this.runs.getPendingRun(agent.id);
+    const notificationSources = pendingRun?.notificationSources;
+    // A canceled turn is the person's own stop; it never reads as finished work.
+    const suppressRoutineCompletion =
+      pendingRun?.suppressRoutineCompletion === true || event.type === "turn_canceled";
+    const goalRunToken = pendingRun?.token;
+    this.runs.settleTerminalRun(agent.id, eventTurnId, settledTurnId);
+    let wakeQueuedFollowUp = false;
+    if (isForegroundEvent) {
+      wakeQueuedFollowUp = this.finalizeForegroundTurn(
+        agent,
+        eventTurnId,
+        notificationSources,
+        suppressRoutineCompletion,
+      );
+    } else if (terminalDisposition !== "stale" && !agent.activeForegroundTurnId) {
+      // Publish autonomous readiness only after the tracked run has settled.
+      this.emitState(agent, { finishedTurnId: eventTurnId });
+    }
+    this.settleManagedGoalEvent(agent, event, goalRunToken, terminalDisposition);
+    return wakeQueuedFollowUp;
   }
 
   private traceHandleStreamEventStart(
@@ -12094,8 +12806,8 @@ export class AgentManager {
 
   /**
    * Applies the event by type, then stamps a completed turn's metrics, returning the event as
-   * stamped. Handlers change the agent's state before they write, so a terminal event whose
-   * record fails to write still ends the turn; the failure is logged.
+   * stamped. A live terminal event still ends the turn when its record fails to write.
+   * In that case, the failure is logged.
    */
   private async recordStreamEvent(params: StreamEventDispatch): Promise<AgentStreamEvent> {
     const { agent, options, eventTurnId, terminalDisposition } = params;
@@ -12161,6 +12873,7 @@ export class AgentManager {
           agent.persistence,
           agent.session.describePersistence(),
         );
+        agent.config.model = event.runtimeInfo.model ?? agent.config.model;
         if (!agent.persistence && event.runtimeInfo.sessionId) {
           agent.persistence = normalizePersistenceForConfig(
             { provider: agent.provider, sessionId: event.runtimeInfo.sessionId },
@@ -12185,7 +12898,6 @@ export class AgentManager {
           agent,
           event,
           eventTurnId,
-          isForegroundEvent,
           terminalDisposition,
         });
         return undefined;
@@ -12240,7 +12952,7 @@ export class AgentManager {
   private async onStreamTimelineEvent(params: {
     agent: ActiveManagedAgent;
     event: Extract<AgentStreamEvent, { type: "timeline" }>;
-    options: { fromHistory?: boolean } | undefined;
+    options: HandleStreamEventOptions | undefined;
     flags: StreamEventFlags;
   }): Promise<void> {
     const { agent, event, options, flags } = params;
@@ -12268,14 +12980,13 @@ export class AgentManager {
       // A prompt that was only goal instructions has no visible row; provider history skips it too.
       if (providerPromptText !== undefined && item.type === "user_message" && !item.text.trim())
         continue;
-      await this.recordAndDispatchTimelineItem(
-        agent.id,
-        item,
-        event.provider,
-        event.turnId,
-        providerPromptText !== undefined ? { providerPromptText } : undefined,
-      );
-      flags.shouldNotifyWaiters = true;
+      await this.recordAndDispatchTimelineItem(agent.id, item, event.provider, event.turnId, {
+        ...(providerPromptText !== undefined ? { providerPromptText } : {}),
+        delivery: options?.delivery,
+        onRecorded: () => {
+          flags.shouldNotifyWaiters = true;
+        },
+      });
     }
   }
 
@@ -12287,10 +12998,9 @@ export class AgentManager {
     agent: ActiveManagedAgent;
     event: Extract<AgentStreamEvent, { type: "turn_completed" }>;
     eventTurnId: string | undefined;
-    isForegroundEvent: boolean;
     terminalDisposition: ActiveTurnTerminalDisposition;
   }): void {
-    const { agent, event, eventTurnId, isForegroundEvent, terminalDisposition } = params;
+    const { agent, event, eventTurnId, terminalDisposition } = params;
     this.logger.trace(
       {
         agentId: agent.id,
@@ -12323,14 +13033,6 @@ export class AgentManager {
     // data accumulated during streaming isn't lost when the provider omits
     // it from the completion event.
     agent.lastError = agent.historySaveError;
-    if (
-      !isForegroundEvent &&
-      !agent.activeForegroundTurnId &&
-      agent.lifecycle !== "idle" &&
-      !agent.pendingReplacement
-    ) {
-      (agent as ActiveManagedAgent).lifecycle = agent.historySaveError ? "error" : "idle";
-    }
     void this.refreshRuntimeInfo(agent);
   }
 
@@ -12404,7 +13106,11 @@ export class AgentManager {
     if (terminalDisposition === "stale") return;
     if (this.acceptingAgentRegistrations) agent.restartRecovery = undefined;
     this.releaseImageInputs(agent.id, eventTurnId ?? agent.activeForegroundTurnId ?? undefined);
-    if (!isForegroundEvent && !agent.activeForegroundTurnId && !agent.pendingReplacement) {
+    if (
+      !isForegroundEvent &&
+      !agent.activeForegroundTurnId &&
+      agent.pendingTurnClaim !== "replacement"
+    ) {
       agent.lifecycle = agent.historySaveError ? "error" : "idle";
     }
     agent.lastError = agent.historySaveError;
@@ -12454,16 +13160,6 @@ export class AgentManager {
     this.emitState(agent);
   }
 
-  private lookupAgentForPermissionPolicy(
-    agentId: string,
-  ): UnattendedPermissionPolicyAgent | null | Promise<UnattendedPermissionPolicyAgent | null> {
-    const live = this.agents.get(agentId);
-    if (live) {
-      return live;
-    }
-    return this.registry?.get(agentId) ?? null;
-  }
-
   private async onStreamPermissionRequested(params: {
     agent: ActiveManagedAgent;
     event: Extract<AgentStreamEvent, { type: "permission_requested" }>;
@@ -12473,48 +13169,6 @@ export class AgentManager {
     const { agent, event, options, flags } = params;
     // Amble floor (ADR-0230): annotate in place so every subscriber sees the same request.
     applyDangerousCommandFloor(event.request);
-    if (
-      !options?.fromHistory &&
-      (await isUnattendedHubExecutionAgent(agent, (agentId) =>
-        this.lookupAgentForPermissionPolicy(agentId),
-      ))
-    ) {
-      const denyResponse = buildUnattendedHubPermissionDenyResponse();
-      try {
-        await this.respondToPermission(agent.id, event.request.id, denyResponse);
-        flags.shouldDispatchEvent = false;
-        flags.shouldNotifyWaiters = false;
-        this.logger.info(
-          {
-            agentId: agent.id,
-            provider: agent.provider,
-            requestId: event.request.id,
-            kind: event.request.kind,
-            name: event.request.name,
-          },
-          "Auto-denied unexpected permission request for unattended Hub execution",
-        );
-        return;
-      } catch (error) {
-        this.logger.warn(
-          {
-            err: error,
-            agentId: agent.id,
-            provider: agent.provider,
-            requestId: event.request.id,
-            kind: event.request.kind,
-            name: event.request.name,
-          },
-          "Failed to auto-deny unexpected permission request for unattended Hub execution",
-        );
-        if (this.agents.get(agent.id) !== agent) {
-          flags.shouldDispatchEvent = false;
-          flags.shouldNotifyWaiters = false;
-          return;
-        }
-      }
-    }
-
     // A chat started before the plan changed still holds its connector servers.
     if (
       !options?.fromHistory &&
@@ -12533,6 +13187,12 @@ export class AgentManager {
         this.logger.warn({ err: error, agentId: agent.id }, "Failed to deny a connector tool");
         if (this.agents.get(agent.id) !== agent) return;
       }
+    }
+
+    if (!options?.fromHistory && (await this.answerWithToolPolicy(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
     }
 
     if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
@@ -12598,6 +13258,100 @@ export class AgentManager {
       // A timeline report failure does not turn the denial into an approval.
     }
   }
+  /**
+   * Answers a request the agent's tool policy covers, before it becomes pending. Returns false when
+   * a person has to decide, including when the provider rejects the policy's answer.
+   */
+  private async answerWithToolPolicy(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    let response = answerFromToolPolicy(agent.config.toolPolicy, request);
+    if (!response) return false;
+    // Amble floor (ADR-0230): a policy never approves a floored command; a person decides it, and
+    // an agent nobody answers for is refused.
+    if (response.behavior === "allow" && dangerousCommandOf(request)?.floor) {
+      if (agent.config.toolPolicy?.unmatched !== "deny") return false;
+      response = answerFromToolPolicy({ preapproved: [], unmatched: "deny" }, request)!;
+    }
+    const details = {
+      agentId: agent.id,
+      provider: agent.provider,
+      requestId: request.id,
+      kind: request.kind,
+      name: request.name,
+      mcp: request.mcp,
+      behavior: response.behavior,
+    };
+    agent.policyAnsweredPermissions.add(request.id);
+    try {
+      // Not `respondToPermission`: it republishes the provider's pending requests, which would show
+      // clients the other requests still queued behind this one.
+      const result = await agent.session.respondToPermission(request.id, response);
+      this.logger.info(details, "Answered permission request from tool policy");
+      if (request.kind === "plan" || request.kind === "mode") {
+        this.applyObservedMode(agent, await agent.session.getCurrentMode());
+        this.emitState(agent);
+      }
+      if (result?.followUpPrompt) {
+        void startAgentRun(this, agent.id, result.followUpPrompt, this.logger, {
+          replaceRunning: true,
+        }).catch((error) => this.logger.warn({ ...details, err: error }, "Follow-up failed"));
+      }
+      return true;
+    } catch (error) {
+      agent.policyAnsweredPermissions.delete(request.id);
+      this.logger.warn(
+        { ...details, err: error },
+        "Failed to answer permission request from tool policy",
+      );
+      // A closed agent has nobody left to ask.
+      return this.agents.get(agent.id) !== agent;
+    }
+  }
+
+  /**
+   * A request raised while the session opened never arrives as an event. Takes the ones the tool
+   * policy covers off the pending list, to be delivered once the manager is listening: answering
+   * earlier would let the turn ask again with nobody there to hear it.
+   */
+  private holdToolPolicyRequests(agent: ActiveManagedAgent): AgentPermissionRequest[] {
+    if (this.historySessions.has(agent.session)) return [];
+    const held = Array.from(agent.pendingPermissions.values()).filter(
+      (request) => answerFromToolPolicy(agent.config.toolPolicy, request) !== null,
+    );
+    for (const request of held) agent.pendingPermissions.delete(request.id);
+    return held;
+  }
+
+  private async withInheritedToolPolicy(
+    config: AgentSessionConfig,
+    labels: Record<string, string> | undefined,
+    owner: AgentOwner | undefined,
+  ): Promise<AgentSessionConfig> {
+    // Nobody answers for a daemon-owned execution, so what it was not granted is refused.
+    if (owner?.kind === "daemon" && !config.toolPolicy?.unmatched) {
+      config = {
+        ...config,
+        toolPolicy: { preapproved: [], ...config.toolPolicy, unmatched: "deny" },
+      };
+    }
+    const parentId = getParentAgentIdFromLabels(labels);
+    if (!parentId) return config;
+    const parent = this.agents.get(parentId) ?? (await this.registry?.get(parentId));
+    const toolPolicy = inheritToolPolicy(
+      config.toolPolicy,
+      parent?.config?.toolPolicy ?? undefined,
+    );
+    // A subagent must not escape a refusal someone set on its parent.
+    if (
+      toolPolicy &&
+      parent?.config?.toolPolicy?.unmatched === "deny" &&
+      parent.owner?.kind !== "daemon"
+    )
+      this.requireToolPolicySupport({ ...config, toolPolicy });
+    return toolPolicy ? { ...config, toolPolicy } : config;
+  }
 
   private onStreamPermissionResolved(params: {
     agent: ActiveManagedAgent;
@@ -12608,6 +13362,11 @@ export class AgentManager {
     const { agent, event, options, flags } = params;
     agent.pendingPermissions.delete(event.requestId);
     this.refreshSessionPersistence(agent);
+    if (agent.policyAnsweredPermissions.delete(event.requestId)) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
     if (!options?.fromHistory && agent.inFlightPermissionResponses.has(event.requestId)) {
       agent.bufferedPermissionResolutions.set(event.requestId, event);
       flags.shouldDispatchEvent = false;
@@ -12646,6 +13405,7 @@ export class AgentManager {
       rejected?: boolean;
       notifyWaiters?: boolean;
       onRecorded?: () => void;
+      delivery?: TimelineDelivery;
     },
   ): Promise<void> {
     const event: AgentStreamEvent = {
@@ -12667,6 +13427,7 @@ export class AgentManager {
         ...(options?.rejected ? { rejected: true } : {}),
       },
       {
+        delivery: options?.delivery,
         publish: (commit) => {
           options?.onRecorded?.();
           this.publishTimelineEvent(agentId, event, commit);
@@ -12854,6 +13615,7 @@ export class AgentManager {
     agent.lastError = agent.historySaveError;
     if (agent.lifecycle === "idle") {
       (agent as ActiveManagedAgent).lifecycle = "error";
+      agent.lastSettledTurnId = randomUUID();
     }
     this.emitState(agent);
   }
@@ -12871,11 +13633,13 @@ export class AgentManager {
       taskMode?: PromptTaskMode;
       uploadedImages?: readonly UploadedImage[];
       submittedAttachments?: readonly AgentAttachment[];
+      uploadedImagesByMessageId?: ReadonlyMap<string, readonly UploadedImage[]>;
     },
   ): Promise<void> {
+    const perMessageImages = options?.uploadedImagesByMessageId;
     // The row shows the prompt's own inline images, with the uploaded file's identity when known.
     const inlineImages = submittedPromptImages(prompt);
-    const images = inlineImages?.map((image, index) => {
+    const inlinedImages = inlineImages?.map((image, index) => {
       const uploaded = options?.uploadedImages?.[index];
       return uploaded
         ? Object.assign({}, image, {
@@ -12886,6 +13650,7 @@ export class AgentManager {
           })
         : image;
     });
+    const images = inlinedImages ?? [];
     // Prompt blocks carry exactly the attachment shapes a user row records.
     const promptAttachments = (
       typeof prompt === "string"
@@ -12912,7 +13677,7 @@ export class AgentManager {
       text: submittedPromptText(prompt),
       clientMessageId,
       ...(options?.messageId ? { messageId: options.messageId } : {}),
-      ...(images ? { images } : {}),
+      ...(images.length > 0 && !perMessageImages ? { images } : {}),
       ...(attachments?.length ? { attachments } : {}),
       ...(options?.taskMode ? { taskMode: options.taskMode } : {}),
     });
@@ -12921,11 +13686,13 @@ export class AgentManager {
     for (const item of items) {
       // Human attempts stay in history on rejection; delivery notifications require acceptance.
       if (outcome === "rejected" && item.type !== "user_message") continue;
-      // Give each projected user row its own submitted display ID rather than cloning one shared outer ID.
-      const submittedItem =
-        item.type === "user_message" && options?.messageId
-          ? { ...item, messageId: item.clientMessageId ?? options.messageId }
-          : item;
+      const submittedItem = formatSubmittedTimelineItem({
+        item,
+        clientMessageId,
+        messageId: options?.messageId,
+        perMessageImages,
+        inlinedImages: images,
+      });
       writes.push(
         this.recordSubmittedPromptItem(agent, submittedItem, {
           ...options,
@@ -13087,6 +13854,7 @@ export class AgentManager {
       persist?: boolean;
       notificationSources?: PromptNotificationSource[];
       suppressRoutineCompletion?: boolean;
+      finishedTurnId?: string;
     },
   ): void {
     // Keep attention as an edge-triggered unread signal, not a level signal.
@@ -13094,6 +13862,7 @@ export class AgentManager {
       agent,
       options?.notificationSources,
       options?.suppressRoutineCompletion,
+      options?.finishedTurnId,
     );
     if (options?.persist !== false) {
       this.enqueueBackgroundPersist(agent);
@@ -13131,6 +13900,7 @@ export class AgentManager {
     agent: ManagedAgent,
     notificationSources?: PromptNotificationSource[],
     suppressRoutineCompletion = false,
+    finishedTurnId?: string,
   ): void {
     const previousStatus = this.previousStatuses.get(agent.id);
     const currentStatus = agent.lifecycle;
@@ -13151,7 +13921,13 @@ export class AgentManager {
     if (agent.attention.requiresAttention) {
       // The unread finish stays the same; the notifier knows whether the user was told about it.
       if (finished && agent.attention.attentionReason === "finished") {
-        this.broadcastAgentAttention(agent, "finished");
+        this.broadcastAgentAttention(
+          agent,
+          "finished",
+          notificationSources,
+          undefined,
+          finishedTurnId,
+        );
       }
       return;
     }
@@ -13163,7 +13939,13 @@ export class AgentManager {
         attentionReason: "finished",
         attentionTimestamp: new Date(),
       };
-      this.broadcastAgentAttention(agent, "finished", notificationSources);
+      this.broadcastAgentAttention(
+        agent,
+        "finished",
+        notificationSources,
+        undefined,
+        finishedTurnId,
+      );
     }
   }
 
@@ -13250,10 +14032,18 @@ export class AgentManager {
     reason: "finished" | "error" | "permission",
     sources = this.runs.getPendingRun(agent.id)?.notificationSources ?? [],
     notice?: { title: string; body: string },
+    finishedTurnId?: string,
   ): void {
     // A Bot owns its own conversation and Activity. Even when it carries a creator's parent
     // label for lineage, its completion must reach the Bot's workspace, not the creator's.
     if (isDelegatedAgent(agent) && !readBotAgentDescriptor(agent.labels)) {
+      return;
+    }
+
+    // A handoff and the final reply can share one unread timestamp. Save the
+    // notification for the reply, without changing unread state or worker delivery.
+    // Independent background tasks and PR watches stay outside #13128 suppression.
+    if (reason === "finished" && (this.awaitedAgents?.awaitedCount(agent.id) ?? 0) > 0) {
       return;
     }
 
@@ -13262,6 +14052,7 @@ export class AgentManager {
       provider: agent.provider,
       reason,
       sources: [...sources],
+      ...(finishedTurnId === undefined ? {} : { finishedTurnId }),
       attentionTimestamp: agent.attention.requiresAttention
         ? agent.attention.attentionTimestamp
         : null,
@@ -13319,7 +14110,7 @@ export class AgentManager {
       }
       if (
         subscriber.agentId &&
-        event.type === "background_work" &&
+        (event.type === "background_work" || event.type === "waiting_on") &&
         subscriber.agentId !== event.agentId
       ) {
         continue;
@@ -13357,7 +14148,8 @@ export class AgentManager {
     if (event.type === "agent_state") return event.agent.internal === true;
     if (event.type === "agent_removed") return event.internal;
     if (event.type === "agent_stream") return this.agents.get(event.agentId)?.internal === true;
-    if (event.type === "background_work") return this.agents.get(event.agentId)?.internal === true;
+    if (event.type === "background_work" || event.type === "waiting_on")
+      return this.agents.get(event.agentId)?.internal === true;
     if (event.type !== "provider_subagent") return false;
     const parentAgentId =
       event.event.type === "upsert"
@@ -13400,42 +14192,40 @@ export class AgentManager {
   }
 
   private applyProviderConfiguration(config: AgentSessionConfig): AgentSessionConfig {
-    const definition = this.providerDefinitions.get(config.provider);
     this.validateToolPolicyServers(config);
-    if (config.toolPolicy && !definition?.applyToolPolicy) {
+    if (!config.toolPolicy || isDaemonOnlyToolPolicy(config.toolPolicy)) return config;
+    return this.requireToolPolicySupport(config);
+  }
+
+  /** Refuses a provider that cannot enforce the policy, before anything of it starts. */
+  private requireToolPolicySupport(config: AgentSessionConfig): AgentSessionConfig {
+    const definition = this.providerDefinitions.get(config.provider);
+    if (!definition?.applyToolPolicy) {
       throw new Error(
         `Provider '${config.provider}' cannot preapprove exact MCP tools for unattended execution`,
       );
     }
-    return definition?.applyToolPolicy
-      ? definition.applyToolPolicy(config, config.toolPolicy)
-      : config;
+    return definition.applyToolPolicy(config, config.toolPolicy);
   }
 
   private validateToolPolicyServers(config: AgentSessionConfig): void {
     if (!config.toolPolicy) return;
     const serverNames = new Set(Object.keys(config.mcpServers ?? {}));
-    for (const grant of config.toolPolicy.preapproved) {
-      // COMPAT(amble-mcp-prefix): `paseo` grants alias to `amble`; retain through 2027-04-26 and explicit migration.
-      // Saved legacy grants are projected only after the runtime factory supplies
-      // its proven Amble connection. Never infer ownership from a custom endpoint.
-      if (
-        (grant.server === "paseo" || grant.server === "lyre") &&
-        !serverNames.has("paseo") &&
-        !serverNames.has("lyre") &&
-        !serverNames.has("amble") &&
-        !this.hostMcpServers.paseo &&
-        !this.hostMcpServers.lyre &&
-        !this.hostMcpServers.amble &&
-        !config.remoteInference &&
-        !config.internal &&
-        !!(this.mcpBaseUrl || (this.mcpSocketPath && this.mcpAuthToken)) &&
-        this.shouldInjectRuntimeMcp(
-          this.isRemoteModelProvider(config.provider),
-          this.resolvePaseoToolPolicy(config.provider),
-        )
-      )
-        continue;
+    // The daemon adds its own server at launch, so a request never carries it. `paseo` and `lyre`
+    // grants alias to `amble`. Never infer ownership from a custom endpoint.
+    // COMPAT(amble-mcp-prefix): retain the aliases through 2027-04-26 and explicit migration.
+    const daemonServerNames = ["amble", "paseo", "lyre"];
+    const daemonServerAvailable =
+      !daemonServerNames.some((name) => serverNames.has(name) || this.hostMcpServers[name]) &&
+      !config.remoteInference &&
+      !config.internal &&
+      !!(this.mcpBaseUrl || this.mcpSocketPath) &&
+      this.shouldInjectRuntimeMcp(
+        this.isRemoteModelProvider(config.provider),
+        this.resolvePaseoToolPolicy(config.provider),
+      );
+    for (const grant of preapprovedMcpTools(config.toolPolicy)) {
+      if (daemonServerAvailable && daemonServerNames.includes(grant.server)) continue;
       if (!serverNames.has(grant.server)) {
         throw new Error(
           `toolPolicy preapproval '${grant.server}.${grant.tool}' requires MCP server '${grant.server}' in the same agent request`,
@@ -13521,7 +14311,6 @@ export class AgentManager {
       purpose: options.purpose,
       resolveDefaultModel: options.resolveDefaultModel,
     });
-    const voiceActive = this.hasActiveVoiceTools(agentId);
     // Provider configuration is a host-owned typed transform of reviewed input.
     declareExternalMcpServers(normalizedConfig.mcpServers);
     const storedConfig = stripInternalPaseoMcpServer(normalizedConfig);
@@ -13549,49 +14338,11 @@ export class AgentManager {
     const botsLaunch = this.botNativeMcp
       ? await this.botNativeMcp.prepare(agentId, managerConfig)
       : { managed: false, slackProfile: false, config: managerConfig };
-    const generalEnabled = this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
-    const launchConfig = this.applyDaemonAppendSystemPrompt(
-      withRuntimePaseoMcpServer({
-        // A Manager runs the strict delegation-only profile, whatever the saved config carries.
-        config: botsLaunch.config,
-        agentId,
-        // Internal one-shot sessions use no tools, so they get no tool server.
-        mcpBaseUrl:
-          storedConfig.internal !== true && (generalEnabled || voiceActive)
-            ? this.mcpBaseUrl
-            : null,
-        mcpAuthToken: this.mcpAuthToken,
-        mcpSocketPath:
-          storedConfig.internal !== true &&
-          this.shouldInjectRuntimeMcp(remoteModel, paseoToolPolicy)
-            ? this.mcpSocketPath
-            : null,
-      }),
-    );
-    const mcpProjection = projectMcpServers(launchConfig.mcpServers);
+    // The daemon's own tool server is added per launch, with a token of its own.
+    const launchConfig = this.applyDaemonAppendSystemPrompt(botsLaunch.config);
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);
-    if (botsLaunch.managed) {
-      if (!mcpProjection.runtimeServers.amble)
-        throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
-      assertBotsNativeMcpClient(this.requireClient(storedConfig.provider));
-    }
-    this.assertPreparedManagerAvailable(storedConfig, mcpProjection);
-    return { storedConfig, launchConfig, paseoToolPolicy, mcpProjection };
-  }
-
-  private assertPreparedManagerAvailable(
-    storedConfig: AgentSessionConfig,
-    mcpProjection: McpLaunchProjection,
-  ): void {
-    if (
-      storedConfig.managerCoordinator &&
-      !mcpProjection.runtimeServers.amble &&
-      !(
-        this.clients.get(storedConfig.provider)?.capabilities.supportsNativePaseoTools &&
-        this.paseoToolCatalogFactory
-      )
-    )
-      throw new ManagerError("MANAGER_UNAVAILABLE");
+    if (botsLaunch.managed) assertBotsNativeMcpClient(this.requireClient(storedConfig.provider));
+    return { storedConfig, launchConfig, paseoToolPolicy };
   }
 
   /** Reject new provenance/collision failures before replacing stored state. */
@@ -13629,6 +14380,70 @@ export class AgentManager {
       : config;
   }
 
+  private isGeneralPaseoToolsEnabled(
+    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
+  ): boolean {
+    return this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
+  }
+
+  private resolveSessionToolSupport(options: {
+    clientCapabilities: AgentCapabilityFlags;
+    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    voiceActive: boolean;
+    purpose: PluginSessionOpenRequest["purpose"];
+    internal?: boolean;
+    hasCustomPaseoMcpServer?: boolean;
+  }): {
+    isInteractive: boolean;
+    generalEnabled: boolean;
+    voiceActive: boolean;
+    delivery: PaseoToolsDelivery;
+    capabilities: PluginSessionOpenCapabilities;
+  } {
+    const {
+      clientCapabilities,
+      paseoToolPolicy,
+      voiceActive,
+      purpose,
+      internal,
+      hasCustomPaseoMcpServer,
+    } = options;
+    const isInteractive = purpose === "interactive";
+    const isInternal = internal === true;
+    const generalEnabled = this.isGeneralPaseoToolsEnabled(paseoToolPolicy);
+    const supportsNativeTools = clientCapabilities.supportsNativePaseoTools === true;
+    const deliversViaNative = supportsNativeTools && this.paseoToolCatalogFactory !== null;
+    const deliversViaHttpMcp =
+      supportsHttpMcpServers(clientCapabilities) && this.mcpBaseUrl !== null;
+    const wantsPaseoTools =
+      !isInternal && hasCustomPaseoMcpServer !== true && (generalEnabled || voiceActive);
+    let delivery: PaseoToolsDelivery = "none";
+    if (wantsPaseoTools) {
+      if (deliversViaNative) {
+        delivery = "native";
+      } else if (this.mcpBaseUrl !== null || this.mcpSocketPath !== null) {
+        delivery = "http";
+      }
+    }
+    return {
+      isInteractive,
+      generalEnabled,
+      voiceActive,
+      delivery,
+      capabilities: {
+        tools:
+          isInteractive &&
+          !isInternal &&
+          generalEnabled &&
+          (deliversViaNative || deliversViaHttpMcp),
+        disabledTools: Object.freeze([...(paseoToolPolicy?.disabledTools ?? [])]),
+        appendSystemPrompt:
+          isInteractive && clientCapabilities.supportsAppendSystemPrompt !== false,
+        mcpServers: isInteractive && clientCapabilities.supportsMcpServers === true,
+      },
+    };
+  }
+
   private applyDaemonAppendSystemPrompt(config: AgentSessionConfig): AgentSessionConfig {
     const next = { ...config };
     delete next.daemonAppendSystemPrompt;
@@ -13653,7 +14468,7 @@ export class AgentManager {
   private async buildLaunchContext(
     agentId: string,
     client: AgentClient,
-    cwd: string,
+    storedConfig: AgentSessionConfig,
     paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
     env?: Record<string, string>,
     opening?: {
@@ -13669,30 +14484,47 @@ export class AgentManager {
       approveProjectResources?: boolean;
       internal?: boolean;
     },
-  ): Promise<AgentLaunchContext> {
+  ): Promise<{ launchContext: AgentLaunchContext; paseoToolsDelivery: PaseoToolsDelivery }> {
+    const { cwd } = storedConfig;
     let appendSystemPrompt: string[] | undefined;
     let mcpServers: AgentSessionConfig["mcpServers"];
     let mcpServerOwners: Record<string, string> | undefined;
     let wrap: AgentLaunchContext["wrap"];
+    const purpose = opening?.purpose ?? "interactive";
+    const effectiveOptions = this.launchOptionsFor({
+      client,
+      own: storedConfig.providerOptions,
+    });
+    const clientCapabilities =
+      client.resolveCapabilities?.(effectiveOptions) ?? client.capabilities;
+    const toolSupport = this.resolveSessionToolSupport({
+      clientCapabilities,
+      paseoToolPolicy,
+      voiceActive: this.hasActiveVoiceTools(agentId),
+      purpose,
+      internal: opening?.internal,
+      hasCustomPaseoMcpServer: Boolean(storedConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]),
+    });
     if (this.pluginSessions) {
-      const request = {
+      const request: SessionOpenWireRequest = {
         agentId,
         provider: client.provider,
         cwd,
         workspaceId: opening?.workspaceId ?? null,
         reason: opening?.reason ?? "resume",
-        purpose: opening?.purpose ?? "interactive",
+        purpose,
         env: { ...env },
         title: opening?.title ?? null,
         background: opening?.background === true,
         ...agentEntityData(opening),
+        capabilities: toolSupport.capabilities,
         tools: [],
         mcpServers: {},
       };
       const transformed = await this.pluginSessions.openSession(request);
       env = transformed.env;
       wrap = transformed.wrap;
-      if (request.purpose === "interactive") {
+      if (toolSupport.isInteractive) {
         appendSystemPrompt = transformed.appendSystemPrompt;
         mcpServers = transformed.mcpServers;
         mcpServerOwners = transformed.mcpServerOwners;
@@ -13704,7 +14536,7 @@ export class AgentManager {
       const memory = await this.hostMemoryPrompt(agentId, opening);
       if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
     }
-    const context: AgentLaunchContext = {
+    const launchContext: AgentLaunchContext = {
       agentId,
       startupCleanup: this.startupCleanup.launch({
         agentId,
@@ -13727,12 +14559,17 @@ export class AgentManager {
     };
     if (opening) this.openingMemoryFacts.set(agentId, opening);
     try {
-      await this.attachLaunchPaseoTools(context, agentId, client, paseoToolPolicy);
+      await this.attachLaunchPaseoTools({
+        context: launchContext,
+        agentId,
+        paseoToolPolicy,
+        toolSupport,
+      });
     } finally {
       this.openingMemoryFacts.delete(agentId);
     }
-    await this.attachProjectResourceApproval(context, cwd, opening);
-    return context;
+    await this.attachProjectResourceApproval(launchContext, cwd, opening);
+    return { launchContext, paseoToolsDelivery: toolSupport.delivery };
   }
 
   private async attachProjectResourceApproval(
@@ -13756,19 +14593,18 @@ export class AgentManager {
     }
   }
 
-  private async attachLaunchPaseoTools(
-    context: AgentLaunchContext,
-    agentId: string,
-    client: AgentClient,
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
-  ): Promise<void> {
-    const voiceActive = this.hasActiveVoiceTools(agentId);
+  private async attachLaunchPaseoTools(options: {
+    context: AgentLaunchContext;
+    agentId: string;
+    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    toolSupport: ReturnType<AgentManager["resolveSessionToolSupport"]>;
+  }): Promise<void> {
+    const { context, agentId, paseoToolPolicy, toolSupport } = options;
+    const { voiceActive, generalEnabled, delivery } = toolSupport;
+    const useNativeTools = delivery === "native";
     if (voiceActive) {
       context.voiceToolsEnabled = true;
     }
-    const generalEnabled = this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
-    const useNativeTools =
-      (generalEnabled || voiceActive) && client.capabilities.supportsNativePaseoTools;
     if (
       this.paseoToolCatalogFactory &&
       (useNativeTools || this.getPluginTools(agentId).length > 0)
@@ -13801,9 +14637,20 @@ export class AgentManager {
   private resolveProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
+    paseoToolsDelivery: PaseoToolsDelivery,
     owner: AgentOwner | undefined,
   ): AgentSessionConfig {
-    const resolved = this.resolveUngatedProviderLaunchConfig(launchConfig, launchContext);
+    const resolved = this.resolveUngatedProviderLaunchConfig(
+      launchConfig,
+      launchContext,
+      paseoToolsDelivery,
+    );
+    if (
+      resolved.managerCoordinator &&
+      !launchContext.paseoTools &&
+      !projectMcpServers(resolved.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME]
+    )
+      throw new ManagerError("MANAGER_UNAVAILABLE");
     if (!this.mayUseConnectedAccounts(owner))
       return withoutHostAccountServers(resolved, this.hostMcpServers);
     return this.connectionsIncluded()
@@ -13814,10 +14661,27 @@ export class AgentManager {
   private resolveUngatedProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
+    paseoToolsDelivery: PaseoToolsDelivery,
   ): AgentSessionConfig {
     this.botNativeMcp?.configureContext(launchConfig, launchContext);
-    // A Bot-managed launch is already the exact filtered gateway config: no host or plugin servers.
-    if (launchContext.mcpIsolation === "amble-only") return launchConfig;
+    // A Bot-managed launch is the exact filtered gateway config: no host or plugin servers.
+    if (launchContext.mcpIsolation === "amble-only") {
+      const isolated = this.withDaemonMcpServer(
+        launchConfig,
+        launchContext.agentId,
+        paseoToolsDelivery,
+      );
+      if (!projectMcpServers(isolated.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME])
+        throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
+      // The isolation record follows the exact object the provider receives.
+      this.botNativeMcp?.remember(
+        launchContext.agentId!,
+        isolated,
+        true,
+        launchContext.botSlackTools === true,
+      );
+      return isolated;
+    }
     const savedServerNames = new Set(
       Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}),
     );
@@ -13838,12 +14702,34 @@ export class AgentManager {
             mcpServers: { ...launchConfig.mcpServers, ...launchContext.mcpServers },
           }
         : launchConfig;
-    const withTools = launchContext.paseoTools ? stripInternalPaseoMcpServer(merged) : merged;
+    const withTools = launchContext.paseoTools
+      ? stripInternalPaseoMcpServer(merged)
+      : this.withDaemonMcpServer(merged, launchContext.agentId, paseoToolsDelivery);
     return this.isRemoteModelProvider(withTools.provider) ||
       withTools.remoteInference ||
       withTools.managerCoordinator
       ? withTools
       : withHostMcpServers({ config: withTools, servers: this.hostMcpServers });
+  }
+
+  /** Adds the daemon's own tool server, with a token that names the calling agent. */
+  private withDaemonMcpServer(
+    config: AgentSessionConfig,
+    agentId: string | undefined,
+    delivery: PaseoToolsDelivery,
+  ): AgentSessionConfig {
+    if (delivery === "none" || !agentId) return stripInternalPaseoMcpServer(config);
+    const socketAllowed = this.shouldInjectRuntimeMcp(
+      this.isRemoteModelProvider(config.provider),
+      this.resolvePaseoToolPolicy(config.provider),
+    );
+    return withRuntimePaseoMcpServer({
+      config,
+      ipcAgentId: agentId,
+      mcpBaseUrl: this.mcpBaseUrl,
+      mcpSocketPath: socketAllowed ? this.mcpSocketPath : null,
+      mcpAuthToken: this.mcpTokenRegistry.issue(agentId),
+    });
   }
 
   private async requireAvailableClient(options: { provider: AgentProvider }): Promise<AgentClient> {
@@ -14022,8 +14908,10 @@ export function commandMayHaveChangedExternalState(command: string): boolean {
   // watchers. Local git mutations (commit, checkout, merge, rebase, reset,
   // pull) are already caught by watchers on .git/HEAD and refs/heads/.
   return (
-    // GitHub PR operations (merge, close, create, edit, comment, review)
-    /\bgh\s+pr\s+(merge|close|create|edit|comment|review)\b/.test(normalized) ||
+    // Forge PR/MR operations across supported CLIs (GitHub `gh pr`, GitLab `glab mr`, Gitea `tea pr`, Forgejo `fj pr`)
+    /\b(?:gh\s+pr\s+(?:merge|close|create|edit|comment|review)|glab\s+mr\s+(?:merge|close|create|update|note|approve)|(?:tea|fj)\s+pr\s+(?:merge|close|create|edit|comment|review))\b/.test(
+      normalized,
+    ) ||
     // Pushes to remote — local refs unchanged, but remote state (PR checks,
     // mergeable status) may shift immediately after.
     /\bgit\s+push\b/.test(normalized) ||
@@ -14031,6 +14919,20 @@ export function commandMayHaveChangedExternalState(command: string): boolean {
     // ahead/behind counts can drift stale until the next refresh.
     /\bgit\s+fetch\b/.test(normalized)
   );
+}
+
+type PaseoToolsDelivery = "native" | "http" | "none";
+
+function supportsHttpMcpServers(capabilities: AgentCapabilityFlags): boolean {
+  return capabilities.supportsMcpServers === true && capabilities.supportsHttpMcpServers !== false;
+}
+
+function isInternalResume(
+  storedConfig: AgentSessionConfig,
+  record: { internal?: boolean } | null,
+  options: { internal?: boolean } | undefined,
+): boolean {
+  return storedConfig.internal === true || record?.internal === true || options?.internal === true;
 }
 
 function pluginPromptContext(

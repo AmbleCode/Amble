@@ -57,7 +57,7 @@ async function createQuestionHarness() {
   const daemon = await createTestPaseoDaemon({
     agentClients: { ...createTestAgentClients(), opencode: provider },
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true } },
     cleanup: false,
   });

@@ -85,10 +85,23 @@ function getStructuredContent(result: McpToolResult): StructuredContent | null {
   return null;
 }
 
-async function createMcpClient(url: string, authorization?: string): Promise<McpClient> {
+async function createMcpClient(
+  url: string,
+  authorization?: string | RequestInit,
+): Promise<McpClient> {
   const transport = new StreamableHTTPClientTransport(
     new URL(url),
-    authorization ? { requestInit: { headers: { Authorization: authorization } } } : {},
+    typeof authorization === "string"
+      ? {
+          requestInit: {
+            headers: {
+              Authorization: authorization.startsWith("Bearer ")
+                ? authorization
+                : `Bearer ${authorization}`,
+            },
+          },
+        }
+      : { requestInit: authorization },
   );
   const rawClient = await experimental_createMCPClient({ transport });
   const boundCallTool: McpClient["callTool"] = Reflect.get(rawClient, "callTool").bind(rawClient);
@@ -248,7 +261,7 @@ async function createChildAgent(args?: Partial<StructuredContent>): Promise<stri
     title: "Parity child",
     provider: "claude/claude-test-model",
     initialPrompt: "say done and stop",
-    notifyOnFinish: false,
+    subscribe: false,
     ...args,
   });
   return str(payload.agentId);
@@ -352,10 +365,13 @@ describe("Suite A: Core Fixes", () => {
         childReachedGate = resolve;
       });
       const callerPrompts: string[] = [];
+      const childPrompts: string[] = [];
       const daemon = await createTestPaseoDaemon({
         agentClients: createTestAgentClients({
           onStartTurn(prompt, config) {
-            if (config.title === "Notification caller" && typeof prompt === "string")
+            if (typeof prompt === "string" && config.title === "Notification child")
+              childPrompts.push(prompt);
+            if (config.provider === "claude" && typeof prompt === "string")
               callerPrompts.push(prompt);
           },
           async beforeTurnComplete(prompt) {
@@ -379,6 +395,9 @@ describe("Suite A: Core Fixes", () => {
           title: "Notification caller",
           modeId: "bypassPermissions",
         });
+        const manager = daemon.daemon.agentManager;
+        await manager.setTitle(caller.id, "Renamed caller");
+        await manager.reloadAgentSession(caller.id);
         mcp = await createMcpClient(
           buildExpectedAgentMcpUrl({
             host: "127.0.0.1",
@@ -393,7 +412,7 @@ describe("Suite A: Core Fixes", () => {
           provider: "codex/gpt-5.4",
           title: "Notification child",
           initialPrompt: "Hold notification child",
-          notifyOnFinish: true,
+          subscribe: true,
           settings: { modeId: "full-access" },
         });
         const childId = str(created.agentId);
@@ -446,6 +465,9 @@ describe("Suite A: Core Fixes", () => {
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
         expect(callerPrompts).toHaveLength(notifications);
+        expect(parseAgentMessage(childPrompts[0])?.source).toMatchObject({
+          title: "Renamed caller",
+        });
       } finally {
         releaseChild();
         await mcp?.close();
@@ -513,7 +535,7 @@ describe("Suite A: Core Fixes", () => {
           title: "Watched child",
           provider: "codex/gpt-5.4",
           initialPrompt: "Hold this child turn",
-          notifyOnFinish: true,
+          subscribe: true,
           settings: { modeId: "full-access" },
         });
         const childId = str(created.agentId);
@@ -567,6 +589,47 @@ describe("Suite A: Core Fixes", () => {
     30000,
   );
 
+  test("finish notification reflects a local rename after reload", async () => {
+    const client = new DaemonClient({ url: `ws://127.0.0.1:${daemonHandle.port}/ws` });
+    await client.connect();
+    try {
+      const child = await client.createAgent({
+        provider: "claude",
+        cwd: parentAgentCwd,
+        title: "Original name",
+        modeId: "bypassPermissions",
+      });
+      await callToolStructured(agentScopedClient, "subscribe_agent", { agentId: child.id });
+      const manager = daemonHandle.daemon.agentManager;
+      await manager.setTitle(child.id, "Renamed child");
+      await manager.reloadAgentSession(child.id);
+      await callToolStructured(agentScopedClient, "send_agent_prompt", {
+        agentId: child.id,
+        prompt: "say done and stop",
+      });
+      const notification = await waitFor({
+        timeoutMs: 10000,
+        label: "finish after reload",
+        check: async () => {
+          for (const item of await manager.getTimeline(parentAgentId)) {
+            if (
+              item.type === "tool_call" &&
+              item.name === "agent_finished" &&
+              item.detail.type === "plain_text" &&
+              item.detail.text.includes(child.id)
+            )
+              return item.detail;
+          }
+          return null;
+        },
+      });
+      expect(notification.label).toBe("Renamed child");
+      expect(notification.text).toContain("(Renamed child) finished.");
+    } finally {
+      await client.close();
+    }
+  });
+
   test.each([
     { outcome: "finished", prompt: "say done and stop", status: "idle" },
     { outcome: "errored", prompt: "Emit a turn failure", status: "error" },
@@ -584,10 +647,12 @@ describe("Suite A: Core Fixes", () => {
           check: () =>
             daemonHandle.daemon.agentManager.getAgent(childId)?.lifecycle === "idle" ? true : null,
         });
+        await callToolStructured(agentScopedClient, "subscribe_agent", {
+          agentId: childId,
+        });
         await callToolStructured(agentScopedClient, "send_agent_prompt", {
           agentId: childId,
           prompt,
-          notifyOnFinish: true,
         });
         const notifications = await waitFor({
           timeoutMs: 10000,
@@ -677,11 +742,12 @@ describe("Suite A: Core Fixes", () => {
       );
       agentId = snapshot.id;
 
-      const expectedUrl = buildExpectedAgentMcpUrl({
-        host: listenTarget!.host,
-        port: listenTarget!.port,
-        agentId,
-      });
+      const expectedUrl = new URL(
+        "/_internal/mcp/agents",
+        `http://${formatHostForHttpUrl(listenTarget!.host)}:${listenTarget!.port}`,
+      ).toString();
+      const expectedToken = daemonHandle.daemon.agentManager.getAgentMcpToken(agentId);
+      expect(expectedToken).toBeTruthy();
 
       const launchConfig = launchConfigsByProvider.claude
         ?.toReversed()
@@ -690,6 +756,7 @@ describe("Suite A: Core Fixes", () => {
         amble: {
           type: "http",
           url: expectedUrl,
+          headers: { Authorization: `Bearer ${expectedToken!}` },
         },
       });
       expect(snapshot.config.mcpServers?.amble).toBeUndefined();
@@ -1179,7 +1246,7 @@ describe("Suite D: Provider Tools", () => {
     const cwdB = await makeCwd("list-models-b");
     const agentA = await createTopLevelAgent({ cwd: cwdA });
     const agentB = await createTopLevelAgent({ cwd: cwdB });
-    const localRequest = ownerRequest(daemonHandle.ownerEndpoint!);
+    const localRequest = `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`;
     const clientA = await createMcpClient(
       `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentA}`,
       localRequest,
@@ -1230,26 +1297,41 @@ describe("Suite E: Workspace Tools", () => {
         baseBranch: "main",
         branchName: `parity-archive-${force}`,
       });
+      const workspaceId = str(created.workspaceId);
       const cwd = str(created.cwd);
       const file = path.join(cwd, "untracked.txt");
       await writeFile(file, "keep this file");
 
-      const workspaceId = str(created.workspaceId);
-      const args = { workspaceId, ...(force ? { force } : {}) };
-
-      if (!force) {
-        // Amble refuses before any side effect (archive-safety.ts), so the workspace stays too.
-        await expectToolError(topLevelClient, "archive_workspace", args, /1 uncommitted changes/);
+      if (force) {
+        const result = await callToolStructured(topLevelClient, "archive_workspace", {
+          workspaceId,
+          force: true,
+        });
+        expect(result.removedDirectory).toBe(true);
+        await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+      } else {
+        const response = await topLevelClient.callTool({
+          name: "archive_workspace",
+          args: { workspaceId },
+        });
+        expect(response.isError).toBe(true);
+        const text = response.content
+          .filter((item): item is { type: "text"; text: string } => item.type === "text")
+          .map((item) => item.text)
+          .join("\n");
+        expect(text).toContain("1 file has uncommitted changes that will be deleted.");
+        expect(text).toContain("Nothing was changed.");
         await expect(readFile(file, "utf8")).resolves.toBe("keep this file");
         const remaining = await callToolStructured(topLevelClient, "list_workspaces", {});
-        expect(recordArr(remaining.workspaces)).toContainEqual(
-          expect.objectContaining({ workspaceId }),
+        expect(recordArr(remaining.workspaces).map((workspace) => workspace.workspaceId)).toContain(
+          workspaceId,
         );
-        return;
+        // Clean up so the worktree does not linger for later tests.
+        await callToolStructured(topLevelClient, "archive_workspace", {
+          workspaceId,
+          force: true,
+        });
       }
-      const result = await callToolStructured(topLevelClient, "archive_workspace", args);
-      expect(result.removedDirectory).toBe(true);
-      await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
 
@@ -1412,13 +1494,26 @@ describe("Suite E: Workspace Tools", () => {
       expect(recordArr(listedBefore.workspaces)).toContainEqual(
         expect.objectContaining({
           workspaceId,
-          title: "Metadata flow",
-          metadata: {
-            issues: ["https://github.com/getpaseo/paseo/issues/10"],
-            body: "Initial body",
-          },
+          name: "Metadata flow",
+          hasMetadata: true,
         }),
       );
+      const listedBeforeRow = recordArr(listedBefore.workspaces).find(
+        (entry) => entry.workspaceId === workspaceId,
+      );
+      expect(listedBeforeRow).not.toHaveProperty("metadata");
+
+      const inspectedBefore = await callToolStructured(topLevelClient, "inspect_workspace", {
+        workspaceId,
+      });
+      expect(inspectedBefore).toMatchObject({
+        workspaceId,
+        title: "Metadata flow",
+        metadata: {
+          issues: ["https://github.com/getpaseo/paseo/issues/10"],
+          body: "Initial body",
+        },
+      });
 
       const child = await callToolStructured(topLevelClient, "create_agent", {
         workspaceId,
@@ -1454,17 +1549,24 @@ describe("Suite E: Workspace Tools", () => {
         },
       });
 
+      const inspectedScoped = await callToolStructured(scoped, "inspect_workspace", {});
+      expect(inspectedScoped).toMatchObject({
+        workspaceId,
+        title: "Metadata flow",
+        metadata: {
+          issues: [
+            "https://github.com/getpaseo/paseo/issues/10",
+            "https://github.com/getpaseo/paseo/issues/20",
+          ],
+          notes: "Added second issue",
+        },
+      });
+
       const listedAfter = await callToolStructured(topLevelClient, "list_workspaces", {});
       expect(recordArr(listedAfter.workspaces)).toContainEqual(
         expect.objectContaining({
           workspaceId,
-          metadata: {
-            issues: [
-              "https://github.com/getpaseo/paseo/issues/10",
-              "https://github.com/getpaseo/paseo/issues/20",
-            ],
-            notes: "Added second issue",
-          },
+          hasMetadata: true,
         }),
       );
 
@@ -1517,7 +1619,7 @@ describe("Suite E: Workspace Tools", () => {
         title: "Inherited child",
         provider: "claude/claude-test-model",
         initialPrompt: "Say done.",
-        notifyOnFinish: false,
+        subscribe: false,
       });
       expect(background(str(inheritedChild.agentId))).toBe(true);
       const visibleChild = await callToolStructured(scoped, "create_agent", {
@@ -1526,7 +1628,7 @@ describe("Suite E: Workspace Tools", () => {
         title: "Visible child",
         provider: "claude/claude-test-model",
         initialPrompt: "Say done.",
-        notifyOnFinish: false,
+        subscribe: false,
         background: false,
       });
       expect(background(str(visibleChild.agentId))).toBe(false);
@@ -1576,7 +1678,7 @@ describe("Suite E: Workspace Tools", () => {
         provider: "codex/gpt-5.4",
         title: "Background child",
         initialPrompt: "say done and stop",
-        notifyOnFinish: true,
+        subscribe: true,
         background: true,
         settings: { modeId: "full-access" },
       });

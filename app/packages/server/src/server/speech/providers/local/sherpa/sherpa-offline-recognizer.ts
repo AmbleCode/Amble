@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import path from "node:path";
-import { existsSync } from "node:fs";
 import type pino from "pino";
 
 import {
@@ -8,6 +6,7 @@ import {
   isParakeetCatalogId,
   parakeetFiles,
 } from "./parakeet-model-admission.js";
+import { assertSherpaModelFileExists, joinSherpaModelPath } from "../worker-paths.js";
 import { engineFiles, type SttEngine } from "./model-catalog.js";
 import { loadSherpaOnnxNode } from "./sherpa-onnx-node-loader.js";
 
@@ -23,17 +22,13 @@ export interface SherpaOfflineRecognizerConfig {
   featureDim?: number;
   decodingMethod?: "greedy_search";
   maxActivePaths?: number;
-}
-
-function assertFileExists(filePath: string, label: string): void {
-  if (!existsSync(filePath)) {
-    throw new Error(`Missing ${label}: ${filePath}`);
-  }
+  loadNative?: () => Pick<ReturnType<typeof loadSherpaOnnxNode>, "OfflineRecognizer">;
+  fileExists?: (filePath: string) => boolean;
 }
 
 // Each engine family takes its own block under sherpa's model config.
 function buildModelConfig(modelDir: string, engine: SttEngine): Record<string, unknown> {
-  const file = (name: string) => path.join(modelDir, name);
+  const file = (name: string) => joinSherpaModelPath(modelDir, name);
   switch (engine.family) {
     case "transducer":
       return {
@@ -88,14 +83,18 @@ export class SherpaOfflineRecognizerEngine {
     });
 
     for (const name of engineFiles(config.engine)) {
-      assertFileExists(path.join(config.modelDir, name), `${config.engine.family} model file`);
+      assertSherpaModelFileExists(
+        joinSherpaModelPath(config.modelDir, name),
+        `${config.engine.family} model file`,
+        config.fileExists,
+      );
     }
 
     if (isParakeetCatalogId(config.catalogId)) {
       assertParakeetModelAdmission(parakeetFiles(config.modelDir), config.catalogId);
     }
 
-    const sherpa = loadSherpaOnnxNode();
+    const sherpa = (config.loadNative ?? loadSherpaOnnxNode)();
 
     const recognizerConfig = {
       featConfig: {
@@ -104,7 +103,7 @@ export class SherpaOfflineRecognizerEngine {
       },
       modelConfig: {
         ...buildModelConfig(config.modelDir, config.engine),
-        tokens: path.join(config.modelDir, config.engine.tokens),
+        tokens: joinSherpaModelPath(config.modelDir, config.engine.tokens),
         numThreads: config.numThreads ?? 1,
         provider: config.provider ?? "cpu",
         debug: config.debug ?? 0,

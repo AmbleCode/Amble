@@ -493,7 +493,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
       cwd: workspace.cwd,
       mode: resource.modeId,
       thinking: resource.thinkingOptionId,
-      notifyOnFinish: false,
+      subscribe: false,
       owner: parent ? parent.owner : undefined,
       callerAgentId: options.parentAgentId,
       modeActor,

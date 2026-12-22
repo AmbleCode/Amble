@@ -10,6 +10,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CreationService } from "../creation/index.js";
+import { FileObserver } from "../file-explorer/observer.js";
+import { ProjectConfigStore } from "../../utils/paseo-config-file.js";
 
 import {
   AGENT_PROVIDER_DEFINITIONS,
@@ -56,6 +58,8 @@ export function asAgentManager(stub: {
     // provider switch to reconcile before loading history.
     hasStoredHistory: async () => false,
     reconcilePendingProviderSwitch: async () => {},
+    getAgentWaitingOn: () => 0,
+    getAgentLocalWaitingOn: () => 0,
     ...stub,
   });
 }
@@ -379,13 +383,32 @@ export function createProviderSnapshot(
 }
 
 const creationDirectories: string[] = [];
+const projectConfigResources: Array<{
+  workspaceFileObserver: FileObserver;
+  projectConfigStore: ProjectConfigStore;
+}> = [];
 afterEach(async () => {
+  for (const resource of projectConfigResources.splice(0)) {
+    resource.projectConfigStore.dispose();
+    resource.workspaceFileObserver.dispose();
+  }
   await Promise.all(
     creationDirectories
       .splice(0)
       .map((directory) => rm(directory, { recursive: true, force: true })),
   );
 });
+
+export function createTestProjectConfigResources(): {
+  workspaceFileObserver: FileObserver;
+  projectConfigStore: ProjectConfigStore;
+} {
+  const workspaceFileObserver = new FileObserver();
+  const projectConfigStore = new ProjectConfigStore({ fileObserver: workspaceFileObserver });
+  const resource = { workspaceFileObserver, projectConfigStore };
+  projectConfigResources.push(resource);
+  return resource;
+}
 export function createTestCreationService(): SessionOptions["creationService"] {
   const directory = join(tmpdir(), `session-creation-${randomUUID()}`);
   creationDirectories.push(directory);

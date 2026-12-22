@@ -1,5 +1,9 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { isAgentMcpRequestAuthorized, isLocalSocketRequest } from "../../../server/auth.js";
+import {
+  extractHttpBearerToken,
+  isAgentMcpRequestAuthorized,
+  isLocalSocketRequest,
+} from "../../../server/auth.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
 
@@ -26,6 +30,9 @@ export interface AgentMcpAuthDeps {
   /** This computer's local credential, accepted as owner proof on an unscoped URL. */
   localCredential?(): string | null;
   agentExists(agentId: string): boolean;
+  /** The agent a per-agent token was issued to. */
+  resolveAgentToken?(token: string): string | null;
+  isAgentActive?(agentId: string): boolean;
   budget: HttpResourceBudget;
   onError(err: unknown): void;
 }
@@ -44,7 +51,30 @@ export function resolveMcpCaller(raw: Request["query"][string]): string | undefi
  * caller-scoped URL accepts only the capability derived for that exact, existing agent.
  */
 export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHandler {
+  /** A per-agent token binds its caller. No transport, the owner pipe included, is an identity. */
+  const authorizeByIdentity = (req: Request, res: Response): boolean | null => {
+    const header = req.header("authorization");
+    if (!header) return null;
+    const token = extractHttpBearerToken(header);
+    const boundAgentId = token ? (deps.resolveAgentToken?.(token) ?? null) : null;
+    if (boundAgentId === null) return null;
+    if (
+      Object.hasOwn(req.query, "callerAgentId") &&
+      resolveMcpCaller(req.query.callerAgentId) !== boundAgentId
+    ) {
+      res.status(403).json({ error: "callerAgentId does not match token" });
+      return false;
+    }
+    if (deps.isAgentActive?.(boundAgentId) !== true) {
+      res.status(401).json({ error: "Unauthorized" });
+      return false;
+    }
+    return true;
+  };
+
   const authorize = async (req: Request, res: Response): Promise<boolean> => {
+    const identified = authorizeByIdentity(req, res);
+    if (identified !== null) return identified;
     const password = deps.getPasswordHash();
     const release = password ? deps.budget.acquireAuthentication(req, res) : () => {};
     if (!release) return false;

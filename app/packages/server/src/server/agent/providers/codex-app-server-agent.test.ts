@@ -665,7 +665,6 @@ import {
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { asInternals as castInternals, createStub } from "../../test-utils/class-mocks.js";
 import { AgentManager } from "../agent-manager.js";
-import { deriveAgentMcpCapability } from "../runtime-mcp-config.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
@@ -11079,7 +11078,6 @@ describe("Codex app-server provider", () => {
 
   test("real manager registers a retained MCP caller before native resume and hydrates its history", async () => {
     const agentId = "00000000-0000-4000-8000-000000000002";
-    const token = deriveAgentMcpCapability("manager-run-fixture", agentId);
     let manager: AgentManager;
     let loaded = false;
     const appServer = createFakeCodexAppServer({
@@ -11110,7 +11108,9 @@ describe("Codex app-server provider", () => {
           !(await isAgentMcpRequestAuthorized({
             password: undefined,
             capabilityToken: null,
-            scopedCapabilityToken: manager.getAgent(agentId) ? token : null,
+            scopedCapabilityToken: manager.getAgent(agentId)
+              ? manager.getAgentMcpToken(agentId)
+              : null,
             authorizationHeader: params.config["mcp_servers.amble"]?.http_headers.Authorization,
           }))
         )
@@ -11125,7 +11125,6 @@ describe("Codex app-server provider", () => {
       clients: { codex: provider },
       logger: createTestLogger(),
       mcpBaseUrl: "http://127.0.0.1:1234/_internal/mcp/agents",
-      mcpAuthToken: "manager-run-fixture",
     });
     try {
       const agent = await manager.resumeAgentFromPersistence(

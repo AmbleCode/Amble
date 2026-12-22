@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile, rm, mkdir, rename } from "node:fs/promises";
 import { join } from "node:path";
@@ -1405,6 +1406,7 @@ test.skipIf(process.platform !== "linux")(
           args: ["cat-file", "--batch-check=%(objectname)"],
           cwd: join(fixture.cwd, ".git"),
           priority: "background",
+          provenance: "diff-metadata-poll",
         },
       ]);
       await selected.release();

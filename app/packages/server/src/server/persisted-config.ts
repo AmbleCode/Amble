@@ -2,7 +2,6 @@
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
 import { readFile } from "node:fs/promises";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
@@ -10,9 +9,14 @@ import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
 import { OrchestrationConfigPatchSchema } from "@getpaseo/protocol/orchestration-config";
 import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
+import {
+  DEFAULT_DAEMON_LISTEN,
+  getDaemonConfigPath,
+  parseConfigText,
+} from "./daemon-config-layout.js";
 
+import { BUNDLED_FORMER_ACP_PROVIDERS } from "./agent/former-acp-providers.js";
 import {
   AgentProviderRuntimeSettingsMapSchema,
   migrateProviderSettings,
@@ -353,27 +357,18 @@ function normalizeLegacyExtends(entry: unknown): unknown {
   return normalized === extendsValue ? withParams : { ...withParams, extends: normalized };
 }
 
-// Catalog providers that moved from `extends: "acp"` to a bundled plugin with the same ID.
-const BUNDLED_FORMER_ACP_PROVIDERS = [
-  // COMPAT(gooseProvider): added in v0.17.0, remove after 2027-05-20 once legacy configs have migrated.
-  "goose",
-  // COMPAT(hermesProvider): added in v0.17.4, remove after 2027-05-23 once legacy configs have migrated.
-  "hermes",
-] as const;
-
 function normalizeAgentProviders(value: unknown): unknown {
   if (!isConfigRecord(value)) return value;
 
   let rawProviders: Record<string, unknown> = { ...value };
-  for (const providerId of BUNDLED_FORMER_ACP_PROVIDERS) {
+  for (const { id: providerId, defaultCommand } of BUNDLED_FORMER_ACP_PROVIDERS) {
     const entry = configRecord(rawProviders[providerId]);
     if (entry?.extends !== "acp") continue;
     const { extends: _base, description: _description, command, ...overrides } = entry;
     const usesDefaultCommand =
       Array.isArray(command) &&
-      command.length === 2 &&
-      command[0] === providerId &&
-      command[1] === "acp";
+      command.length === defaultCommand.length &&
+      command.every((arg, index) => arg === defaultCommand[index]);
     rawProviders[providerId] = {
       ...overrides,
       ...(command !== undefined && !usesDefaultCommand ? { command } : {}),
@@ -601,28 +596,18 @@ export const PersistedConfigSchema = z
           })
           .strict()
           .optional(),
-        // COMPAT(serviceProxyRemoved): added in v0.19.0, remove after 2027-06-01.
-        // Parsed and ignored so existing config.json files do not fail strict validation on boot.
         serviceProxy: z
           .object({
-            enabled: z
-              .boolean()
-              .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
-            listen: z
-              .string()
-              .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
+            enabled: z.boolean().optional().describe("Whether the local service proxy listens."),
+            listen: z.string().optional().describe("Address the service proxy listens on."),
             publicBaseUrl: z
               .url()
               .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
+              .describe("Base URL under which proxied services are published."),
           })
           .strict()
           .optional()
-          .describe(
-            "Deprecated and ignored. Removed in favor of tunnel providers such as Cloudflare Tunnel and Tailscale Funnel.",
-          ),
+          .describe("Local service proxy for workspace services."),
         // Absent means on (see daemon-config-store HOST_PREFERENCE_DEFAULTS).
         autoUpdateProviderClis: z.boolean().optional(),
         autoContextHandoff: z.boolean().optional(),
@@ -768,11 +753,10 @@ export type PersistedConfig = Omit<PersistedConfigSchemaOutput, "agents"> & {
   };
 };
 
-const CONFIG_FILENAME = "config.json";
 const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   version: 1,
   daemon: {
-    listen: `127.0.0.1:${DEFAULT_DAEMON_PORT}`,
+    listen: DEFAULT_DAEMON_LISTEN,
     cors: {
       allowedOrigins: ["https://app.amblecode.com", "https://app.lyrestudio.net"],
     },
@@ -803,7 +787,7 @@ interface LoggerLike {
 }
 
 export function getConfigPath(paseoHome: string): string {
-  return path.join(paseoHome, CONFIG_FILENAME);
+  return getDaemonConfigPath(paseoHome);
 }
 
 function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
@@ -935,7 +919,7 @@ export function loadPersistedConfig(
     });
   }
 
-  const config = parseConfigFile(configPath, raw, log);
+  const config = parsePersistedConfigFile(configPath, raw, log);
   log?.info(`Loaded from ${configPath}`);
   return config;
 }
@@ -969,7 +953,7 @@ export async function loadPersistedConfigAsync(
       );
     }
   }
-  const config = parseConfigFile(configPath, raw, log);
+  const config = parsePersistedConfigFile(configPath, raw, log);
   log?.info(`Loaded from ${configPath}`);
   return config;
 }
@@ -988,10 +972,14 @@ export function readPersistedConfig(
       return options.defaultsIfMissing ? structuredClone(DEFAULT_PERSISTED_CONFIG) : {};
     throw error;
   }
-  return parseConfigFile(configPath, raw);
+  return parsePersistedConfigFile(configPath, raw);
 }
 
-function parseConfigFile(configPath: string, raw: string, logger?: LoggerLike): PersistedConfig {
+export function parsePersistedConfigFile(
+  configPath: string,
+  raw: string,
+  logger?: LoggerLike,
+): PersistedConfig {
   let parsed: unknown;
   try {
     parsed = parseConfigText(raw);
@@ -1010,11 +998,6 @@ function parseConfigFile(configPath: string, raw: string, logger?: LoggerLike): 
     throw new Error(`[Config] Invalid config in ${configPath}:\n${issues}`);
   }
   return result.data as PersistedConfig;
-}
-
-/** Editors such as Windows Notepad save UTF-8 with a byte order mark, which JSON.parse rejects. */
-function parseConfigText(raw: string): unknown {
-  return JSON.parse(raw.replace(/^\uFEFF/, ""));
 }
 
 function configPathParts(field: string): string[] {

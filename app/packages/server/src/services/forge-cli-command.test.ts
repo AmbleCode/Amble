@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -471,14 +472,23 @@ describe("createCachedCliPathResolver", () => {
     expect(calls).toBe(1);
   });
 
-  it("retries on the next call after a miss instead of caching null forever", async () => {
+  it("caches a miss briefly within negative TTL and retries once expired instead of caching null forever", async () => {
     let calls = 0;
-    const resolveCliPath = createCachedCliPathResolver(async () => {
-      calls += 1;
-      return calls === 1 ? null : "/usr/bin/forge-cli";
-    });
+    let nowMs = 1_000;
+    const resolveCliPath = createCachedCliPathResolver(
+      async () => {
+        calls += 1;
+        return calls === 1 ? null : "/usr/bin/forge-cli";
+      },
+      { negativeTtlMs: 15_000, now: () => nowMs },
+    );
 
     await expect(resolveCliPath()).resolves.toBeNull();
+    nowMs += 10_000;
+    await expect(resolveCliPath()).resolves.toBeNull();
+    expect(calls).toBe(1);
+
+    nowMs += 5_000;
     await expect(resolveCliPath()).resolves.toBe("/usr/bin/forge-cli");
     expect(calls).toBe(2);
   });

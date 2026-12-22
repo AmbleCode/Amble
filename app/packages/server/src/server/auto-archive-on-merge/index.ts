@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolve } from "node:path";
 import { LRUCache } from "lru-cache";
 import type { Logger } from "pino";
@@ -65,6 +66,7 @@ export function setupAutoArchiveOnMerge(
         freshSnapshot = await options.workspaceGitService.getSnapshot(snapshot.cwd, {
           force: true,
           afterInFlight: true,
+          includeForge: true,
           reason: "auto-archive-on-merge",
         });
       } catch (error) {

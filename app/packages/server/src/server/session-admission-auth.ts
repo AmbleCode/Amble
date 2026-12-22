@@ -12,18 +12,25 @@ type AdmissionResolution = { admission: SessionAdmission } | { rejection: Admiss
 export async function resolveSessionAdmission(input: {
   credential: WSHelloMessage["auth"];
   passwordHash: string | undefined;
-  localCredential: string | null;
-  allowLocalCredential: boolean;
+  /** The file credential of this computer. */
+  localCredential?: string | null;
+  allowLocalCredential?: boolean;
+  /** Set for the owner pipe: a missing password admits nobody without a credential. */
+  requireCredential?: boolean;
   verifyPassword?: (candidate: string) => Promise<{ ok: boolean; throttled: boolean }>;
 }): Promise<AdmissionResolution> {
   const { credential, passwordHash, localCredential, allowLocalCredential, verifyPassword } = input;
   // Check localCredential before returning early on !passwordHash so local desktop
   // and CLI sessions connected before a password exists carry authMethod: "local_credential".
   if (credential?.kind === "localCredential") {
-    if (!allowLocalCredential) {
+    if (allowLocalCredential === false) {
       return { rejection: "incorrect_password" };
     }
-    if (localCredential && matchesLocalCredential(localCredential, credential.token)) {
+    if (
+      allowLocalCredential &&
+      localCredential &&
+      matchesLocalCredential(localCredential, credential.token)
+    ) {
       return {
         admission: {
           principalId: "owner",
@@ -37,6 +44,9 @@ export async function resolveSessionAdmission(input: {
     }
   }
   if (!passwordHash) {
+    if (input.requireCredential) {
+      return { rejection: credential ? "incorrect_password" : "password_required" };
+    }
     return {
       admission: {
         principalId: "owner",

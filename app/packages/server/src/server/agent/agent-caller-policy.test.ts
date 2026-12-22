@@ -304,13 +304,21 @@ async function createHarness(
       callerAgentId,
       serverId: extra?.serverId,
       scheduleService: extra?.scheduleService,
-      finishSubscriptions: () =>
+      agentSubscriptions: () =>
         ({
-          register: async () => ({
-            accept: () => {},
-            reject: async () => {},
-            followDispatch: () => {},
+          subscribe: async () => ({
+            id: "sub-1",
+            subscriberAgentId: callerAgentId ?? "caller",
+            targetAgentId: "child",
+            targetServerId: null,
+            boundToParent: true,
+            lastNotifiedTurnId: null,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
           }),
+          unsubscribe: async () => true,
+          isSubscribed: () => false,
+          listBySubscriber: async () => [],
         }) as never,
       ensureWorkspaceForCreate: async () => "wks_created",
       logger,
@@ -349,7 +357,7 @@ describe("agent MCP caller authorization policy", () => {
         provider: "claude/sonnet",
         title: "Worker",
         initialPrompt: "Build",
-        notifyOnFinish: false,
+        subscribe: false,
       });
     turn.mockReturnValue(null);
     await expect(create()).resolves.toMatchObject({
@@ -389,7 +397,7 @@ describe("agent MCP caller authorization policy", () => {
         provider: "claude/sonnet",
         title: "Worker",
         initialPrompt: "Build",
-        notifyOnFinish: false,
+        subscribe: false,
         settings: { modeId: "bypassPermissions" },
       }),
     ).resolves.toMatchObject({
@@ -417,7 +425,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "claude/sonnet",
       title: "Claude worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const claudeId = (claudeWorker.structuredContent as { agentId: string }).agentId;
     expect(h.agentManager.getAgent(claudeId)?.currentModeId).toBe("bypassPermissions");
@@ -426,7 +434,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "opencode/model",
       title: "OpenCode worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const openCodeId = (openCodeWorker.structuredContent as { agentId: string }).agentId;
     const openCodeAgent = h.agentManager.getAgent(openCodeId);
@@ -437,7 +445,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "codex/gpt-5.4",
       title: "Codex worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const codexId = (codexWorker.structuredContent as { agentId: string }).agentId;
     const codexAgent = h.agentManager.getAgent(codexId);

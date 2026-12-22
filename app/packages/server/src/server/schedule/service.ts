@@ -179,6 +179,23 @@ function isOneShotCadence(cadence: StoredSchedule["cadence"]): boolean {
   return cadence.type === "at" || cadence.type === "atReset";
 }
 
+function nextRunAfterSlot(
+  schedule: StoredSchedule,
+  scheduledFor: string | undefined,
+  now: Date,
+): string | null {
+  // A final slot has no successor until its run limit is raised or cleared.
+  let next: Date;
+  if (schedule.nextRunAt) {
+    next = new Date(schedule.nextRunAt);
+  } else if (scheduledFor) {
+    next = computeNextRunAt(schedule.cadence, new Date(scheduledFor));
+  } else {
+    return null;
+  }
+  return advanceNextRunAtPast(schedule.cadence, next, now).toISOString();
+}
+
 function trimOptionalName(value: string | null | undefined): string | null {
   if (typeof value !== "string") {
     return null;
@@ -210,7 +227,7 @@ function scheduleRunOptions(schedule: StoredSchedule): AgentRunOptions | undefin
   return schedule.taskMode === undefined ? undefined : { taskMode: schedule.taskMode };
 }
 
-export function applyNewAgentConfig(
+function applyNewAgentConfig(
   target: Extract<ScheduleTarget, { type: "new-agent" }>,
   patch: UpdateScheduleNewAgentConfig,
 ): Extract<ScheduleTarget, { type: "new-agent" }> {
@@ -574,6 +591,14 @@ function nextRunAtAfterFire(
   ).toISOString();
 }
 
+function createDispatchReadiness() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((ready) => {
+    resolve = ready;
+  });
+  return { promise, resolve };
+}
+
 export class ScheduleService {
   private readonly botsCoordinator: ScheduleBotsCoordinator;
 
@@ -701,6 +726,9 @@ export class ScheduleService {
   /** The scheduled run an agent is currently executing, for pushing its outcome. */
   private readonly scheduledPushTargets = new Map<string, { scheduleId: string; runId: string }>();
   private recovering = false;
+  private recovery: Promise<void> | null = null;
+  private dispatchReady: ReturnType<typeof createDispatchReadiness> | null = null;
+  private stopped = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(options: ScheduleServiceOptions) {
@@ -737,8 +765,20 @@ export class ScheduleService {
     });
   }
 
-  async start(): Promise<void> {
-    if (this.tickTimer) return;
+  recover(): Promise<void> {
+    this.stopped = false;
+    const ready = (this.dispatchReady ??= createDispatchReadiness());
+    return (this.recovery ??= this.recoverSchedules().catch((error) => {
+      if (this.dispatchReady === ready) {
+        this.recovery = null;
+        this.dispatchReady = null;
+        ready.resolve();
+      }
+      throw error;
+    }));
+  }
+
+  private async recoverSchedules(): Promise<void> {
     this.recovering = true;
     try {
       await this.recoverInterruptedRuns();
@@ -749,7 +789,6 @@ export class ScheduleService {
     // Legacy records have no creator provenance. Report counts only; never guess that an
     // unbounded schedule was owner-approved or silently rewrite the owner's saved work.
     const schedules = await this.store.list();
-    if (this.tickTimer) return;
     const unbounded = schedules.filter(
       (schedule) =>
         schedule.status === "active" &&
@@ -764,6 +803,14 @@ export class ScheduleService {
     for (const schedule of schedules) {
       this.syncHeartbeat(schedule, "write");
     }
+  }
+
+  async start(): Promise<void> {
+    const recovery = this.recover();
+    await recovery;
+    if (this.tickTimer || this.recovery !== recovery) {
+      return;
+    }
     const timer = setInterval(() => {
       void this.tick().catch((error) => {
         this.logger.error({ err: error }, "Failed to process schedule tick");
@@ -771,12 +818,17 @@ export class ScheduleService {
     }, SCHEDULE_TICK_INTERVAL_MS);
     (timer as unknown as { unref?: () => void }).unref?.();
     this.tickTimer = timer;
+    this.dispatchReady?.resolve();
   }
 
   async stop(): Promise<void> {
     // Invalidate also reservations still awaiting persistence or initialization.
     // This changes cancellation observation only, never the provider's lifecycle.
     this.cancellationActivity = {};
+    this.stopped = true;
+    this.recovery = null;
+    this.dispatchReady?.resolve();
+    this.dispatchReady = null;
     if (this.tickTimer) {
       clearInterval(this.tickTimer);
       this.tickTimer = null;
@@ -1292,6 +1344,17 @@ export class ScheduleService {
     /** True only when the owner asked for this run themselves. Approves outside chained input. */
     ownerApproved = false,
   ): Promise<StoredSchedule> {
+    // A request that arrives during startup waits for dispatch to open. A service that was
+    // never started dispatches manual runs directly; a stopped one dispatches nothing.
+    const ready = this.dispatchReady;
+    if (ready) {
+      await ready.promise;
+      if (!this.tickTimer || this.dispatchReady !== ready) {
+        throw new Error("Schedule service stopped before dispatch");
+      }
+    } else if (this.stopped) {
+      throw new Error("Schedule service stopped before dispatch");
+    }
     this.botsCoordinator.assertMutable(id);
     const schedule = await this.inspect(id);
     const now = this.now();
@@ -1326,7 +1389,7 @@ export class ScheduleService {
 
   async tick(): Promise<void> {
     const now = this.now();
-    const schedules = await this.store.list();
+    const schedules = await this.store.listActive();
     await this.botsCoordinator.tick(now);
     for (const listed of schedules) {
       let schedule = listed;
@@ -1609,20 +1672,16 @@ export class ScheduleService {
         return completeSchedule(updated, now);
       }
 
-      if (
-        !isOneShotCadence(updated.cadence) &&
-        updated.status === "active" &&
-        updated.nextRunAt &&
-        !isUnstartedSingleRunForExistingAgent(updated) &&
-        new Date(updated.nextRunAt).getTime() <= now.getTime() &&
-        (await this.botsCoordinator.allowsBotDispatch(updated))
-      ) {
-        let nextRunAt = computeNextRunAt(updated.cadence, new Date(updated.nextRunAt));
-        while (nextRunAt.getTime() <= now.getTime()) {
-          nextRunAt = computeNextRunAt(updated.cadence, nextRunAt);
+      if (updated.status === "active" && !isUnstartedSingleRunForExistingAgent(updated)) {
+        const nextRunAt = nextRunAfterSlot(updated, updated.runs.at(-1)?.scheduledFor, now);
+        if (
+          nextRunAt &&
+          nextRunAt !== updated.nextRunAt &&
+          (await this.botsCoordinator.allowsBotDispatch(updated))
+        ) {
+          updated.nextRunAt = nextRunAt;
+          dirty = true;
         }
-        updated = { ...updated, nextRunAt: nextRunAt.toISOString() };
-        dirty = true;
       }
 
       if (dirty) {
@@ -1960,16 +2019,11 @@ ${options.eventContext}`,
           nextRunAt: null,
         };
       } else {
-        // A final slot has no successor until its run limit is raised or cleared.
         // Every runner invocation has a recorded run with this id.
         const finishedRun = completedRuns.find((run) => run.id === params.runId)!;
-        const nextRunAt = updated.nextRunAt
-          ? new Date(updated.nextRunAt)
-          : computeNextRunAt(updated.cadence, new Date(finishedRun.scheduledFor));
-        // Move an overdue cursor past a long run without advancing a future one twice.
         updated = {
           ...updated,
-          nextRunAt: advanceNextRunAtPast(updated.cadence, nextRunAt, now).toISOString(),
+          nextRunAt: nextRunAfterSlot(updated, finishedRun.scheduledFor, now),
         };
       }
 
@@ -2362,7 +2416,7 @@ ${options.eventContext}`,
         // Unattended (no one to approve) only when the creator could have granted that itself.
         unattended: config.modeCeiling === undefined || config.modeCeiling <= 1,
         promptFailure: "return-error",
-        notifyOnFinish: false,
+        subscribe: false,
       });
       const agent = created.snapshot;
       agentId = agent.id;

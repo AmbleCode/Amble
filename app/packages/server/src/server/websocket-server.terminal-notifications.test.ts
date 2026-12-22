@@ -59,6 +59,7 @@ vi.mock("./session.js", () => ({
   },
 }));
 
+import { createTestProjectConfigResources } from "./test-utils/session-stubs.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 
 class RecordingPushNotificationSender implements PushNotificationSender {
@@ -141,6 +142,8 @@ function createServer(
     setAgentAttentionCallback: vi.fn(),
     subscribe: vi.fn(() => () => {}),
     onStop: () => () => {},
+    setQueuedFollowUpHook: vi.fn(),
+    releasePendingTurnClaim: vi.fn(),
     getAgent: vi.fn(() => null),
     getLastAssistantMessage: vi.fn(async () => null),
     getMetricsSnapshot: vi.fn(() => ({
@@ -168,7 +171,7 @@ function createServer(
     "/tmp/paseo-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
-    { allowedOrigins: new Set() },
+    { allowedOrigins: new Set(), ...createTestProjectConfigResources() },
     createWorkspaceAutoNameStub(),
     createWorkspaceRuntimeStore(),
     undefined,
