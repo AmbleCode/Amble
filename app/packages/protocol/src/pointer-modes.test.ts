@@ -28,7 +28,7 @@ describe("relative pointer event", () => {
     ).toBe(true);
   });
 
-  test("refuses out-of-range, fractional, non-numeric and unknown fields", () => {
+  test("refuses out-of-range, fractional, non-numeric values", () => {
     for (const bad of [
       { kind: "pointer-relative", dx: POINTER_RELATIVE_MAX_DELTA + 1, dy: 0 },
       { kind: "pointer-relative", dx: 0, dy: -POINTER_RELATIVE_MAX_DELTA - 1 },
@@ -37,9 +37,16 @@ describe("relative pointer event", () => {
       { kind: "pointer-relative", dx: "1", dy: 0 },
       { kind: "pointer-relative", dx: 0 },
       { kind: "pointer-relative", dx: 0, dy: 0, button: "back" },
-      { kind: "pointer-relative", dx: 0, dy: 0, x: 1 },
     ])
       expect(accepts(bad)).toBe(false);
+  });
+});
+
+describe("newer peers", () => {
+  test("a field this version does not know is dropped, not refused", () => {
+    const parsed = StreamInputEventSchema.parse({ kind: "pointer-relative", dx: 1, dy: 2, x: 9 });
+    expect(parsed).toEqual({ kind: "pointer-relative", dx: 1, dy: 2 });
+    expect(accepts({ kind: "touch", phase: "down", id: 0, x: 1, y: 1, space: "normalized", tiltX: 1 })).toBe(true);
   });
 });
 
@@ -73,7 +80,6 @@ describe("pen event", () => {
       { ...pen, tiltX: 91 },
       { ...pen, tiltY: -91 },
       { ...pen, barrel: "yes" },
-      { ...pen, extra: true },
     ])
       expect(accepts(bad)).toBe(false);
   });
@@ -88,7 +94,7 @@ describe("touch event", () => {
     expect(accepts({ ...touch, id: TOUCH_MAX_CONTACTS - 1, pressure: 512 })).toBe(true);
   });
 
-  test("refuses a tenth contact id, a bad phase, screen space and unknown fields", () => {
+  test("refuses a tenth contact id, a bad phase, and screen space", () => {
     for (const bad of [
       { ...touch, id: TOUCH_MAX_CONTACTS },
       { ...touch, id: -1 },
@@ -96,7 +102,6 @@ describe("touch event", () => {
       { ...touch, phase: "hover" },
       { ...touch, space: "screen" },
       { ...touch, pressure: 2000 },
-      { ...touch, tiltX: 1 },
     ])
       expect(accepts(bad)).toBe(false);
   });

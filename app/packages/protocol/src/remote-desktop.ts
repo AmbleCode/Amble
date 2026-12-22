@@ -274,8 +274,7 @@ export const StreamInputEventSchema = z.discriminatedUnion("kind", [
       dy: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
       button: z.enum(["left", "middle", "right"]).optional(),
       down: z.boolean().optional(),
-    })
-    .strict(),
+    }),
   /** COMPAT(pointerModes): one pen sample. Always normalized, as pen input never targets one app window. */
   z
     .object({
@@ -289,8 +288,7 @@ export const StreamInputEventSchema = z.discriminatedUnion("kind", [
       tiltY: z.number().int().min(-90).max(90).optional(),
       barrel: z.boolean().optional(),
       eraser: z.boolean().optional(),
-    })
-    .strict(),
+    }),
   /** COMPAT(pointerModes): one touch contact sample. `id` is the viewer's contact slot, 0..9. */
   z
     .object({
@@ -305,8 +303,7 @@ export const StreamInputEventSchema = z.discriminatedUnion("kind", [
       y: z.number().int().min(0).max(16384),
       space: z.literal("normalized"),
       pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
-    })
-    .strict(),
+    }),
 ]);
 export type StreamInputEvent = z.infer<typeof StreamInputEventSchema>;
 
