@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fork, type ForkOptions } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -22,6 +22,7 @@ import {
 import { PluginRuntime, spawnPluginChild } from "./runtime.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import type { PluginSessionSocket } from "./session-socket.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -30,7 +31,7 @@ function hasCompletedAgentTurn(events: readonly AgentStreamEvent[]): boolean {
 }
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+  const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
   temporaryDirectories.push(directory);
   await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }), "utf8");
   await writeFile(path.join(directory, "index.server.ts"), source, "utf8");
@@ -372,12 +373,12 @@ interface AntigravityDaemonHarness {
 async function startAntigravityOnDaemon(options: {
   hook?: (appDataDir: string) => LateTranscriptWrites;
 }): Promise<{ harness: AntigravityDaemonHarness }> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-daemon-"));
+  const directory = await createTempDir("paseo-antigravity-daemon-", { cleanup: "manual" });
   let runtime: PluginRuntime | undefined;
   // The plugin and its transcript readers must be gone before their directory is removed.
   onTestFinished(async () => {
     await runtime?.stopAll();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const appDataDir = path.join(directory, "agy-data");
   const executable = await writeFakeAgy(directory);
@@ -2017,7 +2018,7 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("explains that an index.ts plugin was made for an older foundation version", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "legacy" })),
@@ -2031,7 +2032,7 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads a client-only plugin without spawning a subprocess", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "theme" })),
@@ -2082,7 +2083,7 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads separate entries, exposes the client bundle, and invokes the server RPC", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await mkdir(path.join(directory, "shared"));
     await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "hello" }));
@@ -2163,7 +2164,7 @@ export default function contribute(server: any) {
   });
 
   it("keeps client and server modules in their target runtime", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -2248,7 +2249,7 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
   });
 
   it("rejects server imports from client-only modules", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -2292,7 +2293,7 @@ export function Surface() { return readSecret(); }`,
   });
 
   it("rejects client imports from server-only modules", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -2717,7 +2718,7 @@ const exampleDaemonVersions: Record<string, string> = {
 };
 
 it.each(examples)("builds and loads the %s plugin example", async (example) => {
-  const settingsDirectory = await mkdtemp(path.join(tmpdir(), "paseo-example-settings-"));
+  const settingsDirectory = await createTempDir("paseo-example-settings-", { cleanup: "manual" });
   temporaryDirectories.push(settingsDirectory);
   const runtime = createTestRuntime(
     { settingsDirectory },

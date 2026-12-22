@@ -1,15 +1,15 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { defineSettings } from "@getpaseo/plugin";
 import type { PluginSettingsState } from "@getpaseo/plugin/server";
 import { z } from "zod";
 import { PluginSettingsStore } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 const definition = defineSettings({
   id: "display",
@@ -25,7 +25,7 @@ function mutateNotification(state: DisplaySettingsState): void {
   if (state.status === "ready") state.values.count = 99;
 }
 async function setup() {
-  const directory = await mkdtemp(path.join(tmpdir(), "plugin-settings-"));
+  const directory = await createTempDir("plugin-settings-", { cleanup: "manual" });
   roots.push(directory);
   const changes: string[] = [];
   const store = new PluginSettingsStore(directory, (id) => changes.push(id));

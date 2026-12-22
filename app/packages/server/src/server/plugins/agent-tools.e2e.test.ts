@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -24,6 +23,7 @@ import type {
   AgentSessionConfig,
   AgentPromptInput,
 } from "../agent/agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function recordingProvider(native: boolean, callbacks: TestAgentClientOptions = {}) {
   const launches: { config: AgentSessionConfig; context?: AgentLaunchContext }[] = [];
@@ -99,7 +99,7 @@ async function setup(
   policy?: { enabled?: boolean; disabledTools?: string[] },
   providerOptions?: TestAgentClientOptions,
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agent-tools-"));
+  const directory = await createTempDir("paseo-agent-tools-", { cleanup: "manual" });
   const recorder = recordingProvider(native, providerOptions);
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.14.0-beta.1",
@@ -130,7 +130,7 @@ async function setup(
   } catch (error) {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
     throw error;
   }
   return {
@@ -167,7 +167,7 @@ async function setup(
       await Promise.all(mcps.map((mcp) => mcp.close()));
       await client.close();
       await daemon.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     },
   };
 }
@@ -516,7 +516,7 @@ test("reloading a plugin retires its old attachments, and both the agent MCP and
 }, 60_000);
 
 test("built-in plugins attach and execute tools while configured plugins are disabled", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-builtin-tools-"));
+  const root = await createTempDir("paseo-builtin-tools-", { cleanup: "manual" });
   const directory = path.join(root, "builtin-tools");
   await mkdir(directory);
   await writeFile(
@@ -547,7 +547,7 @@ test("built-in plugins attach and execute tools while configured plugins are dis
     });
   } finally {
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -823,7 +823,7 @@ export default function contribute(server) {
 `;
 
 test("a reopen that a broken plugin fails keeps the running session's plugin tools, and fixing the plugin restores its own", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-breakable-"));
+  const scratch = await createTempDir("paseo-breakable-", { cleanup: "manual" });
   const arm = path.join(scratch, "arm");
   const h = await setup(false, openCounterSource);
   try {
@@ -851,7 +851,7 @@ test("a reopen that a broken plugin fails keeps the running session's plugin too
     expect(h.launches).toHaveLength(1);
   } finally {
     await h.close();
-    await rm(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 60_000);
 
@@ -1052,7 +1052,7 @@ export default function contribute(server) {
 `;
 
 test("a refresh that reruns a plugin lets that plugin's running tool call finish", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-running-call-"));
+  const scratch = await createTempDir("paseo-running-call-", { cleanup: "manual" });
   const entered = path.join(scratch, "entered");
   const gate = path.join(scratch, "gate");
   const h = await setup(false, openCounterSource);
@@ -1071,7 +1071,7 @@ test("a refresh that reruns a plugin lets that plugin's running tool call finish
     expect(await running).toMatchObject({ content: [{ type: "text", text: "red" }] });
   } finally {
     await h.close();
-    await rm(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 60_000);
 
@@ -1089,7 +1089,7 @@ if (existsSync(${JSON.stringify(arm)})) {
   );
 
 test("an idle prompt during a plugin restart keeps the agent's session, with its subagents running", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-restart-gap-"));
+  const scratch = await createTempDir("paseo-restart-gap-", { cleanup: "manual" });
   const arm = path.join(scratch, "arm");
   const entered = path.join(scratch, "entered");
   const gate = path.join(scratch, "gate");
@@ -1113,7 +1113,7 @@ test("an idle prompt during a plugin restart keeps the agent's session, with its
     ).toMatchObject({ content: [{ type: "text", text: "1" }] });
   } finally {
     await h.close();
-    await rm(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 60_000);
 
@@ -1242,7 +1242,7 @@ const failingReplaySource = (arm: string, opens: string) =>
     );
 
 test("a failed tool replay is not repeated for the same plugin instance, and the next restart replays again", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-replay-arm-"));
+  const scratch = await createTempDir("paseo-replay-arm-", { cleanup: "manual" });
   const arm = path.join(scratch, "arm");
   const opens = path.join(scratch, "opens");
   const openCount = async () => (await readFile(opens, "utf8")).length;
@@ -1266,7 +1266,7 @@ test("a failed tool replay is not repeated for the same plugin instance, and the
     expect(h.launches).toHaveLength(1);
   } finally {
     await h.close();
-    await rm(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 60_000);
 
@@ -1962,7 +1962,7 @@ export default function contribute(server) {
 }, 60_000);
 
 test("agent.open.before exposes accurate read-only capabilities across providers and policies", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-open-caps-"));
+  const directory = await createTempDir("paseo-open-caps-", { cleanup: "manual" });
   const seenCapabilities: Array<{ provider: string; capabilities: unknown }> = [];
   const capPlugin = `
 export default function contribute(server) {
@@ -2287,6 +2287,6 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

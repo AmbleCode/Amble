@@ -1,7 +1,6 @@
 import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readlink, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
@@ -11,6 +10,7 @@ import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 type RecordedHook =
   | {
@@ -82,7 +82,7 @@ test.skipIf(process.platform !== "linux")(
   "all lifecycle hooks and the example actions work with a real Claude agent on an isolated daemon",
   async () => {
     await mkdir(evidenceDirectory, { recursive: true });
-    const fixture = await mkdtemp(path.join(tmpdir(), "paseo-real-hooks-"));
+    const fixture = await createTempDir("paseo-real-hooks-", { cleanup: "manual" });
     const project = path.join(fixture, "project");
     await mkdir(path.join(project, ".claude"), { recursive: true });
     await writeFile(
@@ -324,7 +324,7 @@ test.skipIf(process.platform !== "linux")(
       await client.close();
       await daemon.close();
       destination.end();
-      await rm(fixture, { recursive: true, force: true });
+      await removeTempDir(fixture);
     }
   },
   600_000,

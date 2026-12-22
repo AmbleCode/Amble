@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { WebSocket } from "ws";
@@ -14,6 +13,7 @@ import { callPluginRpc } from "@getpaseo/plugin/client/host";
 import { z } from "zod";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const PLUGIN_ID = "subscriptions";
 
@@ -222,7 +222,7 @@ type Received =
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 interface Harness {
@@ -233,7 +233,7 @@ interface Harness {
 }
 
 async function writePlugin(id: string, serverEntry: string): Promise<string> {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-subscriptions-"));
+  const pluginDirectory = await createTempDir("paseo-plugin-subscriptions-", { cleanup: "manual" });
   roots.push(pluginDirectory);
   await writeFile(
     path.join(pluginDirectory, "paseo-plugin.json"),

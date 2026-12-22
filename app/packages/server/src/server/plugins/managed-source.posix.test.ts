@@ -1,24 +1,24 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, rename, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { runGitCommand } from "../../utils/run-git-command.js";
 import { ManagedPluginSources } from "./managed-source.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function createRepository(): Promise<string> {
-  const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-git-repository-"));
+  const repository = await createTempDir("paseo-plugin-git-repository-", { cleanup: "manual" });
   roots.push(repository);
   await runGitCommand(["init", "-b", "main"], { cwd: repository });
   await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
@@ -141,7 +141,7 @@ describe("managed Git plugin sources", () => {
   it(
     "does not expose Git URL credentials when cloning fails",
     withoutCredentialHelpers(async () => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-git-home-"));
+      const home = await createTempDir("paseo-plugin-git-home-", { cleanup: "manual" });
       roots.push(home);
       const sources = new ManagedPluginSources(home);
 
@@ -168,7 +168,7 @@ describe("managed Git plugin sources", () => {
 
   it("normalizes explicit GitHub and Git identifiers to the same Git source", async () => {
     const repository = await createRepository();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-github-home-"));
+    const home = await createTempDir("paseo-plugin-github-home-", { cleanup: "manual" });
     roots.push(home);
     await withGitHubFixture(repository, async () => {
       const sources = new ManagedPluginSources(home);
@@ -195,7 +195,7 @@ describe("managed Git plugin sources", () => {
     await commitAll(repository, "drop the asset");
     await runGitCommand(["config", "uploadpack.allowFilter", "true"], { cwd: repository });
     await runGitCommand(["config", "uploadpack.allowAnySHA1InWant", "true"], { cwd: repository });
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-git-home-"));
+    const home = await createTempDir("paseo-plugin-git-home-", { cleanup: "manual" });
     roots.push(home);
     const sources = new ManagedPluginSources(home);
 
@@ -219,7 +219,7 @@ describe("managed Git plugin sources", () => {
 
   it("fetches filtered checkout blobs for credentialed Git installs and updates", async () => {
     const repository = await createRepository();
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-plugin-smart-http-"));
+    const root = await createTempDir("paseo-plugin-smart-http-", { cleanup: "manual" });
     roots.push(root);
     await runGitCommand(["clone", "--bare", repository, "plugin.git"], { cwd: root });
     const bare = path.join(root, "plugin.git");
@@ -231,7 +231,7 @@ describe("managed Git plugin sources", () => {
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("Expected HTTP port");
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-credential-filter-"));
+    const home = await createTempDir("paseo-plugin-credential-filter-", { cleanup: "manual" });
     roots.push(home);
     const previous = process.env.GIT_CONFIG_PARAMETERS;
     process.env.GIT_CONFIG_PARAMETERS = [previous, "'credential.helper='"]
@@ -277,7 +277,7 @@ describe("managed Git plugin sources", () => {
 
   it("rejects updating to a reviewed commit after the remote amends it away", async () => {
     const repository = await createRepository();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-git-home-"));
+    const home = await createTempDir("paseo-plugin-git-home-", { cleanup: "manual" });
     roots.push(home);
     const remote = pathToFileURL(repository).href;
     const sources = new ManagedPluginSources(home);
@@ -307,7 +307,7 @@ describe("managed Git plugin sources", () => {
 
   it("offers current default HEAD after installing a tag", async () => {
     const repository = await createRepository();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-git-home-"));
+    const home = await createTempDir("paseo-plugin-git-home-", { cleanup: "manual" });
     roots.push(home);
     const remote = pathToFileURL(repository).href;
     const sources = new ManagedPluginSources(home);
@@ -376,7 +376,7 @@ describe("managed Git plugin sources", () => {
   }, 30_000);
   it("resolves branch, tag and commit installs against changed default HEAD and preserves the reviewed commit", async () => {
     const repository = await createRepository();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-review-"));
+    const home = await createTempDir("paseo-plugin-review-", { cleanup: "manual" });
     roots.push(home);
     const remote = pathToFileURL(repository).href;
     const initial = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
@@ -444,7 +444,7 @@ describe("managed Git plugin sources", () => {
         await rename(path.join(repository, name), path.join(nested, name));
       await commitAll(repository, "nested plugin");
       await runGitCommand(["update-server-info"], { cwd: repository });
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-credential-"));
+      const home = await createTempDir("paseo-plugin-credential-", { cleanup: "manual" });
       roots.push(home);
       const helper = path.join(home, "credential-helper.cjs");
       const helperCalls = path.join(home, "credential-helper-calls");
@@ -541,7 +541,7 @@ describe("managed Git plugin sources", () => {
 
 describe("registry plugin sources", () => {
   it("explains how to choose a revision when --ref is used with a registry id", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-ref-home-"));
+    const home = await createTempDir("paseo-registry-ref-home-", { cleanup: "manual" });
     roots.push(home);
     // A bare registry id needs a configured registry; no network is used before the refusal.
     const sources = new ManagedPluginSources(home, { defaultUrl: "https://registry.example.test" });
@@ -553,7 +553,7 @@ describe("registry plugin sources", () => {
   });
 
   it("names the registry URL and recovery steps when the registry fetch fails", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-offline-home-"));
+    const home = await createTempDir("paseo-registry-offline-home-", { cleanup: "manual" });
     roots.push(home);
     const server = createServer((request) => request.socket.destroy());
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -571,7 +571,7 @@ describe("registry plugin sources", () => {
   });
 
   it("explains explicit local and GitHub sources when a registry ID is missing", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-missing-home-"));
+    const home = await createTempDir("paseo-registry-missing-home-", { cleanup: "manual" });
     roots.push(home);
     const requests: Array<string | undefined> = [];
     const server = createServer((request, response) => {
@@ -596,7 +596,7 @@ describe("registry plugin sources", () => {
 
   it("keeps explicit Git sources and persisted Git installs independent of the registry", async () => {
     const repository = await createRepository();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-off-home-"));
+    const home = await createTempDir("paseo-registry-off-home-", { cleanup: "manual" });
     roots.push(home);
     const requests: Array<string | undefined> = [];
     const server = createServer((req, res) => {
@@ -661,7 +661,7 @@ describe("registry plugin sources", () => {
     await commitAll(repository, "move plugin into monorepo");
     const revision = await runGitCommand(["rev-parse", "HEAD"], { cwd: repository });
     const commit = revision.stdout.trim();
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-home-"));
+    const home = await createTempDir("paseo-registry-home-", { cleanup: "manual" });
     roots.push(home);
     const requests: Array<{
       path: string | undefined;
@@ -764,7 +764,7 @@ describe("registry plugin sources", () => {
 });
 
 it("reads the registry directory and a listing with the registry's credentials, without install intent", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-browse-home-"));
+  const home = await createTempDir("paseo-registry-browse-home-", { cleanup: "manual" });
   roots.push(home);
   const listing = {
     id: "acme/example",
@@ -856,7 +856,7 @@ it("reads the registry directory and a listing with the registry's credentials, 
 });
 
 it("reports a misconfigured registry instead of asking the user to retry", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-browse-config-"));
+  const home = await createTempDir("paseo-registry-browse-config-", { cleanup: "manual" });
   roots.push(home);
   const sources = new ManagedPluginSources(home, {
     defaultUrl: "http://registry.example",
@@ -876,7 +876,7 @@ it("installs and updates only pinned npm artifacts when npm is configured to omi
   const previous = process.env.npm_config_userconfig;
   await writeFile(npm.userconfig, "omit-lockfile-registry-resolved=true\n", { flag: "a" });
   process.env.npm_config_userconfig = npm.userconfig;
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-npm-"));
+  const home = await createTempDir("paseo-registry-npm-", { cleanup: "manual" });
   roots.push(home);
   const intents: Array<string | string[] | undefined> = [];
   let pin = await resolveNpm("paseo-fixture-plugin", "1.0.0", home);
@@ -951,7 +951,7 @@ it("installs a registry npm pin through the configured npm mirror", async () => 
     );
   });
   try {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-npm-mirror-"));
+    const home = await createTempDir("paseo-registry-npm-mirror-", { cleanup: "manual" });
     roots.push(home);
     pin.integrity = (await resolveNpm("paseo-fixture-plugin", "1.0.0", home)).integrity;
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -981,7 +981,7 @@ it("installs a registry npm pin through the configured npm mirror", async () => 
 
 it("reports installed-newer for direct git ancestor HEAD, update for explicit ref, diverged HEAD, and forward updates", async () => {
   const repository = await createRepository();
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-direct-git-outcomes-"));
+  const home = await createTempDir("paseo-direct-git-outcomes-", { cleanup: "manual" });
   roots.push(home);
   const remote = pathToFileURL(repository).href;
   const c1 = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
@@ -1025,7 +1025,7 @@ it("reports installed-newer for direct git ancestor HEAD, update for explicit re
 
 it("reports installed-newer when a registry git pin is an ancestor of installed, and update for forward", async () => {
   const repository = await createRepository();
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-git-outcomes-"));
+  const home = await createTempDir("paseo-registry-git-outcomes-", { cleanup: "manual" });
   roots.push(home);
   const remote = pathToFileURL(repository).href;
   const c1 = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
@@ -1094,7 +1094,7 @@ it("reports installed-newer when a registry npm pin is older than installed, and
     );
   });
   try {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-registry-npm-outcomes-"));
+    const home = await createTempDir("paseo-registry-npm-outcomes-", { cleanup: "manual" });
     roots.push(home);
     const v1 = await resolveNpm("paseo-fixture-plugin", "1.0.0", home);
     const v2 = await resolveNpm("paseo-fixture-plugin", "2.0.0", home);

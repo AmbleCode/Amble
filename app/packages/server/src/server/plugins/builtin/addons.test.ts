@@ -1,12 +1,13 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUNDLED_ADDON_IDS, BundledAddonLoader, UNBUNDLED_ADDON_IDS } from "./addons.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 describe("BundledAddonLoader", () => {
   it("lists directories that carry a plugin manifest, sorted by id", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "bundled-addons-"));
+    const root = createTempDirSync("bundled-addons-", { cleanup: "manual" });
     for (const id of ["zeta", "alpha"]) {
       mkdirSync(path.join(root, id));
       writeFileSync(path.join(root, id, "paseo-plugin.json"), "{}");
@@ -26,7 +27,7 @@ describe("BundledAddonLoader", () => {
   });
 
   it("lists nothing from an older installer's add-on folder: no add-on ships with the app", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "bundled-addons-"));
+    const root = createTempDirSync("bundled-addons-", { cleanup: "manual" });
     for (const id of ["amble-design", "video-editor", "amble-teams", "terminal-appearance"]) {
       mkdirSync(path.join(root, id));
       writeFileSync(path.join(root, id, "paseo-plugin.json"), "{}");

@@ -1,22 +1,20 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { readPluginProviderIcon } from "./provider-icon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 
 async function writeIcon(contents: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-icon-"));
+  const directory = await createTempDir("paseo-plugin-icon-", { cleanup: "manual" });
   directories.push(directory);
   await writeFile(path.join(directory, "icon.svg"), contents);
   return directory;
 }
 
 afterEach(async () => {
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
 });
 
 describe("readPluginProviderIcon", () => {
@@ -50,7 +48,7 @@ describe("readPluginProviderIcon", () => {
 
   test("rejects a symlink that escapes the plugin directory", async () => {
     const directory = await writeIcon("<svg />");
-    const externalDirectory = await mkdtemp(path.join(tmpdir(), "paseo-external-icon-"));
+    const externalDirectory = await createTempDir("paseo-external-icon-", { cleanup: "manual" });
     directories.push(externalDirectory);
     const externalIcon = path.join(externalDirectory, "external.svg");
     await writeFile(externalIcon, "<svg />");

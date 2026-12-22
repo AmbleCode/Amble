@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
@@ -8,6 +7,7 @@ import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const cleanups: Array<() => Promise<void>> = [];
@@ -17,12 +17,12 @@ afterEach(async () => {
     await cleanup();
   }
   for (const root of roots.splice(0)) {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
 function makeTempDir(prefix: string): string {
-  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   roots.push(dir);
   return dir;
 }
