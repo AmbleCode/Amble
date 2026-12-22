@@ -16,6 +16,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { settingsStyles } from "@/styles/settings";
 import {
   createPersonFactsModel,
+  matchesMemorySearch,
   type PersonFactsFailure,
   type PersonFactsModel,
   type PersonFactsState,
@@ -239,11 +240,13 @@ function PersonFactsLive({
   computerName,
   port,
   active,
+  query = "",
 }: {
   serverId: string;
   computerName: string | null;
   port: BotsPersonFactsPort;
   active: boolean;
+  query?: string;
 }) {
   const { t } = useTranslation();
   const { model, state } = usePersonFacts(serverId, port, active);
@@ -314,7 +317,15 @@ function PersonFactsLive({
     ),
     [t, reload, state.busy, compact, addButton],
   );
-  const note = stateNote(state, t);
+  // The fact being edited stays in view whatever is searched for.
+  const shown = state.facts.filter(
+    (fact) => fact.id === editing || matchesMemorySearch(query, fact.text),
+  );
+  const note =
+    stateNote(state, t) ??
+    (shown.length
+      ? null
+      : t("botsPersonMemory.noMatch", { defaultValue: "No memories match your search." }));
   const title = computerName
     ? `${t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" })} · ${t(
         "botsPersonMemory.computer",
@@ -342,7 +353,7 @@ function PersonFactsLive({
             <FactEditor busy={state.busy} onSave={saveNew} onCancel={cancel} />
           </View>
         ) : null}
-        {state.facts.map((fact, index) => (
+        {shown.map((fact, index) => (
           <FactRow
             key={fact.id}
             fact={fact}
@@ -360,7 +371,7 @@ function PersonFactsLive({
           <View
             style={[
               styles.factRow,
-              (state.facts.length > 0 || editing === "new") && settingsStyles.rowBorder,
+              (shown.length > 0 || editing === "new") && settingsStyles.rowBorder,
             ]}
           >
             <Text style={settingsStyles.rowHint} testID="person-facts-note">
@@ -400,11 +411,14 @@ export function BotsPersonFacts({
   computerName,
   port,
   active,
+  query,
 }: {
   serverId: string;
   computerName: string | null;
   port: BotsPersonFactsPort;
   active: boolean;
+  /** Only facts matching this search are listed. */
+  query?: string;
 }) {
   const { t } = useTranslation();
   if (!port.supported(serverId))
@@ -426,7 +440,13 @@ export function BotsPersonFacts({
       </SettingsSection>
     );
   return (
-    <PersonFactsLive serverId={serverId} computerName={computerName} port={port} active={active} />
+    <PersonFactsLive
+      serverId={serverId}
+      computerName={computerName}
+      port={port}
+      active={active}
+      query={query}
+    />
   );
 }
 

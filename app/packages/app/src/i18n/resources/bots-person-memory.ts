@@ -37,6 +37,9 @@ export const botsPersonMemoryResources = {
     botOnly: "This Bot only",
     botSourceOwner: "Added by you",
     botSourceBot: "Picked up by the Bot",
+    search: "Search memories",
+    noMatch: "No memories match your search.",
+    clearSearch: "Clear search",
   },
   ar: {
     title: "مشتركة مع كل Bots لديك",
@@ -69,6 +72,9 @@ export const botsPersonMemoryResources = {
     botOnly: "هذا Bot فقط",
     botSourceOwner: "أضفتها أنت",
     botSourceBot: "التقطها Bot",
+    search: "البحث في الذكريات",
+    noMatch: "لا توجد ذكريات تطابق بحثك.",
+    clearSearch: "مسح البحث",
   },
   es: {
     title: "Compartidos con todos tus Bots",
@@ -103,6 +109,9 @@ export const botsPersonMemoryResources = {
     botOnly: "Solo este Bot",
     botSourceOwner: "Añadido por ti",
     botSourceBot: "Aprendido por el Bot",
+    search: "Buscar recuerdos",
+    noMatch: "Ningún recuerdo coincide con la búsqueda.",
+    clearSearch: "Borrar búsqueda",
   },
   fr: {
     title: "Partagées avec tous vos Bots",
@@ -140,6 +149,9 @@ export const botsPersonMemoryResources = {
     botOnly: "Ce Bot uniquement",
     botSourceOwner: "Ajoutée par vous",
     botSourceBot: "Retenue par le Bot",
+    search: "Rechercher dans les souvenirs",
+    noMatch: "Aucun souvenir ne correspond à votre recherche.",
+    clearSearch: "Effacer la recherche",
   },
   ja: {
     title: "すべての Bot と共有",
@@ -173,6 +185,9 @@ export const botsPersonMemoryResources = {
     botOnly: "この Bot のみ",
     botSourceOwner: "あなたが追加",
     botSourceBot: "Bot が覚えた",
+    search: "メモリを検索",
+    noMatch: "検索に一致するメモリはありません。",
+    clearSearch: "検索をクリア",
   },
   ko: {
     title: "모든 Bot과 공유",
@@ -206,6 +221,9 @@ export const botsPersonMemoryResources = {
     botOnly: "이 Bot만",
     botSourceOwner: "내가 추가함",
     botSourceBot: "Bot이 알게 됨",
+    search: "메모리 검색",
+    noMatch: "검색과 일치하는 메모리가 없습니다.",
+    clearSearch: "검색 지우기",
   },
   "pt-BR": {
     title: "Compartilhados com todos os seus Bots",
@@ -240,6 +258,9 @@ export const botsPersonMemoryResources = {
     botOnly: "Somente este Bot",
     botSourceOwner: "Adicionado por você",
     botSourceBot: "Aprendido pelo Bot",
+    search: "Pesquisar memórias",
+    noMatch: "Nenhuma memória corresponde à pesquisa.",
+    clearSearch: "Limpar pesquisa",
   },
   ru: {
     title: "Общие для всех ваших Bot",
@@ -273,6 +294,9 @@ export const botsPersonMemoryResources = {
     botOnly: "Только этот Bot",
     botSourceOwner: "Добавлено вами",
     botSourceBot: "Узнал Bot",
+    search: "Поиск по воспоминаниям",
+    noMatch: "Ничего не найдено.",
+    clearSearch: "Очистить поиск",
   },
   uk: {
     title: "Спільні для всіх ваших Bot",
@@ -306,6 +330,9 @@ export const botsPersonMemoryResources = {
     botOnly: "Лише цей Bot",
     botSourceOwner: "Додано вами",
     botSourceBot: "Дізнався Bot",
+    search: "Пошук у спогадах",
+    noMatch: "Нічого не знайдено.",
+    clearSearch: "Очистити пошук",
   },
   "zh-CN": {
     title: "与你的所有 Bot 共享",
@@ -338,5 +365,8 @@ export const botsPersonMemoryResources = {
     botOnly: "仅此 Bot",
     botSourceOwner: "由你添加",
     botSourceBot: "由 Bot 学到",
+    search: "搜索记忆",
+    noMatch: "没有与搜索匹配的记忆。",
+    clearSearch: "清除搜索",
   },
 } as const;
