@@ -10,6 +10,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -62,6 +63,7 @@ export const enPorted = {
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
   elevatedInput: elevatedInputResources["en"],
+  gamepad: gamepadInputResources["en"],
   chatHistory: chatHistoryResources["en"],
   attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
