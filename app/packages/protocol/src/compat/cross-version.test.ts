@@ -141,6 +141,10 @@ describe("current -> previous release", () => {
     // features.botHandoffNote (client rpc-settings-bot-tools.ts downgrades the document otherwise).
     "bot.bots.request":
       "COMPAT(botHandoffNote): client rpc-settings-bot-tools.ts downgradeHandoffNotes unless features.botHandoffNote",
+    // COMPAT(botApprovalDefaults): the per-kind actions are sent only to a host that advertises
+    // features.botApprovalDefaults.
+    "bot.connections.request":
+      "COMPAT(botApprovalDefaults): client rpc-settings-bot-tools.ts botAskKinds requires the feature",
     // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
     // advertises features.browserDeviceEmulation, and answers it only when that host asks.
     "browser.host.register.request":
@@ -193,6 +197,9 @@ describe("current -> previous release", () => {
     // not advertise the capability (server bots/session/index.ts projectBotsResult).
     "bot.bots.response":
       "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
+    // COMPAT(botApprovalDefaults): `bot-ask-kinds` answers only the per-kind actions.
+    "bot.connections.response":
+      "COMPAT(botApprovalDefaults): the bot-ask-kinds result answers only the per-kind actions, which 0.2.3 clients never send",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":

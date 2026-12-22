@@ -350,6 +350,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Os perfis ficam indisponíveis até este computador se conectar e oferecer suporte aos perfis do Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Ainda não foi possível salvar suas alterações de Bots. Seus rascunhos foram mantidos. Tente novamente em instantes.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "A conversa de origem não está disponível. Reconecte o computador dela e tente novamente.",
   "Loading…": "Carregando…",
   "Unnamed bot": "Bot sem nome",
   Back: "Voltar",
@@ -683,6 +685,13 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Redige uma atualização de status clara a partir do trabalho que você compartilhou.",
   "Researches a question across sources and returns cited findings.":
     "Pesquisa uma pergunta em várias fontes e retorna descobertas citadas.",
+  "Outside agent": "Agente externo",
+  "Connected. Create the Bot to use it.": "Conectado. Crie o Bot para usá-lo.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Um link pediu para conectar este endereço. Nada é enviado até você confirmar.",
+  "This address is not encrypted.": "Este endereço não é criptografado.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Somente o proprietário pode conectar um agente externo, em um computador atualizado.",
   "{0}: keywords": "{0}: palavras-chave",
   "Only when the first message has one. Blank: always.":
     "Somente quando a primeira mensagem tiver uma. Em branco: sempre.",

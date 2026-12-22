@@ -335,6 +335,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "在此电脑连接并支持 Amble 配置文件之前，配置文件不可用。",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "暂时无法保存你对 Bot 的更改。草稿已保留。请稍后重试。",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "无法打开来源对话。请重新连接其所在电脑后重试。",
   "Loading…": "正在加载…",
   "Unnamed bot": "未命名的 Bot",
   Back: "返回",
@@ -647,6 +649,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "根据你分享的工作起草清晰的状态更新。",
   "Researches a question across sources and returns cited findings.":
     "跨来源研究问题，并返回带有引用的发现。",
+  "Outside agent": "外部代理",
+  "Connected. Create the Bot to use it.": "已连接。创建 Bot 即可使用。",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "链接请求连接此地址。确认之前不会发送任何内容。",
+  "This address is not encrypted.": "此地址未加密。",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "只有所有者可以在已更新的电脑上连接外部代理。",
   "{0}: keywords": "{0}：关键词",
   "Only when the first message has one. Blank: always.":
     "仅当第一条消息包含其中之一时。留空：始终。",
