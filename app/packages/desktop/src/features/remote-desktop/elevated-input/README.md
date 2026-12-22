@@ -2,7 +2,9 @@
 
 Built so far: the level rules and session encodings in
 `packages/protocol/src/desktop-permission-levels.ts` and
-`desktop-elevated-session.ts`. Nothing uses them yet, and no privileged code
+`desktop-elevated-session.ts`, plus the reference session cryptography in
+`desktop-elevated-crypto.ts` (signing, key agreement, sealed input frames; the
+native service must match it). Nothing uses them yet, and no privileged code
 exists. The enrollment code is 60 bits, so a program on the computer cannot
 practically grind a key that shows another device's code.
 
