@@ -43,6 +43,8 @@ export function botsSessionFeatureFlags(session: {
     botSpecialists: session.allowsBotCapability("specialists"),
     botAccountSpecialists: session.allowsBotCapability("accountSpecialists"),
     botKnowledge: session.allowsBotCapability("knowledge"),
+    // COMPAT(botEventConditions): added in 0.2.8; "Only if" and Test on connector event rules.
+    botEventConditions: session.allowsBotCapability("knowledge"),
     // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
     botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),

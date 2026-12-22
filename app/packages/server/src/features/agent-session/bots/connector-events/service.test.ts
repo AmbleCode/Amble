@@ -179,3 +179,59 @@ describe("connector event rules", () => {
     expect(noticed).toHaveLength(1);
   });
 });
+
+describe("Only if conditions and limits", () => {
+  const judged = (match: boolean | Error) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "amble-events-"));
+    dirs.push(dir);
+    const woken: string[] = [];
+    const checked: string[] = [];
+    const store = new FileBotsConnectorEventsStore(dir, {
+      notice: async () => undefined,
+      wake: async (_agentId, text) => void woken.push(text),
+      judge: async (_agentId, condition) => {
+        checked.push(condition);
+        if (match instanceof Error) throw match;
+        return { match, reason: "because" };
+      },
+    });
+    return { store, woken, checked };
+  };
+  const rule = { source: "email", delivery: "wake" as const, condition: "a contract to sign" };
+
+  test.each([
+    [true, "delivered", undefined],
+    [false, "held", "condition"],
+    [new Error("no model"), "held", "unchecked"],
+  ])("a verdict of %s is logged as %s", async (match, outcome, detail) => {
+    const { store, woken } = judged(match);
+    await store.saveRule("bot-a", rule);
+    const [entry] = await store.ingest(EMAIL);
+    expect(entry).toMatchObject({ outcome });
+    expect(entry?.detail).toBe(detail);
+    expect(woken).toHaveLength(outcome === "delivered" ? 1 : 0);
+  });
+
+  test("Test tries an unsaved rule on recent events and delivers nothing", async () => {
+    const { store, woken } = judged(true);
+    await store.ingest(EMAIL);
+    expect(await store.test("bot-a", rule)).toMatchObject([
+      { headline: "Contract", wouldWake: true, reason: "because" },
+    ]);
+    expect(await store.test("bot-a", { source: "email", words: ["invoice"] })).toMatchObject([
+      { wouldWake: false, detail: "filters" },
+    ]);
+    expect(woken).toEqual([]);
+  });
+
+  test("no more than 30 events an hour are checked across all Bots", async () => {
+    const { store, checked } = judged(true);
+    await store.saveRule("bot-a", rule);
+    await store.saveRule("bot-b", rule);
+    for (let index = 0; index < 16; index += 1)
+      await store.ingest({ ...EMAIL, messageId: `m${index}` });
+    expect(checked).toHaveLength(30);
+    const [latest] = await store.recent("bot-b");
+    expect(latest).toMatchObject({ outcome: "held", detail: "limit" });
+  });
+});

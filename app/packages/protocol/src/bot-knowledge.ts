@@ -442,6 +442,8 @@ export const ConnectorEventRuleSchema = z.object({
   delivery: z.enum(["notice", "wake"]),
   content: z.enum(["excerpt", "full"]),
   enabled: z.boolean(),
+  // COMPAT(botEventConditions): added in Amble 0.2.8. The person's "Only if" words.
+  condition: z.string().max(500).optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
@@ -454,6 +456,8 @@ export const ConnectorEventLogSchema = z.object({
   sender: z.string().max(160),
   outcome: z.enum(["delivered", "held", "duplicate", "failed"]),
   at: z.number(),
+  // COMPAT(botEventConditions): why an event was held. Older hosts omit it.
+  detail: z.enum(["condition", "unchecked", "limit"]).optional(),
 });
 export type ConnectorEventRule = z.infer<typeof ConnectorEventRuleSchema>;
 export type ConnectorEventLog = z.infer<typeof ConnectorEventLogSchema>;
@@ -469,6 +473,15 @@ export const ConnectorEventRequestSchema = z.discriminatedUnion("action", [
     delivery: z.enum(["notice", "wake"]).optional(),
     content: z.enum(["excerpt", "full"]).optional(),
     enabled: z.boolean().optional(),
+    condition: z.string().max(500).optional(),
+  }),
+  z.object({
+    action: z.literal("connector_test"),
+    agentId: z.string().min(1).max(200),
+    source: z.string().trim().min(1).max(40),
+    senders: z.array(z.string().max(200)).max(20).optional(),
+    words: z.array(z.string().max(200)).max(20).optional(),
+    condition: z.string().max(500).optional(),
   }),
   z.object({
     action: z.literal("connector_remove"),
@@ -490,6 +503,21 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     events: z.array(ConnectorEventLogSchema).max(50),
   }),
   z.object({ type: z.literal("connector-removed"), removed: z.literal(true) }),
+  z.object({
+    type: z.literal("connector-test"),
+    results: z
+      .array(
+        z.object({
+          headline: z.string().max(160),
+          sender: z.string().max(160),
+          at: z.number(),
+          wouldWake: z.boolean(),
+          detail: z.enum(["filters", "condition", "unchecked"]).optional(),
+          reason: z.string().max(200).optional(),
+        }),
+      )
+      .max(5),
+  }),
   z.object({
     type: z.literal("report-feeds"),
     feeds: z.array(BotReportFeedSchema).max(500),

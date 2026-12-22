@@ -3418,6 +3418,7 @@ async function assemblePaseoDaemon({
     config,
     logger,
     daemonConfigStore,
+    assertNewWork: () => assertCloudNewWork(),
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,

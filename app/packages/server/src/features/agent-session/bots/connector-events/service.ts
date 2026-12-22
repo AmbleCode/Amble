@@ -42,14 +42,33 @@ export interface ConnectorEventInput {
 export interface ConnectorEventDelivery {
   notice(agentId: string, text: string): Promise<void>;
   wake(agentId: string, text: string): Promise<void>;
+  /** A tool-free check of the person's "Only if" words. Absent or throwing means unchecked. */
+  judge?(agentId: string, condition: string, event: string): Promise<EventVerdict>;
 }
 
+export interface EventVerdict {
+  match: boolean;
+  reason?: string;
+}
+
+interface RecentEvent {
+  event: ConnectorEventInput;
+  at: number;
+}
+type TestResult = Extract<BotKnowledgeResult, { type: "connector-test" }>["results"][number];
+
 interface StoredRule extends ConnectorEventRule {}
+/** Why an event is held; undefined delivers it. */
+type Verdict = ConnectorEventLog["detail"];
 interface StoredState {
   version: 1;
   rules: StoredRule[];
   log: ConnectorEventLog[];
   seen: Record<string, number>;
+  /** The last few events of each source, so a rule can be tried before it is saved. */
+  recent: RecentEvent[];
+  /** When a Bot was woken or a condition checked, across all Bots. */
+  spent: number[];
 }
 
 const MAX_RULES = 50;
@@ -58,6 +77,12 @@ const SEEN_MAX = 500;
 const SEEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const RATE_LIMIT = 20;
 const RATE_WINDOW_MS = 3600 * 1000;
+const DAY_MS = 24 * RATE_WINDOW_MS;
+/** Wakes and condition checks across all Bots, adapted from CopilotKit/OpenBot (MIT). */
+const HOUR_LIMIT = 30;
+const DAY_LIMIT = 720;
+const RECENT_PER_SOURCE = 5;
+const CONDITION_MAX = 500;
 const NOT_SOURCES = new Set([
   "local",
   "tui",
@@ -131,6 +156,37 @@ function matchesRule(
   }
   return !rule.words.length || rule.words.every((word) => haystack.includes(word));
 }
+/** Reads {"match": boolean, "reason": string} out of a model's answer; anything else throws. */
+export function parseVerdict(text: string): EventVerdict {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  const value = JSON.parse(text.slice(start, end + 1)) as { match?: unknown; reason?: unknown };
+  if (typeof value.match !== "boolean") throw new Error("BOT_CONNECTOR_EVENT_NO_VERDICT");
+  return {
+    match: value.match,
+    ...(typeof value.reason === "string" ? { reason: clean(value.reason, 200) } : {}),
+  };
+}
+
+/** Sets or clears the "Only if" words; an omitted value leaves the rule as it was. */
+function withCondition(rule: ConnectorEventRule, condition: string | undefined): void {
+  if (condition === undefined) return;
+  const words = clean(condition, CONDITION_MAX);
+  if (words) rule.condition = words;
+  else delete rule.condition;
+}
+
+function judgedText(event: ConnectorEventInput): string {
+  const sender = clean(event.senderName || event.senderId || "", 160);
+  return `From: ${sender}\n${clean(event.text ?? "", 4000, true)}`;
+}
+
+function overLimit(spent: readonly number[], now: number): boolean {
+  const hour = spent.filter((at) => now - at < RATE_WINDOW_MS).length;
+  const day = spent.filter((at) => now - at < DAY_MS).length;
+  return hour >= HOUR_LIMIT || day >= DAY_LIMIT;
+}
+
 function eventDedupKey(platform: string, event: ConnectorEventInput, text: string): string {
   const fallback = createHash("sha256").update(text).digest("hex");
   return createHash("sha256")
@@ -144,6 +200,14 @@ function eventDedupKey(platform: string, event: ConnectorEventInput, text: strin
     )
     .digest("hex");
 }
+function keepRecent(state: StoredState, event: ConnectorEventInput, now: number): void {
+  const kept = state.recent.filter((entry) => now - entry.at < SEEN_TTL_MS);
+  const same = kept.filter((entry) => entry.event.platform === event.platform);
+  const dropped = new Set(same.slice(0, Math.max(0, same.length - RECENT_PER_SOURCE + 1)));
+  state.recent = [...kept.filter((entry) => !dropped.has(entry)), { event, at: now }];
+  state.spent = state.spent.filter((at) => now - at < DAY_MS);
+}
+
 function trimState(state: StoredState): void {
   while (state.log.length > LOG_MAX) state.log.shift();
   const kept = Object.entries(state.seen)
@@ -251,12 +315,14 @@ export class FileBotsConnectorEventsStore {
           rules: raw.rules,
           log: raw.log,
           seen: raw.seen ?? {},
+          recent: Array.isArray(raw.recent) ? raw.recent : [],
+          spent: Array.isArray(raw.spent) ? raw.spent : [],
         };
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code !== "ENOENT")
         throw new ConnectorEventsError("BOT_CONNECTOR_EVENTS_UNAVAILABLE");
     }
-    return { version: 1, rules: [], log: [], seen: {} };
+    return { version: 1, rules: [], log: [], seen: {}, recent: [], spent: [] };
   }
 
   private async save(state: StoredState): Promise<void> {
@@ -311,6 +377,7 @@ export class FileBotsConnectorEventsStore {
       delivery?: "notice" | "wake";
       content?: "excerpt" | "full";
       enabled?: boolean;
+      condition?: string;
     },
   ): Promise<ConnectorEventRule> {
     return this.serial(async () => {
@@ -335,6 +402,7 @@ export class FileBotsConnectorEventsStore {
           ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
           updatedAt: this.now(),
         };
+        withCondition(next, input.condition);
         state.rules[state.rules.indexOf(existing)] = next;
         await this.save(state);
         return { ...next };
@@ -353,6 +421,7 @@ export class FileBotsConnectorEventsStore {
         createdAt: this.now(),
         updatedAt: this.now(),
       };
+      withCondition(rule, input.condition);
       state.rules.push(rule);
       await this.save(state);
       return { ...rule };
@@ -382,6 +451,7 @@ export class FileBotsConnectorEventsStore {
       key: string;
       now: number;
     },
+    verdict: Verdict,
   ): Promise<ConnectorEventLog> {
     const seenKey = `${rule.id}:${meta.key}`;
     const entry: ConnectorEventLog = {
@@ -402,8 +472,11 @@ export class FileBotsConnectorEventsStore {
       (row) =>
         row.ruleId === rule.id && row.outcome === "delivered" && meta.now - row.at < RATE_WINDOW_MS,
     ).length;
-    if (recent >= RATE_LIMIT) {
+    let held: ConnectorEventLog["detail"] = verdict;
+    if (recent >= RATE_LIMIT) held = "limit";
+    if (held) {
       entry.outcome = "held";
+      entry.detail = held;
       state.seen[seenKey] = meta.now;
       return entry;
     }
@@ -418,32 +491,84 @@ export class FileBotsConnectorEventsStore {
     return entry;
   }
 
-  /** A matched event reaches the Bot's chat once, as a framed notice or wake turn. */
-  ingest(event: ConnectorEventInput): Promise<ConnectorEventLog[]> {
+  private async check(
+    agentId: string,
+    condition: string,
+    event: ConnectorEventInput,
+  ): Promise<{ verdict: Verdict; reason?: string }> {
+    try {
+      if (!this.deliver.judge) return { verdict: "unchecked" };
+      const answer = await this.deliver.judge(agentId, condition, judgedText(event));
+      return { verdict: answer.match ? undefined : "condition", reason: answer.reason };
+    } catch {
+      // Unchecked never wakes: the person asked for a filter.
+      return { verdict: "unchecked" };
+    }
+  }
+
+  /**
+   * Keeps the event for Test, claims the limit for what will cost a turn or a check, and returns
+   * the matching rules' conditions still to be checked.
+   */
+  private admit(
+    event: ConnectorEventInput,
+    meta: { platform: string; key: string; now: number },
+    match: (rule: StoredRule) => boolean,
+  ) {
     return this.serial(async () => {
       const state = await this.load();
-      const now = this.now();
-      const platform = typeof event.platform === "string" ? normalizePlatform(event.platform) : "";
-      if (!SOURCE.test(platform) || NOT_SOURCES.has(platform)) return [];
-      const text = clean(event.text ?? "", 16000, true);
-      const sender = clean(event.senderName || event.senderId || "", 160);
-      const senderLower = `${event.senderName ?? ""} ${event.senderId ?? ""}`.toLowerCase();
-      const haystack = `${senderLower} ${event.chatName ?? ""} ${text}`.toLowerCase();
-      const headline = connectorEventHeadline({ ...event, text });
-      const key = eventDedupKey(platform, event, text);
+      keepRecent(state, { ...event, platform: meta.platform }, meta.now);
+      const rules = state.rules.filter(match).map((rule) => {
+        const seen = Boolean(state.seen[`${rule.id}:${meta.key}`]);
+        const costs = !seen && (rule.delivery === "wake" || Boolean(rule.condition));
+        const limited = costs && overLimit(state.spent, meta.now);
+        if (costs && !limited) state.spent.push(meta.now);
+        return { rule, limited, seen };
+      });
+      await this.save(state);
+      return rules;
+    });
+  }
+
+  /** A matched event reaches the Bot's chat once, as a framed notice or wake turn. */
+  async ingest(event: ConnectorEventInput): Promise<ConnectorEventLog[]> {
+    const now = this.now();
+    const platform = typeof event.platform === "string" ? normalizePlatform(event.platform) : "";
+    if (!SOURCE.test(platform) || NOT_SOURCES.has(platform)) return [];
+    const text = clean(event.text ?? "", 16000, true);
+    const sender = clean(event.senderName || event.senderId || "", 160);
+    const senderLower = `${event.senderName ?? ""} ${event.senderId ?? ""}`.toLowerCase();
+    const haystack = `${senderLower} ${event.chatName ?? ""} ${text}`.toLowerCase();
+    const headline = connectorEventHeadline({ ...event, text });
+    const key = eventDedupKey(platform, event, text);
+    const admitted = await this.admit({ ...event, text }, { platform, key, now }, (rule) =>
+      matchesRule(rule, platform, senderLower, haystack),
+    );
+    // Conditions are checked outside the store's queue: a model call must not hold up the list.
+    const verdicts = await Promise.all(
+      admitted.map(async ({ rule, limited, seen }) => {
+        if (limited) return { ruleId: rule.id, verdict: "limit" as const };
+        if (seen || !rule.condition) return { ruleId: rule.id, verdict: undefined };
+        const checked = await this.check(rule.agentId, rule.condition, { ...event, text });
+        return { ruleId: rule.id, verdict: checked.verdict };
+      }),
+    );
+    return this.serial(async () => {
+      const state = await this.load();
       for (const [seenKey, at] of Object.entries(state.seen)) {
         if (now - at > SEEN_TTL_MS) delete state.seen[seenKey];
       }
       const delivered: ConnectorEventLog[] = [];
-      for (const rule of state.rules) {
-        if (!matchesRule(rule, platform, senderLower, haystack)) continue;
-        const entry = await this.deliverRule(state, rule, event, {
-          platform,
-          headline,
-          sender,
-          key,
-          now,
-        });
+      for (const { ruleId, verdict } of verdicts) {
+        const rule = state.rules.find((entry) => entry.id === ruleId);
+        if (!rule?.enabled) continue;
+        const entry = await this.deliverRule(
+          state,
+          rule,
+          event,
+          { platform, headline, sender, key, now },
+          verdict,
+        );
         state.log.push(entry);
         delivered.push(entry);
       }
@@ -453,6 +578,59 @@ export class FileBotsConnectorEventsStore {
       }
       return delivered;
     });
+  }
+
+  /** What an unsaved rule would do with the last few events of its source. Nothing is delivered. */
+  async test(
+    agentId: string,
+    input: { source: string; senders?: string[]; words?: string[]; condition?: string },
+  ): Promise<TestResult[]> {
+    const source = ruleSource(input.source);
+    const condition = clean(input.condition ?? "", CONDITION_MAX);
+    const events = await this.serial(async () => {
+      const state = await this.load();
+      return state.recent.filter((entry) => entry.event.platform === source).toReversed();
+    });
+    const rule = {
+      enabled: true,
+      source,
+      senders: validList(input.senders ?? []),
+      words: validList(input.words ?? []),
+    } as StoredRule;
+    return Promise.all(
+      events
+        .slice(0, RECENT_PER_SOURCE)
+        .map((entry) => this.tryRule(agentId, rule, condition, entry)),
+    );
+  }
+
+  private async tryRule(
+    agentId: string,
+    rule: StoredRule,
+    condition: string,
+    { event, at }: RecentEvent,
+  ): Promise<TestResult> {
+    const senderLower = `${event.senderName ?? ""} ${event.senderId ?? ""}`.toLowerCase();
+    const haystack = `${senderLower} ${event.chatName ?? ""} ${event.text}`.toLowerCase();
+    const result: TestResult = {
+      headline: connectorEventHeadline(event),
+      sender: clean(event.senderName || event.senderId || "", 160),
+      at,
+      wouldWake: false,
+    };
+    if (!matchesRule(rule, rule.source, senderLower, haystack)) {
+      result.detail = "filters";
+      return result;
+    }
+    if (!condition) {
+      result.wouldWake = true;
+      return result;
+    }
+    const { verdict, reason } = await this.check(agentId, condition, event);
+    result.wouldWake = !verdict;
+    if (verdict === "condition" || verdict === "unchecked") result.detail = verdict;
+    if (reason) result.reason = reason;
+    return result;
   }
 
   execute(request: ConnectorEventRequest): Promise<BotKnowledgeResult> {
@@ -466,6 +644,11 @@ export class FileBotsConnectorEventsStore {
         return this.saveRule(request.agentId, request).then((rule) => ({
           type: "connector-rule" as const,
           rule,
+        }));
+      case "connector_test":
+        return this.test(request.agentId, request).then((results) => ({
+          type: "connector-test" as const,
+          results,
         }));
       case "connector_remove":
         return this.removeRule(request.agentId, request.ruleId).then(() => ({

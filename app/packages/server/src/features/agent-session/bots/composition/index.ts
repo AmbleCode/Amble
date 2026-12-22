@@ -53,6 +53,7 @@ import {
   FileBotsConnectorEventsStore,
   type ConnectorEventInput,
 } from "../connector-events/service.js";
+import { createConnectorEventJudge } from "../connector-events/judge.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -228,6 +229,8 @@ export interface BotsCompositionInput {
   config: PaseoDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
+  /** Refuses new model work on a cloud computer that may not start any. */
+  assertNewWork(): void;
   orchestrationSkills: OrchestrationSkills;
   browserToolsPolicy: DaemonConfigBrowserToolsPolicy;
   browserToolsBroker: BrowserToolsBroker;
@@ -297,6 +300,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config,
     logger,
     daemonConfigStore,
+    assertNewWork,
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -753,6 +757,16 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (result.disposition !== "turn_started" && result.disposition !== "steered")
           throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
       },
+      judge: createConnectorEventJudge({
+        providers: providerSnapshotManager,
+        store: daemonConfigStore,
+        assertNewWork,
+        chat: (agentId) => {
+          const agent = agentManager.getAgent(agentId);
+          const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+          return agent && model ? { provider: agent.provider, model } : null;
+        },
+      }),
     },
   );
   botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
