@@ -19,6 +19,7 @@ advertised `encoders: ["software"]`; that list is what a viewer may request, so 
 alone and the measured kind is reported separately as `measuredEncoder`.
 
 **Two facts that change how this is read.**
+
 1. `encoderImplementation` and `powerEfficientEncoder` appear in `outbound-rtp` only while the
    page is capturing (`getDisplayMedia`). A canvas `captureStream` page, with or without
    cross-origin isolation, got neither field. The old diagnostic mapped only the string
