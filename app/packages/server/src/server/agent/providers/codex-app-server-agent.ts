@@ -8873,7 +8873,8 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (method !== "hook/started" && method !== "hook/completed") return false;
     if (!this.closed && this.runtimeInspection.observeCodexHook(params, this.currentThreadId))
       this.publishRuntimeInspection();
-    return true;
+    // A completed hook can also reject the prompt, which the turn handling reports.
+    return method === "hook/started";
   }
 
   private async processNotification(method: string, params: unknown): Promise<void> {
