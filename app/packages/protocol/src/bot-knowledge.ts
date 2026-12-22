@@ -433,6 +433,12 @@ export type BotReportRequest = z.infer<typeof BotReportRequestSchema>;
 // event_routes_store.py, MIT). A rule brings a matching connected-service message
 // (email, Slack, ...) into the Bot's chat as a notice or a wake turn. The event
 // content is outside content: it can never grant actions or permissions.
+/** The model that checks "Only if". Absent or null means the Bot chat's own model. */
+export const ConnectorEventModelSchema = z.object({
+  provider: z.string().min(1).max(200),
+  model: z.string().min(1).max(500),
+});
+export type ConnectorEventModel = z.infer<typeof ConnectorEventModelSchema>;
 export const ConnectorEventRuleSchema = z.object({
   id: z.string().min(1).max(40),
   agentId: z.string().min(1).max(200),
@@ -442,6 +448,9 @@ export const ConnectorEventRuleSchema = z.object({
   delivery: z.enum(["notice", "wake"]),
   content: z.enum(["excerpt", "full"]),
   enabled: z.boolean(),
+  // COMPAT(botEventConditions): added in Amble 0.2.8. The person's "Only if" words.
+  condition: z.string().max(500).optional(),
+  conditionModel: ConnectorEventModelSchema.optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
@@ -454,6 +463,8 @@ export const ConnectorEventLogSchema = z.object({
   sender: z.string().max(160),
   outcome: z.enum(["delivered", "held", "duplicate", "failed"]),
   at: z.number(),
+  // COMPAT(botEventConditions): why an event was held. Older hosts omit it.
+  detail: z.enum(["condition", "unchecked", "limit"]).optional(),
 });
 export type ConnectorEventRule = z.infer<typeof ConnectorEventRuleSchema>;
 export type ConnectorEventLog = z.infer<typeof ConnectorEventLogSchema>;
@@ -469,7 +480,19 @@ export const ConnectorEventRequestSchema = z.discriminatedUnion("action", [
     delivery: z.enum(["notice", "wake"]).optional(),
     content: z.enum(["excerpt", "full"]).optional(),
     enabled: z.boolean().optional(),
+    condition: z.string().max(500).optional(),
+    conditionModel: ConnectorEventModelSchema.nullable().optional(),
   }),
+  z.object({
+    action: z.literal("connector_test"),
+    agentId: z.string().min(1).max(200),
+    source: z.string().trim().min(1).max(40),
+    senders: z.array(z.string().max(200)).max(20).optional(),
+    words: z.array(z.string().max(200)).max(20).optional(),
+    condition: z.string().max(500).optional(),
+    conditionModel: ConnectorEventModelSchema.nullable().optional(),
+  }),
+  z.object({ action: z.literal("connector_models"), agentId: z.string().min(1).max(200) }),
   z.object({
     action: z.literal("connector_remove"),
     agentId: z.string().min(1).max(200),
@@ -490,6 +513,25 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     events: z.array(ConnectorEventLogSchema).max(50),
   }),
   z.object({ type: z.literal("connector-removed"), removed: z.literal(true) }),
+  z.object({
+    type: z.literal("connector-models"),
+    models: z.array(ConnectorEventModelSchema.extend({ label: z.string().max(500) })).max(2000),
+  }),
+  z.object({
+    type: z.literal("connector-test"),
+    results: z
+      .array(
+        z.object({
+          headline: z.string().max(160),
+          sender: z.string().max(160),
+          at: z.number(),
+          wouldWake: z.boolean(),
+          detail: z.enum(["filters", "condition", "unchecked"]).optional(),
+          reason: z.string().max(200).optional(),
+        }),
+      )
+      .max(5),
+  }),
   z.object({
     type: z.literal("report-feeds"),
     feeds: z.array(BotReportFeedSchema).max(500),
@@ -581,3 +623,13 @@ export type BotKnowledgeSkill = z.infer<typeof BotKnowledgeSkillSchema>;
 export type BotKnowledgeSkillGrant = z.infer<typeof BotKnowledgeSkillGrantSchema>;
 export type BotKnowledgeCleanupPreview = z.infer<typeof BotKnowledgeCleanupPreviewSchema>;
 export type BotKnowledgeCleanupReceipt = z.infer<typeof BotKnowledgeCleanupReceiptSchema>;
+
+/**
+ * The owner's "Instructions for every Bot" are kept as one person fact with this reserved id, so
+ * no new message is needed. Hosts and apps deliver it as instructions, apart from the facts.
+ */
+export const EVERY_BOT_INSTRUCTIONS_ID = "every-bot-instructions";
+
+export function renderEveryBotInstructions(text: string): string {
+  return `Instructions the owner gives every Bot:\n\n${text}`;
+}

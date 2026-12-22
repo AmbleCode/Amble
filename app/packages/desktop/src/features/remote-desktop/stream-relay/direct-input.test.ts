@@ -38,6 +38,23 @@ function fixture() {
 }
 
 describe("direct input gate", () => {
+  test("reports whether the daemon's confirmation still holds", () => {
+    const f = fixture();
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    expect(f.gate.leased()).toBe(true);
+    f.advance(999);
+    expect(f.gate.leased()).toBe(true);
+    f.advance(1);
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    f.confirm(0);
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    f.gate.dispose();
+    expect(f.gate.leased()).toBe(false);
+  });
+
   test("nothing applies before the first confirmation", () => {
     const f = fixture();
     f.gate.input(key("a"));
