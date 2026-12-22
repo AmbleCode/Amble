@@ -643,4 +643,8 @@ export const ko: Readonly<Record<Source, string>> = {
     "공유한 작업을 바탕으로 명확한 상태 업데이트를 작성합니다.",
   "Researches a question across sources and returns cited findings.":
     "여러 출처에서 질문을 조사하고 인용된 결과를 반환합니다.",
+  "{0}: keywords": "{0}: 키워드",
+  "Only when the first message has one. Blank: always.":
+    "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",
+  "Save keywords": "키워드 저장",
 };
