@@ -1767,6 +1767,7 @@ export const arLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {

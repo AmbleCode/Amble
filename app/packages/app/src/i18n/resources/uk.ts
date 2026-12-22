@@ -1465,6 +1465,7 @@ const ukBase = {
       sources: {
         claude: "Claude",
         chatgpt: "ChatGPT",
+        grok: "Grok",
         other: "Інший застосунок",
       },
       project: "Проєкт",
