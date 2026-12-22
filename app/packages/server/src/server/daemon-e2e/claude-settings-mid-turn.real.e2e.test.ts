@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Direct SDK behavior tests - uses same setup as the Claude provider
  */

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import pino from "pino";

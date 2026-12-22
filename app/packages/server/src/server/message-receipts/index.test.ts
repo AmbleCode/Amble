@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
 import { fingerprintRequest, MessageReceipts } from "./index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";

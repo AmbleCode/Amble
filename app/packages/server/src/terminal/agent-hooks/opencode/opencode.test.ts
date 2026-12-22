@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { addAbortSignal, PassThrough, Readable } from "node:stream";

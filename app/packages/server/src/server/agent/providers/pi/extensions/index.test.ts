@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";

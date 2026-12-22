@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getEventListeners } from "node:events";
 import { join } from "node:path";
 import pino from "pino";

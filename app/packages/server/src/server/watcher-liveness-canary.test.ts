@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { watchFile, unwatchFile } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { afterEach, expect, test } from "vitest";

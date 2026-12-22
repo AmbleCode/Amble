@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeAll, afterAll } from "vitest";
 import { Readable } from "node:stream";
 import pino from "pino";

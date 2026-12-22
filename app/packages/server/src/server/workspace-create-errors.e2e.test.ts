@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "vitest";
 import { tmpdir } from "node:os";
 import path from "node:path";

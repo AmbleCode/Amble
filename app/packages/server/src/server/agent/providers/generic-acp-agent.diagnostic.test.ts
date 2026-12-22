@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildProviderRegistry } from "../provider-registry.js";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import pino from "pino";

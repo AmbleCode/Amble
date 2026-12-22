@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
   copyFileSync,

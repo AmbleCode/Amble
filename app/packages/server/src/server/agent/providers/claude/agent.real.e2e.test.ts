@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, beforeAll, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";

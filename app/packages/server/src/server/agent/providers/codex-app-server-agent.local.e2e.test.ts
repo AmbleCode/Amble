@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, vi } from "vitest";
 import { execFileSync } from "node:child_process";
 import path from "node:path";

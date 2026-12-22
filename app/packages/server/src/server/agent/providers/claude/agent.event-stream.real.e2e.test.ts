@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Integration tests for the agent event stream redesign (Unit 3).
  *

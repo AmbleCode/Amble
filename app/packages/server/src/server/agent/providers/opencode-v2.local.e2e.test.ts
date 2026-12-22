@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { V2Runtime } from "./opencode/v2/runtime.js";
 import type { V2Api } from "./opencode/v2/api.js";
 import { execCommand } from "../../../utils/spawn.js";

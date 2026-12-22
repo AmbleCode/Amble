@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { createFileObserver } from "../index.js";
 import { createNativeRecursiveBackend } from "./native-recursive.js";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { writeFile, appendFile, mkdir } from "node:fs/promises";

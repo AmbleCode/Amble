@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { appendFile, writeFile } from "node:fs/promises";

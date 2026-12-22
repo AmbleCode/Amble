@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readlink, writeFile } from "node:fs/promises";

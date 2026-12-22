@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "fs";
 import { join } from "path";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // POSIX-only: POSIX PATH executable probing fixtures
 /* eslint-disable max-nested-callbacks */
 import { chmodSync, writeFileSync } from "node:fs";

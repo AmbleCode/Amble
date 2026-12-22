@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
 import { writeFileSync } from "node:fs";
 import path from "node:path";

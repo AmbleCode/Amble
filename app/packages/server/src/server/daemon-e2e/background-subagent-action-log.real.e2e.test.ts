@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { expect, test } from "vitest";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { join } from "node:path";
 import {
   defineSyncCollection,

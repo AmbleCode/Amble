@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";

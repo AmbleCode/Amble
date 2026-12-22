@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PiRpcAgentClient } from "../agent/providers/pi/agent.js";

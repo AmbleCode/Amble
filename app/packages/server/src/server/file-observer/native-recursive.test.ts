@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";

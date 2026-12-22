@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, test } from "vitest";
 
 import type { AgentStreamEvent } from "../agent-sdk-types.js";

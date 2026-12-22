@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";

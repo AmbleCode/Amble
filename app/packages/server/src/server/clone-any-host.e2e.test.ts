@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import http from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

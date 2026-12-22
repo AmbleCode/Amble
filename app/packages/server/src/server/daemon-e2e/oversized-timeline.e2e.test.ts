@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";

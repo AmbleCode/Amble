@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { createServer, type Socket } from "node:net";

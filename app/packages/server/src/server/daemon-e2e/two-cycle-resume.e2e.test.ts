@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
