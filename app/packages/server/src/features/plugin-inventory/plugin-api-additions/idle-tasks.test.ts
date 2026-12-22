@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { IdleTaskScheduler } from "./idle-tasks.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const HOUR = 3_600_000;
 let dir: string;
@@ -26,13 +26,13 @@ async function state(name: string): Promise<Record<string, unknown>> {
 }
 
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "idle-tasks-"));
+  dir = await createTempDir("idle-tasks-", { cleanup: "manual" });
   clock = Date.parse("2026-11-23T00:00:00Z");
   activity = clock - 10 * HOUR;
 });
 afterEach(async () => {
   for (const scheduler of schedulers.splice(0)) scheduler.stop();
-  await rm(dir, { recursive: true, force: true });
+  await removeTempDir(dir);
 });
 
 describe("IdleTaskScheduler", () => {

@@ -317,11 +317,6 @@
               "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
               "features/mobile-viewer/client-preview/access.test.ts": ["mkdtemp"],
               "features/native-builds/connected-build/service.test.ts": ["rm"],
-              "features/plugin-inventory/addon-download/install.test.ts": ["mkdtemp", "rm"],
-              "features/plugin-inventory/plugin-api-additions/idle-tasks.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
               "features/providers/connected-cli-agents/find-tools.test.ts": ["mkdtemp", "rm"],
               "features/providers/connected-cli-agents/service.test.ts": ["mkdtemp", "rm"],
               "features/providers/credential-pool/account-room.test.ts": ["mkdtempSync", "rmSync"],
