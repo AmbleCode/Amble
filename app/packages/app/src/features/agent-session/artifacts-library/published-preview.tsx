@@ -52,6 +52,7 @@ export function PublishedArtifactPreview({
           <ArtifactDetail
             ports={ports}
             artifactId={entry.published.id}
+            serverId={entry.serverId}
             onChanged={onChanged}
             onDeleted={onClose}
           />
