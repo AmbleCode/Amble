@@ -148,6 +148,7 @@ interface ColumnProps {
   openRoom(projectId: string): void;
   newBot(): void;
   newProject(): void;
+  browseTemplates(): void;
   /** Opens Home beside the selector; on a phone the Bots tab is Home. */
   openHome?: () => void;
   /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
@@ -467,28 +468,36 @@ function CreatingModal({
   close,
   created,
 }: {
-  creating: "bot" | "project" | null;
+  creating: Creating;
   close(): void;
   created(projectId: string): void;
 }) {
-  if (creating === "bot") return <NewBotModal close={close} />;
+  if (creating === "bot" || creating === "template")
+    return <NewBotModal close={close} templates={creating === "template"} />;
   return creating ? <NewProjectModal close={close} created={created} /> : null;
 }
+
+type Creating = "bot" | "template" | "project" | null;
 
 /** The New bot or New project modal, while one is open; asking past a limit says so instead. */
 function useCreating(data: DotsData, setNotice: (message: string) => void) {
   const { t } = useBotsStrings();
-  const [creating, setCreating] = useState<"bot" | "project" | null>(null);
+  const [creating, setCreating] = useState<Creating>(null);
   const bots = data.dots.length;
   const projects = data.projects?.length ?? 0;
-  const newBot = useCallback(() => {
-    if (bots >= BOT_LIMIT) {
-      setNotice(t("Bot limit reached. Delete a bot before adding another."));
-      return;
-    }
-    setNotice("");
-    setCreating("bot");
-  }, [bots, setNotice, t]);
+  const openNewBot = useCallback(
+    (as: "bot" | "template") => {
+      if (bots >= BOT_LIMIT) {
+        setNotice(t("Bot limit reached. Delete a bot before adding another."));
+        return;
+      }
+      setNotice("");
+      setCreating(as);
+    },
+    [bots, setNotice, t],
+  );
+  const newBot = useCallback(() => openNewBot("bot"), [openNewBot]);
+  const browseTemplates = useCallback(() => openNewBot("template"), [openNewBot]);
   const newProject = useCallback(() => {
     if (projects >= PROJECT_LIMIT) {
       setNotice(t("Project limit reached. Delete a project before adding another."));
@@ -498,7 +507,7 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
     setCreating("project");
   }, [projects, setNotice, t]);
   const closeCreating = useCallback(() => setCreating(null), []);
-  return { creating, newBot, newProject, closeCreating };
+  return { creating, newBot, browseTemplates, newProject, closeCreating };
 }
 
 function FrameBody({
@@ -616,7 +625,10 @@ function FrameBody({
     },
     [nextChatKey, t],
   );
-  const { creating, newBot, newProject, closeCreating } = useCreating(data, setNotice);
+  const { creating, newBot, browseTemplates, newProject, closeCreating } = useCreating(
+    data,
+    setNotice,
+  );
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -923,6 +935,7 @@ function FrameBody({
     openRoom,
     newBot,
     newProject,
+    browseTemplates,
     openHome: size === "compact" ? undefined : openHome,
     openChats,
   };

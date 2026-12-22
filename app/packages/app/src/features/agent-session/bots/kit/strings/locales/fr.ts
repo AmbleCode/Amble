@@ -639,6 +639,37 @@ export const fr: Readonly<Record<Source, string>> = {
     "Ajoutez un message après @{0}. Rien n'a été envoyé. DOTS_MENTION_EMPTY",
   Templates: "Modèles",
   "Browse templates": "Parcourir les modèles",
+  "Answers questions about your business data and shows where each number came from.":
+    "Répond aux questions sur les données de votre entreprise et indique d'où vient chaque chiffre.",
+  "Market Watch": "Veille du marché",
+  "What it needs": "Ce qu'il lui faut",
+  "Try asking": "Essayez de demander",
+  "Use template": "Utiliser le modèle",
+  "Search templates": "Rechercher des modèles",
+  "Give it the files or the app that hold your data.":
+    "Donnez-lui les fichiers ou l'application qui contiennent vos données.",
+  "Tell it which competitors, markets and sources matter.":
+    "Indiquez-lui les concurrents, marchés et sources qui comptent.",
+  "Give it your calendar, tasks or messages.":
+    "Donnez-lui votre agenda, vos tâches ou vos messages.",
+  "Tell it which meeting, or give it your calendar.":
+    "Indiquez-lui la réunion, ou donnez-lui votre agenda.",
+  "Give it the work to report on.": "Donnez-lui le travail à rapporter.",
+  "Give it a question. Web access helps.": "Posez-lui une question. L'accès au web aide.",
+  "What were our sales last quarter?": "Quelles ont été nos ventes le trimestre dernier ?",
+  "Which products are growing and which are shrinking?":
+    "Quels produits progressent et lesquels reculent ?",
+  "What did our competitors announce this week?": "Qu'ont annoncé nos concurrents cette semaine ?",
+  "What changed in our market this month?": "Qu'est-ce qui a changé sur notre marché ce mois-ci ?",
+  "Plan my day.": "Planifie ma journée.",
+  "What can wait until tomorrow?": "Qu'est-ce qui peut attendre demain ?",
+  "Brief me for my next meeting.": "Prépare-moi pour ma prochaine réunion.",
+  "What should I ask in this meeting?": "Que devrais-je demander pendant cette réunion ?",
+  "Draft my weekly update.": "Rédige mon point hebdomadaire.",
+  "What is blocked right now?": "Qu'est-ce qui est bloqué en ce moment ?",
+  "Compare the main options and cite sources.":
+    "Compare les principales options et cite les sources.",
+  "What is the evidence for this claim?": "Quelles preuves appuient cette affirmation ?",
   "Change template": "Changer de modèle",
   "Start from scratch": "Partir de zéro",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
