@@ -1,6 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import pino from "pino";
@@ -18,6 +17,7 @@ import {
   WorkspaceGitServiceImpl,
   getWorkspaceGitSelfHealPhaseMs,
 } from "./workspace-git-service.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const SIBLING_COUNT = 59;
 const REMOTE_REF_COUNT = 19_500;
@@ -30,7 +30,7 @@ beforeAll(() => {
 
 afterAll(() => {
   for (const path of cleanupPaths.splice(0)) {
-    rmSync(path, { recursive: true, force: true });
+    removeTempDirSync(path);
   }
 }, 120_000);
 
@@ -102,7 +102,7 @@ function seedFetchFixture(): {
   repoRoot: string;
   worktrees: string[];
 } {
-  const fixtureRoot = mkdtempSync(join(tmpdir(), "paseo-noop-fetch-"));
+  const fixtureRoot = createTempDirSync("paseo-noop-fetch-", { cleanup: "manual" });
   cleanupPaths.push(fixtureRoot);
   const repoRoot = join(fixtureRoot, "repo");
   const originRoot = join(fixtureRoot, "origin.git");

@@ -1,7 +1,4 @@
 import pino from "pino";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { FetchAgentTimelineResponseMessageSchema } from "@getpaseo/protocol/messages";
 import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
@@ -29,6 +26,7 @@ import {
   createTestCreationService,
 } from "./test-utils/session-stubs.js";
 import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-service-stub.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const sessions: Session[] = [];
 
@@ -267,7 +265,7 @@ function timelineResponses(h: ReturnType<typeof createHarness>) {
 
 describe("opt-in host history snapshots", () => {
   test("delivers a cached failed tool through the real wire validators without starting a provider", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "amble-session-history-cache-"));
+    const directory = await createTempDir("amble-session-history-cache-", { cleanup: "manual" });
     const cache = createAgentHistoryCache({ directory });
     const savedRecord = record();
     const identity = resolveAgentHistoryCacheIdentity(savedRecord, null)!;
@@ -305,7 +303,7 @@ describe("opt-in host history snapshots", () => {
       expect(h.ensureAgentInteractive).not.toHaveBeenCalled();
     } finally {
       await cache.dispose();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
   test("returns saved display text without waiting for provider loading, then refreshes authoritatively", async () => {

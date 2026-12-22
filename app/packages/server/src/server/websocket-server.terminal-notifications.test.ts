@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -61,6 +59,7 @@ vi.mock("./session.js", () => ({
 
 import { createTestProjectConfigResources } from "./test-utils/session-stubs.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 class RecordingPushNotificationSender implements PushNotificationSender {
   readonly sent: PushPayload[] = [];
@@ -532,7 +531,7 @@ describe("VoiceAssistantWebSocketServer terminal attention notifications", () =>
   });
 
   it("filters terminal needs_input and finished pushes per token preferences", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-ws-terminal-prefs-"));
+    const home = createTempDirSync("paseo-ws-terminal-prefs-", { cleanup: "manual" });
     try {
       const deliveries: Array<{ tokens: string[]; title: string }> = [];
       const realPush = createPushNotifications({
@@ -585,7 +584,7 @@ describe("VoiceAssistantWebSocketServer terminal attention notifications", () =>
         },
       ]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });

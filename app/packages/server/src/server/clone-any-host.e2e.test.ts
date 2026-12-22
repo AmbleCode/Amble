@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import http from "node:http";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -38,7 +38,7 @@ describe("clone from any git host", () => {
   }
 
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), "clone-any-host-"));
+    root = await createTempDir("clone-any-host-", { cleanup: "manual" });
     serveRoot = join(root, "serve");
     await mkdir(serveRoot, { recursive: true });
     await makeServedRepository("my-app");
@@ -73,7 +73,7 @@ describe("clone from any git host", () => {
     await daemon?.close().catch(() => undefined);
     server?.close();
     if (root) {
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(root);
     }
   });
 

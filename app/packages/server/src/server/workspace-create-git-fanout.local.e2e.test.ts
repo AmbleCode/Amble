@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterEach, expect, test } from "vitest";
@@ -18,6 +17,7 @@ import {
   waitForGitCommandMetricsIdle,
 } from "../utils/run-git-command.js";
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const SIBLING_COUNT = 100;
 const CREATED_AT = "2026-08-07T00:00:00.000Z";
@@ -33,7 +33,7 @@ afterEach(async () => {
   client = null;
   daemon = null;
   for (const path of cleanupPaths.splice(0)) {
-    rmSync(path, { recursive: true, force: true });
+    removeTempDirSync(path);
   }
   if (originalMaxProcessesPerSecond === undefined) {
     delete process.env.PASEO_GIT_MAX_PROCESSES_PER_SECOND;
@@ -61,7 +61,7 @@ function seedFixture(siblingCount = SIBLING_COUNT): {
   projectId: string;
   siblingWorktrees: string[];
 } {
-  const fixtureRoot = mkdtempSync(join(tmpdir(), "paseo-workspace-create-fanout-"));
+  const fixtureRoot = createTempDirSync("paseo-workspace-create-fanout-", { cleanup: "manual" });
   cleanupPaths.push(fixtureRoot);
   const repoRoot = join(fixtureRoot, "repo");
   const worktreesRoot = join(fixtureRoot, "siblings");

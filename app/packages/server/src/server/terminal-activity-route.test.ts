@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, it } from "vitest";
 import type express from "express";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
 import { createTerminalManager, type TerminalManager } from "../terminal/terminal-manager.js";
 import { createTerminalActivityRouteHandler } from "./bootstrap.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface MockResponse {
   statusCode: number;
@@ -81,13 +81,13 @@ afterEach(async () => {
   while (temporaryDirs.length > 0) {
     const dir = temporaryDirs.pop();
     if (dir) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   }
 });
 
 it("accepts terminalId and token reports through the route into the tracker", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "terminal-activity-route-"));
+  const cwd = createTempDirSync("terminal-activity-route-", { cleanup: "manual" });
   temporaryDirs.push(cwd);
   const envPath = join(cwd, "activity-env.json");
   manager = createTerminalManager({
@@ -147,7 +147,7 @@ it("rejects non-loopback activity reports before token handling", async () => {
 });
 
 it("uses one rejection for unknown terminals and wrong tokens", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "terminal-activity-route-"));
+  const cwd = createTempDirSync("terminal-activity-route-", { cleanup: "manual" });
   temporaryDirs.push(cwd);
   manager = createTerminalManager();
   const session = await manager.createTerminal({ cwd });

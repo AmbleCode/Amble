@@ -1,6 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import {
@@ -8,9 +7,10 @@ import {
   getPersistedConfigValue,
   readPersistedConfig,
 } from "./persisted-config.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 test("configuration edits validate before writing and preserve unrelated settings", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-config-edit-"));
+  const root = await createTempDir("paseo-config-edit-", { cleanup: "manual" });
   const home = path.join(root, "home");
   try {
     expect(readPersistedConfig(home)).toEqual({});
@@ -40,12 +40,12 @@ test("configuration edits validate before writing and preserve unrelated setting
     expect(() => editPersistedConfig(home, "daemon.listen", { value: "12345" })).toThrow();
     expect(await readFile(path.join(home, "config.json"), "utf8")).toBe("invalid json");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("configuration paths edit fields inside speech provider variants", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-speech-edit-"));
+  const home = await createTempDir("paseo-speech-edit-", { cleanup: "manual" });
   try {
     editPersistedConfig(home, "features.voiceMode.stt", { value: { provider: "openai" } });
     editPersistedConfig(home, "features.voiceMode.stt.apiKey", { value: "site-secret" });
@@ -56,6 +56,6 @@ test("configuration paths edit fields inside speech provider variants", async ()
       getPersistedConfigValue(readPersistedConfig(home), "features.voiceMode.stt.apiKey"),
     ).toBeUndefined();
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

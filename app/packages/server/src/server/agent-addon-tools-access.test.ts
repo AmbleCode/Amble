@@ -1,7 +1,3 @@
-import { mkdtempSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -15,6 +11,7 @@ import {
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
 import { createTestPaseoDaemon } from "./test-utils/index.js";
+import { createTempDirSync, removeTempDir } from "../test-utils/temp-dir.js";
 
 // Extension tools and native build status, asked for over the daemon's own agent tool route. The
 // pairing, the session, the chat and the access resolution are all the running host's.
@@ -26,8 +23,8 @@ afterEach(async () => {
 
 test("a chat started from a paired computer can use extension tools and build status", async () => {
   const relay = await startRelay(cleanups);
-  const project = mkdtempSync(path.join(tmpdir(), "amble-addon-tools-"));
-  cleanups.push(() => rm(project, { recursive: true, force: true, maxRetries: 5 }));
+  const project = createTempDirSync("amble-addon-tools-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(project));
   const daemon = await createTestPaseoDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,

@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
@@ -42,6 +41,7 @@ import {
   ModelLendingService,
   ModelLendingDailyCounter,
 } from "../features/models/model-lending/index.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -67,7 +67,7 @@ function fixture() {
     "CLAUDE_CODE_PROJECT_DIR_NAME",
   ])
     vi.stubEnv(key, "");
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-provider-sharing-"));
+  const root = createTempDirSync("amble-provider-sharing-", { cleanup: "manual" });
   const ids = [
     "codex",
     "claude",
@@ -197,7 +197,7 @@ function fixture() {
       await delivery.close();
       providers.destroy();
       expect(readFileSync(grantFile, "utf8")).toBe(originalGrant);
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     },
   };
 }
@@ -708,7 +708,7 @@ test("catalog drops a personal account after live Owner revocation during warmup
 });
 
 test("default Copilot and managed Pi service aliases use canonical account metadata; API/custom auth remains separate", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-native-sharing-"));
+  const root = createTempDirSync("amble-native-sharing-", { cleanup: "manual" });
   const native = {
     ambleCliAccount: true,
     ambleCliAccountVerified: true,
@@ -752,7 +752,7 @@ test("default Copilot and managed Pi service aliases use canonical account metad
     expect(eligible.get("unknown-pi")).toBe(true);
   } finally {
     providers.destroy();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 

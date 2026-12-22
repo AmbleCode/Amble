@@ -4,14 +4,11 @@ import {
   chmodSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -24,12 +21,13 @@ import {
   savePersistedConfigAsync,
 } from "./persisted-config.js";
 import { PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE } from "./private-files.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function createTempHome(): string {
-  return mkdtempSync(path.join(tmpdir(), "paseo-config-"));
+  return createTempDirSync("paseo-config-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {
@@ -709,7 +707,7 @@ describe("loadPersistedConfig", () => {
       const config = loadPersistedConfig(home);
       expect(config.daemon?.relay?.enabled).toBe(false);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -740,7 +738,7 @@ describe("loadPersistedConfig", () => {
       expect(config.daemon?.hostnames).toEqual(["localhost", ".localhost"]);
       expect(config.daemon?.mcp?.enabled).toBe(true);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -769,7 +767,7 @@ describe("loadPersistedConfig", () => {
 
       expect(config.providers).not.toHaveProperty("openai");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -786,7 +784,7 @@ describe("config.json saved with a UTF-8 byte order mark", () => {
 
       expect(loadPersistedConfig(home).daemon?.listen).toBe("127.0.0.1:6767");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -797,7 +795,7 @@ describe("config.json saved with a UTF-8 byte order mark", () => {
 
       expect(readPersistedConfig(home).daemon?.listen).toBe("127.0.0.1:6767");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -811,7 +809,7 @@ describe("readPersistedConfig with an unreadable config.json", () => {
 
       expect(() => readPersistedConfig(home)).toThrow(`[Config] Invalid JSON in ${configPath}: `);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -825,7 +823,7 @@ describe("readPersistedConfig with an unreadable config.json", () => {
         `[Config] Invalid config in ${configPath}:\n  - daemon.listen: `,
       );
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -841,7 +839,7 @@ describe.skipIf(process.platform === "win32").each([
 
       expect(modeOf(path.join(home, "config.json"))).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -856,7 +854,7 @@ describe.skipIf(process.platform === "win32").each([
 
       expect(modeOf(configPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -869,7 +867,7 @@ describe.skipIf(process.platform === "win32").each([
       expect(await load(home)).toEqual({});
       expect(modeOf(configPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -884,7 +882,7 @@ describe.skipIf(process.platform === "win32").each([
       expect(modeOf(home)).toBe(PRIVATE_DIRECTORY_MODE);
       expect(modeOf(path.join(home, "config.json"))).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(parent, { recursive: true, force: true });
+      removeTempDirSync(parent);
     }
   });
 });
@@ -916,7 +914,7 @@ describe.skipIf(process.platform === "win32").each([
       expect(modeOf(dotfiles)).toBe(0o755);
       expect(modeOf(linkedConfigPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(parent, { recursive: true, force: true });
+      removeTempDirSync(parent);
     }
   });
 });
@@ -948,13 +946,13 @@ describe("speech provider config normalization", () => {
           JSON.parse(readFileSync(path.join(home, "config.json"), "utf8")).features.dictation.stt,
         ).toEqual({ provider: "local", language: "fr" });
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
 
   test("loads and resolves legacy fields ignored by each site's provider", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "speech-unused-options-"));
+    const home = createTempDirSync("speech-unused-options-", { cleanup: "manual" });
     try {
       const legacy = {
         features: {
@@ -997,12 +995,12 @@ describe("speech provider config normalization", () => {
         resolveSpeechConfig({ paseoHome: home, env: {}, persisted: openai }).openai?.tts,
       ).toMatchObject({ apiKey: "key", voice: "alloy" });
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
   test("warns with the path, never the discarded legacy key", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "speech-warning-"));
+    const home = createTempDirSync("speech-warning-", { cleanup: "manual" });
     try {
       writeFileSync(
         path.join(home, "config.json"),
@@ -1033,12 +1031,12 @@ describe("speech provider config normalization", () => {
       expect(resolved.openai).toBeUndefined();
       expect(JSON.stringify(warnings)).not.toContain("discarded-secret");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
   test("folds legacy endpoint credentials into OpenAI sites on load and saves inline", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "speech-normalize-"));
+    const home = createTempDirSync("speech-normalize-", { cleanup: "manual" });
     try {
       writeFileSync(
         path.join(home, "config.json"),
@@ -1086,7 +1084,7 @@ describe("speech provider config normalization", () => {
       savePersistedConfig(home, config);
       expect(JSON.parse(readFileSync(path.join(home, "config.json"), "utf8"))).toEqual(config);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -1172,7 +1170,7 @@ test.each([
 );
 
 test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory without rewriting config.json on disk", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "paseo-config-vibe-migration-"));
+  const home = createTempDirSync("paseo-config-vibe-migration-", { cleanup: "manual" });
   try {
     const originalRaw =
       JSON.stringify(
@@ -1202,6 +1200,6 @@ test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory wit
     // Disk file remains untouched so rolling back to an older daemon preserves extends: "acp".
     expect(readFileSync(path.join(home, "config.json"), "utf8")).toBe(originalRaw);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

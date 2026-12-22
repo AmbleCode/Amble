@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import {
   buildWorkspaceScriptPayloads,
@@ -18,12 +17,13 @@ import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import { createTestLogger } from "../test-utils/test-logger.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
   paseoConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-")));
+  const tempDir = realpathSync(createTempDirSync("script-projection-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", options?.branchName ?? "main"], {
@@ -49,7 +49,7 @@ function createWorkspaceRepo(options?: {
     tempDir,
     repoDir,
     cleanup: () => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     },
   };
 }
@@ -553,7 +553,9 @@ describe("script-status-projection", () => {
   });
 
   it("keeps every workspace's scripts when a listing's paseo.json checks do not finish in time", async () => {
-    const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-many-")));
+    const tempDir = realpathSync(
+      createTempDirSync("script-projection-many-", { cleanup: "manual" }),
+    );
     const workspaces = Array.from({ length: 300 }, (_, index) => {
       const directory = path.join(tempDir, `workspace-${index}`);
       mkdirSync(directory);
@@ -593,7 +595,7 @@ describe("script-status-projection", () => {
     } finally {
       projectConfigStore.dispose();
       vi.useRealTimers();
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 

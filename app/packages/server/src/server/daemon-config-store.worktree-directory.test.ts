@@ -1,13 +1,11 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "./daemon-config-store.js";
 import { loadPersistedConfig } from "./persisted-config.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 test("new worktree folder persists on the host and applies live", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-worktree-directory-setting-"));
+  const home = createTempDirSync("amble-worktree-directory-setting-", { cleanup: "manual" });
   try {
     const initial = MutableDaemonConfigSchema.parse({
       mcp: { injectIntoAgents: false },
@@ -34,6 +32,6 @@ test("new worktree folder persists on the host and applies live", async () => {
     expect(loadPersistedConfig(home).daemon?.worktreeDirectory).toBe("");
     expect(new DaemonConfigStore(home, initial).get().worktreeDirectory).toBe("");
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

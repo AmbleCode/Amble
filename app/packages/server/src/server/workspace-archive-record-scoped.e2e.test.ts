@@ -1,15 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { runPaseoCli } from "./test-utils/cli.js";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -22,6 +14,7 @@ import {
   DaemonClient,
   type DaemonTestContext,
 } from "./test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Model B archive is scoped to a single workspace RECORD (by workspaceId), not
 // to a directory on disk. A directory can back multiple workspaces, so archiving
@@ -39,12 +32,12 @@ beforeEach(async () => {
 afterEach(async () => {
   await ctx.cleanup();
   for (const tempRoot of tempRoots.splice(0)) {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }
 });
 
 function makeTempDir(prefix: string): string {
-  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   tempRoots.push(dir);
   return dir;
 }
@@ -476,7 +469,7 @@ test("worktree archive by absolute path blocks an orphaned directory until force
   const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd })
     .toString()
     .trim();
-  rmSync(gitDir, { recursive: true, force: true });
+  removeTempDirSync(gitDir);
 
   const archive = ["worktree", "archive", cwd, "--json"];
   const blocked = await runCliResult(archive, repoDir);

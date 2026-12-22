@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { DaemonClient } from "./test-utils/index.js";
@@ -23,6 +22,7 @@ import {
   createPersistedProjectRecord,
   createPersistedWorkspaceRecord,
 } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const WORKSPACE_A = "wks_same_cwd_a";
 const WORKSPACE_B = "wks_same_cwd_b";
@@ -154,8 +154,8 @@ function collectProviderSnapshotUpdateBytes(client: DaemonClient): {
 // bootstrapWorkspaceRegistries skips materialization when both files are
 // present, leaving these seeded records untouched.
 function seedSameCwdWorkspaces(): { paseoHomeRoot: string; cwd: string } {
-  const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-same-cwd-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-same-cwd-dir-"));
+  const paseoHomeRoot = createTempDirSync("paseo-same-cwd-home-", { cleanup: "manual" });
+  const cwd = createTempDirSync("paseo-same-cwd-dir-", { cleanup: "manual" });
   const projectsDir = path.join(paseoHomeRoot, ".paseo", "projects");
   mkdirSync(projectsDir, { recursive: true });
 
@@ -198,8 +198,8 @@ function seedSameCwdWorkspaces(): { paseoHomeRoot: string; cwd: string } {
 }
 
 async function seedWorkspaceWithLegacyAgent(): Promise<{ paseoHomeRoot: string; cwd: string }> {
-  const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-legacy-agent-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-legacy-agent-dir-"));
+  const paseoHomeRoot = createTempDirSync("paseo-legacy-agent-home-", { cleanup: "manual" });
+  const cwd = createTempDirSync("paseo-legacy-agent-dir-", { cleanup: "manual" });
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   const projectsDir = path.join(paseoHome, "projects");
   mkdirSync(projectsDir, { recursive: true });
@@ -321,12 +321,12 @@ test("daemon bootstrap migrates cwd-only legacy agents before same-cwd workspace
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
 test("workspace.create directory source with firstAgentContext generates a daemon-visible workspace title", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-named-local-dir-"));
+  const cwd = createTempDirSync("paseo-named-local-dir-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
@@ -360,12 +360,12 @@ test("workspace.create directory source with firstAgentContext generates a daemo
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 20_000);
 
 test("local workspace auto-title does not broadcast provider snapshot warm-up to clients", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-title-snapshot-storm-"));
+  const cwd = createTempDirSync("paseo-title-snapshot-storm-", { cleanup: "manual" });
   const stormClients = createSnapshotStormClients();
   const daemon = await createSnapshotStormDaemon(stormClients);
   const client = new DaemonClient({
@@ -409,12 +409,12 @@ test("local workspace auto-title does not broadcast provider snapshot warm-up to
     snapshotUpdates.unsubscribe();
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 20_000);
 
 test("create_agent_request with workspaceId does not retitle an existing workspace", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-agent-submit-title-"));
+  const cwd = createTempDirSync("paseo-agent-submit-title-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
@@ -453,12 +453,12 @@ test("create_agent_request with workspaceId does not retitle an existing workspa
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 20_000);
 
 test("creating another same-cwd local workspace keeps running status on the owning workspace only", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-running-same-cwd-create-"));
+  const cwd = createTempDirSync("paseo-running-same-cwd-create-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
@@ -529,7 +529,7 @@ test("creating another same-cwd local workspace keeps running status on the owni
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);
 
@@ -628,6 +628,6 @@ test("two workspaces sharing one cwd compute agent status per workspaceId", asyn
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);

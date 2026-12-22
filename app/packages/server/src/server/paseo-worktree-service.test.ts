@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 
@@ -26,12 +25,13 @@ import { createWorktree, getPaseoWorktreesRoot } from "../utils/worktree.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { areEquivalentPaths, createRealpathAwarePathMatcher } from "../utils/path.js";
 import { deriveProjectKey } from "./project-key.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -890,7 +890,7 @@ test("does not mark GitHub PR checkout worktrees as eligible for first-agent ren
 });
 
 test("does not mutate registries or broadcast when core worktree creation fails", async () => {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "paseo-worktree-service-"));
+  const tempDir = createTempDirSync("paseo-worktree-service-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const deps = createDeps();
 
@@ -991,7 +991,7 @@ test.skipIf(isPlatform("win32"))(
 
     // Simulate the default-archive teardown: remove the working directory but
     // leave the git worktree registration intact.
-    rmSync(created.worktreePath, { recursive: true, force: true });
+    removeTempDirSync(created.worktreePath);
     expect(existsSync(created.worktreePath)).toBe(false);
 
     const worktreeList = execFileSync("git", ["worktree", "list", "--porcelain"], {
@@ -1463,7 +1463,7 @@ function createWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSnapshot {
 }
 
 function createGitRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "paseo-worktree-service-"));
+  const tempDir = createTempDirSync("paseo-worktree-service-", { cleanup: "manual" });
   const repoDir = path.join(tempDir, "repo");
   execFileSync("git", ["init", repoDir], { stdio: "pipe" });
   execFileSync("git", ["config", "user.email", "test@example.com"], {

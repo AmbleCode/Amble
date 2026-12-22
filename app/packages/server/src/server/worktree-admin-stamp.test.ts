@@ -1,20 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { readWorktreeAdminStamp } from "./worktree-admin-stamp.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 function temp() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "admin-stamp-")));
+  const root = realpathSync(createTempDirSync("admin-stamp-", { cleanup: "manual" }));
   roots.push(root);
   return root;
 }
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 test("missing worktrees directory has the none stamp", async () => {

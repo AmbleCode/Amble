@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const expectedHostName =
   process.platform === "darwin"
@@ -66,7 +67,7 @@ describe("daemon web UI bootstrap", () => {
   let daemonHandle: TestPaseoDaemon | null = null;
 
   async function createWebUiDist(): Promise<string> {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-bootstrap-web-ui-"));
+    tempRoot = await createTempDir("paseo-bootstrap-web-ui-", { cleanup: "manual" });
     const distDir = path.join(tempRoot, "dist");
     await mkdir(distDir, { recursive: true });
     await writeFile(
@@ -80,7 +81,7 @@ describe("daemon web UI bootstrap", () => {
     await daemonHandle?.close();
     daemonHandle = null;
     if (tempRoot) {
-      await rm(tempRoot, { recursive: true, force: true });
+      await removeTempDir(tempRoot);
       tempRoot = null;
     }
   });

@@ -8,8 +8,8 @@ import {
   createPersistedWorkspaceRecord,
   resolveWorkspaceDisplayName,
 } from "./workspace-registry.js";
-import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { AgentDirectory } from "./agent/directory.js";
@@ -21,6 +21,7 @@ import { WorkspaceDirectory } from "./workspace-directory.js";
 import type { PersistedProjectRecord, PersistedWorkspaceRecord } from "./workspace-registry.js";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
 import type { ProviderSubagentWorkspaceActivity } from "./workspace-directory.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const NOW = "2026-03-01T12:00:00.000Z";
 
@@ -1350,7 +1351,7 @@ test("workspace sort times retain the latest human prompt after its agent is arc
 });
 
 test("prompt recency reads archived records without projecting agents or exposing internal prompts", async () => {
-  const home = await mkdtemp(join(tmpdir(), "workspace-prompt-times-"));
+  const home = await createTempDir("workspace-prompt-times-", { cleanup: "manual" });
   const storage = new AgentStorage(home, createTestLogger());
   try {
     const base = {
@@ -1400,12 +1401,12 @@ test("prompt recency reads archived records without projecting agents or exposin
       new Map([["w", "2026-03-04T00:00:00.000Z"]]),
     );
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("scoped descriptor builds allocate independently of archived history", async () => {
-  const home = await mkdtemp(join(tmpdir(), "descriptor-history-"));
+  const home = await createTempDir("descriptor-history-", { cleanup: "manual" });
   try {
     const logger = createTestLogger();
     const agentsPath = join(home, "agents");
@@ -1546,7 +1547,7 @@ test("scoped descriptor builds allocate independently of archived history", asyn
     }
     expect(bytes).toBeLessThan(8 * 1024 * 1024);
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 }, 30000);
 

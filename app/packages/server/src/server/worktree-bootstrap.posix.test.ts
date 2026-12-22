@@ -3,23 +3,15 @@
 /* eslint-disable max-nested-callbacks */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { execFileSync } from "child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-  mkdirSync,
-} from "fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
-import { tmpdir } from "os";
 import { spawnWorkspaceScript } from "./worktree-bootstrap.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { createTerminalManager, type TerminalManager } from "../terminal/terminal-manager.js";
 import type { TerminalSession } from "../terminal/terminal.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 async function cleanupTerminalManager(terminalManager: TerminalManager): Promise<void> {
   const terminalsByCwd = await Promise.all(
@@ -71,7 +63,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
 
     beforeEach(() => {
       realTerminalManagers = [];
-      tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-bootstrap-test-")));
+      tempDir = realpathSync(createTempDirSync("worktree-bootstrap-test-", { cleanup: "manual" }));
       repoDir = join(tempDir, "repo");
 
       mkdirSync(repoDir, { recursive: true });
@@ -91,7 +83,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
 
     afterEach(async () => {
       await Promise.all(realTerminalManagers.map(cleanupTerminalManager));
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     });
 
     it("injects real peer service env into terminal-backed services", async () => {

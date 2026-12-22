@@ -1,14 +1,14 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { loadConfig } from "./config.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 async function createHome(config: object = {}): Promise<string> {
-  const home = await mkdtemp(path.join(os.tmpdir(), "paseo-config-git-"));
+  const home = await createTempDir("paseo-config-git-", { cleanup: "manual" });
   roots.push(home);
   await writeFile(path.join(home, "config.json"), JSON.stringify(config));
   return home;
@@ -16,7 +16,7 @@ async function createHome(config: object = {}): Promise<string> {
 
 describe("daemon Git process config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("defaults the global process limits", async () => {

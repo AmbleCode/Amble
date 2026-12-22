@@ -1,15 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { loadConfig, resolveConfigFromPersisted } from "./config.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-config-relay-"));
+  const root = await createTempDir("paseo-config-relay-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
   await mkdir(paseoHome, { recursive: true });
@@ -19,7 +20,7 @@ async function createPaseoHome(config: unknown): Promise<string> {
 
 describe("daemon relay config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("preserves implicit relay-on for a legacy config without enabled", async () => {
@@ -253,7 +254,7 @@ describe("daemon relay config", () => {
 
 describe("daemon serviceProxy config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("honours persisted daemon.serviceProxy", async () => {
@@ -277,7 +278,7 @@ describe("daemon serviceProxy config", () => {
 
 describe("daemon trusted proxy config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("trusts loopback proxies by default", async () => {
@@ -327,7 +328,7 @@ describe("daemon trusted proxy config", () => {
 
 describe("daemon worktree root config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("resolves relative worktrees.root against PASEO_HOME", async () => {

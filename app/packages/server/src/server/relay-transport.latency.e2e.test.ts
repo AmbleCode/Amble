@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const run = promisify(execFile);
 
@@ -14,7 +14,7 @@ const run = promisify(execFile);
 test.runIf(process.platform === "linux" && process.env.RUN_RELAY_LATENCY_E2E === "1")(
   "connects relay control and data over a slow dual-stack route with an unreachable address",
   async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "paseo-relay-latency-"));
+    const directory = await createTempDir("paseo-relay-latency-", { cleanup: "manual" });
     try {
       const hosts = path.join(directory, "hosts");
       await writeFile(
@@ -54,7 +54,7 @@ exec "$2" --import tsx "$3" "$4"`,
         expect(stdout).toContain("relay data round trip passed");
       }
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   },
   45_000,

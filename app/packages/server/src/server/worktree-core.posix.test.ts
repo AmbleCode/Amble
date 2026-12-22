@@ -2,16 +2,7 @@
 // POSIX-only: git worktree reuse fixtures
 /* eslint-disable max-nested-callbacks */
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test, afterEach } from "vitest";
 import type { ForgeService } from "../services/forge-service.js";
@@ -41,6 +32,7 @@ import { MissingCheckoutTargetError } from "./resolve-worktree-creation-intent.j
 import { createWorktreeCore as createCoreWorktree } from "./worktree-core.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { createWithWorktrunk } from "../../../../plugin-examples/worktrunk/server/wt.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function createGitHubServiceStub(): ForgeService {
   return {
@@ -114,7 +106,7 @@ function createCoreDeps(options?: {
 }
 
 function createGitRepo(): { tempDir: string; repoDir: string; paseoHome: string } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "worktree-core-test-")));
+  const tempDir = realpathSync(createTempDirSync("worktree-core-test-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   const paseoHome = path.join(tempDir, ".paseo");
   mkdirSync(repoDir, { recursive: true });
@@ -410,7 +402,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
 
     afterEach(() => {
       for (const target of cleanupPaths.splice(0)) {
-        rmSync(target, { recursive: true, force: true });
+        removeTempDirSync(target);
       }
     });
 

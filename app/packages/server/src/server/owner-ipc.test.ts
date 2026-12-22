@@ -18,10 +18,10 @@ import {
   type Server as NetServer,
   type Socket,
 } from "node:net";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { isOwnerSocket, removeStaleUnixSocket, startOwnerListener } from "./owner-ipc.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("owner-ipc", () => {
   test.skipIf(process.platform === "win32")(
@@ -73,7 +73,7 @@ describe("owner-ipc", () => {
         ).rejects.toThrow("Unix socket is in use");
       } finally {
         await listener?.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
     30_000,
@@ -101,12 +101,12 @@ describe("owner-ipc", () => {
         expect((await stat(listener!.endpoint)).mode & 0o777).toBe(0o600);
 
         // Simulate OS temp directory reaping before close().
-        await rm(dirname(listener!.endpoint), { recursive: true, force: true });
+        await removeTempDir(dirname(listener!.endpoint));
         await expect(listener!.close()).resolves.toBeUndefined();
         // Calling close() twice is idempotent.
         await expect(listener!.close()).resolves.toBeUndefined();
       } finally {
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
@@ -161,7 +161,7 @@ describe("owner-ipc", () => {
         await recovered?.close();
         await expect(stat(socketPath)).rejects.toMatchObject({ code: "ENOENT" });
       } finally {
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
     30_000,
@@ -210,7 +210,7 @@ describe("owner-ipc", () => {
       } finally {
         await listenerA?.close();
         await listenerB?.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
@@ -226,7 +226,7 @@ describe("owner-ipc", () => {
         await expect(removeStaleUnixSocket(socketPath)).rejects.toThrow("Unix socket is in use");
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
@@ -294,7 +294,7 @@ describe("owner-ipc", () => {
   test.runIf(process.platform === "win32")(
     "Windows real named pipe accepts owner connections and closes cleanly",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "paseo-owner-win-"));
+      const root = await createTempDir("paseo-owner-win-", { cleanup: "manual" });
       const httpServer = createHttpServer();
       const listener = await startOwnerListener(root, httpServer);
       try {
@@ -309,7 +309,7 @@ describe("owner-ipc", () => {
         client.destroy();
       } finally {
         await listener?.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
     30_000,

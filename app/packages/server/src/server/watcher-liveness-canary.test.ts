@@ -1,20 +1,17 @@
 import { watchFile, unwatchFile } from "node:fs";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile, stat } from "node:fs/promises";
 import { afterEach, expect, test } from "vitest";
 import { createWatcherLivenessCanary } from "./watcher-liveness-canary.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(
-    cleanupPaths.splice(0).map((path) => rm(path, { recursive: true, force: true })),
-  );
+  await Promise.all(cleanupPaths.splice(0).map((path) => removeTempDir(path)));
 });
 
 test("requires the canary event to round-trip through the watcher callback", async () => {
-  const watchRoot = await mkdtemp(join(tmpdir(), "paseo-watcher-canary-"));
+  const watchRoot = await createTempDir("paseo-watcher-canary-", { cleanup: "manual" });
   cleanupPaths.push(watchRoot);
   const canary = createWatcherLivenessCanary(watchRoot, { timeoutMs: 1_000 });
 
@@ -26,7 +23,7 @@ test("requires the canary event to round-trip through the watcher callback", asy
 });
 
 test("rejects when the watcher never reports the canary", async () => {
-  const watchRoot = await mkdtemp(join(tmpdir(), "paseo-watcher-canary-"));
+  const watchRoot = await createTempDir("paseo-watcher-canary-", { cleanup: "manual" });
   cleanupPaths.push(watchRoot);
   const canary = createWatcherLivenessCanary(watchRoot, { timeoutMs: 10 });
 
@@ -34,7 +31,7 @@ test("rejects when the watcher never reports the canary", async () => {
 });
 
 test("verifies a watcher that starts delivering after the initial canary write", async () => {
-  const watchRoot = await mkdtemp(join(tmpdir(), "paseo-watcher-canary-"));
+  const watchRoot = await createTempDir("paseo-watcher-canary-", { cleanup: "manual" });
   cleanupPaths.push(watchRoot);
   const canary = createWatcherLivenessCanary(watchRoot);
   const verification = canary.verify();
@@ -54,7 +51,7 @@ test("verifies a watcher that starts delivering after the initial canary write",
 });
 
 test("aborting verification stops pulses before removing the canary", async () => {
-  const watchRoot = await mkdtemp(join(tmpdir(), "paseo-watcher-canary-"));
+  const watchRoot = await createTempDir("paseo-watcher-canary-", { cleanup: "manual" });
   cleanupPaths.push(watchRoot);
   const canary = createWatcherLivenessCanary(watchRoot);
   const controller = new AbortController();

@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -15,12 +14,13 @@ import {
   formatWorkspaceAutomationBlockedMessage,
 } from "./workspace-automation-gate.js";
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -64,7 +64,7 @@ describe("workspace automation gate", () => {
   });
 
   async function createUntrustedWorktreeFixture(number: number) {
-    const tempDir = mkdtempSync(path.join(tmpdir(), `automation-gate-${number}-`));
+    const tempDir = createTempDirSync(`automation-gate-${number}-`, { cleanup: "manual" });
     cleanupPaths.push(tempDir);
     const repoDir = path.join(tempDir, "repo");
     const worktreeDir = path.join(tempDir, "wt");

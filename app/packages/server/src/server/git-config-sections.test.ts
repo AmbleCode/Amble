@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
@@ -7,6 +6,7 @@ import {
   parseGitConfigSections,
   readSharedGitConfig,
 } from "./git-config-sections.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const BASE = `[core]
 \trepositoryformatversion = 0
@@ -101,7 +101,7 @@ describe("changedBranchSections", () => {
 
 describe("readSharedGitConfig", () => {
   test("reads config asynchronously and returns null when missing or exceeding maxBytes", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-git-config-sections-"));
+    const dir = createTempDirSync("paseo-git-config-sections-", { cleanup: "manual" });
     try {
       expect(await readSharedGitConfig(dir)).toBeNull();
 
@@ -112,7 +112,7 @@ describe("readSharedGitConfig", () => {
 
       expect(await readSharedGitConfig(dir, { maxBytes: 16 })).toBeNull();
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 });

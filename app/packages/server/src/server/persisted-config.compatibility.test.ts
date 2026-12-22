@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { z } from "zod";
@@ -10,9 +9,10 @@ import {
   readPersistedConfig,
   savePersistedConfig,
 } from "./persisted-config.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 test("upgrades the memory-pressure setting without discarding it on read or save", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-compat-"));
+  const home = createTempDirSync("amble-config-compat-", { cleanup: "manual" });
   try {
     const config = { version: 1, daemon: { unloadChatsUnderMemoryPressure: true } };
     const file = path.join(home, "config.json");
@@ -23,12 +23,12 @@ test("upgrades the memory-pressure setting without discarding it on read or save
     savePersistedConfig(home, loadPersistedConfig(home));
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(config);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("a compatibility-capable downgrade preserves unknown settings for the next upgrade", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-downgrade-"));
+  const home = createTempDirSync("amble-config-downgrade-", { cleanup: "manual" });
   try {
     const futureSettings = { optionalFuturePerformanceSetting: { enabled: true, grace: 10 } };
     const config = { version: 1, daemon: { displayName: "Studio", ...futureSettings } };
@@ -54,7 +54,7 @@ test("a compatibility-capable downgrade preserves unknown settings for the next 
     );
     expect(loadPersistedConfig(home).daemon?.displayName).toBe("Renamed");
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -254,7 +254,7 @@ test("nested content of a benign-named setting is not inspected", () => {
 });
 
 test("an unrecognized authority setting prevents the host from loading and leaves the file intact", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-authority-"));
+  const home = createTempDirSync("amble-config-authority-", { cleanup: "manual" });
   try {
     const file = path.join(home, "config.json");
     const raw = JSON.stringify({ version: 1, daemon: { deviceGrants: { phone: "viewer" } } });
@@ -263,7 +263,7 @@ test("an unrecognized authority setting prevents the host from loading and leave
     expect(() => readPersistedConfig(home)).toThrow(/Invalid config.*deviceGrants/s);
     expect(readFileSync(file, "utf8")).toBe(raw);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -296,7 +296,7 @@ test.each([
   { associateHint: "x" },
   { settleDelayMs: 100 },
 ])("an unrecognized benign setting is preserved on read and save: %j", (future) => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-benign-"));
+  const home = createTempDirSync("amble-config-benign-", { cleanup: "manual" });
   try {
     const config = { version: 1, daemon: { displayName: "Studio", ...future } };
     const file = path.join(home, "config.json");
@@ -306,12 +306,12 @@ test.each([
     savePersistedConfig(home, loaded);
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(config);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("a v0.1.8-era configuration still loads unchanged", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-v018-"));
+  const home = createTempDirSync("amble-config-v018-", { cleanup: "manual" });
   try {
     writeFileSync(
       path.join(home, "config.json"),
@@ -343,12 +343,12 @@ test("a v0.1.8-era configuration still loads unchanged", () => {
     // block is dropped on read with a warning. The v0.1.8 daemon block above is the preserved contract.
     expect(loaded.providers?.openai).toBeUndefined();
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("a home written by the 0.1.x line still loads and keeps its agents settings on save", () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-config-agents-compat-"));
+  const home = createTempDirSync("amble-config-agents-compat-", { cleanup: "manual" });
   try {
     const config = {
       version: 1,
@@ -364,6 +364,6 @@ test("a home written by the 0.1.x line still loads and keeps its agents settings
     savePersistedConfig(home, loaded);
     expect(JSON.parse(readFileSync(file, "utf8")).agents).toEqual(config.agents);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

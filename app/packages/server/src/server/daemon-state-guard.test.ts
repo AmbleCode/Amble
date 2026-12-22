@@ -1,19 +1,19 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function createHomeFixture(): string {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "paseo-daemon-state-guard-")));
+  const home = realpathSync(createTempDirSync("paseo-daemon-state-guard-", { cleanup: "manual" }));
   tempDirs.push(home);
   mkdirSync(join(home, "workspaces", "wks_0123456789abcdef", "nested"), { recursive: true });
   mkdirSync(join(home, "worktrees", "repo"), { recursive: true });

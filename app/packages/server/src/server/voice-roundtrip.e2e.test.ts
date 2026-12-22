@@ -1,8 +1,5 @@
 import { test, expect, beforeAll, afterAll } from "vitest";
 import { Readable } from "node:stream";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createDaemonTestContext, type DaemonTestContext } from "./test-utils/index.js";
@@ -11,6 +8,7 @@ import { OpenAISTT } from "./speech/providers/openai/stt.js";
 import { STTManager } from "./agent/stt-manager.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 type SessionMessage<T extends SessionOutboundMessage["type"]> = Extract<
   SessionOutboundMessage,
@@ -202,7 +200,9 @@ for (const targetProvider of [
       );
       const sttOutput = new STTManager("voice-roundtrip-e2e", logger, sttProvider);
 
-      const voiceCwd = mkdtempSync(path.join(tmpdir(), `voice-roundtrip-agent-${targetProvider}-`));
+      const voiceCwd = createTempDirSync(`voice-roundtrip-agent-${targetProvider}-`, {
+        cleanup: "manual",
+      });
       const voiceAgent = await withTimeout(
         ctx.client.createAgent({
           config: {
@@ -328,7 +328,7 @@ for (const targetProvider of [
         offStream();
         offErrors();
         await ctx.client.setVoiceMode(false).catch(() => undefined);
-        rmSync(voiceCwd, { recursive: true, force: true });
+        removeTempDirSync(voiceCwd);
       }
 
       const outputRaw = Buffer.concat(outputAudio.chunks);

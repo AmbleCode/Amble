@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import path from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import pino from "pino";
 
 import { createDaemonTestContext, type DaemonTestContext } from "./test-utils/index.js";
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { OpenAITTS } from "./speech/providers/openai/tts.js";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 type SessionMessage<T extends SessionOutboundMessage["type"]> = Extract<
   SessionOutboundMessage,
@@ -110,7 +108,7 @@ function waitForSignal<T>(
       logger,
     );
 
-    const voiceCwd = mkdtempSync(path.join(tmpdir(), "voice-local-agent-"));
+    const voiceCwd = createTempDirSync("voice-local-agent-", { cleanup: "manual" });
     const targetAgent = await ctx.client.createAgent({
       config: {
         ...getFullAccessConfig("codex"),
@@ -166,7 +164,7 @@ function waitForSignal<T>(
     const [transcript, speakToolName] = await Promise.all([transcriptionPromise, speakToolPromise]);
 
     await ctx.client.setVoiceMode(false).catch(() => undefined);
-    rmSync(voiceCwd, { recursive: true, force: true });
+    removeTempDirSync(voiceCwd);
 
     expect(transcript.length).toBeGreaterThan(0);
     expect(speakToolName.toLowerCase()).toContain("speak");

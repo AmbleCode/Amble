@@ -1,23 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import {
-  chmodSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getOrCreateServerId } from "./server-id.js";
 import { PRIVATE_FILE_MODE } from "./private-files.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function tmpHome(): string {
-  return mkdtempSync(path.join(tmpdir(), "paseo-server-id-"));
+  return createTempDirSync("paseo-server-id-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {
@@ -36,7 +28,7 @@ describe("getOrCreateServerId", () => {
 
   afterEach(() => {
     process.env = originalEnv;
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   it("creates and persists a stable id per PASEO_HOME", () => {
