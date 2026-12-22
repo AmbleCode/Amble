@@ -1,11 +1,11 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { runSetupScriptOnce, runSetupScriptWithShell, setupScriptDigest } from "./setup-script.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 async function paths() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-setup-"));
+  const directory = await createTempDir("amble-setup-", { cleanup: "manual" });
   return { root: directory, markerPath: path.join(directory, "setup.json") };
 }
 const ok = async () => ({ exitCode: 0, timedOut: false, output: "" });

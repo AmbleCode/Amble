@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
@@ -23,16 +22,17 @@ import {
   type SyncConsent,
   type SyncScanResult,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const digest = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 const directories: string[] = [];
 const engines: CloudProjectSync[] = [];
 afterEach(async () => {
   await Promise.all(engines.splice(0).map((engine) => engine.close()));
-  await Promise.all(directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(directories.splice(0).map((dir) => removeTempDir(dir)));
 });
 async function temp(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-sync-"));
+  const dir = await createTempDir("amble-sync-", { cleanup: "manual" });
   directories.push(dir);
   return dir;
 }

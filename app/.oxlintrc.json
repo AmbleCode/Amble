@@ -296,17 +296,7 @@
               "features/agent-session/safe-rewind/write-authorization.test.ts": ["mkdtemp", "rm"],
               "features/app-development/native-app-preview/local-viewer.test.ts": ["rm"],
               "features/app-development/native-app-preview/xctest-build.test.ts": ["rm"],
-              "features/cloud/cloud-runtime/additional-repositories.test.ts": ["mkdtemp"],
-              "features/cloud/cloud-runtime/agent-admission.test.ts": ["mkdtemp", "rm"],
-              "features/cloud/cloud-runtime/assembly.test.ts": ["mkdtemp", "rm"],
-              "features/cloud/cloud-runtime/reporter.test.ts": ["mkdtemp", "rm"],
-              "features/cloud/cloud-runtime/setup-script.test.ts": ["mkdtemp"],
-              "features/cloud/cloud-runtime/workspace.test.ts": ["mkdtemp", "rm"],
-              "features/cloud/cloud-workspace-checkpoints/filesystem-store.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/cloud/cloud-workspace-checkpoints/project-sync.test.ts": ["mkdtemp", "rm"],
+              "features/cloud/cloud-workspace-checkpoints/filesystem-store.test.ts": ["mkdtemp"],
               "features/cloud/cloud-workspace-checkpoints/restore-gateway-fence.test.ts": [
                 "mkdtemp",
                 "rm"

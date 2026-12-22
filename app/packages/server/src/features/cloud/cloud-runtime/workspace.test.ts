@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
@@ -19,6 +19,7 @@ import {
 } from "./index.js";
 import * as runtimeState from "./private-state.js";
 import { CloudRuntimeBootstrapSchema } from "@getpaseo/protocol/cloud-runtime";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 const owners: Array<{ close(): Promise<void> }> = [];
@@ -37,11 +38,11 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-cloud-runtime-")
     )
       throw new Error("cleanup denied");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 async function fixture() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-"));
+  const home = await createTempDir("amble-cloud-runtime-", { cleanup: "manual" });
   directories.push(home);
   const source = path.join(home, "source");
   const root = path.join(home, "cloud-project");
@@ -361,7 +362,7 @@ describe("cloud runtime selected-file mirror", () => {
       path.dirname(path.resolve(f.root)) !== path.resolve(f.home)
     )
       throw new Error("clone fixture cleanup denied");
-    await rm(f.root, { recursive: true, force: true });
+    await removeTempDir(f.root);
     let clones = 0;
     const url = "https://github.com/example/fixture.git";
     const injected: RunGitCommand = async (args, options) => {
@@ -652,7 +653,7 @@ async function expectStartupRedaction(
 }
 
 async function startupStateFixture() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-"));
+  const home = await createTempDir("amble-cloud-runtime-", { cleanup: "manual" });
   directories.push(home);
   await mkdir(path.join(home, "cloud-runtime"));
   const stateFile = path.join(home, "cloud-runtime", "workspace.json");
