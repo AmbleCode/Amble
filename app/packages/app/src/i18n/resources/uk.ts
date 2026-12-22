@@ -69,6 +69,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -213,6 +214,7 @@ const ukBase = {
   workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
+  botsMoveData: botsMoveDataResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
