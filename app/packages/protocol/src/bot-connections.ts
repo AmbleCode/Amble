@@ -352,8 +352,21 @@ export const BotConnectionsResultSchema = z.discriminatedUnion("type", [
  * these actions, so a previous-release peer never receives the added result.
  */
 export const BotConnectionModeSchema = z.enum(["off", "ask", "allowed"]);
+/**
+ * COMPAT(botApprovalDefaults, ADR-0444): the kinds an Owner may set to ask every time. Paying, sharing
+ * and sign-ins already always ask, so they are not listed. A setting only ever adds asking.
+ */
+export const BotAskKindSchema = z.enum(["delete", "send", "post", "other"]);
+export type BotAskKind = z.infer<typeof BotAskKindSchema>;
 export const BotAccessRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("access_read") }),
+  // Both answer with `bot-ask-kinds`, sent only to a host with `server_info.features.botApprovalDefaults`.
+  z.strictObject({ action: z.literal("access_read_kinds") }),
+  z.strictObject({
+    action: z.literal("access_set_kind"),
+    kind: BotAskKindSchema,
+    askEveryTime: z.boolean(),
+  }),
   z.strictObject({
     action: z.literal("access_set_host"),
     expectedRevision: digest,
@@ -405,6 +418,11 @@ export interface BotAccessResult {
   type: "bot-access";
   access: BotAccessSnapshot;
 }
+export const BotAskKindsResultSchema = z.strictObject({
+  type: z.literal("bot-ask-kinds"),
+  askEveryTime: z.array(BotAskKindSchema).max(4),
+});
+export type BotAskKindsResult = z.infer<typeof BotAskKindsResultSchema>;
 // Both type arguments: with only the output named, the input is `unknown` and the response payload
 // that declares its input by name no longer accepts this schema.
 export const BotAccessSnapshotSchema: z.ZodType<BotAccessSnapshot, BotAccessSnapshot> =
@@ -445,7 +463,7 @@ export const BotConnectionsSessionRequestSchema = z.strictObject({
 /** Declared by name for the same compiler limit (TS7056, ADR-0399). The wire shape is unchanged. */
 export interface BotConnectionsSessionResponsePayload {
   requestId: string;
-  result: BotConnectionsResult | BotAccessResult | null;
+  result: BotConnectionsResult | BotAccessResult | BotAskKindsResult | null;
   error: string | null;
 }
 const BotConnectionsSessionResponsePayloadSchema: z.ZodType<
@@ -453,7 +471,9 @@ const BotConnectionsSessionResponsePayloadSchema: z.ZodType<
   BotConnectionsSessionResponsePayload
 > = z.strictObject({
   requestId: z.string().min(1).max(200),
-  result: z.union([BotConnectionsResultSchema, BotAccessResultSchema]).nullable(),
+  result: z
+    .union([BotConnectionsResultSchema, BotAccessResultSchema, BotAskKindsResultSchema])
+    .nullable(),
   error: z.string().max(160).nullable(),
 });
 export interface BotConnectionsSessionResponseSchemaType extends z.ZodObject<

@@ -170,7 +170,12 @@ function ComputerBotsSettings({
         </SettingsCard>
       </SettingsSection>
       {approvals ? (
-        <BotApprovalsSheet serverId={serverId} data={data} onClose={closeApprovals} />
+        <BotApprovalsSheet
+          serverId={serverId}
+          data={data}
+          editable={admin}
+          onClose={closeApprovals}
+        />
       ) : null}
       {ready && rows.length ? (
         <View style={settingsStyles.section}>

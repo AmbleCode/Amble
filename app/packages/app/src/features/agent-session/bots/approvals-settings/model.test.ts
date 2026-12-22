@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadAllowed, revokeAllowed, type ApprovalsChat, type ApprovalsPorts } from "./model";
+import {
+  loadAllowed,
+  pausedBy,
+  revokeAllowed,
+  type ApprovalsChat,
+  type ApprovalsPorts,
+} from "./model";
 
 const target = { agentId: "agent", workspaceId: "/w", dotId: "bot" };
 const chats: ApprovalsChat[] = [
@@ -93,5 +99,15 @@ describe("what the Owner allowed", () => {
     ]);
     expect(sent[4]).toMatchObject({ requiresApproval: true, expectedRevision: 7, enabled: true });
     expect(sent[1]).toMatchObject({ mode: "ask", expectedRevision: "r1" });
+  });
+
+  it("marks what a kind set to ask every time holds back", async () => {
+    const { fake } = ports();
+    const { items } = await loadAllowed(chats, fake);
+    const held = (kinds: Parameters<typeof pausedBy>[1]) =>
+      items.filter((item) => pausedBy(item, kinds)).map((item) => item.key);
+    expect(held([])).toEqual([]);
+    expect(held(["send", "other"])).toEqual(["connection:s1", "tool:bot:mail:list"]);
+    expect(held(["post"])).toEqual(["computer:c1"]);
   });
 });

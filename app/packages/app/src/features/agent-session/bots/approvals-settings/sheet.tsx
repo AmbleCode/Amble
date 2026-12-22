@@ -12,8 +12,10 @@ import {
 } from "../host-capabilities";
 import type { DotsData } from "../model";
 import { approvalsChats } from "./chats";
+import { KindDefaults, useAskKinds } from "./kind-defaults";
 import {
   loadAllowed,
+  pausedBy,
   revokeAllowed,
   type AllowedItem,
   type AllowedList,
@@ -25,22 +27,17 @@ const code = (error: unknown) =>
     ? error.message
     : "BOT_CONNECTIONS_UNAVAILABLE";
 
-const KIND_DEFAULTS = [
-  ["botsSettings.approvalsKindAsk", "botsSettings.approvalsKindAskHint"],
-  ["botsSettings.approvalsKindAllow", "botsSettings.approvalsKindAllowHint"],
-  ["botsSettings.approvalsKindSignIn", "botsSettings.approvalsKindSignInHint"],
-  ["botsSettings.approvalsKindOther", "botsSettings.approvalsKindOtherHint"],
-] as const;
-
 function AllowedRow({
   item,
   bot,
   busy,
+  paused,
   onRevoke,
 }: {
   item: AllowedItem;
   bot: string | null;
   busy: boolean;
+  paused: boolean;
   onRevoke(item: AllowedItem): void;
 }) {
   const { t } = useTranslation();
@@ -56,6 +53,7 @@ function AllowedRow({
     if (item.type === "connection-answer" && item.scope === "conversation")
       how = t("botsSettings.approvalsConversation");
     else if (item.type !== "tool") how = t("botsSettings.approvalsAlways");
+    if (paused) how = t("botsSettings.approvalsKindAskHint");
     hint = bot ? `${bot} · ${how}` : how;
   }
   const ask = item.type === "tool" || item.type === "mode";
@@ -78,10 +76,13 @@ function AllowedRow({
 export function BotApprovalsSheet({
   serverId,
   data,
+  editable,
   onClose,
 }: {
   serverId: string;
   data: DotsData;
+  /** False for a viewer who does not administer this computer. The computer checks it too. */
+  editable: boolean;
   onClose(): void;
 }) {
   const { t } = useTranslation();
@@ -100,6 +101,8 @@ export function BotApprovalsSheet({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
+  const showError = useCallback((caught: unknown) => setError(code(caught)), []);
+  const askKinds = useAskKinds(serverId, showError);
   const load = useCallback(async () => {
     const next = await loadAllowed(chats.current, ports);
     if (alive.current) setList(next);
@@ -143,7 +146,8 @@ export function BotApprovalsSheet({
                 key={item.key}
                 item={item}
                 bot={botName(item.botId)}
-                busy={busy}
+                busy={busy || !editable}
+                paused={pausedBy(item, askKinds.kinds ?? [])}
                 onRevoke={onRevoke}
               />
             ))}
@@ -159,9 +163,7 @@ export function BotApprovalsSheet({
         </SettingsSection>
         <SettingsSection title={t("botsSettings.approvalsDefaults")}>
           <SettingsCard>
-            {KIND_DEFAULTS.map(([label, hint]) => (
-              <SettingsRow key={label} label={t(label)} hint={t(hint)} />
-            ))}
+            <KindDefaults state={askKinds} editable={editable} />
           </SettingsCard>
         </SettingsSection>
       </View>

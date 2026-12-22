@@ -7,6 +7,7 @@
 import type {
   BotAccessRequest,
   BotAccessResult,
+  BotAskKind,
   BotConnectionsRequest,
   BotConnectionsResult,
   BotConnectionTarget,
@@ -59,6 +60,14 @@ export type AllowedItem = { key: string; botId: string | null } & (
     }
   | { type: "mode"; scope: "host" | "bot" }
 );
+
+/** A kind set to ask every time holds a saved answer or an Ask-first-off tool back until it is off. */
+export function pausedBy(item: AllowedItem, askKinds: readonly BotAskKind[]): boolean {
+  if (item.type === "mode") return false;
+  // A tool listed as running without asking is never a delete, send or post: those always ask.
+  const kind = item.type === "tool" ? "other" : item.kind;
+  return askKinds.includes(kind);
+}
 
 export interface AllowedList {
   items: AllowedItem[];

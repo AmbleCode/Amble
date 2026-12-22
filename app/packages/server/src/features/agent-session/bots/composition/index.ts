@@ -1397,6 +1397,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     // chordsOwnerApprovals is built below; the port is only called after startup.
     approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
     standing: botsComputerStanding,
+    // botsConnectionsHost is built below and owns the setting; only called after startup.
+    asksKind: (kind) => botsConnectionsHost.service.asksKind("owner", kind),
     reviewerAnswer: (decisionId, answer) => botsAutoReview.noteOwnerAnswer(decisionId, answer),
     protectedLoopbackPorts: listenPorts(config.listen),
     audit: async (event) => {
@@ -2325,6 +2327,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       store: botsComputerPolicy.store,
       approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
       standing: botsComputerStanding,
+      askKinds: () => botsConnectionsHost.service.askKinds("owner"),
       audit: chordsHardening.audit,
       scope: (access, agentId) => botsComputerHost.rulesScope(access, agentId),
       diagnose: (refusal) => logger.warn(refusal, "Bots computer rules request refused"),
