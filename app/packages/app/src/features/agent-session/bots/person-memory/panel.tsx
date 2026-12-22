@@ -16,10 +16,12 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { settingsStyles } from "@/styles/settings";
 import {
   createPersonFactsModel,
+  matchesMemorySearch,
   type PersonFactsFailure,
   type PersonFactsModel,
   type PersonFactsState,
 } from "./model";
+import { PersonFactsImport } from "./paste-import";
 
 /** What the Memory page needs from the host connection; the Owner session is the only caller. */
 export interface BotsPersonFactsPort {
@@ -113,7 +115,9 @@ function FactEditor({
         })}
       >
         <FormTextInput
-          accessibilityLabel={t("botsPersonMemory.fieldLabel", { defaultValue: "Fact" })}
+          accessibilityLabel={t("botsPersonMemory.fieldLabel", {
+            defaultValue: "Fact",
+          })}
           initialValue={text}
           onChangeText={setText}
           maxLength={MAX_FACT}
@@ -225,7 +229,9 @@ function EveryBotInstructions({
   const { t } = useTranslation();
   const [text, setText] = useState(saved);
   const save = useCallback(() => void model.saveInstructions(text), [model, text]);
-  const label = t("botsPersonMemory.everyTitle", { defaultValue: "Instructions for every Bot" });
+  const label = t("botsPersonMemory.everyTitle", {
+    defaultValue: "Instructions for every Bot",
+  });
   return (
     <SettingsSection title={label} testID="every-bot-instructions">
       <View style={styles.editor}>
@@ -266,13 +272,17 @@ function stateNote(
   t: ReturnType<typeof useTranslation>["t"],
 ): string | null {
   if (state.status === "loading")
-    return t("botsPersonMemory.loading", { defaultValue: "Loading shared facts…" });
+    return t("botsPersonMemory.loading", {
+      defaultValue: "Loading shared facts…",
+    });
   if (state.status === "denied")
     return t("botsPersonMemory.denied", {
       defaultValue: "Only the owner of this computer can see or change shared facts.",
     });
   if (state.status === "error")
-    return t("botsPersonMemory.loadError", { defaultValue: "Couldn't load shared facts." });
+    return t("botsPersonMemory.loadError", {
+      defaultValue: "Couldn't load shared facts.",
+    });
   if (!state.facts.length)
     return t("botsPersonMemory.empty", {
       defaultValue: "No shared facts yet. Add one with Remember a fact.",
@@ -285,11 +295,13 @@ function PersonFactsLive({
   computerName,
   port,
   active,
+  query = "",
 }: {
   serverId: string;
   computerName: string | null;
   port: BotsPersonFactsPort;
   active: boolean;
+  query?: string;
 }) {
   const { t } = useTranslation();
   const { model, state } = usePersonFacts(serverId, port, active);
@@ -360,13 +372,27 @@ function PersonFactsLive({
     ),
     [t, reload, state.busy, compact, addButton],
   );
-  const note = stateNote(state, t);
+  // The fact being edited stays in view whatever is searched for.
+  const shown = state.facts.filter(
+    (fact) => fact.id === editing || matchesMemorySearch(query, fact.text),
+  );
+  const note =
+    stateNote(state, t) ??
+    (shown.length
+      ? null
+      : t("botsPersonMemory.noMatch", {
+          defaultValue: "No memories match your search.",
+        }));
   const title = computerName
-    ? `${t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" })} · ${t(
-        "botsPersonMemory.computer",
-        { defaultValue: "On {{name}}", name: computerName },
-      )}`
-    : t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" });
+    ? `${t("botsPersonMemory.title", {
+        defaultValue: "Shared with all your Bots",
+      })} · ${t("botsPersonMemory.computer", {
+        defaultValue: "On {{name}}",
+        name: computerName,
+      })}`
+    : t("botsPersonMemory.title", {
+        defaultValue: "Shared with all your Bots",
+      });
   return (
     <>
       <SettingsSection
@@ -389,7 +415,7 @@ function PersonFactsLive({
               <FactEditor busy={state.busy} onSave={saveNew} onCancel={cancel} />
             </View>
           ) : null}
-          {state.facts.map((fact, index) => (
+          {shown.map((fact, index) => (
             <FactRow
               key={fact.id}
               fact={fact}
@@ -407,7 +433,7 @@ function PersonFactsLive({
             <View
               style={[
                 styles.factRow,
-                (state.facts.length > 0 || editing === "new") && settingsStyles.rowBorder,
+                (shown.length > 0 || editing === "new") && settingsStyles.rowBorder,
               ]}
             >
               <Text style={settingsStyles.rowHint} testID="person-facts-note">
@@ -424,6 +450,7 @@ function PersonFactsLive({
           ) : null}
         </View>
         {compact && editing !== "new" ? addButton : null}
+        {ready ? <PersonFactsImport model={model} state={state} maxChars={MAX_FACT} /> : null}
         {ready && state.facts.length ? (
           <Text style={settingsStyles.rowHint} testID="person-facts-count">
             {t("botsPersonMemory.count", {
@@ -456,17 +483,22 @@ export function BotsPersonFacts({
   computerName,
   port,
   active,
+  query,
 }: {
   serverId: string;
   computerName: string | null;
   port: BotsPersonFactsPort;
   active: boolean;
+  /** Only facts matching this search are listed. */
+  query?: string;
 }) {
   const { t } = useTranslation();
   if (!port.supported(serverId))
     return (
       <SettingsSection
-        title={t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" })}
+        title={t("botsPersonMemory.title", {
+          defaultValue: "Shared with all your Bots",
+        })}
         testID="person-facts"
       >
         <View style={settingsStyles.card}>
@@ -482,14 +514,28 @@ export function BotsPersonFacts({
       </SettingsSection>
     );
   return (
-    <PersonFactsLive serverId={serverId} computerName={computerName} port={port} active={active} />
+    <PersonFactsLive
+      serverId={serverId}
+      computerName={computerName}
+      port={port}
+      active={active}
+      query={query}
+    />
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  headerActions: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
   factRow: { padding: theme.spacing[4], gap: theme.spacing[2] },
-  factHead: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[3] },
+  factHead: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: theme.spacing[3],
+  },
   factText: {
     flex: 1,
     minWidth: 0,
@@ -497,7 +543,12 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   factTextPaused: { color: theme.colors.foregroundMuted },
-  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
   editor: { gap: theme.spacing[3] },
   input: { minHeight: 96, textAlignVertical: "top" },
   failure: {
@@ -507,5 +558,8 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.statusDanger,
     backgroundColor: theme.colors.surface1,
   },
-  failureText: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
+  failureText: {
+    color: theme.colors.statusDanger,
+    fontSize: theme.fontSize.sm,
+  },
 }));
