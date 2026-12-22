@@ -87,7 +87,8 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
       if (message?.type === "elevated-open") {
         opens += 1;
         queueMicrotask(() => {
-          for (const handler of handlers) handler({ type: "elevated-open-result", status: "opened" });
+          for (const handler of handlers)
+            handler({ type: "elevated-open-result", status: "opened" });
         });
       } else if (message?.type === "elevated-frame") {
         const bytes = decodeElevatedBase64(message.frame);
@@ -127,7 +128,10 @@ describe("secure attention through the controller", () => {
     expect(f.controller.secureAttention()).toBe(false); // nothing learned yet: no button, no send
     await f.controller.probe();
     await wait(60);
-    expect(f.controller.status()).toMatchObject({ phase: "ready", capabilities: ["secure-attention"] });
+    expect(f.controller.status()).toMatchObject({
+      phase: "ready",
+      capabilities: ["secure-attention"],
+    });
     expect(f.controller.secureAttention()).toBe(true);
     await wait(20);
     expect(f.opened).toEqual(['{"kind":"sas"}']);
@@ -159,7 +163,10 @@ describe("secure attention through the controller", () => {
     const f = await rig({ capabilities: ["secure-attention"] });
     await f.controller.probe();
     await wait(120); // ready, then closed for idleness
-    expect(f.controller.status()).toMatchObject({ phase: "idle", capabilities: ["secure-attention"] });
+    expect(f.controller.status()).toMatchObject({
+      phase: "idle",
+      capabilities: ["secure-attention"],
+    });
     expect(f.controller.secureAttention()).toBe(true);
     await wait(120);
     expect(f.opens()).toBe(2);

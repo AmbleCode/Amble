@@ -11,7 +11,7 @@ build. Design and owner decisions: [`../README.md`](../README.md). Byte formats 
 | Service    | no arguments, started by Windows            | Serves the pipe, runs the handshake, places a worker in the console session.                           |
 | Worker     | `--worker <handle>`, started by the service | Re-checks the target for every event and injects. Exits if not SYSTEM.                                 |
 | Enrollment | `--enroll [--level L]`, elevated window     | Prints the pending devices' codes, asks for the code shown on the viewing device, then Enter to grant. |
-| Review     | `--list`, `--lower N LEVEL`, `--remove N`   | Lowering and removing need no approval; raising is `--enroll` only.                                    |
+| Review     | `--list`, `--lower N LEVEL`, `--remove N`, `--drop-secure-attention N` | Lowering and removing need no approval; raising is `--enroll` only.                                    |
 
 ## Files
 
@@ -22,7 +22,8 @@ build. Design and owner decisions: [`../README.md`](../README.md). Byte formats 
 | `session.*`             | Handshake and sealed-input state machine. No I/O; the service and the tests share it.                               |
 | `grants.h`              | Grant list and pending-request parsing, bounded and strict (bad file means no grants).                              |
 | `target_policy.h`       | The level-to-target table. Stages 2 and 3 are one change to `targetEnabled`.                                        |
-| `input_event.*`         | Strict JSON parser for the `input-windows.ts` key/mouse/wheel/text shapes, and the worker message.                  |
+| `input_event.*`         | Strict JSON parser for the `input-windows.ts` key/mouse/wheel/text shapes plus `{"kind":"sas"}`, and the worker message. |
+| `sas_policy.h`          | Pure decision for Ctrl+Alt+Del: capability, lock state, Windows policy, 2 s rate limit. No Windows calls.            |
 | `service.cpp`           | Windows service, pipe, storage ACLs, worker launch, injection, enrollment commands.                                 |
 | `test.cpp`, `vectors.h` | Native tests; `vectors.h` is generated from the TypeScript reference.                                               |
 | `tools/`                | `generate-vectors.mjs` (TypeScript to `vectors.h`), `cross-check.mjs` (native bytes into the TypeScript reference). |
@@ -38,6 +39,11 @@ any input is accepted. A well-formed hello from a device not in the grant list i
 service key is public by design and the code typed at `--enroll` is what authenticates it. A device
 that is granted only `standard` gets `REFUSED(3)`; malformed hellos and bad points `REFUSED(4)`. Each state caps the frame length it will
 read (130, 64, then 8+4096+16 bytes plus the type byte) before any buffer is sized.
+
+Ctrl+Alt+Del: the grant line may end in ` secure-attention` (only above standard; `--enroll
+--secure-attention` is the only way to add it). `{"kind":"sas"}` is handled by the service itself,
+never the worker, with `SendSAS(FALSE)`, after the checks in `sas_policy.h`. `READY` gets a second
+byte only when it is granted. **Not proven:** it has only run in the native tests; see `../README.md`.
 
 Plaintext is one JSON object per sealed frame (at most 4096 bytes): `key`, `mouse`, `wheel` or
 `text`, as in `input-windows.ts`. Pointer coordinates are screen pixels, or 0..16384 fractions of

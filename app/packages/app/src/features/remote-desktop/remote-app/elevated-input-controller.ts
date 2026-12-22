@@ -334,7 +334,7 @@ export function createElevatedInputController(
         teardown(false);
         flushHeldToOrdinary();
         dropCapabilities();
-      set({ phase: "refused", refusal: frame.code });
+        set({ phase: "refused", refusal: frame.code });
       }
       return;
     }
@@ -458,19 +458,24 @@ export function createElevatedInputController(
       set({ phase: "refused", refusal: "not-granted" });
       return;
     }
-    session = result.session;
-    knownCapabilities = result.session.capabilities;
-    set({ phase: "ready", level: result.session.level });
+    becameReady(result.session, mine);
+  };
+
+  /** The session is open: flush what was held, then a waiting Ctrl+Alt+Del. */
+  const becameReady = (ready: ElevatedDeviceSession, mine: number) => {
+    session = ready;
+    knownCapabilities = ready.capabilities;
+    set({ phase: "ready", level: ready.level });
     const events = held;
     held = [];
     for (const event of events) {
       const plaintext = elevatedInputPlaintext(event);
-      if (plaintext) sealAndSend(result.session, mine, plaintext);
+      if (plaintext) sealAndSend(ready, mine, plaintext);
       else options.fallback?.([event]);
     }
     if (pendingSecureAttention) {
       pendingSecureAttention = false;
-      sendSecureAttention(result.session, mine);
+      sendSecureAttention(ready, mine);
     }
     // A session opened without a protected window (to learn capabilities or for Ctrl+Alt+Del)
     // gives the service's one slot back soon.
