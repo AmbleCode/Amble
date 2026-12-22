@@ -21,6 +21,7 @@ import {
   registryVersion,
   resolveVsix,
   validateNpmEntries,
+  publishArguments,
 } from './foundation-distribution.mjs';
 
 const requireApp = createRequire(new URL('../app/package.json', import.meta.url));
@@ -685,7 +686,7 @@ test('accepted asynchronous publications are submitted once in order and read ba
   assert.ok(results.every((entry) => entry.result === 'published'));
 });
 
-test('five-minute processing timeout retains accepted receipts and resume never republishes them', async () => {
+test('thirty-minute processing timeout retains accepted receipts and resume never republishes them', async () => {
   const candidates = entries();
   let time = 0;
   let receipt;
@@ -699,7 +700,7 @@ test('five-minute processing timeout retains accepted receipts and resume never 
         time += milliseconds;
       },
       fetchImpl: async () => {
-        assert.ok(time < 300_000, 'No request may start after the processing window.');
+        assert.ok(time < 1_800_000, 'No request may start after the processing window.');
         return { status: 404 };
       },
       run: (args) => {
@@ -709,9 +710,9 @@ test('five-minute processing timeout retains accepted receipts and resume never 
         receipt = value;
       },
     }),
-    /not visible after five minutes/,
+    /not visible after thirty minutes/,
   );
-  assert.equal(time, 300_000);
+  assert.equal(time, 1_800_000);
   assert.equal(writes.length, NPM_PACKAGES.length);
   assert.ok(receipt.every((entry) => entry.result === 'accepted'));
   let reads = 0;
@@ -1289,7 +1290,14 @@ test('the extension producer verifies both candidates and publishes the dependen
   assert.equal(steps[gate].env, undefined, 'The acceptance gate receives no publication token.');
   assert.equal(steps[agentsPublish].if, 'inputs.publish');
   assert.equal(vsJobPermissions()['id-token'], 'write');
-  assert.ok(!JSON.stringify(steps).includes('VSCE_PAT'), 'No stored Marketplace token.');
+  // Only the two publish steps receive the token; no build or test step may see it.
+  assert.deepEqual(
+    steps.filter((step) => JSON.stringify(step).includes('VSCE_PAT')).map((step) => step.run),
+    [
+      'node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode --publish',
+      'node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish',
+    ],
+  );
   assert.equal(
     steps[agentsPublish].env.AMBLE_VSCODE_RELEASE_READY,
     '${{ vars.AMBLE_VSCODE_RELEASE_READY }}',
@@ -1312,4 +1320,13 @@ test('the extension producer verifies both candidates and publishes the dependen
   assert.equal(report.if, '${{ !inputs.publish }}');
   assert.match(report.run, /installed together in an isolated VS Code/);
   assert.match(report.run, /real scratch host was not run here and remains an owner gate/);
+});
+
+test('publishes with VSCE_PAT when the environment has one and OIDC otherwise', () => {
+  assert.deepEqual(publishArguments('a.vsix', { VSCE_PAT: 'x' }), [
+    'publish',
+    '--packagePath',
+    'a.vsix',
+  ]);
+  assert.deepEqual(publishArguments('a.vsix', {}), ['publish', '--oidc', '--packagePath', 'a.vsix']);
 });
