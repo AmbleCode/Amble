@@ -1101,6 +1101,7 @@ const ukBase = {
     attachments: {
       addImage: "Додати зображення",
       pasteImage: "Вставити зображення",
+      showPastedText: "Показати в полі введення",
       addFile: "Завантажити файл",
       addIssueOrPr: "Додати issue або PR",
       addIssueOrPr_mr: "Додати issue або MR",
