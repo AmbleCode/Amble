@@ -341,6 +341,8 @@ export const ar: Readonly<Record<Source, string>> = {
     "الملفات الشخصية غير متاحة حتى يتصل هذا الكمبيوتر ويدعم ملفات Amble الشخصية.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "تعذّر حفظ تغييراتك على Bots حتى الآن. المسودات محفوظة. حاول مرة أخرى بعد قليل.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "المحادثة المصدر غير متاحة. أعد توصيل حاسوبها وحاول مرة أخرى.",
   "Loading…": "جارٍ التحميل…",
   "Unnamed bot": "Bot بلا اسم",
   Back: "رجوع",

@@ -352,6 +352,8 @@ export const uk: Readonly<Record<Source, string>> = {
     "Профілі недоступні, доки цей комп'ютер не підключиться й не почне підтримувати профілі Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Поки що не вдалося зберегти зміни ботів. Чернетки збережено. Спробуйте за мить.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "Вихідна розмова недоступна. Знову підключіть її комп’ютер і спробуйте ще раз.",
   "Loading…": "Завантаження…",
   "Unnamed bot": "Бот без імені",
   Back: "Назад",

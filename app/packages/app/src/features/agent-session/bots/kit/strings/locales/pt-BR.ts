@@ -350,6 +350,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Os perfis ficam indisponíveis até este computador se conectar e oferecer suporte aos perfis do Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Ainda não foi possível salvar suas alterações de Bots. Seus rascunhos foram mantidos. Tente novamente em instantes.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "A conversa de origem não está disponível. Reconecte o computador dela e tente novamente.",
   "Loading…": "Carregando…",
   "Unnamed bot": "Bot sem nome",
   Back: "Voltar",

@@ -335,6 +335,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "在此电脑连接并支持 Amble 配置文件之前，配置文件不可用。",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "暂时无法保存你对 Bot 的更改。草稿已保留。请稍后重试。",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "无法打开来源对话。请重新连接其所在电脑后重试。",
   "Loading…": "正在加载…",
   "Unnamed bot": "未命名的 Bot",
   Back: "返回",

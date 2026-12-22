@@ -346,6 +346,8 @@ export const ko: Readonly<Record<Source, string>> = {
     "이 컴퓨터가 연결되어 Amble 프로필을 지원할 때까지 프로필을 사용할 수 없습니다.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Bot 변경 사항을 아직 저장하지 못했습니다. 초안은 유지됩니다. 잠시 후 다시 시도하세요.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "원본 대화를 열 수 없습니다. 해당 컴퓨터를 다시 연결한 후 다시 시도하세요.",
   "Loading…": "불러오는 중…",
   "Unnamed bot": "이름 없는 Bot",
   Back: "뒤로",

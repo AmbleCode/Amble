@@ -350,6 +350,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Los perfiles no están disponibles hasta que esta computadora se conecte y admita los perfiles de Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Aún no se pudieron guardar tus cambios de Bots. Tus borradores se conservan. Inténtalo de nuevo en un momento.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "La conversación de origen no está disponible. Vuelve a conectar su ordenador e inténtalo de nuevo.",
   "Loading…": "Cargando…",
   "Unnamed bot": "Bot sin nombre",
   Back: "Atrás",
