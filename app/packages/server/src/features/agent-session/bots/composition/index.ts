@@ -34,6 +34,7 @@ import {
   BotsRuntimeService,
   BotsUsageHold,
   createBotsScheduleAdmission,
+  createBotsSwitchedOffRead,
   usageHoldDescription,
   type BotsRuntimeActiveOperation,
 } from "../runtime/index.js";
@@ -1287,6 +1288,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       usageHold: botsUsageHold,
     }),
   );
+  scheduleService.setBotsSwitchedOff(createBotsSwitchedOffRead(botsRuntime));
   scheduleService.setBotWakeObserver({
     failed: async (agentId, error) => {
       await botsUsageHold.observeFailure(agentId, [error]);
