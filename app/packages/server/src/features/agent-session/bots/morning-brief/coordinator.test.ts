@@ -12,6 +12,8 @@ const brief = (name = "Morning brief", agentId = "chief") =>
     runs: [],
   }) as unknown as StoredSchedule;
 
+const asWritten = (schedule: StoredSchedule) => ({ schedule, outsideContent: false });
+
 function coordinator(listSchedules: () => Promise<StoredSchedule[]>) {
   const host = {
     logger: pino({ level: "silent" }),
@@ -28,7 +30,10 @@ function coordinator(listSchedules: () => Promise<StoredSchedule[]>) {
 
 describe("a morning brief run", () => {
   it("adds what Bots wait on, leaving other agents out", async () => {
-    const run = await coordinator(async () => []).withMorningBrief(brief(), new Date());
+    const { schedule: run } = await coordinator(async () => []).withMorningBrief(
+      asWritten(brief()),
+      new Date(),
+    );
     expect(run.prompt).toMatch(/^Brief me\.\n\nWhat your computer recorded/);
     expect(run.prompt).toContain("Scout: 1 question");
     expect(run.prompt).not.toContain("Refactor");
@@ -37,7 +42,10 @@ describe("a morning brief run", () => {
   it("leaves other schedules and a brief outside a Bot as written", async () => {
     const value = coordinator(async () => []);
     for (const schedule of [brief("Nightly"), brief("Morning brief", "coding")]) {
-      expect(await value.withMorningBrief(schedule, new Date())).toBe(schedule);
+      expect(await value.withMorningBrief(asWritten(schedule), new Date())).toEqual({
+        schedule,
+        outsideContent: false,
+      });
     }
   });
 
@@ -46,6 +54,8 @@ describe("a morning brief run", () => {
     const value = coordinator(async () => {
       throw new Error("unreadable");
     });
-    expect(await value.withMorningBrief(schedule, new Date())).toBe(schedule);
+    expect(await value.withMorningBrief(asWritten(schedule), new Date())).toEqual(
+      asWritten(schedule),
+    );
   });
 });

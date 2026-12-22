@@ -440,6 +440,16 @@ function buildRunOutput(params: {
   return null;
 }
 
+/** What a run is given besides its prompt: another result to read, and the morning brief's choice. */
+function runInputPatch(input: UpdateScheduleInput): Partial<StoredSchedule> {
+  return {
+    ...(input.contextFrom !== undefined ? { contextFrom: input.contextFrom ?? undefined } : {}),
+    ...(input.briefOutsideText !== undefined
+      ? { briefOutsideText: input.briefOutsideText || undefined }
+      : {}),
+  };
+}
+
 type ScheduleAgentManager = Pick<
   AgentRunController,
   | "getAgent"
@@ -1155,9 +1165,7 @@ export class ScheduleService {
         updated = { ...updated, runOn: input.runOn };
       }
 
-      if (input.contextFrom !== undefined) {
-        updated = { ...updated, contextFrom: input.contextFrom ?? undefined };
-      }
+      updated = { ...updated, ...runInputPatch(input) };
 
       if (input.maxRuns !== undefined) {
         updated = { ...updated, maxRuns: normalizeMaxRuns(input.maxRuns) };
@@ -1805,7 +1813,8 @@ ${options.eventContext}`,
             this.lookupSchedule,
             options,
           );
-          const executing = await this.botsCoordinator.withMorningBrief(chained.schedule, now);
+          const input = await this.botsCoordinator.withMorningBrief(chained, now);
+          const executing = input.schedule;
           const result = this.runner
             ? await this.runner(executing, runId)
             : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
@@ -1815,7 +1824,7 @@ ${options.eventContext}`,
             status: "succeeded",
             agentId: result.agentId,
             output: result.output,
-            outsideContent: runOutsideContent(trigger, chained, result),
+            outsideContent: runOutsideContent(trigger, input, result),
             error: null,
             targetGone: false,
             manual,

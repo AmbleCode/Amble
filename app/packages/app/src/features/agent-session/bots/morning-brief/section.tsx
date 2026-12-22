@@ -145,6 +145,24 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
     [agentId, chat, client, connected, dot, on, pending, saved, time],
   );
 
+  const chooseOutsideText = useCallback(
+    async (next: boolean) => {
+      if (!client || !connected || pending || !saved) return;
+      setPending(true);
+      setError(null);
+      try {
+        const updated = await client.scheduleUpdate({ id: saved.id, briefOutsideText: next });
+        if (updated.error) throw new Error(updated.error);
+      } catch {
+        setError("errFailed");
+      } finally {
+        setPending(false);
+        setVersion((current) => current + 1);
+      }
+    },
+    [client, connected, pending, saved],
+  );
+
   const toggle = useCallback((next: boolean) => void save(next), [save]);
   const changeTime = useCallback((text: string) => {
     draft.current = text;
@@ -181,6 +199,20 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
             />
           </Field>
         ) : null}
+        {saved ? (
+          <View style={styles.row}>
+            <View style={styles.label}>
+              <Text style={styles.name}>{tx(t, "outside")}</Text>
+              <Text style={styles.note}>{tx(t, "outsideHint")}</Text>
+            </View>
+            <Switch
+              value={saved.briefOutsideText === true}
+              onValueChange={chooseOutsideText}
+              disabled={pending || !connected}
+              accessibilityLabel={tx(t, "outside")}
+            />
+          </View>
+        ) : null}
         {on && saved?.nextRunAt ? (
           <Text style={styles.hint}>{tx(t, "next", { when: timeLabel(saved.nextRunAt) })}</Text>
         ) : null}
@@ -199,5 +231,8 @@ const styles = StyleSheet.create((theme) => ({
   plain: { gap: theme.spacing[2] },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   hint: { flex: 1, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  label: { flex: 1, gap: theme.spacing[1] },
+  name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
 }));

@@ -7,6 +7,8 @@ export const botsMorningBriefResources = {
     next: "Next: {{when}}",
     errTime: "Enter a time like 08:00.",
     errFailed: "Couldn't save the morning brief.",
+    outside: "Include mail and web findings",
+    outsideHint: "Off: the brief only says which Bot to read. That text is untrusted.",
   },
   ar: {
     title: "الموجز الصباحي",
@@ -15,6 +17,8 @@ export const botsMorningBriefResources = {
     next: "التالي: {{when}}",
     errTime: "أدخل وقتًا مثل 08:00.",
     errFailed: "تعذر حفظ الموجز الصباحي.",
+    outside: "تضمين ما وُجد في البريد والويب",
+    outsideHint: "عند الإيقاف: يذكر الموجز أي Bot تقرأ فقط. هذا النص غير موثوق.",
   },
   es: {
     title: "Resumen matutino",
@@ -23,6 +27,8 @@ export const botsMorningBriefResources = {
     next: "Siguiente: {{when}}",
     errTime: "Escribe una hora como 08:00.",
     errFailed: "No se pudo guardar el resumen matutino.",
+    outside: "Incluir hallazgos de correo y web",
+    outsideHint: "Desactivado: solo indica qué Bot leer. Ese texto no es de confianza.",
   },
   fr: {
     title: "Point du matin",
@@ -31,6 +37,8 @@ export const botsMorningBriefResources = {
     next: "Prochain : {{when}}",
     errTime: "Saisissez une heure comme 08:00.",
     errFailed: "Impossible d'enregistrer le point du matin.",
+    outside: "Inclure les résultats des e-mails et du web",
+    outsideHint: "Désactivé : indique seulement quel Bot lire. Ce texte n’est pas fiable.",
   },
   ja: {
     title: "朝のまとめ",
@@ -39,6 +47,8 @@ export const botsMorningBriefResources = {
     next: "次回: {{when}}",
     errTime: "08:00 のように時刻を入力してください。",
     errFailed: "朝のまとめを保存できませんでした。",
+    outside: "メールと Web の内容を含める",
+    outsideHint: "オフ: 読むべき Bot だけを示します。その文章は信頼できません。",
   },
   ko: {
     title: "아침 브리핑",
@@ -47,6 +57,8 @@ export const botsMorningBriefResources = {
     next: "다음: {{when}}",
     errTime: "08:00 형식으로 시간을 입력하세요.",
     errFailed: "아침 브리핑을 저장하지 못했습니다.",
+    outside: "메일 및 웹에서 찾은 내용 포함",
+    outsideHint: "끄면 읽을 Bot만 알려 줍니다. 해당 텍스트는 신뢰할 수 없습니다.",
   },
   "pt-BR": {
     title: "Resumo da manhã",
@@ -55,6 +67,8 @@ export const botsMorningBriefResources = {
     next: "Próximo: {{when}}",
     errTime: "Digite um horário como 08:00.",
     errFailed: "Não foi possível salvar o resumo da manhã.",
+    outside: "Incluir achados de e-mail e web",
+    outsideHint: "Desligado: só indica qual Bot ler. Esse texto não é confiável.",
   },
   ru: {
     title: "Утренняя сводка",
@@ -63,6 +77,8 @@ export const botsMorningBriefResources = {
     next: "Следующая: {{when}}",
     errTime: "Введите время, например 08:00.",
     errFailed: "Не удалось сохранить утреннюю сводку.",
+    outside: "Включать найденное в почте и вебе",
+    outsideHint: "Выкл.: сводка лишь называет Bot. Этому тексту нельзя доверять.",
   },
   uk: {
     title: "Ранкове зведення",
@@ -71,6 +87,8 @@ export const botsMorningBriefResources = {
     next: "Наступне: {{when}}",
     errTime: "Введіть час, наприклад 08:00.",
     errFailed: "Не вдалося зберегти ранкове зведення.",
+    outside: "Додавати знайдене в пошті та вебі",
+    outsideHint: "Вимк.: зведення лише називає Bot. Цьому тексту не можна довіряти.",
   },
   "zh-CN": {
     title: "晨间简报",
@@ -79,5 +97,7 @@ export const botsMorningBriefResources = {
     next: "下次：{{when}}",
     errTime: "请输入时间，例如 08:00。",
     errFailed: "无法保存晨间简报。",
+    outside: "包含邮件和网页中的发现",
+    outsideHint: "关闭时仅提示应查看哪个 Bot。这些文字不可信。",
   },
 } as const;

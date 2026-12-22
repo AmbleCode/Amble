@@ -130,13 +130,17 @@ export class ScheduleBotsCoordinator {
    * A Bot's morning brief also carries what is waiting across the person's Bots, for this run
    * only. Anything that cannot be read leaves the brief as written.
    */
-  async withMorningBrief(schedule: StoredSchedule, now: Date): Promise<StoredSchedule> {
+  async withMorningBrief(
+    asWritten: { schedule: StoredSchedule; outsideContent: boolean },
+    now: Date,
+  ): Promise<{ schedule: StoredSchedule; outsideContent: boolean }> {
+    const { schedule } = asWritten;
     const admit = this.botAdmission;
-    if (!admit || !isMorningBrief(schedule) || schedule.target.type !== "agent") return schedule;
+    if (!admit || !isMorningBrief(schedule) || schedule.target.type !== "agent") return asWritten;
     const isBot = async (agentId: string) =>
       (await admit(agentId).catch(() => "ordinary" as const)) !== "ordinary";
     try {
-      if (!(await isBot(schedule.target.agentId))) return schedule;
+      if (!(await isBot(schedule.target.agentId))) return asWritten;
       const schedules = await this.host.listSchedules();
       const scheduled = new Set(
         schedules.flatMap((entry) => (entry.target.type === "agent" ? [entry.target.agentId] : [])),
@@ -153,13 +157,16 @@ export class ScheduleBotsCoordinator {
         );
       }
       const facts = composeBriefFacts({ brief: schedule, schedules, agents, now });
-      return { ...schedule, prompt: `${schedule.prompt}\n\n${facts}` };
+      return {
+        schedule: { ...schedule, prompt: `${schedule.prompt}\n\n${facts.text}` },
+        outsideContent: asWritten.outsideContent || facts.outsideContent,
+      };
     } catch (error) {
       this.host.logger.warn(
         { err: error, scheduleId: schedule.id },
         "The morning brief ran without its list of what is waiting",
       );
-      return schedule;
+      return asWritten;
     }
   }
 
