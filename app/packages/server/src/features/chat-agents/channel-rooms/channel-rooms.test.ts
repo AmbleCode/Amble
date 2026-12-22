@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -12,6 +11,7 @@ import type {
   ChannelTransportFactory,
 } from "../channel-agent/contracts.js";
 import { checkChannelRoom, createChannelRoomStore, namedBot, roomPrompt } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const bots = [
   { name: "Sales", instructions: "Sell." },
@@ -67,7 +67,7 @@ describe("channel conversations", () => {
   let execution: ChannelExecution;
   let events = 0;
   beforeEach(async () => {
-    directory = mkdtempSync(path.join(os.tmpdir(), "amble-rooms-"));
+    directory = createTempDirSync("amble-rooms-", { cleanup: "manual" });
     const factory: ChannelTransportFactory = (options) => {
       deliver = options.onMessage;
       return {
@@ -91,7 +91,7 @@ describe("channel conversations", () => {
   });
   afterEach(async () => {
     await service.dispose();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
 
   async function send(userId: string, text: string) {

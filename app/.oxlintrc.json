@@ -296,45 +296,6 @@
               "features/agent-session/safe-rewind/write-authorization.test.ts": ["mkdtemp", "rm"],
               "features/app-development/native-app-preview/local-viewer.test.ts": ["rm"],
               "features/app-development/native-app-preview/xctest-build.test.ts": ["rm"],
-              "features/chat-agents/a2a-channel/peers.test.ts": ["mkdtemp"],
-              "features/chat-agents/a2a-channel/service.test.ts": ["mkdtemp"],
-              "features/chat-agents/channel-agent/bot-targets.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/channel-agent/pairing.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/channel-agent/prompts.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/channel-agent/service-access.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service-restart-command.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service-restart.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service-standing-intents.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service-topics.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service-unknown-sender.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/chat-agents/channel-agent/service.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/channel-rooms/channel-rooms.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/sender-schedules/index.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/slack-agent/drain-broker.test.ts": ["mkdtemp", "rm"],
-              "features/chat-agents/slack-agent/prompt-apps.test.ts": ["mkdtemp", "rm"],
-              "features/chat-agents/slack-agent/service.test.ts": ["mkdtemp", "rm"],
-              "features/chat-agents/slack-agent/store.test.ts": ["mkdtemp", "rm"],
-              "features/chat-agents/standing-intents/app-turn.test.ts": ["mkdtempSync", "rmSync"],
-              "features/chat-agents/standing-intents/store.test.ts": ["mkdtemp", "rm"],
-              "features/chat-agents/standing-intents/tool.test.ts": ["mkdtemp", "rm"],
               "features/cloud/cloud-runtime/additional-repositories.test.ts": ["mkdtemp"],
               "features/cloud/cloud-runtime/agent-admission.test.ts": ["mkdtemp", "rm"],
               "features/cloud/cloud-runtime/assembly.test.ts": ["mkdtemp", "rm"],

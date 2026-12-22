@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -11,6 +10,7 @@ import {
 } from "./service.js";
 import { drainChatAgents } from "../../conversations/chat-drain/index.js";
 import type { ChannelDelivery, ChannelExecution, ChannelTransportFactory } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const storage = vi.hoisted(() => ({ fail: false }));
 vi.mock("../../../server/private-files.js", async (original) => {
@@ -71,7 +71,7 @@ const factory: ChannelTransportFactory = (options) => {
   };
 };
 beforeEach(async () => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-channel-"));
+  directory = createTempDirSync("amble-channel-", { cleanup: "manual" });
   stop = vi.fn();
   execution = {
     authorize: vi.fn(async () => true),
@@ -86,7 +86,7 @@ beforeEach(async () => {
 afterEach(async () => {
   storage.fail = false;
   await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 describe("durable channel host admission", () => {
   it("rolls back failed credential/grant writes and returns a redacted diagnostic", async () => {
