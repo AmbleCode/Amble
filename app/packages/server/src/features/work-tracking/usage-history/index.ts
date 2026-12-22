@@ -30,16 +30,18 @@ function serviceFor(home: string): UsageService {
   return service;
 }
 
+interface HeldDirectory {
+  list: () => Promise<SavedAgent[]>;
+  client: AgentDirectoryClient & ProviderConfigClient;
+}
+
 // One directory object per home: the service holds lookups and shares scans by its identity.
-const directories = new Map<
-  string,
-  { list: () => Promise<SavedAgent[]>; client: AgentDirectoryClient & ProviderConfigClient }
->();
+const directories = new Map<string, HeldDirectory>();
 
 function directoryFor(home: string, list: () => Promise<SavedAgent[]>) {
   let held = directories.get(home);
   if (!held) {
-    const entry = { list, client: savedAgentDirectory(() => entry.list()) };
+    const entry: HeldDirectory = { list, client: savedAgentDirectory(() => entry.list()) };
     held = entry;
     directories.set(home, held);
   }
