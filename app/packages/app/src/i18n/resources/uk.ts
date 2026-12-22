@@ -116,10 +116,10 @@ import {
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
-import { helpCenterForLocale } from "./help-center";
+import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
-const ukrainianHelp = helpCenterForLocale("uk");
+const ukrainianHelp = helpCenterUkrainian;
 
 const ukBase = {
   extensionDemo: extensionDemoResources["uk"],
@@ -225,7 +225,7 @@ const ukBase = {
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
-  mcpServer: mcpServer.en,
+  mcpServer: mcpServer.uk,
   tunnels: {
     unavailable: "Unavailable",
     loadingProviders: "Checking tunnel providers...",
@@ -375,7 +375,7 @@ const ukBase = {
   helpCenter: {
     ...ukrainianHelp,
     englishDetails:
-      "Частину докладних посібників ще не перекладено з англійської. Наявні переклади доступні нижче.",
+      "Докладні посібники перекладено з англійської. Якщо щось незрозуміло, орієнтуйтеся на англійський оригінал.",
     articles: {
       ...ukrainianHelp.articles,
       "remote-wake": {
