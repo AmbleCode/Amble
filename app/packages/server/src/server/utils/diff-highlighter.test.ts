@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { setImmediate } from "node:timers/promises";
@@ -14,6 +13,7 @@ import {
   highlightDiffWithFileContent,
   type ParsedDiffFile,
 } from "./diff-highlighter.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const SIMPLE_DIFF = `diff --git a/example.ts b/example.ts
 index 1234567..abcdefg 100644
@@ -765,7 +765,7 @@ describe("highlightDiffWithFileContent", () => {
   });
 
   it("uses the old file content to preserve syntax context for removed lines", async () => {
-    const cwd = mkdtempSync(join(tmpdir(), "diff-highlight-old-file-"));
+    const cwd = createTempDirSync("diff-highlight-old-file-", { cleanup: "manual" });
 
     try {
       const oldFileContent = `/*
@@ -819,7 +819,7 @@ index 1111111..2222222 100644
       expect(addedLine?.tokens).toEqual([{ text: "new comment line", style: "comment" }]);
       expect(removedLine?.tokens).toEqual([{ text: "old comment line", style: "comment" }]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 });
@@ -828,7 +828,7 @@ describe("diff highlighting budget", () => {
   it.each(["supplied", "local"] as const)(
     "keeps a one-line diff on a 5 MiB %s source responsive using hunk tokens",
     async (source) => {
-      const cwd = mkdtempSync(join(tmpdir(), "diff-highlight-budget-"));
+      const cwd = createTempDirSync("diff-highlight-budget-", { cleanup: "manual" });
       const oldFileContent = "const value = Math.max(42, 7);\n".repeat(
         Math.ceil((5 * 1024 * 1024) / 30),
       );
@@ -853,7 +853,7 @@ describe("diff highlighting budget", () => {
         expect(blockingMs).toBeLessThan(50);
         expect(highlighted).toEqual(highlightDiffFromHunks(file));
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
     30_000,
@@ -907,7 +907,7 @@ it("disconnecting the requesting source stops a parser between highlight steps",
 });
 
 it("keeps real session.ts diffs highlighted and byte-identical under the source budget", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "diff-highlight-real-source-"));
+  const cwd = createTempDirSync("diff-highlight-real-source-", { cleanup: "manual" });
   try {
     const oldFileContent = readFileSync(new URL("../session.ts", import.meta.url), "utf8");
     const newFileContent = oldFileContent.replace(
@@ -930,12 +930,12 @@ it("keeps real session.ts diffs highlighted and byte-identical under the source 
     expect(added?.tokens).toEqual(highlightCode(newFileContent, "session.ts")[0]);
     expect(added?.tokens?.some((token) => token.style !== null)).toBe(true);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
 it("highlights a one-line hunk from an over-budget JSON source without blocking the loop", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "diff-highlight-large-json-"));
+  const cwd = createTempDirSync("diff-highlight-large-json-", { cleanup: "manual" });
   const oldFileContent = `{\n${'  "value": 42,\n'.repeat(100_000)}  "last": true\n}`;
   const newFileContent = oldFileContent.replace("42", "43");
   writeFileSync(join(cwd, "package-lock.json"), newFileContent);
@@ -956,6 +956,6 @@ it("highlights a one-line hunk from an over-budget JSON source without blocking 
       style: "number",
     });
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
