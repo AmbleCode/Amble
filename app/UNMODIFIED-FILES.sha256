@@ -4082,7 +4082,7 @@ ed83046f1f3baa4ce5fbe7a2e6f68c8ba05e3da6b43a2cffee53832f0bd3f09e  app/packages/s
 c54570dac05b9c478b48f3ea1487fec40db80efdafff36ab02d5a0ddb63d7966  app/packages/server/src/server/agent/providers/claude/agent.background-subagent.test.ts
 cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/server/src/server/agent/providers/claude/agent.context-switch.real.e2e.test.ts
 bc13cc16cbfb430fb758d6758d5fff1c7422d549210186bbe5a102c891ecc679  app/packages/server/src/server/agent/providers/claude/agent.context-usage.local.e2e.test.ts
-c6295a904af2675376cb26c47541972aa20474f1397ad0ae1bb226f8f78a9370  app/packages/server/src/server/agent/providers/claude/agent.context-window.test.ts
+b2d33d2c63150ed297bf77a4b14101b3f6ca0bcafae66d2529cf591f784a213e  app/packages/server/src/server/agent/providers/claude/agent.context-window.test.ts
 b15ccc44c0cfe2df57bb192f3cc47972d7e701fce779296c05ccffd3f1e77a2d  app/packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts
 195144b652c4bbca1cc5682ee081ef4f57d47db792e4e416c5b1f618a7aececc  app/packages/server/src/server/agent/providers/claude/agent.history.test.ts
 a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts
@@ -4108,7 +4108,7 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
 beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
 f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
-7903bf02587f220d1718b676c651e308bb6c650d5bcca07e60ac9d49e459672e  app/packages/server/src/server/agent/providers/claude/models.test.ts
+085b491e4e6ce922c86a7f7a573c9ae05c0c08dc345984127b12aedbc12fff58  app/packages/server/src/server/agent/providers/claude/models.test.ts
 c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
 405e68c19b297f86bbddcc29a0b67c959a562defcb9e0fc088a94502c892d96c  app/packages/server/src/server/agent/providers/claude/options.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
