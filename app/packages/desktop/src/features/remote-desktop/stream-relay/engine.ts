@@ -34,6 +34,11 @@ import type {
   StreamVideoPreference,
 } from "@getpaseo/protocol/remote-desktop";
 import { StreamWindowSizeRequestSchema } from "@getpaseo/protocol/remote-desktop";
+import {
+  encodeElevatedMessage,
+  type ElevatedViewerMessage,
+} from "@getpaseo/protocol/desktop-elevated-channel";
+import type { ElevatedHostLink } from "../elevated-input/channel-bridge.js";
 
 /**
  * Amble-native host engine (Phase B, primary path). Lives in the Electron main
@@ -73,6 +78,10 @@ export interface StreamCaptureStart {
   /** Open a direct input channel to this viewer. Events arrive at `onInput`. */
   directInput?: boolean;
   onInput?: (event: StreamInputEvent) => void;
+  /** Elevated-input messages from the same channel (COMPAT(elevatedChannel)). */
+  onElevated?: (message: ElevatedViewerMessage) => void;
+  /** The peer carrying the channel stopped; an elevated session on it must end. */
+  onElevatedEnd?: () => void;
 }
 
 export type StreamCaptureEndReason = "source-ended" | "capture-error";
@@ -88,6 +97,8 @@ export interface StreamCaptureHandle {
   signal(signal: StreamSignal): boolean;
   /** Lifts every key and button the session holds down. */
   releaseInput?(): void;
+  /** One elevated-input message for the viewer on the direct input channel. */
+  sendElevated?(text: string): void;
   stop(): Promise<void>;
 }
 
@@ -109,6 +120,12 @@ export interface DesktopStreamEngineOptions {
   capabilities: StreamHostCapabilities;
   /** A source-bound input mapper may override host-wide pointer coordinates. */
   pointerSpaceForSource?: (sourceId: string) => "screen" | "normalized" | undefined;
+  /**
+   * Elevated input messages from a viewer's direct channel (COMPAT(elevatedChannel)).
+   * Absent means elevated input is not offered: an open request is answered
+   * `unavailable` and ordinary input is untouched.
+   */
+  elevated?: ElevatedHostLink;
   /** Final local OS lock check before any input reaches a capture handle. */
   inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   resizeAllowed?: () => boolean;
@@ -352,6 +369,40 @@ export class DesktopStreamEngine implements StreamEngineHost {
     const session = this.sessions.get(sessionId);
     if (!session || session.closing || this.revokedDevices.has(session.deviceId)) return;
     session.directInput?.lease(lease);
+    // The daemon withdrew control: no elevated frame outlives it.
+    if (lease.ttlMs <= 0) this.options.elevated?.end(sessionId);
+  }
+
+  /**
+   * True only for a live control session whose direct channel the daemon has
+   * confirmed within its lease and that this host would still let type. The
+   * elevated relay asks this before it opens and for every frame, so a view
+   * session, an ended or revoked session, or a stalled daemon reaches nothing.
+   */
+  elevatedAuthorized(sessionId: string): boolean {
+    const session = this.sessions.get(sessionId);
+    if (
+      !session ||
+      session.closing ||
+      this.closed ||
+      session.grant !== "control" ||
+      this.revokedDevices.has(session.deviceId) ||
+      session.directInput?.leased() !== true
+    )
+      return false;
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+  }
+
+  private handleElevated(session: EngineSession, message: ElevatedViewerMessage): void {
+    const send = (text: string) => session.handle?.sendElevated?.(text);
+    const link = this.options.elevated;
+    if (link) {
+      link.message(session.sessionId, message, send);
+      return;
+    }
+    // Nothing to offer: answer the one question a new viewer asks, ignore the rest.
+    if (message.type === "elevated-open")
+      send(encodeElevatedMessage({ type: "elevated-open-result", status: "unavailable" }));
   }
 
   private directInputGate(
@@ -601,6 +652,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
           ? {
               directInput: true,
               onInput: (event: StreamInputEvent) => session.directInput?.input(event),
+              onElevated: (message: ElevatedViewerMessage) => this.handleElevated(session, message),
+              onElevatedEnd: () => this.options.elevated?.end(session.sessionId),
             }
           : {}),
       });
@@ -624,6 +677,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
     if (!session || session.closing) return;
     this.sessions.delete(sessionId);
     session.directInput?.dispose();
+    this.options.elevated?.end(sessionId);
     const handle = session.handle;
     if (handle) void handle.stop().catch(() => undefined);
     this.options.onSessionRetired?.(sessionId, reason);
@@ -638,6 +692,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
   private async releaseSession(session: EngineSession): Promise<void> {
     session.closing = true;
     session.directInput?.dispose();
+    this.options.elevated?.end(session.sessionId);
     this.sessions.delete(session.sessionId);
     const handle = session.handle;
     session.handle = null;
