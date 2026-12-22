@@ -47,3 +47,30 @@ export function artifactLineCount(content: string): number {
   if (content.length === 0) return 0;
   return content.split("\n").length;
 }
+
+const DOWNLOAD_TYPES: Partial<Record<ArtifactKind, { extension: string; mimeType: string }>> = {
+  markdown: { extension: "md", mimeType: "text/markdown" },
+  // A diagram is Markdown holding the diagram's source.
+  diagram: { extension: "md", mimeType: "text/markdown" },
+  html: { extension: "html", mimeType: "text/html" },
+};
+
+/** The file one version saves as, or null for a kind the app holds no file bytes for. */
+export function artifactDownload(
+  artifact: { kind: ArtifactKind; title: string },
+  version: ArtifactVersion,
+): { name: string; mimeType: string; content: string } | null {
+  const type = DOWNLOAD_TYPES[artifact.kind];
+  if (!type || !version.content) return null;
+  const title =
+    artifact.title
+      .replace(/[\\/]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 80) || "artifact";
+  return {
+    name: `${title}.${type.extension}`,
+    mimeType: type.mimeType,
+    content: version.content,
+  };
+}

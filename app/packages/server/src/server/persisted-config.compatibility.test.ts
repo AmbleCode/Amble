@@ -97,6 +97,9 @@ const AUTHORITY_DAEMON_KEYS = [
 const NON_AUTHORITY_DAEMON_KEYS = [
   "displayName",
   "mcp",
+  // MCP Server for outside clients: off unless switched on, and its auth applies only to the
+  // /mcp endpoint it adds. An older host has no such endpoint, so ignoring it opens nothing.
+  "mcpServer",
   "usage",
   "browserTools",
   "git",
