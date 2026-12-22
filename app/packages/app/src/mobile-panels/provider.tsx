@@ -25,7 +25,7 @@ import {
   useIsMobilePanelActive,
   useSettledMobilePanel,
 } from "./settled-panel";
-import { AppState, Keyboard } from "react-native";
+import { AppState, Keyboard, type View } from "react-native";
 import type { GestureType } from "react-native-gesture-handler";
 import {
   cancelAnimation,

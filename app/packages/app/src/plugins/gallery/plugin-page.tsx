@@ -1119,6 +1119,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   controls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdate: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdateLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   installRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   tabBar: {
     flexGrow: 0,

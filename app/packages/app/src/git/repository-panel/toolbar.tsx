@@ -226,12 +226,12 @@ function RepositoryPicker({
           style={triggerStyle}
           disabled={!active || !connected}
           testID="repository-project-switcher"
-          accessibilityLabel={`${caption}: ${workspace.projectDisplayName}`}
+          accessibilityLabel={`${caption}: ${workspace.projectDisplayName ?? workspace.name}`}
         >
           {({ hovered, pressed, open }: TriggerState) => (
             <RepositoryPickerLabel
               caption={caption}
-              name={workspace.projectDisplayName}
+              name={workspace.projectDisplayName ?? workspace.name}
               highlighted={Boolean(hovered || pressed || open)}
               compact={compact}
             />

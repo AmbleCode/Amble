@@ -115,7 +115,7 @@ export async function setSidebarNavItemVisible(
   page: Page,
   key: "history" | "schedules",
   visible: boolean,
-  label = key in SHELL_ROW_TEST_IDS ? itemLabel(key as SidebarNavKey) : undefined,
+  label = itemLabel(key),
 ): Promise<void> {
   const toggle = label
     ? settingsRow(page, key).getByRole("switch", {

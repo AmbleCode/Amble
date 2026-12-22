@@ -52,6 +52,7 @@ import { useSessionStore, type Agent } from "@/stores/session-store";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { queryClient } from "@/data/query-client";
 import { checkoutStatusQueryKey } from "@/git/query-keys";
+import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
 import { upsertDesktopDaemonConnection } from "./daemon-start-service";
 import {
   buildRoutedProbeClientConfig,

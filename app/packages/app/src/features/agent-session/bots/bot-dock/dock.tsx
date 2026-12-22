@@ -80,6 +80,7 @@ export function BotDock({ renderPanel, sheetTitle, preference, children }: BotDo
           onClose={closeSheet}
           header={sheetHeader}
           scrollable={false}
+          desktopHeight="85%"
           snapPoints={SHEET_SNAP_POINTS}
           testID="bot-panel-sheet"
         >

@@ -37,9 +37,11 @@ function ShortcutSubscriber() {
   useKeyboardShortcuts({
     enabled: true,
     isMobile: false,
-    isWorkspaceFocusModeEnabled: false,
-    toggleAgentList: () => {},
-    exitFocusMode: () => {},
+    badgeModifierKey: null,
+    claimKeyDown: () => false,
+    keyUp: () => {},
+    blur: () => {},
+    handled: () => {},
   });
   return null;
 }

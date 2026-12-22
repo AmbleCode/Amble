@@ -6,7 +6,8 @@ import { DesktopSurfaceEntry } from "./local-entry";
 import { DesktopAgentReturnScopeProvider } from "./agent-return-web";
 
 function RemoteDesktopPanel() {
-  const { serverId, tabId, workspaceId } = usePaneContext();
+  const { workspace, tabId } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   return (
     // The pane's own host and workspace are the only destination this viewer may
     // return to; a host-only route publishes no scope.

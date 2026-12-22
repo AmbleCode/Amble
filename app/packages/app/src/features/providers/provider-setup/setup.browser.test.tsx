@@ -271,6 +271,7 @@ test.each([
             desktopMaxWidth={520}
             snapPoints={["75%"]}
             scrollable={false}
+            desktopHeight="auto"
           >
             {content}
           </AdaptiveModalSheet>
@@ -516,6 +517,7 @@ test.each([
             desktopMaxWidth={520}
             snapPoints={["75%"]}
             scrollable={false}
+            desktopHeight="auto"
           >
             {content}
           </AdaptiveModalSheet>
@@ -958,6 +960,7 @@ test.each([
             desktopMaxWidth={520}
             snapPoints={["75%"]}
             scrollable={false}
+            desktopHeight="auto"
           >
             {content}
           </AdaptiveModalSheet>

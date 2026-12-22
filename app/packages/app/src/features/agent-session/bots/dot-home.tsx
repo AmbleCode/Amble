@@ -965,6 +965,7 @@ export function DotSettings({
       footer={footer}
       snapPoints={SHEET_SNAP_POINTS}
       scrollable={!ownsSheetScroll}
+      desktopHeight={undefined}
     >
       {ownsSheetScroll ? (
         // eslint-disable-next-line react/jsx-max-depth -- the sheet's own scroll view around the body

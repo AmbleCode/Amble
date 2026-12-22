@@ -818,7 +818,7 @@ function WebConnectionCard({
               isWorkspaceFocused={visible}
               isPaneFocused={visible}
               onOpenFileExplorer={ignoreSetupFileAction}
-              onOpenWorkspaceFile={ignoreSetupFileAction}
+              onOpenPath={ignoreSetupFileAction}
             />
           </Suspense>
         </View>

@@ -193,7 +193,7 @@ async function renderSettings(
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
             <AppearanceProvider colorScheme={dark ? "dark" : "light"}>
-              <SettingsScreen view={view} />
+              <SettingsScreen view={view} onContentLayout={() => {}} />
             </AppearanceProvider>
           </ToastProvider>
         </QueryClientProvider>

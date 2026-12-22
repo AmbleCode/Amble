@@ -1,6 +1,6 @@
 // The sidebar's Shared group: one row for each shared chat this device is joined to. A row is
 // there only while its share is live.
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
@@ -20,20 +20,29 @@ export function SharedSidebarSection() {
   const { chats } = useLiveChats();
   const pathname = usePathname();
   const { chat } = useGlobalSearchParams<{ chat?: string }>();
+  const [collapsed, setCollapsed] = useState(false);
+  const toggle = useCallback(() => setCollapsed((value) => !value), []);
   if (chats.length === 0) return null;
   return (
     <View style={styles.section} testID="sidebar-shared">
-      <SidebarSectionHeader title={t("sharedChat.sidebarGroup")} />
-      {/* Its own scroll, so many chats leave room for the workspaces below. */}
-      <ScrollView style={styles.list}>
-        {chats.map((entry) => (
-          <SharedRow
-            key={entry.shareId}
-            chat={entry}
-            selected={pathname === "/shared-chat" && chat === entry.shareId}
-          />
-        ))}
-      </ScrollView>
+      <SidebarSectionHeader
+        title={t("sharedChat.sidebarGroup")}
+        collapsed={collapsed}
+        onToggle={toggle}
+        testID="sidebar-shared-header"
+      />
+      {collapsed ? null : (
+        // Its own scroll, so many chats leave room for the workspaces below.
+        <ScrollView style={styles.list}>
+          {chats.map((entry) => (
+            <SharedRow
+              key={entry.shareId}
+              chat={entry}
+              selected={pathname === "/shared-chat" && chat === entry.shareId}
+            />
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }

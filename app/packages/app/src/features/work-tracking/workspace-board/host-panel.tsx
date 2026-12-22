@@ -406,8 +406,8 @@ function useProjectWorkspaces(
           id: workspace.id,
           name: workspace.name,
           title: workspace.title,
-          projectId: workspace.projectId,
-          projectDisplayName: workspace.projectDisplayName,
+          projectId,
+          projectDisplayName: workspace.projectDisplayName ?? undefined,
           parentWorkspaceId: workspace.parentWorkspaceId ?? null,
         });
       }

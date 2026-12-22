@@ -65,6 +65,7 @@ export async function upsertDesktopDaemonConnection(
   if (!serverId) {
     return { ok: false, error: "Desktop daemon did not return a server id." };
   }
+  const existing = store.getHosts().find((host) => host.serverId === serverId);
   const listenAddress = daemon.ownerEndpoint ?? daemon.listen?.trim() ?? "";
   if (existing && !listenAddress) {
     return { ok: true };

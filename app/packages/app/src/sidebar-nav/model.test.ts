@@ -10,6 +10,7 @@ import {
   type SidebarNavItem,
   type SidebarNavPreference,
 } from "./model";
+import { testFooterSidebarGroup } from "./testing";
 
 function group(pluginId: string, contributionId: string): PluginSidebarGroup {
   return {
@@ -460,7 +461,7 @@ describe("builtinSidebarNavShortcutAction", () => {
 });
 
 describe("footer section", () => {
-  const sync = group("sync", "status");
+  const sync = testFooterSidebarGroup("sync", "status");
   const syncKey = pluginSidebarNavKey(sync);
 
   it("resolves the Usage item first, then plugin rows", () => {

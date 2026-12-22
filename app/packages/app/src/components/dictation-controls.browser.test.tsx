@@ -22,7 +22,7 @@ test("Cancel stays available while a transcription is running", async () => {
         duration={5}
         isRecording={false}
         isProcessing
-        status="uploading"
+        status={{ kind: "uploading" }}
         onCancel={onCancel}
         onAccept={noop}
         onAcceptAndSend={noop}

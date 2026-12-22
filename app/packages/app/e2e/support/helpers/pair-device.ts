@@ -537,7 +537,7 @@ async function openAppOnPairingHost(
     {
       serverId: daemon.serverId,
       label: "Local pairing host",
-      endpoint: `127.0.0.1:${daemon.port}`,
+      endpoint: "endpoint" in daemon ? daemon.endpoint : `127.0.0.1:${daemon.port}`,
     },
     ...additionalHosts,
   ]);

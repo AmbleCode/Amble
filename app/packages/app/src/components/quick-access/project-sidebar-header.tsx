@@ -55,10 +55,10 @@ export function NewChatRow({
 }
 
 /** The visible plugin header items the sidebar draws; the bar's own icons are left to the bar. */
-function usePluginHeaderItems(): PluginSidebarNavItem[] {
+function usePluginHeaderItems(): PluginSidebarNavItem<"header">[] {
   const { items } = useSidebarNavItems("header");
   return items.filter(
-    (item): item is PluginSidebarNavItem =>
+    (item): item is PluginSidebarNavItem<"header"> =>
       item.kind === "plugin" && item.visible && !QUICK_ACCESS_PLUGIN_IDS.has(item.group.pluginId),
   );
 }

@@ -187,7 +187,7 @@ interface ArchivedChatRowProps {
 
 function ArchivedChatRow({ entry, onOpen, showWorkspace }: ArchivedChatRowProps) {
   const { t } = useTranslation();
-  const { agent } = entry;
+  const { agent, project } = entry;
   const title = agent.title?.trim() || t("importSession.preview.untitledSession");
   const archivedTime = formatTimeAgo(new Date(agent.archivedAt ?? agent.updatedAt));
   const content = useMemo(
@@ -199,21 +199,14 @@ function ArchivedChatRow({ entry, onOpen, showWorkspace }: ArchivedChatRowProps)
         <Text style={styles.metadata} numberOfLines={1}>
           {agent.provider} · {archivedTime}
         </Text>
-        {showWorkspace ? (
+        {showWorkspace && project ? (
           <Text style={styles.metadata} numberOfLines={2}>
-            {entry.project.projectName} · {entry.project.workspaceName}
+            {project.projectName} · {project.workspaceName}
           </Text>
         ) : null}
       </View>
     ),
-    [
-      title,
-      agent.provider,
-      archivedTime,
-      showWorkspace,
-      entry.project.projectName,
-      entry.project.workspaceName,
-    ],
+    [title, agent.provider, archivedTime, showWorkspace, project],
   );
   const open = useCallback(() => onOpen(entry), [entry, onOpen]);
   return (

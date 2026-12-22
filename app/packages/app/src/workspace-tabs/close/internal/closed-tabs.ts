@@ -27,25 +27,34 @@ export type ClosedTabsByWorkspace = Readonly<
  * Tabs whose contents can be restored without reviving a dead process, discarded draft,
  * ephemeral launcher, or destroyed resident browser view.
  */
+const RECOVERABLE_BY_KIND: Record<WorkspaceTabTarget["kind"], boolean> = {
+  terminal: false,
+  draft: false,
+  new_tab: false,
+  browser: false,
+  script_execution: false,
+  native_preview: false,
+  remote_desktop: false,
+  vscodium: false,
+  agent: true,
+  provider_subagent: true,
+  chat_history: true,
+  publish: true,
+  repository: true,
+  git_history: true,
+  workspace_attention: true,
+  changes_tree: true,
+  files: true,
+  pull_request: true,
+  file: true,
+  working_diff: true,
+  plugin: true,
+  setup: true,
+  commit_diff: true,
+};
+
 export function isRecoverableClosedTabTarget(target: WorkspaceTabTarget): boolean {
-  switch (target.kind) {
-    case "terminal":
-    case "draft":
-    case "new_tab":
-    case "browser":
-      return false;
-    case "agent":
-    case "provider_subagent":
-    case "changes_tree":
-    case "files":
-    case "pull_request":
-    case "file":
-    case "working_diff":
-    case "plugin":
-    case "setup":
-    case "commit_diff":
-      return true;
-  }
+  return RECOVERABLE_BY_KIND[target.kind];
 }
 
 export function createClosedWorkspaceTabsStore() {

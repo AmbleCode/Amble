@@ -56,7 +56,8 @@ function assertSelectedProjectTest(
  * host connection and workspace directory are known.
  */
 export function ProjectTestsButton({ compact }: { compact: boolean }) {
-  const { serverId, workspaceId } = usePaneContext();
+  const { workspace } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   return <ProjectTestsAction compact={compact} serverId={serverId} workspaceId={workspaceId} />;
 }
 

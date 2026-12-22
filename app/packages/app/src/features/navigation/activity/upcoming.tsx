@@ -96,6 +96,7 @@ export function ActivityUpcoming({ serverId = null }: { serverId?: string | null
           agentsByKey,
           projectNameByCwd,
           agentDataLoaded: true,
+          t,
         });
         return {
           schedule,
@@ -118,7 +119,7 @@ export function ActivityUpcoming({ serverId = null }: { serverId?: string | null
         timezone: schedule.cadence.type === "cron" ? (schedule.cadence.timezone ?? null) : null,
         cadence: formatCadence(schedule.cadence),
       }));
-  }, [agentsByKey, hostLabelById, hosts.length, loadState, projectNameByCwd, serverId]);
+  }, [agentsByKey, hostLabelById, hosts.length, loadState, projectNameByCwd, serverId, t]);
 
   const openManage = useCallback(() => router.push(buildSchedulesRoute()), [router]);
 

@@ -61,9 +61,9 @@ function matchesLocalSearch(entry: FetchAgentsEntry, search: string): boolean {
   const terms = [
     entry.agent.title,
     entry.agent.provider,
-    entry.project.projectName,
-    entry.project.workspaceName,
-    entry.project.checkout.currentBranch,
+    entry.project?.projectName,
+    entry.project?.workspaceName,
+    entry.project?.checkout.currentBranch,
   ];
   return terms.some((value) => value?.toLowerCase().includes(search));
 }

@@ -386,7 +386,7 @@ describe("resolvePinnedUsage", () => {
     );
 
     expect(sources.map((source) => source.key)).toEqual(["claude:personal"]);
-    expect(sources[0]?.windows.map((item) => item.key)).toEqual(["claude:personal/weekly"]);
+    expect(sources[0]?.values.map((item) => item.key)).toEqual(["claude:personal/weekly"]);
   });
 
   it("shows a legacy source-wide pin once per account of the source", () => {

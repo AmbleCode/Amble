@@ -48,7 +48,12 @@ vi.mock("@/file-pane", async () => {
       const scope = usePaneContext();
       return (
         <div data-testid="shared-file-pane">
-          {JSON.stringify({ serverId, workspaceRoot, location, paneServer: scope.serverId })}
+          {JSON.stringify({
+            serverId,
+            workspaceRoot,
+            location,
+            paneServer: scope.workspace.serverId,
+          })}
         </div>
       );
     },

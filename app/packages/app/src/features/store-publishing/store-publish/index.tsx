@@ -2149,7 +2149,9 @@ export function StorePublishPanel(props: {
 
 function PublishExplorerPane(): ReactElement | null {
   const { t } = useTranslation();
-  const { serverId, workspaceId } = usePaneContext();
+  const {
+    workspace: { serverId, workspaceId },
+  } = usePaneContext();
   const { isWorkspaceFocused } = usePaneFocus();
   const retainedActive = useRetainedPanelActive();
   const cwd = useWorkspaceDirectory(serverId, workspaceId) ?? "";

@@ -115,7 +115,7 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const pluginItems = useMemo(
     () =>
       navItems.filter(
-        (item): item is PluginSidebarNavItem =>
+        (item): item is PluginSidebarNavItem<"header"> =>
           item.kind === "plugin" &&
           (!sidebarDocked || QUICK_ACCESS_PLUGIN_IDS.has(item.group.pluginId)),
       ),

@@ -262,9 +262,7 @@ describe("arrangeSidebarItems on wide", () => {
   it("types each place by its section", () => {
     const arrangement = arrangeSidebarItems("wide", sources({}));
 
-    expectTypeOf(shownSidebarItems(arrangement.header)).toEqualTypeOf<
-      PluginSidebarNavItem<"header">[]
-    >();
+    expectTypeOf(shownSidebarItems(arrangement.header)).toEqualTypeOf<SidebarNavItem<"header">[]>();
     expectTypeOf(shownSidebarItems(arrangement.footer)).toEqualTypeOf<SidebarNavItem<"footer">[]>();
   });
 

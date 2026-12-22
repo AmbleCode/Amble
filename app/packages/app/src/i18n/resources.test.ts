@@ -12,9 +12,10 @@ import { ja } from "@/features/navigation/i18n-overlay/locales/ja";
 import { ko } from "@/features/navigation/i18n-overlay/locales/ko";
 import { ptBR } from "@/features/navigation/i18n-overlay/locales/pt-BR";
 import { ru } from "@/features/navigation/i18n-overlay/locales/ru";
+import { uk } from "@/features/navigation/i18n-overlay/locales/uk";
 import { zhCN } from "@/features/navigation/i18n-overlay/locales/zh-CN";
 
-const locales = { ar, es, fr, ja, ko, "pt-BR": ptBR, ru, "zh-CN": zhCN } satisfies Record<
+const locales = { ar, es, fr, ja, ko, "pt-BR": ptBR, ru, uk, "zh-CN": zhCN } satisfies Record<
   Exclude<SupportedLocale, "en">,
   unknown
 >;

@@ -60,8 +60,11 @@ export function workspaceCatalogChoices(
 ) {
   return Array.from(workspaces)
     .filter(
-      (workspace) =>
-        !workspace.archivingAt && !workspace.background && projectIds.has(workspace.projectId),
+      (workspace): workspace is WorkspaceDescriptor & { projectId: string } =>
+        !workspace.archivingAt &&
+        !workspace.background &&
+        workspace.projectId !== null &&
+        projectIds.has(workspace.projectId),
     )
     .map((workspace) => ({
       id: workspace.id,
