@@ -326,7 +326,14 @@ describe("a Viewer template device (daemon.read + workspace.read)", () => {
     const host = await startHost();
     const viewer = await host.connect(host.device(VIEWER_TEMPLATE).credential);
     const reply = await viewer.ask({ type: "stream.desktop.open.request", grant: "desktop-view" });
-    expect(reply).not.toMatchObject({ payload: { sessionId: expect.any(String) } });
+    expect(reply).toMatchObject({
+      type: "rpc_error",
+      payload: { error: expect.stringContaining("STREAM_ACCESS_DENIED") },
+    });
+    const full = await host.connect(host.device(host.full).credential);
+    const control = await full.ask({ type: "stream.desktop.open.request", grant: "desktop-view" });
+    // The full device passes that check and is answered by the desktop service itself.
+    expect(control).toMatchObject({ type: "stream.desktop.open.response" });
   }, 120_000);
 
   test("cannot widen itself with its hello or by taking the owner's client id", async () => {
@@ -401,8 +408,7 @@ describe("devices that hold nothing", () => {
     const reply = await viewer.ask({
       type: "hosts.route.open.request",
       serverId: "another-computer",
-      routeId: randomUUID(),
-      producer: { serverId: "this", sourceId: "source" },
+      scopeId: "scope",
     });
     expect(reply).toMatchObject({ type: "rpc_error", payload: { code: "permission_denied" } });
   }, 120_000);
@@ -599,7 +605,7 @@ describe("what a device can read across projects", () => {
     expect(await read(host.second, "other.txt")).toBe("refused");
   }, 120_000);
 
-  test.fails("F1: a read-only device cannot read files outside every project", async () => {
+  test.fails("F: a read-only device cannot read files outside every project", async () => {
     const host = await startHost();
     const viewer = await host.connect(host.device(VIEWER_TEMPLATE).credential);
     expect(
@@ -609,7 +615,7 @@ describe("what a device can read across projects", () => {
     ).toBe("refused");
   }, 120_000);
 
-  test.fails("F2: a read-only device cannot read this computer's private key", async () => {
+  test("a read-only device cannot read this computer's private key", async () => {
     const host = await startHost();
     const viewer = await host.connect(host.device(VIEWER_TEMPLATE).credential);
     expect(
@@ -622,7 +628,7 @@ describe("what a device can read across projects", () => {
           5000,
         ),
       ),
-    ).toBe("refused");
+    ).toMatch(/daemon state is not allowed/);
   }, 120_000);
 
   test("a read-only device is not sent the secrets of the computer's MCP servers", async () => {
@@ -694,7 +700,7 @@ describe("peer claims", () => {
     const admin = await host.connect(host.device(host.full, "Admin phone").credential);
     await admin.ask({ type: "peer.connection.open.request", peerServerId: "peer-1" });
     await admin.ask({ type: "peer.connection.accept.request", peerServerId: "peer-1" });
-    const repoKey = "github.com/example/repo";
+    const repoKey = { host: "github.com", owner: "example", name: "repo" };
     const acquired = await admin.ask({
       type: "peer.claim.acquire.request",
       peerServerId: "peer-1",
