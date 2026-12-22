@@ -36,7 +36,8 @@ vi.mock("@/hooks/use-daemon-config", () => ({
     patchConfig: fixture.patch,
   }),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
