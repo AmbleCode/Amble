@@ -107,7 +107,21 @@ export async function deriveElevatedSessionKey(
     ownEphemeralPrivate,
     256,
   );
-  const material = await subtle().importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+  return deriveElevatedSessionKeyFromSecret(new Uint8Array(shared), values);
+}
+
+/**
+ * The same derivation from an ECDH shared secret already computed elsewhere, for
+ * a device whose ephemeral private key lives in a native key store.
+ */
+export async function deriveElevatedSessionKeyFromSecret(
+  sharedSecret: Uint8Array,
+  values: ElevatedSessionValues,
+): Promise<CryptoKey> {
+  if (sharedSecret.length !== 32) throw new Error("invalid shared secret");
+  const material = await subtle().importKey("raw", copy(sharedSecret), "HKDF", false, [
+    "deriveKey",
+  ]);
   const info = concat(
     new TextEncoder().encode(LABEL),
     values.deviceEphemeral,

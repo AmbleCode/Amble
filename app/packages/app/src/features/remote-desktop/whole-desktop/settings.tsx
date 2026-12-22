@@ -8,6 +8,7 @@ import { SettingsInfoTip } from "@/components/settings/headings/settings-info-ti
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
+import { ElevatedInputSettings } from "./elevated-input-settings";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -130,6 +131,7 @@ function DesktopSettingsForHost({
               : nativeDesktopMessages[nativeStatus]}
           </Text>
         </View>
+        <ElevatedInputSettings serverId={serverId} />
         {children}
       </View>
     </View>

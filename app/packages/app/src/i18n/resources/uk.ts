@@ -49,6 +49,7 @@ import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -191,6 +192,7 @@ const ukBase = {
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
+  elevatedInput: elevatedInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],

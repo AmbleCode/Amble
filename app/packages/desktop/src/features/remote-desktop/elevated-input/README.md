@@ -1,12 +1,25 @@
-# Elevated remote input (design, not yet built)
+# Elevated remote input (design; TypeScript half built, no level working)
 
-Built so far: the level rules and session encodings in
-`packages/protocol/src/desktop-permission-levels.ts` and
-`desktop-elevated-session.ts`, plus the reference session cryptography in
-`desktop-elevated-crypto.ts` (signing, key agreement, sealed input frames; the
-native service must match it). Nothing uses them yet, and no privileged code
-exists. The enrollment code is 60 bits, so a program on the computer cannot
-practically grind a key that shows another device's code.
+Built so far, all TypeScript, none of it proven against a real service:
+
+- `packages/protocol/src/desktop-permission-levels.ts`,
+  `desktop-elevated-session.ts` and `desktop-elevated-crypto.ts`: level rules,
+  session encodings and reference cryptography the native service must match.
+- `desktop-elevated-pipe.ts`: the pipe frame codec (bounded, checks length and
+  type before allocating).
+- `desktop-elevated-device.ts` and `desktop-elevated-device-key-store.ts`: the
+  viewing device's key-store interface, handshake, enrollment and pinning.
+- `availability.ts`, `relay.ts`, `device-key-store.ts` and `ipc.ts` here: the
+  presence probe, the viewer-to-pipe relay, the desktop viewer's key and the
+  Settings presence channel.
+- `app/.../whole-desktop/elevated-input-settings.tsx`: the per-device level
+  selector, which renders nothing unless the service answers the probe.
+
+No privileged code exists, and the relay is not yet reachable from a viewer:
+the daemon message that carries viewer frames to `relay.ts`, and the calls that
+list devices and request a level, are not written. The enrollment code is 60
+bits, so a program on the computer cannot practically grind a key that shows
+another device's code.
 
 Lets an approved viewing device answer Windows prompts that ordinary Amble input
 cannot reach. The controlled computer is Windows. Off until granted.
@@ -57,6 +70,27 @@ service trusts none of them. They only relay bytes.
 
 On a desktop viewer, other programs there can also drive the viewer window.
 "Never usable by agents" is enforced on the controlled computer, not the viewer.
+
+## Bridge (what the TypeScript half does and does not do)
+
+- The daemon, this process and agents are untrusted relays. `relay.ts` carries
+  bytes between one viewing device and the pipe, one session per device, and
+  checks only framing and order. It opens only for a live control session on the
+  native owner connection (`EngineCommandSinkAdapter.isControlSession`), and
+  re-checks that on every frame; view sessions never reach it.
+- When the pipe is absent, refuses, or stalls, `open` reports it and the
+  existing protected-window message path is unchanged.
+- `elevatedInputAvailable()` is true only when the pipe exists and answers a
+  keyless hello with REFUSED malformed. It never throws. A different program
+  that owns the pipe name and gives that answer would only make Settings show
+  the selector; it gains no authority, because the device pins the service key.
+- The desktop viewer key is `safeStorage`-encrypted (DPAPI on Windows) and held
+  non-extractable in memory. That keeps it from other users and copied disks,
+  not from a program running as the same user, and it is not TPM backed.
+  Mobile keys (Secure Enclave, Keystore) are separate native modules that
+  implement `ElevatedDeviceKeyStore`.
+- Wire assumption to confirm with the service: the frame length counts the type
+  byte and the payload.
 
 ## Setup technique
 

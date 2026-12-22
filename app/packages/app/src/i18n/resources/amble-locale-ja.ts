@@ -9,6 +9,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -62,6 +63,7 @@ export const jaLocalePorted = {
   botsStanding: botsStandingResources["ja"],
   workspaceCleanup: workspaceCleanupResources["ja"],
   botsPets: botsPetsResources["ja"],
+  elevatedInput: elevatedInputResources["ja"],
   chatHistory: chatHistoryResources["ja"],
   attachmentReader: attachmentReaderResources["ja"],
   botsPersonMemory: botsPersonMemoryResources["ja"],

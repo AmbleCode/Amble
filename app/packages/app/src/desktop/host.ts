@@ -20,6 +20,10 @@ import type {
   PreviewLanState,
 } from "@/features/mobile-viewer/client-preview";
 import { getElectronHost } from "@/desktop/electron/host";
+import type {
+  ElevatedInputDevice,
+  ElevatedRequestResult,
+} from "@/features/remote-desktop/whole-desktop/elevated-input-model";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
 import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -485,6 +489,21 @@ export interface DesktopStreamRelayBridge {
   /** COMPAT(streamRelayStatus): older desktop builds omit the liveness probe. */
   status?: () => Promise<{ active: boolean }>;
   onMessage?: (handler: (message: unknown) => void) => Promise<() => void> | (() => void);
+}
+
+/** Presence of the optional Windows elevated input service on this computer. */
+export interface DesktopElevatedInputBridge {
+  available(): Promise<{ available: boolean }>;
+  /**
+   * COMPAT(elevatedInputLevels): no build provides these yet. Settings shows
+   * nothing unless both exist, so the service alone never adds a control that
+   * cannot act.
+   */
+  devices?(): Promise<ElevatedInputDevice[]>;
+  request?(
+    deviceId: string,
+    level: import("@getpaseo/protocol/desktop-permission-levels").DesktopPermissionLevel,
+  ): Promise<ElevatedRequestResult>;
 }
 
 /** Windows one-time virtual display setup, run on this computer after the person asks. */
@@ -1250,6 +1269,8 @@ export interface DesktopHostBridge {
   providerInstallation?: (input: ProviderInstallRequest) => Promise<ProviderInstallSnapshot>;
   clientPreview?: ClientPreviewBridge;
   streamRelay?: DesktopStreamRelayBridge;
+  /** COMPAT(elevatedInput): absent on older desktop builds. */
+  elevatedInput?: DesktopElevatedInputBridge;
   /** COMPAT(virtualDisplaySetup): older desktop builds omit it. */
   virtualDisplay?: DesktopVirtualDisplayBridge;
   previewRtc?: DesktopPreviewRtcBridge;

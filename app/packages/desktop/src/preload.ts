@@ -271,6 +271,10 @@ const desktopBridge = {
   virtualDisplay: {
     setup: () => ipcRenderer.invoke("lyre:virtual-display:setup"),
   },
+  // Mirrors features/remote-desktop/elevated-input/ipc.ts; presence only.
+  elevatedInput: {
+    available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
+  },
   previewRtc: {
     start: (input: unknown) => ipcRenderer.invoke("lyre:preview-rtc:start", input),
     forward: (message: unknown) => ipcRenderer.invoke("lyre:preview-rtc:forward", message),

@@ -105,6 +105,7 @@ import {
   applyRemotePlayoutDelay,
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
+import { registerElevatedInputIpc } from "./features/remote-desktop/elevated-input/ipc.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
 import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
@@ -1828,6 +1829,7 @@ async function bootstrap(): Promise<void> {
     nativeInputAllowed: !isMacStoreHost,
     virtualDisplaysAllowed: !isMacStoreHost,
   });
+  closeElevatedInput = registerElevatedInputIpc({ isTrustedRequest: isTrustedAppRequest });
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
   const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
   app.once("will-quit", () => workOnThisComputer.close());
@@ -2094,6 +2096,7 @@ let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(asyn
 });
 let closeProviderInstall: () => Promise<void> = async () => {};
 let closeStreamRelay: () => Promise<void> = async () => {};
+let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
 app.on("will-quit", () => {
@@ -2132,6 +2135,7 @@ const quitLifecycle = createQuitLifecycle({
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();
+        closeElevatedInput();
         await closePreviewRtc();
         await closeProviderInstall();
         await closeFileDownloads();
