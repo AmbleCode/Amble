@@ -301,19 +301,6 @@
                 "mkdtemp",
                 "rm"
               ],
-              "features/conversations/chat-drain/restart-loop-guard.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/conversations/context-handoff/authority.test.ts": ["mkdtemp", "rm"],
-              "features/conversations/workspace-share/admission.test.ts": ["mkdtempSync", "rmSync"],
-              "features/conversations/workspace-share/host-adapter.cancel.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/conversations/workspace-share/host-enforcement.test.ts": ["mkdtemp", "rm"],
-              "features/conversations/workspace-share/service-chats.test.ts": ["mkdtemp", "rm"],
-              "features/conversations/workspace-share/wire.test.ts": ["mkdtemp", "rm"],
               "features/events-and-schedules/event-responsibilities/host-session.test.ts": [
                 "mkdtempSync",
                 "rmSync"
