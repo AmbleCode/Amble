@@ -15,6 +15,7 @@ import type { AgentRunOptions } from "../../../../server/agent/agent-sdk-types.j
 import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt.js";
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
+import { composeBriefFacts, isMorningBrief, type BriefAgent } from "../morning-brief/index.js";
 
 const RESPONSIBILITY_SCHEDULE_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
@@ -66,6 +67,8 @@ export interface ScheduleBotsCoordinatorHost {
   readonly logger: Logger;
   isTargetBusy(schedule: StoredSchedule): boolean;
   listSchedules(): Promise<StoredSchedule[]>;
+  /** Live conversations, Bots or not, with what each waits on. */
+  listAgents(): BriefAgent[];
   createReservedSchedule(
     id: string,
     requestDigest: string,
@@ -121,6 +124,43 @@ export class ScheduleBotsCoordinator {
     if (!checklist || !this.botAdmission) return null;
     const verdict = await this.botAdmission(agentId).catch(() => "ordinary" as const);
     return verdict === "ordinary" ? null : checklist;
+  }
+
+  /**
+   * A Bot's morning brief also carries what is waiting across the person's Bots, for this run
+   * only. Anything that cannot be read leaves the brief as written.
+   */
+  async withMorningBrief(schedule: StoredSchedule, now: Date): Promise<StoredSchedule> {
+    const admit = this.botAdmission;
+    if (!admit || !isMorningBrief(schedule) || schedule.target.type !== "agent") return schedule;
+    const isBot = async (agentId: string) =>
+      (await admit(agentId).catch(() => "ordinary" as const)) !== "ordinary";
+    try {
+      if (!(await isBot(schedule.target.agentId))) return schedule;
+      const schedules = await this.host.listSchedules();
+      const scheduled = new Set(
+        schedules.flatMap((entry) => (entry.target.type === "agent" ? [entry.target.agentId] : [])),
+      );
+      const candidates = this.host
+        .listAgents()
+        .filter((agent) => agent.waiting.length || agent.working || scheduled.has(agent.agentId));
+      const agents: BriefAgent[] = [];
+      for (const agent of candidates) {
+        // The brief's own run is not news to itself.
+        if (!(await isBot(agent.agentId))) continue;
+        agents.push(
+          agent.agentId === schedule.target.agentId ? { ...agent, working: false } : agent,
+        );
+      }
+      const facts = composeBriefFacts({ brief: schedule, schedules, agents, now });
+      return { ...schedule, prompt: `${schedule.prompt}\n\n${facts}` };
+    } catch (error) {
+      this.host.logger.warn(
+        { err: error, scheduleId: schedule.id },
+        "The morning brief ran without its list of what is waiting",
+      );
+      return schedule;
+    }
   }
 
   /**

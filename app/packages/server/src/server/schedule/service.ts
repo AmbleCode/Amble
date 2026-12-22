@@ -457,6 +457,7 @@ type ScheduleAgentManager = Pick<
     | "createAgent"
     | "createAgentFromRecord"
     | "getRegisteredProviderIds"
+    | "listAgents"
     | "resumeAgentFromPersistence"
     | "runAgent"
     | "waitForAgentEvent"
@@ -728,6 +729,13 @@ export class ScheduleService {
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
       listSchedules: () => this.store.list(),
+      listAgents: () =>
+        this.agentManager.listAgents().map((agent) => ({
+          agentId: agent.id,
+          name: agent.config.title ?? "",
+          waiting: [...agent.pendingPermissions.values()].map((request) => request.kind),
+          working: agent.lifecycle === "running",
+        })),
       createReservedSchedule: (id, requestDigest, record, assertCurrent) =>
         this.store.createReserved(id, requestDigest, record, assertCurrent),
       buildScheduleRecord: (input, fields) => this.buildScheduleRecord(input, fields),
@@ -1797,7 +1805,7 @@ ${options.eventContext}`,
             this.lookupSchedule,
             options,
           );
-          const executing = chained.schedule;
+          const executing = await this.botsCoordinator.withMorningBrief(chained.schedule, now);
           const result = this.runner
             ? await this.runner(executing, runId)
             : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
