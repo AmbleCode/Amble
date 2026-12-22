@@ -175,8 +175,10 @@ import {
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
+  isOwnersBotChat,
   renderMemoryPrompt,
   resolveChatMemory,
+  type MemoryAccessPorts,
   type HostMemory,
   type MemoryChatFacts,
   type PastChat,
@@ -1838,6 +1840,7 @@ export class AgentManager {
   private readonly plannedBotChats = new Map<string, string>();
   private readonly openingMemoryFacts = new Map<string, MemoryChatFacts>();
   private readonly memoryLoaded = new Set<string>();
+  private ownerBotPrompt?: () => Promise<string>;
   private readonly memoryReloads = new Set<string>();
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
@@ -2251,6 +2254,11 @@ export class AgentManager {
     }
   }
 
+  /** What the owner shares with all of their Bots, read each time a Bot chat's session opens. */
+  setOwnerBotPrompt(prompt: () => Promise<string>): void {
+    this.ownerBotPrompt = prompt;
+  }
+
   /** A Bot chat that is about to be created, before it carries anything that says so. */
   noteBotChat(agentId: string, botId: string): void {
     this.plannedBotChats.set(agentId, botId);
@@ -2265,27 +2273,41 @@ export class AgentManager {
     );
   }
 
+  private memoryPorts(memory: HostMemory, owners: HostMemoryOwners): MemoryAccessPorts {
+    return {
+      memory,
+      facts: async (id) =>
+        this.agents.get(id) ??
+        this.openingMemoryFacts.get(id) ??
+        (await this.registry?.get(id)) ??
+        null,
+      isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
+      botOf: (id, chat) => this.botOfChat(id, chat),
+      isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
+      isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
+    };
+  }
+
+  private async sharedBotPrompt(agentId: string, opening: MemoryChatFacts): Promise<string> {
+    const memory = this.hostMemory;
+    const owners = this.memoryOwners;
+    if (!this.ownerBotPrompt || !memory || !owners) return "";
+    try {
+      const ports = this.memoryPorts(memory, owners);
+      if (!(await isOwnersBotChat(ports, agentId, opening))) return "";
+      return await this.ownerBotPrompt();
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Shared Bot facts could not be loaded");
+      return "";
+    }
+  }
+
   /** Which memory a chat reads and writes; the rule is in `host-memory/access.ts`. */
   async memoryForAgent(agentId: string, facts?: MemoryChatFacts): Promise<HostMemory | null> {
     const memory = this.hostMemory;
     const owners = this.memoryOwners;
     if (!memory || !owners) return null;
-    return resolveChatMemory(
-      {
-        memory,
-        facts: async (id) =>
-          this.agents.get(id) ??
-          this.openingMemoryFacts.get(id) ??
-          (await this.registry?.get(id)) ??
-          null,
-        isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
-        botOf: (id, chat) => this.botOfChat(id, chat),
-        isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
-        isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
-      },
-      agentId,
-      facts,
-    );
+    return resolveChatMemory(this.memoryPorts(memory, owners), agentId, facts);
   }
 
   /**
@@ -13702,7 +13724,9 @@ export class AgentManager {
     }
     if (opening && (opening.purpose ?? "interactive") === "interactive") {
       const memory = await this.hostMemoryPrompt(agentId, opening);
-      if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
+      const shared = await this.sharedBotPrompt(agentId, opening);
+      const prompts = [memory, shared].filter(Boolean);
+      if (prompts.length) appendSystemPrompt = [...(appendSystemPrompt ?? []), ...prompts];
     }
     const context: AgentLaunchContext = {
       agentId,
