@@ -315,10 +315,6 @@
               ],
               "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp"],
               "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
-              "features/mcp/mcp-oauth/device.test.ts": ["mkdtempSync", "rmSync"],
-              "features/mcp/mcp-oauth/mcp-oauth.test.ts": ["mkdtemp"],
-              "features/mcp/mcp-oauth/service-options.test.ts": ["mkdtemp"],
-              "features/mcp/mcp-servers/saved-tools-persistence.test.ts": ["mkdtempSync", "rmSync"],
               "features/mobile-viewer/client-preview/access-management.test.ts": [
                 "mkdtempSync",
                 "rmSync"
