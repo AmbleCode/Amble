@@ -139,6 +139,10 @@ test("cancelling a legacy subscriber during a shared revision does not revive it
   });
 }, 30_000);
 
+function latestLines(updates: CheckoutDiffSnapshotPayload[], path: string) {
+  return updates.at(-1)?.files.find((file) => file.path === path)?.hunks[0]?.lines;
+}
+
 test("legacy subscribers are not re-sent a snapshot that did not change", async () => {
   await withCheckout(async ({ cwd, manager }) => {
     await writeFile(join(cwd, ".gitignore"), "*.log\n");
@@ -175,9 +179,7 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
       await expect
-        .poll(() => updates.at(-1)?.files.find((file) => file.path === "x.ts")?.hunks[0]?.lines, {
-          timeout: 10_000,
-        })
+        .poll(() => latestLines(updates, "x.ts"), { timeout: 10_000 })
         .toContainEqual(expect.objectContaining({ type: "add", content: "const value = 2;" }));
     } finally {
       await legacy.unsubscribe();
