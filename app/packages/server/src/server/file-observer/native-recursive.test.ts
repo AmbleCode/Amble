@@ -1,14 +1,14 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { expect, test, vi } from "vitest";
 import type { FileChange } from "./index.js";
 import { createNativeRecursiveBackend } from "./internal/native-recursive.js";
 import { createObserverPaths } from "./internal/paths.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("the recursive watcher remembers newly announced files before reconciliation", async () => {
-  const root = await mkdtemp(join(tmpdir(), "paseo-observer-native-"));
+  const root = await createTempDir("paseo-observer-native-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const changes: FileChange[] = [];
   const firstChange = Promise.withResolvers<FileChange>();
@@ -74,6 +74,6 @@ test("the recursive watcher remembers newly announced files before reconciliatio
     active = false;
     await backend.close();
     vi.useRealTimers();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
