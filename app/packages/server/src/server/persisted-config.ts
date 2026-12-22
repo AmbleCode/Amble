@@ -905,7 +905,8 @@ function warnDiscardedSpeechKeys(
  * switched on, signed in or not: signing in is the person's first step there. */
 function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
   const config = structuredClone(DEFAULT_PERSISTED_CONFIG);
-  const providers = config.agents?.providers;
+  // Parsed with the schema, so each entry is a full provider override (including `enabled`).
+  const providers = config.agents?.providers as z.infer<typeof ProviderOverridesSchema> | undefined;
   for (const id of cloudPreinstalledProviders(env)) {
     if (providers?.[id]) providers[id] = { ...providers[id], enabled: true };
   }
