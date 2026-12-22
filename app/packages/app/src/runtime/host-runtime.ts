@@ -732,6 +732,7 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
     [CLIENT_CAPS.pluginDictationAudio]: true,
     [CLIENT_CAPS.pluginTerminalAppearance]: true,
     [CLIENT_CAPS.pluginChords]: true,
+    [CLIENT_CAPS.artifactDashboards]: true,
     [CLIENT_CAPS.fileTransfer]: true,
     ...browserAutomationCapabilities,
     ...(supportsPeopleClient ? { [CLIENT_CAPS.teamsPeople]: true } : {}),
