@@ -125,7 +125,7 @@ describe("the native page", () => {
     let local = "";
     const window = {
       ReactNativeWebView: { postMessage: (text: string) => posts.push(JSON.parse(text)) },
-    } as Record<string, unknown> & {
+    } as unknown as Record<string, unknown> & {
       __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
       ambleSetDesktopAudioKbps(value: unknown): void;
     };
@@ -179,7 +179,10 @@ describe("the native page", () => {
 
   test("an app stream page, which has no audio option, never changes the answer", async () => {
     const script = nativePeerPage({ control: false }).match(/<script>([\s\S]*?)<\/script>/)![1]!;
-    const window = { ReactNativeWebView: { postMessage: () => {} } } as Record<string, unknown> & {
+    const window = { ReactNativeWebView: { postMessage: () => {} } } as unknown as Record<
+      string,
+      unknown
+    > & {
       ambleSetDesktopAudioKbps(value: unknown): void;
       __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
     };
