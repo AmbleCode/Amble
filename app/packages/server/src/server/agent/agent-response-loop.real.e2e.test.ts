@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import { createServer } from "http";
 import { createServer as createSocketServer, type Socket } from "net";

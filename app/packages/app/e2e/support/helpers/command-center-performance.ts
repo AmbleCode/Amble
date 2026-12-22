@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createMockIdleAgent } from "./archive-tab";
