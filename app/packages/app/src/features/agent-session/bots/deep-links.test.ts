@@ -6,6 +6,7 @@ import {
   readLinkedAsk,
   selectBotsLocation,
   type DotsData,
+  readLinkedAgentAddress,
 } from "./model";
 import { botConversationRouteFor } from "./notification-route";
 
@@ -95,4 +96,18 @@ describe("links that open a Bot with words ready", () => {
     expect(readLinkedAsk(undefined)).toBeNull();
     expect(readLinkedAsk("a".repeat(9000))).toHaveLength(8000);
   });
+});
+
+it("takes only a plain web address for an outside agent", () => {
+  expect(readLinkedAgentAddress(" https://agent.example/run ")).toBe("https://agent.example/run");
+  for (const value of [
+    undefined,
+    "",
+    "agent.example",
+    "javascript:alert(1)",
+    "https://user:secret@agent.example/",
+    "https://agent.example/#x",
+    `https://agent.example/${"a".repeat(2100)}`,
+  ])
+    expect(readLinkedAgentAddress(value), String(value)).toBeNull();
 });

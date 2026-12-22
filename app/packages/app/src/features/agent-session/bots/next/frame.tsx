@@ -104,6 +104,9 @@ export interface BotsFrameProps {
   linkedBotId: string | null;
   /** Words a link asked to place in a Bot's box, unsent. */
   linkedAsk?: { dotId: string; text: string } | null;
+  /** An agent address a link handed New Bot. */
+  linkedAgent?: string | null;
+  onLinkedAgentTaken?(): void;
   onLinkedAskTaken?(): void;
   /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
   linkedPage?: { spaceId: string; pageId?: string } | null;
@@ -157,7 +160,9 @@ interface ColumnProps {
   /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
   openChats?: () => void;
   /** What Amble's tools need; absent where Bots settings cannot open. */
-  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger"> & { showBotsSettings(): void };
+  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger"> & {
+    showBotsSettings(): void;
+  };
 }
 
 /** The Bot selector, its foot opening Amble's own tools one by one. */
@@ -368,7 +373,12 @@ function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolea
             key={tab.name}
             name={tab.name}
             accessibilityLabel={
-              waits ? t("{{label}}, {{count}} waiting for you", { label, count: waiting }) : label
+              waits
+                ? t("{{label}}, {{count}} waiting for you", {
+                    label,
+                    count: waiting,
+                  })
+                : label
             }
           >
             <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
@@ -468,15 +478,19 @@ function NoticeRow({ message }: { message: string }) {
 
 function CreatingModal({
   creating,
+  agentAddress,
   close,
   created,
 }: {
   creating: Creating;
+  agentAddress?: string;
   close(): void;
   created(projectId: string): void;
 }) {
   if (creating === "bot" || creating === "template")
-    return <NewBotModal close={close} templates={creating === "template"} />;
+    return (
+      <NewBotModal close={close} templates={creating === "template"} agentAddress={agentAddress} />
+    );
   return creating ? <NewProjectModal close={close} created={created} /> : null;
 }
 
@@ -486,10 +500,12 @@ type Creating = "bot" | "template" | "project" | null;
 function useCreating(data: DotsData, setNotice: (message: string) => void) {
   const { t } = useBotsStrings();
   const [creating, setCreating] = useState<Creating>(null);
+  const [agentAddress, setAgentAddress] = useState<string>();
   const bots = data.dots.length;
   const projects = data.projects?.length ?? 0;
   const openNewBot = useCallback(
     (as: "bot" | "template") => {
+      setAgentAddress(undefined);
       if (bots >= BOT_LIMIT) {
         setNotice(t("Bot limit reached. Delete a bot before adding another."));
         return;
@@ -501,6 +517,14 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
   );
   const newBot = useCallback(() => openNewBot("bot"), [openNewBot]);
   const browseTemplates = useCallback(() => openNewBot("template"), [openNewBot]);
+  /** New Bot, asked by a link to connect the agent at `address`. */
+  const newAgentBot = useCallback(
+    (address: string) => {
+      newBot();
+      setAgentAddress(address);
+    },
+    [newBot],
+  );
   const newProject = useCallback(() => {
     if (projects >= PROJECT_LIMIT) {
       setNotice(t("Project limit reached. Delete a project before adding another."));
@@ -510,7 +534,15 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
     setCreating("project");
   }, [projects, setNotice, t]);
   const closeCreating = useCallback(() => setCreating(null), []);
-  return { creating, newBot, browseTemplates, newProject, closeCreating };
+  return {
+    creating,
+    agentAddress,
+    newBot,
+    browseTemplates,
+    newAgentBot,
+    newProject,
+    closeCreating,
+  };
 }
 
 function FrameBody({
@@ -520,6 +552,8 @@ function FrameBody({
   hosts,
   linkedBotId,
   linkedAsk,
+  linkedAgent,
+  onLinkedAgentTaken,
   onLinkedAskTaken,
   linkedPage,
   linkedChat,
@@ -542,7 +576,10 @@ function FrameBody({
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
   const [notice, setNotice] = useState("");
   /** Home beside the column, or its Needs you at the request asked for; null shows the Bot. */
-  const [home, setHome] = useState<{ needsYou: boolean; requestId: string | null } | null>(null);
+  const [home, setHome] = useState<{
+    needsYou: boolean;
+    requestId: string | null;
+  } | null>(null);
   /** The Chats list beside the column (a phone has it as a tab). */
   const [chatsOpen, setChatsOpen] = useState(false);
   /** Text Home's Continue put in a Bot's chat, once, unsent. */
@@ -631,10 +668,20 @@ function FrameBody({
     },
     [nextChatKey, t],
   );
-  const { creating, newBot, browseTemplates, newProject, closeCreating } = useCreating(
-    data,
-    setNotice,
-  );
+  const {
+    creating,
+    agentAddress,
+    newBot,
+    browseTemplates,
+    newAgentBot,
+    newProject,
+    closeCreating,
+  } = useCreating(data, setNotice);
+  useEffect(() => {
+    if (!linkedAgent) return;
+    newAgentBot(linkedAgent);
+    onLinkedAgentTaken?.();
+  }, [linkedAgent, newAgentBot, onLinkedAgentTaken]);
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -753,7 +800,12 @@ function FrameBody({
     (id: string, text: string, append?: boolean) => {
       leaveRoutines();
       textRequestSequence.current += 1;
-      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text, append });
+      setTextRequest({
+        dotId: id,
+        key: `${id}:${textRequestSequence.current}`,
+        text,
+        append,
+      });
       setBotId(id);
       setChatPushed(true);
       setHome(null);
@@ -785,7 +837,11 @@ function FrameBody({
     (dotId: string, group?: SpecialistSettingsGroup) => {
       showBot(dotId);
       panelSequence.current += 1;
-      setPanel({ dotId, ...(group ? { group } : {}), key: panelSequence.current });
+      setPanel({
+        dotId,
+        ...(group ? { group } : {}),
+        key: panelSequence.current,
+      });
     },
     [showBot],
   );
@@ -856,7 +912,12 @@ function FrameBody({
   // The panel's chat list opens a chat in the Bot's place; on a phone that is back over the panel.
   const openChatHere = useCallback(
     (chat: DotChat) => {
-      setChatRequest({ dotId: chat.dotId, key: nextChatKey(), action: "open", chat });
+      setChatRequest({
+        dotId: chat.dotId,
+        key: nextChatKey(),
+        action: "open",
+        chat,
+      });
       if (size !== "wide") setPanel(null);
     },
     [nextChatKey, size],
@@ -886,7 +947,12 @@ function FrameBody({
       setBotId(chat.dotId);
       setChatPushed(true);
       setHome(null);
-      setChatRequest({ dotId: chat.dotId, key: nextChatKey(), action: "open", chat });
+      setChatRequest({
+        dotId: chat.dotId,
+        key: nextChatKey(),
+        action: "open",
+        chat,
+      });
     },
     [leaveRoutines, nextChatKey],
   );
@@ -1163,7 +1229,12 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
-      <CreatingModal creating={creating} close={closeCreating} created={projectCreated} />
+      <CreatingModal
+        creating={creating}
+        agentAddress={agentAddress}
+        close={closeCreating}
+        created={projectCreated}
+      />
     </BotGroups>
   );
 }
@@ -1239,12 +1310,19 @@ export function BotsFrame(props: BotsFrameProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
+  root: {
+    flex: 1,
+    minHeight: 0,
+    backgroundColor: botsColor(theme, "background"),
+  },
   row: { flex: 1, minHeight: 0, flexDirection: "row" },
   fill: { flex: 1, minHeight: 0 },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   needsHandoffs: { flexGrow: 0, maxHeight: 360 },
-  needsHandoffsContent: { paddingHorizontal: theme.spacing[4], paddingTop: theme.spacing[4] },
+  needsHandoffsContent: {
+    paddingHorizontal: theme.spacing[4],
+    paddingTop: theme.spacing[4],
+  },
   place: { flex: 1, minWidth: 0, minHeight: 0 },
   hidden: { display: "none" },
   back: {

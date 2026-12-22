@@ -6905,6 +6905,8 @@ export const ServerInfoStatusPayloadSchema = z
         botConnectionsV2: z.boolean().optional(),
         // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
         botAccess: z.boolean().optional(),
+        // COMPAT(botApprovalDefaults, ADR-0444): optional; absent hosts offer no per-kind setting.
+        botApprovalDefaults: z.boolean().optional(),
         botResponsibilities: z.boolean().optional(),
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.

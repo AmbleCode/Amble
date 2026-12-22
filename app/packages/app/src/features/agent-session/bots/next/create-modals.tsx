@@ -17,16 +17,28 @@ import { SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
 import { useBotsStrings } from "../kit/strings";
 import { SHARED_SCREENS } from "./screens";
 
-const NEW_BOT: SharedLocation = { view: "new-bot", params: {} };
-const NEW_BOT_TEMPLATES: SharedLocation = { view: "new-bot", params: { templates: "1" } };
 /** As many projects as one device holds. */
 export const PROJECT_LIMIT = 64;
 
 /** New Bot's form: templates, a look, a name, what it does and how it should work. */
-export function NewBotModal({ close, templates }: { close(): void; templates?: boolean }) {
+export function NewBotModal({
+  close,
+  templates,
+  agentAddress,
+}: {
+  close(): void;
+  templates?: boolean;
+  agentAddress?: string;
+}) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
   const Screen = SHARED_SCREENS["new-bot"];
+  const location = useMemo<SharedLocation>(() => {
+    const params: Record<string, string> = {};
+    if (templates) params.templates = "1";
+    if (agentAddress) params.agentAddress = agentAddress;
+    return { view: "new-bot", params };
+  }, [templates, agentAddress]);
   return (
     <AdaptiveModalSheet
       visible
@@ -37,7 +49,7 @@ export function NewBotModal({ close, templates }: { close(): void; templates?: b
     >
       {Screen ? (
         <ContentSizedScreen.Provider value>
-          <SharedScreen location={templates ? NEW_BOT_TEMPLATES : NEW_BOT}>
+          <SharedScreen location={location}>
             <Screen />
           </SharedScreen>
         </ContentSizedScreen.Provider>
@@ -68,7 +80,9 @@ export function NewProjectModal({
     try {
       saved = Boolean(
         repository.change((current) =>
-          editBotsProject(addBotsProject(current, id, spaceId), id, { name: name.trim() }),
+          editBotsProject(addBotsProject(current, id, spaceId), id, {
+            name: name.trim(),
+          }),
         ),
       );
     } catch {
@@ -121,5 +135,10 @@ export function NewProjectModal({
 
 const styles = StyleSheet.create((theme) => ({
   form: { gap: theme.spacing[3] },
-  footer: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: theme.spacing[2] },
+  footer: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+  },
 }));
