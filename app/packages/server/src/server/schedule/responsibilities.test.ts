@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import {
@@ -14,11 +12,12 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { ensureAgentLoaded } from "../agent/agent-loading.js";
 import { startAgentRun } from "../agent/agent-prompt.js";
 import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 vi.mock("../agent/agent-loading.js", () => ({ ensureAgentLoaded: vi.fn() }));
 vi.mock("../agent/agent-prompt.js", () => ({ startAgentRun: vi.fn() }));
 const agentId = "11111111-1111-4111-8111-111111111111";
 async function fixture(native = false) {
-  const home = await mkdtemp(join(tmpdir(), "song-responsibility-schedule-")),
+  const home = await createTempDir("song-responsibility-schedule-", { cleanup: "manual" }),
     logger = createTestLogger();
   let now = new Date("2026-10-20T01:00:00Z"),
     busy = false,
@@ -84,7 +83,7 @@ async function fixture(native = false) {
     );
   onTestFinished(async () => {
     await service.stop();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   return {
     get service() {

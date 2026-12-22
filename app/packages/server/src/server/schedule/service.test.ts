@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
 import { AgentManager } from "../agent/agent-manager.js";
@@ -54,6 +53,7 @@ import type {
   ScheduleExecutionResult,
   StoredSchedule,
 } from "@getpaseo/protocol/schedule/types";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 interface ScheduleServiceInternals {
   executeSchedule(schedule: StoredSchedule, runId: string): Promise<ScheduleExecutionResult>;
@@ -339,7 +339,7 @@ describe("ScheduleService", () => {
   let now: Date;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "schedule-service-test-"));
+    tempDir = await createTempDir("schedule-service-test-", { cleanup: "manual" });
     await mkdir(join(tempDir, "agents"), { recursive: true });
     agentStorage = new AgentStorage(join(tempDir, "agents"), createTestLogger());
     await agentStorage.initialize();
@@ -350,7 +350,7 @@ describe("ScheduleService", () => {
     // Drain pending background persists before deleting the dir to avoid
     // ENOTEMPTY races when AgentManager flushes a snapshot mid-cleanup.
     await agentStorage.flush();
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
   });
 
   test("ticks due schedules and records run history on disk", async () => {
@@ -4812,7 +4812,7 @@ describe("ScheduleService", () => {
         },
       },
     });
-    await rm(deletedWorktree, { recursive: true, force: true });
+    await removeTempDir(deletedWorktree);
 
     now = new Date("2026-01-01T00:01:00.000Z");
     await service.tick();
@@ -5528,7 +5528,7 @@ describe("ScheduleService atReset cadence", () => {
   const AGENT = "44444444-4444-4444-8444-444444444444";
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "schedule-reset-test-"));
+    tempDir = await createTempDir("schedule-reset-test-", { cleanup: "manual" });
     await mkdir(join(tempDir, "agents"), { recursive: true });
     agentStorage = new AgentStorage(join(tempDir, "agents"), createTestLogger());
     await agentStorage.initialize();
@@ -5537,7 +5537,7 @@ describe("ScheduleService atReset cadence", () => {
 
   afterEach(async () => {
     await agentStorage.flush();
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
   });
 
   function serviceWith(resolveReset: ScheduleServiceOptions["resolveReset"], runner: () => void) {
