@@ -218,9 +218,11 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
   const badge = accessBadge(entry, t);
   const trailing = useMemo(() => <StatusBadge label={badge} variant="muted" size="xs" />, [badge]);
   const selectable = selecting && !entry.self;
-  const editable = Boolean(
-    props.savePermissions && entry.kind === "owner" && !entry.toggles && !entry.self,
-  );
+  // Holds the narrowed entry, so the editor below gets an owner entry and a save function.
+  const editable =
+    props.savePermissions && entry.kind === "owner" && !entry.toggles && !entry.self
+      ? { entry, save: props.savePermissions }
+      : null;
   const { revoke } = props;
   const onRevokeEntry = useCallback(() => revoke(entry), [revoke, entry]);
   const selectName = [entry.label, entry.id.slice(0, 8), entry.kind === "user" ? entry.app : null]
@@ -255,10 +257,10 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
           onRevoke={onRevokeEntry}
           id={entry.id}
           name={entry.label}
-          held={heldPermissions(entry, sessions)}
-          connectedAccounts={entry.connectedAccounts}
+          held={heldPermissions(editable.entry, sessions)}
+          connectedAccounts={editable.entry.connectedAccounts}
           busy={busy}
-          save={props.savePermissions}
+          save={editable.save}
           facts={deviceFacts(entry, t)}
         />
       ) : (
@@ -275,7 +277,7 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
           busy={busy}
           revoke={props.revoke}
           edit={props.edit}
-          revokeAbove={editable}
+          revokeAbove={editable !== null}
         />
       )}
     </SettingsCollapsibleRow>
