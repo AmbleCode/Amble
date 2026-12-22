@@ -12,6 +12,7 @@ import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
 import { ballChoiceId, ballSeedColors, ORB_PALETTES } from "../pets/look/bot-look";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
+import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
 import { BotPanel } from "./bot-panel";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
@@ -20,6 +21,9 @@ const owners = vi.hoisted(() => ({
   confirm: vi.fn(async () => false),
   deleteSpecialist: vi.fn(async () => undefined),
   setSpaceAccess: vi.fn(async () => undefined),
+  /** Space access the computer holds for the Owner to approve, and what was asked of it. */
+  approvals: [] as unknown[],
+  approvalRequests: [] as unknown[],
   /** The chat archive and delete the panel's ports hand to their own owners. */
   archiveChat: vi.fn(),
   deleteChat: vi.fn(),
@@ -160,6 +164,8 @@ vi.mock("../device-store", () => ({
   },
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: owners.confirm }));
+// The computer's owner approvals, as the pending Space row reads and answers them.
+vi.mock("../host-capabilities", { spy: true });
 // The guarded removal and Space grants are Amble's own page actions.
 vi.mock("./bot-removal", () => ({
   framePageActions: () => ({
@@ -178,6 +184,10 @@ afterEach(async () => {
   owners.archiveChat.mockReset();
   owners.deleteChat.mockReset();
   owners.agents = [];
+  owners.approvals = [];
+  owners.approvalRequests = [];
+  vi.mocked(supportsBotsOwnerApprovals).mockReset();
+  vi.mocked(requestBotsOwnerApprovals).mockReset();
   store.changes = 0;
   vi.unstubAllGlobals();
 });
@@ -319,6 +329,26 @@ describe("the Bot panel in the new layout", () => {
         await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
       });
     }
+  }
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: a Space waiting for the Owner is answered on its row`, async () => {
+      owners.approvals = [{ id: "ap1", spaceGrant: { botId: "writer", spaceIds: ["notes"] } }];
+      const spaces = [{ id: "notes", name: "Notes", description: "" }];
+      vi.mocked(supportsBotsOwnerApprovals).mockReturnValue(true);
+      vi.mocked(requestBotsOwnerApprovals).mockImplementation(async (_serverId, request) => {
+        owners.approvalRequests.push(request);
+        if (request.action === "decide") owners.approvals = [];
+        return { approvals: owners.approvals } as never;
+      });
+      await mount({ data: device({ spaces }) }, width);
+      await openPage("Sharing and work");
+      await page.getByTestId("space-grant-approve").click();
+      await expect
+        .poll(() => owners.approvalRequests)
+        .toContainEqual({ action: "decide", approvalId: "ap1", decision: "approve" });
+      await expect.element(page.getByTestId("space-grant-pending")).not.toBeInTheDocument();
+    });
   }
 
   it("lists only the places a Bot with nothing sent yet has", async () => {

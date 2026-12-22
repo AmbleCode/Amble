@@ -191,7 +191,7 @@ test("Claude provider retains pending permissions, interruption, steers, compact
     pendingPermissions: Map<string, unknown>;
     pendingInterruptAbort: boolean;
     unstartedMessages: Map<string, "prompt" | "steer">;
-    compacting: boolean;
+    compactionMarkerOpen: boolean;
   }>(session);
   internals.pendingPermissions.set("request", {});
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
@@ -202,9 +202,9 @@ test("Claude provider retains pending permissions, interruption, steers, compact
   internals.unstartedMessages.set("steer", "steer");
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
   internals.unstartedMessages.clear();
-  internals.compacting = true;
+  internals.compactionMarkerOpen = true;
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
-  internals.compacting = false;
+  internals.compactionMarkerOpen = false;
   let finish!: () => void;
   query.setModel = () =>
     new Promise<void>((resolve) => {
