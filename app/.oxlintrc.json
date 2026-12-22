@@ -296,25 +296,6 @@
               "features/agent-session/safe-rewind/write-authorization.test.ts": ["mkdtemp", "rm"],
               "features/app-development/native-app-preview/local-viewer.test.ts": ["rm"],
               "features/app-development/native-app-preview/xctest-build.test.ts": ["rm"],
-              "features/browser-access/checkout-vault/checkout-vault.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/browser-access/credential-vault/vault.test.ts": ["mkdtempSync", "rmSync"],
-              "features/browser-access/password-managers/node-exec.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/browser-access/password-managers/source.test.ts": ["mkdtempSync", "rmSync"],
-              "features/browser-access/press-guard/guard-trust.test.ts": ["mkdtemp", "rm"],
-              "features/browser-access/press-guard/guard.test.ts": ["mkdtemp", "rm"],
-              "features/browser-access/site-logins/code.test.ts": ["mkdtempSync", "rmSync"],
-              "features/browser-access/site-logins/host.test.ts": ["mkdtempSync", "rmSync"],
-              "features/browser-access/site-logins/service.test.ts": ["mkdtempSync", "rmSync"],
-              "features/browser-access/web-access/config-integration.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/chat-agents/a2a-channel/peers.test.ts": ["mkdtemp"],
               "features/chat-agents/a2a-channel/service.test.ts": ["mkdtemp"],
               "features/chat-agents/channel-agent/bot-targets.test.ts": ["mkdtempSync", "rmSync"],
