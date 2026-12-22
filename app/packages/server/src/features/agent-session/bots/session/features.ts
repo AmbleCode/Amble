@@ -91,6 +91,8 @@ export function botsSessionFeatureFlags(session: {
       session.supports?.(CLIENT_CAPS.botConnectionsV2) === true,
     // COMPAT(botAccess, ADR-0360): computer-wide Bot connection settings on the same request.
     botAccess: session.allowsBotCapability("connections"),
+    // COMPAT(botApprovalDefaults, ADR-0444): per-kind "ask every time" on the same request.
+    botApprovalDefaults: session.allowsBotCapability("connections"),
     botResponsibilities:
       session.allowsBotCapability("responsibilities") &&
       session.supports?.(CLIENT_CAPS.botResponsibilities) === true,
