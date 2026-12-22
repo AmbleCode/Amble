@@ -301,8 +301,6 @@
                 "mkdtemp",
                 "rm"
               ],
-              "features/file-previews/file-download-redemption/index.test.ts": ["mkdtemp", "rm"],
-              "features/file-previews/file-transfer/index.test.ts": ["mkdtempSync", "rmSync"],
               "features/file-previews/image-input/darwin-staging-files.posix.test.ts": [
                 "mkdtempSync",
                 "rmSync"
@@ -315,7 +313,7 @@
                 "mkdtempSync",
                 "rmSync"
               ],
-              "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp", "rm"],
+              "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp"],
               "features/host-presence/host-account/host-id.test.ts": ["mkdtempSync"],
               "features/host-presence/host-account/mount.test.ts": ["mkdtempSync", "rmSync"],
               "features/host-presence/host-distribution/recipient-consent.test.ts": [
