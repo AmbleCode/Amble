@@ -1,15 +1,13 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { expect, test } from "vitest";
 import {
   createAgentMessageDelivery,
   createMemoryAgentMessageQueueStore,
 } from "../../../server/agent/agent-messages/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("a queued task-mode message is sent in a turn of its own", async () => {
-  const home = await mkdtemp(join(tmpdir(), "queue-task-mode-"));
+  const home = await createTempDir("queue-task-mode-", { cleanup: "manual" });
   const sent: string[][] = [];
   let running = true;
   const settled = new Set<(recipientId: string) => void>();
@@ -53,6 +51,6 @@ test("a queued task-mode message is sent in a turn of its own", async () => {
     expect(sent).toEqual([["one"], ["two"], ["three"]]);
   } finally {
     await delivery.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

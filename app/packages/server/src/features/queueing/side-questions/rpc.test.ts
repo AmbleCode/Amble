@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -18,6 +16,7 @@ import {
   completeSourceInference,
   type SourceWorkerDependencies,
 } from "../../models/remote-models/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 vi.mock("../../models/remote-models/index.js", async (original) => ({
   ...(await original<typeof import("../../models/remote-models/index.js")>()),
@@ -26,7 +25,7 @@ vi.mock("../../models/remote-models/index.js", async (original) => ({
 test.each([false, true])(
   "actual MCP side question preserves canonical history and running=%s",
   async (running) => {
-    const root = await mkdtemp(join(tmpdir(), "amble-side-rpc-"));
+    const root = await createTempDir("amble-side-rpc-", { cleanup: "manual" });
     const logger = createTestLogger();
     const storage = new AgentStorage(join(root, "agents"), logger);
     let release!: () => void;
@@ -84,7 +83,7 @@ test.each([false, true])(
       manager.prepareForShutdown();
       await manager.closeAgent(agent.id);
       await manager.flushForShutdown();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     });
     if (running) {
       await startAgentRun(manager, agent.id, "Keep working", logger);
