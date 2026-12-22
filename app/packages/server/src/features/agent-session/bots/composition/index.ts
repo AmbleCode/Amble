@@ -1919,6 +1919,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const chordsMemory = chordsMemoryBinding
     ? createChordsMemoryMount({
         personFactsText: (authorize) => botsPersonMemory.snapshotText(authorize),
+        everyBotInstructionsText: (authorize) => botsPersonMemory.instructionsText(authorize),
         resolveBot: chordsMemoryBinding.resolveBot,
         authorizeBot: chordsMemoryBinding.authorizeBot,
         memoryEnabled: chordsMemoryBinding.memoryEnabled,

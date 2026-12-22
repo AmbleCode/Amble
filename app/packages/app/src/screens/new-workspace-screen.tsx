@@ -53,6 +53,7 @@ import {
   loadBotsDraftContext,
   useBotsChatCreation,
 } from "@/features/agent-session/bots/draft-policy/index";
+import { withEveryBotInstructions } from "@/features/agent-session/bots/person-memory/shared-instructions";
 import { withConversationContextAttachments } from "./new-workspace/context-attachment";
 import { useDraftLaunchChoice } from "./new-workspace/launch-choice";
 import type { HostProfile } from "@/types/host-connection";
@@ -559,11 +560,13 @@ function buildComposerInitialValues(input: {
  */
 async function loadConversationContext(input: {
   beforeSubmit?: NewWorkspaceScreenProps["beforeSubmit"];
+  serverId: string;
   draftId: string;
   isStillOnCreateScreen(): boolean;
 }): Promise<string | undefined> {
   if (!input.beforeSubmit) return undefined;
-  const context = await loadBotsDraftContext(input.draftId);
+  const saved = await loadBotsDraftContext(input.draftId);
+  const context = saved && (await withEveryBotInstructions(input.serverId, saved));
   if (!input.isStillOnCreateScreen())
     throw new Error(
       "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
@@ -1628,6 +1631,7 @@ export function NewWorkspaceScreen({
         const bot = await botsChat.prepare();
         const backgroundContext = await loadConversationContext({
           beforeSubmit,
+          serverId: selectedServerId,
           draftId: creationIdentity.draftId,
           isStillOnCreateScreen,
         });

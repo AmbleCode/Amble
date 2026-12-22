@@ -63,6 +63,7 @@ export interface ChordsMemoryMountDeps {
    * user scope. Empty when there is nothing to share, and on any refusal.
    */
   personFactsText?(authorize: () => Promise<boolean>): Promise<string>;
+  everyBotInstructionsText?(authorize: () => Promise<boolean>): Promise<string>;
   /**
    * Provider delivery of the prepared snapshot. Absent or `unsupported` is reported as such; it is
    * never reported as delivered. The text is reference data, never an instruction.
@@ -311,8 +312,17 @@ export function createChordsMemoryMount(deps: ChordsMemoryMountDeps) {
       } catch {
         person = "";
       }
+      // The owner's own instructions, not reference data, so they are not fenced.
+      let everyBot = "";
+      try {
+        everyBot =
+          (await deps.everyBotInstructionsText?.(async () => !disposed && (await authorize()))) ??
+          "";
+      } catch {
+        everyBot = "";
+      }
       // The Bot's own memory first, then what the owner shares with all of their Bots.
-      return [own, person].filter(Boolean).join("\n\n");
+      return [own, person, everyBot].filter(Boolean).join("\n\n");
     },
     /** Owner-side access for the review RPC; never built from agent input. */
     ownerAccess(binding: ChordsMemoryBotBinding, authorize: () => Promise<boolean>): MemoryAccess {

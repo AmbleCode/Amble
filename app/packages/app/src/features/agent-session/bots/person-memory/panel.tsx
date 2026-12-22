@@ -214,6 +214,53 @@ function FactRow({
   );
 }
 
+function EveryBotInstructions({
+  saved,
+  busy,
+  model,
+}: {
+  saved: string;
+  busy: boolean;
+  model: PersonFactsModel;
+}) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(saved);
+  const save = useCallback(() => void model.saveInstructions(text), [model, text]);
+  const label = t("botsPersonMemory.everyTitle", { defaultValue: "Instructions for every Bot" });
+  return (
+    <SettingsSection title={label} testID="every-bot-instructions">
+      <View style={styles.editor}>
+        <Field
+          label={label}
+          hint={t("botsPersonMemory.everyHint", {
+            defaultValue: "Every Bot on this computer follows these in new conversations.",
+          })}
+        >
+          <FormTextInput
+            accessibilityLabel={label}
+            initialValue={saved}
+            onChangeText={setText}
+            maxLength={MAX_FACT}
+            multiline
+            style={styles.input}
+            testID="every-bot-instructions-input"
+          />
+        </Field>
+        <View style={styles.actions}>
+          <Button
+            size="sm"
+            disabled={busy || text.trim() === saved}
+            onPress={save}
+            testID="every-bot-instructions-save"
+          >
+            {t("botsPersonMemory.save", { defaultValue: "Save" })}
+          </Button>
+        </View>
+      </View>
+    </SettingsSection>
+  );
+}
+
 /** The distinct page states, kept apart so each says what is actually wrong. */
 function stateNote(
   state: PersonFactsState,
@@ -322,71 +369,81 @@ function PersonFactsLive({
       )}`
     : t("botsPersonMemory.title", { defaultValue: "Shared with all your Bots" });
   return (
-    <SettingsSection
-      title={title}
-      info={t("botsPersonMemory.hint", {
-        defaultValue:
-          "Facts you add are shared with all your Bots on this computer. Facts a Bot picks up while working stay with that Bot.",
-      })}
-      trailing={trailing}
-      testID="person-facts"
-    >
-      {state.failure ? (
-        <View style={styles.failure} accessibilityRole="alert" testID="person-facts-failure">
-          <Text style={styles.failureText}>{failureText(state.failure, state.limit)}</Text>
+    <>
+      <SettingsSection
+        title={title}
+        info={t("botsPersonMemory.hint", {
+          defaultValue:
+            "Facts you add are shared with all your Bots on this computer. Facts a Bot picks up while working stay with that Bot.",
+        })}
+        trailing={trailing}
+        testID="person-facts"
+      >
+        {state.failure ? (
+          <View style={styles.failure} accessibilityRole="alert" testID="person-facts-failure">
+            <Text style={styles.failureText}>{failureText(state.failure, state.limit)}</Text>
+          </View>
+        ) : null}
+        <View style={settingsStyles.card}>
+          {editing === "new" ? (
+            <View style={styles.factRow}>
+              <FactEditor busy={state.busy} onSave={saveNew} onCancel={cancel} />
+            </View>
+          ) : null}
+          {state.facts.map((fact, index) => (
+            <FactRow
+              key={fact.id}
+              fact={fact}
+              first={index === 0 && editing !== "new"}
+              busy={state.busy}
+              editing={editing === fact.id}
+              onEdit={edit}
+              onSave={saveEdit}
+              onCancel={cancel}
+              onToggle={toggle}
+              onForget={forget}
+            />
+          ))}
+          {note ? (
+            <View
+              style={[
+                styles.factRow,
+                (state.facts.length > 0 || editing === "new") && settingsStyles.rowBorder,
+              ]}
+            >
+              <Text style={settingsStyles.rowHint} testID="person-facts-note">
+                {note}
+              </Text>
+              {state.status === "error" ? (
+                <View style={styles.actions}>
+                  <Button size="sm" variant="outline" onPress={reload} disabled={state.busy}>
+                    {t("botsPersonMemory.retry", { defaultValue: "Try again" })}
+                  </Button>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
-      ) : null}
-      <View style={settingsStyles.card}>
-        {editing === "new" ? (
-          <View style={styles.factRow}>
-            <FactEditor busy={state.busy} onSave={saveNew} onCancel={cancel} />
-          </View>
+        {compact && editing !== "new" ? addButton : null}
+        {ready && state.facts.length ? (
+          <Text style={settingsStyles.rowHint} testID="person-facts-count">
+            {t("botsPersonMemory.count", {
+              defaultValue: "{{count}} of {{limit}} facts",
+              count: state.facts.length,
+              limit: state.limit,
+            })}
+          </Text>
         ) : null}
-        {state.facts.map((fact, index) => (
-          <FactRow
-            key={fact.id}
-            fact={fact}
-            first={index === 0 && editing !== "new"}
-            busy={state.busy}
-            editing={editing === fact.id}
-            onEdit={edit}
-            onSave={saveEdit}
-            onCancel={cancel}
-            onToggle={toggle}
-            onForget={forget}
-          />
-        ))}
-        {note ? (
-          <View
-            style={[
-              styles.factRow,
-              (state.facts.length > 0 || editing === "new") && settingsStyles.rowBorder,
-            ]}
-          >
-            <Text style={settingsStyles.rowHint} testID="person-facts-note">
-              {note}
-            </Text>
-            {state.status === "error" ? (
-              <View style={styles.actions}>
-                <Button size="sm" variant="outline" onPress={reload} disabled={state.busy}>
-                  {t("botsPersonMemory.retry", { defaultValue: "Try again" })}
-                </Button>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
-      {compact && editing !== "new" ? addButton : null}
-      {ready && state.facts.length ? (
-        <Text style={settingsStyles.rowHint} testID="person-facts-count">
-          {t("botsPersonMemory.count", {
-            defaultValue: "{{count}} of {{limit}} facts",
-            count: state.facts.length,
-            limit: state.limit,
-          })}
-        </Text>
+      </SettingsSection>
+      {ready ? (
+        <EveryBotInstructions
+          key={state.everyBot?.revision ?? ""}
+          saved={state.everyBot?.text ?? ""}
+          busy={state.busy}
+          model={model}
+        />
       ) : null}
-    </SettingsSection>
+    </>
   );
 }
 

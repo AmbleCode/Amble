@@ -1,5 +1,6 @@
 import {
   BotKnowledgeResultSchema,
+  EVERY_BOT_INSTRUCTIONS_ID,
   type BotKnowledgeAnyRequest,
   type BotKnowledgeResult,
   type BotPersonFact,
@@ -17,6 +18,8 @@ export type PersonFactsFailure = "conflict" | "limit" | "invalid" | "denied" | "
 export interface PersonFactsState {
   status: PersonFactsStatus;
   facts: BotPersonFact[];
+  /** The owner's "Instructions for every Bot", kept apart from the facts. */
+  everyBot: BotPersonFact | null;
   limit: number;
   busy: boolean;
   /** Set by a failed add, edit, pause or forget; the list stays as it was. */
@@ -43,6 +46,7 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
   let state: PersonFactsState = {
     status: "loading",
     facts: [],
+    everyBot: null,
     limit: 40,
     busy: false,
     failure: null,
@@ -57,7 +61,15 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
   const apply = (result: BotKnowledgeResult) => {
     const parsed = BotKnowledgeResultSchema.parse(result);
     if (parsed.type !== "person-facts") throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
-    publish({ status: "ready", facts: parsed.facts, limit: parsed.limit, failure: null });
+    const everyBot = parsed.facts.find((fact) => fact.id === EVERY_BOT_INSTRUCTIONS_ID) ?? null;
+    publish({
+      status: "ready",
+      facts: parsed.facts.filter((fact) => fact !== everyBot),
+      everyBot,
+      // The instructions take one of the computer's places.
+      limit: parsed.limit - (everyBot ? 1 : 0),
+      failure: null,
+    });
   };
   /** Runs one request; a failure keeps the list and reports why. */
   const run = async (request: BotKnowledgeAnyRequest, initial: boolean) => {
@@ -114,6 +126,25 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
         expectedRevision: input.fact?.revision ?? null,
         text,
         enabled: input.enabled,
+      });
+    },
+    /** Empty text removes the instructions. */
+    saveInstructions(input: string) {
+      const text = input.trim();
+      const current = state.everyBot;
+      if (!text && !current) return Promise.resolve(true);
+      if (!text)
+        return write({
+          action: "person_delete",
+          factId: EVERY_BOT_INSTRUCTIONS_ID,
+          expectedRevision: current!.revision,
+        });
+      return write({
+        action: "person_save",
+        factId: EVERY_BOT_INSTRUCTIONS_ID,
+        expectedRevision: current?.revision ?? null,
+        text,
+        enabled: true,
       });
     },
     remove: (fact: BotPersonFact) =>
