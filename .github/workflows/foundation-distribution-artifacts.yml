@@ -40,7 +40,7 @@ jobs:
     runs-on: windows-2025
     # Private branch candidates do not enter the tag-restricted publication owner.
     environment: ${{ inputs.publish && 'npm-release' || '' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash

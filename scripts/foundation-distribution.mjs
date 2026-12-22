@@ -147,12 +147,13 @@ export async function distributeNpm(
     // release. Retry only the absent versions after partial publication.
   }
   if (publish) {
-    const deadline = now() + 300_000;
+    // The registry has taken longer than five minutes to show a 68 MB package.
+    const deadline = now() + 1_800_000;
     while (results.some((entry) => entry.result === 'accepted')) {
       const remaining = deadline - now();
       assert.ok(
         remaining > 0,
-        'Accepted npm versions are not visible after five minutes; retain the receipt and resume readback without republishing.',
+        'Accepted npm versions are not visible after thirty minutes; retain the receipt and resume readback without republishing.',
       );
       const pending = results.flatMap((result, index) =>
         result.result === 'accepted' ? [index] : [],
