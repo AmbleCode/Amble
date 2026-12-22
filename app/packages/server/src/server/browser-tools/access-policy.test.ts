@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -8,6 +7,7 @@ import {
   type BrowserAccessPolicy,
 } from "./access-policy.js";
 import { BrowserToolsBroker } from "./broker.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const LISTED_AGENT: BrowserAccessPolicy = {
   mode: "listed",
@@ -51,12 +51,10 @@ describe("decideBrowserAccess", () => {
 describe("BrowserAccessStore", () => {
   const directories: string[] = [];
   afterEach(async () => {
-    await Promise.all(
-      directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
-    );
+    await Promise.all(directories.splice(0).map((dir) => removeTempDir(dir)));
   });
   async function create(now?: () => number) {
-    const dir = await mkdtemp(path.join(tmpdir(), "amble-browser-access-"));
+    const dir = await createTempDir("amble-browser-access-", { cleanup: "manual" });
     directories.push(dir);
     return { dir, store: new BrowserAccessStore(dir, now) };
   }

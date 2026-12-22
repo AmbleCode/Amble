@@ -341,7 +341,6 @@
               "server/agent/restart-recovery/placement.test.ts": ["rmdir"],
               "server/bootstrap-host-wiring.test.ts": ["mkdtempSync"],
               "server/bootstrap-image-input.test.ts": ["mkdtempSync"],
-              "server/browser-tools/access-policy.test.ts": ["mkdtemp", "rm"],
               "server/context-handoff-wiring.test.ts": ["mkdtempSync"],
               "server/corrupt-file-quarantine.test.ts": ["mkdtemp", "rm"],
               "server/daemon-e2e/browser-requester.e2e.test.ts": ["mkdtempSync", "rmSync"],
