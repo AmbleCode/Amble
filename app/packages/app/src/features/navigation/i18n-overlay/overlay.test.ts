@@ -138,17 +138,20 @@ import { mergeResources } from "./merge";
 // differences left are the removed "Open Bot settings" row (botsSettings.openBotSettings and its
 // hint), settings.integrations.github.tokenHint now saying how to let Bots write to issues, and the
 // Russian and Arabic plural forms for the label removal and project selection counts.
+// Re-pinned 2026-12-21 for all ten locales: the button and hint on an expired connection now say
+// "Sign in again" (serviceConnections.actions.reconnect and serviceConnections.hints.needsReauth).
+// No other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f635fecf9b2b28d5e299c53126e1445ab07cc7e3d5cc4e125d0bc79cecfa5adf",
-  en: "594ca04e9343bd0b0ba20394902b85c00cb5d93d56bc779f60e37bae272ae4bc",
-  es: "ce34d693b2490c53d2e6165ef34ea1d5de17ab6692fad4b61a231a655135744c",
-  fr: "408000c97001b0dd3606767cdb4793e3d0930216a8180671015863a817f4384e",
-  ja: "56203393d82dfb074c0bf403d862e9308c0a2dbacba3140065ad71f57d6d04be",
-  ko: "94cc6e25a2cf92ae2cd2f011914b228b28419bf5f0a3614264541be0b69c50a6",
-  "pt-BR": "21ec47e4e619d25540c05128ea49baac94f728c574ebe58682eb6a66dcec7b90",
-  ru: "5bab7667b2022364a183abfacb64f721179ec102a49095a144be5f7ca74280a3",
-  "zh-CN": "59e36270b77977d2de8dd1f81e7766eb3edf535aafce0680f5d7f4fb8d8b1fd7",
-  uk: "7ce402e1be89b53c10e14cd5d7c30f758d467f2c82e0857e7749ae8b506e04bd",
+  ar: "f532aaa162b123d5c7b0683ae3e62f5b27642e0494a8fd02e9ed6f4495483605",
+  en: "b834897dd6691e76628dc648dbfd30f55eae32d22a240ba95fc12e3c1b7a55a2",
+  es: "2e30d28925c2d2a849e142ecdfc87275f38eb877629eab40ce03dbe82e4497b0",
+  fr: "ba77cdbea149b85cfbee466c7244c80765a8766df5973cd537f49047f14ca0bd",
+  ja: "8e022b252e22fe26a4faed15c9f78a2136a72d9bbcb56cab79081a9a0c895a82",
+  ko: "f6f3426668358c31336c5f3e06b46e6cb9f3cadb84071df5a49b3fa0e4ab5ceb",
+  "pt-BR": "948bfa61cc1378a6926f0c60c7ad5d287dbe77f32cebd8809e65485f8f9691aa",
+  ru: "a870c1bf64ae7710aa577f27c29edce77b50f7465d932c169cb3186d34edfe6f",
+  "zh-CN": "9700735f4a72baa754700057138d25bf13a9156d58d5f89152021dec6cf9c57b",
+  uk: "343d3d0b5348b1ac51d04d8791ee02b18b109630c6890cdc8cf998e4646c95e0",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
