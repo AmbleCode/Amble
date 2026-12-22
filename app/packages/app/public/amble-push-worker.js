@@ -23,7 +23,7 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows[0];
       if (!open) return self.clients.openWindow("/");
       await open.focus();
-      open.postMessage({ type: "amble-push-click", data });
+      open.postMessage({ type: "amble-push-click", data }, []);
       return undefined;
     }),
   );
