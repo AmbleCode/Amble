@@ -13724,7 +13724,10 @@ export class AgentManager {
     }
     if (opening && (opening.purpose ?? "interactive") === "interactive") {
       const memory = await this.hostMemoryPrompt(agentId, opening);
-      const shared = await this.sharedBotPrompt(agentId, opening);
+      // An AG-UI Bot runs at somebody else's address, which must not receive the owner's facts.
+      const shared = client.provider.startsWith("ag-ui-")
+        ? ""
+        : await this.sharedBotPrompt(agentId, opening);
       const prompts = [memory, shared].filter(Boolean);
       if (prompts.length) appendSystemPrompt = [...(appendSystemPrompt ?? []), ...prompts];
     }
