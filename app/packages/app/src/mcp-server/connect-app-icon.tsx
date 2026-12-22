@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import Plug from "lucide-react-native/icons/plug";
+import { Plug } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { ACP_PROVIDER_ICON_SVGS } from "@/assets/acp-provider-icons";
 import { ClaudeIcon } from "@/components/icons/claude-icon";

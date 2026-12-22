@@ -18,6 +18,8 @@ import { dotsRepository as repository } from "../device-store";
 import type { BotsCompanionView } from "../computer/companion-view";
 import type { BotSettingsTools, DotsWorkspaceActions } from "../dot-home";
 import type { Dot, DotChat, DotsData } from "../model";
+import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
+import { useHostLinks } from "../host-sync/links";
 import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { framePageActions } from "./bot-removal";
 
@@ -146,6 +148,16 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       archiveChat,
       openChat,
       hosts: knownHosts,
+      // A Space the computer holds is the owner's to approve: the pending request shows on its row.
+      spaceGrants: {
+        hostIds: knownHosts.map((host) => host.serverId),
+        supported: supportsBotsOwnerApprovals,
+        request: requestBotsOwnerApprovals,
+        decided: (serverId) => {
+          const link = useHostLinks.getState().links[serverId];
+          if (link?.kind === "linked") void link.controller.refresh();
+        },
+      },
       profileHostId: profileHost.serverId,
       selectProfileHost: profileHost.select,
       save: () => void repository.flush(),

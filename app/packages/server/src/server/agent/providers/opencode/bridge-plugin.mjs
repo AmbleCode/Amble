@@ -35,11 +35,13 @@ export default async function paseoPlugin(input, options) {
     logPluginError("manifest", {}, error);
     throw error;
   }
-  // Borrowed inference keeps the same full caller catalog behind two native tools.
-  // The ordinary OpenCode presentation keeps individual tool definitions while the
-  // catalog fits under the provider's tool cap; a larger catalog would fail the
-  // request, so it resolves through amble_tools/amble_call instead.
-  const compactTools = options.compactTools ?? (manifest.tools?.length ?? 0) > MAX_INDIVIDUAL_TOOLS;
+  // Tools load on demand: the same permitted catalog sits behind amble_tools and amble_call,
+  // so each request carries two schemas instead of all of them. `fullToolList` brings back one
+  // definition per tool, unless the catalog is over the provider's tool cap.
+  const count = manifest.tools?.length ?? 0;
+  const compactTools =
+    options.compactTools ??
+    (count > MAX_INDIVIDUAL_TOOLS || (count > 0 && options.fullToolList !== true));
   const tools = compactTools ? createCompactTools(manifest.tools ?? [], input.client, request) : {};
   for (const definition of compactTools ? [] : (manifest.tools ?? [])) {
     tools[`amble_${definition.name}`] = {
@@ -156,6 +158,13 @@ function createCompactTools(manifest, client, request) {
         if (!definition) throw new Error("Unknown or unavailable Amble tool");
         await context.ask({
           permission: `amble_${definition.name}`,
+          patterns: ["*"],
+          always: ["*"],
+          metadata: {},
+        });
+        // COMPAT: ask rules saved for the pre-Amble `paseo_*` names keep applying.
+        await context.ask({
+          permission: `paseo_${definition.name}`,
           patterns: ["*"],
           always: ["*"],
           metadata: {},

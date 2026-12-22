@@ -47,6 +47,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/permissions.md`
 - `docs/plugins.md`
 - `docs/product.md`
+- `docs/protocol-compatibility.md`
 - `docs/providers.md`
 - `docs/qa.md`
 - `docs/relay-endpoint-security.md`
@@ -115,6 +116,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/codex-speed.spec.ts`
 - `packages/app/e2e/browser/command-center-archive-directory-workspace.spec.ts`
 - `packages/app/e2e/browser/command-center-file-search.spec.ts`
+- `packages/app/e2e/browser/command-center-scroll.spec.ts`
 - `packages/app/e2e/browser/command-center-workspace-management.spec.ts`
 - `packages/app/e2e/browser/command-center-workspaces.spec.ts`
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
@@ -250,6 +252,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
 - `packages/app/e2e/support/helpers/codex-workspace-restore.ts`
+- `packages/app/e2e/support/helpers/command-center-performance.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
@@ -1824,6 +1827,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-owner.ts`
 - `packages/server/src/server/agent/agent-projections.ts`
 - `packages/server/src/server/agent/agent-prompt.ts`
+- `packages/server/src/server/agent/agent-response-loop.real.e2e.test.ts`
 - `packages/server/src/server/agent/agent-run-state.ts`
 - `packages/server/src/server/agent/agent-sdk-types.ts`
 - `packages/server/src/server/agent/agent-storage.test.ts`
@@ -1979,6 +1983,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/server-manager.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-harness.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-scripted-server.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts`
+- `packages/server/src/server/agent/providers/opencode/tool-call-mapper.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/api.ts`
@@ -2226,6 +2232,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/plugins/plugin-sdk-specifiers.ts`
 - `packages/server/src/server/plugins/preparation-build.ts`
 - `packages/server/src/server/plugins/preparation.test.ts`
+- `packages/server/src/server/plugins/provider-icon.ts`
 - `packages/server/src/server/plugins/requirements.posix.test.ts`
 - `packages/server/src/server/plugins/runtime.posix.test.ts`
 - `packages/server/src/server/plugins/runtime.ts`
@@ -2278,6 +2285,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/checkout/checkout-session.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.test.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.ts`
+- `packages/server/src/server/session/daemon/daemon-self-update-session-controller.ts`
 - `packages/server/src/server/session/daemon/daemon-self-updater.test.ts`
 - `packages/server/src/server/session/daemon/daemon-self-updater.ts`
 - `packages/server/src/server/session/daemon/daemon-session.test.ts`
@@ -2343,6 +2351,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/test-utils/session-stubs.ts`
 - `packages/server/src/server/test-utils/temp-github-repo.ts`
 - `packages/server/src/server/test-utils/versioned-daemon.ts`
+- `packages/server/src/server/tunnels/manager.test.ts`
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`
