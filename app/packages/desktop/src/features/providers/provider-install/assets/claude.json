@@ -8,54 +8,54 @@
       "name": "amble-provider-claude",
       "version": "1.0.0",
       "dependencies": {
-        "@anthropic-ai/claude-code": "2.1.326"
+        "@anthropic-ai/claude-code": "2.1.354"
       }
     },
     "node_modules/@anthropic-ai/claude-code": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.326.tgz",
-      "integrity": "sha512-F7OqxXKogQYUs+RN1903IWlXGuxn8iwAykx+umRbDKvoBeK0Xm6cdgQx9auu5dtsB+DczN58/EFrlaU8pLfgJg==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.354.tgz",
+      "integrity": "sha512-dAmxxACA5GCdVTKSOaCAVYEQE6Ni7rDi9eDGBHdIIP0psf/d4u3IobnpmMTINtMmbu6Svkn4My8G01H5PjhOGA==",
       "hasInstallScript": true,
       "license": "SEE LICENSE IN README.md",
       "bin": {
         "claude": "bin/claude.exe"
       },
       "engines": {
-        "node": ">=22.0.0"
+        "node": ">=18.0.0"
       },
       "optionalDependencies": {
-        "@anthropic-ai/claude-code-darwin-arm64": "2.1.326",
-        "@anthropic-ai/claude-code-darwin-x64": "2.1.326",
-        "@anthropic-ai/claude-code-linux-arm64": "2.1.326",
-        "@anthropic-ai/claude-code-linux-arm64-musl": "2.1.326",
-        "@anthropic-ai/claude-code-linux-x64": "2.1.326",
-        "@anthropic-ai/claude-code-linux-x64-musl": "2.1.326",
-        "@anthropic-ai/claude-code-win32-arm64": "2.1.326",
-        "@anthropic-ai/claude-code-win32-x64": "2.1.326"
+        "@anthropic-ai/claude-code-darwin-arm64": "2.1.354",
+        "@anthropic-ai/claude-code-darwin-x64": "2.1.354",
+        "@anthropic-ai/claude-code-linux-arm64": "2.1.354",
+        "@anthropic-ai/claude-code-linux-arm64-musl": "2.1.354",
+        "@anthropic-ai/claude-code-linux-x64": "2.1.354",
+        "@anthropic-ai/claude-code-linux-x64-musl": "2.1.354",
+        "@anthropic-ai/claude-code-win32-arm64": "2.1.354",
+        "@anthropic-ai/claude-code-win32-x64": "2.1.354"
       }
     },
     "node_modules/@anthropic-ai/claude-code-darwin-arm64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.326.tgz",
-      "integrity": "sha512-u6Gk/xJdrSVbnJ4LsObftgY8/oAWv0YNkWmIirPtLrf80ocIve1VeJeoQTLJ5IkgQOSEIHMTt5V5McY/25cdPg==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.354.tgz",
+      "integrity": "sha512-ssJKq5FuFMEhszkBsV61YFcT0slAqs6cpok9pzAVDIyW4V1lEFy+nnPfIxhXETD2DwMPHw7SexmAIRKNro++yQ==",
       "cpu": ["arm64"],
       "license": "SEE LICENSE IN LICENSE.md",
       "optional": true,
       "os": ["darwin"]
     },
     "node_modules/@anthropic-ai/claude-code-darwin-x64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-x64/-/claude-code-darwin-x64-2.1.326.tgz",
-      "integrity": "sha512-QmyjV6F2YQftZgsnal4aOwCFMtc99B3Czgtq2o5bVRP4DXMvjfSf8mQeKyCGsHX7d/CRCDdbva+z7HpriqCwdg==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-x64/-/claude-code-darwin-x64-2.1.354.tgz",
+      "integrity": "sha512-TTAWcs9aGo/vL7mjM75ELcvUOLmTyKEyKbjQmjtr54JV+WjKPGyJc7OqA379L3xiUmXVJIRaz4+/n4sTfeTqyQ==",
       "cpu": ["x64"],
       "license": "SEE LICENSE IN LICENSE.md",
       "optional": true,
       "os": ["darwin"]
     },
     "node_modules/@anthropic-ai/claude-code-linux-arm64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.326.tgz",
-      "integrity": "sha512-lZCCWXarB/1IeHkotI937eEdN4BCbVdWDdmejtlkbUO9M29rHjITtXW9BWCDFlxvo0GXsFogN0SFIJWgMelKLw==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.354.tgz",
+      "integrity": "sha512-7NuhmtpsLy/A4SAg7MU1StPMSjnu20Ax1tB3Y22a1rinZR9bh2xl58eqotU8hltbcrQfrhvHkeUa0tfPl0TL4A==",
       "cpu": ["arm64"],
       "libc": ["glibc"],
       "license": "SEE LICENSE IN LICENSE.md",
@@ -63,9 +63,9 @@
       "os": ["linux"]
     },
     "node_modules/@anthropic-ai/claude-code-linux-arm64-musl": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64-musl/-/claude-code-linux-arm64-musl-2.1.326.tgz",
-      "integrity": "sha512-IB793mtG7aA1m4WxwQabigUD4sHDEcXu9lRltZITLQCPzBdGFlWINxdSCnk9TVWAv0Bb5eyirxyPI9WMER0wiA==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64-musl/-/claude-code-linux-arm64-musl-2.1.354.tgz",
+      "integrity": "sha512-BZemWV5BaBaN/cKThLIedYpVbmg+l5iAWZZQnalLNnHo9Nu3HNra8DRaEIX3m/FN8jwOiBELvS5NbxqP05pxLA==",
       "cpu": ["arm64"],
       "libc": ["musl"],
       "license": "SEE LICENSE IN LICENSE.md",
@@ -73,9 +73,9 @@
       "os": ["linux"]
     },
     "node_modules/@anthropic-ai/claude-code-linux-x64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.326.tgz",
-      "integrity": "sha512-RvNuaeMGfPGUyUGttVvhHgVUZ3B2L+Pgf336ImZLsPP2UQHYblewi47CPFLObqz+K6D++PLP1eAsDBLYko3w+g==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.354.tgz",
+      "integrity": "sha512-+e00FMo3DM/JLED7xUdhsT7DGKgzGuCuFQ4TsRxb0OqI2YJUKj2t6T4xUln5WAm3LEb9EMXOGCgA2hiUfhMDzQ==",
       "cpu": ["x64"],
       "libc": ["glibc"],
       "license": "SEE LICENSE IN LICENSE.md",
@@ -83,9 +83,9 @@
       "os": ["linux"]
     },
     "node_modules/@anthropic-ai/claude-code-linux-x64-musl": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64-musl/-/claude-code-linux-x64-musl-2.1.326.tgz",
-      "integrity": "sha512-Gnd/9lghe4q2CX9mzPgz8db9GngP6KHx/q1V6wepDM2CG1pQSwgrvzrs8M5Z8KmbSrun1Fgd1d6InedeZeMZ/w==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64-musl/-/claude-code-linux-x64-musl-2.1.354.tgz",
+      "integrity": "sha512-ABWSe5mD22csZpf7r87d0tJYDZDwphMLr1RqFzJgLdqtJk+7pnq3FO8dmB2bZKIpW9gbm/hJA0y/SZ+5rRb/WA==",
       "cpu": ["x64"],
       "libc": ["musl"],
       "license": "SEE LICENSE IN LICENSE.md",
@@ -93,18 +93,18 @@
       "os": ["linux"]
     },
     "node_modules/@anthropic-ai/claude-code-win32-arm64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-arm64/-/claude-code-win32-arm64-2.1.326.tgz",
-      "integrity": "sha512-73fuRE8WAHjViGnJJ6ARPL5euT1uR5gGvfTksyesMjStIYQvwb0cO2mYRX0+UnogQ0+6U5+VoUNpAI2SLPPBBw==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-arm64/-/claude-code-win32-arm64-2.1.354.tgz",
+      "integrity": "sha512-ekn2Ni4huU8nalrAu5Zsap6mnvs3G6SQ7CgF69vPWcouCbkp7vaZvWWIOw07Ik2Qkq6sa6UqPNOSe8pltR026Q==",
       "cpu": ["arm64"],
       "license": "SEE LICENSE IN LICENSE.md",
       "optional": true,
       "os": ["win32"]
     },
     "node_modules/@anthropic-ai/claude-code-win32-x64": {
-      "version": "2.1.326",
-      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.326.tgz",
-      "integrity": "sha512-ahXmZQfQ3VEU1hvIa+c0Oy3IzhYNErLAhYDGwfemotx+1Zc2QCHurynu6qTu2dnAM02fe9uaX8Gx8TrABt6jvA==",
+      "version": "2.1.354",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.354.tgz",
+      "integrity": "sha512-X+y1l/wcy1xKjwT8hQmXp2zsD4BbX2wOSrJkopQ8Iodc7mvrf+RNM7Iqhtw5qT8PjMfYfnnmjtfTgyoP35owbw==",
       "cpu": ["x64"],
       "license": "SEE LICENSE IN LICENSE.md",
       "optional": true,

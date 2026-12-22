@@ -649,4 +649,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Redige uma atualização de status clara a partir do trabalho que você compartilhou.",
   "Researches a question across sources and returns cited findings.":
     "Pesquisa uma pergunta em várias fontes e retorna descobertas citadas.",
+  "{0}: keywords": "{0}: palavras-chave",
+  "Only when the first message has one. Blank: always.":
+    "Somente quando a primeira mensagem tiver uma. Em branco: sempre.",
+  "Save keywords": "Salvar palavras-chave",
 };
