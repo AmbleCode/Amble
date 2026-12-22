@@ -218,6 +218,7 @@ export const ptBR: TranslationResources = {
     attachments: {
       addImage: "Adicionar imagem",
       pasteImage: "Colar imagem",
+      showPastedText: "Mostrar na caixa de texto",
       addFile: "Enviar arquivo",
       addIssueOrPr: "Adicionar issue ou PR",
       addIssueOrPr_mr: "Adicionar issue ou MR",

@@ -57,6 +57,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Não foi possível criar o Bot. Tente novamente.",
 
   "Needs you": "Precisam de você",
+  Now: "Agora",
+  "Mark done": "Marcar como concluído",
   "Approvals and questions": "Aprovações e perguntas",
   "Nothing needs you": "Nada precisa de você",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -387,6 +389,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Back to chat": "Voltar à conversa",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} aguardando você",
   "That is not part of Amble's Bots.": "Isso não faz parte dos Bots do Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Um link colocou este texto na caixa. Nada é enviado até você tocar em Enviar.",
   Show: "Mostrar",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Não foi possível mostrar este Bot neste dispositivo. DOTS_ROSTER_UNSAVED",
@@ -632,6 +636,36 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Adicione uma mensagem depois de @{0}. Nada foi enviado. DOTS_MENTION_EMPTY",
   Templates: "Modelos",
   "Browse templates": "Ver modelos",
+  "Answers questions about your business data and shows where each number came from.":
+    "Responde a perguntas sobre os dados do seu negócio e mostra de onde vem cada número.",
+  "Market Watch": "Radar de mercado",
+  "What it needs": "Do que precisa",
+  "Try asking": "Experimente perguntar",
+  "Use template": "Usar modelo",
+  "Search templates": "Pesquisar modelos",
+  "Give it the files or the app that hold your data.":
+    "Dê a ele os arquivos ou o app com os seus dados.",
+  "Tell it which competitors, markets and sources matter.":
+    "Diga quais concorrentes, mercados e fontes importam.",
+  "Give it your calendar, tasks or messages.": "Dê a ele sua agenda, tarefas ou mensagens.",
+  "Tell it which meeting, or give it your calendar.":
+    "Diga qual é a reunião ou dê a ele sua agenda.",
+  "Give it the work to report on.": "Dê a ele o trabalho a ser relatado.",
+  "Give it a question. Web access helps.": "Faça uma pergunta. O acesso à web ajuda.",
+  "What were our sales last quarter?": "Quais foram nossas vendas no último trimestre?",
+  "Which products are growing and which are shrinking?":
+    "Quais produtos estão crescendo e quais estão caindo?",
+  "What did our competitors announce this week?":
+    "O que nossos concorrentes anunciaram esta semana?",
+  "What changed in our market this month?": "O que mudou no nosso mercado este mês?",
+  "Plan my day.": "Planeje meu dia.",
+  "What can wait until tomorrow?": "O que pode ficar para amanhã?",
+  "Brief me for my next meeting.": "Prepare-me para a próxima reunião.",
+  "What should I ask in this meeting?": "O que devo perguntar nesta reunião?",
+  "Draft my weekly update.": "Redija minha atualização semanal.",
+  "What is blocked right now?": "O que está bloqueado agora?",
+  "Compare the main options and cite sources.": "Compare as principais opções e cite as fontes.",
+  "What is the evidence for this claim?": "Quais são as evidências para essa afirmação?",
   "Change template": "Trocar modelo",
   "Start from scratch": "Começar do zero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

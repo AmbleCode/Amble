@@ -58,6 +58,8 @@ export const ru: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Не удалось создать бота. Попробуйте ещё раз.",
 
   "Needs you": "Ждут вас",
+  Now: "Сейчас",
+  "Mark done": "Отметить как готовое",
   "Approvals and questions": "Подтверждения и вопросы",
   "Nothing needs you": "Вас никто не ждёт",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -389,6 +391,8 @@ export const ru: Readonly<Record<Source, string>> = {
   "Back to chat": "Назад к чату",
   "{{label}}, {{count}} waiting for you": "{{label}}, ждут вас: {{count}}",
   "That is not part of Amble's Bots.": "Это не часть ботов Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Этот текст вставлен по ссылке. Ничего не отправится, пока вы не нажмёте «Отправить».",
   Show: "Показать",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Не удалось показать этого бота на этом устройстве. DOTS_ROSTER_UNSAVED",
@@ -634,6 +638,33 @@ export const ru: Readonly<Record<Source, string>> = {
     "Добавьте сообщение после @{0}. Ничего не отправлено. DOTS_MENTION_EMPTY",
   Templates: "Шаблоны",
   "Browse templates": "Просмотреть шаблоны",
+  "Answers questions about your business data and shows where each number came from.":
+    "Отвечает на вопросы о данных вашего бизнеса и показывает, откуда взята каждая цифра.",
+  "Market Watch": "Мониторинг рынка",
+  "What it needs": "Что нужно",
+  "Try asking": "Попробуйте спросить",
+  "Use template": "Использовать шаблон",
+  "Search templates": "Поиск шаблонов",
+  "Give it the files or the app that hold your data.":
+    "Дайте ему файлы или приложение с вашими данными.",
+  "Tell it which competitors, markets and sources matter.":
+    "Укажите, какие конкуренты, рынки и источники важны.",
+  "Give it your calendar, tasks or messages.": "Дайте ему календарь, задачи или сообщения.",
+  "Tell it which meeting, or give it your calendar.": "Назовите встречу или дайте ему календарь.",
+  "Give it the work to report on.": "Дайте ему работу, о которой нужно отчитаться.",
+  "Give it a question. Web access helps.": "Задайте вопрос. Доступ в интернет поможет.",
+  "What were our sales last quarter?": "Какими были продажи в прошлом квартале?",
+  "Which products are growing and which are shrinking?": "Какие продукты растут, а какие падают?",
+  "What did our competitors announce this week?": "Что объявили конкуренты на этой неделе?",
+  "What changed in our market this month?": "Что изменилось на рынке в этом месяце?",
+  "Plan my day.": "Спланируй мой день.",
+  "What can wait until tomorrow?": "Что может подождать до завтра?",
+  "Brief me for my next meeting.": "Подготовь меня к следующей встрече.",
+  "What should I ask in this meeting?": "Что мне спросить на этой встрече?",
+  "Draft my weekly update.": "Составь мой еженедельный отчёт.",
+  "What is blocked right now?": "Что сейчас заблокировано?",
+  "Compare the main options and cite sources.": "Сравни основные варианты и укажи источники.",
+  "What is the evidence for this claim?": "Какие есть доказательства этого утверждения?",
   "Change template": "Сменить шаблон",
   "Start from scratch": "Начать с нуля",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

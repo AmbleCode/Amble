@@ -58,6 +58,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
 
   "Needs you": "확인 필요",
+  Now: "지금",
+  "Mark done": "완료로 표시",
   "Approvals and questions": "승인 및 질문",
   "Nothing needs you": "확인할 항목이 없습니다",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -382,6 +384,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "Back to chat": "채팅으로 돌아가기",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}}개 확인 대기",
   "That is not part of Amble's Bots.": "이것은 Amble Bot의 일부가 아닙니다.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "링크가 이 글을 입력란에 넣었습니다. 보내기를 누르기 전에는 아무것도 전송되지 않습니다.",
   Show: "표시",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "이 기기에서 이 Bot을 표시하지 못했습니다. DOTS_ROSTER_UNSAVED",
@@ -626,6 +630,33 @@ export const ko: Readonly<Record<Source, string>> = {
     "@{0} 뒤에 메시지를 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_EMPTY",
   Templates: "템플릿",
   "Browse templates": "템플릿 둘러보기",
+  "Answers questions about your business data and shows where each number came from.":
+    "비즈니스 데이터에 관한 질문에 답하고 각 수치의 출처를 보여 줍니다.",
+  "Market Watch": "시장 동향",
+  "What it needs": "필요한 것",
+  "Try asking": "이렇게 물어보세요",
+  "Use template": "템플릿 사용",
+  "Search templates": "템플릿 검색",
+  "Give it the files or the app that hold your data.": "데이터가 담긴 파일이나 앱을 주세요.",
+  "Tell it which competitors, markets and sources matter.":
+    "중요한 경쟁사, 시장, 출처를 알려 주세요.",
+  "Give it your calendar, tasks or messages.": "캘린더, 작업 또는 메시지를 주세요.",
+  "Tell it which meeting, or give it your calendar.": "어떤 회의인지 알려 주거나 캘린더를 주세요.",
+  "Give it the work to report on.": "보고할 작업 내용을 주세요.",
+  "Give it a question. Web access helps.": "질문을 주세요. 웹 접근이 있으면 좋습니다.",
+  "What were our sales last quarter?": "지난 분기 매출은 얼마였나요?",
+  "Which products are growing and which are shrinking?":
+    "어떤 제품이 성장하고 어떤 제품이 줄고 있나요?",
+  "What did our competitors announce this week?": "이번 주에 경쟁사가 무엇을 발표했나요?",
+  "What changed in our market this month?": "이번 달 시장에서 무엇이 바뀌었나요?",
+  "Plan my day.": "내 하루를 계획해 줘.",
+  "What can wait until tomorrow?": "내일로 미뤄도 되는 일은 뭔가요?",
+  "Brief me for my next meeting.": "다음 회의를 브리핑해 줘.",
+  "What should I ask in this meeting?": "이 회의에서 무엇을 물어봐야 하나요?",
+  "Draft my weekly update.": "주간 업데이트 초안을 작성해 줘.",
+  "What is blocked right now?": "지금 막혀 있는 것은 뭔가요?",
+  "Compare the main options and cite sources.": "주요 선택지를 비교하고 출처를 밝혀 줘.",
+  "What is the evidence for this claim?": "이 주장의 근거는 무엇인가요?",
   "Change template": "템플릿 변경",
   "Start from scratch": "처음부터 만들기",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
