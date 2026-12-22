@@ -8,7 +8,8 @@ import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { claudeQuery, type ClaudeQueryInput, type ClaudeQueryContext } from "./query.js";
 
-const DISCOVERY_WAIT_MS = 5_000;
+// New models come from this probe, and a cold start on a busy host takes several seconds.
+const DISCOVERY_WAIT_MS = 15_000;
 // Long enough for the CLI to finish an OAuth token refresh it started before the wait ended.
 const DISCOVERY_EXIT_GRACE_MS = 60_000;
 const DISCOVERY_CWD_PREFIX = "paseo-claude-model-discovery-";

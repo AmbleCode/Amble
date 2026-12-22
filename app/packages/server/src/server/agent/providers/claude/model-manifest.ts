@@ -509,8 +509,10 @@ export function normalizeClaudeRuntimeModelId(value: string | null | undefined):
     }
   }
 
+  // The lookahead keeps an unlisted "sonnet-5-6" from reading as "sonnet-5". Eight digits
+  // are a release date, not a minor version.
   const singleSegmentMatch = trimmed.match(
-    /claude[-_ ](mythos|fable|opus|sonnet|haiku)[-_ ]+(\d+)(\[1m\])?/i,
+    /claude[-_ ](mythos|fable|opus|sonnet|haiku)[-_ ]+(\d+)(?!\d|[-.]\d{1,2}(?!\d))(\[1m\])?/i,
   );
   if (!singleSegmentMatch) {
     return null;
@@ -521,6 +523,123 @@ export function normalizeClaudeRuntimeModelId(value: string | null | undefined):
     singleSegmentMatch[2],
     trimmed.toLowerCase().includes("[1m]"),
   );
+}
+
+/** The family shortcuts Claude Code lists beside the model each one runs. */
+const CLAUDE_FAMILY_ALIASES = new Set(["fable", "opus", "sonnet", "haiku"]);
+/** Picker shortcuts Claude Code reports that are not model ids. */
+const CLAUDE_NON_MODEL_VALUES =
+  /^(default|best|opusplan|mythos|fable|opus|sonnet|haiku)(\[1m\])?$/i;
+
+/** The fields Amble reads from the Agent SDK's `supportedModels()` answer. */
+export interface ClaudeAdvertisedModel {
+  value: string;
+  resolvedModel?: string;
+  displayName: string;
+  supportsEffort?: boolean;
+  supportedEffortLevels?: readonly string[];
+}
+
+/**
+ * Add what the installed Claude Code reports and this build's manifest does not list, so a
+ * new release is selectable without an Amble update. Family aliases ("sonnet") attach to
+ * whichever model Claude Code currently resolves them to.
+ */
+export function addAdvertisedClaudeModels(
+  manifestModels: readonly AgentModelDefinition[],
+  advertisedModels: readonly ClaudeAdvertisedModel[],
+): AgentModelDefinition[] {
+  const models = [...manifestModels];
+  for (const advertised of advertisedModels) {
+    const reportedId = (advertised.resolvedModel ?? advertised.value).trim();
+    if (!reportedId || CLAUDE_NON_MODEL_VALUES.test(reportedId)) {
+      continue;
+    }
+    const id = normalizeClaudeRuntimeModelId(reportedId) ?? reportedId;
+    let index = models.findIndex((model) => model.id === id);
+    if (index === -1) {
+      // A listed model the installed version gate removed stays removed.
+      if (isClaudeManifestModelId(id)) continue;
+      index = insertionIndexForClaudeModel(models, id);
+      models.splice(index, 0, buildAdvertisedClaudeModel(id, advertised, models));
+    }
+    const alias = advertised.value.trim().toLowerCase();
+    const model = models[index];
+    if (model && CLAUDE_FAMILY_ALIASES.has(alias) && !model.aliases?.includes(alias)) {
+      models[index] = { ...model, aliases: [...(model.aliases ?? []), alias] };
+    }
+  }
+  return models;
+}
+
+function parseClaudeModelName(id: string): { family: string; label: string } | null {
+  const match = id.match(
+    /claude-(mythos|fable|opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:-v\d+(?::\d+)?)?(\[1m\])?$/i,
+  );
+  if (!match) return null;
+  const [, rawFamily = "", major, minor, oneMillion] = match;
+  const family = rawFamily.toLowerCase();
+  const name = `${family.charAt(0).toUpperCase()}${family.slice(1)}`;
+  const version = minor === undefined ? major : `${major}.${minor}`;
+  return { family, label: `${name} ${version}${oneMillion ? " 1M" : ""}` };
+}
+
+/** Ahead of the listed models of the same family; a new family goes last. */
+function insertionIndexForClaudeModel(models: AgentModelDefinition[], id: string): number {
+  const family = parseClaudeModelName(id)?.family;
+  const index = family
+    ? models.findIndex((model) => parseClaudeModelName(model.id)?.family === family)
+    : -1;
+  return index === -1 ? models.length : index;
+}
+
+function buildAdvertisedClaudeModel(
+  id: string,
+  advertised: ClaudeAdvertisedModel,
+  models: readonly AgentModelDefinition[],
+): AgentModelDefinition {
+  const name = parseClaudeModelName(id);
+  const label = name?.label ?? (advertised.displayName.trim() || id);
+  const model: AgentModelDefinition = {
+    provider: "claude",
+    id,
+    label,
+    description: `${label} · Reported by Claude Code`,
+  };
+  // Without the suffix the size is unknown; the running session reports the real one.
+  if (id.toLowerCase().endsWith("[1m]")) {
+    model.contextWindowMaxTokens = 1_000_000;
+  }
+  const sibling = name
+    ? models.find((candidate) => parseClaudeModelName(candidate.id)?.family === name.family)
+    : undefined;
+  const thinkingOptions = buildAdvertisedThinkingOptions(
+    advertised,
+    sibling?.defaultThinkingOptionId,
+  );
+  if (thinkingOptions) {
+    model.thinkingOptions = thinkingOptions;
+    model.defaultThinkingOptionId = thinkingOptions.find((option) => option.isDefault)?.id;
+  }
+  return model;
+}
+
+function buildAdvertisedThinkingOptions(
+  advertised: ClaudeAdvertisedModel,
+  siblingDefaultId: string | undefined,
+): AgentSelectOption[] | undefined {
+  if (advertised.supportsEffort === false) return undefined;
+  const levels = CLAUDE_EFFORT_LEVELS.xhigh.filter((level) =>
+    advertised.supportedEffortLevels?.includes(level),
+  );
+  if (levels.length === 0) return getClaudeCustomModelThinkingOptions();
+  const preferred = siblingDefaultId ?? CLAUDE_DEFAULT_THINKING_OPTION_ID;
+  const defaultId = levels.find((level) => level === preferred) ?? levels.at(-1);
+  return levels.map((id) => {
+    const option: AgentSelectOption = { id, label: CLAUDE_EFFORT_LABELS[id] };
+    if (id === defaultId) option.isDefault = true;
+    return option;
+  });
 }
 
 export function getClaudeCustomModelThinkingOptions(): AgentSelectOption[] {

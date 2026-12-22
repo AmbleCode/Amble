@@ -239,7 +239,7 @@ describe("discoverClaudeModels", () => {
     const settled = expect(result).rejects.toThrow("Claude model discovery timed out");
     await opened;
 
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(15_000);
     await settled;
 
     const safeCwd = await assertPrivateTempDiscoveryCwd(state.cwd);
@@ -275,7 +275,7 @@ describe("discoverClaudeModels", () => {
     const settled = expect(result).rejects.toThrow("Claude model discovery timed out");
     await opened;
 
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(15_000);
     await settled;
 
     const safeCwd = await assertPrivateTempDiscoveryCwd(state.cwd);

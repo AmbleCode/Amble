@@ -48,6 +48,7 @@ import {
   type CanUseTool,
   type HookCallback,
   type McpServerConfig as ClaudeSdkMcpServerConfig,
+  type ModelInfo,
   type PermissionMode,
   type PermissionResult,
   type PermissionUpdate,
@@ -77,6 +78,7 @@ import {
   getClaudeContextWindowMaxTokens,
   getClaudeModelsWithSettings,
   normalizeClaudeRuntimeModelId,
+  resolveObservedClaudeModelId,
   resolveConfiguredClaudeModel,
 } from "./models.js";
 import {
@@ -2046,21 +2048,16 @@ export class ClaudeAgentClient implements AgentClient {
     }
     this.version = Promise.resolve(claudeCodeVersion);
     const env = this.buildProviderEnv();
-    let discoveredModelIds = new Set<string>();
+    let advertisedModels: ModelInfo[] = [];
     let incomplete = false;
     try {
-      const advertisedModels = await runProviderRefreshActivity(context, "models", () =>
+      advertisedModels = await runProviderRefreshActivity(context, "models", () =>
         this.discoverModels({
           resolveBinary: this.resolveBinary,
           runtimeSettings: this.runtimeSettings,
           env,
           signal: context?.signal,
         }),
-      );
-      discoveredModelIds = new Set(
-        advertisedModels
-          .map((model) => normalizeClaudeRuntimeModelId(model.resolvedModel ?? model.value))
-          .filter((id): id is string => id !== null),
       );
     } catch (error) {
       context?.signal.throwIfAborted();
@@ -2075,7 +2072,7 @@ export class ClaudeAgentClient implements AgentClient {
         this.logger,
         claudeConfigDir(env),
         claudeCodeVersion,
-        discoveredModelIds,
+        advertisedModels,
       ),
     );
     return {
@@ -6822,7 +6819,7 @@ class ClaudeAgentSession implements AgentSession {
       if (normalizedRuntimeModel) {
         this.lastOptionsModel = normalizedRuntimeModel;
       } else if (!this.lastOptionsModel) {
-        this.lastOptionsModel = this.config.model ?? null;
+        this.lastOptionsModel = this.config.model ?? resolveObservedClaudeModelId(message.model);
       }
       this.lastRuntimeModel = message.model;
       this.cachedRuntimeInfo = null;

@@ -4,6 +4,8 @@ import type { Logger } from "pino";
 
 import type { AgentModelDefinition } from "../../agent-sdk-types.js";
 import {
+  addAdvertisedClaudeModels,
+  type ClaudeAdvertisedModel,
   getClaudeCustomModelThinkingOptions,
   getClaudeManifestModels,
   normalizeClaudeManifestModelId,
@@ -61,9 +63,17 @@ export async function getClaudeModelsWithSettings(
   logger: Logger,
   configDir: string,
   claudeCodeVersion?: string,
-  discoveredModelIds: ReadonlySet<string> = new Set(),
+  advertisedModels: readonly ClaudeAdvertisedModel[] = [],
 ): Promise<AgentModelDefinition[]> {
-  const hardcodedModels = getClaudeManifestModels(claudeCodeVersion, discoveredModelIds);
+  const discoveredModelIds = new Set(
+    advertisedModels
+      .map((model) => normalizeClaudeRuntimeModelId(model.resolvedModel ?? model.value))
+      .filter((id): id is string => id !== null),
+  );
+  const hardcodedModels = addAdvertisedClaudeModels(
+    getClaudeManifestModels(claudeCodeVersion, discoveredModelIds),
+    advertisedModels,
+  );
   const settingsModels = await readClaudeSettingsModels(logger, configDir);
   if (settingsModels.length === 0) {
     return hardcodedModels;
