@@ -228,6 +228,9 @@ export function createElevatedInputController(
   };
 
   const hostEnded = (reason: string) => {
+    // A late end from the host is the echo of our own close; it must not replace
+    // the reason this attempt already failed or ended for.
+    if (state.phase === "unavailable" || state.phase === "ended") return;
     const wasReady = state.phase === "ready";
     teardown(false);
     if (state.phase === "refused") return;
