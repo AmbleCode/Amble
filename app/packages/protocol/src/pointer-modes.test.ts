@@ -46,7 +46,9 @@ describe("newer peers", () => {
   test("a field this version does not know is dropped, not refused", () => {
     const parsed = StreamInputEventSchema.parse({ kind: "pointer-relative", dx: 1, dy: 2, x: 9 });
     expect(parsed).toEqual({ kind: "pointer-relative", dx: 1, dy: 2 });
-    expect(accepts({ kind: "touch", phase: "down", id: 0, x: 1, y: 1, space: "normalized", tiltX: 1 })).toBe(true);
+    expect(
+      accepts({ kind: "touch", phase: "down", id: 0, x: 1, y: 1, space: "normalized", tiltX: 1 }),
+    ).toBe(true);
   });
 });
 

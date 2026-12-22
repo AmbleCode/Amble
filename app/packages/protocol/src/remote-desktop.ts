@@ -267,43 +267,40 @@ export const StreamInputEventSchema = z.discriminatedUnion("kind", [
    * older host fails to parse the kind and ignores it, and a viewer only sends it when the host
    * advertised `relative`.
    */
-  z
-    .object({
-      kind: z.literal("pointer-relative"),
-      dx: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
-      dy: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
-      button: z.enum(["left", "middle", "right"]).optional(),
-      down: z.boolean().optional(),
-    }),
+  z.object({
+    kind: z.literal("pointer-relative"),
+    dx: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
+    dy: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
+    button: z.enum(["left", "middle", "right"]).optional(),
+    down: z.boolean().optional(),
+  }),
   /** COMPAT(pointerModes): one pen sample. Always normalized, as pen input never targets one app window. */
-  z
-    .object({
-      kind: z.literal("pen"),
-      phase: z.enum(["hover", "down", "move", "up", "leave", "cancel"]),
-      x: z.number().int().min(0).max(16384),
-      y: z.number().int().min(0).max(16384),
-      space: z.literal("normalized"),
-      pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
-      tiltX: z.number().int().min(-90).max(90).optional(),
-      tiltY: z.number().int().min(-90).max(90).optional(),
-      barrel: z.boolean().optional(),
-      eraser: z.boolean().optional(),
-    }),
+  z.object({
+    kind: z.literal("pen"),
+    phase: z.enum(["hover", "down", "move", "up", "leave", "cancel"]),
+    x: z.number().int().min(0).max(16384),
+    y: z.number().int().min(0).max(16384),
+    space: z.literal("normalized"),
+    pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
+    tiltX: z.number().int().min(-90).max(90).optional(),
+    tiltY: z.number().int().min(-90).max(90).optional(),
+    barrel: z.boolean().optional(),
+    eraser: z.boolean().optional(),
+  }),
   /** COMPAT(pointerModes): one touch contact sample. `id` is the viewer's contact slot, 0..9. */
-  z
-    .object({
-      kind: z.literal("touch"),
-      phase: z.enum(["down", "move", "up", "cancel"]),
-      id: z
-        .number()
-        .int()
-        .min(0)
-        .max(TOUCH_MAX_CONTACTS - 1),
-      x: z.number().int().min(0).max(16384),
-      y: z.number().int().min(0).max(16384),
-      space: z.literal("normalized"),
-      pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
-    }),
+  z.object({
+    kind: z.literal("touch"),
+    phase: z.enum(["down", "move", "up", "cancel"]),
+    id: z
+      .number()
+      .int()
+      .min(0)
+      .max(TOUCH_MAX_CONTACTS - 1),
+    x: z.number().int().min(0).max(16384),
+    y: z.number().int().min(0).max(16384),
+    space: z.literal("normalized"),
+    pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
+  }),
 ]);
 export type StreamInputEvent = z.infer<typeof StreamInputEventSchema>;
 
