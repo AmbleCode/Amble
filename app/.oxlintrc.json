@@ -427,11 +427,6 @@
               "server/speech/providers/local/sherpa/sherpa-tts.test.ts": ["mkdtempSync", "rmSync"],
               "server/workspace-archive-service.test.ts": ["mkdtempSync", "rmSync"],
               "server/workspace-archive-undo.e2e.test.ts": ["mkdtempSync"],
-              "server/workspace-archive/index.test.ts": ["mkdtempSync", "rmSync"],
-              "server/workspace-archive/workspace-archive-safety.e2e.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "server/workspace-git-service.primitive.test.ts": ["rmdirSync"],
               "server/workspace-labels/index.test.ts": ["mkdtemp", "rm"],
               "server/workspace-runtime-store/index.test.ts": ["mkdtempSync", "rmSync"],
