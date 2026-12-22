@@ -287,21 +287,9 @@
               // Amble files that existed at the Paseo 0.22.3 intake (owner decision by proxy 2026-12-22, option A).
               // Tracked burn-down to zero in evidence/green-up; never add new files here.
               "features/agent-learning/agent-engineering-learning-evaluation/index.test.ts": [
-                "mkdtemp",
-                "rm"
+                "mkdtemp"
               ],
-              "features/agent-learning/agent-engineering-learning/index.test.ts": ["mkdtemp", "rm"],
-              "features/agent-learning/agent-engineering-learning/session.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/agent-learning/agent-engineering-sources/sources.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/agent-learning/skill-authoring/composition.test.ts": ["mkdtemp", "rm"],
-              "features/agent-learning/skill-authoring/skill-authoring.test.ts": ["mkdtemp", "rm"],
-              "features/agent-learning/skill-authoring/wire.test.ts": ["mkdtemp", "rm"],
+              "features/agent-learning/skill-authoring/wire.test.ts": ["mkdtemp"],
               "features/agent-session/agent-account-switch/switch-loop.test.ts": [
                 "mkdtempSync",
                 "rmSync"

@@ -1,5 +1,4 @@
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOrchestrationSkills } from "../../../server/orchestration-skills/index.js";
@@ -12,9 +11,10 @@ import type {
 } from "../../retrieval/worker-retrieval/index.js";
 import { createTaskContextService } from "../../agent-session/task-context/index.js";
 import { createAgentEngineeringSources } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 function asKnowledgeResult(item: WorkerRetrievalCitation): WorkerRetrievalResult {
   return { ...item, channel: "knowledge" };
@@ -27,7 +27,7 @@ const packet: WorkerAssignmentPacket = {
   evidenceNeeded: ["current reconnect rule"],
 };
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-engineering-sources-"));
+  const root = await createTempDir("amble-engineering-sources-", { cleanup: "manual" });
   roots.push(root);
   const workspace = path.join(root, "project");
   const targets = {
