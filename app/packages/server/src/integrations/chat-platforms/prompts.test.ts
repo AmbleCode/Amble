@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Chat, Message, Thread } from "chat";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -8,13 +5,13 @@ import { ChannelPromptBroker } from "../../features/chat-agents/channel-prompts/
 import type { ChannelDelivery } from "../../features/chat-agents/channel-agent/index.js";
 import { createChatPlatformTransportFactory } from "./index.js";
 import { createDiscordInteractionHook, createDiscordPromptSurface } from "./discord-prompts.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CODE = "731942";
 const directories: string[] = [];
 afterEach(() => {
   vi.restoreAllMocks();
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 const config: ChannelAgentConnectionConfig = {
@@ -64,7 +61,7 @@ function telegramFixture(options: { failDelete?: boolean } = {}) {
   };
   const prompts = new ChannelPromptBroker();
   const onMessage = vi.fn(async (_delivery: ChannelDelivery) => undefined);
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-prompts-"));
+  const directory = createTempDirSync("amble-prompts-", { cleanup: "manual" });
   directories.push(directory);
   const transport = createChatPlatformTransportFactory({
     telegram: ((value: typeof adapterConfig) => {

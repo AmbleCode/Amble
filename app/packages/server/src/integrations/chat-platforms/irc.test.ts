@@ -1,11 +1,9 @@
-import { mkdtempSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { duplexPair, type Duplex } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it } from "vitest";
 import { createIrcTransport, ircChunks, parseLine } from "./irc.js";
 import { collector, connection, until } from "./extra-test-support.js";
+import { createTempDirSync } from "../../test-utils/temp-dir.js";
 
 const credentials = {
   platform: "irc" as const,
@@ -15,7 +13,7 @@ const credentials = {
   serverPassword: "irc_server_pw",
   nickservPassword: "irc_nickserv_pw",
 };
-const dir = mkdtempSync(path.join(os.tmpdir(), "amble-chat-"));
+const dir = createTempDirSync("amble-chat-", { cleanup: "manual" });
 const pause = (signal: AbortSignal, ms: number) =>
   delay(Math.min(ms, 5), undefined, { signal }).catch(() => undefined);
 

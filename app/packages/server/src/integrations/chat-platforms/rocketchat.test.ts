@@ -1,11 +1,9 @@
-import { mkdtempSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it } from "vitest";
 import { createRocketChatTransport } from "./rocketchat.js";
 import type { MinimalWebSocket } from "./extra-common.js";
 import { collector, connection, json, until } from "./extra-test-support.js";
+import { createTempDirSync } from "../../test-utils/temp-dir.js";
 
 const credentials = {
   platform: "rocketchat" as const,
@@ -82,7 +80,7 @@ async function start(fake: ReturnType<typeof server>, patch = {}) {
         allowedChannelIds: ["room1"],
         ...patch,
       }),
-      directory: mkdtempSync(path.join(os.tmpdir(), "amble-rc-")),
+      directory: createTempDirSync("amble-rc-", { cleanup: "manual" }),
       signal: new AbortController().signal,
       onMessage: sink.onMessage,
     },
@@ -176,7 +174,7 @@ it("pairs an unknown direct sender and reads nothing of their text", async () =>
         allowedChannelIds: [],
         dmPolicy: "pairing",
       }),
-      directory: mkdtempSync(path.join(os.tmpdir(), "amble-rc-")),
+      directory: createTempDirSync("amble-rc-", { cleanup: "manual" }),
       signal: new AbortController().signal,
       onMessage: sink.onMessage,
       pairing: { request: async () => "Pairing code: ABCD1234" },
@@ -250,7 +248,7 @@ const started = (patch = {}, name = "rc-realtime") => {
     ],
   });
   const sink = collector();
-  const directory = mkdtempSync(path.join(os.tmpdir(), name));
+  const directory = createTempDirSync(name, { cleanup: "manual" });
   const make = () =>
     createRocketChatTransport(
       {
@@ -366,7 +364,7 @@ it("falls back to the REST poll when the realtime login is refused", async () =>
         allowedUserIds: ["alice"],
         allowedChannelIds: ["room1"],
       }),
-      directory: mkdtempSync(path.join(os.tmpdir(), "rc-fallback")),
+      directory: createTempDirSync("rc-fallback", { cleanup: "manual" }),
       signal: new AbortController().signal,
       onMessage: sink.onMessage,
       onDiagnostic: (code: string) => diagnostics.push(code),

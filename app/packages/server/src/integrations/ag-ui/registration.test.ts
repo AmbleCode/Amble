@@ -1,23 +1,21 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pino from "pino";
 import { createAgUiConfigService, createAgUiConfigStore } from "./config.js";
 import { createAgUiCredentialStore } from "./credential-store.js";
 import { createAgUiRegistrations } from "./registration.js";
 import { sse, startFakeAgUi, startSseHeaders, type FakeAgUi } from "./test-support.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = pino({ level: "silent" });
 let home: string;
 let fake: FakeAgUi | undefined;
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "agui-reg-"));
+  home = createTempDirSync("agui-reg-", { cleanup: "manual" });
 });
 afterEach(async () => {
   await fake?.close();
   fake = undefined;
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 const service = () =>
