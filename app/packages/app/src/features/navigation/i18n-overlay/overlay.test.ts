@@ -299,10 +299,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
   "orchestrationWorkerPermissions",
-  "agentDesktopPreview",
-  "botsReviewDelegate",
-  "deviceList",
-  "devices.addDevice",
   "externalProtocolPrompt",
   "planCard",
   "settings.general.externalAppLinks",
@@ -493,6 +489,12 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsSettings.approvalsRuns",
   "botsSettings.approvalsThisComputer",
   "botsSettings.approvalsTurnOff",
+  "browserPush.allow",
+  "browserPush.blocked",
+  "browserPush.label",
+  "browserPush.off",
+  "browserPush.on",
+  "browserPush.title",
 ];
 
 interface Node {
