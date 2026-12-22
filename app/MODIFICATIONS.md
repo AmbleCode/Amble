@@ -678,6 +678,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/presentation.tsx`
 - `packages/app/src/composer/input/state.test.ts`
 - `packages/app/src/composer/input/state.ts`
+- `packages/app/src/composer/pasted-text.ts`
+- `packages/app/src/composer/pasted-text.web.ts`
 - `packages/app/src/composer/pill-styles.ts`
 - `packages/app/src/composer/queue/actions.test.ts`
 - `packages/app/src/composer/queue/actions.ts`

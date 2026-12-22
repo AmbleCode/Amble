@@ -4,7 +4,7 @@
 import type { QueryKey } from "@tanstack/react-query";
 import { router as appRouter, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { queryClient } from "@/data/query-client";
@@ -31,6 +31,7 @@ import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
+import { readLinkedAsk } from "../model";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
 import { createNamedBot } from "./new-bot";
@@ -203,6 +204,18 @@ export function NextBotsScreen() {
         : null,
     [params.conversation, params.panel],
   );
+  // `&ask=` puts words in that Bot's box, unsent. The parameter is dropped once taken, so
+  // returning to the address does not fill the box again.
+  const [linkedAsk, setLinkedAsk] = useState<{ dotId: string; text: string } | null>(null);
+  const { ask } = params;
+  const askedBotExists = snapshot.ready && snapshot.data.dots.some((dot) => dot.id === linkedBot);
+  useEffect(() => {
+    if (ask === undefined || !linkedBot || !askedBotExists) return;
+    const text = readLinkedAsk(ask);
+    if (text) setLinkedAsk({ dotId: linkedBot, text });
+    appRouter.setParams({ ask: undefined });
+  }, [ask, askedBotExists, linkedBot]);
+  const takeLinkedAsk = useCallback(() => setLinkedAsk(null), []);
   const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
   const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
@@ -226,6 +239,8 @@ export function NextBotsScreen() {
               loading={loading}
               hosts={createHosts}
               linkedBotId={linkedBot}
+              linkedAsk={linkedAsk}
+              onLinkedAskTaken={takeLinkedAsk}
               linkedPage={linkedPage}
               linkedChat={linkedChat}
               showBotsSettings={showBotsSettings}

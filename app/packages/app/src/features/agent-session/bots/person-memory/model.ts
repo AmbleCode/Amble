@@ -125,3 +125,12 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
   };
 }
 export type PersonFactsModel = ReturnType<typeof createPersonFactsModel>;
+
+/** True when every searched word appears in one of the texts, ignoring case. */
+export function matchesMemorySearch(query: string, ...texts: string[]): boolean {
+  const haystack = texts.join("\n").toLocaleLowerCase();
+  return query
+    .toLocaleLowerCase()
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
+}

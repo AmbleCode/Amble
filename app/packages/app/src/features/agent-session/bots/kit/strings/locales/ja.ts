@@ -58,6 +58,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Bot を作成できませんでした。もう一度お試しください。",
 
   "Needs you": "対応が必要",
+  Now: "今すぐ",
+  "Mark done": "完了にする",
   "Approvals and questions": "承認と質問",
   "Nothing needs you": "対応が必要なものはありません",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -385,6 +387,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "Back to chat": "チャットに戻る",
   "{{label}}, {{count}} waiting for you": "{{label}}、{{count}} 件が対応待ち",
   "That is not part of Amble's Bots.": "それは Amble の Bot の一部ではありません。",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "リンクがこのテキストを入力欄に入れました。送信を押すまで何も送られません。",
   Show: "表示",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "この Bot をこのデバイスで表示できませんでした。DOTS_ROSTER_UNSAVED",
@@ -630,6 +634,35 @@ export const ja: Readonly<Record<Source, string>> = {
     "@{0} の後にメッセージを入力してください。何も送信されていません。DOTS_MENTION_EMPTY",
   Templates: "テンプレート",
   "Browse templates": "テンプレートを見る",
+  "Answers questions about your business data and shows where each number came from.":
+    "ビジネスデータに関する質問に答え、各数値の出どころを示します。",
+  "Market Watch": "市場ウォッチ",
+  "What it needs": "必要なもの",
+  "Try asking": "質問の例",
+  "Use template": "テンプレートを使う",
+  "Search templates": "テンプレートを検索",
+  "Give it the files or the app that hold your data.":
+    "データが入ったファイルやアプリを渡してください。",
+  "Tell it which competitors, markets and sources matter.":
+    "重要な競合、市場、情報源を伝えてください。",
+  "Give it your calendar, tasks or messages.": "カレンダー、タスク、メッセージを渡してください。",
+  "Tell it which meeting, or give it your calendar.":
+    "どの会議かを伝えるか、カレンダーを渡してください。",
+  "Give it the work to report on.": "報告対象の作業内容を渡してください。",
+  "Give it a question. Web access helps.": "質問を渡してください。Web アクセスがあると役立ちます。",
+  "What were our sales last quarter?": "前四半期の売上はいくらでしたか？",
+  "Which products are growing and which are shrinking?":
+    "伸びている製品と落ちている製品はどれですか？",
+  "What did our competitors announce this week?": "今週、競合は何を発表しましたか？",
+  "What changed in our market this month?": "今月、市場で何が変わりましたか？",
+  "Plan my day.": "今日の予定を立ててください。",
+  "What can wait until tomorrow?": "明日に回せるものはどれですか？",
+  "Brief me for my next meeting.": "次の会議の準備をしてください。",
+  "What should I ask in this meeting?": "この会議で何を質問すべきですか？",
+  "Draft my weekly update.": "週次報告の下書きを作ってください。",
+  "What is blocked right now?": "今ブロックされているものは何ですか？",
+  "Compare the main options and cite sources.": "主な選択肢を比較し、出典を示してください。",
+  "What is the evidence for this claim?": "この主張の根拠は何ですか？",
   "Change template": "テンプレートを変更",
   "Start from scratch": "ゼロから始める",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

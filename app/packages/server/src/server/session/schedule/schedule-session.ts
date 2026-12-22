@@ -388,6 +388,7 @@ export class ScheduleSession {
           ...(request.briefLeftOut !== undefined ? { briefLeftOut: request.briefLeftOut } : {}),
           ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
           ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+          ...(request.checkInAnswered ? { checkInAnswered: true } : {}),
         },
         routingEntryBlocked,
       );
