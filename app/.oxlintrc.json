@@ -346,8 +346,6 @@
               "server/daemon-e2e/browser-requester.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts": ["mkdtempSync"],
               "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
-              "server/file-download/media-transfers.test.ts": ["mkdtemp", "rm"],
-              "server/file-download/transfers.test.ts": ["mkdtemp", "rm"],
               "server/file-explorer/checkpoints.test.ts": ["mkdtemp", "rm"],
               "server/file-explorer/developer-source-policy.test.ts": ["mkdtemp", "rm"],
               "server/file-explorer/directory-snapshot/snapshot.test.ts": ["mkdtemp", "rm"],
