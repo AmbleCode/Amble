@@ -1,10 +1,8 @@
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { resolveChatMemory, type MemoryAccessPorts, type MemoryChatFacts } from "./access.js";
 import { HostMemory } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let memory: HostMemory;
@@ -12,7 +10,7 @@ let chats: Record<string, MemoryChatFacts>;
 const shared = new Set<string>();
 
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-memory-access-"));
+  directory = await createTempDir("amble-memory-access-", { cleanup: "manual" });
   memory = new HostMemory(directory);
   shared.clear();
   chats = {
@@ -27,7 +25,7 @@ beforeEach(async () => {
   };
 });
 afterEach(async () => {
-  await fs.rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 const child = (parent: string): MemoryChatFacts => ({

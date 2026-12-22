@@ -1,11 +1,11 @@
 import * as fs from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FetchAgentTimelineResponseMessageSchema } from "@getpaseo/protocol/messages";
 import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
 import { createAgentHistoryCache, type AgentHistoryCacheIdentity } from "./index.js";
 import type { AgentTimelineFetchResult } from "../../../server/agent/agent-timeline-store-types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const identity: AgentHistoryCacheIdentity = {
   provider: "codex",
@@ -71,10 +71,10 @@ function expectValidTimeline(page: AgentTimelineFetchResult) {
 describe("disposable host history cache", () => {
   let directory: string;
   beforeEach(async () => {
-    directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-history-cache-"));
+    directory = await createTempDir("amble-history-cache-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await fs.rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   it("prunes expired snapshots without a read or write", async () => {
     let time = 1000;
