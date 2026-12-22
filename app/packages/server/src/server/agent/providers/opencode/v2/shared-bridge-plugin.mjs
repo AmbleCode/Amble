@@ -365,6 +365,7 @@ export async function registerSharedBridge(context) {
               baseUrl: input.baseUrl,
               token: input.token,
               ...(input.compactTools === true ? { compactTools: true } : {}),
+              ...(input.fullToolList === true ? { fullToolList: true } : {}),
             });
             return { features: { mcpTools: checksPermissions } };
           });
@@ -397,8 +398,12 @@ export async function registerSharedBridge(context) {
   );
   function filterTools(input, binding, scope) {
     const tools = scope?.tools ?? [];
-    // A catalog larger than the provider's tool cap resolves through amble_tools/amble_call.
-    const compact = binding?.compactTools ?? definitions.size > MAX_INDIVIDUAL_TOOLS;
+    // Tools load on demand through amble_tools/amble_call. A session that asked for the full
+    // list gets one definition per tool, unless the catalog is over the provider's tool cap.
+    const compact =
+      binding?.compactTools === true ||
+      binding?.fullToolList !== true ||
+      definitions.size > MAX_INDIVIDUAL_TOOLS;
     const names = compact
       ? tools.length
         ? ["amble_tools", "amble_call"]

@@ -266,7 +266,9 @@ describe("OpenCodeBridge", () => {
       );
       const catalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: parent.id });
       bridge.bindSession({ sessionId: "bound", env: {}, tools: catalog });
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const response = await fetch(`${plugin.baseUrl}/_internal/opencode/tools`, {
         headers: { Authorization: `Bearer ${plugin.token}` },
       });
@@ -463,7 +465,9 @@ describe("OpenCodeBridge", () => {
       });
       expect(builds).toEqual([]);
 
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const headers = { Authorization: `Bearer ${plugin.token}` };
       const readToolNames = async () => {
         const response = await fetch(`${plugin.baseUrl}/_internal/opencode/tools`, { headers });
@@ -505,7 +509,9 @@ describe("OpenCodeBridge", () => {
     });
 
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       expect(plugin.pluginUrl).toMatch(/^file:/);
 
       const unauthorized = await fetch(
@@ -561,6 +567,7 @@ describe("OpenCodeBridge", () => {
         {
           baseUrl: plugin.baseUrl,
           token: plugin.token,
+          fullToolList: true,
         },
       );
       const asked: unknown[] = [];
@@ -1271,7 +1278,9 @@ describe("OpenCodeBridge", () => {
     bridge.bindSession({ sessionId: "ses_expected_error", env: {}, tools: expectedErrorCatalog });
 
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const headers = {
         Authorization: `Bearer ${plugin.token}`,
         "Content-Type": "application/json",
@@ -1327,7 +1336,9 @@ describe("OpenCodeBridge", () => {
     bridge.bindSession({ sessionId: "ses_b", env: {} });
 
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
 
       const unauthorized = await fetch(`${plugin.baseUrl}/_internal/opencode/status`);
       expect(unauthorized.status).toBe(401);
@@ -1390,7 +1401,9 @@ describe("OpenCodeBridge", () => {
     const bridge = new OpenCodeBridge({ paseoHome, logger });
     await bridge.start();
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const request = {
         headers: { authorization: `Bearer ${plugin.token}` },
         get url() {
@@ -1431,7 +1444,9 @@ describe("OpenCodeBridge", () => {
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "ses_errors", env: {}, tools: catalog });
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       for (const [body, expectedStatus, expectedError] of [
         ['{"value":"ok"}', 500, "OpenCode bridge request failed"],
         ['{"private-fixture-token":invalid}', 400, "Malformed JSON request body"],
@@ -1487,7 +1502,9 @@ describe("OpenCodeBridge", () => {
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
     try {
-      const { baseUrl, token } = readPluginOptions(bridge.decorateServerEnv({}));
+      const { baseUrl, token } = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const response = await fetch(
         `${baseUrl}/_internal/opencode/sessions/session/tools/echo_context`,
         {
@@ -1553,7 +1570,7 @@ async function setupBoundV2Plugin(
   bridge: OpenCodeBridge,
   context: Pick<V2TestPluginContext, "tool" | "session" | "permission">,
   sessionIds: string[],
-  presentation?: { compactTools?: boolean },
+  presentation: { compactTools?: boolean; fullToolList?: boolean } = { fullToolList: true },
 ): Promise<() => Promise<void>> {
   const directory = fileURLToPath(await bridge.materializeV2Plugin());
   const module = await import(pathToFileURL(path.join(directory, "server.js")).href);

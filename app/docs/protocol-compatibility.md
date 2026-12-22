@@ -86,6 +86,14 @@ Explicit caller restore modes and history counts pass through unchanged. JSON sn
 wire declarations remain accepted, but JSON snapshot frames have no rendering runtime.
 Terminals require `terminal-restore-modes`; older hosts show an update message without attaching.
 
+## Bot playbook requests
+
+An accepted break, decided by the owner on 2026-12-22. Playbooks became part of skills, through
+skill keywords, so `list_playbooks`, `save_playbook`, `delete_playbook` and the `playbooks` result
+were removed without compatibility handlers. An 0.2.7 app cannot manage playbooks on an 0.2.8
+computer. The computer refuses the request as unknown, and the app says playbooks need a newer
+Amble on that computer, although the app is the side to update.
+
 ## Binary chunking
 
 `binary_chunking_v1` in hello and optional `server_info.features.binaryChunkingV1`
