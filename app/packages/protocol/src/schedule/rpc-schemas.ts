@@ -124,6 +124,8 @@ export const ScheduleUpdateRequestSchema = z.object({
   contextFrom: z.string().min(1).nullable().optional(),
   maxRuns: z.number().int().positive().nullable().optional(),
   expiresAt: z.string().nullable().optional(),
+  // COMPAT(checkInAnswers): older hosts ignore it.
+  checkInAnswered: z.boolean().optional(),
 });
 
 export const ScheduleCreateResponseSchema = z.object({

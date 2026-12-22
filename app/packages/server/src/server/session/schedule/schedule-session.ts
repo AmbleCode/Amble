@@ -384,6 +384,7 @@ export class ScheduleSession {
           ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
           ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
           ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+          ...(request.checkInAnswered ? { checkInAnswered: true } : {}),
         },
         routingEntryBlocked,
       );

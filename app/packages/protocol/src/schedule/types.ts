@@ -145,6 +145,9 @@ export const StoredScheduleSchema = z.object({
    * A run takes the most limited of them as its owner. Absent means only this computer wrote it.
    */
   deviceOwners: z.array(z.string().max(128)).max(64).optional(),
+  // COMPAT(checkInAnswers): added in Amble 0.2.8, optional on the wire. When the Owner last
+  // answered an item a check-in raised (or turned it back on). Older hosts omit it.
+  checkInAnsweredAt: z.string().optional(),
 });
 export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
 
@@ -208,6 +211,8 @@ export interface UpdateScheduleInput {
   contextFrom?: string | null;
   maxRuns?: number | null;
   expiresAt?: string | null;
+  /** The Owner just answered something this check-in raised. */
+  checkInAnswered?: boolean;
 }
 
 export interface ScheduleExecutionResult {
