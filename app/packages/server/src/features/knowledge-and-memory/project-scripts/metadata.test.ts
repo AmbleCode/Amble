@@ -1,19 +1,19 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as explorer from "../../../server/file-explorer/service.js";
 import { projectScriptMetadata } from "./metadata.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 function project(): string {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-script-metadata-"));
+  const root = createTempDirSync("amble-script-metadata-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
 afterEach(() => {
   vi.restoreAllMocks();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 it("skips absent metadata without resolving every missing file", () => {

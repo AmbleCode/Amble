@@ -1,14 +1,14 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createTerminalManager } from "../../../terminal/terminal-manager.js";
 import { spawnWorkspaceScript } from "../../../server/worktree-bootstrap.js";
 import { ScriptRouteStore } from "../../../server/service-proxy.js";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("a discovered nested npm script runs and reruns in its own directory through a real managed terminal", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-discovered-launch-"));
+  const root = await createTempDir("amble-discovered-launch-", { cleanup: "manual" });
   const nested = path.join(root, "apps", "my app");
   const terminals = createTerminalManager();
   try {
@@ -58,6 +58,6 @@ test("a discovered nested npm script runs and reruns in its own directory throug
     );
   } finally {
     terminals.killAll();
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(root);
   }
 });
