@@ -445,7 +445,10 @@ gradient-ball.tsx) are adapted from OpenBot's skin-picker, bot-orb, orb-palette 
 orb styles at revision 1348fc64834d249a711eb61d65c734ff38500386 and changed for
 Amble. Amble's Bot templates
 (app/packages/app/src/features/agent-session/bots/next/bot-templates.ts) adapt OpenBot's
-Bot Templates and are changed for Amble. The three MIT notices are reproduced below. No
+Bot Templates and are changed for Amble. The rows on a held action's approval card
+(app/packages/app/src/features/agent-session/bots/owner-approvals/action-details.ts)
+adapt OpenBot's action summary at revision 6ad6730 and are changed for Amble. The three
+MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
 OPENCLAW — MIT License
