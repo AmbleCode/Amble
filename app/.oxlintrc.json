@@ -413,7 +413,6 @@
               "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
               "server/file-observer/index.test.ts": ["rm"],
               "server/hub/relationship-remote.test.ts": ["rm"],
-              "server/message-receipts/index.test.ts": ["mkdtemp", "rm"],
               "server/migrations/backfill-workspace-id.migration.test.ts": [
                 "mkdtempSync",
                 "rmSync"
