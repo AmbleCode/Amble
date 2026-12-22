@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeEach, afterEach } from "vitest";
 import { execFileSync, execSync } from "child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
+import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type CheckoutDiffUpdatePayload = Extract<
   SessionOutboundMessage,
@@ -13,7 +13,7 @@ type CheckoutDiffUpdatePayload = Extract<
 >["payload"];
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-checkout-diff-"));
+  return createTempDirSync("daemon-e2e-checkout-diff-", { cleanup: "manual" });
 }
 
 function initGitRepo(cwd: string): void {
@@ -90,7 +90,7 @@ test("preserves the non-git directory error in legacy checkout diff subscription
     });
   } finally {
     await subscription.release();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -121,7 +121,7 @@ test("pushes file-level checkout diff updates with deterministic path order", as
 
     await subscription.release();
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60000);
 
@@ -153,7 +153,7 @@ test("pushes updates when subscribed from a subdirectory and files change outsid
 
     await subscription.release();
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60000);
 
@@ -185,7 +185,7 @@ test("keeps the socket usable after rejecting an oversized structured diff", asy
     expect(status).toMatchObject({ cwd, isGit: true });
     await subscription.release();
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 120000);
 
@@ -345,7 +345,7 @@ test.skipIf(process.platform !== "linux")(
         await changes.release();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   45000,

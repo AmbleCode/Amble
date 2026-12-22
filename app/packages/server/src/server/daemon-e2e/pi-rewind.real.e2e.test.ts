@@ -1,8 +1,6 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { readdir, mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
+import { readdir, mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PiRpcAgentClient } from "../agent/providers/pi/agent.js";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -17,6 +15,7 @@ import {
   tmpRewindCwd,
   userMessageIdForToken,
 } from "./test-utils/rewind-helpers.js";
+import { createTempDirSync, removeTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 interface PiRewindHarness {
   client: DaemonClient;
@@ -312,7 +311,7 @@ describe("daemon E2E (real pi) - rewind", () => {
 
   test("keeps a rewind after the daemon restarts", async () => {
     const cwd = tmpRewindCwd("daemon-real-pi-rewind-");
-    const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "daemon-real-pi-rewind-home-"));
+    const paseoHomeRoot = createTempDirSync("daemon-real-pi-rewind-home-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
     const startDaemon = async (): Promise<PiRewindHarness> => {
       const daemon = await createTestPaseoDaemon({
@@ -363,8 +362,8 @@ describe("daemon E2E (real pi) - rewind", () => {
       expectTimeline(await fetchTimelineItems(current.client, agent.id), rewound);
     } finally {
       await stopDaemon(current);
-      rmSync(paseoHomeRoot, { recursive: true, force: true });
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(paseoHomeRoot);
+      removeTempDirSync(cwd);
     }
   }, 900_000);
 });
@@ -577,6 +576,6 @@ test("seeded compacted Pi history survives daemon reload, native rewind and Fork
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);

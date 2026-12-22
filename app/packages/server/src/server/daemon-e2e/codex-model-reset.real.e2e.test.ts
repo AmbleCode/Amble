@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
@@ -8,6 +8,7 @@ import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-a
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("continues an existing Codex chat after clearing the model preference", async (context) => {
   if (!(await canRunRealProvider("codex"))) {
@@ -47,6 +48,6 @@ test("continues an existing Codex chat after clearing the model preference", asy
       await daemon.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 180_000);

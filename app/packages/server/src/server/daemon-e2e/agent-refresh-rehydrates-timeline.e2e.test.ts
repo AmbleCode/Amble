@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 
@@ -17,6 +16,7 @@ import {
 } from "../agent/providers/mock-load-test-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function sanitizeClaudeProjectPath(cwd: string): string {
   return cwd.replace(/[\\/._:]/g, "-");
@@ -76,10 +76,10 @@ describe("daemon E2E - Reload agent brings in what the on-disk session added", (
 
   beforeEach(() => {
     prevClaudeConfigDir = process.env.CLAUDE_CONFIG_DIR;
-    claudeConfigDir = mkdtempSync(path.join(tmpdir(), "claude-cfg-refresh-"));
+    claudeConfigDir = createTempDirSync("claude-cfg-refresh-", { cleanup: "manual" });
     process.env.CLAUDE_CONFIG_DIR = claudeConfigDir;
 
-    cwd = mkdtempSync(path.join(tmpdir(), "claude-cwd-refresh-"));
+    cwd = createTempDirSync("claude-cwd-refresh-", { cleanup: "manual" });
     const projectsDir = path.join(claudeConfigDir, "projects", sanitizeClaudeProjectPath(cwd));
     mkdirSync(projectsDir, { recursive: true });
     sessionFile = path.join(projectsDir, `${sessionId}.jsonl`);
@@ -100,8 +100,8 @@ describe("daemon E2E - Reload agent brings in what the on-disk session added", (
     await daemon?.close().catch(() => undefined);
     client = undefined;
     daemon = undefined;
-    rmSync(claudeConfigDir, { recursive: true, force: true });
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(claudeConfigDir);
+    removeTempDirSync(cwd);
     if (prevClaudeConfigDir === undefined) {
       delete process.env.CLAUDE_CONFIG_DIR;
     } else {
@@ -257,7 +257,7 @@ describe("daemon E2E - an archived agent's history reads without its provider", 
   let cwd: string;
 
   beforeEach(() => {
-    cwd = mkdtempSync(path.join(tmpdir(), "archived-history-"));
+    cwd = createTempDirSync("archived-history-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
@@ -265,7 +265,7 @@ describe("daemon E2E - an archived agent's history reads without its provider", 
     await daemon?.close().catch(() => undefined);
     client = undefined;
     daemon = undefined;
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60_000);
 
   test("the provider children of an archived agent open without resuming the provider", async () => {

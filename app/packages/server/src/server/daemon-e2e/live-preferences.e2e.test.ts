@@ -1,12 +1,10 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
-import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 function waitForAgentUpdate(
@@ -117,7 +115,7 @@ describe.each(["claude", "codex", "opencode"] as const)("live model switching (%
 
       expect(updated.model).toBe(modelB);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 180000);
 });
@@ -150,7 +148,7 @@ test("live thinking switching works for Claude (default -> non-default)", async 
 
     expect(updated.thinkingOptionId).toBe(thinkingOptionId);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 120000);
 
@@ -186,7 +184,7 @@ test("live thinking switching works for Codex (default -> non-default)", async (
 
     expect(updated.thinkingOptionId).toBe(thinkingOptionId);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 120000);
 
@@ -220,6 +218,6 @@ test("live thinking switching works for OpenCode", async () => {
     );
     expect(updatedThinking.thinkingOptionId).toBe(thinkingOptionId);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);

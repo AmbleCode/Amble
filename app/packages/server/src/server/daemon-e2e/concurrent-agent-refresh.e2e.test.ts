@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { AgentClient, AgentSession } from "../agent/agent-sdk-types.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function deferred() {
   let resolve!: () => void;
@@ -24,7 +25,7 @@ afterEach(async () => {
   for (const { daemon, clients, cwd } of resources.splice(0)) {
     await Promise.all(clients.map((client) => client.close()));
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 

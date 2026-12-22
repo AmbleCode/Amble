@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -10,11 +7,12 @@ import { createMessageCollector } from "../test-utils/message-collector.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
 import type { AgentPermissionRequest } from "../agent/agent-sdk-types.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const SYSTEM_ERROR_SNIPPET = "A foreground turn is already active";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-send-interrupt-"));
+  return createTempDirSync("daemon-real-opencode-send-interrupt-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -329,7 +327,7 @@ describe("daemon E2E (real opencode) - send while working and interrupt", () => 
       collector.unsubscribe();
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 360_000);
 
@@ -400,7 +398,7 @@ describe("daemon E2E (real opencode) - send while working and interrupt", () => 
       collector.unsubscribe();
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 360_000);
 });

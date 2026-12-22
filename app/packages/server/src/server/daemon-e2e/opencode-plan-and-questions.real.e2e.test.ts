@@ -1,15 +1,15 @@
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-"));
+  return createTempDirSync("daemon-real-opencode-", { cleanup: "manual" });
 }
 
 async function createHarness(): Promise<{
@@ -83,7 +83,7 @@ describe("daemon E2E (real opencode) - plan mode and clarifying questions", () =
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 180_000);
 
@@ -130,7 +130,7 @@ describe("daemon E2E (real opencode) - plan mode and clarifying questions", () =
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 240_000);
 });

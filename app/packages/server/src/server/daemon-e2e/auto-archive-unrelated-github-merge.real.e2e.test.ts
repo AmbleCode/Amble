@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
@@ -10,6 +9,7 @@ import {
   createTempGithubRepoName,
   type DaemonTestContext,
 } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const cleanupContexts = new Set<DaemonTestContext>();
 const cleanupPaths = new Set<string>();
@@ -60,7 +60,7 @@ afterEach(async () => {
   }
   cleanupRepos.clear();
   for (const cleanupPath of cleanupPaths) {
-    rmSync(cleanupPath, { recursive: true, force: true });
+    removeTempDirSync(cleanupPath);
   }
   cleanupPaths.clear();
 });
@@ -68,7 +68,9 @@ afterEach(async () => {
 githubTest(
   "shows but does not archive an already-merged PR checked out in another workspace",
   async () => {
-    const repository = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-github-merge-")));
+    const repository = realpathSync(
+      createTempDirSync("paseo-github-merge-", { cleanup: "manual" }),
+    );
     cleanupPaths.add(repository);
     run(repository, "git", ["init", "-b", "main"]);
     run(repository, "git", ["config", "user.email", "paseo-test@example.com"]);

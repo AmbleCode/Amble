@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
@@ -20,6 +19,7 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 process.env.PASEO_SUPERVISED = "0";
 
@@ -34,7 +34,7 @@ const PI_COMPACTION_RESERVE_TOKENS =
 type ToolCallItem = Extract<AgentTimelineItem, { type: "tool_call" }>;
 
 function tmpCwd(prefix = "daemon-real-pi-"): string {
-  return mkdtempSync(path.join(tmpdir(), prefix));
+  return createTempDirSync(prefix, { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -195,7 +195,7 @@ test(
         expect(response).toBe("PROJECT_PROMPT PASEO_PROMPT");
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -245,7 +245,7 @@ test(
         expect(response).toBe("SECTION_TOKEN_KEPT");
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -280,7 +280,7 @@ test(
         );
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -349,7 +349,7 @@ test(
         ).toEqual([]);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -389,7 +389,7 @@ test(
         ).toBe(false);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -447,7 +447,7 @@ test(
         ).toBe(false);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -491,7 +491,7 @@ test(
         }
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -540,7 +540,7 @@ test(
         }
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -582,7 +582,7 @@ test(
         expect(readFileSync(path.join(cwd, filename), "utf8")).toBe(expectedContent);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -625,7 +625,7 @@ test(
         expect(readFileSync(filePath, "utf8")).toContain("AFTER_EDIT");
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -670,7 +670,7 @@ test(
         expect(reasoningItems.length).toBeGreaterThan(0);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -713,7 +713,7 @@ test(
         expect(resumedFinish.final?.persistence?.nativeHandle).toBe(handle.nativeHandle);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -791,7 +791,7 @@ test(
         expect(afterFirstRewind.filter((item) => item.type === "user_message")).toEqual([]);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS * 2,
@@ -853,7 +853,7 @@ test(
       expect(assistantItems.some((item) => item.text.includes(marker))).toBe(true);
     } finally {
       await resumed.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -876,7 +876,7 @@ test(
         expect(model.label.length).toBeGreaterThan(0);
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -902,7 +902,7 @@ test(
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -928,7 +928,7 @@ test(
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,

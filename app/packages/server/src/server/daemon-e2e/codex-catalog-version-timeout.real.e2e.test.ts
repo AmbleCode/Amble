@@ -1,7 +1,8 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 test.skipIf(process.platform === "win32")(
   "the Codex catalog offers Auto-review after a startup version timeout",
@@ -56,7 +57,7 @@ exec codex "$@"
         await context.cleanup();
       }
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   30_000,

@@ -1,7 +1,4 @@
 import { expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
@@ -9,13 +6,14 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createMessageCollector } from "../test-utils/message-collector.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("keeps two concurrent startup steer messages in one real Codex turn", async (context) => {
   if (!(await canRunRealProvider("codex"))) {
     context.skip();
     return;
   }
-  const cwd = mkdtempSync(path.join(tmpdir(), "codex-steer-starting-"));
+  const cwd = createTempDirSync("codex-steer-starting-", { cleanup: "manual" });
   const logger = pino({ level: "silent" });
   const daemon = await createTestPaseoDaemon({
     agentClients: { codex: new CodexAppServerAgentClient(logger) },
@@ -75,6 +73,6 @@ test("keeps two concurrent startup steer messages in one real Codex turn", async
     collector.unsubscribe();
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 300_000);

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import pino from "pino";
@@ -6,6 +6,7 @@ import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function runtimePids(cwd: string): number[] {
   return readdirSync("/proc")
@@ -116,7 +117,7 @@ test.skipIf(process.platform !== "linux").each(["pi", "omp"] as const)(
         process.kill(suspendedPid, "SIGCONT");
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { force: true, recursive: true });
+      removeTempDirSync(cwd);
     }
   },
   270_000,

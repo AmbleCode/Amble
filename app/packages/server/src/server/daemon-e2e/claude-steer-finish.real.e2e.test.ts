@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -13,6 +12,7 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CallToolResultSchema = z.object({
   structuredContent: z.object({ agentId: z.string() }),
@@ -43,7 +43,7 @@ async function callAgentTool(
 test("notifies the parent after a Claude steer runs in its own turn", async ({ skip }) => {
   if (!(await canRunRealProvider("claude"))) return skip();
   const logger = pino({ level: "silent" });
-  const cwd = mkdtempSync(path.join(tmpdir(), "daemon-real-claude-steer-finish-"));
+  const cwd = createTempDirSync("daemon-real-claude-steer-finish-", { cleanup: "manual" });
   // Send the steer after Claude has written its first reply and entered the Stop hook.
   // Keep the first turn open until MCP accepts the steer.
   mkdirSync(path.join(cwd, ".claude"));
@@ -164,6 +164,6 @@ test("notifies the parent after a Claude steer runs in its own turn", async ({ s
     writeFileSync(hookReleasePath, "");
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 120_000);

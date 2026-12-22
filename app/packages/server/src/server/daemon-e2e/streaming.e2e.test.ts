@@ -1,13 +1,11 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 function extractAssistantText(queue: SessionOutboundMessage[], agentId: string): string {
@@ -66,7 +64,7 @@ describe("daemon E2E - streaming", () => {
         "The quick brown fox jumps over the lazy dog. Then the fox ran away.",
       );
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
@@ -97,7 +95,7 @@ describe("daemon E2E - streaming", () => {
       const assistantText = extractAssistantText(messages, agent.id).toLowerCase();
       expect(assistantText).toContain("state saved");
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 });

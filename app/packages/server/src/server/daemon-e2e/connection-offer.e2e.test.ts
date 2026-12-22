@@ -3,13 +3,12 @@ import { afterEach, describe, expect, test } from "vitest";
 import pino from "pino";
 import net from "node:net";
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, rm } from "node:fs/promises";
 import { Writable } from "node:stream";
 import { spawn } from "node:child_process";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function createCapturingLogger() {
   const lines: string[] = [];
@@ -123,7 +122,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   test("persists serverId and daemon keypair across daemon restarts", async () => {
     process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-offer-home-"));
+    const tempHomeRoot = await createTempDir("paseo-offer-home-", { cleanup: "manual" });
 
     const { logger: logger1 } = createCapturingLogger();
     const daemon1 = await createTestPaseoDaemon({
@@ -184,13 +183,13 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
         await daemon2.close();
       }
     } finally {
-      await rm(tempHomeRoot, { recursive: true, force: true });
+      await removeTempDir(tempHomeRoot);
       if (staticDir1) {
-        await rm(staticDir1, { recursive: true, force: true });
+        await removeTempDir(staticDir1);
         staticDir1 = null;
       }
       if (staticDir2) {
-        await rm(staticDir2, { recursive: true, force: true });
+        await removeTempDir(staticDir2);
         staticDir2 = null;
       }
     }
@@ -199,7 +198,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   test("respects --no-relay (CLI) by not emitting a pairing offer", async () => {
     process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHome = await mkdtemp(path.join(os.tmpdir(), "paseo-offer-e2e-"));
+    const tempHome = await createTempDir("paseo-offer-e2e-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const serverRoot = path.resolve(import.meta.dirname, "../../..");
@@ -266,7 +265,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
       });
     } finally {
       proc.kill();
-      await rm(tempHome, { recursive: true, force: true });
+      await removeTempDir(tempHome);
     }
   }, 30000);
 });

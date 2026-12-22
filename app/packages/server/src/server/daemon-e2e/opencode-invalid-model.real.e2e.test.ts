@@ -1,15 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-invalid-model-"));
+  return createTempDirSync("daemon-real-opencode-invalid-model-", { cleanup: "manual" });
 }
 
 async function createHarness(): Promise<{
@@ -62,7 +60,7 @@ describe("daemon E2E (real opencode) - invalid model handling", () => {
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 60_000);
 });

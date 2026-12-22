@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -11,9 +8,10 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-claude-model-init-"));
+  return createTempDirSync("daemon-claude-model-init-", { cleanup: "manual" });
 }
 
 describe("daemon E2E (real claude) - model resolution on init", () => {
@@ -69,7 +67,7 @@ describe("daemon E2E (real claude) - model resolution on init", () => {
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 120_000);
 });

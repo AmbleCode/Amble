@@ -1,35 +1,27 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeEach, afterEach } from "vitest";
-import {
-  mkdtempSync,
-  writeFileSync,
-  existsSync,
-  rmSync,
-  readFileSync,
-  realpathSync,
-  mkdirSync,
-} from "fs";
+import { writeFileSync, existsSync, readFileSync, realpathSync, mkdirSync } from "fs";
 import { execFileSync } from "node:child_process";
-import { tmpdir } from "os";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { deriveWorktreeProjectHash } from "../../utils/worktree.js";
 import { isPlatform } from "../../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Removed after the daemon stops: while it runs, its workspace watchers and git processes can
 // still hold a project directory, and Windows refuses to remove a directory that is in use.
 const tempDirectories: string[] = [];
 
 function tmpCwd(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  const directory = createTempDirSync("daemon-e2e-", { cleanup: "manual" });
   tempDirectories.push(directory);
   return directory;
 }
 
 function removeTempDirectories(): void {
   for (const directory of tempDirectories.splice(0)) {
-    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(directory);
   }
 }
 
@@ -190,7 +182,7 @@ async function mergeFeatureIntoBaseWorktree(baseName: string): Promise<void> {
     expect(readFileSync(path.join(base, "feature.txt"), "utf8")).toBe("feature payload\n");
     expect(git({ cwd: feature, args: ["symbolic-ref", "--short", "HEAD"] }).trim()).toBe("feature");
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 }
 

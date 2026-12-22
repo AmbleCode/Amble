@@ -1,8 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { appendFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { Writable } from "node:stream";
 import { once } from "node:events";
@@ -14,6 +13,7 @@ import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-a
 import { createMessageCollector } from "../test-utils/message-collector.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const QA_REPORT_PATH = "/tmp/codex-auto-review-qa.md";
 
@@ -261,8 +261,8 @@ async function appendQaSection(title: string, payload: unknown): Promise<void> {
 }
 
 async function runScenario(modeId: "auto" | "auto-review") {
-  const cwd = mkdtempSync(path.join(os.tmpdir(), `codex-auto-review-${modeId}-cwd-`));
-  const codexHome = mkdtempSync(path.join(os.tmpdir(), `codex-auto-review-${modeId}-home-`));
+  const cwd = createTempDirSync(`codex-auto-review-${modeId}-cwd-`, { cleanup: "manual" });
+  const codexHome = createTempDirSync(`codex-auto-review-${modeId}-home-`, { cleanup: "manual" });
   const mockServer = await startMockResponsesServer(
     modeId === "auto-review"
       ? [approvalToolCallSse(), guardianApprovalSse(), finalAnswerSse()]
@@ -330,8 +330,8 @@ async function runScenario(modeId: "auto" | "auto-review") {
     await client.close();
     await daemon.close();
     await mockServer.close();
-    rmSync(cwd, { recursive: true, force: true });
-    rmSync(codexHome, { recursive: true, force: true });
+    removeTempDirSync(cwd);
+    removeTempDirSync(codexHome);
   }
 }
 

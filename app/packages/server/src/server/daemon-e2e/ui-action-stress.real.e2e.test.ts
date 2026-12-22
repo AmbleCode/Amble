@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -13,6 +10,7 @@ import {
   realProviders,
   type RealProvider,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type UiAction =
   | {
@@ -79,7 +77,7 @@ interface QueuedPrompt {
 }
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-ui-action-stress-"));
+  return createTempDirSync("daemon-real-ui-action-stress-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -484,7 +482,7 @@ describe.each(realProviders)("daemon E2E (real %s) - UI action stress", (provide
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 
@@ -525,7 +523,7 @@ describe.each(realProviders)("daemon E2E (real %s) - UI action stress", (provide
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 600_000);
 });

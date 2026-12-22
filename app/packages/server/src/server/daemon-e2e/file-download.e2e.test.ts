@@ -4,7 +4,6 @@ import {
   mkdirSync,
   mkdtempSync,
   writeFileSync,
-  rmSync,
   readdirSync,
   readlinkSync,
   realpathSync,
@@ -12,12 +11,12 @@ import {
 } from "fs";
 import { once } from "node:events";
 import { get, type IncomingMessage } from "node:http";
-import { tmpdir } from "os";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 // Linux exposes the real open descriptors without replacing file or HTTP methods.
@@ -160,7 +159,7 @@ describe("daemon E2E", () => {
           await allowed.cleanup();
         }
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     });
 
@@ -192,7 +191,7 @@ describe("daemon E2E", () => {
             await expectDownloadClosed(filePath);
           }
         } finally {
-          rmSync(directory, { recursive: true, force: true });
+          removeTempDirSync(directory);
         }
       },
     );
@@ -263,7 +262,7 @@ describe("daemon E2E", () => {
           expect(body).toBe(fileContents);
         }
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     }, 60000);
 
@@ -304,7 +303,7 @@ describe("daemon E2E", () => {
 
       expect(response.status).toBe(403);
 
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }, 60000);
 
     test("rejects paths outside the workspace cwd", async () => {
@@ -322,7 +321,7 @@ describe("daemon E2E", () => {
       expect(tokenResponse.token).toBeNull();
       expect(tokenResponse.error).toBeTruthy();
 
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }, 60000);
   });
 });

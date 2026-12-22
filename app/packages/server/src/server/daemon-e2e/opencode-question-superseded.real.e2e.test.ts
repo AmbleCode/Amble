@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -11,6 +8,7 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 async function readStatusAndPendingIds(
   client: DaemonClient,
@@ -36,7 +34,7 @@ describe("daemon E2E (real opencode) - a message sent instead of answering a que
   });
 
   test("removes the superseded question from the pending list", async () => {
-    const cwd = mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-question-"));
+    const cwd = createTempDirSync("daemon-real-opencode-question-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
     const daemon = await createTestPaseoDaemon({
       agentClients: createRealProviderClients(["opencode"], logger),
@@ -81,7 +79,7 @@ describe("daemon E2E (real opencode) - a message sent instead of answering a que
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 });

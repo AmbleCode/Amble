@@ -1,8 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { realpathSync } from "node:fs";
 import pino from "pino";
 
 import type { AgentPersistenceHandle, AgentTimelineItem } from "../agent/agent-sdk-types.js";
@@ -14,12 +12,13 @@ import {
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
 import type { FetchRecentProviderSessionEntry } from "../../client/daemon-client.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const OPENCODE_REAL_TEST_MODEL = getRealProviderConfig("opencode").model;
 const OPENCODE_REAL_TEST_TIMEOUT_MS = 180_000;
 
 function tmpCwd(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-import-persistence-"));
+  const dir = createTempDirSync("daemon-real-opencode-import-persistence-", { cleanup: "manual" });
   return realpathSync(dir);
 }
 
@@ -221,7 +220,7 @@ describe("daemon E2E (real opencode) - persisted import resume", () => {
           await client.deleteAgent(imported.id);
         });
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
     OPENCODE_REAL_TEST_TIMEOUT_MS * 2,

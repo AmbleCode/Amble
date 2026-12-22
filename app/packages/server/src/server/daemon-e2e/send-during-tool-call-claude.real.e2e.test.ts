@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -15,9 +12,10 @@ import {
 import { createMessageCollector } from "../test-utils/message-collector.js";
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-tool-interrupt-"));
+  return createTempDirSync("daemon-real-tool-interrupt-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -656,7 +654,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );
@@ -791,7 +789,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );
@@ -863,7 +861,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
       expect(getAssistantTexts(afterStop, agent.id).join("\n")).not.toContain("RESUME_FORBIDDEN");
     } finally {
       const cleanup = await Promise.allSettled([client.close(), daemon.close()]);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
       expect(
         cleanup.flatMap((result) => (result.status === "rejected" ? [result.reason] : [])),
       ).toEqual([]);
@@ -970,7 +968,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 
@@ -1139,7 +1137,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );
@@ -1273,7 +1271,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );
@@ -1392,7 +1390,7 @@ describe("daemon E2E (real claude) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );

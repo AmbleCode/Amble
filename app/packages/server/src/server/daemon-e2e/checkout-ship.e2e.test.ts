@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeEach, afterEach, describe, expect, test } from "vitest";
-import { mkdtempSync, writeFileSync, rmSync, existsSync, realpathSync } from "fs";
-import { tmpdir } from "os";
+import { writeFileSync, existsSync, realpathSync } from "fs";
 import path from "path";
 import { execSync } from "child_process";
 
@@ -15,6 +14,7 @@ import {
   type CreateWorktreeOptions,
   type WorktreeConfig,
 } from "../../utils/worktree.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 interface LegacyCreateWorktreeTestOptions {
   branchName: string;
@@ -49,7 +49,7 @@ const CODEX_TEST_MODEL = "gpt-5.4-mini";
 const CODEX_TEST_THINKING_OPTION_ID = "low";
 
 function tmpCwd(prefix: string): string {
-  return realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
+  return realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
 }
 
 function hasGitHubCliAuth(): boolean {
@@ -276,7 +276,7 @@ describe("daemon checkout ship loop", () => {
           await ctx.client.deleteAgent(agentId).catch(() => undefined);
         }
         deleteRepoBestEffort(repoFullName);
-        rmSync(repoDir, { recursive: true, force: true });
+        removeTempDirSync(repoDir);
       }
     },
     180000,
@@ -359,7 +359,7 @@ describe("daemon checkout ship loop", () => {
       if (agentId) {
         await ctx.client.deleteAgent(agentId).catch(() => undefined);
       }
-      rmSync(repoDir, { recursive: true, force: true });
+      removeTempDirSync(repoDir);
     }
   }, 90000);
 
@@ -394,7 +394,7 @@ describe("daemon checkout ship loop", () => {
       if (agentId) {
         await ctx.client.deleteAgent(agentId).catch(() => undefined);
       }
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 60000);
 });

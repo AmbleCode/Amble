@@ -1,13 +1,11 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 describe("daemon E2E - persistence", () => {
@@ -73,13 +71,13 @@ describe("daemon E2E - persistence", () => {
 
       await ctx.client.deleteAgent(resumed.id);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
   test("timeline survives daemon restart", async () => {
     const cwd = tmpCwd();
-    const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-home-root-"));
+    const paseoHomeRoot = createTempDirSync("paseo-home-root-", { cleanup: "manual" });
     try {
       // Start daemon with a stable on-disk home so "restart" can observe persisted timeline.
       await ctx.cleanup();
@@ -127,8 +125,8 @@ describe("daemon E2E - persistence", () => {
     } finally {
       await ctx.cleanup();
       cleaned = true;
-      rmSync(cwd, { recursive: true, force: true });
-      rmSync(paseoHomeRoot, { recursive: true, force: true });
+      removeTempDirSync(cwd);
+      removeTempDirSync(paseoHomeRoot);
     }
   }, 30_000);
 });

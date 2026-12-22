@@ -1,5 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -11,9 +11,10 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-claude-autonomous-wake-"));
+  return createTempDirSync("daemon-real-claude-autonomous-wake-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -508,7 +509,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 
@@ -581,7 +582,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 
@@ -647,7 +648,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 600_000);
 
@@ -705,7 +706,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 
@@ -750,7 +751,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 
@@ -853,7 +854,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 900_000);
 
@@ -925,7 +926,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 600_000);
 
@@ -1011,7 +1012,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 900_000);
 
@@ -1115,7 +1116,7 @@ describe("daemon E2E (real claude) - autonomous wake from background task", () =
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 600_000);
 });

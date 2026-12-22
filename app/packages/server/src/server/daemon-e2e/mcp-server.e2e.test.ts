@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { createServer as createHttpServer, request as httpRequest } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -23,6 +22,7 @@ import { mcpServerSchema } from "../mcp-server/index.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function connectMcp(url: string, token?: string): Promise<McpClient> {
   const client = new McpClient({ name: "mcp-server-e2e", version: "0.0.0" });
@@ -535,7 +535,7 @@ describe("MCP Server on a password-protected daemon", () => {
 
 describe("MCP Server across a restart", () => {
   test("keeps its settings, and its tokens as hashes in the private daemon database", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-restart-"));
+    const root = await createTempDir("paseo-mcp-restart-", { cleanup: "manual" });
     let token: string;
     try {
       const first = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
@@ -582,7 +582,7 @@ describe("MCP Server across a restart", () => {
         await second.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   }, 90_000);
 });
@@ -862,7 +862,7 @@ describe("MCP Server sign-in", () => {
 
 describe("MCP Server sign-in across a restart", () => {
   test("keeps an app signed in with the same signing key", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-oauth-restart-"));
+    const root = await createTempDir("paseo-mcp-oauth-restart-", { cleanup: "manual" });
     try {
       const first = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
       const firstOwner = new DaemonClient({ url: `ws://127.0.0.1:${first.port}/ws` });
@@ -905,7 +905,7 @@ describe("MCP Server sign-in across a restart", () => {
         await second.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   }, 90_000);
 });

@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
@@ -12,9 +9,10 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-claude-thinking-memory-"));
+  return createTempDirSync("daemon-real-claude-thinking-memory-", { cleanup: "manual" });
 }
 
 function compactText(value: string): string {
@@ -112,7 +110,7 @@ describe("daemon E2E (real claude) - thinking effort memory", () => {
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close().catch(() => undefined);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 });

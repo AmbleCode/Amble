@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -7,6 +7,7 @@ import type { AgentSession, AgentStreamEvent } from "../agent/agent-sdk-types.js
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("provider subagent archive persists across restart, preserves timeline descriptor, clears on resume, and emits remove to legacy clients", async () => {
   const artifactRoot = path.resolve(".artifacts");
@@ -223,6 +224,6 @@ test("provider subagent archive persists across restart, preserves timeline desc
   } finally {
     await Promise.all([capable?.close(), legacy?.close()]);
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 }, 45_000);

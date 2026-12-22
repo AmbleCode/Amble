@@ -1,6 +1,3 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 
@@ -10,6 +7,7 @@ import {
   createRealProviderClient,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync } from "../../test-utils/temp-dir.js";
 
 describe("real claude: idle runtime cleanup and session crons", () => {
   let canRun = false;
@@ -23,7 +21,7 @@ describe("real claude: idle runtime cleanup and session crons", () => {
   test("a runtime holding a session-only cron is kept until the cron is deleted", async () => {
     const logger = pino({ level: "silent" });
     const client = createRealProviderClient("claude", logger);
-    const cwd = mkdtempSync(path.join(tmpdir(), "paseo-claude-session-cron-"));
+    const cwd = createTempDirSync("paseo-claude-session-cron-", { cleanup: "manual" });
     const session = await client.createSession({
       cwd,
       ...getRealProviderConfig("claude"),
@@ -56,7 +54,7 @@ describe("real claude: idle runtime cleanup and session crons", () => {
   test("a turn interrupted after it creates a session-only cron keeps the runtime", async () => {
     const logger = pino({ level: "silent" });
     const client = createRealProviderClient("claude", logger);
-    const cwd = mkdtempSync(path.join(tmpdir(), "paseo-claude-session-cron-"));
+    const cwd = createTempDirSync("paseo-claude-session-cron-", { cleanup: "manual" });
     const session = await client.createSession({
       cwd,
       ...getRealProviderConfig("claude"),

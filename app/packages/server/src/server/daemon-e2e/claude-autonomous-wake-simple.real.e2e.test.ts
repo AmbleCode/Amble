@@ -1,7 +1,4 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
@@ -11,9 +8,10 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-claude-autonomous-simple-"));
+  return createTempDirSync("daemon-real-claude-autonomous-simple-", { cleanup: "manual" });
 }
 
 function compactText(value: string): string {
@@ -120,7 +118,7 @@ describe("daemon E2E (real claude) - autonomous wake simple", () => {
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close().catch(() => undefined);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 });

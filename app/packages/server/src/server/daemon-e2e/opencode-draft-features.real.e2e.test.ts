@@ -1,6 +1,4 @@
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { realpathSync } from "node:fs";
 import pino from "pino";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 
@@ -9,9 +7,10 @@ import { OpenCodeServerManager } from "../agent/providers/opencode/server-manage
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { canRunRealProvider, createRealProviderClient } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "daemon-real-opencode-draft-features-"));
+  const dir = createTempDirSync("daemon-real-opencode-draft-features-", { cleanup: "manual" });
   return realpathSync(dir);
 }
 
@@ -91,7 +90,7 @@ describe("daemon E2E (real opencode) - draft feature discovery", () => {
       after = (await provider.listImportableSessions?.({ cwd })) ?? [];
     } finally {
       await deletePersistedSessions(provider, after);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
       await OpenCodeServerManager.getInstance(logger).shutdown();
     }
 
@@ -123,7 +122,7 @@ describe("daemon E2E (real opencode) - draft feature discovery", () => {
       after = (await provider.listImportableSessions?.({ cwd })) ?? [];
     } finally {
       await deletePersistedSessions(provider, after);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
       await OpenCodeServerManager.getInstance(logger).shutdown();
     }
 
