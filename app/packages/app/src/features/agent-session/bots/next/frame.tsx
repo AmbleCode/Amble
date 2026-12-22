@@ -963,10 +963,10 @@ function FrameBody({
     />
   );
   // The shown Bot's panel: beside the chat on a wide window, else in its place with Back to chat.
-  const botPanel = (target: Dot, top?: ReactNode) => (
+  const botPanel = (target: Dot, top?: ReactNode, open = panelFor(target)) => (
     <FrameBotPanel
       key={target.id}
-      open={panelFor(target)}
+      open={open}
       data={data}
       dot={target}
       hosts={hosts}
@@ -1033,10 +1033,12 @@ function FrameBody({
     return chatsOpen || newChatOpen ? null : roomPaneFor();
   };
   // Without a right pane the chat stays mounted under the panel, so its drafts and caret are kept.
-  const chatWithPanel = (target: Dot, onBack?: () => void) => {
+  // A phone's pushed chat leaves the Bot panel to its drawer (`drawer`).
+  const chatWithPanel = (target: Dot, onBack?: () => void, drawer = false) => {
     let shown: ReactNode = null;
     if (size !== "wide") {
-      shown = panelFor(target) ? botPanel(target, backToChat) : roomPaneFor(backFromRoom);
+      shown =
+        !drawer && panelFor(target) ? botPanel(target, backToChat) : roomPaneFor(backFromRoom);
     }
     const chat = chatPlace(target, onBack);
     return (
@@ -1068,8 +1070,16 @@ function FrameBody({
     if (chatPushed && dot) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
-          <BotSettingsSwipeSurface enabled={!panelFor(dot) && !room.shown} onOpen={swipeOpenPanel}>
-            {chatWithPanel(dot, back)}
+          <BotSettingsSwipeSurface
+            key={dot.id}
+            open={Boolean(panelFor(dot))}
+            enabled={Boolean(panelFor(dot)) || !room.shown}
+            onOpen={swipeOpenPanel}
+            onClose={closePanel}
+            // Kept drawn while it slides away, after the panel is no longer asked for.
+            panel={botPanel(dot, backToChat, panelFor(dot) ?? { dotId: dot.id, key: 0 })}
+          >
+            {chatWithPanel(dot, back, true)}
           </BotSettingsSwipeSurface>
         </View>
       );
