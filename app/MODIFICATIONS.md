@@ -47,6 +47,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/permissions.md`
 - `docs/plugins.md`
 - `docs/product.md`
+- `docs/protocol-compatibility.md`
 - `docs/providers.md`
 - `docs/qa.md`
 - `docs/relay-endpoint-security.md`
