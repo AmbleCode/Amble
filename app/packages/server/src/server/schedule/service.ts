@@ -661,6 +661,11 @@ export class ScheduleService {
     this.botsCoordinator.setBotAdmission(admission);
   }
 
+  /** Trusted host composition: whether the Owner has switched this agent's Bots off. */
+  setBotsSwitchedOff(read: (agentId: string) => Promise<boolean>): void {
+    this.botsSwitchedOff = read;
+  }
+
   /**
    * COMPAT(chordsScheduleGuard): trusted host composition. Cadence floor, enabled cap, missed-window
    * skip and failure fatigue apply to Chords agent schedules only, and are checked on
@@ -703,6 +708,7 @@ export class ScheduleService {
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
+  private botsSwitchedOff?: (agentId: string) => Promise<boolean>;
   private readonly continuationAttachment: ScheduleServiceOptions["continuationAttachment"];
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
@@ -1370,10 +1376,7 @@ export class ScheduleService {
       if (new Date(schedule.nextRunAt).getTime() > now.getTime()) {
         continue;
       }
-      if (isCheckInUnanswered(schedule, now.getTime())) {
-        await this.pause(schedule.id);
-        continue;
-      }
+      if (await this.pauseUnansweredCheckIn(schedule, now)) continue;
       if (this.admitDueRun && !(await this.admitDueRun(schedule))) {
         await this.store.delete(schedule.id);
         continue;
@@ -1385,6 +1388,25 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+  }
+
+  /**
+   * While Bots are switched off nobody is expected to answer, so the unanswered clock starts over
+   * instead. The due check-in then stays queued like any other Bot run and fires after the switch
+   * is turned back on.
+   */
+  private async pauseUnansweredCheckIn(schedule: StoredSchedule, now: Date): Promise<boolean> {
+    if (!isCheckInUnanswered(schedule, now.getTime())) return false;
+    const { target } = schedule;
+    if (target.type === "agent" && (await this.botsSwitchedOff?.(target.agentId))) {
+      await this.store.update(schedule.id, (current) => ({
+        ...current,
+        checkInAnsweredAt: now.toISOString(),
+      }));
+      return false;
+    }
+    await this.pause(schedule.id);
+    return true;
   }
 
   /**
