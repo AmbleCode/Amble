@@ -71,6 +71,49 @@ response is accepted only from its currently registered authenticated transport.
 No clipboard content is logged. Installed OS/paired-device and viewer acceptance
 are separate from the deterministic backend checks.
 
+## Automatic clipboard sync and PNG images (opt-in) — 2026-12-22
+
+ADR 0450 tier 1. The viewer has a per-session, off-by-default switch, "Sync clipboard
+automatically", with a separate "Include images" option. It adds no message types and no
+permission: it reuses `stream.desktop.clipboard.read/write.request` with optional fields
+(`sync`, `images` on reads; `png`, `auto` on writes) and the same owner-with-control checks,
+re-run by the daemon and the host on every message. Old peers ignore the fields; the manual
+Send and Copy buttons are unchanged.
+
+What each layer enforces:
+
+- **Capability.** `nativeClipboardSync` is advertised by a host only when its adapter can detect
+  hidden items and carry PNG. Without it the daemon answers sync and PNG requests
+  `STREAM_UNAVAILABLE` and the viewer hides the switch.
+- **Control only.** Sync reads and PNG writes need `desktop-control`; view-only is refused by the
+  viewer, the daemon, and the host engine.
+- **Hidden items.** On the host (Electron) the read reports `concealed` without reading the
+  content when the clipboard carries `ExcludeClipboardContentFromMonitorProcessing`, a zero
+  `CanIncludeInClipboardHistory` or `CanUploadToCloudClipboard` (Windows), or
+  `org.nspasteboard.ConcealedType` (macOS). A failed check counts as hidden.
+- **Limits.** Text 64 KiB; PNG 8 MiB, at most 16,384 per side and 20 million pixels. A PNG is
+  accepted only after its signature, header, every chunk length and checksum, and its end marker
+  check out, without decoding pixels (`protocol/src/native-clipboard-image.ts`). Electron
+  re-encodes host images before they leave. The daemon allows at most 40 automatic operations a
+  minute per session; the viewer sends and receives at most 12 transfers a minute each way.
+- **Loops.** Nothing moves when sync starts (the first pass only records both sides). Content a
+  side received is remembered, with what that side then reports (images are re-encoded), so it is
+  never sent back.
+- **Stopping.** Sync stops, and the switch turns off, on view-only, lease or session change, a
+  denied host answer, or repeated browser permission errors. It pauses (nothing is read) while
+  the window is unfocused or hidden, or a manual action is running.
+
+Platform rules (documented behaviour, not verified here): browsers allow `navigator.clipboard`
+reads only to a secure, focused page with the user's permission, and Safari and Firefox prompt
+on each read; Chromium keeps a persistent grant. Writing an image needs `image/png`
+`ClipboardItem` support. Browsers do not expose the hidden-item marks, so the web viewer
+receives only: this device sends nothing automatically until a bridge that can see those marks
+exists. The mobile viewer is not wired yet.
+
+Unproven: no real Windows or macOS clipboard, password-manager, or paired-device test has run;
+only fakes. Electron's `clipboard.has` and `readBuffer` with platform format names are used as
+documented but untried against a real password manager.
+
 ## Owner-only Windows administrator prompts — 2026-10-07
 
 Only native owner admission emits private-engine `allowSecureDesktop` authority.

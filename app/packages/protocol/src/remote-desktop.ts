@@ -134,6 +134,8 @@ export const StreamHostCapabilitiesSchema = z.object({
   /** COMPAT(textInput): absent means committed text is unsupported. */
   textInput: z.boolean().optional(),
   nativeClipboard: z.boolean().optional(),
+  /** COMPAT(nativeClipboardSync): absent hosts cannot skip concealed items or carry PNG images. */
+  nativeClipboardSync: z.boolean().optional(),
   /** COMPAT(nativeSnapshot): absent engines cannot return a still frame (ADR-0158). */
   nativeSnapshot: z.boolean().optional(),
   /** COMPAT(agentDesktopControl): absent engines cannot apply agent input (ADR-0165). */

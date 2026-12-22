@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
@@ -60,6 +61,7 @@ export const frLocalePorted = {
   computerUseBots: computerUseBotsResources["fr"],
   talkControl: talkControlResources["fr"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["fr"],
+  desktopClipboardSync: desktopClipboardSyncResources["fr"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["fr"],
   botsApprovalCard: botsApprovalCardResources["fr"],
   botsHandoffCard: botsHandoffCardResources["fr"],

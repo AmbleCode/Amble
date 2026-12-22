@@ -109,6 +109,15 @@ export class DesktopSessionController {
       writing ? "write" : "read",
       message.authorized,
       writing ? message.text : undefined,
+      writing
+        ? {
+            ...(message.png !== undefined ? { png: message.png } : {}),
+            ...(message.auto === true ? { auto: true } : {}),
+          }
+        : {
+            ...(message.sync === true ? { sync: true } : {}),
+            ...(message.images === true ? { images: true } : {}),
+          },
     );
     if (
       requestSignal.aborted ||

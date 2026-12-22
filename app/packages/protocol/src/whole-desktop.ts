@@ -8,6 +8,10 @@ import {
   StreamBitrateKbpsSchema,
   StreamBitrateResultSchema,
 } from "./remote-desktop.js";
+import {
+  NATIVE_CLIPBOARD_IMAGE_MAX_BASE64,
+  isValidNativeClipboardPng,
+} from "./native-clipboard-image.js";
 
 /**
  * Whole-desktop control plane (owner sign-off 2026-09-21, R7).
@@ -232,6 +236,8 @@ export const StreamDesktopAvailabilitySchema = z.object({
   virtualDisplay: StreamVirtualDisplayCapabilitySchema.optional(),
   /** New clients can distinguish a missing native capture bridge from legacy gateway setup. */
   nativeClipboard: z.boolean().optional(),
+  /** The host can skip concealed items and carry PNG images for automatic sync. */
+  nativeClipboardSync: z.boolean().optional(),
   nativeHostState: z.enum(["registered", "disconnected", "no-screens"]).optional(),
   /** Supports explicit system-audio opt-in; absence keeps the legacy request shape. */
   /** COMPAT(directInput): this host can take input over the media peer (ADR-0336). */
@@ -293,6 +299,8 @@ export const StreamDesktopSessionSchema = z.object({
   clipboard: z.boolean().optional(),
   /** Explicit owner requests only; absence disables native clipboard. */
   nativeClipboard: z.boolean().optional(),
+  /** Negotiated for this capture; absence means no automatic sync or images. */
+  nativeClipboardSync: z.boolean().optional(),
   /** COMPAT(textInput): captured native adapter support; absent means false. */
   textInput: z.boolean().optional(),
   /** The host opens a direct input channel; absence sends input through the daemon. */
@@ -557,8 +565,52 @@ export const NativeSnapshotResultSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("unavailable"), reason: NativeSnapshotUnavailableReasonSchema }),
 ]);
 export type NativeSnapshotResult = z.infer<typeof NativeSnapshotResultSchema>;
+/** A PNG as base64, checked structurally and against size, side and pixel ceilings. */
+export const NativeClipboardPngSchema = z
+  .string()
+  .min(1)
+  .max(NATIVE_CLIPBOARD_IMAGE_MAX_BASE64)
+  .refine(isValidNativeClipboardPng);
+/**
+ * Extra, optional fields on a clipboard request. `sync`/`images` ask the host for whatever changed kind of
+ * content is there (text or PNG) and to report a concealed item instead of its content; `auto` marks a write
+ * from automatic sync so the host can rate limit it. Old hosts ignore all of them.
+ */
+export interface NativeClipboardExtras {
+  png?: string;
+  sync?: boolean;
+  images?: boolean;
+  auto?: boolean;
+}
+/** The one rule for what a request may carry, shared by every layer that forwards it. */
+export function isValidNativeClipboardRequest(
+  operation: "read" | "write",
+  text: unknown,
+  extras?: NativeClipboardExtras,
+): boolean {
+  const png = extras?.png;
+  if (operation === "read")
+    return (
+      text === undefined &&
+      png === undefined &&
+      extras?.auto === undefined &&
+      (extras?.images !== true || extras.sync === true)
+    );
+  if (extras?.sync !== undefined || extras?.images !== undefined) return false;
+  if ((text === undefined) === (png === undefined)) return false;
+  return text !== undefined ? isValidNativeClipboardText(text) : isValidNativeClipboardPng(png);
+}
 export const NativeClipboardResultSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("read"), text: NativeClipboardTextSchema }),
+  z.object({
+    status: z.literal("image"),
+    format: z.literal("png"),
+    base64: NativeClipboardPngSchema,
+  }),
+  /** Sync reads only: the platform marks this item as hidden from history (for example a password). */
+  z.object({ status: z.literal("concealed") }),
+  /** Sync reads only: nothing syncable (empty, unsupported kind, or over a limit). */
+  z.object({ status: z.literal("empty") }),
   z.object({ status: z.literal("written") }),
   z.object({ status: z.literal("denied"), code: StreamDenialCodeSchema }),
 ]);
@@ -568,11 +620,16 @@ export const StreamDesktopClipboardReadRequestSchema = z.object({
   requestId: z.string().min(1).max(200),
   sessionId: z.string().min(1).max(200),
   authorized: z.literal(true),
+  /** COMPAT(nativeClipboardSync): absent means a plain manual text read. */
+  sync: z.boolean().optional(),
+  images: z.boolean().optional(),
 });
 export const StreamDesktopClipboardWriteRequestSchema =
-  StreamDesktopClipboardReadRequestSchema.extend({
+  StreamDesktopClipboardReadRequestSchema.omit({ sync: true, images: true }).extend({
     type: z.literal("stream.desktop.clipboard.write.request"),
-    text: NativeClipboardTextSchema,
+    text: NativeClipboardTextSchema.optional(),
+    png: NativeClipboardPngSchema.optional(),
+    auto: z.boolean().optional(),
   });
 export const StreamDesktopClipboardReadResponseSchema = z.object({
   type: z.literal("stream.desktop.clipboard.read.response"),

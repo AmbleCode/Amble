@@ -1,6 +1,7 @@
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
@@ -54,6 +55,7 @@ export const enPorted = {
   computerUseBots: computerUseBotsResources["en"],
   talkControl: talkControlResources["en"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["en"],
+  desktopClipboardSync: desktopClipboardSyncResources["en"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["en"],
   botsApprovalCard: botsApprovalCardResources["en"],
   botsHandoffCard: botsHandoffCardResources["en"],

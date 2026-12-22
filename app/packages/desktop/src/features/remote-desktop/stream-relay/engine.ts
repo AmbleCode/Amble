@@ -4,12 +4,20 @@ import {
   type DirectInputLease,
 } from "./direct-input.js";
 import {
+  isValidNativeClipboardRequest,
   isValidNativeClipboardText,
   NativeSnapshotResultSchema,
+  type NativeClipboardExtras,
   type NativeClipboardResult,
   type NativeSnapshotResult,
   type NativeAgentInputResult,
 } from "@getpaseo/protocol/whole-desktop";
+import {
+  decodeNativeClipboardBase64,
+  inspectNativeClipboardPng,
+  isValidNativeClipboardPng,
+} from "@getpaseo/protocol/native-clipboard-image";
+import type { NativeClipboardSyncRead } from "./native-clipboard.js";
 import { randomBytes } from "node:crypto";
 import {
   normalizeStreamText,
@@ -133,6 +141,9 @@ export interface DesktopStreamEngineOptions {
   clipboard?: {
     readText(): string | Promise<string>;
     writeText(text: string): void | Promise<void>;
+    /** COMPAT(nativeClipboardSync): present only on adapters that detect concealed items and carry PNG. */
+    readSync?(images: boolean): Promise<NativeClipboardSyncRead>;
+    writePng?(png: Uint8Array): void | Promise<void>;
   };
   clipboardAllowed?: (sourceId: string, operation: "read" | "write") => boolean;
   /** One still frame of a listed screen for an Owner-approved agent session (ADR-0158). */
@@ -493,13 +504,57 @@ export class DesktopStreamEngine implements StreamEngineHost {
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): StreamDenialCode | undefined {
     if (authorized !== true) return "STREAM_ACCESS_DENIED";
     if (operation !== "read" && operation !== "write") return "STREAM_INPUT_DENIED";
-    if (operation === "write" && session.grant !== "control") return "STREAM_INPUT_DENIED";
-    if (operation === "write" ? !isValidNativeClipboardText(text) : text !== undefined)
+    if ((operation === "write" || extras?.sync === true) && session.grant !== "control")
       return "STREAM_INPUT_DENIED";
+    if (!isValidNativeClipboardRequest(operation, text, extras)) return "STREAM_INPUT_DENIED";
+    if (
+      (extras?.png !== undefined || extras?.sync === true) &&
+      (this.options.capabilities.nativeClipboardSync !== true ||
+        !this.options.clipboard?.readSync ||
+        !this.options.clipboard.writePng)
+    )
+      return "STREAM_UNAVAILABLE";
     return undefined;
+  }
+
+  /** Only content that passes the same text and PNG checks as a write leaves the host. */
+  private syncReadResult(read: NativeClipboardSyncRead, images: boolean): NativeClipboardResult {
+    if (read.kind === "concealed") return { status: "concealed" };
+    if (read.kind === "text" && isValidNativeClipboardText(read.text) && read.text !== "")
+      return { status: "read", text: read.text };
+    if (read.kind === "png" && images && isValidNativeClipboardPng(read.base64))
+      return { status: "image", format: "png", base64: read.base64 };
+    return { status: "empty" };
+  }
+
+  private async performClipboard(
+    operation: "read" | "write",
+    text: string | undefined,
+    extras: NativeClipboardExtras | undefined,
+  ): Promise<NativeClipboardResult> {
+    const adapter = this.options.clipboard!;
+    if (operation === "write") {
+      if (extras?.png === undefined) await adapter.writeText(text!);
+      else {
+        const bytes = decodeNativeClipboardBase64(extras.png);
+        if (!bytes || !inspectNativeClipboardPng(bytes)) return denied("STREAM_INPUT_DENIED");
+        await adapter.writePng!(bytes);
+      }
+      return { status: "written" };
+    }
+    if (extras?.sync === true)
+      return this.syncReadResult(
+        await adapter.readSync!(extras.images === true),
+        extras.images === true,
+      );
+    const value = await adapter.readText();
+    return isValidNativeClipboardText(value)
+      ? { status: "read", text: value }
+      : denied("STREAM_UNAVAILABLE");
   }
 
   async clipboard(
@@ -507,11 +562,12 @@ export class DesktopStreamEngine implements StreamEngineHost {
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): Promise<NativeClipboardResult> {
     const session = this.sessions.get(sessionId);
     if (!session || session.closing || this.revokedDevices.has(session.deviceId))
       return denied("STREAM_REVOKED");
-    const rejection = this.clipboardRequestDenial(session, operation, authorized, text);
+    const rejection = this.clipboardRequestDenial(session, operation, authorized, text, extras);
     if (rejection) return denied(rejection);
     const fresh = () =>
       this.sessions.get(sessionId) === session &&
@@ -530,18 +586,10 @@ export class DesktopStreamEngine implements StreamEngineHost {
       return denied("STREAM_UNAVAILABLE");
     session.clipboardBusy = true;
     try {
-      if (operation === "write") {
-        await this.options.clipboard.writeText(text!);
-        return fresh() && this.options.capabilities.nativeClipboard === true
-          ? { status: "written" }
-          : denied("STREAM_REVOKED");
-      }
-      const value = await this.options.clipboard.readText();
-      if (!fresh() || this.options.capabilities.nativeClipboard !== true)
-        return denied("STREAM_REVOKED");
-      return isValidNativeClipboardText(value)
-        ? { status: "read", text: value }
-        : denied("STREAM_UNAVAILABLE");
+      const result = await this.performClipboard(operation, text, extras);
+      return fresh() && this.options.capabilities.nativeClipboard === true
+        ? result
+        : denied("STREAM_REVOKED");
     } catch {
       return denied("STREAM_UNAVAILABLE");
     } finally {
