@@ -1139,7 +1139,8 @@ const ja: ServiceConnectionsCopy = {
   },
   hints: {
     account: "{{account}} でサインイン中",
-    needsReauth: "保存されたサインインの期限が切れました。このコンピューターで再サインインしてください。",
+    needsReauth:
+      "保存されたサインインの期限が切れました。このコンピューターで再サインインしてください。",
   },
   remoteSignIn: {
     title: "{{computer}} でサインインしてください",
