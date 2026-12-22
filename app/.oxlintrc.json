@@ -428,7 +428,6 @@
               "server/workspace-archive-service.test.ts": ["mkdtempSync", "rmSync"],
               "server/workspace-archive-undo.e2e.test.ts": ["mkdtempSync"],
               "server/workspace-git-service.primitive.test.ts": ["rmdirSync"],
-              "server/workspace-labels/index.test.ts": ["mkdtemp", "rm"],
               "server/workspace-runtime-store/index.test.ts": ["mkdtempSync", "rmSync"],
               "server/worktree-admin-stamp.test.ts": ["rmSync"],
               "services/gitea-change-requests.test.ts": ["mkdtemp"],
