@@ -2,7 +2,8 @@
 import { useCallback } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Heart, Tag } from "lucide-react-native";
+import Heart from "lucide-react-native/icons/heart";
+import Tag from "lucide-react-native/icons/tag";
 import {
   LYRE_RELEASES_URL,
   LYRE_COMMUNITY_URL,

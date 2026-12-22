@@ -26,6 +26,7 @@ import {
   createControlGeometry,
   type ControlSize,
 } from "@/components/ui/control-geometry";
+import { ShortcutToneProvider, type ShortcutTone } from "@/components/ui/shortcut";
 import type { Theme } from "@/styles/theme";
 import { isWeb } from "@/constants/platform";
 
@@ -45,10 +46,23 @@ interface ButtonIconProps {
 }
 
 function ButtonIcon({ loading, leftIcon, iconSize, iconColor }: ButtonIconProps) {
+  const slotStyle = useMemo(
+    () =>
+      leftIcon
+        ? {
+            width: iconSize,
+            height: iconSize,
+            alignItems: "center" as const,
+            justifyContent: "center" as const,
+          }
+        : undefined,
+    [iconSize, leftIcon],
+  );
   if (loading) {
+    // Match the icon slot dimensions so swapping to a spinner keeps the button width locked.
     return (
-      <View>
-        <LoadingSpinner size="small" color={iconColor} />
+      <View style={slotStyle}>
+        <LoadingSpinner size={leftIcon ? iconSize : "small"} color={iconColor} />
       </View>
     );
   }
@@ -64,12 +78,14 @@ function ButtonIcon({ loading, leftIcon, iconSize, iconColor }: ButtonIconProps)
     !leftIcon.prototype?.isReactComponent &&
     leftIcon.length > 0
   ) {
-    return <View>{(leftIcon as (color: string) => ReactElement)(iconColor)}</View>;
+    return (
+      <View style={slotStyle}>{(leftIcon as (color: string) => ReactElement)(iconColor)}</View>
+    );
   }
 
   const Icon = leftIcon as ComponentType<{ color: string; size: number }>;
   return (
-    <View>
+    <View style={slotStyle}>
       <Icon color={iconColor} size={iconSize} />
     </View>
   );
@@ -167,6 +183,12 @@ const styles = StyleSheet.create((theme) => {
     },
   };
 });
+
+function shortcutToneFor(variant: ButtonVariant): ShortcutTone {
+  if (variant === "default") return "accent";
+  if (variant === "destructive") return "destructive";
+  return "neutral";
+}
 
 export function Button({
   children,
@@ -278,6 +300,8 @@ export function Button({
     [accessibilityStateProp, isDisabled, loading],
   );
 
+  const shortcutTone = shortcutToneFor(variant);
+
   function resolveIconMapping() {
     if (variant === "default") {
       return accentForegroundIconMapping;
@@ -308,18 +332,20 @@ export function Button({
       onBlur={handleBlur}
       style={pressableStyle}
     >
-      <ThemedButtonIcon
-        loading={loading}
-        leftIcon={leftIcon}
-        iconSize={controlIconSize[size]}
-        uniProps={resolveIconMapping()}
-      />
-      {children != null ? (
-        <Text numberOfLines={numberOfLines} style={resolvedTextStyle}>
-          {children}
-        </Text>
-      ) : null}
-      {trailing}
+      <ShortcutToneProvider tone={shortcutTone}>
+        <ThemedButtonIcon
+          loading={loading}
+          leftIcon={leftIcon}
+          iconSize={controlIconSize[size]}
+          uniProps={resolveIconMapping()}
+        />
+        {children != null ? (
+          <Text numberOfLines={numberOfLines} style={resolvedTextStyle}>
+            {children}
+          </Text>
+        ) : null}
+        {trailing}
+      </ShortcutToneProvider>
     </Pressable>
   );
 }

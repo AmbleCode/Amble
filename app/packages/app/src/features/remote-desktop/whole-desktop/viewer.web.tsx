@@ -87,9 +87,7 @@ import { createDesktopInputMapper } from "./input-preferences";
 import { DesktopMouseOptions } from "./input-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
-import { usesDesktopBindings } from "@/keyboard";
-import { buildEffectiveBindings } from "@/keyboard/keyboard-shortcuts";
-import { useKeyboardShortcutOverrides } from "@/hooks/use-keyboard-shortcut-overrides";
+import { useKeybindings, usesDesktopBindings } from "@/keyboard";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 
@@ -2040,11 +2038,7 @@ function DesktopViewerForHost({
       void document.exitFullscreen().catch(() => {});
     void stopOwnedSession.current().then(onStop);
   }, [onStop]);
-  const { overrides: shortcutOverrides } = useKeyboardShortcutOverrides();
-  const shortcutBindings = useMemo(
-    () => buildEffectiveBindings(shortcutOverrides),
-    [shortcutOverrides],
-  );
+  const shortcutBindings = useKeybindings();
   useEffect(() => {
     const element = root.current as unknown as HTMLElement | null;
     if (!element) return;

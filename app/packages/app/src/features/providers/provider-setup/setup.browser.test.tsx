@@ -10,7 +10,6 @@ import { ProviderSetupContent } from "./content";
 import { ProviderSetupSheet } from "./index";
 import { InstallationHelp } from "./installation-help";
 import { useAgentFormState } from "@/hooks/use-agent-form-state";
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 const setup = vi.hoisted(() => ({
   client: {
@@ -538,8 +537,8 @@ test.each([
     expect(document.body.textContent).not.toContain("Open installation instructions");
     const help = page.getByRole("button", { name: "Installation instructions", exact: true });
     const closeIcon = page.getByRole("button", { name: "common.actions.close", exact: true });
-    expect(help.element().querySelector("svg")).not.toBeNull();
-    expect(closeIcon.element().querySelector("svg")).not.toBeNull();
+    expect(help.element().querySelector('[data-icon="CircleQuestionMark"]')).not.toBeNull();
+    expect(closeIcon.element().querySelector('[data-icon="X"]')).not.toBeNull();
     expect(help.element().getBoundingClientRect().right).toBeLessThanOrEqual(
       closeIcon.element().getBoundingClientRect().left,
     );

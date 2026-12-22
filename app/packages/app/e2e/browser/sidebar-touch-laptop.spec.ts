@@ -20,7 +20,9 @@ test.use({
 test("a touchscreen laptop keeps sidebar actions visible with a fine primary pointer", async ({
   page,
 }) => {
-  await seedDockedSidebarWidth(page, 200);
+  // Seven pointer-sized actions fit in 220px where touch-sized ones would not; the Usage icon is
+  // shown while the Usage item is off.
+  await seedDockedSidebarWidth(page, 220);
   await gotoAppShell(page);
   expect(
     await page.evaluate(() => ({

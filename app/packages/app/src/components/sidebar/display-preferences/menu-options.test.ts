@@ -30,7 +30,12 @@ import { ruLocalized } from "@/features/navigation/i18n-overlay/locales/ru";
 import { zhCNLocalized } from "@/features/navigation/i18n-overlay/locales/zh-CN";
 import { arLocalized } from "@/features/navigation/i18n-overlay/locales/ar";
 import { ukLocalized } from "@/features/navigation/i18n-overlay/locales/uk";
-import { buildSidebarProjection } from "../sidebar-projection";
+import { resolveSidebarGroupVisibility } from "@/components/sidebar/sidebar-group-visibility";
+import { buildSidebarProjection } from "@/components/sidebar/workspaces/internal/projection";
+import type {
+  ProjectionInput,
+  SidebarSection,
+} from "@/components/sidebar/workspaces/internal/types";
 import type {
   SidebarProjectEntry,
   SidebarWorkspaceEntry,
@@ -323,6 +328,10 @@ function makeWorkspace(
     currentBranch: null,
     statusBucket: status,
     statusEnteredAt: null,
+    waitingOn: 0,
+    heartbeatCount: 0,
+    createdAt: null,
+    lastUserMessageAt: null,
     archivingAt: null,
     diffStat: null,
     prHint: null,
@@ -349,48 +358,65 @@ describe("Grouping and Sort together", () => {
     hosts: [],
     workspaces: rows.map((row) => row.placement),
   };
-  const base = {
+  const base: Omit<ProjectionInput, "groupMode" | "workspaceSort"> = {
     projects: [projectEntry],
+    unownedWorkspaces: [],
     pinnedKeys: { pinnedWorkspaceKeys: [], pinnedAtByKey: {} },
     pinnedWorkspaceOrder: [],
     workspaceEntriesByKey: new Map(rows.map((row) => [row.entry.workspaceKey, row.entry])),
     projectNamesByViewKey: new Map([["project", "Project"]]),
+    workspaceSortSupported: true,
     pinnedCollapsed: false,
+    workspacesCollapsed: false,
     collapsedProjectKeys: new Set<string>(),
     collapsedWorkspaceGroupKeys: new Set<string>(),
     t: i18n.t,
+    expanded: new Set(),
+    badges: new Map(),
+    icons: new Map(),
+    pinning: new Set(["srv"]),
+    allServerIds: ["srv"],
+    connected: new Set(["srv"]),
+    capabilities: new Map([["srv", { workspaceMultiplicity: true, projectlessWorkspaces: true }]]),
+    hasActiveFilter: false,
+    sidebarFilterEmpty: false,
+    isInitialLoad: false,
   };
-  const ids = (list: Array<{ workspaceId: string }>) => list.map((item) => item.workspaceId);
+
+  function listedIds(input: Pick<ProjectionInput, "groupMode" | "workspaceSort">) {
+    const ids: string[] = [];
+    const visit = (section: SidebarSection) => {
+      const resolved = resolveSidebarGroupVisibility(section.rows, null);
+      const listed = resolved.leading ? [resolved.leading, ...resolved.items] : resolved.items;
+      ids.push(...listed.map((row) => row.key.slice(row.key.indexOf(":") + 1)));
+      for (const block of section.body) {
+        if (block.kind === "sections") block.items.forEach(visit);
+      }
+    };
+    buildSidebarProjection({ ...base, ...input }).sections.forEach(visit);
+    return ids;
+  }
 
   it.each(["manual", "created", "lastPrompt"] as const)(
     "Project grouping with %s keeps the order it was handed",
     (workspaceSort) => {
-      const result = buildSidebarProjection({ ...base, groupMode: "project", workspaceSort });
-      expect(ids(result.pinnedGroups.unpinnedProjects[0].workspaces)).toEqual(["m", "z", "a"]);
+      expect(listedIds({ groupMode: "project", workspaceSort })).toEqual(["m", "z", "a"]);
     },
   );
 
   it("Project grouping with Label sort orders by label, unlabelled last", () => {
-    const result = buildSidebarProjection({
-      ...base,
-      groupMode: "project",
-      workspaceSort: "label",
-    });
-    expect(ids(result.pinnedGroups.unpinnedProjects[0].workspaces)).toEqual(["a", "z", "m"]);
+    expect(listedIds({ groupMode: "project", workspaceSort: "label" })).toEqual(["a", "z", "m"]);
   });
 
-  it.each(["manual", "created", "lastPrompt", "label"] as const)(
-    "Label sort %s does not reorder rows outside Project grouping",
-    (workspaceSort) => {
-      const flat = buildSidebarProjection({ ...base, groupMode: "none", workspaceSort });
-      expect(ids(flat.workspaceGroups[0].rows)).toEqual(["m", "z", "a"]);
-    },
-  );
+  it("Label sort reads as Created outside Project grouping", () => {
+    expect(listedIds({ groupMode: "none", workspaceSort: "label" })).toEqual(
+      listedIds({ groupMode: "none", workspaceSort: "created" }),
+    );
+  });
 
   it("every grouping mode lists every workspace exactly once", () => {
     for (const groupMode of ["project", "status", "label", "none"] as const) {
-      const result = buildSidebarProjection({ ...base, groupMode });
-      expect([...ids(result.shortcutModel.shortcutTargets)].sort()).toEqual(["a", "m", "z"]);
+      expect(listedIds({ groupMode, workspaceSort: "created" }).sort()).toEqual(["a", "m", "z"]);
     }
   });
 });

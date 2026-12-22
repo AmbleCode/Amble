@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { CircleAlert } from "lucide-react-native";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

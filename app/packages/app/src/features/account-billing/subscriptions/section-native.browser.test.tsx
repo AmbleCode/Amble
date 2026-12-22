@@ -21,7 +21,6 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // These unchanged native animation/portal boundaries are outside status recovery.
 vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }));
 vi.mock("@/components/settings/headings/settings-info-tip", () => ({

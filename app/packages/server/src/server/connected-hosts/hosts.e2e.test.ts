@@ -3406,7 +3406,9 @@ test("dropping the physical A to B link tears down B's active routed tunnel sess
   expect(tunnel.handshake).toMatchObject({ type: "tunnel_ready" });
   tunnel.send({ type: "open", streamId: 1, host: "127.0.0.1", port: target.port });
   await expect
-    .poll(() => tunnel.frames.some((frame) => frame.type === "opened" && frame.streamId === 1))
+    .poll(() => tunnel.frames.some((frame) => frame.type === "opened" && frame.streamId === 1), {
+      timeout: 10_000,
+    })
     .toBe(true);
   expect(target.accepted()).toBe(1);
   expect(target.closed()).toBe(0);

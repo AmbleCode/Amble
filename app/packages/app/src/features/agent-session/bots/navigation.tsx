@@ -1,13 +1,11 @@
 import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import {
-  BookOpen,
-  CalendarClock,
-  Ellipsis,
-  Library,
-  MessagesSquare,
-  Settings,
-} from "lucide-react-native";
+import BookOpen from "lucide-react-native/icons/book-open";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import Library from "lucide-react-native/icons/library";
+import MessagesSquare from "lucide-react-native/icons/messages-square";
+import Settings from "lucide-react-native/icons/settings";
 import { Button } from "@/components/ui/button";
 import { DensityIcon } from "@/components/ui/density-icon";
 import {

@@ -80,7 +80,6 @@ export async function expectPrimaryCommandCenterActions(panel: Locator): Promise
   const expectedActions = [
     { title: "New", shortcut: "⌘N" },
     { title: "Import session" },
-    { title: "History" },
     { title: "Schedules" },
     { title: "Settings", shortcut: "⌘," },
     { title: "Keyboard shortcuts", shortcut: "?" },

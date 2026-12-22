@@ -5,10 +5,8 @@ import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
 import { RetainedPanel } from "@/components/retained-panel";
-import {
-  type ActiveWorkspaceSelection,
-  useActiveWorkspaceSelection,
-} from "@/stores/navigation-active-workspace-store";
+import { ShellLayoutFreezeBoundary } from "@/shell-layout/provider";
+import { useActiveWorkspaceRef } from "@/stores/navigation-active-workspace-store";
 import { useHasHydratedWorkspaces, useWorkspaceExists } from "@/stores/session-store-hooks";
 import { useDirectoryDemand } from "@/hooks/use-directory-demand";
 import { buildWorkspaceTabPersistenceKey, type WorkspaceTabTarget } from "@/workspace-tabs/model";
@@ -27,7 +25,6 @@ import {
   areRetainedWorkspaceSelectionListsEqual,
   areWorkspaceSelectionsEqual,
   getNextWorkspaceDeckExpirationDelay,
-  getWorkspaceSelectionKey,
   orderWorkspaceSelectionsForStableRender,
   reconcileRetainedWorkspaceSelections,
   type RetainedWorkspaceSelection,
@@ -35,11 +32,9 @@ import {
   shouldKeepWorkspaceDeckEntryMounted,
 } from "@/screens/workspace/workspace-deck-retention";
 import { workspaceDeckRetentionLimit } from "@/constants/resource-budget";
-import {
-  decodeWorkspaceIdFromPathSegment,
-  parseWorkspaceOpenIntent,
-  type WorkspaceOpenIntent,
-} from "@/utils/host-routes";
+import { parseWorkspaceOpenIntent, type WorkspaceOpenIntent } from "@/utils/host-routes";
+import { parseWorkspaceRef, type WorkspaceRef } from "@/workspace/ref";
+import { useWorkspaceScreenModels, type WorkspaceScreenModel } from "@/workspace/screen-model";
 import {
   replaceBrowserRouteWithCanonicalHostWorkspaceRoute,
   stripHostWorkspaceRouteEchoSearchFromBrowserUrlAfterCommit,
@@ -120,16 +115,12 @@ function HostWorkspaceRouteContent() {
   const [detachedTabReady, setDetachedTabReady] = useState(!detachedTabToken);
   const [detachedTabFailed, setDetachedTabFailed] = useState(false);
   const params = useLocalSearchParams<{
-    serverId?: string | string[];
-    workspaceId?: string | string[];
     open?: string | string[];
   }>();
-  const serverId = getParamValue(params.serverId);
-  const workspaceValue = getParamValue(params.workspaceId);
-  const workspaceId = workspaceValue
-    ? (decodeWorkspaceIdFromPathSegment(workspaceValue) ?? "")
-    : "";
+  const activeWorkspace = useActiveWorkspaceRef();
   const openValue = getParamValue(params.open);
+  const serverId = activeWorkspace?.serverId ?? null;
+  const workspaceId = activeWorkspace?.workspaceId ?? null;
   useEffect(() => {
     if (!detachedTabToken || !hasHydratedWorkspaceLayoutStore || !serverId || !workspaceId) return;
     const fail = () => {
@@ -154,11 +145,11 @@ function HostWorkspaceRouteContent() {
   // waits on workspace hydration that never starts.
   useDirectoryDemand(serverId);
   useEffect(() => {
-    if (!serverId || !workspaceId) {
+    if (!activeWorkspace) {
       return;
     }
     stripHostWorkspaceRouteEchoSearchFromBrowserUrlAfterCommit();
-  }, [serverId, workspaceId]);
+  }, [activeWorkspace]);
 
   useLayoutEffect(() => {
     if (!openValue || !serverId || !workspaceId) return;
@@ -190,21 +181,23 @@ function HostWorkspaceRouteContent() {
 
   // A detached window shows its moved tab only once the host accepted it.
   if (detachedTabFailed || !detachedTabReady) return null;
-  return <WorkspaceDeck />;
+  return <WorkspaceDeck activeSelection={activeWorkspace} />;
 }
 
-function WorkspaceDeck() {
+function WorkspaceDeck({ activeSelection }: { activeSelection: WorkspaceRef | null }) {
   // The compiler caches render-time Date.now() without this directive.
   "use no memo";
 
-  const activeSelection = useActiveWorkspaceSelection();
   // Amble: Open beside keeps a second workspace mounted and visible next to this one.
   const pair = useWorkspacePairDeck(activeSelection);
-  const retainedSecondary = pair.retainedSecondary;
+  const retainedSecondary = pair.retainedSecondary
+    ? parseWorkspaceRef(pair.retainedSecondary)
+    : null;
+  const models = useWorkspaceScreenModels(activeSelection);
   const [retainedSelections, setRetainedSelections] = useState<RetainedWorkspaceSelection[]>(() =>
     activeSelection ? [{ selection: activeSelection, inactiveSince: null }] : [],
   );
-  const unmountWorkspaceSelection = useCallback((selection: ActiveWorkspaceSelection) => {
+  const unmountWorkspaceSelection = useCallback((selection: WorkspaceRef) => {
     setRetainedSelections((current) =>
       current.filter((entry) => !areWorkspaceSelectionsEqual(entry.selection, selection)),
     );
@@ -238,7 +231,8 @@ function WorkspaceDeck() {
     if (!areRetainedWorkspaceSelectionListsEqual(retainedSelections, nextRetainedSelections)) {
       setRetainedSelections(nextRetainedSelections);
     }
-  }, [nextRetainedSelections, retainedSelections]);
+    models.retain(new Set(nextRetainedSelections.map((entry) => entry.selection.key)));
+  }, [models, nextRetainedSelections, retainedSelections]);
 
   useEffect(() => {
     const expirationDelay = getNextWorkspaceDeckExpirationDelay({
@@ -271,17 +265,19 @@ function WorkspaceDeck() {
         style={[styles.deck, pair.paired && styles.pairedDeck]}
         onLayout={isNative ? undefined : pair.onLayout}
       >
-        {pair.orderEntries(renderedEntries).map(({ selection, active }) => {
+        {pair.orderEntries(renderedEntries).map(({ selection: workspace, active }) => {
           if (!isNative)
             return pair.renderEntry({
-              selection,
+              selection: workspace,
+              model: models.get(workspace),
               active,
               onUnmountInactive: unmountWorkspaceSelection,
             });
           return (
             <WorkspaceDeckEntry
-              key={getWorkspaceSelectionKey(selection)}
-              selection={selection}
+              key={workspace.key}
+              workspace={workspace}
+              model={models.get(workspace)}
               active={active}
               onUnmountInactive={unmountWorkspaceSelection}
             />
@@ -294,16 +290,18 @@ function WorkspaceDeck() {
 }
 
 function WorkspaceDeckEntry({
-  selection,
+  workspace,
+  model,
   active,
   onUnmountInactive,
 }: {
-  selection: ActiveWorkspaceSelection;
+  workspace: WorkspaceRef;
+  model: WorkspaceScreenModel;
   active: boolean;
-  onUnmountInactive: (selection: ActiveWorkspaceSelection) => void;
+  onUnmountInactive: (selection: WorkspaceRef) => void;
 }) {
-  const hasHydratedWorkspaces = useHasHydratedWorkspaces(selection.serverId);
-  const workspaceExists = useWorkspaceExists(selection.serverId, selection.workspaceId);
+  const hasHydratedWorkspaces = useHasHydratedWorkspaces(workspace.serverId);
+  const workspaceExists = useWorkspaceExists(workspace.serverId, workspace.workspaceId);
   const shouldKeepMounted = shouldKeepWorkspaceDeckEntryMounted({
     isActive: active,
     hasHydratedWorkspaces,
@@ -312,9 +310,14 @@ function WorkspaceDeckEntry({
 
   useEffect(() => {
     if (!shouldKeepMounted) {
-      onUnmountInactive(selection);
+      onUnmountInactive(workspace);
     }
-  }, [onUnmountInactive, selection, shouldKeepMounted]);
+  }, [onUnmountInactive, workspace, shouldKeepMounted]);
+
+  const workspaceScreen = useMemo(
+    () => <WorkspaceScreen workspace={workspace} model={model} isFocused={active} />,
+    [active, model, workspace],
+  );
 
   if (!shouldKeepMounted) {
     return null;
@@ -323,13 +326,9 @@ function WorkspaceDeckEntry({
   return (
     <RetainedPanel
       active={active}
-      testID={`workspace-deck-entry-${selection.serverId}:${selection.workspaceId}`}
+      testID={`workspace-deck-entry-${workspace.serverId}:${workspace.workspaceId}`}
     >
-      <WorkspaceScreen
-        serverId={selection.serverId}
-        workspaceId={selection.workspaceId}
-        isRouteFocused={active}
-      />
+      <ShellLayoutFreezeBoundary frozen={!active}>{workspaceScreen}</ShellLayoutFreezeBoundary>
     </RetainedPanel>
   );
 }

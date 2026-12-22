@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { tokenizeToLines } from "@/utils/highlight-cache";
+import { ensureHighlightEngineLoaded, tokenizeToLines } from "@/utils/highlight-cache";
 import { fenceLanguageToExtension } from "./highlighted-code-block";
 
 describe("fenceLanguageToExtension", () => {
@@ -31,7 +32,8 @@ describe("fenceLanguageToExtension", () => {
     expect(fenceLanguageToExtension(info)).toBe(expected);
   });
 
-  it("produces syntax tokens for every mapped fence alias", () => {
+  it("produces syntax tokens for every mapped fence alias", async () => {
+    await ensureHighlightEngineLoaded();
     const samples: Array<[string, string]> = [
       ["shell", 'export FOO="bar"'],
       ["ruby", 'def hi\n  "ok"\nend'],

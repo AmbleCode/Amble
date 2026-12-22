@@ -1,5 +1,6 @@
 import { router, usePathname } from "expo-router";
-import { CircleGauge, House } from "lucide-react-native";
+import CircleGauge from "lucide-react-native/icons/circle-gauge";
+import House from "lucide-react-native/icons/house";
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
@@ -19,7 +20,7 @@ import {
   type BuiltinSidebarNavItem,
   type PluginSidebarNavItem,
 } from "@/sidebar-nav/model";
-import { useVisibleSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
+import { useVisibleSidebarNavItems } from "@/sidebar-nav";
 import { usePanelStore } from "@/stores/panel-store";
 import { useOpenSidebarUsage, useSidebarUsageOpen, UsageSidebarRoot } from "@/usage/sidebar-item";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";

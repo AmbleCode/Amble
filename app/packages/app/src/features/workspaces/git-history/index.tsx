@@ -1,4 +1,4 @@
-import { History } from "lucide-react-native";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
 import { withUnistyles } from "react-native-unistyles";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

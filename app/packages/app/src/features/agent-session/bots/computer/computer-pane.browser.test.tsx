@@ -63,7 +63,6 @@ const translate = vi.hoisted(() => ({
   t: (key: string, params?: Record<string, unknown>) => key + JSON.stringify(params ?? {}),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => translate }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {

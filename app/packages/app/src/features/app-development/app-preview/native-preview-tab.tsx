@@ -1,4 +1,4 @@
-import { MonitorPlay } from "lucide-react-native";
+import MonitorPlay from "lucide-react-native/icons/monitor-play";
 import { useCallback } from "react";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import {

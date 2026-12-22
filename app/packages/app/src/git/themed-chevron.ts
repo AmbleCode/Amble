@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { ChevronRight, RefreshCw } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";

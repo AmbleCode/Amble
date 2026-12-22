@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { CompactModelSheet } from "@/composer/agent-controls/model-sheet";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { buildSelectableProviderSelectorProviders } from "@/provider-selection/provider-selection";
 import { darkTheme } from "@/styles/theme";
 import { toolbarGlyphsFor } from "@/components/ui/control-geometry";
@@ -269,9 +269,9 @@ async function mount(width: number, props: HarnessProps) {
       <GestureHandlerRootView style={FRAME_STYLE}>
         <BottomSheetModalProvider>
           <QueryClientProvider client={client}>
-            <KeyboardActionDispatcherProvider>
+            <CoreRegistriesProvider>
               <Harness {...props} />
-            </KeyboardActionDispatcherProvider>
+            </CoreRegistriesProvider>
           </QueryClientProvider>
         </BottomSheetModalProvider>
       </GestureHandlerRootView>,

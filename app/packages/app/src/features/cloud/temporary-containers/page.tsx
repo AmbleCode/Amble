@@ -4,7 +4,8 @@ import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Container as ContainerIcon, RotateCw } from "lucide-react-native";
+import ContainerIcon from "lucide-react-native/icons/container";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
 import type {
   ContainerAction,
   TemporaryContainerStatus,

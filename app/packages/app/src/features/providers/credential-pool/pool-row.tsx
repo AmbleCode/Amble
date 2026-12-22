@@ -2,7 +2,10 @@ import { memo, useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check, Clock, MoreHorizontal, TriangleAlert } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Clock from "lucide-react-native/icons/clock";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import type { PoolConnectionSummary, PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
 import { Button } from "@/components/ui/button";
 import {

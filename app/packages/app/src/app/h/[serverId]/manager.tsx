@@ -2,11 +2,11 @@ import { Redirect, useLocalSearchParams } from "expo-router";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
 import { MANAGER_ENABLED } from "@/features/manager-suite/manager/availability";
 import { ManagerPage } from "@/features/manager-suite/manager/page/index";
-import { WorkspaceScreen } from "@/screens/workspace/workspace-screen";
+import { ManagedWorkspaceScreen } from "@/screens/workspace/workspace-screen";
 import { buildHostRootRoute } from "@/utils/host-routes";
 
 function renderWorkspace(host: string, workspaceId: string) {
-  return <WorkspaceScreen serverId={host} workspaceId={workspaceId} managerPresentation />;
+  return <ManagedWorkspaceScreen serverId={host} workspaceId={workspaceId} />;
 }
 
 export default function ManagerRoute() {

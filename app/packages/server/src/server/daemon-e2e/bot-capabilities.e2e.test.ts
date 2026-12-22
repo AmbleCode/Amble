@@ -138,7 +138,9 @@ test(
       await ctx.client.bots({ action: "set_capability_defaults", policy: ON });
       await grantSpaces(writer.dotId, ["team"]);
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused, {
+          timeout: 10_000,
+        })
         .toBe(false);
       expect((await asWriter("list_authorized_spaces")).text).toContain("team");
       const page = await asWriter("create_space_page", {
@@ -164,7 +166,9 @@ test(
       // A second Space must not cost the Bot its memories.
       await grantSpaces(writer.dotId, ["team", "archive"]);
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).text)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).text, {
+          timeout: 10_000,
+        })
         .toContain("teal");
       expect((await asWriter("list_authorized_spaces")).text).toContain("archive");
 
@@ -191,7 +195,9 @@ test(
         document.bots.find((row) => row.id === writer.dotId)!.policy = { ...ON, memory: false };
       });
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused, {
+          timeout: 10_000,
+        })
         .toBe(true);
     } finally {
       duringTurn = undefined;

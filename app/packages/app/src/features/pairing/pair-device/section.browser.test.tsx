@@ -13,7 +13,6 @@ vi.mock("expo-sharing", () => ({
   isAvailableAsync: vi.fn(async () => false),
   shareAsync: vi.fn(),
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 const iconUri =
   "data:image/svg+xml;base64," +
   btoa(

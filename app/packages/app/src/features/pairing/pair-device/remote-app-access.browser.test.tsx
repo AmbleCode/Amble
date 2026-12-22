@@ -75,7 +75,6 @@ vi.mock("./share-app", () => ({
   useShareAppSheet: () => ({ canShare: true, openSheet: () => undefined, sheet: null }),
 }));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");

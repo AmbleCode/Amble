@@ -21,7 +21,6 @@ const fixture = vi.hoisted(() => ({
   transfer: vi.fn(),
 }));
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("./upload-audio-player", () => ({ UploadAudioPlayer: () => null }));
 vi.mock("@/components/markdown/renderer", () => ({ MarkdownRenderer: () => null }));
 vi.mock("@/runtime/host-runtime", async () => ({

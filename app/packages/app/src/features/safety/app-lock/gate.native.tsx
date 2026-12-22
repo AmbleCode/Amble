@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AppState, BackHandler, Modal, Platform, View } from "react-native";
-import { LockKeyhole } from "lucide-react-native";
+import LockKeyhole from "lucide-react-native/icons/lock-keyhole";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useTranslation } from "react-i18next";
 import { FullWindowOverlay } from "react-native-screens";

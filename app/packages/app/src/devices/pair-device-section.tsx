@@ -5,7 +5,11 @@ import * as Clipboard from "expo-clipboard";
 import * as QRCode from "qrcode";
 import { SvgXml } from "react-native-svg";
 import { useMutation } from "@tanstack/react-query";
-import { Check, Copy, Network, RotateCw, ShieldCheck } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Copy from "lucide-react-native/icons/copy";
+import Network from "lucide-react-native/icons/network";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/alert";
@@ -19,10 +23,8 @@ import { SELF_HOSTED_REMOTE_DOCS_URL } from "@/features/remote-desktop/remote-vi
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore, type DaemonServerInfo } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
-import {
-  EditingTextInput as TextInput,
-  type EditingTextInputHandle,
-} from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 
 const RELAY_DOCS_URL = "https://www.amblecode.com/docs/security.html";
 export const CONNECTIVITY_DOCS_URL = "https://www.amblecode.com/docs/connectivity.html";
@@ -300,16 +302,16 @@ function PairingOffer(props: PairDeviceBodyProps & { offer: { url: string } }) {
         <PairingQr svg={props.qrSvg} isError={props.qrError} />
       </View>
       <View style={styles.linkRow}>
-        <View style={styles.inputWrapper}>
-          <TextInput
-            ref={inputRef}
-            style={styles.linkInput}
-            initialValue={props.offer.url}
-            readOnly
-            selectTextOnFocus
-            accessibilityLabel={t("pairing.link.label")}
-          />
-        </View>
+        <FormTextInput
+          ref={inputRef}
+          frameStyle={styles.linkFrame}
+          inputStyle={styles.linkInput}
+          initialValue={props.offer.url}
+          readOnly
+          monospace
+          selectTextOnFocus
+          accessibilityLabel={t("pairing.link.label")}
+        />
         <Button variant="outline" leftIcon={props.copied ? Check : Copy} onPress={props.onCopy}>
           {props.copied ? t("pairing.device.copied") : t("pairing.device.copy")}
         </Button>
@@ -450,22 +452,14 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
   },
-  inputWrapper: {
+  linkFrame: {
     flex: 1,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    overflow: "hidden",
+    minWidth: 0,
   },
   linkInput: {
     color: theme.colors.foregroundMuted,
-    fontFamily: theme.fontFamily.mono,
     fontSize: theme.fontSize.sm,
-    paddingVertical: theme.spacing[2],
-    paddingHorizontal: theme.spacing[3],
-    outlineStyle: "none",
-  } as object,
+  },
   hint: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,

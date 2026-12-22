@@ -6,7 +6,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { View } from "react-native";
-import { FileText } from "lucide-react-native";
+import FileText from "lucide-react-native/icons/file-text";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -18,10 +18,6 @@ import {
 import { AttachmentLabel, AttachmentPill } from "@/components/attachment-pill";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { FileFreshnessPanel } from "./panel";
-
-// Test-only adapter: lucide-react-native renders through react-native-svg, which this browser
-// harness does not draw. lucide-react ships the same icon definitions as web SVG.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 const themeState = vi.hoisted(() => ({ dark: false, uiBaseFontSize: 0 }));
 vi.mock("react-native-unistyles", async () => {

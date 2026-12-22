@@ -1,7 +1,7 @@
 // New Bot in Amble's new layout: the shared form's look, name, what it does, instructions and
 // computer, with Amble's Bot templates to fill in the starting fields. A template grants nothing;
 // it only writes the same fields the person can edit before Create.
-import { Check } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

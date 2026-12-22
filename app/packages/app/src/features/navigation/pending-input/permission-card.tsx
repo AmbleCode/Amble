@@ -6,7 +6,10 @@ import { View, Text, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { Check, X } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import X from "lucide-react-native/icons/x";
+import { createAssistantImageOccurrenceKey } from "@/assistant-image/acquisition-cache";
+import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-context";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { PlanCard } from "@/components/plan-card";
@@ -52,6 +55,16 @@ function useCardArmed({ serverId, permission, place }: PermissionRequestCardProp
 }
 
 export function PermissionRequestCard(props: PermissionRequestCardProps) {
+  const { agentId, request } = props.permission;
+  const occurrenceContext = useMemo(
+    () => ({
+      occurrenceKey: createAssistantImageOccurrenceKey({
+        agentId,
+        itemId: `permission:${request.id}`,
+      }),
+    }),
+    [agentId, request.id],
+  );
   if (parseCheckoutVaultPrompt(props.permission.request)) {
     return (
       <CheckoutVaultRequestCard
@@ -85,10 +98,12 @@ export function PermissionRequestCard(props: PermissionRequestCardProps) {
     );
   }
   return (
-    <PermissionRequestCardContent
-      key={pendingInputIdentity(props.serverId, props.permission)}
-      {...props}
-    />
+    <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
+      <PermissionRequestCardContent
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    </MarkdownOccurrenceContext.Provider>
   );
 }
 

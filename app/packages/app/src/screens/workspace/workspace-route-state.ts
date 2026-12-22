@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
 import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import type { WorkspaceRecoveryModel } from "@/workspace-recovery/model";
@@ -10,12 +11,14 @@ export type WorkspaceRouteState =
       hostName: string;
       connectionStatus: Exclude<HostRuntimeConnectionStatus, "online">;
       lastError: string | null;
+      helloRejection: DaemonHelloRejection | null;
     }
   | {
       kind: "unreachable";
       hostName: string;
       connectionStatus: Extract<HostRuntimeConnectionStatus, "offline" | "error">;
       lastError: string | null;
+      helloRejection: DaemonHelloRejection | null;
     }
   | { kind: "loading"; hostName: string; waitingFor: WorkspaceLoadingSource }
   | { kind: "missing"; hostName: string }
@@ -38,6 +41,7 @@ export function resolveWorkspaceRouteState(input: {
   hostName: string;
   connectionStatus: HostRuntimeConnectionStatus;
   lastError: string | null;
+  helloRejection?: DaemonHelloRejection | null;
   workspace: WorkspaceDescriptor | null;
   hasHydratedWorkspaces: boolean;
   /** The host's cached directory has been read, so a workspace it holds is in the store. */
@@ -45,10 +49,13 @@ export function resolveWorkspaceRouteState(input: {
   recovery: WorkspaceRecoveryModel;
   /** A by-id host lookup for the absent workspace is still in flight. */
   isLookingUpWorkspace?: boolean;
+  /** The host has not yet said whether it holds this workspace archived. */
+  isLookingUpArchive: boolean;
 }): WorkspaceRouteState {
+  const helloRejection = input.helloRejection ?? null;
   if (input.workspace) {
     if (input.connectionStatus === "online") {
-      if (input.recovery.kind === "recoverable" && input.recovery.phase === "restoring") {
+      if (input.recovery.kind === "recoverable" && input.recovery.phase === "unarchiving") {
         return { kind: "archived", hostName: input.hostName, recovery: input.recovery };
       }
       return { kind: "ready" };
@@ -59,6 +66,7 @@ export function resolveWorkspaceRouteState(input: {
       hostName: input.hostName,
       connectionStatus: input.connectionStatus,
       lastError: input.lastError,
+      helloRejection,
     };
   }
 
@@ -77,6 +85,7 @@ export function resolveWorkspaceRouteState(input: {
       hostName: input.hostName,
       connectionStatus: input.connectionStatus,
       lastError: input.lastError,
+      helloRejection,
     };
   }
 
@@ -84,7 +93,7 @@ export function resolveWorkspaceRouteState(input: {
     return { kind: "loading", hostName: input.hostName, waitingFor: "workspace" };
   }
   if (input.recovery.kind === "idle") {
-    if (input.isLookingUpWorkspace) {
+    if (input.isLookingUpWorkspace || input.isLookingUpArchive) {
       return { kind: "loading", hostName: input.hostName, waitingFor: "workspace" };
     }
     return { kind: "missing", hostName: input.hostName };
@@ -107,7 +116,7 @@ export function resolveWorkspaceRouteState(input: {
       return {
         kind: "recoveryUnavailable",
         hostName: input.hostName,
-        message: "Update Amble to recover this workspace.",
+        message: "Update Amble to unarchive this workspace.",
       };
     case "inspectionFailed":
       return {

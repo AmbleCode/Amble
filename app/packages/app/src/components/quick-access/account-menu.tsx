@@ -1,5 +1,5 @@
 import { router, usePathname } from "expo-router";
-import { UserRound } from "lucide-react-native";
+import UserRound from "lucide-react-native/icons/user-round";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -27,9 +27,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { isWeb } from "@/constants/platform";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { useImportSession } from "@/hooks/use-import-session";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
-import { useSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
+import { useSidebarNavItems } from "@/sidebar-nav";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import type { Theme } from "@/styles/theme";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
@@ -111,7 +111,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   const { items } = useSidebarNavItems("header");
   const sharedApps = useSharedAppsNavState();
   const activity = useActivityCounts();
-  const settingsKeys = useShortcutKeys("toggle-settings");
+  const settingsKeys = useShortcutKeys("paseo/settings.toggle");
   const { open: openImportSession, sheet: importSessionSheet } = useImportSession();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);

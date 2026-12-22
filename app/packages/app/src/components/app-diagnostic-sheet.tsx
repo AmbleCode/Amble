@@ -2,7 +2,9 @@
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
-import { Copy, RotateCw, WandSparkles } from "lucide-react-native";
+import Copy from "lucide-react-native/icons/copy";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 
@@ -239,6 +241,7 @@ export function AppDiagnosticSheet({
       visible={visible}
       onClose={onClose}
       snapPoints={SNAP_POINTS}
+      desktopHeight="auto"
       scrollable={false}
       testID="app-diagnostic-sheet"
     >

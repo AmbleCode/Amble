@@ -15,7 +15,6 @@ import { useBotsRosterPreferences } from "./roster-preferences";
 
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const names = [

@@ -3,6 +3,7 @@ import { useCallback, useState, type ReactElement } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ScheduleRow, type ScheduleRowPending } from "@/components/schedules/schedule-row";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useScheduleMutations } from "@/hooks/use-schedule-mutations";
 import type { AggregatedSchedule } from "@/hooks/use-schedules";
 import type { ScheduleDerivedState } from "@/schedules/schedule-derivation";
@@ -36,15 +37,22 @@ interface SchedulesTableProps {
  * a destructive confirm) and delegate editing upward.
  */
 export function SchedulesTable({ rows, onEditSchedule }: SchedulesTableProps): ReactElement {
+  const isCompact = useIsCompactFormFactor();
   return (
-    <View style={styles.listContent} testID="schedules-table">
-      {rows.map((row) => (
-        <SchedulesTableRow
-          key={`${row.schedule.serverId}:${row.schedule.id}`}
-          row={row}
-          onEditSchedule={onEditSchedule}
-        />
-      ))}
+    <View
+      style={isCompact ? styles.listContentCompact : styles.listContentWide}
+      testID="schedules-table"
+    >
+      <View style={settingsStyles.card}>
+        {rows.map((row, index) => (
+          <SchedulesTableRow
+            key={`${row.schedule.serverId}:${row.schedule.id}`}
+            row={row}
+            isFirst={index === 0}
+            onEditSchedule={onEditSchedule}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -60,9 +68,11 @@ const NO_PENDING: ScheduleRowPending = {};
 
 function SchedulesTableRow({
   row,
+  isFirst,
   onEditSchedule,
 }: {
   row: ScheduleRowView;
+  isFirst: boolean;
   onEditSchedule: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
   const { schedule } = row;
@@ -136,12 +146,17 @@ function SchedulesTableRow({
       onResume={handleResume}
       onRunNow={handleRunNow}
       onDelete={handleDelete}
+      isFirst={isFirst}
     />
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  listContent: {
-    gap: theme.spacing[2],
+  // Full-width list padding matching the History screen.
+  listContentCompact: {
+    paddingHorizontal: theme.spacing[3],
+  },
+  listContentWide: {
+    paddingHorizontal: theme.spacing[6],
   },
 }));

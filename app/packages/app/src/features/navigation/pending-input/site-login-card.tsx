@@ -2,10 +2,10 @@ import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { X } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { Theme } from "@/styles/theme";
 import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
 import {
@@ -76,7 +76,7 @@ export function SiteLoginCredentialsCard({
           <ThemedXIcon size={16} uniProps={mutedIcon} />
         </Pressable>
       </View>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel={t("siteLogin.username", { defaultValue: "Email or username" })}
         testID="site-login-username"
         placeholder={t("siteLogin.username", { defaultValue: "Email or username" })}
@@ -89,7 +89,7 @@ export function SiteLoginCredentialsCard({
         editable={!disabled}
         style={styles.input}
       />
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel={t("siteLogin.password", { defaultValue: "Password" })}
         testID="site-login-password"
         placeholder={t("siteLogin.password", { defaultValue: "Password" })}
@@ -172,7 +172,7 @@ export function SiteLoginRememberCard({
           </Text>
         </View>
       </View>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel={t("siteLogin.totpLabel", {
           defaultValue: "Authenticator setup key (optional)",
         })}

@@ -71,27 +71,6 @@ vi.mock("@/components/provider-icons", () => ({
   useProviderIcons: () => () => () => null,
 }));
 
-vi.mock("lucide-react-native", () => {
-  const icon = (name: string) => {
-    const Icon = () => React.createElement("span", { "data-icon": name });
-    Icon.displayName = name;
-    return Icon;
-  };
-  // The sheet now reaches shared chrome (source tabs, stores) that import further icons.
-  const cache = new Map<string, ReturnType<typeof icon>>();
-  return new Proxy(
-    {},
-    {
-      has: () => true,
-      get: (_target, name) => {
-        if (typeof name !== "string" || name === "then") return undefined;
-        if (!cache.has(name)) cache.set(name, icon(name));
-        return cache.get(name);
-      },
-    },
-  );
-});
-
 // The source switcher and its panels have their own tests; keep this sheet's tests on the list.
 const switcherProps = vi.hoisted(() => ({
   current: null as null | {

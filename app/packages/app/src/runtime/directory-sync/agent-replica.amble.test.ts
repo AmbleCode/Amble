@@ -59,6 +59,7 @@ function open(serverId: string) {
   const replica = new AgentDirectoryReplica(
     serverId,
     (mutations) => commits.push([...mutations]),
+    undefined,
     (agentId) => stopped.push(agentId),
   );
   return { replica, commits, stopped };

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -87,6 +88,19 @@ describe("filterAndRankComboboxOptions", () => {
 
   it("returns empty when nothing matches", () => {
     expect(filterAndRankComboboxOptions(options, "zzz")).toEqual([]);
+  });
+
+  it("keeps a pinned option above better matches, and drops it when it does not match", () => {
+    const items = [
+      { id: "no-project", label: "No project", pinned: true },
+      { id: "projector", label: "projector" },
+      { id: "api", label: "api" },
+    ];
+    expect(filterAndRankComboboxOptions(items, "proj").map((o) => o.id)).toEqual([
+      "no-project",
+      "projector",
+    ]);
+    expect(filterAndRankComboboxOptions(items, "api").map((o) => o.id)).toEqual(["api"]);
   });
 
   it("ranks word-boundary matches above mid-word substring matches", () => {

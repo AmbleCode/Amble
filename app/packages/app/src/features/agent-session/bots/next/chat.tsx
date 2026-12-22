@@ -4,14 +4,12 @@
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
-import {
-  ArrowLeft,
-  Ellipsis,
-  FolderOpen,
-  MonitorPlay,
-  PanelRight,
-  Plus,
-} from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import MonitorPlay from "lucide-react-native/icons/monitor-play";
+import PanelRight from "lucide-react-native/icons/panel-right";
+import Plus from "lucide-react-native/icons/plus";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
   useCallback,

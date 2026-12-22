@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Test-only entry: the production recovery boundary and Expo router with failing routes.
 import "../../src/styles/unistyles";
 // oxlint-disable-next-line import/no-unassigned-import -- Match the Metro web entry runtime.
@@ -42,7 +43,7 @@ const screens = {
   "./_layout.tsx": { default: Layout },
   "./index.tsx": { default: Startup },
   "./broken.tsx": { default: BrokenWorkspace },
-  "./open-project.tsx": { default: Picker },
+  "./new.tsx": { default: Picker },
   "./healthy.tsx": { default: HealthyWorkspace },
 };
 const context: ComponentProps<typeof RootRouter>["context"] = Object.assign(

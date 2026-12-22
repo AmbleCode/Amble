@@ -3,6 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { it, expect, vi } from "vitest";
 import { page } from "vitest/browser";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { SettingsSelect } from "./index";
 
 function canClick(element: Element): boolean {
@@ -26,12 +27,14 @@ it("lets users scroll to the last settings option and select it", async ({ onTes
   const onValueChange = vi.fn();
   act(() =>
     root.render(
-      <SettingsSelect
-        label="Listening language"
-        value="0"
-        options={options}
-        onValueChange={onValueChange}
-      />,
+      <CoreRegistriesProvider>
+        <SettingsSelect
+          label="Listening language"
+          value="0"
+          options={options}
+          onValueChange={onValueChange}
+        />
+      </CoreRegistriesProvider>,
     ),
   );
   await page.getByRole("button", { name: "Listening language: Language 1" }).click();

@@ -4,15 +4,13 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { withUnistyles } from "react-native-unistyles";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  FileText,
-  MessageCircle,
-  MoreHorizontal,
-  PanelLeft,
-  Plus,
-} from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import FileText from "lucide-react-native/icons/file-text";
+import MessageCircle from "lucide-react-native/icons/message-circle";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import PanelLeft from "lucide-react-native/icons/panel-left";
+import Plus from "lucide-react-native/icons/plus";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -20,7 +18,6 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { EditingTextInput } from "@/components/ui/text-input";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -1100,7 +1097,8 @@ export function PageDocument({ page, data, actions, compact, active = true }: Pa
                 onChange={handlers.parent}
               />
             )}
-            <EditingTextInput
+            <FormTextInput
+              appearance="flush"
               accessibilityLabel={t("Page title")}
               initialValue={page.title}
               maxLength={160}

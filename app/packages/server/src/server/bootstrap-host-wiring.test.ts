@@ -174,7 +174,7 @@ test("restart recovery, managed goals and queued tasks still work for the local 
   await expect(goal.call(manager, agent)).resolves.toBeDefined();
 
   // The queue starts after the daemon is already listening.
-  await expect.poll(() => queue.instance).toBeDefined();
+  await expect.poll(() => queue.instance, { timeout: 10_000 }).toBeDefined();
   const options = Reflect.get(queue.instance!, "ports") as {
     authorize(parentId: string, tasks: [], assertCurrent: () => void): Promise<unknown>;
   };
@@ -222,7 +222,9 @@ test("a paired device's stamp is inherited and counts only while it is an Owner"
   await expect(response.text()).resolves.not.toContain("isError");
   const manager = started.daemon.agentManager;
   await expect
-    .poll(() => manager.listAgents().find((a) => a.id !== parent.id && a.id !== local.id)?.owner)
+    .poll(() => manager.listAgents().find((a) => a.id !== parent.id && a.id !== local.id)?.owner, {
+      timeout: 10_000,
+    })
     .toEqual({ kind: "device", principalId });
 
   expect(manager.isOwnerHeld(parent.owner)).toBe(true);

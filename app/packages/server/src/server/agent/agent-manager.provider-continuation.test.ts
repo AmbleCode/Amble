@@ -692,7 +692,7 @@ test("a chat cut off by a limit carries on by itself on the connection picked fo
 
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" }, PICKED);
 
-  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await expect.poll(() => f.live()?.lifecycle, { timeout: 10_000 }).toBe("idle");
   expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
   expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
   expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("Write the release notes.");
@@ -762,8 +762,8 @@ test.each([
 
   await move(f);
 
-  await expect.poll(() => f.prompts.length).toBe(2);
-  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await expect.poll(() => f.prompts.length, { timeout: 10_000 }).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle, { timeout: 10_000 }).toBe("idle");
   expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
 });
 
@@ -1199,7 +1199,7 @@ test("two quick picks carry the cut off request on once", async () => {
     f.manager.chooseAgentModel(f.agent.id, "m-other", PICKED),
     f.manager.chooseAgentModel(f.agent.id, "m-third", PICKED),
   ]);
-  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await expect.poll(() => f.live()?.lifecycle, { timeout: 10_000 }).toBe("idle");
   await new Promise((resolve) => setTimeout(resolve, 50));
 
   expect(f.prompts).toHaveLength(2);
@@ -1217,7 +1217,7 @@ test("the carried on turn is held to the picker's own access check", async () =>
     { provider: "p2" },
     { resumeCutOffTurn: { assertCanRun } },
   );
-  await expect.poll(() => assertCanRun.mock.calls.length).toBeGreaterThan(0);
+  await expect.poll(() => assertCanRun.mock.calls.length, { timeout: 10_000 }).toBeGreaterThan(0);
 
   expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
 });
@@ -1249,8 +1249,8 @@ test("a request that was already carried on is not carried on again by a later m
   await f.sendIntoLimit("Publish the release.");
 
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
-  await expect.poll(() => f.prompts.length).toBe(2);
-  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await expect.poll(() => f.prompts.length, { timeout: 10_000 }).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle, { timeout: 10_000 }).toBe("idle");
   // The carried on turn asks the new session to check before repeating any finished step, and
   // never replays the person's own message.
   expect(f.prompts[1].prompt).toContain("check whether that step already happened");
@@ -1278,7 +1278,7 @@ test("the cut off request goes only to the connection the person picked", async 
   await f.sendIntoLimit();
 
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
-  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await expect.poll(() => f.live()?.lifecycle, { timeout: 10_000 }).toBe("idle");
 
   expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);

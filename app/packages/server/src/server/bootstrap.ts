@@ -342,7 +342,7 @@ import type { PluginRegistries } from "@getpaseo/protocol/plugin-registry";
 import { describeHookWorkspace } from "./plugins/lifecycle/index.js";
 import express from "express";
 import { createServer as createHTTPServer, type IncomingMessage, type ServerResponse } from "http";
-import { constants, existsSync, unlinkSync } from "fs";
+import { constants } from "fs";
 import { mkdir, open, rm, stat } from "fs/promises";
 import { openDownloadFile, downloadFileRevision } from "./file-explorer/service.js";
 import { HttpResourceBudget } from "./http-resource-budget.js";
@@ -6029,8 +6029,8 @@ async function assemblePaseoDaemon({
         httpServer.close(() => resolve());
       });
       // Clean up socket files
-      if (listenTarget.type === "socket" && existsSync(listenTarget.path)) {
-        unlinkSync(listenTarget.path);
+      if (listenTarget.type === "socket") {
+        await rm(listenTarget.path, { force: true });
       }
       await ownerListener?.close();
       ownerListener = null;

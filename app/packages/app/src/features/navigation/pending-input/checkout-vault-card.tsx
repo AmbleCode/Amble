@@ -6,7 +6,7 @@ import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
 import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Switch } from "@/components/ui/switch";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import {
   buildCheckoutDismiss,
   buildNewAddressResponse,
@@ -116,7 +116,7 @@ function CardForm({
         </View>
       ) : null}
       {saved ? (
-        <EditingTextInput
+        <FormTextInput
           accessibilityLabel={t("checkoutVault.cvv", { defaultValue: "Security code (CVV)" })}
           testID="checkout-card-cvv"
           placeholder={t("checkoutVault.cvv", { defaultValue: "Security code (CVV)" })}
@@ -130,7 +130,7 @@ function CardForm({
         />
       ) : (
         <>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.cardNumber", { defaultValue: "Card number" })}
             testID="checkout-card-number"
             placeholder={t("checkoutVault.cardNumber", { defaultValue: "Card number" })}
@@ -141,7 +141,7 @@ function CardForm({
             editable={!disabled}
             style={styles.input}
           />
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.cardHolder", { defaultValue: "Name on card" })}
             testID="checkout-card-holder"
             placeholder={t("checkoutVault.cardHolder", { defaultValue: "Name on card" })}
@@ -153,7 +153,7 @@ function CardForm({
             style={styles.input}
           />
           <View style={styles.row}>
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.expMonth", {
                 defaultValue: "Expiry month (MM)",
               })}
@@ -166,7 +166,7 @@ function CardForm({
               editable={!disabled}
               style={[styles.input, styles.rowInput]}
             />
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.expYear", {
                 defaultValue: "Expiry year (YYYY)",
               })}
@@ -179,7 +179,7 @@ function CardForm({
               editable={!disabled}
               style={[styles.input, styles.rowInput]}
             />
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.cvv", { defaultValue: "Security code (CVV)" })}
               testID="checkout-card-cvv"
               placeholder={t("checkoutVault.cvv", { defaultValue: "CVV" })}
@@ -192,7 +192,7 @@ function CardForm({
               style={[styles.input, styles.rowInput]}
             />
           </View>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.cardLabel", { defaultValue: "Label (optional)" })}
             testID="checkout-card-label"
             placeholder={t("checkoutVault.cardLabel", { defaultValue: "Label (optional)" })}
@@ -313,7 +313,7 @@ function AddressForm({
       ) : null}
       {saved ? null : (
         <>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.addressName", { defaultValue: "Full name" })}
             testID="checkout-address-name"
             placeholder={t("checkoutVault.addressName", { defaultValue: "Full name" })}
@@ -323,7 +323,7 @@ function AddressForm({
             editable={!disabled}
             style={styles.input}
           />
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.addressLine1", { defaultValue: "Address line 1" })}
             testID="checkout-address-line1"
             placeholder={t("checkoutVault.addressLine1", { defaultValue: "Address line 1" })}
@@ -333,7 +333,7 @@ function AddressForm({
             editable={!disabled}
             style={styles.input}
           />
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.addressLine2", {
               defaultValue: "Address line 2 (optional)",
             })}
@@ -348,7 +348,7 @@ function AddressForm({
             style={styles.input}
           />
           <View style={styles.row}>
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.addressCity", { defaultValue: "City" })}
               testID="checkout-address-city"
               placeholder={t("checkoutVault.addressCity", { defaultValue: "City" })}
@@ -358,7 +358,7 @@ function AddressForm({
               editable={!disabled}
               style={[styles.input, styles.rowInput]}
             />
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.addressRegion", {
                 defaultValue: "State / Province (optional)",
               })}
@@ -372,7 +372,7 @@ function AddressForm({
             />
           </View>
           <View style={styles.row}>
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.addressPostal", { defaultValue: "Postal code" })}
               testID="checkout-address-postal"
               placeholder={t("checkoutVault.addressPostal", { defaultValue: "Postal code" })}
@@ -382,7 +382,7 @@ function AddressForm({
               editable={!disabled}
               style={[styles.input, styles.rowInput]}
             />
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel={t("checkoutVault.addressCountry", { defaultValue: "Country" })}
               testID="checkout-address-country"
               placeholder={t("checkoutVault.addressCountry", { defaultValue: "Country" })}
@@ -393,7 +393,7 @@ function AddressForm({
               style={[styles.input, styles.rowInput]}
             />
           </View>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.addressPhone", {
               defaultValue: "Phone (optional)",
             })}
@@ -405,7 +405,7 @@ function AddressForm({
             editable={!disabled}
             style={styles.input}
           />
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("checkoutVault.addressLabel", {
               defaultValue: "Label (optional)",
             })}

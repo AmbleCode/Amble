@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   createRequireBearerMiddleware,
@@ -21,6 +20,7 @@ import {
   readLocalCredentialForTarget,
   writeLocalCredential,
 } from "./local-credential.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const CAPABILITY_TOKEN = "daemon-capability-root";
 const CORRECT_PASSWORD_HASH = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
@@ -352,7 +352,7 @@ describe("hello admission", () => {
   });
 
   test("accepts a password and current local credential, but rejects old and wrong credentials", async () => {
-    const home = await mkdtemp(join(tmpdir(), "paseo-local-auth-"));
+    const home = await createTempDir("paseo-local-auth-");
     try {
       const first = await writeLocalCredential(home);
       const second = await writeLocalCredential(home);
@@ -390,12 +390,12 @@ describe("hello admission", () => {
       });
     } finally {
       await deleteLocalCredential(home);
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 
   test("writes a private rotating credential and reads it only for the matching target", async () => {
-    const home = await mkdtemp(join(tmpdir(), "paseo-local-file-"));
+    const home = await createTempDir("paseo-local-file-");
     try {
       await writeFile(join(home, "paseo.pid"), JSON.stringify({ listen: "127.0.0.1:6767" }));
       const first = await writeLocalCredential(home);
@@ -410,7 +410,7 @@ describe("hello admission", () => {
       await deleteLocalCredential(home);
       expect(readLocalCredentialForTarget(home, "localhost:6767")).toBeNull();
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 });

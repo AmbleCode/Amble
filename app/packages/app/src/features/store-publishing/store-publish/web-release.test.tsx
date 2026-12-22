@@ -44,11 +44,6 @@ vi.mock("react-native-svg", () => {
     Path: (props: React.SVGProps<SVGPathElement>) => React.createElement("path", props),
   };
 });
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("lucide-react-native")>();
-  const Check = () => React.createElement("span", { "data-testid": "icon-check" });
-  return { ...actual, Check };
-});
 // A flat menu: the selector's items are always present, so tests can pick a provider directly.
 vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -409,10 +404,10 @@ test("deploys only after acknowledgement and shows the URL", async () => {
   expect(run.disabled).toBe(true);
   // Scope the check to the notice: setup steps draw their own done markers.
   const ack = view.getByTestId("store-publish-web-ack");
-  expect(within(ack).queryAllByTestId("icon-check")).toHaveLength(0);
+  expect(ack.querySelectorAll('[data-icon="Check"]')).toHaveLength(0);
   fireEvent.click(ack);
   await waitFor(() => expect(run.disabled).toBe(false));
-  expect(within(ack).getAllByTestId("icon-check").length).toBeGreaterThan(0);
+  expect(ack.querySelectorAll('[data-icon="Check"]').length).toBeGreaterThan(0);
   fireEvent.click(run);
   await waitFor(() =>
     expect(state.client.runWebRelease).toHaveBeenCalledWith({ cwd: "/proj", provider: "vercel" }),

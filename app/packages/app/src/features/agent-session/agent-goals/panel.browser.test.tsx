@@ -82,11 +82,6 @@ const fixture = vi.hoisted(() => ({
   width: 1280,
   send: vi.fn(async (): Promise<void> => undefined),
 }));
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const { ChevronDown, ChevronUp, Pause, Play, Trash2 } = await import("lucide-react");
-  return { ...original, ChevronDown, ChevronUp, Pause, Play, Trash2 };
-});
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({ sendAgentMessage: fixture.send }),
@@ -216,7 +211,7 @@ vi.mock("@/panels/draft-panel-descriptor", async (importOriginal) => ({
 vi.mock("@/composer/workspace-diff-stat", () => ({ useWorkspaceHasDiffStat: () => false }));
 vi.mock("@/composer/diff-stat-pill", () => ({ WorkspaceDiffStatPill: () => null }));
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
-  renderSentFileAttachment: () => null,
+  useSentUploadViewer: () => ({ open: () => {}, sheet: null }),
   useAgentArtifactsAvailable: () => false,
   AgentArtifactsPill: () => null,
   AgentArtifactPreview: () => null,

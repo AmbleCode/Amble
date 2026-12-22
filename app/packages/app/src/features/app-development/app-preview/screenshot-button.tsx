@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Text } from "react-native";
-import { Camera } from "lucide-react-native";
+import Camera from "lucide-react-native/icons/camera";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

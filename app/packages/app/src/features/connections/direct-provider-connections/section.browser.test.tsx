@@ -7,7 +7,6 @@ import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 // The native asset registry is unavailable in Vite; shipped SVG marks remain real.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: (uri: string) => ({ uri }) } }));
 // Replace only the native SVG hosts, so the shipped provider paths are drawn and photographed.

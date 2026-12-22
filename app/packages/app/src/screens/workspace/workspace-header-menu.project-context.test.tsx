@@ -26,17 +26,6 @@ vi.mock("react-native-unistyles", () => ({
   StyleSheet: { create: () => ({}) },
   withUnistyles: () => () => null,
 }));
-vi.mock("lucide-react-native", () => ({
-  Archive: () => null,
-  Copy: () => null,
-  Ellipsis: () => null,
-  Globe: () => null,
-  Hammer: () => null,
-  Import: () => null,
-  MonitorPlay: () => null,
-  PackageSearch: () => null,
-  Settings: () => null,
-}));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => {} }) }));
 vi.mock("@/features/navigation/product-navigation", () => ({
@@ -83,8 +72,7 @@ afterEach(cleanup);
 it("offers Review result and no Project context, Workspace tools or Publish entry", () => {
   const noop = () => {};
   const props = {
-    normalizedServerId: "host",
-    normalizedWorkspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
     currentBranchName: null,
     showWorkspaceSetup: false,
     importAgentDisabled: false,
@@ -107,8 +95,7 @@ it("offers Review result and no Project context, Workspace tools or Publish entr
 it("offers Previews only when the workspace hands it an opener", () => {
   const onOpenPreviews = vi.fn();
   const props = {
-    normalizedServerId: "host",
-    normalizedWorkspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
   } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuDesktop>;
   const view = render(<WorkspaceHeaderMenuDesktop {...props} />);
   expect(screen.queryByTestId("workspace-header-previews")).toBeNull();
@@ -120,8 +107,7 @@ it("offers Previews only when the workspace hands it an opener", () => {
 it("offers Previews in the phone header menu when the workspace has scripts", () => {
   const onOpenPreviews = vi.fn();
   const props = {
-    normalizedServerId: "host",
-    normalizedWorkspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
     workspaceDirectory: null,
     scripts: {},
     showCreateBrowserTab: false,

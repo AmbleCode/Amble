@@ -32,6 +32,7 @@
     "build": "npm run build:web",
     "build:web": "npm --prefix ../.. run build:app-deps && cross-env NODE_OPTIONS=--max-old-space-size=12288 expo export --platform web --max-workers 2",
     "build:web:desktop": "npm --prefix ../.. run build:app-deps && node ../../scripts/export-desktop.mjs",
+    "check:web-size": "node ../../scripts/check-web-export-size.mjs dist",
     "native-peer:generate": "node scripts/generate-native-page-helpers.mjs",
     "native-peer:check": "node scripts/generate-native-page-helpers.mjs --check",
     "profile:composer-typing": "node ./scripts/profile-composer-typing.mjs",
@@ -39,12 +40,13 @@
     "profile:side-pane": "playwright test --config playwright.profile.config.ts side-pane-performance.spec.ts",
     "profile:workspace-switching": "node ./scripts/profile-workspace-switching.mjs",
     "profile:workspace-tabs": "node ./scripts/profile-workspace-tabs.mjs",
+    "generate:lucide-icon-names": "node ./scripts/generate-lucide-icon-names.mjs",
     "build:mermaid-runtime": "node ./src/components/markdown/fence/mermaid/build-runtime.mjs",
     "dev:android": "npm --prefix ../.. run build:client && cross-env APP_VARIANT=development expo prebuild --platform android --clean --non-interactive && cross-env APP_VARIANT=development expo run:android --variant=debug",
     "dev:ios": "npm --prefix ../.. run build:client && cross-env APP_VARIANT=development expo run:ios",
     "build:apk": "npm --prefix ../.. run build:apk",
     "build:apk:arm64": "npm --prefix ../.. run build:apk:arm64",
-    "test:android": "expo prebuild --platform android --no-install && cd android && ./gradlew :paseo-native-trace:testReleaseUnitTest :paseo-hardware-keyboard:testReleaseUnitTest :expo-modules-core:testReleaseUnitTest --tests expo.modules.kotlin.activityresult.AppContextActivityResultRegistryRecreationTest :react-native-enriched-markdown:testReleaseUnitTest --tests '*InlineCodeFormattingTest' --tests '*ListRenderingTest' --tests '*TaskListInteractionTest' --tests '*ListBlockquoteMeasurementTest' --tests '*BlockquoteCopyTest' --tests '*CodeBlockCopyButtonConstructionTest' --tests '*LongPressSelectionInterceptTest' --no-daemon --max-workers=2 -Dorg.gradle.parallel=false"
+    "test:android": "expo prebuild --platform android --no-install && cd android && ./gradlew :paseo-compression:testReleaseUnitTest :paseo-native-trace:testReleaseUnitTest :paseo-hardware-keyboard:testReleaseUnitTest :paseo-window-layout:testReleaseUnitTest :expo-modules-core:testReleaseUnitTest --tests expo.modules.kotlin.activityresult.AppContextActivityResultRegistryRecreationTest :react-native-gesture-handler:testReleaseUnitTest --tests '*InterceptedTouchCancelTest' :react-native-enriched-markdown:testReleaseUnitTest --tests '*InlineCodeFormattingTest' --tests '*ListRenderingTest' --tests '*TaskListInteractionTest' --tests '*ListBlockquoteMeasurementTest' --tests '*BlockquoteCopyTest' --tests '*CodeBlockCopyButtonConstructionTest' --tests '*LongPressSelectionInterceptTest' --tests '*MathRenderingFallbackTest' --tests '*ImageSpanMeasureOnlyTest' --tests '*PreparedSegmentStoreTest' --tests '*EnrichedMarkdownPreparedRenderTest' --no-daemon --max-workers=2 -Dorg.gradle.parallel=false"
   },
   "dependencies": {
     "@codemirror/commands": "6.10.4",
@@ -141,11 +143,11 @@
     "fflate": "0.8.3",
     "htmlparser2": "12.0.0",
     "i18next": "26.7.2",
+    "katex": "0.16.47",
     "libarchive-wasm": "1.2.0",
     "lucide-react": "1.7.0",
     "lucide-react-native": "1.50.0",
     "markdown-it": "14.3.3",
-    "mathjax-full": "3.2.2",
     "mdast-util-from-markdown": "2.0.3",
     "mdast-util-gfm-table": "2.0.0",
     "mermaid": "11.16.1",
@@ -185,6 +187,7 @@
     "zustand": "5.0.11"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@playwright/test": "1.58.2",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.2",
@@ -215,7 +218,7 @@
     "ws": "8.23.4"
   },
   "enriched-markdown": {
-    "enableMath": false,
+    "enableMath": true,
     "enableCodeHighlight": true,
     "codeHighlightLanguages": [
       "json",

@@ -104,13 +104,6 @@ vi.mock("expo-router", () => ({
   usePathname: () => "/",
 }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const { default: ArrowLeft } = await vi.importActual<{ default: React.ElementType }>(
-    "lucide-react-native/icons/arrow-left",
-  );
-  return { ...original, ArrowLeft };
-});
 vi.mock("react-native-svg", () => ({
   Svg: (props: Record<string, unknown>) => React.createElement("svg", props),
   Path: (props: Record<string, unknown>) => React.createElement("path", props),

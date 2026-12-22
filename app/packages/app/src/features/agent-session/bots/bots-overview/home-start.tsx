@@ -8,7 +8,8 @@ import {
 import { StyleSheet } from "react-native-unistyles";
 import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import {
   MentionSuggestions,
   mentionErrorMessage,
@@ -106,7 +107,8 @@ export function HomeStart({
         {t("What should your Bots do?")}
       </Text>
       <View style={styles.box}>
-        <EditingTextInput
+        <FormTextInput
+          appearance="flush"
           ref={input}
           initialValue=""
           onChangeText={change}

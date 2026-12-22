@@ -4,7 +4,9 @@ import { Text, View, type PressableProps, type PressableStateCallbackType } from
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { Compass, ListPlus, OctagonX } from "lucide-react-native";
+import Compass from "lucide-react-native/icons/compass";
+import ListPlus from "lucide-react-native/icons/list-plus";
+import OctagonX from "lucide-react-native/icons/octagon-x";
 import { Button } from "@/components/ui/button";
 import { CONTROL_HEIGHTS, createControlGeometry } from "@/components/ui/control-geometry";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

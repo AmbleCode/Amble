@@ -1,4 +1,4 @@
-import { History } from "lucide-react-native";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
 import { useTranslation } from "react-i18next";
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { useSessionStore } from "@/stores/session-store";

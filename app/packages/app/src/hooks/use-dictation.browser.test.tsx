@@ -45,10 +45,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 vi.mock("@/i18n/i18next", () => ({ i18n: { t: (key: string) => key } }));
-vi.mock("lucide-react-native", async () => {
-  const icons = await import("lucide-react");
-  return icons;
-});
 
 class Client implements DictationStreamClient {
   isConnected = true;

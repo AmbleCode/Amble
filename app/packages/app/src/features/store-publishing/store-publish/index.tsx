@@ -18,18 +18,16 @@ import { Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  CircleCheck,
-  CircleHelp,
-  ExternalLink as ExternalLinkIcon,
-  FolderTree,
-  GitBranch,
-  Rocket,
-} from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
+import ExternalLinkIcon from "lucide-react-native/icons/external-link";
+import FolderTree from "lucide-react-native/icons/folder-tree";
+import GitBranch from "lucide-react-native/icons/git-branch";
+import Rocket from "lucide-react-native/icons/rocket";
 import { HEADER_CONTROL_HEIGHT } from "@/components/ui/control-geometry";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useRetainedPanelActive } from "@/components/retained-panel";
@@ -49,7 +47,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
 import { Alert } from "@/components/ui/alert";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { iconButtonChromeStyle } from "@/components/ui/icon-button-chrome";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -620,7 +618,7 @@ function PrerequisiteEntry({
   return (
     <View style={styles.prereqEntry}>
       <View style={styles.prereqEntryRow}>
-        <EditingTextInput
+        <FormTextInput
           initialValue={value}
           onChangeText={onChange}
           editable={!saving}

@@ -10,7 +10,8 @@ import {
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { EllipsisVertical, UserRound } from "lucide-react-native";
+import EllipsisVertical from "lucide-react-native/icons/ellipsis-vertical";
+import UserRound from "lucide-react-native/icons/user-round";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { bySizing } from "@/components/ui/control-sizing";

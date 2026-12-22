@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export { KeyboardShiftProvider, useKeyboardShiftStyle } from "./internal/provider";
 export { useKeyboardShift } from "./internal/context";
 export { KeyboardTranslateView } from "./internal/translate";
+export { KeyboardLiftReservation, KeyboardReservation } from "./internal/reservation";
 export { useKeyboardAnchor } from "./internal/anchor";
 export { useSettledKeyboardHeight } from "./internal/settled-height";

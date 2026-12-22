@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Download } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
 import { StyleSheet } from "react-native-unistyles";
 import { AmbleLogo } from "@/features/navigation/branding";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";

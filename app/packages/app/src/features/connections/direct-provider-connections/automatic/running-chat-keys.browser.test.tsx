@@ -10,7 +10,7 @@ import { AUTOMATIC_KEY_ORDER_LABEL } from "@getpaseo/protocol/agent-labels";
 import { AUTOMATIC_KEY_SELECTION_LABEL } from "@getpaseo/protocol/automatic-key-selection";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { lightTheme } from "@/styles/theme";
 
@@ -226,9 +226,9 @@ describe("running chat key order", () => {
         <QueryClientProvider client={queries}>
           <ToastApiProvider api={toasts}>
             <CommandCenterProvider>
-              <KeyboardActionDispatcherProvider>
+              <CoreRegistriesProvider>
                 <AgentControls showToolbar agentId={CHAT} serverId={HOST} />
-              </KeyboardActionDispatcherProvider>
+              </CoreRegistriesProvider>
             </CommandCenterProvider>
           </ToastApiProvider>
         </QueryClientProvider>,

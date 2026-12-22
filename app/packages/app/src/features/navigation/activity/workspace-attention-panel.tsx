@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react-native";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
 import { withUnistyles } from "react-native-unistyles";
 import { definePanel } from "@/panels/panel-registry";
 import { usePaneContext } from "@/panels/pane-context";

@@ -1,19 +1,17 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import {
-  CalendarCheck,
-  Clock,
-  FlaskConical,
-  GitPullRequest,
-  ListTodo,
-  Mail,
-  PackageSearch,
-  FileText,
-  Sun,
-  Sunrise,
-  Users,
-} from "lucide-react-native";
+import CalendarCheck from "lucide-react-native/icons/calendar-check";
+import Clock from "lucide-react-native/icons/clock";
+import FlaskConical from "lucide-react-native/icons/flask-conical";
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
+import ListTodo from "lucide-react-native/icons/list-todo";
+import Mail from "lucide-react-native/icons/mail";
+import PackageSearch from "lucide-react-native/icons/package-search";
+import FileText from "lucide-react-native/icons/file-text";
+import Sun from "lucide-react-native/icons/sun";
+import Sunrise from "lucide-react-native/icons/sunrise";
+import Users from "lucide-react-native/icons/users";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   buildScheduleTemplateDraft,

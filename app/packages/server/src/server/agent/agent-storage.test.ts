@@ -18,6 +18,7 @@ import type {
   AgentSession,
   AgentSessionConfig,
 } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 type ManagedAgentOverrides = Omit<
   Partial<ManagedAgent>,
@@ -1015,7 +1016,7 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
   });
 
   test("write back keeps the old spelling on disk and reads back as the current id", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "lyre-wire-"));
+    const dir = await createTempDir("lyre-wire-");
     try {
       const storage = new AgentStorage(dir, createTestLogger());
       const record = parseStoredAgentRecord({
@@ -1045,7 +1046,7 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
       expect(again?.persistence?.provider).toBe("amble-routing");
       expect((await storage.listAll()).find((r) => r.id === "a-compat")?.provider).toBe("amble-ai");
     } finally {
-      await fs.rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 });

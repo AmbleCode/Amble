@@ -1,7 +1,12 @@
 import { useState, type ReactNode, type Ref } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChartNoAxesColumn, Cpu, Share2, Trash2, User, Wrench } from "lucide-react-native";
+import ChartNoAxesColumn from "lucide-react-native/icons/chart-no-axes-column";
+import Cpu from "lucide-react-native/icons/cpu";
+import Share2 from "lucide-react-native/icons/share-2";
+import Trash2 from "lucide-react-native/icons/trash";
+import User from "lucide-react-native/icons/user";
+import Wrench from "lucide-react-native/icons/wrench";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel } from "@/components/retained-panel";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";

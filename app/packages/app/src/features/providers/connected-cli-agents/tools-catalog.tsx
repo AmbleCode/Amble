@@ -10,7 +10,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { getCliCommandIcon, getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { Field, FormTextInput } from "@/components/ui/form-field";
-import { EditingTextInput } from "@/components/ui/text-input";
 import { useHostFeature } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { settingsStyles } from "@/styles/settings";
@@ -87,7 +86,7 @@ export function CliToolsCatalog({
           ) : null}
         </View>
       </View>
-      <EditingTextInput
+      <FormTextInput
         initialValue={query}
         onChangeText={onSearch}
         placeholder={t("settings.host.cliAgents.searchTools")}

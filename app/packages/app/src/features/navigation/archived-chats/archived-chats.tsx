@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import type { InfiniteData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
@@ -65,13 +64,7 @@ export function ArchivedChats({
     [t],
   );
   const isConnected = Boolean(client && serverId);
-  const query = useFetchInfiniteQuery<
-    ArchivedChatsPage,
-    Error,
-    InfiniteData<ArchivedChatsPage>,
-    readonly unknown[],
-    string | null
-  >({
+  const query = useFetchInfiniteQuery<ArchivedChatsPage, readonly unknown[], string | null>({
     queryKey: archivedChatsListingQueryKey({
       serverId,
       workspaceId,
@@ -83,6 +76,8 @@ export function ArchivedChats({
     enabled: isConnected,
     retry: false,
     staleTimeMs: 0,
+    // A different key can be another host or scope: never show its pages while this one loads.
+    keepPreviousWhen: () => false,
     initialPageParam: null,
     getNextPageParam: (page) => page.nextCursor,
     queryFn: ({ pageParam }) => {

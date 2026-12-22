@@ -66,7 +66,6 @@ vi.mock("react-i18next", async (original) => ({
     t: (key: string) => (key === "workspace.browser.devices.responsive" ? "Responsive" : key),
   }),
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme: theme } = await import("@/styles/theme");
   const { useWindowDimensions } = await import("react-native");

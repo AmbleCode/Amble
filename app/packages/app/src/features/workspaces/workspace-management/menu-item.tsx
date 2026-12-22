@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Hammer } from "lucide-react-native";
+import Hammer from "lucide-react-native/icons/hammer";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";

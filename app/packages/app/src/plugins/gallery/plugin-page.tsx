@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Download } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
@@ -405,6 +405,9 @@ function PluginIdentityHeader({
           <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
             {model.name}
           </Text>
+          {plugin?.required ? (
+            <StatusBadge label={t("settings.plugins.status.required")} variant="muted" size="xs" />
+          ) : null}
           {plugin && model.error ? (
             <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />
           ) : null}
@@ -600,6 +603,13 @@ function UnlistedPluginView({
             <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
               {model.name}
             </Text>
+            {plugin?.required ? (
+              <StatusBadge
+                label={t("settings.plugins.status.required")}
+                variant="muted"
+                size="xs"
+              />
+            ) : null}
             {plugin && model.error ? (
               <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />
             ) : null}
@@ -821,15 +831,14 @@ function ListedPluginLayout({
       {hero}
       <View style={styles.twoCol}>
         <View style={styles.main}>
-          <View style={styles.tabBar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabBar}>
             <SegmentedControl
               options={tabs}
               value={activeTab}
               onValueChange={onTabChange}
-              wrap
               testID="plugin-page-tabs"
             />
-          </View>
+          </ScrollView>
           {panel}
         </View>
 
@@ -1110,10 +1119,13 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   controls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  autoUpdate: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  autoUpdateLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   installRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  tabBar: { marginBottom: theme.spacing[4], alignSelf: "flex-start", maxWidth: "100%" },
+  tabBar: {
+    flexGrow: 0,
+    marginBottom: theme.spacing[4],
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+  },
   compactTabScroll: { flexGrow: 0 },
   description: {
     color: theme.colors.foreground,

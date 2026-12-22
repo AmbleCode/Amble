@@ -1,5 +1,6 @@
 import { router, usePathname } from "expo-router";
-import { ChevronRight, Plus } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Plus from "lucide-react-native/icons/plus";
 import { useCallback, useMemo, useRef, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -8,10 +9,10 @@ import { useLibraryView } from "@/components/sidebar/library-view";
 import { SidebarHeaderRow } from "@/components/sidebar/sidebar-header-row";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import type { PluginSidebarNavItem } from "@/sidebar-nav/model";
-import { useSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
+import { useSidebarNavItems } from "@/sidebar-nav";
 import type { Theme } from "@/styles/theme";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
 import { QUICK_ACCESS_PLUGIN_IDS } from "./layout";
@@ -25,12 +26,12 @@ export function NewChatRow({
   collapseControl,
   onBeforeNavigate,
 }: {
-  collapseControl: ReactElement;
+  collapseControl: ReactElement | null;
   onBeforeNavigate: () => void;
 }) {
   const { t } = useTranslation();
   const route = useNewChatRoute();
-  const keys = useShortcutKeys("new-workspace");
+  const keys = useShortcutKeys("paseo/workspace.new");
   const openNewChat = useCallback(() => {
     onBeforeNavigate();
     router.push(route);

@@ -1,14 +1,12 @@
-import {
-  SlidersHorizontal,
-  WandSparkles,
-  FileDiff,
-  SquareTerminal,
-  ChevronRight,
-  Camera,
-  Crop,
-  Bug,
-  type LucideIcon,
-} from "lucide-react-native";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import FileDiff from "lucide-react-native/icons/file-diff";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Camera from "lucide-react-native/icons/camera";
+import Crop from "lucide-react-native/icons/crop";
+import Bug from "lucide-react-native/icons/bug";
+import type { LucideIcon } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { settingsStyles } from "@/styles/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";

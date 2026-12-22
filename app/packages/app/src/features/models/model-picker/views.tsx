@@ -2,7 +2,8 @@ import { useCallback, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronRight, Plus } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Plus from "lucide-react-native/icons/plus";
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import {
   ModelBrowser,

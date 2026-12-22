@@ -10,6 +10,7 @@ const withAndroidIgnoreBoldText = require("./plugins/with-android-ignore-bold-te
 const withAndroidOptionalCamera = require("./plugins/with-android-optional-camera");
 const withAndroidProfileable = require("./plugins/with-android-profileable");
 const withAndroidSplashWindowBackground = require("./plugins/with-android-splash-window-background");
+const withAndroidTransparentNavigationBar = require("./plugins/with-android-transparent-navigation-bar");
 const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
 const withPasteInput = require("./plugins/with-paste-input");
 const withClientPreview = require("./plugins/with-client-preview");
@@ -98,10 +99,19 @@ const buildProfile = isFdroidBuild
       ],
     };
 
+function readTrimmedEnv(key) {
+  const value = process.env[key];
+  if (typeof value !== "string") {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function resolveSecretFile(params) {
-  const fromEnv = process.env[params.envKey];
-  if (typeof fromEnv === "string" && fromEnv.trim().length > 0) {
-    return fromEnv.trim();
+  const fromEnv = readTrimmedEnv(params.envKey);
+  if (fromEnv) {
+    return fromEnv;
   }
 
   const fallbackAbsolutePath = path.resolve(__dirname, params.fallbackRelativePath);
@@ -284,6 +294,7 @@ export default applyAmbleIdentity({
         },
       ],
       withAndroidSplashWindowBackground,
+      withAndroidTransparentNavigationBar,
       ...buildProfile.notificationPlugins,
       // Bot pictures on notifications (iOS extension + Android receiver); needs expo-notifications.
       ...(process.env.LYRE_NOTIFICATION_AVATARS === "1" &&
@@ -341,6 +352,8 @@ export default applyAmbleIdentity({
       watchdogBuild: isWatchdogBuild,
       developmentBuild: appVariant === "development",
       googleSignIn,
+      diagnosticRevision: process.env.PASEO_DIAGNOSTIC_REVISION,
+      diagnosticBuildTime: process.env.PASEO_DIAGNOSTIC_BUILD_TIME,
       router: {},
     },
   },

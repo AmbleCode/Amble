@@ -13,7 +13,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -267,7 +267,7 @@ function Choice({
     <View style={styles.choice}>
       <Text style={styles.label}>{label}</Text>
       {searchable ? (
-        <TextInput
+        <FormTextInput
           initialValue=""
           onChangeText={setQuery}
           autoCorrect={false}
@@ -883,7 +883,7 @@ export function TwoMachineLivePanel({
           installed artifact. These values are operator supplied; the host handshake only reports
           platform and version.
         </Text>
-        <TextInput
+        <FormTextInput
           initialValue=""
           onChangeText={setManualEvidenceRef}
           autoCorrect={false}
@@ -920,7 +920,7 @@ export function TwoMachineLivePanel({
                 </Button>
               ))}
             </View>
-            <TextInput
+            <FormTextInput
               initialValue=""
               onChangeText={(value) =>
                 setArtifactHash((current) => ({ ...current, [alias]: value }))

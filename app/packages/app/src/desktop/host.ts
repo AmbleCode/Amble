@@ -315,6 +315,7 @@ export interface DesktopBrowserNewTabRequestEvent {
 }
 
 export interface DesktopAttachedBrowserRegistration {
+  partition: string;
   browserId: string;
   serverId: string;
   workspaceId: string;

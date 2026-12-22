@@ -1,6 +1,10 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, CheckCircle2, Clock, LoaderCircle, PauseCircle } from "lucide-react-native";
+import AlertCircle from "lucide-react-native/icons/circle-alert";
+import CheckCircle2 from "lucide-react-native/icons/circle-check";
+import Clock from "lucide-react-native/icons/clock";
+import LoaderCircle from "lucide-react-native/icons/loader-circle";
+import PauseCircle from "lucide-react-native/icons/circle-pause";
 import { withUnistyles } from "react-native-unistyles";
 import type {
   BotResponsibility,

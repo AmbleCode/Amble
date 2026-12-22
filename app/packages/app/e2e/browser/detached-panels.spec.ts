@@ -137,8 +137,8 @@ for (const platform of ["win32", "darwin"] as const) {
       if (action === "detach") {
         const request = value as { token: string; route: string };
         child = await page.context().newPage();
-        await child.route(/:(6767)\b/, (route) => route.abort());
-        await child.routeWebSocket(/:(6767)\b/, (socket) => socket.close());
+        await child.route(/:(6767|6777)\b/, (route) => route.abort());
+        await child.routeWebSocket(/:(6767|6777)\b/, (socket) => socket.close());
         const detached = child;
         await child.exposeFunction(
           "panelWindowAction",

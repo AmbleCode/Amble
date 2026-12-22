@@ -17,10 +17,10 @@ import { useCheckoutStatusQuery } from "@/git/use-status-query";
 import { useWorkingDiffComparison } from "@/git/working-diff-comparison";
 import { useReviewBaseSelection } from "@/features/review/review-base";
 import { useStructuredReview } from "@/git/use-structured-review";
+import type { WorkspaceRef } from "@/workspace/ref";
 
 interface UseWorkingDiffOptions {
-  serverId: string;
-  workspaceId?: string;
+  workspace: WorkspaceRef;
   cwd: string;
   ignoreWhitespace: boolean;
   enabled: boolean;
@@ -29,14 +29,14 @@ interface UseWorkingDiffOptions {
 }
 
 export function useWorkingDiff({
-  serverId,
-  workspaceId,
+  workspace,
   cwd,
   ignoreWhitespace,
   enabled,
   queryScope,
   presentation,
 }: UseWorkingDiffOptions) {
+  const { serverId, workspaceId } = workspace;
   const {
     status,
     isLoading: isStatusLoading,
@@ -140,8 +140,7 @@ export function useWorkingDiff({
   });
 
   const reviewFeedback = useReviewFeedback({
-    serverId,
-    workspaceId,
+    workspace,
     reviewDraftKey,
     attachment: reviewAttachment,
   });

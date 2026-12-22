@@ -1,6 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import {
+  ownerRequest,
+  readOwnerEndpointFromHome,
+} from "../../../../server/src/server/test-utils/owner-request";
 import { escapeRegex } from "./regex";
 
 /**
@@ -9,36 +11,31 @@ import { escapeRegex } from "./regex";
  * build daemon WebSocket URLs, route patterns, or host endpoints share this
  * accessor instead of re-reading the env var.
  *
- * The port-6767 guard is a hard guardrail: 6767 is the developer's default
- * daemon, which manages real agents. The e2e port is never legitimately 6767,
- * so refusing it here keeps every test off the developer daemon.
+ * The port guard is a hard guardrail: 6777 is Amble's default daemon (6767 is
+ * upstream's), which manages real agents. The e2e port is never legitimately
+ * either, so refusing them here keeps every test off the developer daemon.
  */
 export function getE2EDaemonPort(): string {
   const port = process.env.E2E_DAEMON_PORT;
   if (!port) {
     throw new Error("E2E_DAEMON_PORT is not set (expected from the Playwright worker fixture).");
   }
-  if (port === "6767") {
-    throw new Error("E2E_DAEMON_PORT must not point at the developer daemon (6767).");
+  if (port === "6767" || port === "6777") {
+    throw new Error("E2E_DAEMON_PORT must not point at a developer daemon (6767 or 6777).");
   }
   return port;
 }
 
-/**
- * Returns `requestInit` with the isolated E2E daemon's `local-credential`
- * bearer header for authenticating direct `/_internal/mcp/agents` owner calls.
- */
-export function getE2EMcpRequestInit(): { headers: Record<string, string> } {
+export function getE2EMcpRequestInit(): RequestInit {
   const paseoHome = process.env.E2E_PASEO_HOME;
   if (!paseoHome) {
     throw new Error("E2E_PASEO_HOME is not set (expected from the Playwright worker fixture).");
   }
-  const token = readFileSync(path.join(paseoHome, "local-credential"), "utf8").trim();
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
+  const endpoint = readOwnerEndpointFromHome(paseoHome);
+  if (!endpoint) {
+    throw new Error(`E2E daemon in ${paseoHome} has not published an ownerEndpoint in paseo.pid.`);
+  }
+  return ownerRequest(endpoint);
 }
 
 /**

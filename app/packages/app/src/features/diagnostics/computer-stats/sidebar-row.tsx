@@ -5,7 +5,9 @@
 import type { ComputerStats } from "@getpaseo/protocol/computer-stats";
 import { useFetchQuery } from "@/data/query";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { Cpu, HardDrive, MemoryStick } from "lucide-react-native";
+import Cpu from "lucide-react-native/icons/cpu";
+import HardDrive from "lucide-react-native/icons/hard-drive";
+import MemoryStick from "lucide-react-native/icons/memory-stick";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";

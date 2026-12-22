@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -96,5 +97,6 @@ async function expectCollapsedWorkspaceShortcuts(page: Page, order: string[]) {
   await expect(page.getByTestId(`sidebar-workspace-row-${getServerId()}:${order[8]}`)).toHaveCount(
     0,
   );
-  await expect(page.getByLabel("Show more", { exact: true })).toBeVisible();
+  // Twelve workspaces: seven in order, the open one leading, four behind the link.
+  await expect(page.getByLabel("Show 4 more", { exact: true })).toBeVisible();
 }

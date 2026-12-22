@@ -26,18 +26,8 @@ vi.mock("react-native-reanimated", async () => {
     FadeOut: { duration: () => undefined },
   };
 });
-vi.mock("lucide-react-native", () => ({
-  Check: () => null,
-  Copy: () => null,
-  ExternalLink: () => null,
-  FileDiff: () => null,
-  Folder: () => null,
-  GitBranch: () => null,
-  Server: () => null,
-}));
 vi.mock("@/utils/copy-to-clipboard", () => ({ copyToClipboard: copied }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
-vi.mock("@/components/sidebar-workspace-list", () => ({ PrBadge: () => null }));
 vi.mock("@/components/diff-stat", () => ({ DiffStat: () => null }));
 vi.mock("@/git/forge-icon", () => ({ ForgeBrandIcon: () => null }));
 vi.mock("@/git/check-presentation.view", () => ({

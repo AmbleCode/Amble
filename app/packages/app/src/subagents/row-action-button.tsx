@@ -1,6 +1,8 @@
 import { useCallback, useState, type ReactElement } from "react";
 import type { PressableProps } from "react-native";
-import { Archive, Unlink, X } from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import Unlink from "lucide-react-native/icons/unlink";
+import X from "lucide-react-native/icons/x";
 import { withUnistyles } from "react-native-unistyles";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { useIsCompactFormFactor } from "@/constants/layout";

@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import { ChevronLeft, MoreHorizontal, RefreshCw, Settings2 } from "lucide-react-native";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Settings2 from "lucide-react-native/icons/settings-2";
 import { withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { ScreenTitle } from "@/components/headers/screen-title";

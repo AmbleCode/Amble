@@ -1,4 +1,5 @@
-import { ChevronRight, RefreshCw } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";

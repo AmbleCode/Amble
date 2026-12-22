@@ -10,7 +10,8 @@ import {
 } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { MoreHorizontal, Trash2 } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Trash2 from "lucide-react-native/icons/trash";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";

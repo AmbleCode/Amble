@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import { FilePlus2, X } from "lucide-react-native";
+import FilePlus2 from "lucide-react-native/icons/file-plus-corner";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";

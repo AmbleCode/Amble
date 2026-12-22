@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import ExternalLink from "lucide-react-native/icons/external-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";

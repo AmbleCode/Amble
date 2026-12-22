@@ -1,4 +1,3 @@
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 import React, { act, useRef, useState, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";

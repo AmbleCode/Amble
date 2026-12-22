@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { MenuRoot } from "@/components/ui/menu";
 import { PluginPopoverSurface, usePluginPopoverAnchor } from "@/plugins/popover";
-import type { SidebarSection } from "@/sidebar-nav/model";
+import type { SidebarSection } from "@/sidebar-nav";
 
 /**
  * The popover a sidebar item opens: anchored to the item on wide layouts, a bottom sheet on

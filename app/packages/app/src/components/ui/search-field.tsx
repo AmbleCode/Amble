@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  forwardRef,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
-  useState,
-  type ReactElement,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -15,25 +15,35 @@ import {
   type StyleProp,
   type TextInputKeyPressEventData,
   type ViewStyle,
+  type TextInputProps,
 } from "react-native";
-import { Search, X } from "lucide-react-native";
+import Search from "lucide-react-native/icons/search";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
-import { createControlGeometry, type ControlSize } from "./control-geometry";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { ControlSize } from "@/components/ui/control-geometry";
 import {
-  EditingTextInput as TextInput,
-  type EditingTextInputHandle,
-} from "@/components/ui/text-input";
+  FLOATING_CONTROL_CONTENT_SIZE,
+  FLOATING_CONTROL_SIZE,
+  floatingChrome,
+} from "@/components/ui/floating-control";
+import { iconButtonChromeGlyphSize } from "@/components/ui/icon-button-chrome";
 
 const ThemedSearch = withUnistyles(Search);
 const ThemedX = withUnistyles(X);
-const ThemedTextInput = withUnistyles(TextInput, (theme: Theme) => ({
-  // Placeholders sit at foregroundMuted and no dimmer — see docs/design.md §14.
-  placeholderTextColor: theme.colors.foregroundMuted,
-  selectionColor: theme.colors.foreground,
-}));
-
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+// The X is cut out of the clear disc: drawn in the floating field's own fill.
+const floatingFillColorMapping = (theme: Theme) => ({
+  color: floatingChrome(theme).backgroundColor,
+});
+
+/** The floating field's clear disc, and the X inside it at a 2pt line. */
+const FLOATING_CLEAR_DISC_SIZE = 20;
+const FLOATING_CLEAR_GLYPH_SIZE = ICON_SIZE.xs;
+const FLOATING_CLEAR_GLYPH_STROKE = 2;
 
 export interface SearchFieldProps {
   value: string;
@@ -47,20 +57,24 @@ export interface SearchFieldProps {
   fullWidth?: boolean;
   /**
    * `card` matches a compact `SettingsCard` row's height, corner radius, horizontal inset, and
-   * leading glyph rail so a docked sheet search aligns with the cards above it.
+   * leading glyph rail so a docked sheet search aligns with the cards above it. `floating` is a
+   * floating control: its height and chrome, with the glyph where a floating button's sits.
    */
-  variant?: "default" | "card";
+  variant?: "default" | "card" | "floating";
   /** Escape empties the field. Off where Escape already closes the surface around it. */
   clearOnEscape?: boolean;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
+  /** After the text and the clear button, such as a loading indicator. */
+  trailing?: ReactNode;
+  role?: TextInputProps["role"];
+  "aria-activedescendant"?: string;
+  "aria-controls"?: string;
+  "aria-expanded"?: boolean;
   testID?: string;
   clearTestID?: string;
-  /**
-   * Match adjacent controls (`sm` heads a list in tight chrome such as a sidebar pane); omitted
-   * size preserves the standalone search geometry.
-   */
+  /** Match adjacent controls (`sm` heads a list in tight chrome such as a sidebar pane). */
   size?: ControlSize;
-  /** Optional feature-owned controls inside the field's trailing edge. */
-  trailing?: ReactNode;
   /**
    * Layout override for callers that want the field to fill their column.
    * The default cap joins it to the screen's filter rail; a list that owns the
@@ -76,170 +90,231 @@ export interface SearchFieldProps {
 }
 
 /**
- * The standalone search box that leads a screen's filter rail. Its chrome is
- * the host filter pill's, so the two sit on the same rail and read as one row
- * of controls; only the border colour moves on focus, which keeps the leading
- * icon from shifting. It owns its own clear affordance — a caller rendering its
- * own X has been handed the wrong component.
+ * The standalone search box that leads a screen's filter rail. Built on `FormTextInput` so search
+ * and form inputs share one chrome, hover, focus-ring, and clear-affordance contract.
  */
-export function SearchField({
-  value,
-  onChangeText,
-  placeholder,
-  accessibilityLabel,
-  clearAccessibilityLabel,
-  editable = true,
-  fullWidth = false,
-  variant = "default",
-  clearOnEscape = false,
-  testID,
-  clearTestID,
-  size,
-  trailing,
-  style,
-  inputRef: externalInputRef,
-}: SearchFieldProps): ReactElement {
-  const [isFocused, setIsFocused] = useState(false);
-  const internalInputRef = useRef<EditingTextInputHandle>(null);
-  const inputRef = externalInputRef ?? internalInputRef;
-  const handleFocus = useCallback(() => setIsFocused(true), []);
-  const handleBlur = useCallback(() => setIsFocused(false), []);
-  const handleClear = useCallback(() => {
-    inputRef.current?.replaceText("");
-    onChangeText("");
-  }, [inputRef, onChangeText]);
-  const handleKeyPress = useCallback(
-    (event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
-      if (event.nativeEvent.key === "Escape") handleClear();
+export const SearchField = forwardRef<EditingTextInputHandle, SearchFieldProps>(
+  function SearchField(
+    {
+      value,
+      onChangeText,
+      placeholder,
+      accessibilityLabel,
+      clearAccessibilityLabel,
+      editable = true,
+      fullWidth = false,
+      size = "md",
+      variant = "default",
+      clearOnEscape = false,
+      autoFocus,
+      onSubmitEditing,
+      trailing,
+      role,
+      "aria-activedescendant": ariaActiveDescendant,
+      "aria-controls": ariaControls,
+      "aria-expanded": ariaExpanded,
+      testID,
+      clearTestID,
+      style,
+      inputRef: externalInputRef,
     },
-    [handleClear],
-  );
-  // The input owns its text, so an owner emptying `value` has to empty it too.
-  useEffect(() => {
-    if (value === "" && inputRef.current?.getText()) inputRef.current.replaceText("");
-  }, [inputRef, value]);
-  const card = variant === "card";
-  const leadingIcon = <ThemedSearch size={ICON_SIZE.sm} uniProps={mutedColorMapping} />;
-  const sizeStyles = size
-    ? {
-        sm: { field: styles.fieldSm, input: styles.inputSm },
-        md: { field: styles.fieldMd, input: styles.inputMd },
-      }[size]
-    : undefined;
+    ref,
+  ) {
+    const inputRef = useRef<EditingTextInputHandle | null>(null);
+    const setInputRef = useCallback(
+      (handle: EditingTextInputHandle | null) => {
+        inputRef.current = handle;
+        if (typeof ref === "function") ref(handle);
+        else if (ref) ref.current = handle;
+        if (externalInputRef) externalInputRef.current = handle;
+      },
+      [externalInputRef, ref],
+    );
+    const handleClear = useCallback(() => {
+      inputRef.current?.replaceText("");
+      onChangeText("");
+    }, [onChangeText]);
+    const handleKeyPress = useCallback(
+      (event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+        if (event.nativeEvent.key === "Escape") handleClear();
+      },
+      [handleClear],
+    );
+    // The input owns its text, so an owner emptying `value` has to empty it too.
+    useEffect(() => {
+      if (value === "" && inputRef.current?.getText()) inputRef.current.replaceText("");
+    }, [value]);
 
-  return (
-    <View
-      testID={testID ? `${testID}-container` : undefined}
-      style={[
+    const isCompact = useIsCompactFormFactor();
+    const card = variant === "card";
+    const leading = useMemo(() => {
+      if (variant === "floating") {
+        return (
+          <View style={styles.floatingLeadingSlot}>
+            <ThemedSearch
+              size={iconButtonChromeGlyphSize("floating", isCompact)}
+              uniProps={mutedColorMapping}
+            />
+          </View>
+        );
+      }
+      const icon = <ThemedSearch size={ICON_SIZE.sm} uniProps={mutedColorMapping} />;
+      return variant === "card" ? <View style={styles.leadingSlot}>{icon}</View> : icon;
+    }, [isCompact, variant]);
+    const trailingContent = useMemo(() => {
+      if (variant !== "floating") return trailing;
+      return (
+        <>
+          {trailing}
+          <FloatingClearSlot
+            visible={editable && value !== ""}
+            onClear={handleClear}
+            accessibilityLabel={clearAccessibilityLabel}
+            testID={clearTestID}
+          />
+        </>
+      );
+    }, [clearAccessibilityLabel, clearTestID, editable, handleClear, trailing, value, variant]);
+    const fieldStyle = useMemo(
+      () => [
         styles.field,
-        sizeStyles?.field,
-        card && styles.fieldCard,
         fullWidth && styles.fieldFullWidth,
-        isFocused && styles.fieldFocused,
+        card && styles.fieldCard,
+        card && (isCompact ? styles.fieldCardCompact : styles.fieldCardWide),
+        variant === "floating" && styles.fieldFloating,
         style,
-      ]}
-    >
-      {card ? <View style={styles.leadingSlot}>{leadingIcon}</View> : leadingIcon}
-      <ThemedTextInput
+      ],
+      [card, fullWidth, isCompact, style, variant],
+    );
+
+    return (
+      <FormTextInput
+        ref={setInputRef}
         testID={testID}
-        ref={inputRef}
+        size={size}
         initialValue={value}
         editable={editable}
         onChangeText={onChangeText}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
         placeholder={placeholder}
         accessibilityLabel={accessibilityLabel ?? placeholder}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
+        autoFocus={autoFocus}
+        onSubmitEditing={onSubmitEditing}
+        trailing={trailingContent}
         onKeyPress={editable && clearOnEscape ? handleKeyPress : undefined}
-        style={[styles.input, sizeStyles?.input]}
+        role={role}
+        aria-activedescendant={ariaActiveDescendant}
+        aria-controls={ariaControls}
+        aria-expanded={ariaExpanded}
+        leading={leading}
+        clearable={variant !== "floating"}
+        clearAccessibilityLabel={clearAccessibilityLabel}
+        clearTestID={clearTestID}
+        frameStyle={fieldStyle}
       />
-      {editable && value.length > 0 ? (
-        <Pressable
-          testID={clearTestID}
-          onPress={handleClear}
-          accessibilityRole="button"
-          accessibilityLabel={clearAccessibilityLabel}
-          hitSlop={8}
-          style={card ? styles.clearSlot : undefined}
-        >
-          <ThemedX size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
-        </Pressable>
-      ) : null}
-      {trailing}
-    </View>
+    );
+  },
+);
+
+/**
+ * The floating field's clear button: a filled disc at the field's end, its centre as far from the
+ * end as the search glyph's is from the start. The slot keeps its room while the field is empty,
+ * so the text never reflows when the disc appears.
+ */
+function FloatingClearSlot({
+  visible,
+  onClear,
+  accessibilityLabel,
+  testID,
+}: {
+  visible: boolean;
+  onClear: () => void;
+  accessibilityLabel: string;
+  testID?: string;
+}) {
+  if (!visible) return <View style={styles.floatingTrailingSlot} />;
+  return (
+    <Pressable
+      onPress={onClear}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      style={styles.floatingTrailingSlot}
+    >
+      <View style={styles.floatingClearDisc}>
+        <ThemedX
+          size={FLOATING_CLEAR_GLYPH_SIZE}
+          strokeWidth={FLOATING_CLEAR_GLYPH_STROKE}
+          absoluteStrokeWidth
+          uniProps={floatingFillColorMapping}
+        />
+      </View>
+    </Pressable>
   );
 }
 
 const SEARCH_FIELD_MAX_WIDTH = 420;
-const SEARCH_FIELD_INPUT_HEIGHT = 20;
 
-const styles = StyleSheet.create((theme) => {
-  const geometry = createControlGeometry(theme);
-  return {
-    field: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: theme.spacing[2],
-      flex: 1,
-      minWidth: 0,
-      maxWidth: SEARCH_FIELD_MAX_WIDTH,
-      // `flex: 1` resolves the field's height from its flex basis (0) on native when a
-      // caller stacks it in a column: the compact sidebar field collapsed to its
-      // padding and drew its text outside the border. The minimum is the height the
-      // content produces — input line box, vertical padding and border — so the field
-      // stays that tall wherever it is placed.
-      minHeight: SEARCH_FIELD_INPUT_HEIGHT + theme.spacing[1.5] * 2 + theme.borderWidth[1] * 2,
-      paddingVertical: theme.spacing[1.5],
-      paddingHorizontal: theme.spacing[3],
-      borderRadius: theme.borderRadius.md,
-      backgroundColor: theme.colors.surface1,
-      borderWidth: theme.borderWidth[1],
-      borderColor: theme.colors.border,
-    },
-    fieldCard: {
-      // Matches a collapsed SettingsCard row: 44pt inner row height + 1px top/bottom border = 46pt.
-      height: 46,
-      paddingVertical: 0,
-      paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[3] },
-      borderRadius: theme.borderRadius.lg,
-    },
-    leadingSlot: {
-      width: 16,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    clearSlot: {
-      width: ICON_SIZE.sm,
-      height: ICON_SIZE.sm,
-      marginRight: -theme.spacing[1],
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    fieldFullWidth: {
-      maxWidth: "100%",
-    },
-    fieldFocused: {
-      borderColor: theme.colors.borderAccent,
-      backgroundColor: theme.colors.surface2,
-    },
-    fieldSm: geometry.fieldControlSm,
-    fieldMd: geometry.fieldControlMd,
-    inputSm: { ...geometry.fieldTextSm, height: geometry.fieldTextSm.lineHeight },
-    inputMd: { ...geometry.fieldTextMd, height: geometry.fieldTextMd.lineHeight },
-    input: {
-      flex: 1,
-      minWidth: 0,
-      padding: 0,
-      height: SEARCH_FIELD_INPUT_HEIGHT,
-      // The browser's focus ring would sit inside the field's own focus border.
-      // `outlineWidth` is typed on ViewStyle since RN 0.81 and is a no-op on
-      // native, so this needs neither a cast nor a platform branch.
-      outlineWidth: 0,
-      color: theme.colors.foreground,
-      fontSize: theme.fontSize.base,
-    },
-  };
-});
+const styles = StyleSheet.create((theme) => ({
+  field: {
+    flex: 1,
+    minWidth: 0,
+    maxWidth: SEARCH_FIELD_MAX_WIDTH,
+  },
+  fieldCard: {
+    // Matches a collapsed SettingsCard row: 44pt inner row height + 1px top/bottom border = 46pt.
+    height: 46,
+    minHeight: 46,
+    paddingVertical: 0,
+    borderRadius: theme.borderRadius.lg,
+  },
+  fieldCardCompact: {
+    paddingHorizontal: theme.spacing[4],
+  },
+  fieldCardWide: {
+    paddingHorizontal: theme.spacing[3],
+  },
+  // Drawn after the focus state, so the chrome stays the floating chrome's while typing: no focus
+  // ring, and the hairline keeps its colour.
+  fieldFloating: {
+    ...floatingChrome(theme),
+    outlineWidth: 0,
+    // The text starts where it does beside a floating button's glyph.
+    gap: theme.spacing[1.5],
+    height: FLOATING_CONTROL_SIZE,
+    minHeight: FLOATING_CONTROL_SIZE,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+  },
+  floatingLeadingSlot: {
+    width: FLOATING_CONTROL_CONTENT_SIZE,
+    height: FLOATING_CONTROL_CONTENT_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Mirrors the leading slot, so the disc's centre sits half a control in from the field's end.
+  floatingTrailingSlot: {
+    width: FLOATING_CONTROL_CONTENT_SIZE,
+    height: FLOATING_CONTROL_CONTENT_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  floatingClearDisc: {
+    width: FLOATING_CLEAR_DISC_SIZE,
+    height: FLOATING_CLEAR_DISC_SIZE,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.foregroundMuted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  leadingSlot: {
+    width: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fieldFullWidth: {
+    maxWidth: "100%",
+  },
+}));

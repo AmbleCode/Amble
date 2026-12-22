@@ -13,6 +13,7 @@ export type AddHostMethod =
 export interface AddHostOptions {
   method?: AddHostMethod;
   onAdded?: (serverId: string) => void;
+  onDismiss?: () => void;
 }
 
 export interface AddHostSession {
@@ -38,11 +39,13 @@ export function createAddHostFlow() {
         step.setState({ method, code });
       },
       close() {
-        if (store.getState().session === session) store.setState({ session: null });
+        if (store.getState().session !== session) return;
+        store.setState({ session: null });
+        options.onDismiss?.();
       },
       complete({ serverId }: { serverId: string }) {
         if (store.getState().session !== session) return;
-        session.close();
+        store.setState({ session: null });
         options.onAdded?.(serverId);
       },
     };

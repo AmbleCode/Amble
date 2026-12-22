@@ -33,20 +33,22 @@ async function pickMetadataModel(page: Page, label: string) {
 }
 
 async function openManualMetadataModelPicker(page: Page) {
-  await page.getByRole("button", { name: "Manual", exact: true }).click();
-  await page.getByRole("button", { name: /Select model/ }).click();
+  const section = page.getByTestId("metadata-generation-settings");
+  await section.getByRole("button", { name: "Manual", exact: true }).click();
+  await section.getByRole("button", { name: /Select model/ }).click();
 }
 
 test("chooses a metadata model and can return to automatic selection", async ({
   page,
 }, testInfo) => {
   await openMetadataGenerationSettings(page);
+  const section = page.getByTestId("metadata-generation-settings");
 
   // The section explains itself through the header's info tooltip, not a paragraph.
   await expect(page.getByTestId("metadata-generation-settings-info")).toHaveAccessibleName(
     "About Metadata generation",
   );
-  await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
+  await expect(section.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
@@ -66,28 +68,28 @@ test("chooses a metadata model and can return to automatic selection", async ({
   });
   await pickMetadataModel(page, "Ten second stream");
 
-  await expect(page.getByRole("button", { name: /Ten second stream/ })).toBeVisible();
+  await expect(section.getByRole("button", { name: /Ten second stream/ })).toBeVisible();
   await page.reload();
   await enterMetadataOwner(page);
   await expect(page.getByRole("button", { name: "Manual", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("button", { name: /Ten second stream/ })).toBeVisible();
+  await expect(section.getByRole("button", { name: /Ten second stream/ })).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("metadata-manual-persisted.png"),
     fullPage: true,
   });
 
-  await page.getByRole("button", { name: "Automatic", exact: true }).click();
+  await section.getByRole("button", { name: "Automatic", exact: true }).click();
   await page.reload();
   await enterMetadataOwner(page);
 
-  await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
+  await expect(section.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("button", { name: /Ten second stream/ })).toHaveCount(0);
+  await expect(section.getByRole("button", { name: /Ten second stream/ })).toHaveCount(0);
 });
 
 test("the legacy /metadata deep link opens the actual metadata owner", async ({ page }) => {
@@ -114,7 +116,8 @@ test("replaces only the first configured metadata model", async ({ page }) => {
     });
     await openMetadataGenerationSettings(page);
 
-    await expect(page.getByRole("button", { name: "Manual", exact: true })).toHaveAttribute(
+    const section = page.getByTestId("metadata-generation-settings");
+    await expect(section.getByRole("button", { name: "Manual", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );

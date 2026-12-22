@@ -1,7 +1,7 @@
 // The "Join a shared chat" choice in Add computer, where the six-digit access code box was.
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { MessageSquare } from "lucide-react-native";
+import MessageSquare from "lucide-react-native/icons/message-square";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";

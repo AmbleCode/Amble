@@ -4,12 +4,13 @@
 // Modified by Amble: React Native and a note field under each quote.
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { TextQuote, X } from "lucide-react-native";
+import TextQuote from "lucide-react-native/icons/text-quote";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { quoteExcerpt } from "./quote";
 import { Button } from "@/components/ui/button";
 
@@ -50,7 +51,7 @@ export function ComposerQuotePreview({ compact }: { compact: boolean }) {
               style={styles.remove}
             />
           </View>
-          <EditingTextInput
+          <FormTextInput
             initialValue={quote.comment ?? ""}
             onChangeText={(comment) => composer.setQuoteComment(index, comment)}
             placeholder={t("quotes.notePlaceholder")}

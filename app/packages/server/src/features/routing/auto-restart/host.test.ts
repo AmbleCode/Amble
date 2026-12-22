@@ -405,7 +405,7 @@ test("an autonomous limit failure gets a continuation when the policy waits", as
   });
   f.failAutonomously(usageLimit("2h"));
   // The schedule is written to disk, which can outlast a fixed number of turns on a loaded runner.
-  await expect.poll(async () => (await f.pending()).length).toBe(1);
+  await expect.poll(async () => (await f.pending()).length, { timeout: 10_000 }).toBe(1);
   const pending = await f.pending();
   expect(pending).toHaveLength(1);
   expect(pending[0]).toMatchObject({

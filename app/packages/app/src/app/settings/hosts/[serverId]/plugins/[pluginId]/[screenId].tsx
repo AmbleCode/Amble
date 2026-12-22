@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 
 import { useLocalSearchParams } from "expo-router";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
-import SettingsScreen from "@/screens/settings-screen";
+import { LazySettingsScreen } from "@/screens/lazy-settings-screen";
 
 export default function PluginSettingsRoute() {
   const { serverId, pluginId, screenId } = useLocalSearchParams<{
@@ -16,7 +17,7 @@ export default function PluginSettingsRoute() {
   );
   return (
     <HostRouteBootstrapBoundary>
-      <SettingsScreen view={view} />
+      <LazySettingsScreen view={view} />
     </HostRouteBootstrapBoundary>
   );
 }

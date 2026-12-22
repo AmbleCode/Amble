@@ -8,7 +8,8 @@ import { lightTheme } from "@/styles/theme";
 import { AccessibilityInfo, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { Bot, Search } from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
+import Search from "lucide-react-native/icons/search";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import {
   MobileSidebarDock,
@@ -106,7 +107,7 @@ vi.mock("@/plugins/sidebar-items", async () => {
   return { PluginSidebarItem: () => ReactModule.createElement("div") };
 });
 
-vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
+vi.mock("@/sidebar-nav", () => ({
   useSidebarNavItems: () => ({
     items: mocks.items,
     setVisible: () => {},
@@ -431,6 +432,7 @@ function MobileNavigationWithDock() {
         handleOpenProject={noOp}
         handleImportSession={noOp}
         handleAddHost={noOp}
+        handleManageHosts={noOp}
         handleOpenHostSettings={noOp}
         hostsLabel="Computers"
         moreOpen={moreOpen}

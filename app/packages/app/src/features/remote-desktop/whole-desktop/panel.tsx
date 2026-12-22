@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel, type PanelDescriptor, type PanelPresentation } from "@/panels/panel-registry";
 import { DesktopSurfaceEntry } from "./local-entry";

@@ -18,6 +18,8 @@ import {
   type ChatHistoryTimeline,
 } from "@/chat-history/timeline";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { openWorkspaceExplorerDirectory } from "@/file-explorer/workspace-tree";
 import type { AgentScreenAgent } from "@/hooks/use-agent-screen-state-machine";
 import { usePaneContext } from "@/panels/pane-context";
 import { PaneSubtitle } from "@/panels/pane-subtitle";
@@ -26,6 +28,8 @@ import { TIMELINE_FETCH_PAGE_SIZE } from "@/timeline/timeline-fetch-policy";
 import type { TurnPresentation } from "@/timeline/turn-liveness";
 import type { PendingPermission } from "@/types/shared";
 import type { StreamItem } from "@/types/stream";
+import { useOpenOutsideWorkspaceFolder } from "@/workspace/open-in-file-manager/outside-folder";
+import { parseWorkspaceRef } from "@/workspace/ref";
 import { chatHistorySnapshotIdentity } from "@/workspace-tabs/identity";
 import type { ChatHistoryTabTarget } from "@/workspace-tabs/model";
 import { useSourceAgentTitle } from "./panel-descriptor";
@@ -208,6 +212,25 @@ function ChatHistoryPanelContent({ target }: { target: ChatHistoryTabTarget }) {
     [serverId, source, streamId, workspaceId],
   );
   const timeline = view.kind === "timeline" ? view.timeline : null;
+  const sourceWorkspaceId = streamContext.workspaceId ?? null;
+  const workspace = useMemo(
+    () => parseWorkspaceRef({ serverId, workspaceId: sourceWorkspaceId }),
+    [serverId, sourceWorkspaceId],
+  );
+  const isCompact = useIsCompactFormFactor();
+  const openOutsideDirectory = useOpenOutsideWorkspaceFolder(serverId);
+  const openWorkspaceDirectory = useCallback(
+    (directoryPath: string) => {
+      if (!workspace) return;
+      openWorkspaceExplorerDirectory({
+        workspace,
+        directoryPath,
+        isCompact,
+        onOutsideDirectory: openOutsideDirectory,
+      });
+    },
+    [isCompact, openOutsideDirectory, workspace],
+  );
   const historyPagination = useMemo(
     () => ({
       hasOlder: timeline?.hasOlder === true,
@@ -252,6 +275,7 @@ function ChatHistoryPanelContent({ target }: { target: ChatHistoryTabTarget }) {
         pendingPermissions={EMPTY_PERMISSIONS}
         isAuthoritativeHistoryReady={timeline !== null}
         onOpenWorkspaceFile={openFileInWorkspace}
+        onOpenWorkspaceDirectory={workspace ? openWorkspaceDirectory : undefined}
         onOpenChatHistory={openNestedChatHistory}
         readOnly
         historyPagination={historyPagination}

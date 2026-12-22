@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   buildBranchPickerItems,
@@ -41,7 +42,7 @@ describe("the base ref a plugin reads", () => {
       {
         serverId: "host-a",
         locked: false,
-        project: { id: "p", name: "repo" },
+        placement: { kind: "project", id: "p", name: "repo" },
         canCreateWorktree: true,
         supportsMetadata: true,
         supportsRefActions: true,
@@ -71,7 +72,7 @@ describe("the metadata a plugin sets", () => {
       {
         serverId: "host-a",
         locked: false,
-        project: { id: "p", name: "repo" },
+        placement: { kind: "project", id: "p", name: "repo" },
         canCreateWorktree: true,
         supportsMetadata: true,
         supportsRefActions: true,

@@ -1,27 +1,44 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useContext, useRef, type RefObject, useCallback, useMemo } from "react";
+import { Platform } from "react-native";
 import { Gesture, PointerType, type GestureType } from "react-native-gesture-handler";
 import { measure, useDerivedValue, useSharedValue } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import { useHorizontalScrollOptional } from "@/contexts/horizontal-scroll-context";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
+import { useLeadingRegionLayout } from "@/shell-layout/provider";
+import { useViewportSnapshot } from "@/shell-layout/viewport-context";
 import { usePanelStore } from "@/stores/panel-store";
-import { canBeginMobilePanelGesture, isMobilePanelGestureCurrent } from "./model";
-import { useMobilePanelsRuntime, type MobilePanelChromeHost } from "./provider";
-import { resolveMobilePanelGestureIntent } from "./gesture-intent";
+import {
+  canBeginMobilePanelGesture,
+  getMobilePanelGesturePosition,
+  isMobilePanelGestureCurrent,
+  resolveMobilePanelGestureTarget,
+  type MobilePanelCommit,
+} from "./model";
+import {
+  useMobilePanelGestureRefs,
+  useMobilePanelsRuntime,
+  type MobilePanelChromeHost,
+} from "./provider";
+import { isTouchInBottomSafeArea, resolveMobilePanelGestureIntent } from "./gesture-intent";
 
-/** A horizontal surface takes the current touch before either panel opens. */
+/**
+ * A horizontal scroller keeps the touches that start on it: no mobile panel opens or closes under
+ * it, and once it scrolls a parent pan such as a sheet's cannot take the touch.
+ */
 export function usePanelAwareHorizontalScrollGesture() {
-  const { leftOpenGestureRef, rightOpenGestureRef } = useMobilePanelsRuntime();
-  return useMemo(
-    () =>
-      Gesture.Native()
-        .blocksExternalGesture(leftOpenGestureRef, rightOpenGestureRef)
-        .disallowInterruption(true),
-    [leftOpenGestureRef, rightOpenGestureRef],
-  );
+  const panelGestures = useMobilePanelGestureRefs();
+  const explorerCloseGesture = useFileExplorerCloseGestureRef();
+  return useMemo(() => {
+    const blocked = explorerCloseGesture ? [...panelGestures, explorerCloseGesture] : panelGestures;
+    return Gesture.Native()
+      .blocksExternalGesture(...blocked)
+      .disallowInterruption(true)
+      .shouldCancelWhenOutside(false);
+  }, [explorerCloseGesture, panelGestures]);
 }
 
 function isReservedChromeOrigin(hosts: MobilePanelChromeHost[], x: number, y: number): boolean {
@@ -42,13 +59,10 @@ function isReservedChromeOrigin(hosts: MobilePanelChromeHost[], x: number, y: nu
   return false;
 }
 
-function isCurrentSelection(startedRevision: number): boolean {
-  return usePanelStore.getState().mobilePanel.revision === startedRevision;
-}
-
 function useGestureState() {
   return {
     startedRevision: useSharedValue(-1),
+    startPosition: useSharedValue(0),
     touchStartX: useSharedValue(0),
     touchStartY: useSharedValue(0),
   };
@@ -63,14 +77,55 @@ function useGestureGate(enabled: boolean) {
   return useDerivedValue(() => enabled, [enabled]);
 }
 
+function useOpenTouchBounds() {
+  const { width, height, safeArea } = useViewportSnapshot();
+  return {
+    windowWidth: width,
+    windowHeight: height,
+    bottomExclusionInset: Platform.OS === "ios" ? safeArea.bottom : 0,
+  };
+}
+
+function recordOpenTouchDown(input: {
+  touch: { absoluteX: number; absoluteY: number } | undefined;
+  windowHeight: number;
+  bottomExclusionInset: number;
+  touchStartX: { value: number };
+  touchStartY: { value: number };
+  stateManager: { fail: () => void };
+}) {
+  "worklet";
+  if (!input.touch) {
+    return;
+  }
+  if (
+    isTouchInBottomSafeArea({
+      startY: input.touch.absoluteY,
+      windowHeight: input.windowHeight,
+      bottomInset: input.bottomExclusionInset,
+    })
+  ) {
+    input.stateManager.fail();
+    return;
+  }
+  input.touchStartX.value = input.touch.absoluteX;
+  input.touchStartY.value = input.touch.absoluteY;
+}
+
 function useRevisionCommit(action: () => void) {
+  const { abortPendingCommit } = useMobilePanelsRuntime();
   return useCallback(
-    (revision: number) => {
-      if (isCurrentSelection(revision)) {
-        action();
+    (commit: MobilePanelCommit) => {
+      const current = usePanelStore.getState().mobilePanel;
+      if (current.revision !== commit.startedRevision || current.target !== commit.origin) {
+        return;
+      }
+      action();
+      if (usePanelStore.getState().mobilePanel.revision === commit.startedRevision) {
+        scheduleOnUI(abortPendingCommit, commit.startedRevision + 1);
       }
     },
-    [action],
+    [abortPendingCommit, action],
   );
 }
 
@@ -78,22 +133,23 @@ export function useOpenAgentListGesture(enabled: boolean) {
   const {
     chromeGestureHosts,
     beginGesture,
+    cancelGesture,
     finishGesture,
     leftOpenGestureRef,
-    leftPanelWidth: width,
     motionState,
     openGesturesBlocked,
     position,
     updateGesture,
-    windowWidth,
   } = useMobilePanelsRuntime();
+  const { width } = useLeadingRegionLayout();
+  const { windowWidth, windowHeight, bottomExclusionInset } = useOpenTouchBounds();
   const { touchScreen: hasTouchScreen } = usePointerCapabilities();
   // Phone web keeps interior swipes for the page's horizontal scrollers; the wide overlay opens
   // from anywhere in the workspace.
   const isCompact = useIsCompactFormFactor();
   const openFromEdgeOnly = isWeb && isCompact;
   const horizontalScroll = useHorizontalScrollOptional();
-  const { startedRevision, touchStartX, touchStartY } = useGestureState();
+  const { startedRevision, startPosition, touchStartX, touchStartY } = useGestureState();
   const showMobileAgentList = usePanelStore((state) => state.showMobileAgentList);
   const commit = useRevisionCommit(showMobileAgentList);
   const reservedOrigin = useSharedValue(false);
@@ -106,6 +162,10 @@ export function useOpenAgentListGesture(enabled: boolean) {
         .enabled(hasTouchScreen)
         .manualActivation(true)
         .onTouchesDown((event, stateManager) => {
+          if (isMobilePanelGestureCurrent(motionState.value, startedRevision.value)) {
+            return;
+          }
+          startedRevision.value = -1;
           if (!gate.value || event.pointerType !== PointerType.TOUCH) {
             stateManager.fail();
             return;
@@ -120,9 +180,15 @@ export function useOpenAgentListGesture(enabled: boolean) {
               stateManager.fail();
               return;
             }
-            touchStartX.value = touch.absoluteX;
-            touchStartY.value = touch.absoluteY;
           }
+          recordOpenTouchDown({
+            touch: event.changedTouches[0],
+            windowHeight,
+            bottomExclusionInset,
+            touchStartX,
+            touchStartY,
+            stateManager,
+          });
         })
         .onTouchesMove((event, stateManager) => {
           const touch = event.changedTouches[0];
@@ -145,7 +211,12 @@ export function useOpenAgentListGesture(enabled: boolean) {
             openEdge: openFromEdgeOnly ? { startX: touchStartX.value, windowWidth } : null,
           });
           if (
-            !canBeginMobilePanelGesture(motionState.value, "agent", position.value) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "agent",
+              destination: "agent-list",
+              position: position.value,
+            }) ||
             horizontalScroll?.isAnyScrolledRight.value ||
             panIntent === "fail"
           ) {
@@ -161,32 +232,55 @@ export function useOpenAgentListGesture(enabled: boolean) {
             startedRevision.value = -1;
             return;
           }
-          startedRevision.value = beginGesture({ origin: "agent" });
+          startPosition.value = position.value;
+          startedRevision.value = beginGesture({ origin: "agent", destination: "agent-list" });
         })
         .onUpdate((event) => {
-          updateGesture(startedRevision.value, -event.translationX / width);
+          updateGesture(
+            startedRevision.value,
+            getMobilePanelGesturePosition({
+              origin: "agent",
+              destination: "agent-list",
+              startPosition: startPosition.value,
+              translationX: event.translationX,
+              width,
+            }),
+          );
         })
         .onEnd((event, success) => {
-          const shouldOpen = event.translationX > width / 3 || event.velocityX > 500;
+          const target = resolveMobilePanelGestureTarget({
+            origin: "agent",
+            destination: "agent-list",
+            position: position.value,
+            translationX: event.translationX,
+            velocityX: event.velocityX,
+            width,
+          });
           const result = finishGesture({
             startedRevision: startedRevision.value,
-            target: shouldOpen ? "agent-list" : "agent",
+            target,
             success: success && !reservedOrigin.value,
           });
           if (result) {
-            scheduleOnRN(commit, result.startedRevision);
+            scheduleOnRN(commit, result);
           }
         })
         .onFinalize(() => {
+          // On iOS, RNGH 2.32 resets _lastState before UIKit delivers touchesCancelled, so
+          // onEnd is skipped when an active pan is cancelled by a system gesture.
+          cancelGesture(startedRevision.value);
+          startedRevision.value = -1;
           reservedOrigin.value = false;
         }),
     [
-      commit,
       chromeGestureHosts,
       reservedOrigin,
       beginGesture,
-      gate,
+      bottomExclusionInset,
+      cancelGesture,
+      commit,
       finishGesture,
+      gate,
       hasTouchScreen,
       horizontalScroll?.isAnyScrolledRight,
       leftOpenGestureRef,
@@ -194,11 +288,13 @@ export function useOpenAgentListGesture(enabled: boolean) {
       openFromEdgeOnly,
       openGesturesBlocked,
       position,
+      startPosition,
       startedRevision,
       touchStartX,
       touchStartY,
       updateGesture,
       width,
+      windowHeight,
       windowWidth,
     ],
   );
@@ -207,15 +303,16 @@ export function useOpenAgentListGesture(enabled: boolean) {
 export function useCloseAgentListGesture(enabled = true) {
   const {
     beginGesture,
+    cancelGesture,
     finishGesture,
     leftCloseGestureRef,
-    leftPanelWidth: width,
     motionState,
     position,
     updateGesture,
   } = useMobilePanelsRuntime();
+  const { width } = useLeadingRegionLayout();
   const { touchScreen: hasTouchScreen } = usePointerCapabilities();
-  const { startedRevision, touchStartX, touchStartY } = useGestureState();
+  const { startedRevision, startPosition, touchStartX, touchStartY } = useGestureState();
   const showMobileAgent = usePanelStore((state) => state.showMobileAgent);
   const commit = useRevisionCommit(showMobileAgent);
   const gate = useGestureGate(enabled);
@@ -227,6 +324,10 @@ export function useCloseAgentListGesture(enabled = true) {
         .enabled(hasTouchScreen)
         .manualActivation(true)
         .onTouchesDown((event, stateManager) => {
+          if (isMobilePanelGestureCurrent(motionState.value, startedRevision.value)) {
+            return;
+          }
+          startedRevision.value = -1;
           if (!gate.value || event.pointerType !== PointerType.TOUCH) {
             stateManager.fail();
             return;
@@ -258,7 +359,12 @@ export function useCloseAgentListGesture(enabled = true) {
             openEdge: null,
           });
           if (
-            !canBeginMobilePanelGesture(motionState.value, "agent-list", position.value) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "agent-list",
+              destination: "agent",
+              position: position.value,
+            }) ||
             panIntent === "fail"
           ) {
             stateManager.fail();
@@ -269,26 +375,49 @@ export function useCloseAgentListGesture(enabled = true) {
           }
         })
         .onStart(() => {
+          startPosition.value = position.value;
           startedRevision.value = beginGesture({
             origin: "agent-list",
+            destination: "agent",
           });
         })
         .onUpdate((event) => {
-          updateGesture(startedRevision.value, -1 - event.translationX / width);
+          updateGesture(
+            startedRevision.value,
+            getMobilePanelGesturePosition({
+              origin: "agent-list",
+              destination: "agent",
+              startPosition: startPosition.value,
+              translationX: event.translationX,
+              width,
+            }),
+          );
         })
         .onEnd((event, success) => {
-          const shouldClose = event.translationX < -width / 3 || event.velocityX < -500;
+          const target = resolveMobilePanelGestureTarget({
+            origin: "agent-list",
+            destination: "agent",
+            position: position.value,
+            translationX: event.translationX,
+            velocityX: event.velocityX,
+            width,
+          });
           const result = finishGesture({
             startedRevision: startedRevision.value,
-            target: shouldClose ? "agent" : "agent-list",
+            target,
             success,
           });
           if (result) {
-            scheduleOnRN(commit, result.startedRevision);
+            scheduleOnRN(commit, result);
           }
+        })
+        .onFinalize(() => {
+          cancelGesture(startedRevision.value);
+          startedRevision.value = -1;
         }),
     [
       beginGesture,
+      cancelGesture,
       commit,
       gate,
       hasTouchScreen,
@@ -296,6 +425,7 @@ export function useCloseAgentListGesture(enabled = true) {
       leftCloseGestureRef,
       motionState,
       position,
+      startPosition,
       startedRevision,
       touchStartX,
       touchStartY,
@@ -321,6 +451,7 @@ export function useOpenFileExplorerGesture({
   const {
     chromeGestureHosts,
     beginGesture,
+    cancelGesture,
     finishGesture,
     leftOpenGestureRef,
     motionState,
@@ -328,9 +459,9 @@ export function useOpenFileExplorerGesture({
     position,
     rightOpenGestureRef,
     updateGesture,
-    windowWidth,
   } = useMobilePanelsRuntime();
-  const { startedRevision, touchStartX, touchStartY } = useGestureState();
+  const { windowWidth, windowHeight, bottomExclusionInset } = useOpenTouchBounds();
+  const { startedRevision, startPosition, touchStartX, touchStartY } = useGestureState();
   const commit = useRevisionCommit(onOpen);
   const reservedOrigin = useSharedValue(false);
 
@@ -342,6 +473,10 @@ export function useOpenFileExplorerGesture({
         .enabled(enabled)
         .manualActivation(true)
         .onTouchesDown((event, stateManager) => {
+          if (isMobilePanelGestureCurrent(motionState.value, startedRevision.value)) {
+            return;
+          }
+          startedRevision.value = -1;
           const touch = event.changedTouches[0];
           if (touch) {
             reservedOrigin.value =
@@ -352,9 +487,15 @@ export function useOpenFileExplorerGesture({
               stateManager.fail();
               return;
             }
-            touchStartX.value = touch.absoluteX;
-            touchStartY.value = touch.absoluteY;
           }
+          recordOpenTouchDown({
+            touch: event.changedTouches[0],
+            windowHeight,
+            bottomExclusionInset,
+            touchStartX,
+            touchStartY,
+            stateManager,
+          });
         })
         .onTouchesMove((event, stateManager) => {
           const touch = event.changedTouches[0];
@@ -377,7 +518,12 @@ export function useOpenFileExplorerGesture({
             openEdge: isWeb ? { startX: touchStartX.value, windowWidth } : null,
           });
           if (
-            !canBeginMobilePanelGesture(motionState.value, "agent", position.value) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "agent",
+              destination: "file-explorer",
+              position: position.value,
+            }) ||
             panIntent === "fail"
           ) {
             stateManager.fail();
@@ -392,39 +538,63 @@ export function useOpenFileExplorerGesture({
             startedRevision.value = -1;
             return;
           }
+          startPosition.value = position.value;
           startedRevision.value = beginGesture({
             origin: "agent",
+            destination: "file-explorer",
           });
         })
         .onUpdate((event) => {
-          if (!externalDestination)
-            updateGesture(startedRevision.value, -event.translationX / windowWidth);
+          // An external destination is opened by the caller, so no local panel follows the finger.
+          if (externalDestination) return;
+          updateGesture(
+            startedRevision.value,
+            getMobilePanelGesturePosition({
+              origin: "agent",
+              destination: "file-explorer",
+              startPosition: startPosition.value,
+              translationX: event.translationX,
+              width: windowWidth,
+            }),
+          );
         })
         .onEnd((event, success) => {
-          const shouldOpen = event.translationX < -windowWidth / 3 || event.velocityX < -500;
+          const target = resolveMobilePanelGestureTarget({
+            origin: "agent",
+            destination: "file-explorer",
+            position: position.value,
+            translationX: event.translationX,
+            velocityX: event.velocityX,
+            width: windowWidth,
+          });
           const ownsGesture = isMobilePanelGestureCurrent(motionState.value, startedRevision.value);
           const result = finishGesture({
             startedRevision: startedRevision.value,
-            target: shouldOpen && !externalDestination ? "file-explorer" : "agent",
+            target: externalDestination ? "agent" : target,
             success: success && !reservedOrigin.value,
           });
-          if (
+          const opensExternal =
             externalDestination &&
-            ownsGesture &&
-            success &&
-            !reservedOrigin.value &&
-            shouldOpen
-          ) {
-            scheduleOnRN(commit, startedRevision.value);
+            (event.translationX < -windowWidth / 3 || event.velocityX < -500);
+          if (opensExternal && ownsGesture && success && !reservedOrigin.value) {
+            scheduleOnRN(commit, {
+              startedRevision: startedRevision.value,
+              origin: "agent",
+              target: "agent",
+            });
           } else if (result) {
-            scheduleOnRN(commit, result.startedRevision);
+            scheduleOnRN(commit, result);
           }
         })
         .onFinalize(() => {
+          cancelGesture(startedRevision.value);
+          startedRevision.value = -1;
           reservedOrigin.value = false;
         }),
     [
       beginGesture,
+      bottomExclusionInset,
+      cancelGesture,
       chromeGestureHosts,
       reservedOrigin,
       commit,
@@ -436,10 +606,12 @@ export function useOpenFileExplorerGesture({
       openGesturesBlocked,
       position,
       rightOpenGestureRef,
+      startPosition,
       startedRevision,
       touchStartX,
       touchStartY,
       updateGesture,
+      windowHeight,
       windowWidth,
     ],
   );
@@ -451,9 +623,10 @@ export const FileExplorerCloseGestureContext = createContext<RefObject<
 
 export function useCloseFileExplorerGesture(enabled = true) {
   const rightCloseGestureRef = useRef<GestureType | undefined>(undefined);
-  const { beginGesture, finishGesture, motionState, position, updateGesture, windowWidth } =
+  const { beginGesture, cancelGesture, finishGesture, motionState, position, updateGesture } =
     useMobilePanelsRuntime();
-  const { startedRevision, touchStartX, touchStartY } = useGestureState();
+  const { width: windowWidth } = useViewportSnapshot();
+  const { startedRevision, startPosition, touchStartX, touchStartY } = useGestureState();
   const horizontalScroll = useHorizontalScrollOptional();
   const showMobileAgent = usePanelStore((state) => state.showMobileAgent);
   const commit = useRevisionCommit(showMobileAgent);
@@ -465,6 +638,10 @@ export function useCloseFileExplorerGesture(enabled = true) {
         .enabled(enabled)
         .manualActivation(true)
         .onTouchesDown((event) => {
+          if (isMobilePanelGestureCurrent(motionState.value, startedRevision.value)) {
+            return;
+          }
+          startedRevision.value = -1;
           const touch = event.changedTouches[0];
           if (touch) {
             touchStartX.value = touch.absoluteX;
@@ -492,7 +669,12 @@ export function useCloseFileExplorerGesture(enabled = true) {
             openEdge: null,
           });
           if (
-            !canBeginMobilePanelGesture(motionState.value, "file-explorer", position.value) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "file-explorer",
+              destination: "agent",
+              position: position.value,
+            }) ||
             horizontalScroll?.activeGestureStartedScrolled.value ||
             panIntent === "fail"
           ) {
@@ -504,33 +686,57 @@ export function useCloseFileExplorerGesture(enabled = true) {
           }
         })
         .onStart(() => {
+          startPosition.value = position.value;
           startedRevision.value = beginGesture({
             origin: "file-explorer",
+            destination: "agent",
           });
         })
         .onUpdate((event) => {
-          updateGesture(startedRevision.value, 1 - event.translationX / windowWidth);
+          updateGesture(
+            startedRevision.value,
+            getMobilePanelGesturePosition({
+              origin: "file-explorer",
+              destination: "agent",
+              startPosition: startPosition.value,
+              translationX: event.translationX,
+              width: windowWidth,
+            }),
+          );
         })
         .onEnd((event, success) => {
-          const shouldClose = event.translationX > windowWidth / 3 || event.velocityX > 500;
+          const target = resolveMobilePanelGestureTarget({
+            origin: "file-explorer",
+            destination: "agent",
+            position: position.value,
+            translationX: event.translationX,
+            velocityX: event.velocityX,
+            width: windowWidth,
+          });
           const result = finishGesture({
             startedRevision: startedRevision.value,
-            target: shouldClose ? "agent" : "file-explorer",
+            target,
             success,
           });
           if (result) {
-            scheduleOnRN(commit, result.startedRevision);
+            scheduleOnRN(commit, result);
           }
+        })
+        .onFinalize(() => {
+          cancelGesture(startedRevision.value);
+          startedRevision.value = -1;
         }),
     [
       enabled,
       beginGesture,
+      cancelGesture,
       commit,
       finishGesture,
       horizontalScroll?.activeGestureStartedScrolled,
       motionState,
       position,
       rightCloseGestureRef,
+      startPosition,
       startedRevision,
       touchStartX,
       touchStartY,

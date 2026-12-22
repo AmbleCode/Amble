@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { FlatList, Text, View, type LayoutChangeEvent, type ViewToken } from "react-native";
-import { Star, MessageSquare, RefreshCw, SlidersHorizontal } from "lucide-react-native";
+import Star from "lucide-react-native/icons/star";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import { ARTIFACT_KINDS } from "@getpaseo/protocol/artifacts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

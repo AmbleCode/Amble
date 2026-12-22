@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { CalendarClock, Pause, Pencil, Play, Undo2 } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Pause from "lucide-react-native/icons/pause";
+import Pencil from "lucide-react-native/icons/pencil";
+import Play from "lucide-react-native/icons/play";
+import Undo2 from "lucide-react-native/icons/undo-2";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";

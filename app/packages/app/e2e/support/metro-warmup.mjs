@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
+// A cold CI runner transforms the whole web bundle (≈ 6,200 modules) on this request: 70–120 s
+// on GitHub's runners. The limit only catches a Metro that stopped making progress.
+export const COLD_BUNDLE_TIMEOUT_MS = 300_000;
+
 // Async chunks a host connection waits on before the app can show it as Connected. Metro compiles
 // an async chunk on its first request, and the protocol validator alone can take over a minute
 // cold, so without this the first test's host reads Offline until the chunk lands.
@@ -35,13 +39,22 @@ async function compile(url, timeoutMs) {
   return text;
 }
 
-/** @param {number} port */
-export async function warmMetro(port) {
-  // Modified by Amble: allow bounded cold-start warmup on slower Windows development hosts.
-  const timeoutMs = Number(process.env.E2E_METRO_WARMUP_TIMEOUT_MS ?? 120_000);
+// Modified by Amble: allow a bounded override for slower Windows development hosts.
+function readWarmupTimeoutMs() {
+  const timeoutMs = Number(process.env.E2E_METRO_WARMUP_TIMEOUT_MS ?? COLD_BUNDLE_TIMEOUT_MS);
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 600_000) {
     throw new Error("E2E_METRO_WARMUP_TIMEOUT_MS must be between 1000 and 600000");
   }
+  return timeoutMs;
+}
+
+/**
+ * @param {number} port
+ * @param {{ includeLazyChunks?: boolean }} [options]
+ */
+export async function warmMetro(port, options = {}) {
+  const { includeLazyChunks = true } = options;
+  const timeoutMs = readWarmupTimeoutMs();
   const origin = `http://127.0.0.1:${port}`;
   const documentResponse = await fetch(origin, { signal: AbortSignal.timeout(timeoutMs) });
   if (!documentResponse.ok) {
@@ -69,11 +82,14 @@ export async function warmMetro(port) {
     await compile(new URL(chunk, origin), timeoutMs);
   }
   // Each Settings chunk names the next one, so follow them as they are compiled. A Set visits
-  // entries added while it is being walked, and each only once.
+  // entries added while it is being walked, and each only once. The other lazy chunks (file pane,
+  // terminal pane and other heavy screens) are warmed here too, unless the caller opts out.
   let settingsBody = false;
   for (const chunk of chunks) {
-    if (!decodeURIComponent(chunk).includes("settings")) continue;
+    const settings = decodeURIComponent(chunk).includes("settings");
+    if (!settings && !includeLazyChunks) continue;
     const text = await compile(new URL(chunk, origin), timeoutMs);
+    if (!settings) continue;
     for (const next of asyncChunkUrls(text)) chunks.add(next);
     if (chunk.startsWith(`/${SETTINGS_BODY_CHUNK}.bundle?`)) settingsBody = true;
   }

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { CircleCheck } from "lucide-react-native";
+import CircleCheck from "lucide-react-native/icons/circle-check";
 import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import type { DotChat } from "../model";

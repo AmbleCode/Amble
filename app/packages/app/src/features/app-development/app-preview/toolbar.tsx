@@ -1,7 +1,10 @@
 import { useCallback } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Maximize, Minimize, SlidersHorizontal, WandSparkles } from "lucide-react-native";
+import Maximize from "lucide-react-native/icons/maximize";
+import Minimize from "lucide-react-native/icons/minimize";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import { Button } from "@/components/ui/button";
 import { usePaneContext } from "@/panels/pane-context";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";

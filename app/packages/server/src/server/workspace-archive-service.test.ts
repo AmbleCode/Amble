@@ -6,7 +6,6 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  rmdirSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -49,6 +48,7 @@ import {
   createPersistedWorkspaceRecord,
   FileBackedWorkspaceRegistry,
 } from "./workspace-registry.js";
+import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
@@ -348,7 +348,7 @@ describe("archiveByScope", () => {
             removing &&
             statSync(file).isDirectory()
           ) {
-            rmdirSync(file);
+            removeTempDirSync(file);
             writeFileSync(file, JSON.stringify([record]));
           }
           return active;

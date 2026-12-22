@@ -1,10 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ComposerTextSource } from "@/composer/text-source";
+import type { AttachmentMetadata, UserComposerAttachment } from "@/attachments/types";
+import type { AgentInputDraft } from "@/composer/draft/input-draft";
 import { addingQuote, quotedMessage, type ReplyReference } from "@/composer/quote";
+import type { UserMessageItem } from "@/types/stream";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
+type RewoundMessage = Pick<UserMessageItem, "text" | "attachments"> & {
+  images?: AttachmentMetadata[];
+};
+
 interface RewindComposerRestoreContextValue {
-  completeRewind: (text: string) => void;
+  completeRewind: (message: RewoundMessage) => void;
   /** Adds a message to the composer's waiting quotes; null where nothing can be typed. */
   quoteMessage: ((text: string) => void) | null;
   /** Quotes waiting to travel with the next message. */
@@ -14,12 +20,10 @@ interface RewindComposerRestoreContextValue {
   clearQuotes: () => void;
   /** The message with its waiting quotes (and notes) wrapped around it. */
   wrapWithQuotes: ((text: string) => string) | null;
-  textSource: ComposerTextSource;
 }
 
 interface RewindComposerRestoreProviderProps {
-  textSource: ComposerTextSource;
-  setText: (text: string) => void;
+  restoreIfEmpty: AgentInputDraft["restoreIfEmpty"];
   onRewindComplete: (restoredComposerText: boolean) => void;
   canQuote?: boolean;
   children: ReactNode;
@@ -27,19 +31,23 @@ interface RewindComposerRestoreProviderProps {
 
 const RewindComposerRestoreContext = createContext<RewindComposerRestoreContextValue | null>(null);
 
-export function restoreComposerTextIfEmpty(input: {
-  currentText: string;
-  rewoundText: string;
-}): string {
-  if (input.currentText.length > 0) {
-    return input.currentText;
+export function composeRewoundAttachments(message: RewoundMessage): UserComposerAttachment[] {
+  const attachments: UserComposerAttachment[] = (message.images ?? []).map((metadata) => ({
+    kind: "image",
+    metadata,
+  }));
+  for (const attachment of message.attachments ?? []) {
+    if (attachment.type === "uploaded_file") {
+      attachments.push({ kind: "file", attachment });
+    } else {
+      attachments.push({ kind: "agent_attachment", attachment });
+    }
   }
-  return input.rewoundText;
+  return attachments;
 }
 
 export function RewindComposerRestoreProvider({
-  textSource,
-  setText,
+  restoreIfEmpty,
   onRewindComplete,
   canQuote = false,
   children,
@@ -47,20 +55,15 @@ export function RewindComposerRestoreProvider({
   const [quotes, setQuotes] = useState<ReplyReference[]>([]);
 
   const completeRewind = useCallback(
-    (rewoundText: string) => {
-      const currentText = textSource.getSnapshot();
-      const nextText = restoreComposerTextIfEmpty({
-        currentText: currentText,
-        rewoundText,
+    (message: RewoundMessage) => {
+      const restored = restoreIfEmpty({
+        text: message.text,
+        attachments: composeRewoundAttachments(message),
       });
-      const restoredComposerText = nextText !== currentText;
-      if (restoredComposerText) {
-        setText(nextText);
-        setQuotes([]);
-      }
-      onRewindComplete(restoredComposerText);
+      if (restored) setQuotes([]);
+      onRewindComplete(restored && message.text.length > 0);
     },
-    [onRewindComplete, setText, textSource],
+    [onRewindComplete, restoreIfEmpty],
   );
 
   const quoteMessage = useCallback((text: string) => {
@@ -91,7 +94,6 @@ export function RewindComposerRestoreProvider({
       setQuoteComment,
       clearQuotes,
       wrapWithQuotes: canQuote ? wrapWithQuotes : null,
-      textSource,
     }),
     [
       canQuote,
@@ -101,7 +103,6 @@ export function RewindComposerRestoreProvider({
       quotes,
       removeQuote,
       setQuoteComment,
-      textSource,
       wrapWithQuotes,
     ],
   );

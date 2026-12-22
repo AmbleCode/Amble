@@ -1,7 +1,8 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { useRouter } from "expo-router";
-import { CalendarClock, MoreVertical } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

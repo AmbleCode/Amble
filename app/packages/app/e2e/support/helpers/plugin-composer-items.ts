@@ -132,6 +132,7 @@ interface ToolbarFrame {
 declare global {
   interface Window {
     __pluginToolbarFrames?: ToolbarFrame[];
+    __densityFrames: boolean[];
   }
 }
 
@@ -173,7 +174,7 @@ interface ToolbarPluginComposer {
   expectToggleInOverflow(): Promise<void>;
   closeOverflowSheet(): Promise<void>;
   startRecordingDensity(): Promise<void>;
-  expectAtMostOneDensityChange(): Promise<void>;
+  expectOneDensityChange(): Promise<void>;
   openInlinePicker(): Promise<void>;
   expectPickerClosed(): Promise<void>;
 }

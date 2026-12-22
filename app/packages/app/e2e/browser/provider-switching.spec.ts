@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import { expectAgentIdle, expectAgentReadyToInterrupt } from "../support/helpers/agent-stream";
@@ -54,7 +55,7 @@ test.use({
   },
 });
 
-interface PluginInstallDaemonClient {
+interface PluginInstallDaemonClient extends Pick<DaemonClient, "listAgentQueue"> {
   connect(): Promise<void>;
   close(): Promise<void>;
   getDaemonConfig(): Promise<{ config: { pluginsEnabled?: boolean } }>;
@@ -195,6 +196,19 @@ async function stageProviderDesktop(
   await drillIntoProvider(page, providerId);
   await selectModelRow(page, { provider: providerId, modelId });
   await expect(page.getByTestId("staged-provider-switch-banner")).toBeVisible({ timeout: 30_000 });
+}
+
+async function rememberDirectProviderOptions(page: Page): Promise<void> {
+  await page.addInitScript((provider) => {
+    localStorage.setItem(
+      "@paseo:create-agent-preferences",
+      JSON.stringify({
+        providerPreferences: {
+          [provider]: { options: { sandbox_mode: null, retired: true, voice: "direct" } },
+        },
+      }),
+    );
+  }, DIRECT_PROVIDER.id);
 }
 
 async function stageDirectProviderDesktop(page: Page): Promise<void> {
@@ -567,6 +581,7 @@ test.describe.serial("Provider switching in chat", () => {
     });
 
     try {
+      await rememberDirectProviderOptions(page);
       await openAgentRoute(page, workspace);
       await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
@@ -574,10 +589,21 @@ test.describe.serial("Provider switching in chat", () => {
       await expectAgentReadyToInterrupt(page);
       await stageDirectProviderDesktop(page);
 
+      await page
+        .getByRole("button", { name: /Concise responses/i })
+        .first()
+        .click();
       const banner = page.getByTestId("staged-provider-switch-banner");
       const queuedRow = page.getByRole("listitem").filter({ hasText: queuedPrompt });
       await submitMessage(page, queuedPrompt);
       await expect(queuedRow).toContainText(`Switches to ${DIRECT_PROVIDER.label}`);
+      const queuedOptions = async () =>
+        (await pluginClient.listAgentQueue(workspace.agentId)).items[0]?.providerSwitch
+          ?.providerOptions;
+      await expect.poll(queuedOptions).toEqual({
+        voice: "direct",
+        concise: true,
+      });
       await expect(banner).toHaveCount(0);
       await captureQaScreenshot(page, "queued-provider-switch.png");
 
@@ -587,6 +613,7 @@ test.describe.serial("Provider switching in chat", () => {
 
       await submitMessage(page, queuedPrompt);
       await expect(queuedRow).toContainText(`Switches to ${DIRECT_PROVIDER.label}`);
+      await expect.poll(queuedOptions).toEqual({ voice: "direct", concise: true });
       await queuedRow.getByRole("button", { name: "Send queued message now" }).click();
 
       await expect(page.getByTestId("provider-switch-marker")).toBeVisible({ timeout: 30_000 });

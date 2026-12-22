@@ -7,7 +7,6 @@ import { i18n } from "@/i18n/i18next";
 import type { UsageDisplay } from "./display";
 import type { UsageReportEntry } from "./types";
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("@/components/provider-icons", () => ({
   useProviderIcons: () =>
     function resolveIcon() {

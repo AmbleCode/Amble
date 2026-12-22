@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { Image, View } from "react-native";
-import { AppWindow, FolderOpen, SquareTerminal } from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { withUnistyles } from "react-native-unistyles";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { remoteAppStyles } from "./styles";

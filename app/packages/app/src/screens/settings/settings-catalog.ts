@@ -1,40 +1,38 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType } from "react";
-import {
-  Settings,
-  Palette,
-  Server,
-  Network,
-  Boxes,
-  Gauge,
-  Keyboard,
-  Info,
-  Bell,
-  FolderOpen,
-  FolderGit2,
-  SquareTerminal,
-  Smartphone,
-  TabletSmartphone,
-  Monitor,
-  Mic,
-  Blocks,
-  Cloud,
-  FlaskConical,
-  Container,
-  PanelLeft,
-  MessageSquare,
-  MessagesSquare,
-  Cpu,
-  UserRound,
-  Wrench,
-  CreditCard,
-  Layers,
-  Laptop,
-  Sparkles,
-  Watch,
-  BotMessageSquare,
-  Cable,
-} from "lucide-react-native";
+import Settings from "lucide-react-native/icons/settings";
+import Palette from "lucide-react-native/icons/palette";
+import Server from "lucide-react-native/icons/server";
+import Network from "lucide-react-native/icons/network";
+import Boxes from "lucide-react-native/icons/boxes";
+import Gauge from "lucide-react-native/icons/gauge";
+import Keyboard from "lucide-react-native/icons/keyboard";
+import Info from "lucide-react-native/icons/info";
+import Bell from "lucide-react-native/icons/bell";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import FolderGit2 from "lucide-react-native/icons/folder-git-2";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import Smartphone from "lucide-react-native/icons/smartphone";
+import TabletSmartphone from "lucide-react-native/icons/tablet-smartphone";
+import Monitor from "lucide-react-native/icons/monitor";
+import Mic from "lucide-react-native/icons/mic";
+import Blocks from "lucide-react-native/icons/blocks";
+import Cloud from "lucide-react-native/icons/cloud";
+import FlaskConical from "lucide-react-native/icons/flask-conical";
+import Container from "lucide-react-native/icons/container";
+import PanelLeft from "lucide-react-native/icons/panel-left";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import MessagesSquare from "lucide-react-native/icons/messages-square";
+import Cpu from "lucide-react-native/icons/cpu";
+import UserRound from "lucide-react-native/icons/user-round";
+import Wrench from "lucide-react-native/icons/wrench";
+import CreditCard from "lucide-react-native/icons/credit-card";
+import Layers from "lucide-react-native/icons/layers";
+import Laptop from "lucide-react-native/icons/laptop";
+import Sparkles from "lucide-react-native/icons/sparkles";
+import Watch from "lucide-react-native/icons/watch";
+import BotMessageSquare from "lucide-react-native/icons/bot-message-square";
+import Cable from "lucide-react-native/icons/cable";
 import type { HostSectionSlug, SettingsSectionSlug } from "@/utils/host-routes";
 import { isWeb } from "@/constants/platform";
 import { isSectionListed } from "./section-availability";

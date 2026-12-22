@@ -1,33 +1,30 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { usesDesktopBindings } from "@/keyboard";
+import { scheduleKeywords } from "./schedules";
 import { useMemo } from "react";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowLeftRight,
-  CalendarClock,
-  CircleDashed,
-  Copy,
-  Folder,
-  FolderPlus,
-  History,
-  Home,
-  Import,
-  Keyboard,
-  PanelLeft,
-  Plus,
-  Settings,
-} from "lucide-react-native";
+import ArrowLeftRight from "lucide-react-native/icons/arrow-left-right";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import CircleDashed from "lucide-react-native/icons/circle-dashed";
+import Copy from "lucide-react-native/icons/copy";
+import Folder from "lucide-react-native/icons/folder";
+import FolderPlus from "lucide-react-native/icons/folder-plus";
+import Home from "lucide-react-native/icons/house";
+import Import from "lucide-react-native/icons/import";
+import Keyboard from "lucide-react-native/icons/keyboard";
+import Palette from "lucide-react-native/icons/palette";
+import PanelLeft from "lucide-react-native/icons/panel-left";
+import Plus from "lucide-react-native/icons/plus";
+import Settings from "lucide-react-native/icons/settings";
 import { withUnistyles } from "react-native-unistyles";
+import { useThemeOptions } from "@/appearance/theme-options";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
 import { getDesktopHost } from "@/desktop/host";
-import { useKeyboardShortcutOverrides } from "@/hooks/use-keyboard-shortcut-overrides";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { useImportSession } from "@/hooks/use-import-session";
-import { useKeyboardActionDispatcher } from "@/keyboard/keyboard-action-dispatcher-context";
 import { useHardwareKeyboardPresent } from "@/keyboard";
-import { resolveShortcutKeysForAction } from "@/keyboard/keyboard-shortcuts";
+import { displayKeysFor, getDisplayPlatform, useKeybindings } from "@/keyboard";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { usePanelStore } from "@/stores/panel-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
@@ -36,23 +33,20 @@ import { openWorkspaceSwitcherSticky } from "@/workspace-switcher";
 import { clearCommandCenterFocusRestoreElement } from "@/utils/command-center-focus-restore";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import {
-  buildOpenProjectRoute,
+  buildNewWorkspaceRoute,
   buildSchedulesRoute,
   buildSessionsRoute,
 } from "@/utils/host-routes";
 import { resolveSettingsEntryRoute } from "@/features/navigation/settings-entry-route";
 import { markSettingsEntry } from "@/features/navigation/settings-timing";
-import { getShortcutOs } from "@/utils/shortcut-platform";
 import type { CommandCenterContribution, CommandCenterIconProps } from "./contributions";
 import { getCommandCenterIcon } from "./icon";
-import { useCommandCenterActions } from "./provider";
-import { buildGroupingContribution } from "./root-contributions";
+import { useCommandCenterActionRunner, useCommandCenterActions } from "./provider";
+import { buildGroupingContribution, buildThemeSublistContribution } from "./root-contributions";
+import { getThemeCommandCenterIcon } from "./theme-icon";
 
 const ThemedPlus = withUnistyles(Plus, (theme) => ({ color: theme.colors.foregroundMuted }));
 const ThemedFolderPlus = withUnistyles(FolderPlus, (theme) => ({
-  color: theme.colors.foregroundMuted,
-}));
-const ThemedHistory = withUnistyles(History, (theme) => ({
   color: theme.colors.foregroundMuted,
 }));
 const ThemedCalendarClock = withUnistyles(CalendarClock, (theme) => ({
@@ -77,6 +71,7 @@ const ThemedArrowLeftRight = withUnistyles(ArrowLeftRight, (theme) => ({
   color: theme.colors.foregroundMuted,
 }));
 const BrowserHostCopyIcon = getCommandCenterIcon(Copy);
+const ThemeIcon = getCommandCenterIcon(Palette);
 
 function PlusIcon({ size }: CommandCenterIconProps) {
   return <ThemedPlus size={size} strokeWidth={2.4} />;
@@ -88,10 +83,6 @@ function AddProjectIcon({ size }: CommandCenterIconProps) {
 
 function SettingsIcon({ size }: CommandCenterIconProps) {
   return <ThemedSettings size={size} strokeWidth={2.2} />;
-}
-
-function HistoryIcon({ size }: CommandCenterIconProps) {
-  return <ThemedHistory size={size} strokeWidth={2.2} />;
 }
 
 function SchedulesIcon({ size }: CommandCenterIconProps) {
@@ -127,25 +118,19 @@ function SwitchWorkspaceIcon({ size }: CommandCenterIconProps) {
 }
 
 export function CommandCenterRootActions() {
-  const keyboardActionDispatcher = useKeyboardActionDispatcher();
-  const { t } = useTranslation();
+  const actionRegistry = useCommandCenterActionRunner();
+  const bindings = useKeybindings();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const browserHostLabel = getDesktopHost()?.browserHostLabel;
-  const { overrides } = useKeyboardShortcutOverrides();
   const shortcutsAvailable = useHardwareKeyboardPresent();
   const openAddProject = useOpenAddProject();
   const { open: openImportSession, sheet: importSessionSheet } = useImportSession();
   const isCompact = useIsCompactFormFactor();
-  // One stable object: several separate Href dependencies make the deps array union too complex.
-  const routes = useMemo<{ home: Href; sessions: Href; schedules: Href }>(
-    () => ({
-      home: buildOpenProjectRoute(),
-      sessions: buildSessionsRoute(),
-      schedules: buildSchedulesRoute(),
-    }),
-    [],
-  );
   const settingsRoute = resolveSettingsEntryRoute({ isCompact });
+  const homeRoute = useMemo<Href>(() => buildNewWorkspaceRoute(), []);
+  const sessionsRoute = useMemo<Href>(() => buildSessionsRoute(), []);
+  const schedulesRoute = useMemo<Href>(() => buildSchedulesRoute(), []);
   const setShortcutsDialogOpen = useKeyboardShortcutsStore((state) => state.setShortcutsDialogOpen);
   // Narrow selector on purpose: a whole-store subscription would re-register every root action
   // each time host filters are reconciled.
@@ -155,11 +140,11 @@ export function CommandCenterRootActions() {
   const toggleMobileAgentList = usePanelStore((state) => state.toggleMobileAgentList);
   const toggleDesktopAgentList = usePanelStore((state) => state.toggleDesktopAgentList);
   const toggleAgentList = isCompact ? toggleMobileAgentList : toggleDesktopAgentList;
-  const shortcutPlatform = useMemo(
-    () => ({ isMac: getShortcutOs() === "mac", usesDesktopBindings }),
-    [],
-  );
+  const themeOptions = useThemeOptions();
   const actions = useMemo<CommandCenterContribution[]>(() => {
+    const platform = getDisplayPlatform();
+    const shortcutKeys = (actionId: string) =>
+      displayKeysFor(bindings, actionId, platform) ?? undefined;
     const availableActions: CommandCenterContribution[] = [
       {
         id: "add-project",
@@ -178,8 +163,7 @@ export function CommandCenterRootActions() {
           sectionTitle: t("shell.commandCenter.actions"),
           icon: AddProjectIcon,
           // The help id remains "new-agent" because user overrides are keyed by its binding id.
-          shortcutKeys:
-            resolveShortcutKeysForAction("new-agent", overrides, shortcutPlatform) ?? undefined,
+          shortcutKeys: shortcutKeys("paseo/project.open"),
         },
       },
       {
@@ -190,15 +174,14 @@ export function CommandCenterRootActions() {
         keywords: ["new", "workspace", "worktree", "branch"],
         visibility: "always",
         run: () => {
-          keyboardActionDispatcher.dispatch({ id: "workspace.new", scope: "sidebar" });
+          actionRegistry.dispatch("paseo/workspace.new");
         },
         presentation: {
           kind: "action",
           title: t("sidebar.actions.newWorkspace"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: PlusIcon,
-          shortcutKeys:
-            resolveShortcutKeysForAction("new-workspace", overrides, shortcutPlatform) ?? undefined,
+          shortcutKeys: shortcutKeys("paseo/workspace.new"),
         },
       },
       {
@@ -217,9 +200,7 @@ export function CommandCenterRootActions() {
           title: t("settings.shortcuts.help.switchRecentWorkspace"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: SwitchWorkspaceIcon,
-          shortcutKeys:
-            resolveShortcutKeysForAction("workspace-switcher-next", overrides, shortcutPlatform) ??
-            undefined,
+          shortcutKeys: shortcutKeys("paseo/workspace.switcher.next"),
         },
       },
       {
@@ -249,7 +230,7 @@ export function CommandCenterRootActions() {
         visibility: "query",
         run: () => {
           clearCommandCenterFocusRestoreElement();
-          router.push(routes.home);
+          router.navigate(homeRoute);
         },
         presentation: {
           kind: "action",
@@ -267,7 +248,7 @@ export function CommandCenterRootActions() {
         visibility: "always",
         run: () => {
           clearCommandCenterFocusRestoreElement();
-          router.push(routes.sessions);
+          router.push(sessionsRoute);
         },
         presentation: {
           kind: "action",
@@ -281,11 +262,11 @@ export function CommandCenterRootActions() {
         group: "actions",
         groupRank: 0,
         rank: 5,
-        keywords: ["schedules", "scheduled", "automation", "recurring", "waiting", "send later"],
+        keywords: [...scheduleKeywords(i18n.language), "waiting", "send later"],
         visibility: "always",
         run: () => {
           clearCommandCenterFocusRestoreElement();
-          router.push(routes.schedules);
+          router.push(schedulesRoute);
         },
         presentation: {
           kind: "action",
@@ -311,9 +292,7 @@ export function CommandCenterRootActions() {
           title: t("sidebar.actions.settings"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: SettingsIcon,
-          shortcutKeys:
-            resolveShortcutKeysForAction("toggle-settings", overrides, shortcutPlatform) ??
-            undefined,
+          shortcutKeys: shortcutKeys("paseo/settings.toggle"),
         },
       },
       // Toggle left sidebar is global: it calls the panel store directly and works on every route.
@@ -338,9 +317,7 @@ export function CommandCenterRootActions() {
           title: t("settings.shortcuts.help.toggleLeftSidebar"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: PanelLeftIcon,
-          shortcutKeys:
-            resolveShortcutKeysForAction("toggle-left-sidebar", overrides, shortcutPlatform) ??
-            undefined,
+          shortcutKeys: shortcutKeys("paseo/sidebar.toggle.left"),
         },
       },
     ];
@@ -385,14 +362,36 @@ export function CommandCenterRootActions() {
           title: t("sidebar.help.shortcuts"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: KeyboardIcon,
-          shortcutKeys:
-            resolveShortcutKeysForAction("show-shortcuts", overrides, shortcutPlatform) ??
-            undefined,
+          shortcutKeys: shortcutKeys("paseo/shortcuts-dialog.toggle"),
         },
       });
     }
 
     availableActions.push(
+      buildThemeSublistContribution({
+        labels: {
+          section: t("shell.commandCenter.actions"),
+          changeTheme: t("shell.commandCenter.changeTheme"),
+          placeholder: t("shell.commandCenter.themePlaceholder"),
+          themeKeyword: t("settings.appearance.theme.title"),
+          searchKeywords: t("shell.commandCenter.themeSearchKeywords"),
+        },
+        icon: ThemeIcon,
+        options: themeOptions.map((option) => ({
+          key: option.key,
+          id: option.id,
+          label: option.label,
+          keywords: [
+            option.id,
+            ...(option.colorScheme
+              ? [option.colorScheme, t(`settings.appearance.theme.options.${option.colorScheme}`)]
+              : []),
+          ],
+          icon: getThemeCommandCenterIcon(option.swatch),
+          selected: option.selected,
+          select: option.select,
+        })),
+      }),
       buildGroupingContribution({
         groupMode,
         labels: {
@@ -410,17 +409,20 @@ export function CommandCenterRootActions() {
     activeWorkspaceSelection,
     browserHostLabel,
     groupMode,
-    keyboardActionDispatcher,
+    homeRoute,
+    actionRegistry,
+    bindings,
     openAddProject,
     openImportSession,
-    overrides,
-    routes,
+    schedulesRoute,
+    sessionsRoute,
     setGroupMode,
     setShortcutsDialogOpen,
     settingsRoute,
-    shortcutPlatform,
     shortcutsAvailable,
     t,
+    i18n.language,
+    themeOptions,
     toast,
     toggleAgentList,
   ]);

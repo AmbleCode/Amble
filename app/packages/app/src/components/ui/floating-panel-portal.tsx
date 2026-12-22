@@ -9,6 +9,7 @@ import {
 } from "react";
 import { StyleSheet, View } from "react-native";
 import { PortalHost } from "@gorhom/portal";
+import { WINDOW_OVERLAY_HOST_DATASET } from "@/components/desktop/titlebar-drag-region";
 import {
   createFloatingPanelHosts,
   type FloatingPanelHostRect,

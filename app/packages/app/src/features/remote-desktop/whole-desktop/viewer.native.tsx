@@ -11,18 +11,16 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native";
-import {
-  ArrowDown,
-  ArrowUp,
-  Maximize,
-  Minus,
-  MonitorX,
-  MoreHorizontal,
-  Plus,
-  RefreshCw,
-  Scan,
-  X,
-} from "lucide-react-native";
+import ArrowDown from "lucide-react-native/icons/arrow-down";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Maximize from "lucide-react-native/icons/maximize";
+import Minus from "lucide-react-native/icons/minus";
+import MonitorX from "lucide-react-native/icons/monitor-x";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Plus from "lucide-react-native/icons/plus";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Scan from "lucide-react-native/icons/scan";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -43,7 +41,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { ViewSwitchGesture } from "@/mobile-panels";
@@ -1873,7 +1872,7 @@ export function DesktopViewer({
           )}
           {control && live && (
             <View style={[nativeStyles.textRow, fullscreenActive && nativeStyles.hidden]}>
-              <EditingTextInput
+              <FormTextInput
                 key={`${pageGeneration.current.number}:${editorRevision}`}
                 ref={draftInputRef}
                 initialValue={draft}

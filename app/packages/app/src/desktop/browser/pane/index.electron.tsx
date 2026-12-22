@@ -53,16 +53,15 @@ import {
   EditingTextInput as TextInput,
   type EditingTextInputHandle,
 } from "@/components/ui/text-input";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Ellipsis,
-  Monitor,
-  MousePointer2,
-  RotateCw,
-  X,
-} from "lucide-react-native";
+import { FormTextInput } from "@/components/ui/form-field";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import Camera from "lucide-react-native/icons/camera";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import Monitor from "lucide-react-native/icons/monitor";
+import MousePointer2 from "lucide-react-native/icons/mouse-pointer-2";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
@@ -175,6 +174,7 @@ type ElectronWebview = HTMLElement & {
   goForward?: () => void;
   reload?: () => void;
   stop?: () => void;
+  getWebContentsId(): number;
   loadURL?: (url: string) => Promise<void>;
   getURL?: () => string;
   getTitle?: () => string;
@@ -1465,7 +1465,8 @@ export function BrowserPane({
   const appControlsRef = useRef<HTMLDivElement | null>(null);
   const appModeRef = useRef(Boolean(renderAppControls));
   appModeRef.current = Boolean(renderAppControls);
-  const initialUrlRef = useRef(browserUrlOrFallback(browser, "https://example.com"));
+  const initialUrlRef = useRef(browser?.url ?? "about:blank");
+  initialUrlRef.current = browser?.url ?? "about:blank";
   const browserIdRef = useRef(browserId);
   browserIdRef.current = browserId;
   const browserRef = useRef(browser);
@@ -1476,6 +1477,8 @@ export function BrowserPane({
   const serverIdRef = useRef(serverId);
   serverIdRef.current = serverId;
   const pendingNavigationUrlRef = useRef<string | null>(null);
+  const queuedNavigationUrlRef = useRef<string | null>(null);
+  const navigateRef = useRef<(nextUrl: string) => void>(() => {});
   const annotationMarkersRef = useRef<BrowserAnnotationMarker[]>([]);
   const [selectorMode, setSelectorMode] = useState<"annotate" | "screenshot" | null>(null);
   const selectorControllerRef = useRef<ReturnType<typeof createElementSelectorController> | null>(
@@ -1537,7 +1540,9 @@ export function BrowserPane({
   // Screenshot is captured at selection time (overlay already torn down, no
   // scroll drift) and reused when the annotation card is submitted.
   const pendingScreenshotRef = useRef<AttachmentMetadata | undefined>(undefined);
-  const [draftUrl, setDraftUrl] = useState(browserUrlOrFallback(browser, "https://example.com"));
+  const [draftUrl, setDraftUrl] = useState(
+    browser?.url === "about:blank" ? "" : (browser?.url ?? ""),
+  );
   const workspaceAttachmentScopeKey = useMemo(
     () => buildBrowserAttachmentScopeKey({ cwd, serverId, workspaceId }),
     [cwd, serverId, workspaceId],
@@ -1581,7 +1586,7 @@ export function BrowserPane({
   browserErrorLabelsRef.current = browserErrorLabels;
 
   useEffect(() => {
-    const nextUrl = browser?.url ?? "https://example.com";
+    const nextUrl = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
     urlInputRef.current?.replaceText(nextUrl);
     setDraftUrl((current) => (current === nextUrl ? current : nextUrl));
   }, [browser?.url]);
@@ -1619,7 +1624,7 @@ export function BrowserPane({
       const patch = {
         canGoBack: webview.canGoBack?.() ?? false,
         canGoForward: webview.canGoForward?.() ?? false,
-        ...(input?.syncUrl === false
+        ...(input?.syncUrl === false || !currentUrl
           ? {}
           : { url: normalizeWorkspaceBrowserUrl(pendingNavigationUrlRef.current ?? currentUrl) }),
       };
@@ -1636,7 +1641,6 @@ export function BrowserPane({
 
     const host = webviewHostRef.current;
     const clip = webviewClipRef.current;
-
     if (!activePartition) {
       host?.replaceChildren();
       removeResidentBrowserWebview(browserId);
@@ -1674,6 +1678,15 @@ export function BrowserPane({
         initialUrl: initialUnsafeNavigationMessage ? "about:blank" : currentUrl,
       });
       webviewRef.current = webview;
+      const onRegistered = () => {
+        if (webview.dataset.registeredPartition && queuedNavigationUrlRef.current) {
+          const queuedUrl = queuedNavigationUrlRef.current;
+          queuedNavigationUrlRef.current = null;
+          navigateRef.current(queuedUrl);
+        }
+      };
+      onRegistered();
+      webview.addEventListener("paseo-profile-registered", onRegistered);
       releaseResidentBrowserWebview(browserId, webview);
       if (isPresentedRef.current) {
         presentBrowserWebview(
@@ -1716,6 +1729,11 @@ export function BrowserPane({
         preserveAddressDraftRef.current = false;
       };
       const handleNavigate = (event: Event) => {
+        if (
+          !webview.isConnected ||
+          (event as Event & { isMainFrame?: boolean }).isMainFrame === false
+        )
+          return;
         const nextUrl =
           typeof (event as Event & { url?: unknown }).url === "string"
             ? ((event as Event & { url?: string }).url ?? "")
@@ -1730,6 +1748,7 @@ export function BrowserPane({
         });
         if (!preserveAddressDraftRef.current)
           setDraftUrl((current) => {
+            if (normalized === "about:blank") return "";
             return current === normalized ? current : normalized;
           });
         // A retained element belongs to the document being left; keep visual
@@ -1831,6 +1850,7 @@ export function BrowserPane({
       setGuestReadyRevision((value) => value + 1);
 
       cleanupGuest = () => {
+        webview.removeEventListener("paseo-profile-registered", onRegistered);
         sizeObserver?.disconnect();
         webview.removeEventListener("did-start-loading", handleStartLoading);
         webview.removeEventListener("did-stop-loading", handleStopLoading);
@@ -1966,18 +1986,12 @@ export function BrowserPane({
 
   const navigate = useCallback(
     (nextUrl: string) => {
+      if (!nextUrl.trim()) {
+        return;
+      }
       const normalizedUrl = normalizeWorkspaceBrowserUrl(nextUrl);
-      const webview = webviewRef.current;
       const unsafeNavigationMessage = getUnsafeNavigationMessage(normalizedUrl, browserErrorLabels);
       const previousUrl = browserRef.current?.url ?? initialUrlRef.current;
-      pendingNavigationUrlRef.current = unsafeNavigationMessage ? null : normalizedUrl;
-      updateBrowserRef.current(browserIdRef.current, {
-        url: normalizedUrl,
-        isLoading: unsafeNavigationMessage === null,
-        ...(normalizedUrl !== previousUrl ? { faviconUrl: null } : {}),
-        lastError: null,
-      });
-      setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
       if (unsafeNavigationMessage) {
         updateBrowserRef.current(browserIdRef.current, {
           isLoading: false,
@@ -1985,6 +1999,27 @@ export function BrowserPane({
         });
         return;
       }
+      const webview = webviewRef.current;
+      if (!webview?.isConnected || !webview.dataset.registeredPartition) {
+        // Queue navigation submitted before did-attach finishes registering the guest.
+        queuedNavigationUrlRef.current = normalizedUrl;
+        setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
+        updateBrowserRef.current(browserIdRef.current, {
+          url: normalizedUrl,
+          isLoading: true,
+          lastError: null,
+        });
+        return;
+      }
+      queuedNavigationUrlRef.current = null;
+      pendingNavigationUrlRef.current = normalizedUrl;
+      updateBrowserRef.current(browserIdRef.current, {
+        url: normalizedUrl,
+        isLoading: true,
+        ...(normalizedUrl !== previousUrl ? { faviconUrl: null } : {}),
+        lastError: null,
+      });
+      setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
       if (webview?.loadURL) {
         void webview.loadURL(normalizedUrl).catch((error: unknown) => {
           const message = getLoadUrlRejectionMessage(error, browserErrorLabels.failedToLoad);
@@ -2004,6 +2039,7 @@ export function BrowserPane({
     },
     [browserErrorLabels],
   );
+  navigateRef.current = navigate;
 
   const handleBack = useCallback(() => {
     webviewRef.current?.goBack?.();
@@ -2995,14 +3031,13 @@ function BrowserElementAnnotationCard({
         <Text numberOfLines={1} style={styles.annotationElement}>
           {elementLabel}
         </Text>
-        <ThemedAnnotationInput
+        <FormTextInput
           accessibilityLabel={t("workspace.browser.annotate.placeholder")}
           autoFocus
           multiline
+          numberOfLines={3}
           onChangeText={setComment}
           placeholder={t("workspace.browser.annotate.placeholder")}
-          style={styles.annotationInput}
-          uniProps={annotationInputMapping}
           initialValue={comment}
         />
         <View style={styles.annotationActions}>
@@ -3020,12 +3055,8 @@ function BrowserElementAnnotationCard({
 }
 
 const ThemedCloseIcon = withUnistyles(X);
-const ThemedAnnotationInput = withUnistyles(TextInput);
 const iconForegroundMutedMapping = (theme: { colors: { foregroundMuted: string } }) => ({
   color: theme.colors.foregroundMuted,
-});
-const annotationInputMapping = (theme: { colors: { foregroundMuted: string } }) => ({
-  placeholderTextColor: theme.colors.foregroundMuted,
 });
 
 const styles = StyleSheet.create((theme) => ({
@@ -3106,6 +3137,9 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: 0,
   },
   errorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1],
     borderBottomWidth: 1,
@@ -3113,6 +3147,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface0,
   },
   metaError: {
+    flex: 1,
     fontSize: theme.fontSize.sm,
   },
   webviewWrap: {
@@ -3181,18 +3216,6 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
     marginBottom: theme.spacing[2],
-  },
-  annotationInput: {
-    minHeight: 64,
-    fontSize: theme.fontSize.base,
-    color: theme.colors.foreground,
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface1,
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    textAlignVertical: "top",
   },
   annotationActions: {
     flexDirection: "row",

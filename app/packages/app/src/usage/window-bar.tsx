@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
-import { Check, Pin } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import {
   formatDisplayPct,
   formatProviderUsageLabel,
@@ -14,44 +14,27 @@ import {
   formatRunsOutLabel,
 } from "./format";
 import { UsageMeter } from "./meter";
-import { displayPercent, usageWindowRowLabel } from "./model";
+import { displayPercent, usagePinRowLabel } from "./model";
 import { usagePace } from "./pace";
+import { UsagePinGlyph, UsagePinRow, type UsagePinProps } from "./pin-row";
 import { UsageDatapointLine } from "./datapoint-line";
 import type { UsageDisplayAs } from "./preferences";
 import { windowTone } from "./tone";
 import type { UsageTone, UsageWindow } from "./types";
 import { useRelativeTimeTick } from "./use-relative-time-tick";
 
-// Pinned rows carry the pinned surface; hovering an unpinned row previews it at half strength,
-// so a hover never reads as the selection. Pinned rows do not react to hover.
-function highlightStyle(pinned: boolean, hovered: boolean) {
-  if (pinned) return styles.highlightPinned;
-  return hovered ? styles.highlightHovered : styles.highlightNone;
-}
-
 export function UsageWindowBar({
   window,
   displayAs,
-  pinnable,
-  pinned,
-  onTogglePin,
-  pinLabel,
-  pinTestID,
   selection,
   retained = false,
   forecastAt,
-}: {
+  ...pin
+}: UsagePinProps & {
   retained?: boolean;
   forecastAt: string | null;
   window: UsageWindow;
   displayAs: UsageDisplayAs;
-  /** Whether the row pins the window to the sidebar. When false the row is a plain bar. */
-  pinnable: boolean;
-  pinned: boolean;
-  onTogglePin: () => void;
-  /** What the row pins, naming the source and window: "Pin Claude Session". */
-  pinLabel: string;
-  pinTestID: string;
   /** Present where the row chooses which number the composer indicator tracks. */
   selection?: { selected: boolean; onSelect: () => void; label: string };
 }) {
@@ -65,8 +48,6 @@ export function UsageWindowBar({
 
   const value =
     shownPct != null ? formatDisplayPct(shownPct, displayAs, i18n.resolvedLanguage, t) : "—";
-  const accessibilityState = useMemo(() => ({ checked: pinned }), [pinned]);
-  const selectionState = useMemo(() => ({ selected: selection?.selected }), [selection?.selected]);
   const datapoints = [countdown, exactTime, forecast?.label ?? null];
   const content = {
     label: formatProviderUsageLabel(window.id, window.label, t),
@@ -74,72 +55,40 @@ export function UsageWindowBar({
     datapoints,
     percent: shownPct ?? 0,
     tone: forecast?.tone ?? windowTone(window),
-    pinned,
   };
-
+  const selectionState = useMemo(() => ({ selected: selection?.selected }), [selection?.selected]);
   if (selection) {
     return (
-      <Pressable
+      <PressHighlight
         onPress={selection.onSelect}
         accessibilityRole="button"
         accessibilityState={selectionState}
-        accessibilityLabel={usageWindowRowLabel({
+        accessibilityLabel={usagePinRowLabel({
           pinLabel: selection.label,
           value,
           trailing: [countdown, exactTime].filter(Boolean).join(" · "),
         })}
         aria-pressed={selection.selected}
-        style={styles.row}
-        testID={pinTestID}
+        style={styles.selectionRow}
+        testID={pin.pinTestID}
       >
-        {({ hovered }: { hovered?: boolean }) => (
-          <WindowRowContent
-            {...content}
-            highlight={highlightStyle(selection.selected, Boolean(hovered))}
-            pinnable={false}
-            selected={selection.selected}
-          />
-        )}
-      </Pressable>
-    );
-  }
-
-  if (!pinnable) {
-    return (
-      <View style={styles.row}>
-        <WindowRowContent {...content} highlight={styles.highlightNone} pinnable={false} />
-      </View>
-    );
-  }
-
-  // The whole row pins the window to the sidebar Usage item; the pin glyph is the only sign of it.
-  return (
-    <Pressable
-      onPress={onTogglePin}
-      accessibilityRole="checkbox"
-      accessibilityLabel={usageWindowRowLabel({
-        pinLabel,
-        value,
-        trailing: datapoints.filter(Boolean).join(" · "),
-      })}
-      accessibilityState={accessibilityState}
-      aria-checked={pinned}
-      style={styles.row}
-      testID={pinTestID}
-    >
-      {({ hovered }: { hovered?: boolean }) => (
         <WindowRowContent
           {...content}
-          highlight={highlightStyle(pinned, Boolean(hovered))}
-          pinnable
+          pinnable={false}
+          pinned={false}
+          selected={selection.selected}
         />
-      )}
-    </Pressable>
+      </PressHighlight>
+    );
+  }
+  return (
+    <UsagePinRow pin={pin} value={value} trailing={datapoints.filter(Boolean).join(" · ")}>
+      <WindowRowContent {...content} pinnable={pin.pinnable} pinned={pin.pinned} />
+    </UsagePinRow>
   );
 }
 
 function WindowRowContent({
-  highlight,
   label,
   value,
   datapoints,
@@ -149,7 +98,6 @@ function WindowRowContent({
   pinned,
   selected,
 }: {
-  highlight: StyleProp<ViewStyle>;
   label: string;
   value: string;
   datapoints: readonly (string | null)[];
@@ -161,7 +109,6 @@ function WindowRowContent({
 }) {
   return (
     <>
-      <View style={highlight} pointerEvents="none" />
       <View style={styles.labelRow}>
         <Text style={styles.label} numberOfLines={1}>
           {label}
@@ -171,7 +118,7 @@ function WindowRowContent({
         </Text>
         {pinnable ? <UsagePinGlyph pinned={pinned} /> : null}
         {selected !== undefined ? (
-          <View style={styles.pin} testID={selected ? "usage-composer-selected" : undefined}>
+          <View style={styles.check} testID={selected ? "usage-composer-selected" : undefined}>
             {selected ? <ThemedCheck size={12} uniProps={checkColor} /> : null}
           </View>
         ) : null}
@@ -211,67 +158,14 @@ function formatPace(
   }
 }
 
-const ThemedPin = withUnistyles(Pin);
 const ThemedCheck = withUnistyles(Check);
 const checkColor = (theme: { colors: { foregroundMuted: string } }) => ({
   color: theme.colors.foregroundMuted,
 });
 
-function UsagePinGlyph({ pinned }: { pinned: boolean }) {
-  const { t } = useTranslation();
-  const iconMapping = useMemo(
-    () => (theme: { colors: { foreground: string; foregroundMuted: string } }) => ({
-      color: theme.colors.foregroundMuted,
-      fill: pinned ? theme.colors.foregroundMuted : "none",
-    }),
-    [pinned],
-  );
-  return (
-    <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
-      <TooltipTrigger asChild>
-        <View
-          style={styles.pin}
-          testID={pinned ? "usage-pin-glyph-pinned" : "usage-pin-glyph-unpinned"}
-        >
-          <ThemedPin size={12} uniProps={iconMapping} />
-        </View>
-      </TooltipTrigger>
-      <TooltipContent side="top">
-        <Text style={styles.tooltipText}>
-          {pinned ? t("providerUsage.unpin") : t("providerUsage.pin")}
-        </Text>
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 const styles = StyleSheet.create((theme) => ({
-  row: {
-    gap: 3,
-    // The highlight bleeds into the card padding so the label and bar stay on the card's rail.
-    marginHorizontal: -theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[1.5],
-    // Its own stacking context, so the highlight layer paints above the card and below the text.
-    zIndex: 0,
-  },
-  highlightNone: { display: "none" },
-  highlightPinned: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: -1,
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surface2,
-  },
-  // The pinned surface at half strength: a separate layer, so the text keeps full opacity.
-  highlightHovered: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: -1,
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surface2,
-    opacity: theme.opacity[50],
-  },
-  pin: { width: 12, alignItems: "center" },
-  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
+  selectionRow: { gap: 3, paddingVertical: theme.spacing[1.5] },
+  check: { width: 12, alignItems: "center" },
   labelRow: {
     flexDirection: "row",
     alignItems: "center",
