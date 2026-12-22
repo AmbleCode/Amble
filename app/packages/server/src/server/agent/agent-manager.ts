@@ -7721,9 +7721,20 @@ export class AgentManager {
     return this.runLifecycleMutation(id, () => this.appendTimelineItemUnlocked(id, item));
   }
 
+  /**
+   * The record of an unloaded agent that may still receive `item`. Plugin items always can. A
+   * notification (a skipped scheduled run) only joins a saved conversation: starting a timeline
+   * here would stop the provider's history from being loaded on resume.
+   */
+  private async storedAgentAcceptingItem(agentId: string, item: AgentTimelineItem) {
+    if (item.type !== "plugin" && item.type !== "notification") return null;
+    if (item.type === "notification" && !(await this.timeline.describe({ agentId }))) return null;
+    return this.registry?.get(agentId);
+  }
+
   private async appendTimelineItemUnlocked(agentId: string, item: AgentTimelineItem) {
     const agent = this.agents.get(agentId);
-    const stored = !agent && item.type === "plugin" ? await this.registry?.get(agentId) : null;
+    const stored = !agent ? await this.storedAgentAcceptingItem(agentId, item) : null;
     const provider = agent?.provider ?? stored?.provider;
     if (!provider || stored?.archivedAt || stored?.internal) {
       throw new Error(`Unknown agent '${agentId}'`);
