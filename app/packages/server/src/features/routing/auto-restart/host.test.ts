@@ -1,7 +1,6 @@
 // Auto Restart against the real agent manager, Amble Routing and schedule service.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -30,6 +29,7 @@ import {
   RESET_GRACE_MS,
   type AutoRestartHost,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const HOUR = 3_600_000;
 const START = Date.UTC(2026, 10, 28, 20, 0, 0);
@@ -63,7 +63,7 @@ async function fixture(
   // The clock and the schedule service's own interval are faked; ticks are driven by the test.
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   vi.setSystemTime(START);
-  const home = mkdtempSync(join(tmpdir(), "amble-auto-restart-"));
+  const home = createTempDirSync("amble-auto-restart-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   await storage.initialize();
@@ -279,7 +279,7 @@ async function fixture(
     await manager.flushForShutdown();
     await storage.flush();
     vi.useRealTimers();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   const pending = async () =>
