@@ -5,7 +5,7 @@ import { fixedChallenge, fixedKey, importPrivate, loadReference } from "./refere
 
 const exe = process.argv[2];
 if (!exe) throw new Error("usage: cross-check.mjs <elevated-input-test.exe>");
-const { session, crypto } = await loadReference();
+const { crypto } = await loadReference();
 const native = JSON.parse(execFileSync(exe, ["--interop"], { encoding: "utf8" }));
 const bytes = (hex) => new Uint8Array(Buffer.from(hex, "hex"));
 

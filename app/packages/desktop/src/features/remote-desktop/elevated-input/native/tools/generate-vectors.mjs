@@ -10,7 +10,6 @@ import { fixedChallenge, fixedKey, hex, importPrivate, loadReference } from "./r
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { session, crypto } = await loadReference();
-const subtle = globalThis.crypto.subtle;
 
 const deviceKey = fixedKey("device identity");
 const serviceKey = fixedKey("service identity");
