@@ -12,6 +12,7 @@ import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -69,6 +70,7 @@ export const ruLocalePorted = {
   attachmentReader: attachmentReaderResources["ru"],
   botsPersonMemory: botsPersonMemoryResources["ru"],
   botsCheckIns: botsCheckInsResources["ru"],
+  botsMorningBrief: botsMorningBriefResources["ru"],
   botsReviewDelegate: botsReviewDelegateResources["ru"],
   chatExport: chatExportResources["ru"],
   quotes: quotesResources["ru"],

@@ -12,6 +12,7 @@ import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -69,6 +70,7 @@ export const ptBRLocalePorted = {
   attachmentReader: attachmentReaderResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],
   botsCheckIns: botsCheckInsResources["pt-BR"],
+  botsMorningBrief: botsMorningBriefResources["pt-BR"],
   botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   chatExport: chatExportResources["pt-BR"],
   quotes: quotesResources["pt-BR"],

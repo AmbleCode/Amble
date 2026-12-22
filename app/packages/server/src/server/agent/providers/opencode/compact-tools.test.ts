@@ -73,6 +73,32 @@ async function setup() {
 }
 
 describe("compact native Amble tools", () => {
+  it("loads tools on demand unless the full list was asked for", async () => {
+    const s = await setup();
+    const tools = async (env: Record<string, string>) => {
+      const decorated = s.bridge.decorateServerEnv(env);
+      const [url, options] = JSON.parse(decorated.OPENCODE_CONFIG_CONTENT!).plugin[0];
+      const module = await import(url);
+      return (await module.default({ client: {} }, options)).tool;
+    };
+    const onDemand = await tools({});
+    expect(Object.keys(onDemand)).toEqual(["amble_tools", "amble_call"]);
+    const full = await tools({ AMBLE_OPENCODE_TOOL_LIST: "full" });
+    expect(Object.keys(full)).toHaveLength(45);
+    expect(Object.keys(full)).toContain("amble_create_agents");
+  });
+
+  it("asks under the pre-Amble name too, so saved ask rules keep applying", async () => {
+    const s = await setup();
+    await s.plugin.tool.amble_call.execute(
+      { name: "fixture_2", arguments: { value: "x" } },
+      s.context,
+    );
+    expect(
+      s.context.ask.mock.calls.map(([request]) => (request as { permission: string }).permission),
+    ).toEqual(["amble_fixture_2", "paseo_fixture_2"]);
+  });
+
   it("keeps every permitted tool discoverable behind two schemas and executes exact arguments", async () => {
     const s = await setup();
     expect(Object.keys(s.plugin.tool)).toEqual(["amble_tools", "amble_call"]);
