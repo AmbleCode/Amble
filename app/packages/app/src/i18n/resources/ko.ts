@@ -2013,6 +2013,9 @@ export const ko: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "자동",
+    modeSimplified: "간편",
+    modeAll: "전체",
     title: "프로바이더 선택",
     selectModel: "모델 선택",
     selectedModel: "모델 선택 ({{model}})",

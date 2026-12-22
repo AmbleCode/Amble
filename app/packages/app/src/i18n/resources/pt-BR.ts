@@ -2022,6 +2022,9 @@ export const ptBR: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "Auto",
+    modeSimplified: "Simplificado",
+    modeAll: "Todos",
     title: "Selecionar provedor",
     selectModel: "Selecionar modelo",
     selectedModel: "Selecionar modelo ({{model}})",

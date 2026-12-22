@@ -2017,6 +2017,9 @@ export const en = {
     },
   },
   modelSelector: {
+    modeAuto: "Auto",
+    modeSimplified: "Simplified",
+    modeAll: "All",
     title: "Select provider",
     selectModel: "Select model",
     selectedModel: "Select model ({{model}})",

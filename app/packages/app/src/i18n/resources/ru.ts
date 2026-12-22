@@ -2028,6 +2028,9 @@ export const ru: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "Авто",
+    modeSimplified: "Упрощённо",
+    modeAll: "Все",
     title: "Выберите провайдера",
     selectModel: "Выберите модель",
     selectedModel: "Выберите модель ({{model}})",

@@ -3010,6 +3010,9 @@ const ukBase = {
     },
   },
   modelSelector: {
+    modeAuto: "Авто",
+    modeSimplified: "Спрощено",
+    modeAll: "Усі",
     title: "Вибрати провайдера",
     selectModel: "Вибрати модель",
     selectedModel: "Вибрати модель ({{model}})",

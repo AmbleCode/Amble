@@ -38,6 +38,7 @@ import {
   toolbarContentSlot,
   type ToolbarGlyph,
 } from "@/components/ui/control-geometry";
+import { useModelPickerMode } from "@/features/models/model-picker/mode-row";
 
 import { useKeyboardToggle, type KeyboardToggleAction } from "@/hooks/use-keyboard-toggle";
 
@@ -96,15 +97,25 @@ interface CombinedModelSelectorProps extends Omit<ModelPickerSwitching, "onCreat
 
 export function CombinedModelSelector(props: CombinedModelSelectorProps) {
   const isCompact = useIsCompactFormFactor();
+  const picker = useModelPickerMode(props);
+  const shown = {
+    ...props,
+    providers: picker.providers,
+    profiles: picker.mode === "all" ? props.profiles : null,
+    modeRow: picker.row,
+    mode: picker.mode,
+  };
   // One frame per form factor: a sheet that drills into providers, or a two-pane popover.
   return isCompact ? (
-    <CompactCombinedModelSelector {...props} />
+    <CompactCombinedModelSelector {...shown} />
   ) : (
-    <DesktopCombinedModelSelector {...props} />
+    <DesktopCombinedModelSelector {...shown} />
   );
 }
 
-function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
+type ModeFrameProps = CombinedModelSelectorProps & { modeRow: ReactNode; mode: string };
+
+function DesktopCombinedModelSelector(props: ModeFrameProps) {
   const {
     providers,
     selectedProvider,
@@ -207,6 +218,8 @@ function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
         profiles={profiles}
         serverId={serverId}
         pages={pages}
+        modeRow={props.modeRow}
+        modeKey={props.mode}
         {...pickerActions}
         onSelect={pages.select}
       />
@@ -214,7 +227,7 @@ function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
   );
 }
 
-function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
+function CompactCombinedModelSelector(props: ModeFrameProps) {
   const {
     selectedProvider,
     selectedModel,
@@ -383,6 +396,7 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
         contentStyle={styles.sheetBody}
         testID="model-selector-sheet"
       >
+        {props.modeRow}
         <MobileModelPageView
           page={page}
           selectedProvider={pages.selectedProvider}

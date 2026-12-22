@@ -1996,6 +1996,9 @@ export const ar: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "تلقائي",
+    modeSimplified: "مبسّط",
+    modeAll: "الكل",
     title: "حدد المزود",
     selectModel: "حدد النموذج",
     selectedModel: "اختر الموديل ({{model}})",

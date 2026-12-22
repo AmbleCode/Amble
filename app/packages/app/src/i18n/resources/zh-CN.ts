@@ -1966,6 +1966,9 @@ export const zhCN: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "自动",
+    modeSimplified: "精简",
+    modeAll: "全部",
     title: "选择 provider",
     selectModel: "选择模型",
     selectedModel: "选择模型（{{model}}）",

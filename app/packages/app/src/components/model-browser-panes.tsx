@@ -79,6 +79,7 @@ import {
   type ModelPickerPages,
   type PageDestination,
 } from "@/features/models/model-picker";
+import { MODEL_PICKER_MODE_ROW_HEIGHT } from "@/features/models/model-picker/mode-row";
 import type { KeyboardInputEvent } from "@/keyboard";
 import { useCurrentOverlayLayer } from "@/lib/overlay-root";
 import type { ModelFoldKind } from "@/provider-selection/model-curation";
@@ -128,6 +129,9 @@ export interface DesktopModelPickerProps extends ModelPickerActions {
   serverId: string | null;
   /** Amble's grouped entries and the pages behind them. */
   pages?: ModelPickerPages;
+  /** The Auto / Simplified / All switch; the picker starts over when `modeKey` changes. */
+  modeRow?: ReactNode;
+  modeKey?: string;
 }
 
 /**
@@ -146,6 +150,8 @@ export function DesktopModelPicker({
   profiles,
   serverId,
   pages,
+  modeRow,
+  modeKey,
   ...actions
 }: DesktopModelPickerProps) {
   const railProviders = pages?.entries ?? providers;
@@ -200,11 +206,13 @@ export function DesktopModelPicker({
       desktopPlacement={desktopPlacement}
       desktopMinWidth={layout === "twoPane" ? TWO_PANE_WIDTH : SINGLE_PANE_WIDTH}
       desktopLockWidth
-      desktopFixedHeight={height}
+      desktopFixedHeight={modeRow ? height + MODEL_PICKER_MODE_ROW_HEIGHT : height}
       desktopChildrenScrollEnabled={false}
       keyboard={keyboard}
     >
+      {modeRow}
       <ModelPickerBody
+        key={modeKey}
         input={input}
         pickerHeight={height}
         serverId={serverId}

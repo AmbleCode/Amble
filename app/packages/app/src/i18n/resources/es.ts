@@ -2038,6 +2038,9 @@ export const es: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "Auto",
+    modeSimplified: "Simplificado",
+    modeAll: "Todos",
     title: "Seleccionar proveedor",
     selectModel: "Seleccionar modelo",
     selectedModel: "Seleccionar modelo ({{model}})",

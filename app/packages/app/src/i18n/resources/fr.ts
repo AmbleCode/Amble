@@ -2036,6 +2036,9 @@ export const fr: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "Auto",
+    modeSimplified: "Simplifié",
+    modeAll: "Tous",
     title: "Sélectionner le fournisseur",
     selectModel: "Sélectionner le modèle",
     selectedModel: "Sélectionner le modèle ({{model}})",

@@ -2009,6 +2009,9 @@ export const ja: TranslationResources = {
     },
   },
   modelSelector: {
+    modeAuto: "自動",
+    modeSimplified: "かんたん",
+    modeAll: "すべて",
     title: "プロバイダーを選択",
     selectModel: "モデルを選択",
     selectedModel: "モデルを選択（{{model}}）",
