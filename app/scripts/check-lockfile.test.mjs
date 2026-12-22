@@ -22,3 +22,15 @@ test("rejects another host, plain HTTP, a git source and a missing or weak hash"
   assert.equal(problems({ resolved: registry }).length, 1);
   assert.equal(problems({ resolved: registry, integrity: "sha1-AAAA" }).length, 1);
 });
+
+test("accepts a reviewed tarball only with its exact hash, and nothing else from that host", () => {
+  const tarball =
+    "https://github.com/getpaseo/zod-aot/releases/download/v0.21.9-paseo.1/zod-aot-0.21.9-paseo.1.tgz";
+  const reviewed =
+    "sha512-+Ohrpy4hVcBJZEt3nYX9s7weJxbPPh+KQ/9u0up3uRPU0sabr2vTNvhliVP+Mt1NFf4s7tWzTq2IsCCSIFByvg==";
+  assert.deepEqual(problems({ resolved: tarball, integrity: reviewed }), []);
+  assert.equal(problems({ resolved: tarball, integrity: hash }).length, 1);
+  assert.equal(problems({ resolved: tarball }).length, 1);
+  const otherRelease = tarball.replace("v0.21.9-paseo.1", "v0.21.9-paseo.2");
+  assert.equal(problems({ resolved: otherRelease, integrity: reviewed }).length, 1);
+});
