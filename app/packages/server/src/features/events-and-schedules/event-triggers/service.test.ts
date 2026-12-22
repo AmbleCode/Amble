@@ -1,6 +1,5 @@
 import { createHmac } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { Webhook } from "standardwebhooks";
@@ -10,15 +9,16 @@ import { ScheduleService } from "../../../server/schedule/service.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ScheduleWebhookService, createScheduleWebhookStore } from "../schedule-webhooks/index.js";
 import { createEventTriggerService, EVENT_TRIGGER_PARKED_EVERY_MS } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BOT = "00000000-0000-0000-0000-0000000000b1";
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function setup() {
-  const root = await mkdtemp(join(tmpdir(), "amble-event-triggers-"));
+  const root = await createTempDir("amble-event-triggers-", { cleanup: "manual" });
   roots.push(root);
   const unused = async (): Promise<never> => {
     throw new Error("Provider execution is forbidden in this fixture");

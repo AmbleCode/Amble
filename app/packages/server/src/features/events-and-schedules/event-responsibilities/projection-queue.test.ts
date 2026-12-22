@@ -1,6 +1,4 @@
 // Held: tests the Developer-role output budget (Session.authorizeDeveloperMessage); there is no Developer role.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { Session } from "../../../server/session.js";
@@ -14,13 +12,14 @@ import {
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { createEventResponsibilitySessionHandler } from "./session-handler.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanup: Array<() => void> = [];
 afterEach(() => {
   while (cleanup.length) cleanup.pop()!();
 });
 async function fixture() {
-  const directory = mkdtempSync(join(tmpdir(), "amble-event-queue-"));
+  const directory = createTempDirSync("amble-event-queue-", { cleanup: "manual" });
   const projects = new FileBackedProjectRegistry(
     join(directory, "projects.json"),
     createTestLogger(),
@@ -76,7 +75,7 @@ async function fixture() {
   cleanup.push(() => {
     handler.dispose();
     source.dispose();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   const request = {
     type: "workspace.event.responsibility.snapshot.request" as const,

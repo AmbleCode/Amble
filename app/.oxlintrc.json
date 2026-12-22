@@ -301,44 +301,6 @@
                 "mkdtemp",
                 "rm"
               ],
-              "features/events-and-schedules/event-responsibilities/host-session.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/event-responsibilities/production.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/event-responsibilities/projection-queue.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/event-responsibilities/service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/event-triggers/service.test.ts": ["mkdtemp", "rm"],
-              "features/events-and-schedules/event-workflows/admission.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/event-workflows/persistence.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/routine-watch/watch.test.ts": ["mkdtemp", "rm"],
-              "features/events-and-schedules/schedule-webhooks/busy.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
-              "features/events-and-schedules/schedule-webhooks/scheduler.test.ts": [
-                "mkdtemp",
-                "rm"
-              ],
-              "features/events-and-schedules/schedule-webhooks/service.test.ts": [
-                "mkdtempSync",
-                "rmSync"
-              ],
               "features/file-previews/file-download-redemption/index.test.ts": ["mkdtemp", "rm"],
               "features/file-previews/file-transfer/index.test.ts": ["mkdtempSync", "rmSync"],
               "features/file-previews/image-input/darwin-staging-files.posix.test.ts": [
