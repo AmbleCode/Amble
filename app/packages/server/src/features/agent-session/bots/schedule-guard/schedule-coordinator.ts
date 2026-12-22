@@ -16,6 +16,7 @@ import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
 import {
+  AWAY_OUTPUT,
   composeBriefFacts,
   isChiefRun,
   withBriefChoices,
@@ -72,6 +73,8 @@ export interface ScheduleBotsCoordinatorHost {
   readonly logger: Logger;
   isTargetBusy(schedule: StoredSchedule): boolean;
   listSchedules(): Promise<StoredSchedule[]>;
+  /** True after 14 days without a person on this computer. */
+  personAway(): Promise<boolean>;
   /** Live conversations, Bots or not, with what each waits on. */
   listAgents(): BriefAgent[];
   createReservedSchedule(
@@ -138,7 +141,8 @@ export class ScheduleBotsCoordinator {
   async withMorningBrief(
     asWritten: { schedule: StoredSchedule; outsideContent: boolean },
     now: Date,
-  ): Promise<{ schedule: StoredSchedule; outsideContent: boolean }> {
+    manual = false,
+  ): Promise<{ schedule: StoredSchedule; outsideContent: boolean; skipped?: string }> {
     const { schedule } = asWritten;
     const admit = this.botAdmission;
     if (!admit || !isChiefRun(schedule) || schedule.target.type !== "agent") return asWritten;
@@ -146,6 +150,8 @@ export class ScheduleBotsCoordinator {
       (await admit(agentId).catch(() => "ordinary" as const)) !== "ordinary";
     try {
       if (!(await isBot(schedule.target.agentId))) return asWritten;
+      // A person pressing Run now is not away.
+      if (!manual && (await this.host.personAway())) return { ...asWritten, skipped: AWAY_OUTPUT };
       const schedules = await this.host.listSchedules();
       const scheduled = new Set(
         schedules.flatMap((entry) => (entry.target.type === "agent" ? [entry.target.agentId] : [])),
