@@ -128,8 +128,9 @@ describe("secure attention through the controller", () => {
     expect(f.controller.secureAttention()).toBe(false); // nothing learned yet: no button, no send
     await f.controller.probe();
     await wait(60);
+    // The probe hands the service's slot back once idle; what it learned stays.
     expect(f.controller.status()).toMatchObject({
-      phase: "ready",
+      phase: "idle",
       capabilities: ["secure-attention"],
     });
     expect(f.controller.secureAttention()).toBe(true);

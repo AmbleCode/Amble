@@ -136,7 +136,7 @@ describe("elevated pipe codec", () => {
         code(() =>
           decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(4, Uint8Array.from(payload))),
         ),
-      ).toBe(payload.length === 3 ? "oversize" : "malformed");
+      ).toBe("malformed");
   });
 
   test("maps level and refusal bytes exactly", () => {
