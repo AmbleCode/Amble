@@ -1,5 +1,4 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -12,6 +11,7 @@ import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { startHubActionSink, type HubActionSink } from "./test-utils/hub-action-sink.js";
 import { HubRelationshipHarness } from "./test-utils/relationship-harness.js";
+import { createTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const RUN_REAL_HUB_POLICY = process.env.PASEO_REAL_HUB_POLICY === "1";
 const REAL_TURN_TIMEOUT_MS = 180_000;
@@ -196,8 +196,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
     "codex: resolved workspace-write policy honors one explicit writable root",
     async () => {
       const sink = await startHubActionSink();
-      const allowedRoot = await mkdtemp(path.join(tmpdir(), "paseo-codex-allowed-"));
-      const deniedRoot = await mkdtemp(path.join(tmpdir(), "paseo-codex-denied-"));
+      const allowedRoot = await createTempDir("paseo-codex-allowed-", { cleanup: "manual" });
+      const deniedRoot = await createTempDir("paseo-codex-denied-", { cleanup: "manual" });
       const allowedFile = path.join(allowedRoot, "allowed.txt");
       const deniedFile = path.join(deniedRoot, "denied.txt");
       const providerOptions = {
@@ -249,8 +249,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
         });
       } finally {
         await sink.close();
-        rmSync(allowedRoot, { recursive: true, force: true });
-        rmSync(deniedRoot, { recursive: true, force: true });
+        removeTempDirSync(allowedRoot);
+        removeTempDirSync(deniedRoot);
       }
     },
     REAL_TURN_TIMEOUT_MS,
@@ -260,8 +260,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
     "claude: sandboxed Bash auto-approval remains contained by native filesystem rules",
     async () => {
       const sink = await startHubActionSink();
-      const allowedRoot = await mkdtemp(path.join(tmpdir(), "paseo-claude-allowed-"));
-      const deniedRoot = await mkdtemp(path.join(tmpdir(), "paseo-claude-denied-"));
+      const allowedRoot = await createTempDir("paseo-claude-allowed-", { cleanup: "manual" });
+      const deniedRoot = await createTempDir("paseo-claude-denied-", { cleanup: "manual" });
       const allowedFile = path.join(allowedRoot, "allowed.txt");
       const deniedFile = path.join(deniedRoot, "denied.txt");
       const providerOptions = {
@@ -321,8 +321,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
         });
       } finally {
         await sink.close();
-        rmSync(allowedRoot, { recursive: true, force: true });
-        rmSync(deniedRoot, { recursive: true, force: true });
+        removeTempDirSync(allowedRoot);
+        removeTempDirSync(deniedRoot);
       }
     },
     REAL_TURN_TIMEOUT_MS,

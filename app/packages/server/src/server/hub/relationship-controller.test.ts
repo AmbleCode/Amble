@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
 import { platform, tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
@@ -15,6 +14,7 @@ import {
 import { getHostName } from "../host-name.js";
 import { HubRelationshipController } from "./relationship-controller.js";
 import { HubRelationshipHarness } from "./test-utils/relationship-harness.js";
+import { createTempDir, removeTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 async function captureUnhandledRejections(action: () => Promise<void>): Promise<unknown[]> {
   const rejections: unknown[] = [];
@@ -1214,7 +1214,7 @@ describe("Hub relationship", () => {
       updatedCallerPermissions: ["workspace.read"] as DaemonPermission[],
     },
   ])("$name", async ({ secondUpdate, updatedCallerPermissions }) => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-hub-queued-ceiling-"));
+    const paseoHome = await createTempDir("paseo-hub-queued-ceiling-", { cleanup: "manual" });
     let resolveFirstUpdate!: () => void;
     const firstUpdateGate = new Promise<void>((resolve) => {
       resolveFirstUpdate = resolve;
@@ -1292,7 +1292,7 @@ describe("Hub relationship", () => {
     } finally {
       resolveFirstUpdate();
       await controller.stop();
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
@@ -1424,7 +1424,7 @@ describe("Hub relationship", () => {
         expect(await relationship.status()).toMatchObject({ state: "connected" });
       } finally {
         chmodSync(readonlyDir, 0o700);
-        rmSync(readonlyDir, { recursive: true, force: true });
+        removeTempDirSync(readonlyDir);
       }
     },
   );
@@ -1680,7 +1680,7 @@ describe("Hub relationship", () => {
       updatedCallerPermissions: ["workspace.read"] as DaemonPermission[],
     },
   ])("$name", async ({ secondUpdate, updatedCallerPermissions }) => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-hub-queued-ceiling-"));
+    const paseoHome = await createTempDir("paseo-hub-queued-ceiling-", { cleanup: "manual" });
     let resolveFirstUpdate!: () => void;
     const firstUpdateGate = new Promise<void>((resolve) => {
       resolveFirstUpdate = resolve;
@@ -1758,7 +1758,7 @@ describe("Hub relationship", () => {
     } finally {
       resolveFirstUpdate();
       await controller.stop();
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
