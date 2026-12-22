@@ -196,11 +196,13 @@ function principals(toggles: string[] = ["chats.read"]) {
 }
 
 function mockPrincipals(list: unknown[]) {
-  fixture.manage.mockReset().mockImplementation(async ({ action }: { action: string }) =>
-    action === "list"
-      ? { action: "list", serverId: "pc", principals: list, users: [] }
-      : { action, ok: true },
-  );
+  fixture.manage
+    .mockReset()
+    .mockImplementation(async ({ action }: { action: string }) =>
+      action === "list"
+        ? { action: "list", serverId: "pc", principals: list, users: [] }
+        : { action, ok: true },
+    );
 }
 
 beforeEach(async () => {
@@ -281,18 +283,17 @@ describe("editing a limited device's toggles (device-toggles.tsx)", () => {
     );
   });
 
-  it.each([
-    { toggle: "Send to chats" },
-    { toggle: "Change files" },
-    { toggle: "Terminals" },
-  ])("warns that turning on $toggle gives full control of the computer", async ({ toggle }) => {
-    const view = await openPixelToggles(["chats.read", "files.read"]);
-    expect(view.queryByRole("alert")).toBeNull();
-    fireEvent.click(view.getByRole("switch", { name: toggle }));
-    const alert = view.getByRole("alert");
-    expect(alert.textContent).toContain("Full control of this computer");
-    expect(alert.textContent).toContain(toggle);
-  });
+  it.each([{ toggle: "Send to chats" }, { toggle: "Change files" }, { toggle: "Terminals" }])(
+    "warns that turning on $toggle gives full control of the computer",
+    async ({ toggle }) => {
+      const view = await openPixelToggles(["chats.read", "files.read"]);
+      expect(view.queryByRole("alert")).toBeNull();
+      fireEvent.click(view.getByRole("switch", { name: toggle }));
+      const alert = view.getByRole("alert");
+      expect(alert.textContent).toContain("Full control of this computer");
+      expect(alert.textContent).toContain(toggle);
+    },
+  );
 
   it("never shows the full-control warning for toggles that stay read-only", async () => {
     const view = await openPixelToggles([]);
