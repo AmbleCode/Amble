@@ -1,22 +1,24 @@
 import { execFileSync } from "child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
+import { mkdirSync, realpathSync, writeFileSync } from "fs";
 import { join } from "path";
 import { afterEach, describe, expect, it } from "vitest";
 import { getCommitFileDiff, listCheckoutCommits } from "./checkout-git.js";
 import { SessionDelivery } from "../server/session/owned-subscriptions/index.js";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "./run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeTempDir(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "commit-file-diff-test-")));
+  const dir = realpathSync.native(
+    createTempDirSync("commit-file-diff-test-", { cleanup: "manual" }),
+  );
   tempDirs.push(dir);
   return dir;
 }

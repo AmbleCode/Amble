@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -11,13 +10,14 @@ import {
   runWithRepositoryRoot,
   type GitDiscovery,
 } from "./git-repository-discovery.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const EXPLICIT = ["-c", "safe.bareRepository=explicit"];
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(dir);
   }
 });
 
@@ -26,7 +26,7 @@ function git(args: string[], cwd?: string): string {
 }
 
 function makeTempDir(): string {
-  const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "paseo-git-discovery-")));
+  const dir = realpathSync.native(createTempDirSync("paseo-git-discovery-", { cleanup: "manual" }));
   tempDirs.push(dir);
   return dir;
 }

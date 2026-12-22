@@ -1,20 +1,20 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { execCommand } from "./spawn.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function writeEchoArgScript(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-percent-escape-"));
+  const dir = createTempDirSync("paseo-percent-escape-", { cleanup: "manual" });
   tempDirs.push(dir);
   const scriptPath = path.join(dir, "echo-arg.js");
   writeFileSync(scriptPath, "process.stdout.write(process.argv[2] ?? '');\n");

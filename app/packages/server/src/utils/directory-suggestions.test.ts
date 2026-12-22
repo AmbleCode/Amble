@@ -3,16 +3,13 @@ import { createHook } from "node:async_hooks";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
   existsSync,
-  mkdtempSync,
   mkdirSync,
   readdirSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -24,6 +21,7 @@ import {
   WORKSPACE_SEARCH_HIDDEN_DIRECTORIES,
 } from "./directory-suggestions.js";
 import type { FilesystemEntry, ReadDirectory } from "./search-filesystem.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const isWindows = isPlatform("win32");
 const filesystemRootDirectoryName = isWindows ? "Windows" : "usr";
@@ -89,7 +87,7 @@ describe("searchDirectoryEntries", () => {
   let searchRoot: string;
 
   beforeEach(() => {
-    configuredSearchRoot = mkdtempSync(path.join(tmpdir(), "directory-search-"));
+    configuredSearchRoot = createTempDirSync("directory-search-", { cleanup: "manual" });
     searchRoot = realpathSync.native(configuredSearchRoot);
     mkdirSync(path.join(searchRoot, "projects", "paseo-desktop"), { recursive: true });
     mkdirSync(path.join(searchRoot, "src", "components"), { recursive: true });
@@ -98,7 +96,7 @@ describe("searchDirectoryEntries", () => {
   });
 
   afterEach(() => {
-    rmSync(searchRoot, { recursive: true, force: true });
+    removeTempDirSync(searchRoot);
   });
 
   it("applies result paths and entry kinds as parameters of one search", async () => {
@@ -500,7 +498,9 @@ describe("absolute directory-path configuration", () => {
   let outsideDir: string;
 
   beforeEach(() => {
-    tempRoot = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-suggestions-")));
+    tempRoot = realpathSync.native(
+      createTempDirSync("directory-suggestions-", { cleanup: "manual" }),
+    );
     homeDir = path.join(tempRoot, "home");
     outsideDir = path.join(tempRoot, "outside");
 
@@ -522,7 +522,7 @@ describe("absolute directory-path configuration", () => {
   });
 
   afterEach(() => {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   });
 
   it("does not inspect directories when the scan budget is zero", async () => {
@@ -707,14 +707,14 @@ describe("home search with excluded discovery paths", () => {
   let libraryDir: string;
 
   beforeEach(() => {
-    homeDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-excluded-")));
+    homeDir = realpathSync.native(createTempDirSync("directory-excluded-", { cleanup: "manual" }));
     libraryDir = path.join(homeDir, "Library");
     mkdirSync(path.join(libraryDir, "sub", "match-me"), { recursive: true });
     mkdirSync(path.join(homeDir, "projects", "other"), { recursive: true });
   });
 
   afterEach(() => {
-    rmSync(homeDir, { recursive: true, force: true });
+    removeTempDirSync(homeDir);
   });
 
   function searchHome(query: string) {
@@ -770,13 +770,15 @@ describe("rooted queries with a typed parent", () => {
   let homeDir: string;
 
   beforeEach(() => {
-    homeDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-typed-parent-")));
+    homeDir = realpathSync.native(
+      createTempDirSync("directory-typed-parent-", { cleanup: "manual" }),
+    );
     mkdirSync(path.join(homeDir, "Developer", "pasta"), { recursive: true });
     mkdirSync(path.join(homeDir, "Archive", "Developer", "pasta"), { recursive: true });
   });
 
   afterEach(() => {
-    rmSync(homeDir, { recursive: true, force: true });
+    removeTempDirSync(homeDir);
   });
 
   it("walks only under the typed parent when it exists", async () => {
@@ -850,7 +852,7 @@ describe("relative typed-entry configuration", () => {
   let workspaceDir: string;
 
   beforeEach(() => {
-    tempRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "workspace-suggestions-")));
+    tempRoot = realpathSync(createTempDirSync("workspace-suggestions-", { cleanup: "manual" }));
     workspaceDir = path.join(tempRoot, "workspace");
 
     mkdirSync(path.join(workspaceDir, "src", "components"), {
@@ -867,7 +869,7 @@ describe("relative typed-entry configuration", () => {
   });
 
   afterEach(() => {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   });
 
   it("ranks fuzzy basename matches after exact, prefix, and substring matches", async () => {
@@ -1135,7 +1137,9 @@ describe("home-tree scan cost", () => {
   let searchProcess: SearchProcess | null = null;
 
   beforeEach(() => {
-    scanRoot = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-scan-cost-")));
+    scanRoot = realpathSync.native(
+      createTempDirSync("directory-scan-cost-", { cleanup: "manual" }),
+    );
     for (let chain = 0; chain < CHAINS; chain += 1) {
       const segments: string[] = [];
       for (let level = 0; level < DEPTH; level += 1) segments.push(`c${chain}l${level}`);
@@ -1151,7 +1155,7 @@ describe("home-tree scan cost", () => {
       }
     } finally {
       searchProcess = null;
-      rmSync(scanRoot, { recursive: true, force: true });
+      removeTempDirSync(scanRoot);
     }
   });
 
@@ -1255,7 +1259,9 @@ describe("home-tree scan cost", () => {
   it.skipIf(isWindows)(
     "derives containment for symlinked entries, which can leave the root",
     async () => {
-      const outside = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-scan-away-")));
+      const outside = realpathSync.native(
+        createTempDirSync("directory-scan-away-", { cleanup: "manual" }),
+      );
       symlinkSync(outside, path.join(scanRoot, "escape"), "dir");
 
       const checks = await countContainmentChecks(scanWholeTree);
@@ -1264,7 +1270,7 @@ describe("home-tree scan cost", () => {
         checked: true,
         escaped: false,
       });
-      rmSync(outside, { recursive: true, force: true });
+      removeTempDirSync(outside);
     },
   );
 });
@@ -1277,14 +1283,16 @@ describe("filesystem threads held by concurrent searches", () => {
   let scanRoot: string;
 
   beforeEach(() => {
-    scanRoot = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-scan-threads-")));
+    scanRoot = realpathSync.native(
+      createTempDirSync("directory-scan-threads-", { cleanup: "manual" }),
+    );
     for (let branch = 0; branch < 20; branch += 1) {
       mkdirSync(path.join(scanRoot, `b${branch}`, "inner", "leaf"), { recursive: true });
     }
   });
 
   afterEach(() => {
-    rmSync(scanRoot, { recursive: true, force: true });
+    removeTempDirSync(scanRoot);
   });
 
   async function peakPendingFilesystemRequests(run: () => Promise<unknown>): Promise<number> {
@@ -1336,7 +1344,9 @@ describe("stalled folder reads", () => {
   let startedReads: string[];
 
   beforeEach(() => {
-    scanRoot = realpathSync.native(mkdtempSync(path.join(tmpdir(), "directory-scan-stalled-")));
+    scanRoot = realpathSync.native(
+      createTempDirSync("directory-scan-stalled-", { cleanup: "manual" }),
+    );
     stalledReads = [];
     mountRecovered = false;
     startedReads = [];
@@ -1345,7 +1355,7 @@ describe("stalled folder reads", () => {
   afterEach(async () => {
     // Settle every stalled read so its path is not skipped by the other tests in this file.
     await recoverMount();
-    rmSync(scanRoot, { recursive: true, force: true });
+    removeTempDirSync(scanRoot);
   });
 
   function makeFolders(names: string[]): void {

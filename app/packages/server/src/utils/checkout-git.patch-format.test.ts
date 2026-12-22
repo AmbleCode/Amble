@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +9,7 @@ import {
   getCommitFileDiff,
   listCheckoutCommits,
 } from "./checkout-git.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const repos: string[] = [];
 
@@ -35,7 +35,7 @@ const EDITED_TEXT_DIFF = {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const repo of repos.splice(0)) rmSync(repo, { recursive: true, force: true });
+  for (const repo of repos.splice(0)) removeTempDirSync(repo);
 });
 
 it.skipIf(process.platform === "win32")(
@@ -254,7 +254,9 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 function createChangedRepo(config: string): string {
-  const cwd = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-patch-format-")));
+  const cwd = realpathSync.native(
+    createTempDirSync("checkout-patch-format-", { cleanup: "manual" }),
+  );
   repos.push(cwd);
   git(cwd, "init", "-b", "main");
   git(cwd, "config", "user.name", "Test");
@@ -268,7 +270,9 @@ function createChangedRepo(config: string): string {
 }
 
 function createExternalDiffCommand() {
-  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-external-diff-")));
+  const directory = realpathSync.native(
+    createTempDirSync("checkout-external-diff-", { cleanup: "manual" }),
+  );
   repos.push(directory);
   const script = join(directory, "external-diff.cjs");
   const marker = join(directory, "invoked");

@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -8,14 +6,15 @@ import {
   assertWorktreeDiskSpace,
   type WorktreeDiskSpaceDeps,
 } from "./worktree-disk-space.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const created: string[] = [];
 afterEach(async () => {
-  for (const directory of created.splice(0)) await rm(directory, { recursive: true, force: true });
+  for (const directory of created.splice(0)) await removeTempDir(directory);
 });
 
 async function baseDir() {
-  const directory = await mkdtemp(join(tmpdir(), "amble-worktree-disk-"));
+  const directory = await createTempDir("amble-worktree-disk-", { cleanup: "manual" });
   created.push(directory);
   return directory;
 }

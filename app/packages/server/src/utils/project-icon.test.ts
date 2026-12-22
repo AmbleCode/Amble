@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { execFileSync } from "child_process";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, realpathSync, symlinkSync } from "fs";
+import { writeFileSync, mkdirSync, realpathSync, symlinkSync } from "fs";
 import { join } from "path";
-import { tmpdir } from "os";
 import { DaemonStateGuard } from "../server/daemon-state-guard.js";
 import {
   findProjectIcon,
@@ -13,9 +12,10 @@ import {
   IGNORED_DIRS,
   MONOREPO_PACKAGE_DIRS,
 } from "./project-icon.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function createTempDir(): string {
-  return realpathSync(mkdtempSync(join(tmpdir(), "project-icon-test-")));
+  return realpathSync(createTempDirSync("project-icon-test-", { cleanup: "manual" }));
 }
 
 describe("findProjectIcon", () => {
@@ -26,7 +26,7 @@ describe("findProjectIcon", () => {
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   describe("ICON_PATTERNS", () => {
@@ -303,7 +303,7 @@ describe("getProjectIcon", () => {
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   // Valid 1x1 PNG (square)
@@ -573,8 +573,8 @@ describe("getProjectIcon", () => {
     });
 
     afterEach(() => {
-      rmSync(paseoHome, { recursive: true, force: true });
-      rmSync(externalAssets, { recursive: true, force: true });
+      removeTempDirSync(paseoHome);
+      removeTempDirSync(externalAssets);
     });
 
     it("returns null when projectDir itself is inside daemon state", async () => {

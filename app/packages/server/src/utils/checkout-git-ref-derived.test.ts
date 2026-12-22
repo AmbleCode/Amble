@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterEach, expect, test } from "vitest";
@@ -16,12 +15,13 @@ import {
   stopGitCommandMetrics,
   waitForGitCommandMetricsIdle,
 } from "./run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
   for (const path of cleanupPaths.splice(0)) {
-    rmSync(path, { recursive: true, force: true });
+    removeTempDirSync(path);
   }
 });
 
@@ -37,7 +37,7 @@ function seedFeatureCheckout(): {
   cwd: string;
   facts: Extract<CheckoutSnapshotFacts, { isGit: true }>;
 } {
-  const cwd = mkdtempSync(join(tmpdir(), "paseo-ref-derived-"));
+  const cwd = createTempDirSync("paseo-ref-derived-", { cleanup: "manual" });
   cleanupPaths.push(cwd);
   git(cwd, ["init", "-b", "main"]);
   git(cwd, ["config", "user.email", "repro@example.com"]);
@@ -83,7 +83,7 @@ function seedMainCheckout(): {
   cwd: string;
   facts: Extract<CheckoutSnapshotFacts, { isGit: true }>;
 } {
-  const cwd = mkdtempSync(join(tmpdir(), "paseo-ref-derived-main-"));
+  const cwd = createTempDirSync("paseo-ref-derived-main-", { cleanup: "manual" });
   cleanupPaths.push(cwd);
   git(cwd, ["init", "-b", "main"]);
   git(cwd, ["config", "user.email", "repro@example.com"]);

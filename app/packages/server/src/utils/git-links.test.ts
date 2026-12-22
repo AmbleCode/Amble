@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import {
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -10,7 +9,6 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runGit } from "../features/agent-session/bots/checkpoints/git.js";
@@ -18,6 +16,7 @@ import { runCommitOp } from "../features/workspaces/git-history/git-tree.js";
 import { discardChanges } from "./checkout-git.js";
 import { runGitCommand } from "./run-git-command.js";
 import { gitCommandWritesWorkingTree } from "./worktree-links.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const commands = (...lines: string[]) =>
   lines.map((command) => ({ command, args: command.split(" ") }));
@@ -52,7 +51,7 @@ describe.skipIf(process.platform !== "win32")("Git writes and junctions", () => 
   }
 
   beforeEach(() => {
-    root = realpathSync.native(mkdtempSync(join(tmpdir(), "git-links-")));
+    root = realpathSync.native(createTempDirSync("git-links-", { cleanup: "manual" }));
     repo = join(root, "repo");
     outside = join(root, "outside");
     write(join(outside, "a.txt"), "outside");
@@ -68,7 +67,7 @@ describe.skipIf(process.platform !== "win32")("Git writes and junctions", () => 
 
   afterEach(() => {
     // Node removes junctions without following them.
-    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(root);
   });
 
   describe("discarding changes", () => {
@@ -190,7 +189,7 @@ describe.skipIf(process.platform !== "win32")("Git writes and junctions", () => 
         git("add", "-f", "d/a.txt");
         commit("theirs");
         git("checkout", "-q", "main");
-        rmSync(join(repo, "d"), { recursive: true, force: true });
+        removeTempDirSync(join(repo, "d"));
         link();
 
         await run(...args);
