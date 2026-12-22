@@ -129,6 +129,9 @@ test.each([false, true])(
       }),
     ).toEqual({
       botPages: false,
+      botChiefOfStaff: false,
+      botChiefOfStaffLooks: false,
+      botMorningBrief: false,
       botSync: false,
       botTracking: false,
       agUiProviders: false,
