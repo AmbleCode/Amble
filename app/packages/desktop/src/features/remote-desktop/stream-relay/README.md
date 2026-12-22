@@ -1,5 +1,58 @@
 # Desktop stream relay (Phase B, Amble-native)
 
+## Video encoder, codec choice and host stats — 2026-12-22
+
+ADR 0450, tier 1. Measured on one Windows 11 machine with an AMD GPU, Electron 44.11.6
+(Chromium 152.0.7977.169), the Electron binary Amble ships, with a 3440x1440 screen. The
+scripts and raw results are in `LyreEngineering/evidence/moonlight-gap/encode-experiment/`.
+Only Windows was measured; macOS and Linux are not covered. These are single runs of about six
+seconds on an idle desktop (so frame rates were low, 4-10 fps): they show which encoder and
+codec Chromium chose, not how fast any of them is.
+
+**What encodes today.** The capture page sends Chromium WebRTC video. On this machine
+`app.getGPUFeatureStatus().video_encode` is `enabled` with no flag from Amble (`main.ts`
+appends none that touch video), and a real screen capture (`getDisplayMedia`) encoded H.264 with
+`encoderImplementation: "MediaFoundationVideoEncodeAccelerator (AMDh264Encoder)"` and
+`powerEfficientEncoder: true`. So H.264, the host's choice in Motion mode, is already a GPU
+encode here. VP8, VP9 and AV1 were software (`libvpx`, `libvpx`, `libaom`). The host still
+advertised `encoders: ["software"]`; that list is what a viewer may request, so it is left
+alone and the measured kind is reported separately as `measuredEncoder`.
+
+**Two facts that change how this is read.**
+1. `encoderImplementation` and `powerEfficientEncoder` appear in `outbound-rtp` only while the
+   page is capturing (`getDisplayMedia`). A canvas `captureStream` page, with or without
+   cross-origin isolation, got neither field. The old diagnostic mapped only the string
+   `ExternalEncoder`, so the real name above was logged as `unknown`.
+2. `RTCRtpSender.getCapabilities("video")` listed VP8, H.264, AV1 and VP9 and never H.265, yet the
+   offer contained H.265 and, when the answerer put it first, the sender encoded it with
+   `MediaFoundationVideoEncodeAccelerator (AMDh265Encoder)`. The receiver capabilities list H.265
+   (decode). So the sender capabilities do not predict HEVC encode, and an offer lists H.265 on
+   decode support alone. This is why HEVC is not preferred (below).
+
+**Codec choice.** The answerer's codec order decided what the sender encoded (default order VP8;
+answerer AV1 first gave AV1, H.265 first gave H.265, VP9 first gave VP9). The optional setting
+"Prefer AV1 when both sides support it" (Remote Desktop, Video quality; off by default; read at the
+next connection) therefore reorders the viewer's answer only when the host's offer contains AV1 and
+this device can decode it, and otherwise changes nothing (`codec-preference.ts`). On this machine AV1
+was a software encode (libaom) and decoded in hardware (`D3D11VideoDecoder`), so turning it on
+trades the host's GPU H.264 encode for processor time on the host. The overlay shows which encoder
+is in use. No claim is made that AV1 looks better or is faster here: it was not measured.
+
+**Host stats.** A control session's host sends `host-stats` messages (kind, codec, encode ms,
+fps, size, limitation reason; see `@getpaseo/protocol/desktop-host-stats`) on the existing input
+channel every 5 seconds. The viewer's overlay shows them, and a "computer is too busy" warning
+appears after three samples where the host reports its encoder is CPU limited. View-only sessions
+have no input channel and show none. The kind is classified on the host and the implementation
+string is never sent.
+
+**Not validated, so not changed.** macOS (VideoToolbox) and Linux (VA-API) hardware encode;
+whether any host that decodes H.265 but cannot encode it still lists it in its offer; AV1 hardware
+encode (not present on this GPU); HEVC preference. The experiment for the owner: on each
+platform run `main2.js` with `EXP_DISPLAY=1 EXP_ISO=0` (and `main3.js` for the answerer order),
+read `encoderImplementation` and `powerEfficientEncoder` per codec, and for the HEVC question run it
+on a machine whose GPU decodes but cannot encode H.265 and check whether `framesEncoded` stays above zero
+when the answerer prefers it. Do not add Chromium feature flags until that shows a gap.
+
 ## Direct desktop input — 2026-11-26
 
 A control session may receive input on the `amble-input-v1` data channel of its

@@ -189,6 +189,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "desktopCodec",
   "shareIn",
   "documentTools",
   "botsHeadings",
