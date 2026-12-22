@@ -385,6 +385,7 @@ export class ScheduleSession {
           ...(request.briefOutsideText !== undefined
             ? { briefOutsideText: request.briefOutsideText }
             : {}),
+          ...(request.briefLeftOut !== undefined ? { briefLeftOut: request.briefLeftOut } : {}),
           ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
           ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
         },

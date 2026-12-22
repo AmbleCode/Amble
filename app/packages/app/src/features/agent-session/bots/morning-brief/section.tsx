@@ -7,28 +7,22 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { botsMorningBriefResources } from "@/i18n/resources/bots-morning-brief";
 import { useHostFeature } from "@/runtime/host-features";
-import {
-  getHostRuntimeStore,
-  isHostRuntimeConnected,
-  useHostRuntimeClient,
-  useHostRuntimeIsConnected,
-} from "@/runtime/host-runtime";
-import { getDeviceTimeZone } from "@/utils/device-timezone";
-import { prepareBotsSchedule } from "../amble-workflows/schedule-enrollment";
-import { botsConversationTarget, validateBotsConversationTarget } from "../amble-workflows/target";
-import type { Dot, DotChat } from "../model";
+import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsGroupTitle } from "../bot-settings-pane";
 import { usePaneCardStyle } from "../settings/pane-rows";
 import { timeLabel } from "../utility-pages/activity-model";
 import {
-  briefCron,
   briefTimeOf,
+  type CoveredBot,
+  coveredBots,
   DEFAULT_BRIEF_TIME,
+  leftOutAfter,
   findMorningBrief,
-  MORNING_BRIEF_NAME,
-  MORNING_BRIEF_PROMPT,
+  otherMorningBriefs,
   parseBriefTime,
 } from "./model";
+import { saveBrief } from "./save";
 
 type T = ReturnType<typeof useTranslation>["t"];
 const DEFAULTS: Record<string, string> = botsMorningBriefResources.en;
@@ -42,6 +36,7 @@ interface Props {
   active: boolean;
   chat: DotChat;
   dot: Dot;
+  data: Pick<DotsData, "dots" | "chats">;
 }
 
 /** Nothing shows on a computer that would send the brief without the list of what is waiting. */
@@ -50,17 +45,20 @@ export function MorningBriefSection(props: Props) {
   return supported ? <MorningBrief {...props} /> : null;
 }
 
-function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
-  const { t } = useTranslation();
-  const client = useHostRuntimeClient(serverId);
-  const connected = useHostRuntimeIsConnected(serverId);
+/** This chat's brief and any on other chats, read again after each change. */
+function useBriefs(
+  source: {
+    client: ReturnType<typeof useHostRuntimeClient>;
+    connected: boolean;
+    active: boolean;
+    agentId: string;
+    version: number;
+  },
+  onFailed: () => void,
+) {
+  const { client, connected, active, agentId, version } = source;
   const [saved, setSaved] = useState<ScheduleSummary | null | undefined>(undefined);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"errTime" | "errFailed" | null>(null);
-  const [version, setVersion] = useState(0);
-  const draft = useRef<string | null>(null);
-  const cardStyle = usePaneCardStyle(styles.card, styles.plain);
-
+  const [others, setOthers] = useState<ScheduleSummary[]>([]);
   useEffect(() => {
     if (!active || !client || !connected) return undefined;
     let cancelled = false;
@@ -68,107 +66,107 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
       .scheduleList()
       .then((result) => {
         if (result.error) throw new Error(result.error);
-        if (!cancelled) setSaved(findMorningBrief(result.schedules, agentId));
+        if (!cancelled) {
+          setSaved(findMorningBrief(result.schedules, agentId));
+          setOthers(otherMorningBriefs(result.schedules, agentId));
+        }
         return undefined;
       })
       .catch(() => {
-        if (!cancelled) setError("errFailed");
+        if (!cancelled) onFailed();
       });
     return () => {
       cancelled = true;
     };
-  }, [active, agentId, client, connected, version]);
+  }, [active, agentId, client, connected, onFailed, version]);
+  return { saved, others };
+}
+
+function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
+  const { t } = useTranslation();
+  const client = useHostRuntimeClient(serverId);
+  const connected = useHostRuntimeIsConnected(serverId);
+  const [version, setVersion] = useState(0);
+  const [error, setError] = useState<"errTime" | "errFailed" | null>(null);
+  const failed = useCallback(() => setError("errFailed"), []);
+  const source = { client, connected, active, agentId, version };
+  const { saved, others } = useBriefs(source, failed);
+  const canCover = useHostFeature(serverId, "botChiefOfStaff");
+  const [pending, setPending] = useState(false);
+  const draft = useRef<string | null>(null);
+  const cardStyle = usePaneCardStyle(styles.card, styles.plain);
 
   const on = saved?.status === "active";
   const time = (saved && briefTimeOf(saved.cadence)) ?? DEFAULT_BRIEF_TIME;
 
-  /** `next` is the switch position the person asked for, or the current one for a new time. */
+  /** One change at a time; the brief is read again afterwards, whatever happened. */
+  const run = useCallback(async (write: () => Promise<unknown>) => {
+    setPending(true);
+    setError(null);
+    try {
+      await write();
+      draft.current = null;
+    } catch {
+      setError("errFailed");
+    } finally {
+      setPending(false);
+      setVersion((current) => current + 1);
+    }
+  }, []);
+  const ready = !!client && connected && !pending;
+
   const save = useCallback(
-    async (next: boolean) => {
-      if (!client || !connected || pending || saved === undefined) return;
+    (next: boolean) => {
+      if (!ready || saved === undefined) return;
       const typed = draft.current;
       const at = typed === null ? time : parseBriefTime(typed);
       if (!at) {
         setError("errTime");
         return;
       }
-      setPending(true);
-      setError(null);
-      try {
-        const cadence = {
-          type: "cron" as const,
-          expression: briefCron(at),
-          timezone: getDeviceTimeZone(),
-        };
-        if (next) {
-          const target = botsConversationTarget(chat, dot);
-          if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
-          const runtime = getHostRuntimeStore();
-          const validated = await validateBotsConversationTarget(target, {
-            getClient: (id) => runtime.getClient(id),
-            isConnected: (id) => isHostRuntimeConnected(runtime.getSnapshot(id)),
-            isCurrent: () => true,
-          });
-          await prepareBotsSchedule(target, { validate: async () => validated });
-        }
-        if (!saved) {
-          if (!next) return;
-          const created = await client.scheduleCreate({
-            name: MORNING_BRIEF_NAME,
-            prompt: MORNING_BRIEF_PROMPT,
-            taskMode: "ask",
-            cadence,
-            target: { type: "agent", agentId },
-          });
-          if (created.error) throw new Error(created.error);
-        } else {
-          // A time typed over a cadence edited elsewhere replaces it; the switch alone keeps it.
-          if (typed !== null) {
-            const updated = await client.scheduleUpdate({ id: saved.id, cadence });
-            if (updated.error) throw new Error(updated.error);
-          }
-          if (next !== on) {
-            const toggled = next
-              ? await client.scheduleResume({ id: saved.id })
-              : await client.schedulePause({ id: saved.id });
-            if (toggled.error) throw new Error(toggled.error);
-          }
-        }
-        draft.current = null;
-      } catch {
-        setError("errFailed");
-      } finally {
-        setPending(false);
-        setVersion((current) => current + 1);
-      }
+      void run(() =>
+        saveBrief({
+          client,
+          agentId,
+          chat,
+          dot,
+          saved,
+          next,
+          at,
+          typed: typed !== null,
+          held: canCover && next ? others : [],
+          ownAgentIds: chatsOf(data, dot),
+        }),
+      );
     },
-    [agentId, chat, client, connected, dot, on, pending, saved, time],
+    [agentId, canCover, chat, client, data, dot, others, ready, run, saved, time],
   );
 
-  const chooseOutsideText = useCallback(
-    async (next: boolean) => {
-      if (!client || !connected || pending || !saved) return;
-      setPending(true);
-      setError(null);
-      try {
-        const updated = await client.scheduleUpdate({ id: saved.id, briefOutsideText: next });
+  const update = useCallback(
+    (choice: { briefOutsideText?: boolean; briefLeftOut?: string[] }) => {
+      if (!ready || !saved) return;
+      void run(async () => {
+        const updated = await client.scheduleUpdate({ id: saved.id, ...choice });
         if (updated.error) throw new Error(updated.error);
-      } catch {
-        setError("errFailed");
-      } finally {
-        setPending(false);
-        setVersion((current) => current + 1);
-      }
+      });
     },
-    [client, connected, pending, saved],
+    [client, ready, run, saved],
   );
-
-  const toggle = useCallback((next: boolean) => void save(next), [save]);
+  const chooseOutsideText = useCallback(
+    (next: boolean) => update({ briefOutsideText: next }),
+    [update],
+  );
+  const cover = useCallback(
+    (bot: CoveredBot, covered: boolean) =>
+      update({ briefLeftOut: leftOutAfter(saved?.briefLeftOut ?? [], bot, covered) }),
+    [saved, update],
+  );
+  const toggle = useCallback((next: boolean) => save(next), [save]);
   const changeTime = useCallback((text: string) => {
     draft.current = text;
   }, []);
   const commitTime = useCallback(() => {
-    if (draft.current !== null && draft.current.trim() !== time) void save(on);
+    if (draft.current !== null && draft.current.trim() !== time) save(on);
   }, [on, save, time]);
 
   return (
@@ -184,6 +182,7 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
             accessibilityLabel={tx(t, "title")}
           />
         </View>
+        {canCover && !on ? <HolderNote data={data} others={others} /> : null}
         {saved !== undefined ? (
           <Field label={tx(t, "time")}>
             <FormTextInput
@@ -213,9 +212,17 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
             />
           </View>
         ) : null}
-        {on && saved?.nextRunAt ? (
-          <Text style={styles.hint}>{tx(t, "next", { when: timeLabel(saved.nextRunAt) })}</Text>
+        {canCover && on ? (
+          <CoveredBots
+            data={data}
+            serverId={serverId}
+            chiefDotId={dot.id}
+            leftOut={saved?.briefLeftOut}
+            disabled={pending || !connected}
+            onChange={cover}
+          />
         ) : null}
+        <NextRun schedule={on ? saved : null} />
         {error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {tx(t, error)}
@@ -224,6 +231,82 @@ function MorningBrief({ serverId, agentId, active, chat, dot }: Props) {
       </View>
     </>
   );
+}
+
+function NextRun({ schedule }: { schedule: ScheduleSummary | null | undefined }) {
+  const { t } = useTranslation();
+  if (!schedule?.nextRunAt) return null;
+  return <Text style={styles.hint}>{tx(t, "next", { when: timeLabel(schedule.nextRunAt) })}</Text>;
+}
+
+function HolderNote({ data, others }: { data: Props["data"]; others: readonly ScheduleSummary[] }) {
+  const { t } = useTranslation();
+  const name = holderName(data, others);
+  return name ? <Text style={styles.note}>{tx(t, "moves", { name })}</Text> : null;
+}
+
+function CoveredBots({
+  data,
+  serverId,
+  chiefDotId,
+  leftOut,
+  disabled,
+  onChange,
+}: {
+  data: Props["data"];
+  serverId: string;
+  chiefDotId: string;
+  leftOut: readonly string[] | undefined;
+  disabled: boolean;
+  onChange(bot: CoveredBot, covered: boolean): void;
+}) {
+  const { t } = useTranslation();
+  const bots = coveredBots(data, serverId, chiefDotId, leftOut ?? []);
+  if (!bots.length) return null;
+  return (
+    <>
+      <Text style={styles.name}>{tx(t, "covers")}</Text>
+      {bots.map((bot) => (
+        <CoveredRow key={bot.id} bot={bot} disabled={disabled} onChange={onChange} />
+      ))}
+    </>
+  );
+}
+
+function CoveredRow({
+  bot,
+  disabled,
+  onChange,
+}: {
+  bot: CoveredBot;
+  disabled: boolean;
+  onChange(bot: CoveredBot, covered: boolean): void;
+}) {
+  const change = useCallback((next: boolean) => onChange(bot, next), [bot, onChange]);
+  return (
+    <View style={styles.row}>
+      <Text style={styles.hint} numberOfLines={1}>
+        {bot.name}
+      </Text>
+      <Switch
+        value={bot.covered}
+        onValueChange={change}
+        disabled={disabled}
+        accessibilityLabel={bot.name}
+      />
+    </View>
+  );
+}
+
+const chatsOf = (data: Props["data"], dot: Dot) =>
+  data.chats.flatMap((entry) => (entry.dotId === dot.id && entry.agentId ? [entry.agentId] : []));
+
+/** The Bot that holds the brief now, or null when none does. */
+function holderName(data: Props["data"], others: readonly ScheduleSummary[]): string | null {
+  const target = others.find((entry) => entry.status === "active")?.target;
+  if (target?.type !== "agent") return null;
+  const chat = data.chats.find((entry) => entry.agentId === target.agentId);
+  return data.dots.find((entry) => entry.id === chat?.dotId)?.name ?? null;
 }
 
 const styles = StyleSheet.create((theme) => ({

@@ -90,10 +90,12 @@ export function composeBriefFacts(input: {
   now: Date;
 }): { text: string; outsideContent: boolean } {
   const from = since(input.brief, input.now);
+  const leftOut = new Set(input.brief.briefLeftOut);
+  const covered = input.agents.filter((agent) => !leftOut.has(agent.agentId));
   const names = new Map(
-    input.agents.map((agent) => [agent.agentId, oneLine(agent.name, MAX_NAME) || "A Bot"]),
+    covered.map((agent) => [agent.agentId, oneLine(agent.name, MAX_NAME) || "A Bot"]),
   );
-  const agents = input.agents.map((agent) =>
+  const agents = covered.map((agent) =>
     Object.assign({}, agent, { name: names.get(agent.agentId)! }),
   );
 

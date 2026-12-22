@@ -1,6 +1,14 @@
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
-import { briefCron, briefTimeOf, findMorningBrief, parseBriefTime } from "./model";
+import {
+  briefCron,
+  briefTimeOf,
+  coveredBots,
+  findMorningBrief,
+  leftOutAfter,
+  otherMorningBriefs,
+  parseBriefTime,
+} from "./model";
 
 const summary = (patch: Partial<ScheduleSummary>) =>
   ({
@@ -32,5 +40,32 @@ describe("morning brief schedule", () => {
     const done = summary({ id: "d", status: "completed" });
     expect(findMorningBrief([other, done, summary({})], "a")?.id).toBe("s");
     expect(findMorningBrief([other, done], "a")).toBeNull();
+  });
+
+  it("sees a brief on another conversation", () => {
+    const other = summary({ id: "o", target: { type: "agent", agentId: "b" } });
+    expect(otherMorningBriefs([other, summary({})], "a").map((entry) => entry.id)).toEqual(["o"]);
+  });
+
+  it("covers every other Bot on this computer until one is left out", () => {
+    const data = {
+      dots: [
+        { id: "chief", name: "Chief" },
+        { id: "scout", name: "Scout" },
+        { id: "away", name: "Away" },
+      ],
+      chats: [
+        { dotId: "scout", serverId: "host", agentId: "s1" },
+        { dotId: "scout", serverId: "host", agentId: "s2" },
+        { dotId: "away", serverId: "other", agentId: "w1" },
+      ],
+    };
+    const [scout, ...rest] = coveredBots(data, "host", "chief", []);
+    expect(rest).toEqual([]);
+    expect(scout).toMatchObject({ name: "Scout", covered: true });
+    const leftOut = leftOutAfter(["gone"], scout!, false);
+    expect(leftOut).toEqual(["gone", "s1", "s2"]);
+    expect(coveredBots(data, "host", "chief", leftOut)[0]?.covered).toBe(false);
+    expect(leftOutAfter(leftOut, scout!, true)).toEqual(["gone"]);
   });
 });

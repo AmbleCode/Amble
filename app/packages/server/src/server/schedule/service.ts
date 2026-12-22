@@ -447,6 +447,9 @@ function runInputPatch(input: UpdateScheduleInput): Partial<StoredSchedule> {
     ...(input.briefOutsideText !== undefined
       ? { briefOutsideText: input.briefOutsideText || undefined }
       : {}),
+    ...(input.briefLeftOut !== undefined
+      ? { briefLeftOut: input.briefLeftOut.length ? input.briefLeftOut : undefined }
+      : {}),
   };
 }
 

@@ -1188,6 +1188,7 @@ export interface UpdateScheduleOptions {
   contextFrom?: string | null;
   // COMPAT(botMorningBrief): only for a morning brief schedule.
   briefOutsideText?: boolean;
+  briefLeftOut?: string[];
   maxRuns?: number | null;
   expiresAt?: string | null;
   requestId?: string;
@@ -8837,6 +8838,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(options.briefOutsideText !== undefined
           ? { briefOutsideText: options.briefOutsideText }
           : {}),
+        ...(options.briefLeftOut !== undefined ? { briefLeftOut: options.briefLeftOut } : {}),
         ...(options.maxRuns !== undefined ? { maxRuns: options.maxRuns } : {}),
         ...(options.expiresAt !== undefined ? { expiresAt: options.expiresAt } : {}),
       },
