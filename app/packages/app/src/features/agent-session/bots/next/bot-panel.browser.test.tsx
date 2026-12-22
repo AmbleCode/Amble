@@ -343,7 +343,6 @@ describe("the Bot panel in the new layout", () => {
       });
       await mount({ data: device({ spaces }) }, width);
       await openPage("Sharing and work");
-      await page.getByRole("button", { name: /^Spaces/ }).click();
       await page.getByTestId("space-grant-approve").click();
       await expect
         .poll(() => owners.approvalRequests)
