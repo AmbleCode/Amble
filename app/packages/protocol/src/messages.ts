@@ -7189,6 +7189,8 @@ export const ServerInfoStatusPayloadSchema = z
         usageSources: z.boolean().optional(),
         // COMPAT(usageHistory): added in 0.2.7; the client sends usage.history.get only when advertised.
         usageHistory: z.boolean().optional(),
+        // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
+        webPushPublicKey: z.string().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
