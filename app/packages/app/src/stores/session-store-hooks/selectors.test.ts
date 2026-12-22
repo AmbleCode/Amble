@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
 import { createProjectViewKey } from "@/projects/workspace-structure";
 
@@ -632,4 +633,25 @@ it("applies manual order only when requested without mutating the automatic base
     "h:b",
     "h:a",
   ]);
+  expect(composeWorkspaceStructure(input).projects).toBe(input.structure.projects);
+});
+
+it("applies stored project order while keeping workspace order automatic", () => {
+  const projects = ["a", "b"].map((key) => ({
+    viewKey: key,
+    projectKey: key,
+    projectName: key,
+    projectKind: "git" as const,
+    iconWorkingDir: `/${key}`,
+    hosts: [],
+    workspaceKeys: [`${key}:new`, `${key}:old`],
+  }));
+  const [a, b] = projects;
+  const structure = { projects, unownedWorkspaceKeys: ["h:scratch"] };
+
+  const result = composeWorkspaceStructure({ structure, projectOrder: ["b", "a"] });
+
+  expect(result.projects).toEqual([b, a]);
+  expect(result.unownedWorkspaceKeys).toEqual(["h:scratch"]);
+  expect(projects).toEqual([a, b]);
 });

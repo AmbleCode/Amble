@@ -2150,8 +2150,6 @@ f76652ff53357117d6b534f798dbe22939fc882e4c3964b79e676a8eb38aa175  app/packages/a
 1583a2733e6df26f277f74b89e81161d12e7dfd42c919608043456500bbf28a2  app/packages/app/src/stores/panel-store/state.ts
 372ea17dfbf0352ddbb2ae8c76b9c8b23da5d3c2285dae1ff551ad6b5da2d3c3  app/packages/app/src/stores/provider-settings-store.test.ts
 d611823b8529eac120828309a3e9323de6cb9c6724d12f4f0e6bf368d4049964  app/packages/app/src/stores/session-store-hooks/index.ts
-0b455facef84d2cad6349429b8790e22749df94ff1b5b3a6cb35fa1c8c91e450  app/packages/app/src/stores/session-store-hooks/selectors.test.ts
-3d1cc3e909fa81f0ac65b2c951fd7cc74fdf4005ce32f0c540c2d6779d9592f8  app/packages/app/src/stores/session-store-hooks/selectors.ts
 dbd39619bb0b55afde046aae0bb0b56c108c2b6f39189d3e661cbc277592c5c5  app/packages/app/src/stores/unarchive-agent-store.ts
 dfbd4f321023bc92cc3ef9b315353255d847c5b24afe5b3a6f33e56e97de6d11  app/packages/app/src/stores/workspace-draft-submission-store.test.ts
 c67efda8c89c3110a99e6cfcb07984fff28329267b151059ed9cfe6e6c7378f2  app/packages/app/src/stores/workspace-layout-constants.ts

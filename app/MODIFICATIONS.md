@@ -1192,6 +1192,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/keyboard-shortcuts-store.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/index.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/navigation.ts`
+- `packages/app/src/stores/session-store-hooks/selectors.test.ts`
+- `packages/app/src/stores/session-store-hooks/selectors.ts`
 - `packages/app/src/stores/session-store.test.ts`
 - `packages/app/src/stores/session-store.ts`
 - `packages/app/src/stores/sidebar-collapsed-sections-store/index.ts`
