@@ -2878,6 +2878,15 @@ const CodexEventThreadRolledBackNotificationSchema = z
   })
   .passthrough();
 
+// Codex serializes unit variants as strings and data-bearing variants as
+// single-key objects. Only the variant name belongs in the public error code.
+function codexTurnErrorCode(info: unknown): string | undefined {
+  if (typeof info === "string") return info || undefined;
+  if (!isRecord(info)) return undefined;
+  const keys = Object.keys(info);
+  return keys.length === 1 ? keys[0] : undefined;
+}
+
 type ParsedCodexNotification =
   | { kind: "thread_started"; threadId: string }
   | { kind: "turn_started"; turnId: string; threadId: string | null }
@@ -2888,6 +2897,7 @@ type ParsedCodexNotification =
       errorMessage: string | null;
       /** The raw provider error object, when the turn failed. */
       error?: unknown;
+      errorCode?: string;
       threadId: string | null;
       turnId: string | null;
     }
@@ -3103,6 +3113,7 @@ const CodexNotificationSchema = z.union([
         status: params.turn.status,
         errorMessage: params.turn.error?.message ?? null,
         error: params.turn.error ?? null,
+        errorCode: codexTurnErrorCode(params.turn.error?.codexErrorInfo),
         threadId: params.threadId ?? null,
         turnId: params.turn.id ?? null,
       }),
@@ -9756,7 +9767,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (parsed.status === "failed") {
       const error = parsed.errorMessage ?? "Codex turn failed";
       this.settleStreamRetry({ status: "failed", error });
-      this.emitCodexTurnFailed(error, parsed.error);
+      this.emitCodexTurnFailed(error, parsed.error, parsed.errorCode);
     } else if (parsed.status === "interrupted") {
       this.finishInterruptedTurn();
       return;
@@ -9807,13 +9818,15 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.resetTurnTrackingState();
   }
 
-  private emitCodexTurnFailed(error: string, raw: unknown): void {
+  private emitCodexTurnFailed(error: string, raw: unknown, code?: string): void {
     const limit = readCodexLimitSignal(raw);
-    if (limit) {
-      this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error, limit });
-      return;
-    }
-    this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error });
+    this.emitEvent({
+      type: "turn_failed",
+      provider: CODEX_PROVIDER,
+      error,
+      ...(code ? { code } : {}),
+      ...(limit ? { limit } : {}),
+    });
   }
 
   private handleTurnErrorNotification(
