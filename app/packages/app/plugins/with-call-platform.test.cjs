@@ -182,3 +182,9 @@ test("a production build with CarPlay applies the entitlement and scene to its p
     CARPLAY_DELEGATE,
   );
 });
+
+test("CarPlay brings the audio background mode so a locked phone keeps the call going", () => {
+  const plist = applyCallPlatformInfo({}, settings({ carplay: true }));
+  assert.deepEqual(plist.UIBackgroundModes, ["audio"]);
+  assert.equal(plist.AmbleCallPlatform.backgroundAudio, true);
+});

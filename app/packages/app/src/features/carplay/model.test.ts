@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CARPLAY_MAX_CHATS,
+  applyCarPlayInterruption,
+  endsCallOnCarDisconnect,
   decideCarPlayStart,
   buildCarPlaySnapshot,
   setupIssueTitleVariants,
@@ -314,5 +316,61 @@ describe("CarPlay start decisions", () => {
         facts({ activeCall: true, activeServerId: "host-a", activeAgentId: "agent-1" }),
       ),
     ).toEqual({ kind: "start", target });
+  });
+});
+
+describe("CarPlay interruption and disconnect recovery", () => {
+  const idle = { interrupted: false, error: null };
+
+  it("shows Error when audio is interrupted mid-call and clears it when audio returns", () => {
+    const paused = applyCarPlayInterruption(idle, "began", true);
+    expect(paused).toEqual({ interrupted: true, error: null });
+    expect(applyCarPlayInterruption(paused, "ended", true)).toEqual(idle);
+  });
+
+  it("ignores an interruption that begins with no call live", () => {
+    expect(applyCarPlayInterruption(idle, "began", false)).toEqual(idle);
+  });
+
+  it("keeps naming the cause when the interruption ends without a resume", () => {
+    const paused = applyCarPlayInterruption(idle, "began", true);
+    const blocked = applyCarPlayInterruption(paused, "blocked", true);
+    expect(blocked).toEqual({ interrupted: false, error: { issue: "audioInterrupted" } });
+    // The call has stopped, yet the car reads Error with Listen rather than a silent Ready.
+    const snapshot = buildCarPlaySnapshot(
+      input({ voice: voice({ active: false, phase: "disabled", error: blocked.error }) }),
+    );
+    expect(snapshot.voice.state).toBe("error");
+    expect(snapshot.voice.errorTitleVariants).toEqual(["Audio interrupted", "Audio interrupted"]);
+  });
+
+  it("does not invent an error for a blocked interruption with no call", () => {
+    expect(applyCarPlayInterruption(idle, "blocked", false)).toEqual(idle);
+  });
+
+  it("hangs up only a call the car started, and only with the phone screen away", () => {
+    expect(endsCallOnCarDisconnect({ startedFromCar: true, phoneInForeground: false })).toBe(true);
+    expect(endsCallOnCarDisconnect({ startedFromCar: true, phoneInForeground: undefined })).toBe(
+      true,
+    );
+    expect(endsCallOnCarDisconnect({ startedFromCar: true, phoneInForeground: true })).toBe(false);
+    expect(endsCallOnCarDisconnect({ startedFromCar: false, phoneInForeground: false })).toBe(
+      false,
+    );
+  });
+
+  it("walks Listening, Thinking, Responding and back to Listening as the phone's loop does", () => {
+    const states = (["listening", "waiting", "playing", "listening"] as const).map(
+      (phase) => voiceStateFor(voice({ active: true, phase })).state,
+    );
+    expect(states).toEqual(["listening", "processing", "responding", "listening"]);
+    // Stop is offered only while the reply plays, and Stop returns the loop to listening.
+    const playing = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "playing" }) }),
+    );
+    const stopped = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "listening" }) }),
+    );
+    expect([playing.voice.canStopReply, stopped.voice.canStopReply]).toEqual([true, false]);
   });
 });
