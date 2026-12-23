@@ -23,7 +23,7 @@ MCP registry as a shortcut; that path bypasses every check below.
 | --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                      |
 | `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. Windows calls are bound to that app's process id; see below. |
-| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/mcp/agents?callerAgentId=…`. One helper session per agent.              |
+| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/_internal/mcp/agents?callerAgentId=…`. One helper session per agent.    |
 | Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                           |
 
 ## App identity (Windows)

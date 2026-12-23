@@ -9,13 +9,7 @@ import {
   type PressableStateCallbackType,
 } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { ChevronRight, MoreVertical } from "lucide-react-native";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ProjectIconMenuItems } from "@/projects/icon-menu";
+import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ProjectIconView } from "@/components/project-icon-view";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -258,22 +252,6 @@ function ProjectRow({ project, host, isFirst, iconDataUri, canManageHost }: Proj
           <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
         ) : null}
       </Pressable>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          accessibilityRole="button"
-          accessibilityLabel={`Icon for ${projectName}`}
-          style={styles.iconMenu}
-        >
-          <MoreVertical size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" testID="project-icon-menu">
-          <ProjectIconMenuItems
-            serverId={host.serverId}
-            projectId={host.projectId}
-            localOnly={!canManageHost}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
     </View>
   );
 }
@@ -301,7 +279,6 @@ function ProjectRowIcon({
 
 const styles = StyleSheet.create((theme) => ({
   projectRow: { flexDirection: "row", alignItems: "center" },
-  iconMenu: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   centered: {
     flex: 1,
     alignItems: "center",

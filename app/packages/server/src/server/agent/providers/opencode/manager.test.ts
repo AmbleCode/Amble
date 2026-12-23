@@ -8,6 +8,9 @@ import { TestOpenCodeClient, TestOpenCodeHarness } from "./test-utils/test-openc
 import { permissionRules } from "./v2/configuration.js";
 import { MANAGER_TOOL_NAMES } from "../../../../features/manager-suite/manager/index.js";
 
+// The two entries Manager tools are loaded through, then each Manager tool by name.
+const MANAGER_TOOL_ENTRIES = ["tools", "call", ...MANAGER_TOOL_NAMES];
+
 test("OpenCode create and resume enforce Manager-only permissions despite broad caller options", async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), "manager-opencode-"));
   const runtime = new TestOpenCodeHarness();
@@ -32,7 +35,7 @@ test("OpenCode create and resume enforce Manager-only permissions despite broad 
     const permissions = (created.calls.sessionCreate[0] as { permission: unknown[] }).permission;
     expect(permissions).toEqual([
       { permission: "*", pattern: "*", action: "deny" },
-      ...MANAGER_TOOL_NAMES.map((tool) => ({
+      ...MANAGER_TOOL_ENTRIES.map((tool) => ({
         permission: `amble_${tool}`,
         pattern: "*",
         action: "allow",
@@ -67,7 +70,7 @@ test("OpenCode v2 uses the same exact Manager permission boundary", () => {
   });
   expect(rules).toEqual([
     { action: "*", resource: "*", effect: "deny" },
-    ...MANAGER_TOOL_NAMES.map((tool) => ({
+    ...MANAGER_TOOL_ENTRIES.map((tool) => ({
       action: `amble_${tool}`,
       resource: "*",
       effect: "allow",

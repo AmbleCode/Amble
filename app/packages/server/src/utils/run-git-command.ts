@@ -25,6 +25,7 @@ import {
 } from "./git-repository-discovery.js";
 import { spawnProcess } from "./spawn.js";
 import { spawnOwnedGitProcess } from "./git-owned-process.js";
+import { gitCommandWritesWorkingTree, runGitWithoutFollowingLinks } from "./worktree-links.js";
 import type { OwnedPipedProcess } from "./project-process.js";
 import { terminateWithTreeKill, type ProcessTerminator } from "./tree-kill.js";
 import {
@@ -371,6 +372,23 @@ export function runGitCommandBytes(
 }
 
 function executeGitCommand<Output>(
+  args: string[],
+  options: GitCommandOptions,
+  decode: (output: Buffer) => Output,
+  submission: GitCommandSubmission,
+): Promise<GitCommandResult<Output>> {
+  const submit = () => submitGitCommand(args, options, decode, submission);
+  // Git for Windows follows junctions, so commands that write files run with links taken out.
+  if (process.platform !== "win32" || !gitCommandWritesWorkingTree(args)) return submit();
+  const workTree = options.envOverlay?.GIT_WORK_TREE ?? options.env?.GIT_WORK_TREE;
+  return runGitWithoutFollowingLinks(
+    args,
+    { cwd: options.cwd, workTree, runGit: runGitCommand },
+    submit,
+  );
+}
+
+function submitGitCommand<Output>(
   args: string[],
   options: GitCommandOptions,
   decode: (output: Buffer) => Output,
