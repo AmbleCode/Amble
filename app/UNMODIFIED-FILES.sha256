@@ -2556,7 +2556,7 @@ f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/a
 96d0fb56e1f57d1a899cdebf21179ca67f38ea9f2f746e890f2cc164421d4fc5  app/packages/cli/src/classify.test.ts
 6fcacd2a07178746edbf30e12df548a2b08c4db26dab7aeaf0c27ec90d22746c  app/packages/cli/src/classify.ts
 583dfff2ef6d66c29b7b7dbc7d715b619e5a986157eaabfdd71451f1a257cad6  app/packages/cli/src/commands/agent/archive.test.ts
-81a26c996f3cd8bdbe720fbc55132bc4048a9346e237e811476fd37b37e96e66  app/packages/cli/src/commands/agent/delete.test.ts
+773f451d12117a0dde0faf0a0dea0293b117258565056413f30988cacf2b555e  app/packages/cli/src/commands/agent/delete.test.ts
 3920b785bbdb8ece286e5a21eb993e573f2a8d05a8318049b6c45776f3de7c26  app/packages/cli/src/commands/agent/detach.ts
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
 82d54a543706ae5e99ca49d321661423b94660369002f501f292aaa627a0d4ff  app/packages/cli/src/commands/agent/import.test.ts
@@ -2674,7 +2674,7 @@ a582fd94283db0408bf7ffb061bc910ea393f260072648640e602f78c8571d3c  app/packages/c
 d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/cli/tests/21-run-output-schema-helper.test.ts
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
 b7d4d99b8892ba9e78ac986d2f601b831dd6c344f801282e6d474d0aca7b6a80  app/packages/cli/tests/29-agent-id-resolution.test.ts
-c4151aadbbc5ace00396adb9e8512a44717b8f04ee3566f0cba31224ba16eb94  app/packages/cli/tests/30-cwd-filter-paths.test.ts
+e2814462b284b56704ad436b6367360718833d33019c398cfa0caa059846a499  app/packages/cli/tests/30-cwd-filter-paths.test.ts
 2641505b728b470442bde0210610d33fae6089cf24b830427d281227bf93e69f  app/packages/cli/tests/32-open-project.test.ts
 ef64e7b2ab12555a5d8ef5e8cc7a3c4fade269d04bad570c13f2341aecb6a842  app/packages/cli/tests/33-daemon-stop-tree-kill.test.ts
 cd4b936a7babc4061eb081e8e2cc5b806faa7df9b4886a1ab975dca6e0854ea5  app/packages/cli/tests/34-daemon-stop-stale-reachable.test.ts
