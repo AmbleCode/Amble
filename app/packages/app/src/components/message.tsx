@@ -2252,7 +2252,7 @@ function renderExpandableBadgeIcon({
   ThemedIcon,
 }: {
   isError: boolean;
-  isWarning: boolean;
+  isWarning: boolean | undefined;
   isActive: boolean;
   ThemedIcon: ComponentType<{ size?: number; uniProps?: typeof foregroundColorMapping }> | null;
 }): ReactNode {
@@ -2336,7 +2336,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   renderDetails,
   isLoading = false,
   isError = false,
-  isWarning = false,
+  isWarning,
   isLastInSequence = false,
   disableOuterSpacing,
   borderlessWhenExpanded = false,
