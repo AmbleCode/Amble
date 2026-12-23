@@ -404,7 +404,11 @@ export class RemoteAccess {
             viewer: true as const,
             toggles: invitation.toggles,
           }
-        : { permissions: invitation.permissions, permissionSetExplicit: true as const, desktopControlSplit: true as const }),
+        : {
+            permissions: invitation.permissions,
+            permissionSetExplicit: true as const,
+            desktopControlSplit: true as const,
+          }),
       hash: digest(credential),
       revoked: false,
       pairedBy: invitation.pairedBy,

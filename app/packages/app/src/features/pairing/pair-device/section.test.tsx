@@ -519,7 +519,8 @@ it("lets the owner choose a new device's permissions, starting from all of them"
   act(() => requestAddDevice());
   fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   // Every permission the computer offers is listed and ticked; a newer name stays too.
-  for (const row of PERMISSION_ROWS) expect(view.getByTestId(`permission-row-${row.id}`)).toBeTruthy();
+  for (const row of PERMISSION_ROWS)
+    expect(view.getByTestId(`permission-row-${row.id}`)).toBeTruthy();
   expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
   fireEvent.click(view.getByRole("switch", { name: "Publishing" }));
   fireEvent.change(view.getByLabelText("Full Access device name"), {

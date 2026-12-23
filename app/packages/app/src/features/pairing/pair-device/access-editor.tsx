@@ -81,14 +81,17 @@ export function EditableAccess({
       return saved;
     });
   }, [draft, save, id]);
-  const picker = (
-    <PermissionPicker
-      held={draft ? draft.permissions : held}
-      onChange={draft ? onPick : undefined}
-      disabled={busy}
-      accounts={draft ? draft.accounts : connectedAccounts}
-      onAccountsChange={draft ? onAccounts : undefined}
-    />
+  const picker = useMemo(
+    () => (
+      <PermissionPicker
+        held={draft ? draft.permissions : held}
+        onChange={draft ? onPick : undefined}
+        disabled={busy}
+        accounts={draft ? draft.accounts : connectedAccounts}
+        onAccountsChange={draft ? onAccounts : undefined}
+      />
+    ),
+    [draft, held, onPick, busy, connectedAccounts, onAccounts],
   );
   const addTemplate = useAccessTemplates((state) => state.add);
   const applyTemplate = useCallback(

@@ -156,7 +156,9 @@ export function withLevel(
     }
   }
   // Names this app does not place in a row (a newer computer's) are kept as they were.
-  const placed = new Set<string>(PERMISSION_ROWS.flatMap((r) => r.levels.flatMap((l) => l.permissions)));
+  const placed = new Set<string>(
+    PERMISSION_ROWS.flatMap((r) => r.levels.flatMap((l) => l.permissions)),
+  );
   return [
     ...FULL_ACCESS_PERMISSIONS.filter((p) => next.has(p)),
     ...[...next].filter((p) => !placed.has(p)),

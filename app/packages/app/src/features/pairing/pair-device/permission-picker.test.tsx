@@ -63,10 +63,14 @@ describe("PermissionPicker", () => {
 
   it("applies a preset and follows edits to Custom", () => {
     const view = render(<Harness start={[]} />);
-    expect(view.getByText("Nothing yet. Choose at least one thing this device may do.")).toBeTruthy();
+    expect(
+      view.getByText("Nothing yet. Choose at least one thing this device may do."),
+    ).toBeTruthy();
     fireEvent.click(view.getByTestId("permission-preset-collaborator"));
     expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
-    expect(view.getByText("Work in projects and chats. No screen, no computer settings.")).toBeTruthy();
+    expect(
+      view.getByText("Work in projects and chats. No screen, no computer settings."),
+    ).toBeTruthy();
     fireEvent.click(view.getByTestId("permission-workspace-manage"));
     expect(view.getByText("Your own mix of the choices below.")).toBeTruthy();
   });

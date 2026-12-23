@@ -10,16 +10,15 @@ import {
 
 describe("permission model", () => {
   it("places every grantable permission in exactly one row", () => {
-    const placed = PERMISSION_ROWS.flatMap((row) => row.levels.flatMap((l) => l.permissions));
-    for (const permission of FULL_ACCESS_PERMISSIONS) {
-      const rows = PERMISSION_ROWS.filter((row) =>
-        row.levels.some((level) => level.permissions.includes(permission)),
-      );
-      expect(rows.map((r) => r.id), permission).toHaveLength(1);
-    }
-    expect(placed.every((p) => (FULL_ACCESS_PERMISSIONS as readonly string[]).includes(p))).toBe(
-      true,
-    );
+    const levelPermissions = (row: (typeof PERMISSION_ROWS)[number]) =>
+      row.levels.flatMap((level) => [...level.permissions]);
+    const placedIn = (permission: string) =>
+      PERMISSION_ROWS.filter((row) => levelPermissions(row).includes(permission as never));
+    for (const permission of FULL_ACCESS_PERMISSIONS)
+      expect(placedIn(permission).length, permission).toBe(1);
+    for (const row of PERMISSION_ROWS)
+      for (const permission of levelPermissions(row))
+        expect(FULL_ACCESS_PERMISSIONS).toContain(permission);
   });
 
   it("keeps view and control of the screen as separate levels", () => {

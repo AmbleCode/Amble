@@ -94,7 +94,8 @@ export function PermissionPicker({
   const choosePreset = useCallback(
     (id: PresetId) => {
       const chosen = PRESETS.find((item) => item.id === id);
-      if (chosen && onChange) onChange(FULL_ACCESS_PERMISSIONS.filter((p) => chosen.permissions.includes(p)));
+      if (chosen && onChange)
+        onChange(FULL_ACCESS_PERMISSIONS.filter((p) => chosen.permissions.includes(p)));
     },
     [onChange],
   );
@@ -328,7 +329,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
     backgroundColor: theme.colors.surface2,
   },
-  summaryLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },
+  summaryLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   chip: {
     color: theme.colors.foreground,
@@ -364,7 +365,7 @@ const styles = StyleSheet.create((theme) => ({
   group: { gap: theme.spacing[2] },
   groupTitle: {
     color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
   card: {

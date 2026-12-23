@@ -234,7 +234,10 @@ describe("Remote Desktop view and control are separate grants", () => {
   it("gives no screen to an older device that never could see it", () => {
     const { snapshot, access } = setup();
     seed(snapshot, "reader", { permissions: ["daemon.read", "workspace.read"] });
-    expect(access.requirePrincipal("reader").permissions).toEqual(["daemon.read", "workspace.read"]);
+    expect(access.requirePrincipal("reader").permissions).toEqual([
+      "daemon.read",
+      "workspace.read",
+    ]);
   });
 
   it("lets the owner keep viewing and drop control, across a reload", () => {

@@ -123,7 +123,11 @@ export class SessionAuthorization {
     if (toggles && !togglesAllowInbound(toggles, message.type)) return false;
     // Seeing a computer's screen and controlling it are separate grants. A desktop-only viewer
     // lane has its own scope, so this applies to every other connection.
-    if (!this.isDesktopViewer() && needsDesktopControl(full) && !this.allowsPermission("desktop.control"))
+    if (
+      !this.isDesktopViewer() &&
+      needsDesktopControl(full) &&
+      !this.allowsPermission("desktop.control")
+    )
       return false;
     if (this.isDesktopViewer())
       return (

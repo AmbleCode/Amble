@@ -312,9 +312,15 @@ describe("toggles and crafted input cannot widen anything", () => {
     expect(
       view.allowsInbound(inbound("stream.desktop.open.request", { grant: "desktop-view" })),
     ).toBe(true);
-    const controller = new SessionAuthorization(["workspace.read", "desktop.use", "desktop.control"]);
+    const controller = new SessionAuthorization([
+      "workspace.read",
+      "desktop.use",
+      "desktop.control",
+    ]);
     expect(
-      controller.allowsInbound(inbound("stream.desktop.open.request", { grant: "desktop-control" })),
+      controller.allowsInbound(
+        inbound("stream.desktop.open.request", { grant: "desktop-control" }),
+      ),
     ).toBe(true);
     const readOnly = new SessionAuthorization(TEMPLATE);
     expect(
