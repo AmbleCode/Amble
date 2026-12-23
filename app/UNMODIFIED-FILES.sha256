@@ -12,7 +12,6 @@ f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
 24b954f22b36e9c4828c985a330840af8226d07d0373018f8b52e5b9b7d2970e  app/docs/opencode-global-event-baseline.md
-78761a0ecde0f2d719b91551a9268975ddb80b8716c49e825afd2da7c3b7155d  app/docs/protocol-validation.md
 a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refactors/session-decomposition-plan.md
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
 cc809a5e28f1717cabc04014d62d845cb64575843766085cfd29159339a73034  app/docs/running-indicators.md
@@ -4074,7 +4073,6 @@ ed83046f1f3baa4ce5fbe7a2e6f68c8ba05e3da6b43a2cffee53832f0bd3f09e  app/packages/s
 c54570dac05b9c478b48f3ea1487fec40db80efdafff36ab02d5a0ddb63d7966  app/packages/server/src/server/agent/providers/claude/agent.background-subagent.test.ts
 cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/server/src/server/agent/providers/claude/agent.context-switch.real.e2e.test.ts
 bc13cc16cbfb430fb758d6758d5fff1c7422d549210186bbe5a102c891ecc679  app/packages/server/src/server/agent/providers/claude/agent.context-usage.local.e2e.test.ts
-c6295a904af2675376cb26c47541972aa20474f1397ad0ae1bb226f8f78a9370  app/packages/server/src/server/agent/providers/claude/agent.context-window.test.ts
 b15ccc44c0cfe2df57bb192f3cc47972d7e701fce779296c05ccffd3f1e77a2d  app/packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts
 195144b652c4bbca1cc5682ee081ef4f57d47db792e4e416c5b1f618a7aececc  app/packages/server/src/server/agent/providers/claude/agent.history.test.ts
 a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts
