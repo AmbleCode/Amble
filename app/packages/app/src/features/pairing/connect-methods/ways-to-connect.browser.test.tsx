@@ -74,7 +74,14 @@ import { WaysToConnect } from "@/devices/ways-to-connect";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  Object.assign(device, { lan: true, desktop: false, scanApi: true, dark: true, opened: [], locale: "en" });
+  Object.assign(device, {
+    lan: true,
+    desktop: false,
+    scanApi: true,
+    dark: true,
+    opened: [],
+    locale: "en",
+  });
 });
 
 function cameras(...kinds: MediaDeviceKind[]) {
