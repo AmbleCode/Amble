@@ -189,6 +189,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "heldQueue",
   // A connected-app call that failed but may have run.
   "connectorOutcome",
+  // The retry row's closing wording names its attempts and the time waited.
+  "failedReply.retry.reconnectedAfter",
+  "failedReply.retry.gaveUp",
+  "failedReply.retry.stoppedAfter",
   "voicePreview",
   "appBadge",
   "desktopBackground",

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readCodexModelPages } from "./codex-model-pages.js";
+import { addAttempt, episodeMetadata, type RetryEpisodeCounts } from "./retry-episode.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
@@ -1256,6 +1257,7 @@ interface CodexStreamRetry {
   callId: string;
   message: string;
   details: string | null;
+  counts: RetryEpisodeCounts;
 }
 
 type CodexStreamRetryOutcome =
@@ -1278,7 +1280,11 @@ function mapCodexStreamRetryToStatusLine(
       ...(retry.details ? { text: retry.details } : {}),
       icon: "sparkles" as const,
     },
-    metadata: { synthetic: true, source: "codex_stream_retry" },
+    metadata: {
+      synthetic: true,
+      source: "codex_stream_retry",
+      ...episodeMetadata(retry.counts, outcome.status),
+    },
   };
   if (outcome.status === "failed") {
     return { ...base, status: "failed", error: outcome.error };
@@ -9911,6 +9917,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       callId: this.activeStreamRetry?.callId ?? `codex-retry:${randomUUID()}`,
       message: parsed.message,
       details: parsed.details,
+      // Codex reports no wait; the episode counts attempts only.
+      counts: addAttempt(this.activeStreamRetry?.counts, 0),
     };
     this.emitEvent({
       type: "timeline",
