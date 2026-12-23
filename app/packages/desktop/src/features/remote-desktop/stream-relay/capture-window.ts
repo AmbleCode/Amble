@@ -229,12 +229,18 @@ function sameSelectedScreen(selected: CaptureTarget, fresh: ConfirmedMapping): b
  */
 function createHeldInputLedger(input: CaptureInputSink, sessionId: string): HeldInputLedger {
   const keys = new Map<string, StreamInputEvent & { kind: "key" }>();
-  const buttons = new Map<string, StreamInputEvent & { kind: "pointer" }>();
+  const buttons = new Map<string, StreamInputEvent & { kind: "pointer" | "pointer-relative" }>();
+  // A pen or touch contact stays down until its own lift, so release ends it with a cancel, which
+  // injects no click and no stroke end that nobody completed.
+  const contacts = new Map<string, StreamInputEvent & { kind: "pen" | "touch" }>();
   const release = () => {
     for (const event of keys.values()) input.applyInput(sessionId, { ...event, down: false });
     for (const event of buttons.values()) input.applyInput(sessionId, { ...event, down: false });
+    for (const event of contacts.values())
+      input.applyInput(sessionId, { ...event, phase: "cancel" });
     keys.clear();
     buttons.clear();
+    contacts.clear();
   };
   const trackKey = (event: StreamInputEvent & { kind: "key" }) => {
     const identity = event.code ?? event.key;
@@ -255,7 +261,18 @@ function createHeldInputLedger(input: CaptureInputSink, sessionId: string): Held
         trackKey(event);
         return;
       }
-      if (event.kind !== "pointer" || event.down === undefined) return;
+      if (event.kind === "pen" || event.kind === "touch") {
+        const identity = event.kind === "pen" ? "pen" : `touch:${event.id}`;
+        if (event.phase === "down") contacts.set(identity, event);
+        else if (event.phase === "up" || event.phase === "cancel") contacts.delete(identity);
+        else if (contacts.has(identity)) contacts.set(identity, event);
+        return;
+      }
+      if (
+        (event.kind !== "pointer" && event.kind !== "pointer-relative") ||
+        event.down === undefined
+      )
+        return;
       const button = event.button ?? "left";
       if (event.down) buttons.set(button, event);
       else buttons.delete(button);

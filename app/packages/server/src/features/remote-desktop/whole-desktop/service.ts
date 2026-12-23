@@ -341,6 +341,14 @@ export class WholeDesktopService {
     return this.dependencies.native?.getCapabilities?.();
   }
 
+  private nativePointerModes(): Pick<StreamDesktopAvailability, "pointerModes"> {
+    const capabilities = this.nativeCaptureCapabilities();
+    const modes = capabilities?.pointerModes;
+    if (capabilities?.directInput !== true || !this.dependencies.native?.grantDirectInput)
+      return {};
+    return modes && modes.length > 0 ? { pointerModes: [...modes] } : {};
+  }
+
   /** This host's own screens answer for it. Null means the gateway path owns the answer. */
   private nativeAvailability(
     kind: DesktopCaller["kind"],
@@ -370,6 +378,9 @@ export class WholeDesktopService {
       this.dependencies.native?.grantDirectInput
         ? { directInput: true as const }
         : {}),
+      // COMPAT(pointerModes): only a host that also takes input over the media peer, because
+      // relative motion and pen strokes are too frequent for the daemon relay.
+      ...this.nativePointerModes(),
       quality: {
         maxBitrateKbps: 50_000,
         maxFrameRate: 120,

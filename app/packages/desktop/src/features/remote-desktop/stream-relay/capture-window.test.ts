@@ -384,6 +384,39 @@ describe("WindowCapturePipeline", () => {
     expect(endSession).toHaveBeenCalledOnce();
   });
 
+  test("stop cancels a pen stroke, touch contacts and a relative button the session still holds", async () => {
+    const { pipeline, windows, start, applyInput } = rig();
+    const started = pipeline.start(start);
+    await flush();
+    windows[0]!.emit("capture.ready");
+    const handle = await started;
+    handle.applyInput({ kind: "pointer-relative", dx: 0, dy: 0, button: "right", down: true });
+    handle.applyInput({ kind: "pen", phase: "down", x: 1, y: 2, space: "normalized" });
+    handle.applyInput({ kind: "pen", phase: "move", x: 3, y: 4, space: "normalized" });
+    handle.applyInput({ kind: "touch", phase: "down", id: 0, x: 1, y: 1, space: "normalized" });
+    handle.applyInput({ kind: "touch", phase: "down", id: 4, x: 2, y: 2, space: "normalized" });
+    handle.applyInput({ kind: "touch", phase: "up", id: 0, x: 1, y: 1, space: "normalized" });
+    await handle.stop();
+    expect(applyInput.mock.calls.map(([event]) => event).slice(6)).toEqual([
+      { kind: "pointer-relative", dx: 0, dy: 0, button: "right", down: false },
+      { kind: "pen", phase: "cancel", x: 3, y: 4, space: "normalized" },
+      { kind: "touch", phase: "cancel", id: 4, x: 2, y: 2, space: "normalized" },
+    ]);
+  });
+
+  test("a finished stroke and a lifted contact leave nothing to cancel", async () => {
+    const { pipeline, windows, start, applyInput } = rig();
+    const started = pipeline.start(start);
+    await flush();
+    windows[0]!.emit("capture.ready");
+    const handle = await started;
+    handle.applyInput({ kind: "pen", phase: "down", x: 1, y: 2, space: "normalized" });
+    handle.applyInput({ kind: "pen", phase: "up", x: 1, y: 2, space: "normalized" });
+    handle.applyInput({ kind: "pen", phase: "hover", x: 5, y: 5, space: "normalized" });
+    await handle.stop();
+    expect(applyInput).toHaveBeenCalledTimes(3);
+  });
+
   test("signals flow both ways and stop after capture ends", async () => {
     const { pipeline, windows, signals, start } = rig();
     const started = pipeline.start(start);
