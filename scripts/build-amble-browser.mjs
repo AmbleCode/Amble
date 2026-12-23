@@ -174,6 +174,8 @@ export async function buildAmbleBrowser({
           'robots.txt',
           'pwa-icon-512.png',
           'pwa-icon-192.png',
+          'pwa-icon-maskable-512.png',
+          'pwa-icon-maskable-192.png',
           'manifest.json',
           'fonts/source-sans-3.woff2',
           'fonts/source-sans-3-italic.woff2',
