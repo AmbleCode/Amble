@@ -244,6 +244,8 @@ export class UsageSourceRegistry {
   private readonly sessionReferences = new Map<string, KnownReport>();
   // Orders forced host listings, so an older listing never overwrites a newer one's accounts.
   private hostGeneration = 0;
+  private newestForcedListing: { generation: number; reports: Promise<UsageReportEntry[]> } | null =
+    null;
   private readonly successful = new Map<string, NonNullable<UsageReportEntry["lastSuccessful"]>>();
   private readonly pending = new Map<string, Promise<UsageReportEntry>>();
   private readonly failures = new Map<string, number>();
@@ -754,7 +756,27 @@ export class UsageSourceRegistry {
     return perSource.flat();
   }
 
-  private async listHostReports(
+  private overtakingForcedListing(
+    generation: number,
+  ): { generation: number; reports: Promise<UsageReportEntry[]> } | null {
+    const newest = this.newestForcedListing;
+    return newest && newest.generation > generation ? newest : null;
+  }
+
+  private listHostReports(
+    options: ListUsageReportsOptions,
+    checkProvider: ((provider: string) => Promise<boolean>) | undefined,
+    extra: { discoverOnly?: boolean } = {},
+  ): Promise<UsageReportEntry[]> {
+    const listing = this.listHostReportsOnce(options, checkProvider, extra);
+    // A listing that a forced one overtakes is answered with the forced one's reports.
+    if (options.forceRefresh && !extra.discoverOnly) {
+      this.newestForcedListing = { generation: this.hostGeneration, reports: listing };
+    }
+    return listing;
+  }
+
+  private async listHostReportsOnce(
     options: ListUsageReportsOptions,
     checkProvider: ((provider: string) => Promise<boolean>) | undefined,
     { discoverOnly = false }: { discoverOnly?: boolean } = {},
@@ -852,7 +874,7 @@ export class UsageSourceRegistry {
         for (const [, reports] of scopeResults) mergeReports({ into: sourceDefaults, reports });
         if (generation !== this.hostGeneration) {
           // A forced listing started after this one; its accounts replace these.
-          if (discoverOnly) return [];
+          if (discoverOnly || this.overtakingForcedListing(generation)) return [];
           return this.fetchReportEntries(
             [...sourceDefaults.keys()],
             sourceDefaults,
@@ -894,7 +916,9 @@ export class UsageSourceRegistry {
       }),
     );
 
-    if (generation !== this.hostGeneration) return perSource.flat();
+    if (generation !== this.hostGeneration) {
+      return this.overtakingForcedListing(generation)?.reports ?? perSource.flat();
+    }
     for (const key of previousScopes.keys()) {
       if (!activeScopeKeys.has(key)) this.defaultsByScope.delete(key);
     }
@@ -1419,6 +1443,9 @@ export class UsageSourceRegistry {
     sourceScope: UsageScope,
     forceRefresh: boolean,
   ): Promise<DiscoveredAccount[]> {
+    // A source replaced while its listing waited to start has nothing to discover, and must not
+    // take the place of, or be joined by, its successor's discovery under the same id.
+    if (this.sources.get(source.id) !== source) return [];
     const sourceEpoch = this.discoveryEpochBySource.get(source.id) ?? 0;
     const baseKey = `${source.id}\0${stableJsonStringify(sourceScope)}`;
     const cacheKey = `${baseKey}\0${sourceEpoch}`;
