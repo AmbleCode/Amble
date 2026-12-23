@@ -6,6 +6,7 @@ import type { Theme } from "@/styles/theme";
 
 const device = vi.hoisted(() => ({
   lan: true,
+  desktop: false,
   scanApi: true,
   dark: true,
   opened: [] as string[],
@@ -57,6 +58,7 @@ vi.mock("@/hosts/add-host", () => ({
   canScanQr: () => device.scanApi,
   canSearchLocalNetwork: () => device.lan,
 }));
+vi.mock("@/desktop/host", () => ({ isElectronRuntime: () => device.desktop }));
 vi.mock("@/features/account-billing/onboarding-plan-gate/hook", () => ({
   useRelayNeedsPaidPlan: () => false,
 }));
@@ -72,7 +74,7 @@ import { WaysToConnect } from "@/devices/ways-to-connect";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  Object.assign(device, { lan: true, scanApi: true, dark: true, opened: [], locale: "en" });
+  Object.assign(device, { lan: true, desktop: false, scanApi: true, dark: true, opened: [], locale: "en" });
 });
 
 function cameras(...kinds: MediaDeviceKind[]) {
@@ -106,9 +108,18 @@ test.each([
 ])("offers every way to connect, each with an outcome line ($name)", async ({ name, width }) => {
   cameras("videoinput");
   await mount(width, async () => {
-    for (const label of ["Relay", "Scan QR code", "Nearby Search", "Your computers"])
+    for (const label of [
+      "Relay",
+      "Scan QR code",
+      "Nearby Search",
+      "Paste pairing link",
+      "Direct connection",
+      "Your computers",
+    ])
       await expect.element(row(label)).toBeVisible();
-    await expect.element(page.getByText("Encrypted relay connection.")).toBeVisible();
+    // Scan QR code and Paste pairing link share this outcome line.
+    await expect.element(page.getByText("Encrypted relay connection.").first()).toBeVisible();
+    await expect.element(page.getByText("Local network or VPN.")).toBeVisible();
     await expect.element(page.getByText("Find computers on your local network.")).toBeVisible();
     await expect.element(page.getByText("Find computers signed in to your account.")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -116,9 +127,11 @@ test.each([
     await act(async () => {
       await row("Scan QR code").click();
       await row("Nearby Search").click();
+      await row("Paste pairing link").click();
+      await row("Direct connection").click();
       await row("Your computers").click();
     });
-    expect(device.opened).toEqual(["scan", "nearby", "computers"]);
+    expect(device.opened).toEqual(["scan", "nearby", "link", "direct", "computers"]);
   });
 });
 
@@ -140,6 +153,19 @@ test("a hosted browser cannot search the local network", async () => {
     await expect.element(row("Your computers")).toBeVisible();
     expect(row("Nearby Search").query()).toBeNull();
     expect(row("Scan QR code").query()).toBeNull();
+    // Pasting a link and a direct address need no device capability.
+    await expect.element(row("Paste pairing link")).toBeVisible();
+    await expect.element(row("Direct connection")).toBeVisible();
+    expect(row("Remote SSH").query()).toBeNull();
+  });
+});
+
+test("Remote SSH is offered only in the desktop app", async () => {
+  device.desktop = true;
+  await mount(1024, async () => {
+    await expect.element(row("Remote SSH")).toBeVisible();
+    await act(async () => row("Remote SSH").click());
+    expect(device.opened).toEqual(["ssh"]);
   });
 });
 
