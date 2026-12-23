@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type { BotDocument } from "@getpaseo/protocol/bots";
 import {
   applyChordsBotAssignment,
+  applyChordsBotMascot,
   ChordsBotAssignmentError,
   chordsBotAssignmentRow,
   removeChordsBotFromDocument,
@@ -41,8 +42,18 @@ function document(): BotDocument {
       { id: "space-archive", name: "Archive", description: "" },
     ],
     projects: [
-      { id: "project-launch", name: "Launch", spaceId: "space-notes", dotIds: [] },
-      { id: "project-research", name: "Research", spaceId: null, dotIds: ["dot-writer"] },
+      {
+        id: "project-launch",
+        name: "Launch",
+        spaceId: "space-notes",
+        dotIds: [],
+      },
+      {
+        id: "project-research",
+        name: "Research",
+        spaceId: null,
+        dotIds: ["dot-writer"],
+      },
     ],
     chats: [
       {
@@ -68,9 +79,9 @@ test("assigning a project and default Space updates only the named bot", () => {
     spaceId: "space-notes",
     authorizedSpaceIds: ["space-notes"],
   });
-  expect(next.projects.find((project) => project.id === "project-launch")?.dotIds).toEqual([
-    "dot-researcher",
-  ]);
+  expect(
+    next.projects.find((project) => project.id === "project-launch")?.dotIds,
+  ).toEqual(["dot-researcher"]);
   expect(next.bots.find((bot) => bot.id === "dot-writer")).toEqual(
     document().bots.find((bot) => bot.id === "dot-writer"),
   );
@@ -79,6 +90,7 @@ test("assigning a project and default Space updates only the named bot", () => {
     authorizedSpaceIds: ["space-notes"],
     projectIds: ["project-launch"],
     synced: true,
+    mascot: null,
   });
 });
 
@@ -104,8 +116,12 @@ test("removing a project assignment keeps Space access intact", () => {
   const removed = applyChordsBotAssignment(assigned, "dot-researcher", {
     removeProjectIds: ["project-launch"],
   });
-  expect(removed.projects.find((project) => project.id === "project-launch")?.dotIds).toEqual([]);
-  expect(removed.bots.find((bot) => bot.id === "dot-researcher")?.spaceId).toBe("space-notes");
+  expect(
+    removed.projects.find((project) => project.id === "project-launch")?.dotIds,
+  ).toEqual([]);
+  expect(removed.bots.find((bot) => bot.id === "dot-researcher")?.spaceId).toBe(
+    "space-notes",
+  );
 });
 
 test.each([
@@ -120,9 +136,13 @@ test.each([
     "CHORDS_BOT_ASSIGNMENT_INVALID",
     { authorizeSpaceIds: ["space-notes"], revokeSpaceIds: ["space-notes"] },
   ],
-  ["CHORDS_BOT_ASSIGNMENT_INVALID", { spaceId: "space-notes", revokeSpaceIds: ["space-notes"] }],
+  [
+    "CHORDS_BOT_ASSIGNMENT_INVALID",
+    { spaceId: "space-notes", revokeSpaceIds: ["space-notes"] },
+  ],
 ] as const)("rejects %s without writing", (code, input) => {
-  const dotId = code === "CHORDS_BOT_NOT_SYNCED" ? "missing-bot" : "dot-researcher";
+  const dotId =
+    code === "CHORDS_BOT_NOT_SYNCED" ? "missing-bot" : "dot-researcher";
   const before = JSON.stringify(document());
   expectCode(() => applyChordsBotAssignment(document(), dotId, input), code);
   expect(JSON.stringify(document())).toBe(before);
@@ -132,8 +152,13 @@ test("removing a bot keeps the canonical conversation link out but not other bot
   const next = removeChordsBotFromDocument(document(), "dot-writer");
   expect(next.bots.map((bot) => bot.id)).toEqual(["dot-researcher"]);
   expect(next.chats.map((chat) => chat.dotId)).toEqual(["dot-researcher"]);
-  expect(next.projects.find((project) => project.id === "project-research")?.dotIds).toEqual([]);
-  expectCode(() => removeChordsBotFromDocument(next, "dot-writer"), "CHORDS_BOT_NOT_SYNCED");
+  expect(
+    next.projects.find((project) => project.id === "project-research")?.dotIds,
+  ).toEqual([]);
+  expectCode(
+    () => removeChordsBotFromDocument(next, "dot-writer"),
+    "CHORDS_BOT_NOT_SYNCED",
+  );
 });
 
 test("an unsynced bot reports no assignment instead of inventing one", () => {
@@ -142,5 +167,20 @@ test("an unsynced bot reports no assignment instead of inventing one", () => {
     authorizedSpaceIds: [],
     projectIds: [],
     synced: false,
+    mascot: null,
   });
+});
+
+test("the assignment row reports a Bot's Pet so set_bot_pet can be checked", () => {
+  const withPet = applyChordsBotMascot(document(), "dot-writer", "yoimiya");
+  expect(chordsBotAssignmentRow(withPet, "dot-writer").mascot).toBe(
+    "mypet:yoimiya",
+  );
+  expect(chordsBotAssignmentRow(withPet, "dot-researcher").mascot).toBeNull();
+  expect(
+    chordsBotAssignmentRow(
+      applyChordsBotMascot(withPet, "dot-writer", null),
+      "dot-writer",
+    ).mascot,
+  ).toBeNull();
 });
