@@ -49,6 +49,7 @@ import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
+import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -132,6 +133,7 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
@@ -5196,7 +5198,7 @@ const ukBase = {
       providerUpdates: {
         title: "Оновлення CLI провайдерів",
         label: "Автоматично оновлювати CLI провайдерів",
-        hint: "Що 5 годин перевіряти й установлювати підтримувані Amble оновлення на цьому комп’ютері. Поточні сеанси та власні команди CLI не змінюються.",
+        hint: "Перевіряє після ввімкнення, потім кожні 5 годин. CLI, які ви встановили, переходять на новіші випуски провайдера, а копії Amble — на версії з вашої збірки Amble. Відкриті чати та власні команди не змінюються.",
         loading: "Завантаження налаштування оновлень цього комп’ютера…",
         saving: "Збереження…",
         offline: "Підключіться до цього комп’ютера, щоб змінити автоматичні оновлення.",
