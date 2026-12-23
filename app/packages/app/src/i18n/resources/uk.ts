@@ -33,6 +33,7 @@ import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
+import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
 import { worktreeRetentionResources } from "./worktree-retention";
@@ -188,6 +189,7 @@ const ukBase = {
   botCostHistory: botCostHistoryResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  connectorOutcome: connectorOutcomeResources.uk,
   queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
   worktreeRetention: worktreeRetentionResources.uk,

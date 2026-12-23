@@ -296,6 +296,8 @@ describe("current -> previous release", () => {
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
+    // Sent only by a current Watch companion call-grant client; an older host answers `unknown_schema`.
+    "watch.call.request",
     // Sent only when the host advertises features.externalBots.
     "external-bots.request",
     // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
@@ -332,6 +334,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
     // (client rpc-settings-bot-tools.ts botHandoffRecovery).
     "bot.handoff-recovery.request",
+    // Pre-approved chats: an older host answers unknown_schema, so only a current client sends it.
+    "approval.preapproved.request",
     // Approval rules: an older host answers unknown_schema, so only a current client sends it.
     "approval.rules.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
@@ -396,6 +400,8 @@ describe("current -> previous release", () => {
   const NEW_OUTBOUND = [
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
+    // Answers watch.call.request, which 0.2.3 cannot send.
+    "watch.call.response",
     // Pushed only to a session subscribed to provider.auth.changed, which needs credentialPool.
     "provider.auth.changed",
     // Answers external-bots.request, which 0.2.3 cannot send.
@@ -416,6 +422,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
     // which an older client never sends.
     "bot.handoff-recovery.response",
+    // Answers approval.preapproved.request, which an older client never sends.
+    "approval.preapproved.response",
     // Answers approval.rules.request, which an older client never sends.
     "approval.rules.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.

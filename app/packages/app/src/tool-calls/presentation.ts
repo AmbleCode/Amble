@@ -4,7 +4,11 @@ import type { ComponentType } from "react";
 import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
 import type { ToolCallDisplayInput } from "@/utils/tool-call-display";
 import { buildToolCallDisplayModel } from "@/utils/tool-call-display";
-import { connectorToolCallLabel } from "@/features/connections/app-tool-calls";
+import {
+  connectorOutcomeUnknown,
+  connectorToolCallLabel,
+} from "@/features/connections/app-tool-calls";
+import { i18n } from "@/i18n/i18next";
 import { extractToolCallFilePath } from "@/utils/extract-tool-call-file-path";
 import {
   hasMeaningfulToolCallDetail,
@@ -12,7 +16,10 @@ import {
 } from "@/utils/tool-call-detail-state";
 
 type ToolCallStatus = "executing" | "running" | "completed" | "failed" | "canceled";
-export type ToolCallPresentationIcon = ComponentType<{ size?: number; color?: string }>;
+export type ToolCallPresentationIcon = ComponentType<{
+  size?: number;
+  color?: string;
+}>;
 
 interface BuildToolCallPresentationInput {
   toolName: string;
@@ -31,6 +38,8 @@ export interface ToolCallPresentation {
   displayName: string;
   summary?: string;
   errorText?: string;
+  /** Set for a failed app call that may already have run: the row is amber, not a plain error. */
+  outcomeLabel?: string;
   icon: ToolCallPresentationIcon;
   isLoadingDetails: boolean;
   hasDetails: boolean;
@@ -75,6 +84,17 @@ export function buildToolCallPresentation(
     error: input.error,
   });
   const hasDetails = Boolean(input.error) || hasMeaningfulToolCallDetail(detail);
+  const outcomeUnknown = connectorOutcomeUnknown({
+    toolName: input.toolName,
+    status: input.status,
+    error: input.error,
+    detail,
+  });
+  const errorText = outcomeUnknown
+    ? [i18n.t("connectorOutcome.unknownDetail"), displayModel.errorText]
+        .filter(Boolean)
+        .join("\n\n")
+    : displayModel.errorText;
 
   return {
     detail,
@@ -82,7 +102,8 @@ export function buildToolCallPresentation(
       connectorToolCallLabel({ toolName: input.toolName, detail })?.displayName ??
       displayModel.displayName,
     summary: displayModel.summary,
-    errorText: displayModel.errorText,
+    errorText,
+    ...(outcomeUnknown ? { outcomeLabel: i18n.t("connectorOutcome.unknown") } : {}),
     icon: input.resolveIcon(input.toolName, detail, input.mcp),
     isLoadingDetails,
     hasDetails,

@@ -4008,6 +4008,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7.
         agentFormDrafts: true,
+        // COMPAT(watchCalls): added in Amble 0.2.8.
+        watchCalls: true,
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         ...(this.hostMemory ? { agentMemory: true } : {}),
         // COMPAT(chatArtifacts): added in Amble 0.2.5.
