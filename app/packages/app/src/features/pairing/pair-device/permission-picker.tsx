@@ -111,7 +111,6 @@ export function PermissionPicker({
             value={preset}
             onValueChange={choosePreset}
             variant="grouped"
-            fill
             wrap
             testID="permission-presets"
           />
