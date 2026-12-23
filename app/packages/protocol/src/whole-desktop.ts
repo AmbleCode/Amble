@@ -3,6 +3,7 @@ import {
   StreamDenialCodeSchema,
   StreamIceServerSchema,
   StreamInputEventSchema,
+  StreamPointerModesSchema,
   StreamSignalSchema,
   StreamVideoPreferenceSchema,
   StreamBitrateKbpsSchema,
@@ -242,6 +243,8 @@ export const StreamDesktopAvailabilitySchema = z.object({
   /** Supports explicit system-audio opt-in; absence keeps the legacy request shape. */
   /** COMPAT(directInput): this host can take input over the media peer (ADR-0336). */
   directInput: z.literal(true).optional(),
+  /** COMPAT(pointerModes): relative mouse, pen and touch this host can inject; absent means none. */
+  pointerModes: StreamPointerModesSchema.optional(),
   systemAudio: z.boolean().optional(),
   /** Native capture quality is selected when opening; changing it reconnects. */
   quality: z

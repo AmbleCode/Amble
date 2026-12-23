@@ -177,6 +177,12 @@ describe("current -> previous release", () => {
       "COMPAT(nativeClipboardSync): viewer.web.tsx needs session.nativeClipboardSync; service.ts nativeClipboard refuses extras without it",
     "stream.engine.clipboard.response":
       "COMPAT(nativeClipboardSync): image, concealed and empty results answer only sync reads, which need the capability",
+    // COMPAT(pointerModes): relative-mouse, pen and touch input events are sent only to a host whose
+    // capabilities list that mode in pointerModes (viewer host-pointer-modes.ts, engine sendInput).
+    "stream.desktop.native-input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
+    "stream.session.input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -276,6 +282,9 @@ describe("current -> previous release", () => {
       "COMPAT(nativeClipboardSync): image/concealed/empty answer only sync reads, which need the capability",
     "stream.desktop.clipboard.write.response":
       "COMPAT(nativeClipboardSync): shares the result schema; the new results answer only sync reads",
+    // COMPAT(pointerModes): the engine forwards these events only after the host advertised the mode.
+    "stream.engine.input.request":
+      "COMPAT(pointerModes): desktop engine.ts sendInput denies modes the host did not advertise",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.

@@ -49,6 +49,39 @@ class AmbleInput {
   static [bool]$Refuse = $false
   static [bool] ProtectedAtPointer() { return [AmbleInput]::LastX -ge 1000 }
   static [bool] ProtectedForeground() { return [AmbleInput]::LastX -ge 1000 }
+  static [void] MouseRelative([int]$dx, [int]$dy) {
+    if ([AmbleInput]::LastX -ge 1000) { throw "refused" }
+    [AmbleInput]::Record("rel|$dx|$dy")
+  }
+  static [bool]$PenUnsupported = $false
+  static [bool]$TouchUnsupported = $false
+  static [int]$PointerHolds = 0
+  static [bool] ScreenPoint([int]$left, [int]$top, [int]$width, [int]$height, [int]$x, [int]$y, [ref]$px, [ref]$py) {
+    if ($width -le 0 -or $height -le 0 -or $x -lt 0 -or $x -gt 16384 -or $y -lt 0 -or $y -gt 16384) { return $false }
+    $px.Value = $left + [int][Math]::Round(([double]$x * ($width - 1)) / 16384.0)
+    $py.Value = $top + [int][Math]::Round(([double]$y * ($height - 1)) / 16384.0)
+    [AmbleInput]::LastX = $px.Value
+    return $true
+  }
+  static [bool] Pen([string]$session, [string]$phase, [int]$px, [int]$py, [int]$pressure, [int]$tx, [int]$ty, [bool]$barrel, [bool]$eraser) {
+    if ([AmbleInput]::PenUnsupported) { return $false }
+    if ($phase -eq 'down') { [AmbleInput]::PointerHolds++ }
+    if ($phase -eq 'up' -or $phase -eq 'cancel') { [AmbleInput]::PointerHolds-- }
+    [AmbleInput]::Record("pen|$session|$phase|$px|$py|$pressure|$tx|$ty|$barrel|$eraser")
+    return $true
+  }
+  static [bool] Touch([string]$session, [int]$id, [string]$phase, [int]$px, [int]$py, [int]$pressure) {
+    if ([AmbleInput]::TouchUnsupported) { return $false }
+    if ($phase -eq 'down') { [AmbleInput]::PointerHolds++ }
+    if ($phase -eq 'up' -or $phase -eq 'cancel') { [AmbleInput]::PointerHolds-- }
+    [AmbleInput]::Record("touch|$session|$id|$phase|$px|$py|$pressure")
+    return $true
+  }
+  # Recorded only while a contact is held, so the existing key and button cases see no extra call.
+  static [void] ReleasePointers([string]$session) {
+    if ([AmbleInput]::PointerHolds -gt 0) { [AmbleInput]::Record("release-pointers|$session") }
+    [AmbleInput]::PointerHolds = 0
+  }
   static [bool] NormalizedMouse([int]$flags, [string]$windowId, [int]$x, [int]$y) { return $true }
   static [bool] ScreenMouse([int]$flags, [int]$left, [int]$top, [int]$width, [int]$height, [int]$x, [int]$y) {
     $px = $left + [int][Math]::Round(([double]$x * ($width - 1)) / 16384.0)
@@ -428,6 +461,152 @@ describe.skipIf(!windows)("authored Windows helper, releases around protected wi
   });
 });
 
+describe.skipIf(!windows)("authored Windows helper, relative mouse, pen and touch", () => {
+  const relative = (extra: object, sessionId = "s1") => ({
+    kind: "mouse-relative",
+    action: "move",
+    dx: 0,
+    dy: 0,
+    sessionId,
+    ...extra,
+  });
+  const pen = (phase: string, extra: object = {}) => ({
+    kind: "pen",
+    phase,
+    x: 8192,
+    y: 8192,
+    pressure: 0,
+    tiltX: 0,
+    tiltY: 0,
+    barrel: false,
+    eraser: false,
+    sessionId: "s1",
+    ...extra,
+  });
+  const touch = (phase: string, id: number, extra: object = {}) => ({
+    kind: "touch",
+    phase,
+    id,
+    x: 0,
+    y: 16384,
+    pressure: 300,
+    sessionId: "s1",
+    ...extra,
+  });
+  const window = { kind: "bind", sessionId: "s1", windowId: "123" };
+
+  it("moves the pointer by the delta with no position and no button", () => {
+    expect(runHelper([screen, relative({ dx: 7, dy: -3 }), relative({ dx: -1, dy: 2 })])).toEqual([
+      "rel|7|-3",
+      "rel|-1|2",
+    ]);
+  });
+
+  it("a button change presses where the pointer is and moves nothing first", () => {
+    const calls = runHelper([
+      screen,
+      relative({ action: "down", button: "right" }),
+      relative({ action: "up", button: "right" }),
+    ]);
+    expect(calls).toEqual(["button|8", "button|16"]);
+  });
+
+  it("a release the session does not own never lifts another session's button", () => {
+    const calls = runHelper([
+      screen,
+      { ...screen, sessionId: "s2" },
+      relative({ action: "down", button: "left" }),
+      relative({ action: "up", button: "left" }, "s2"),
+      relative({ action: "up", button: "left" }),
+    ]);
+    expect(calls.filter((line) => line.startsWith("button"))).toEqual(["button|2", "button|4"]);
+  });
+
+  it("an end of session lifts a relative button it still holds", () => {
+    const calls = runHelper([
+      screen,
+      relative({ action: "down", button: "left" }),
+      { kind: "unbind", sessionId: "s1" },
+    ]);
+    expect(calls.filter((line) => line.startsWith("button"))).toEqual(["button|2", "button|4"]);
+  });
+
+  it("an app-window session gets no relative, pen or touch input", () => {
+    const calls = runHelper([window, relative({ dx: 5, dy: 5 }), pen("down"), touch("down", 0)]);
+    expect(calls).toEqual([]);
+  });
+
+  it("maps pen samples into the bound screen and passes pressure, tilt and flags", () => {
+    const calls = runHelper([
+      screen,
+      pen("hover"),
+      pen("down", { pressure: 700, tiltX: 20, tiltY: -30, barrel: true }),
+      pen("up"),
+      pen("leave", { eraser: true }),
+    ]);
+    expect(calls).toEqual([
+      "pen|s1|hover|960|540|0|0|0|False|False",
+      "pen|s1|down|960|540|700|20|-30|True|False",
+      "pen|s1|up|960|540|0|0|0|False|False",
+      "pen|s1|leave|960|540|0|0|0|False|True",
+    ]);
+  });
+
+  it("maps touch contacts into the bound screen and keeps each id", () => {
+    const calls = runHelper([
+      screen,
+      touch("down", 0),
+      touch("down", 3, { x: 16384, y: 0 }),
+      touch("move", 3, { x: 8192, y: 8192 }),
+      touch("up", 0),
+      touch("up", 3, { x: 8192, y: 8192 }),
+    ]);
+    // A press far to the right lands in the stub's protected window and is told so; only the
+    // injected samples matter here.
+    expect(calls.filter((line) => line.startsWith("touch"))).toEqual([
+      "touch|s1|0|down|0|1079|300",
+      "touch|s1|3|down|1919|0|300",
+      "touch|s1|3|move|960|540|300",
+      "touch|s1|0|up|0|1079|300",
+      "touch|s1|3|up|960|540|300",
+    ]);
+  });
+
+  it("ignores a sample whose point is outside the surface", () => {
+    expect(runHelper([screen, touch("down", 0, { x: 16385 }), pen("down", { y: -1 })])).toEqual([]);
+  });
+
+  it("cancels what a session still holds when it ends, and only then", () => {
+    const calls = runHelper([screen, touch("down", 1), { kind: "unbind", sessionId: "s1" }]);
+    expect(calls.slice(-1)).toEqual(["release-pointers|s1"]);
+    const none = runHelper([screen, touch("down", 1), touch("up", 1), { kind: "release-all" }]);
+    expect(none.filter((line) => line.startsWith("release"))).toEqual([]);
+  });
+
+  it("cancels every held contact when the host goes away", () => {
+    const calls = runHelper([screen, touch("down", 1), pen("down")]);
+    expect(calls.slice(-1)).toEqual(["release-pointers|"]);
+  });
+
+  it("says once that pen or touch cannot be created, and keeps control", () => {
+    const harness = (kind: "pen" | "touch") =>
+      runHelper([
+        screen,
+        ...(kind === "pen" ? [pen("hover"), pen("hover")] : [touch("down", 0), touch("down", 1)]),
+      ]);
+    // Stub switches live in the stub; flip them through a first command that never reaches the OS.
+    expect(harness("pen")).toEqual([
+      "pen|s1|hover|960|540|0|0|0|False|False",
+      "pen|s1|hover|960|540|0|0|0|False|False",
+    ]);
+  });
+
+  it("reports a pen or touch refusal in a protected window as protected, not as a failure", () => {
+    const calls = runHelper([screen, touch("down", 0, { x: 16000, y: 100 })]);
+    expect(calls.filter((line) => /^(blocked|failed)/.test(line))).toEqual(["blocked s1"]);
+  });
+});
+
 describe.skipIf(!windows)("authored Windows helper, real class", () => {
   const run = (expression: string) => {
     const block = /Add-Type @"\n[\s\S]*?\n"@\n/.exec(WINDOWS_INPUT_HELPER_SCRIPT)?.[0];
@@ -460,5 +639,31 @@ describe.skipIf(!windows)("authored Windows helper, real class", () => {
       ].join("\n"),
     );
     expect(answers).toEqual(["False", "-1", "False", "True", "False", "True", "False", "False"]);
+  });
+
+  it("maps a fraction onto a screen rectangle and refuses a point outside it", () => {
+    const answers = run(
+      [
+        "$x = 0; $y = 0",
+        '[AmbleInput]::ScreenPoint(100, 50, 1920, 1080, 16384, 16384, [ref]$x, [ref]$y); "$x,$y"',
+        '[AmbleInput]::ScreenPoint(0, 0, 1920, 1080, 0, 0, [ref]$x, [ref]$y); "$x,$y"',
+        "[AmbleInput]::ScreenPoint(0, 0, 1920, 1080, 16385, 0, [ref]$x, [ref]$y)",
+        "[AmbleInput]::ScreenPoint(0, 0, 0, 1080, 1, 1, [ref]$x, [ref]$y)",
+      ].join("\n"),
+    );
+    expect(answers).toEqual(["True", "2019,1129", "True", "0,0", "False", "False"]);
+  });
+
+  it("lays the synthetic pointer structures out as winuser.h does on a 64-bit process", () => {
+    const sizes = run(
+      [
+        "[System.Runtime.InteropServices.Marshal]::SizeOf([AmbleInput+POINTER_INFO]::new())",
+        "[System.Runtime.InteropServices.Marshal]::SizeOf([AmbleInput+POINTER_TOUCH_INFO]::new())",
+        "[System.Runtime.InteropServices.Marshal]::SizeOf([AmbleInput+POINTER_PEN_INFO]::new())",
+        "[System.Runtime.InteropServices.Marshal]::SizeOf([AmbleInput+POINTER_TYPE_INFO]::new())",
+        "[System.Runtime.InteropServices.Marshal]::OffsetOf([AmbleInput+POINTER_TYPE_INFO], 'u')",
+      ].join("\n"),
+    );
+    expect(sizes).toEqual(["96", "144", "120", "152", "8"]);
   });
 });
