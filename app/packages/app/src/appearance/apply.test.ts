@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { darkHighlightColors, resolveSyntaxColors } from "@getpaseo/highlight";
+import { darkHighlightColors, resolveSyntaxColors } from "@getpaseo/highlight/themes";
 import { DEFAULT_UI_FONT_STACK, REGISTERED_THEMES, type Theme } from "@/styles/theme";
 import { applyAppearance, type AppearanceInput } from "./apply";
 

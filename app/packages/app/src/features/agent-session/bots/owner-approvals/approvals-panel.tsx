@@ -10,6 +10,7 @@ import type {
 } from "@getpaseo/protocol/bot-owner-approvals";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup, type ApprovalAnswer } from "./answer-group";
+import { ownerWhyKey } from "./why-asked";
 import { approvalArrivalGuard, useApprovalArmed } from "@/features/safety/approval-arrival";
 
 export interface OwnerApprovalHost {
@@ -72,14 +73,10 @@ function ApprovalRow({
     [hostId, onDecide, row.id],
   );
   const offered = row.answers ?? [];
-  const kindLabel =
-    row.actionKind && row.actionKind !== "other"
-      ? t(`botsApprovalCard.kind.${row.actionKind}`)
-      : null;
   return (
     <View style={styles.row}>
       <Text style={styles.summary}>{row.summary}</Text>
-      {kindLabel ? <Text style={styles.muted}>{kindLabel}</Text> : null}
+      <Text style={styles.muted}>{t(ownerWhyKey(row))}</Text>
       <Text style={styles.muted}>
         {row.spaceGrant?.fromSettings
           ? t("botsActions.spaceRequested")

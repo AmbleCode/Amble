@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, test } from "vitest";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Readable, Writable } from "node:stream";
 import { ClientSideConnection, ndJsonStream, PROTOCOL_VERSION } from "@agentclientprotocol/sdk";
 
@@ -16,6 +13,7 @@ import {
   COPILOT_MODES,
   writeCopilotProviderMode,
 } from "./copilot-acp-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const AGENT_MODE_ID = "https://agentclientprotocol.com/protocol/session-modes#agent";
 const PLAN_MODE_ID = "https://agentclientprotocol.com/protocol/session-modes#plan";
@@ -31,7 +29,7 @@ describe("Copilot ACP provider (real) Allow All mode", () => {
     if (!canRun) {
       context.skip();
     }
-    const cwd = await mkdtemp(join(tmpdir(), "copilot-allow-all-real-"));
+    const cwd = await createTempDir("copilot-allow-all-real-", { cleanup: "manual" });
     const child = spawn("copilot", ["--acp"], { cwd, stdio: ["pipe", "pipe", "ignore"] });
     const connection = new ClientSideConnection(
       () => ({
@@ -77,7 +75,7 @@ describe("Copilot ACP provider (real) Allow All mode", () => {
       );
     } finally {
       await terminateWithTreeKill(child, { gracefulTimeoutMs: 1000, forceTimeoutMs: 1000 });
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   }, 60_000);
 });

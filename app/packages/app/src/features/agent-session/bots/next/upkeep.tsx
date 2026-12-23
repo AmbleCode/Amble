@@ -10,7 +10,8 @@
 // person decides in the learning review, so "New skill" lands on a note that says so and opens
 // that review, and no screen writes a skill. Under Skills sits skill upkeep (the curator), which
 // shows only for the Owner on a computer that offers it.
-import { BookOpen, GraduationCap } from "lucide-react-native";
+import BookOpen from "lucide-react-native/icons/book-open";
+import GraduationCap from "lucide-react-native/icons/graduation-cap";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { BotsT } from "../kit/strings";
 import { useBotsStrings } from "../kit/strings";

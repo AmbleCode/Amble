@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.styles
 
 import com.facebook.react.bridge.ReadableMap
@@ -29,7 +30,7 @@ data class LinkPillContent(
       return LinkPillContent(
         label = map.getString("label") ?: "",
         iconUri = map.getString("iconUri") ?: "",
-        iconTintColor = if (hasTint) map.getDouble("iconTintColor").toInt() else null,
+        iconTintColor = if (hasTint) map.getDouble("iconTintColor").toInt().takeIf { it != 0 } else null,
       )
     }
   }

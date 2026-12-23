@@ -5,22 +5,6 @@ import { expect, test, vi } from "vitest";
 import type { Theme } from "@/styles/theme";
 
 const appearance = vi.hoisted(() => ({ dark: true, scale: 1 }));
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const icons = await Promise.all(
-    Object.entries({
-      RotateCw: "rotate-cw",
-      Monitor: "monitor",
-      CheckSquare: "square-check-big",
-      Square: "square",
-    }).map(async ([name, path]) => [
-      name,
-      (await vi.importActual<{ default: React.ElementType }>(`lucide-react-native/icons/${path}`))
-        .default,
-    ]),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-svg", async () => {
   // @ts-expect-error Web-only SVG elements have no declaration file.
   return import("react-native-svg/lib/module/elements.web.js");
@@ -137,7 +121,10 @@ test.each([
       expect(refresh.width).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
       expect(refresh.height).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
       expect(
-        page.getByRole("button", { name: "Refresh computers" }).element().querySelector("svg path"),
+        page
+          .getByRole("button", { name: "Refresh computers" })
+          .element()
+          .querySelector('[data-icon="RotateCw"]'),
       ).toBeTruthy();
       expect(container.textContent).not.toContain("Your computers");
       expect(container.textContent).not.toContain("Refresh computers");
@@ -148,7 +135,7 @@ test.each([
       await button.click();
       await expect.element(button).toHaveAttribute("aria-checked", "true");
       await expect.element(page.getByRole("button", { name: "Pair and continue" })).toBeVisible();
-      expect(button.element().querySelector("svg path")).toBeTruthy();
+      expect(button.element().querySelector('[data-icon="SquareCheckBig"]')).toBeTruthy();
       expect(onSaved).not.toHaveBeenCalled();
       await page.screenshot({
         path: `../../../../output/first-launch-account-20261017/all-pages-connect-picker-${width}.png`,

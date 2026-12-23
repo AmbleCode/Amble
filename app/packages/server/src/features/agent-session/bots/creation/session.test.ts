@@ -4,8 +4,7 @@
  * Bot connections, or no prompt is sent.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -45,6 +44,7 @@ import { createWorkspaceRuntimeStore } from "../../../../server/workspace-runtim
 import type { BotsSessionServices } from "../session/index.js";
 import { createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsCreationStep } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const CAPABILITIES = {
   supportsStreaming: false,
@@ -70,8 +70,7 @@ const roots: string[] = [];
 const gitServices: WorkspaceGitServiceImpl[] = [];
 afterEach(async () => {
   for (const service of gitServices.splice(0)) await service.dispose();
-  for (const root of roots.splice(0))
-    rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function git(cwd: string, ...args: string[]): string {
@@ -100,7 +99,7 @@ async function fixture(
     git?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-bot-creation-"));
+  const root = createTempDirSync("amble-bot-creation-", { cleanup: "manual" });
   roots.push(root);
   const project = path.join(root, "project");
   mkdirSync(project, { recursive: true });

@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile, mkdir, readFile, rm, symlink, readdir } from "node:fs/promises";
+import { writeFile, mkdir, readFile, rm, symlink, readdir } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
@@ -13,6 +13,7 @@ import {
   type ReviewPreset,
   type ProjectReviewResult,
 } from "@getpaseo/protocol/project-review";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 const preset: ReviewPreset = {
   id: "review",
@@ -37,7 +38,7 @@ const execution: ProjectReviewExecution = {
   exitCode: null,
 };
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-review-"));
+  const root = await createTempDir("amble-review-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, ".lyre"));
   await writeFile(path.join(root, PROJECT_REVIEW_PATH), JSON.stringify(document));
@@ -126,7 +127,7 @@ afterEach(async () => {
       !path.basename(root).startsWith("amble-review-")
     )
       throw new Error("fixture cleanup scope");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("default remote base policy and references cannot be rewritten by the feature worktree", async () => {

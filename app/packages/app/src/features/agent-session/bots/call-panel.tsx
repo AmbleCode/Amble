@@ -16,16 +16,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-import {
-  ChevronDown,
-  ChevronUp,
-  Mic,
-  MicOff,
-  Phone,
-  PhoneOff,
-  Volume2,
-  VolumeX,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Mic from "lucide-react-native/icons/mic";
+import MicOff from "lucide-react-native/icons/mic-off";
+import Phone from "lucide-react-native/icons/phone";
+import PhoneOff from "lucide-react-native/icons/phone-off";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import VolumeX from "lucide-react-native/icons/volume-x";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";

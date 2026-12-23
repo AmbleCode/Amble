@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createProviderInstallationHost } from "./host.js";
 import { LEGACY_OPENCODE_INSTALL_RECIPE, PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each([
   PROVIDER_INSTALL_RECIPES.find((item) => item.id === "opencode")!,
@@ -11,7 +11,7 @@ test.each([
 ])(
   "pre-receipt OpenCode $package remains managed only with its exact locked identity and bin",
   async (recipe) => {
-    const destination = await mkdtemp(path.join(tmpdir(), "amble-opencode-recognition-"));
+    const destination = await createTempDir("amble-opencode-recognition-", { cleanup: "manual" });
     try {
       const tools = path.join(destination, "opencode-abcdef", ".lyre", "tools");
       const packageRoot = path.join(tools, "node_modules", recipe.package);
@@ -64,7 +64,7 @@ test.each([
       expect(probe).toHaveBeenCalledOnce();
       expect(config.patch).not.toHaveBeenCalled();
     } finally {
-      await rm(destination, { recursive: true, force: true });
+      await removeTempDir(destination);
     }
   },
 );

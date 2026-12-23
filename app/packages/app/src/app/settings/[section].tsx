@@ -8,7 +8,7 @@ import { isAmbleCloudAvailable } from "@/features/cloud/amble-cloud";
 import { useHosts } from "@/runtime/host-runtime";
 import { useLastWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { orderHostsLocalFirst, resolveActiveHostServerId } from "@/types/host-connection";
-import SettingsScreen from "@/screens/settings-screen";
+import { LazySettingsScreen } from "@/screens/lazy-settings-screen";
 import { StartupSplashScreen } from "@/screens/startup-splash-screen";
 import {
   buildSettingsHostSectionRoute,
@@ -132,5 +132,5 @@ export default function SettingsSectionRoute() {
   if (bootstrapState.storeReady === false)
     return <StartupSplashScreen bootstrapState={bootstrapState} />;
 
-  return <SettingsScreen view={view} openAddHostIntent={openAddHostIntent} />;
+  return <LazySettingsScreen view={view} openAddHostIntent={openAddHostIntent} />;
 }

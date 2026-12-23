@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -172,9 +173,7 @@ export function SkillSelectionSheet({
       <SettingsSection title={t("settings.host.skills.chooseList")} flush>
         <SettingsCard testID="skill-selection-list-card">
           {available.length === 0 ? (
-            <View style={settingsStyles.row}>
-              <Text style={settingsStyles.rowHint}>{t("settings.host.skills.chooseEmpty")}</Text>
-            </View>
+            <SettingsRow hint={t("settings.host.skills.chooseEmpty")} />
           ) : (
             available.map((name) => (
               <SkillRow

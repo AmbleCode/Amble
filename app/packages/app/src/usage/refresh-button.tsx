@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
-import { RotateCw } from "lucide-react-native";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
 import { withUnistyles } from "react-native-unistyles";
 import {
   mutedIconColorMapping,

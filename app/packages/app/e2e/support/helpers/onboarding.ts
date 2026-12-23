@@ -26,8 +26,8 @@ export async function openAppAsNewUser(
     endpoint: `127.0.0.1:${host.port}`,
     nowIso: new Date().toISOString(),
   });
-  await page.route(/:6767\b/, (route) => route.abort());
-  await page.routeWebSocket(/:6767\b/, async (webSocket) => {
+  await page.route(/:(6767|6777)\b/, (route) => route.abort());
+  await page.routeWebSocket(/:(6767|6777)\b/, async (webSocket) => {
     await webSocket.close({ code: 1008, reason: "Blocked developer daemon during e2e." });
   });
   await page.addInitScript(
@@ -176,7 +176,7 @@ export async function goToSetupStep(page: Page, label: string): Promise<void> {
 }
 
 export function paseoToolsSwitch(scope: Page | Locator): Locator {
-  return scope.getByRole("switch", { name: "Inject Amble tools", exact: true });
+  return scope.getByRole("switch", { name: "Enable tools", exact: true });
 }
 
 /** Whether the host gives its agents Amble tools, read from the host itself. */

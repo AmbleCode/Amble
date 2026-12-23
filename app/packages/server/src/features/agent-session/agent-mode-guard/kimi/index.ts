@@ -21,7 +21,7 @@ export class KimiACPAgentClient extends UpstreamKimiACPAgentClient {
 
   override async resumeSession(
     ...args: Parameters<UpstreamKimiACPAgentClient["resumeSession"]>
-  ): Promise<AgentSession> {
+  ): ReturnType<UpstreamKimiACPAgentClient["resumeSession"]> {
     return withConfirmedMode(await super.resumeSession(...args), this.modeLogger);
   }
 }

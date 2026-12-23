@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { access, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -18,6 +17,7 @@ import {
   type AgentMessageQueueStore,
   type EnqueueStoreInput,
 } from "../index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const openDatabases: DaemonDatabase[] = [];
 const temporaryHomes: string[] = [];
@@ -26,13 +26,11 @@ afterEach(async () => {
   for (const database of openDatabases.splice(0).toReversed()) {
     database.close();
   }
-  await Promise.all(
-    temporaryHomes.splice(0).map((home) => rm(home, { recursive: true, force: true })),
-  );
+  await Promise.all(temporaryHomes.splice(0).map((home) => removeTempDir(home)));
 });
 
 async function createTempHome(): Promise<string> {
-  const home = await mkdtemp(join(tmpdir(), "paseo-agent-queue-store-"));
+  const home = await createTempDir("paseo-agent-queue-store-", { cleanup: "manual" });
   temporaryHomes.push(home);
   return home;
 }

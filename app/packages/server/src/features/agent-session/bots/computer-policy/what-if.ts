@@ -17,6 +17,8 @@ export interface ComputerWhatIfInput {
   /** The text of the button or field, which is what the host classifies an action by. */
   label?: string;
   protectedPorts?: readonly number[];
+  /** ADR-0444: the kinds the Owner set to ask every time. */
+  askKinds?: readonly string[];
 }
 
 function hostOf(url: string): string | null {
@@ -70,7 +72,7 @@ export function explainComputerAction(input: ComputerWhatIfInput): BotComputerWh
   add("sign_in", gate.outcome === "handoff" ? "stops" : "passes");
   add("rules", rules.effect === "deny" ? "stops" : "passes", rules.ruleIndex);
   add("always_ask", gate.outcome === "ask" ? "asks" : "passes");
-  add("ask_first", policy.preview === true ? "asks" : "passes");
+  add("ask_first", policy.preview === true || input.askKinds?.includes(kind) ? "asks" : "passes");
 
   const stoppedBy = steps.find((entry) => entry.result === "stops")?.control;
   let verdict: BotComputerWhatIf["verdict"] = "runs";

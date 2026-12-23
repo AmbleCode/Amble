@@ -64,11 +64,6 @@ vi.mock("react-native-svg", async () => ({
   ...(await import("react-native-svg/lib/module/elements.web.js")),
   SvgXml: () => null,
 }));
-vi.mock("lucide-react-native", async () => ({
-  ...(await import("lucide-react")),
-  // lucide-react has no icon of this name.
-  Summary: () => null,
-}));
 vi.mock("@/components/rename-modal", () => ({ AdaptiveRenameModal: () => null }));
 vi.mock("@/contexts/toast-context", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -201,7 +196,12 @@ function PreviewAndSidebar({ host }: { host: HostProfile }) {
 }
 
 function previewSvg() {
-  return container.querySelector('[data-testid="host-appearance-preview"] svg');
+  // A glyph is a stub span that names its icon; an OS mark is a drawn svg.
+  return container.querySelector('[data-testid="host-appearance-preview"] :is(svg, [data-icon])');
+}
+
+function sidebarSvg() {
+  return container.querySelector('[data-testid="sidebar-example"] :is(svg, [data-icon])');
 }
 
 function withIcon(
@@ -254,7 +254,7 @@ test.each([1440, 390])(
     await menuItem("Laptop").click();
     await expect.element(iconButton("Laptop")).toBeVisible();
     expect(fixture.setIcon).toHaveBeenLastCalledWith("host", "laptop");
-    expect(previewSvg()?.classList.contains("lucide-laptop")).toBe(true);
+    expect(previewSvg()?.getAttribute("data-icon")).toBe("Laptop");
 
     await pick("Laptop", "macOS");
     await expect.element(iconButton("macOS")).toBeVisible();
@@ -307,9 +307,7 @@ test("choosing Auto again clears a chosen glyph and restores the system icon", a
   await expect.element(iconButton("Auto (Windows)")).toBeVisible();
   expect(fixture.setIcon).toHaveBeenLastCalledWith("host", null);
   expect(previewPath()).toMatch(WINDOWS_PATH);
-  expect(previewSvg()?.outerHTML).toBe(
-    container.querySelector('[data-testid="sidebar-example"] svg')?.outerHTML,
-  );
+  expect(previewSvg()?.outerHTML).toBe(sidebarSvg()?.outerHTML);
 });
 
 const uploadedDataUrl = readUploadedHostIcon(
@@ -389,16 +387,16 @@ test.each([
   const source = appearanceHost({ platform });
   await show(<PreviewAndSidebar host={source} />);
   await expect.element(iconButton(name ? `Auto (${name})` : "Auto")).toBeVisible();
-  const sidebarSvg = container.querySelector('[data-testid="sidebar-example"] svg');
+  const sidebarIcon = sidebarSvg();
   expect(previewSvg()).not.toBeNull();
-  expect(previewSvg()?.outerHTML).toBe(sidebarSvg?.outerHTML);
+  expect(previewSvg()?.outerHTML).toBe(sidebarIcon?.outerHTML);
   if (platform) {
     expect(previewSvg()?.querySelector("path")?.getAttribute("fill")).toBe(
       identityForeground("amber", "dark"),
     );
     expect(previewSvg()?.querySelector("rect")).toBeNull();
   } else {
-    expect(previewSvg()?.classList.contains("lucide-server")).toBe(true);
+    expect(previewSvg()?.getAttribute("data-icon")).toBe("Server");
   }
 });
 
@@ -407,7 +405,7 @@ test("Auto uses the detected machine kind only while the system is unknown", asy
   const source = appearanceHost({ platform: null });
   await show(<HostAppearanceSection host={source} />);
   await expect.element(iconButton("Auto (Laptop)")).toBeVisible();
-  expect(previewSvg()?.classList.contains("lucide-laptop")).toBe(true);
+  expect(previewSvg()?.getAttribute("data-icon")).toBe("Laptop");
 });
 
 function LiveHost() {
@@ -426,9 +424,7 @@ test("an OS mark chosen in the Icon menu overrides the reported OS everywhere", 
   await expect.element(iconButton("macOS")).toBeVisible();
   expect(fixture.setIcon).toHaveBeenCalledWith("host", "macos");
   expect(previewSvg()?.outerHTML).not.toBe(windowsMark);
-  expect(previewSvg()?.outerHTML).toBe(
-    container.querySelector('[data-testid="sidebar-example"] svg')?.outerHTML,
-  );
+  expect(previewSvg()?.outerHTML).toBe(sidebarSvg()?.outerHTML);
 });
 
 test("a failed save keeps the preview's OS icon and reports the error", async () => {
@@ -464,7 +460,7 @@ test("icon-only and hidden states keep the preview aligned with the sidebar", as
   );
   expect(badge?.textContent).toBe("");
   expect(badge?.getAttribute("aria-label")).toBe("Laptop");
-  expect(previewSvg()?.classList.contains("lucide-laptop")).toBe(true);
+  expect(previewSvg()?.getAttribute("data-icon")).toBe("Laptop");
   const hidden = appearanceHost({ appearance: { ...host.appearance, badgeDisplay: "hidden" } });
   await show(<PreviewAndSidebar host={hidden} />);
   expect(previewSvg()).toBeNull();

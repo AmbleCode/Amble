@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { AgentManager } from "./agent-manager.js";
+import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import { declareExternalMcpServers } from "../../features/mcp/mcp-servers/index.js";
 import type { AgentLaunchContext, AgentSession, AgentSessionConfig } from "./agent-sdk-types.js";
 
@@ -18,7 +19,7 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     isRemoteModelProvider: () => false,
     appendSystemPrompt: "",
     mcpBaseUrl: "http://localhost/_internal/mcp/agents",
-    mcpAuthToken: "fixture-token",
+    mcpTokenRegistry: new AgentMcpTokenRegistry(),
     mcpSocketPath: null,
     closeUnregisteredSession: vi.fn(async (session: AgentSession) => session.close()),
   });

@@ -1,5 +1,5 @@
 import { Image } from "react-native";
-import { SquareTerminal } from "lucide-react-native";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { useMemo } from "react";
 import { SvgIcon, useProviderIcon } from "@/components/provider-icons";
 import { GitHubIcon } from "@/components/icons/github-icon";

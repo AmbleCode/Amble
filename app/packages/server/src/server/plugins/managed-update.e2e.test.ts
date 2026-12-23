@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a plugin update that cannot save its source keeps the previous plugin running", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-managed-update-"));
+  const root = await createTempDir("paseo-managed-update-", { cleanup: "manual" });
   const repository = path.join(root, "repository");
   try {
     await mkdir(repository);
@@ -89,7 +89,7 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
           path.basename(path.dirname(installed.path)),
         ]);
       } finally {
-        await rm(config, { recursive: true, force: true });
+        await removeTempDir(config);
         await rename(backup, config);
       }
 
@@ -102,6 +102,6 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
       await daemon.close();
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

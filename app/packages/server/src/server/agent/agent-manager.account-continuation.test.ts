@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -21,6 +19,7 @@ import type {
   AgentRunOptions,
   AgentPersistenceHandle,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const capabilities = {
   supportsStreaming: true,
@@ -45,7 +44,7 @@ async function fixture(
     credentialPoolBridge?: ConstructorParameters<typeof AgentManager>[0]["credentialPoolBridge"];
   } = {},
 ) {
-  const cwd = mkdtempSync(join(tmpdir(), "amble-account-continuation-"));
+  const cwd = createTempDirSync("amble-account-continuation-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(cwd, "agents"), logger);
   const starts: { provider: string; prompt: AgentPromptInput; options?: AgentRunOptions }[] = [];
@@ -239,7 +238,7 @@ async function fixture(
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
     await storage.flush();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   });
   return {
     manager,

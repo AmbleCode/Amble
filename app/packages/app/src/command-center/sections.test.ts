@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { PlacedRow } from "@/search";
-import type { CommandCenterContribution } from "./contributions";
+import type { CommandCenterContribution, CommandCenterSublist } from "./contributions";
 import type {
   CommandCenterArchivedAgentResult,
   CommandCenterFileResult,
@@ -9,11 +9,13 @@ import type {
   CommandCenterShowAllResult,
   CommandCenterWorkspaceResult,
 } from "./results";
-import { COMMAND_CENTER_LIST_METRICS } from "./list-metrics";
+import { getCommandCenterListMetrics } from "./list-metrics";
 import { projectCommandCenterRows } from "./results";
 import { buildCommandCenterSections } from "./sections";
 import type { CommandCenterTab } from "./tabs";
 import { createWorkspaceRanker } from "./workspace-search";
+
+const metrics = getCommandCenterListMetrics(14, false);
 
 function workspace(
   id: string,
@@ -131,18 +133,24 @@ function listed(
   query: string,
   options: {
     showBackground?: boolean;
+    sublist?: CommandCenterSublist | null;
+    extraContributions?: readonly CommandCenterContribution[];
     extraWorkspaces?: readonly CommandCenterWorkspaceResult[];
     /** What the archive search placed. By default, Billing cleanup once something is typed. */
     archived?: readonly CommandCenterResult[];
     /** The archived workspaces Command Center took when the user opened it. */
     archivedPreview?: readonly CommandCenterWorkspaceResult[];
     archivedAgentsExpanded?: boolean;
+    /** Workspace IDs this device visited on `server`, most recent first. */
+    visitedIds?: readonly string[];
   } = {},
 ) {
   const sections = buildCommandCenterSections({
     tab,
+    sublist: options.sublist ?? null,
     query,
     rankWorkspaces: createWorkspaceRanker(),
+    visitOrder: (options.visitedIds ?? []).map((id) => ({ serverId: "server", workspaceId: id })),
     workspaces: options.extraWorkspaces ? [...workspaces, ...options.extraWorkspaces] : workspaces,
     archived: (options.archived ?? (query ? archived : [])).map(placed),
     archivedPreview: options.archivedPreview ?? [],
@@ -150,11 +158,13 @@ function listed(
     showAll: SHOW_ALL,
     showBackground: options.showBackground ?? false,
     currentWorkspaceId: "workspace:server:current",
-    contributions,
+    contributions: options.extraContributions
+      ? [...contributions, ...options.extraContributions]
+      : contributions,
     files: [file],
     titles: TITLES,
   });
-  return projectCommandCenterRows(sections, COMMAND_CENTER_LIST_METRICS.desktop).rows.map((row) =>
+  return projectCommandCenterRows(sections, metrics).rows.map((row) =>
     row.kind === "section" ? `# ${row.title ?? ""}` : row.key,
   );
 }
@@ -184,10 +194,10 @@ describe("command center tabs", () => {
     expect(listed("workspaces", "nightly")).toContain("workspace:server:nightly");
   });
 
-  it("All ranks every kind of result for a query, archived workspaces after active ones", () => {
+  it("All ranks actions and workspaces without mixing files in, archived workspaces after active ones", () => {
     const matches = listed("all", "i");
     expect(matches).toEqual(expect.arrayContaining(["Settings", "workspace:server:billing"]));
-    expect(matches).toContain("file:src/index.ts");
+    expect(matches).not.toContain("file:src/index.ts");
     const rows = listed("all", "ing");
     const workspaceRows = rows.filter((row) => row.startsWith("workspace:"));
     expect(workspaceRows.at(-1)).toBe("workspace:server:billing");
@@ -202,6 +212,21 @@ describe("command center tabs", () => {
       "workspace:server:onboarding",
       "workspace:server:docs",
       "workspace:server:search",
+    ]);
+  });
+
+  it("Workspaces lists visited workspaces first in visit order, then the rest by status recency", () => {
+    expect(
+      listed("workspaces", "", {
+        visitedIds: ["search", "payments"],
+      }),
+    ).toEqual([
+      "# Workspaces",
+      "workspace:server:search",
+      "workspace:server:payments",
+      "workspace:server:current",
+      "workspace:server:onboarding",
+      "workspace:server:docs",
     ]);
   });
 
@@ -224,16 +249,94 @@ describe("command center tabs", () => {
     ).toEqual([
       "# Workspaces",
       "workspace:server:billing-active",
-      "# Files",
-      "file:src/index.ts",
       "# Archived",
       "workspace:server:billing",
       "workspace:server:deep",
     ]);
   });
 
-  it("Files lists only files", () => {
-    expect(listed("files", "")).toEqual(["# Files", "file:src/index.ts"]);
+  it("Files sub-list lists only files with no redundant section title", () => {
+    expect(
+      listed("all", "", {
+        sublist: {
+          kind: "workspace-files",
+          id: "files",
+          title: "Search files",
+          placeholder: "Search files...",
+        },
+      }),
+    ).toEqual(["file:src/index.ts"]);
+  });
+
+  it("item sub-lists show only their own items and keep models out of top-level All search", () => {
+    const modelItems: CommandCenterContribution[] = [
+      {
+        id: "models:muse:muse-spark-open-background",
+        group: "models",
+        groupRank: 0,
+        rank: 0,
+        keywords: ["muse-spark-open-background"],
+        visibility: "always",
+        run: () => undefined,
+        presentation: {
+          kind: "choice",
+          path: ["Muse", "muse-spark-open-background"],
+          selected: false,
+        },
+      },
+      {
+        id: "models:claude:opus",
+        group: "models",
+        groupRank: 0,
+        rank: 1,
+        keywords: ["claude-opus"],
+        visibility: "always",
+        run: () => undefined,
+        presentation: {
+          kind: "choice",
+          path: ["Claude", "Opus"],
+          selected: true,
+        },
+      },
+    ];
+    const switchModel: CommandCenterContribution = {
+      id: "switch-model",
+      group: "agent",
+      groupRank: -0.5,
+      rank: 0,
+      keywords: ["model", "switch model"],
+      visibility: "always",
+      presentation: {
+        kind: "action",
+        title: "Switch model",
+        value: "muse-spark-open-background",
+        sectionTitle: "Agent",
+      },
+      sublist: {
+        kind: "items",
+        id: "models",
+        title: "Switch model",
+        placeholder: "Search models...",
+        items: modelItems,
+      },
+    };
+    const leanSpec = workspace("lean-spec", { title: "lean-spec" });
+
+    // Searching "spec" in All matches workspace 'lean-spec', never models or files.
+    expect(
+      listed("all", "spec", {
+        archived: [],
+        extraContributions: [switchModel],
+        extraWorkspaces: [leanSpec],
+      }),
+    ).toEqual(["# Workspaces", "workspace:server:lean-spec"]);
+
+    // Inside the Switch model sub-list, only models appear and filtering narrows them cleanly.
+    expect(listed("all", "", { sublist: switchModel.sublist })).toEqual([
+      "models:muse:muse-spark-open-background",
+      "models:claude:opus",
+    ]);
+    expect(listed("all", "opus", { sublist: switchModel.sublist })).toEqual(["models:claude:opus"]);
   });
 
   it("Actions lists every action, including those that otherwise wait for a query", () => {
@@ -314,6 +417,19 @@ describe("command center archived previews", () => {
     ]);
   });
 
+  it("All's Recent follows this device's visit order, then status recency, and leaves out the open workspace", () => {
+    const rows = listed("all", "", {
+      visitedIds: ["current", "search", "docs"],
+    });
+    expect(rows.slice(0, 5)).toEqual([
+      "# Recent workspaces",
+      "workspace:server:search",
+      "workspace:server:docs",
+      "workspace:server:payments",
+      "# workspace",
+    ]);
+  });
+
   it("a query lists what the search placed and no preview", () => {
     const rows = listed("all", "billing", { archivedPreview: archivedHead(9) });
     expect(rows).not.toContain("# Recently archived");
@@ -325,8 +441,10 @@ describe("command center archived previews", () => {
     const projected = projectCommandCenterRows(
       buildCommandCenterSections({
         tab: "all",
+        sublist: null,
         query: "",
         rankWorkspaces: createWorkspaceRanker(),
+        visitOrder: [],
         workspaces,
         archived: [],
         archivedPreview: archivedHead(9),
@@ -338,7 +456,7 @@ describe("command center archived previews", () => {
         files: [],
         titles: TITLES,
       }),
-      COMMAND_CENTER_LIST_METRICS.desktop,
+      metrics,
     );
     const height = (key: string) => projected.rows.find((row) => row.key === key)?.height;
     const top = (key: string) => projected.offsets[projected.rows.findIndex((r) => r.key === key)];
@@ -486,8 +604,10 @@ describe("command center archived tab", () => {
     const projected = projectCommandCenterRows(
       buildCommandCenterSections({
         tab: "archived",
+        sublist: null,
         query: "",
         rankWorkspaces: createWorkspaceRanker(),
+        visitOrder: [],
         workspaces: [],
         archived: [archivedAgent("a1", "Audit invoices"), ...archivedWorkspaces].map(placed),
         archivedPreview: [],
@@ -499,11 +619,11 @@ describe("command center archived tab", () => {
         files: [],
         titles: TITLES,
       }),
-      COMMAND_CENTER_LIST_METRICS.desktop,
+      metrics,
     );
     const agentRow = projected.rows.find((row) => row.key === "archived-agent:server:a1");
     const workspaceRow = projected.rows.find((row) => row.key === "workspace:server:export");
-    expect(agentRow?.height).toBe(COMMAND_CENTER_LIST_METRICS.desktop.twoLineRow);
-    expect(workspaceRow?.height).toBe(COMMAND_CENTER_LIST_METRICS.desktop.twoLineRow);
+    expect(agentRow?.height).toBe(metrics.twoLineRow);
+    expect(workspaceRow?.height).toBe(metrics.twoLineRow);
   });
 });

@@ -1,13 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
   copyFileSync,
   createWriteStream,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { createServer, request as httpRequest, type ServerResponse } from "node:http";
@@ -20,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeServerManager } from "./opencode/server-manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const MODEL = "openai/gpt-5.4";
 const NORMAL_SENTINEL = "PASEO_NORMAL_RECOVERY_SENTINEL_7F31";
@@ -141,7 +141,7 @@ describe.sequential("OpenCode real event recovery", () => {
 });
 
 async function createRealHarness() {
-  const artifactDir = mkdtempSync(path.join(os.tmpdir(), "paseo-opencode-recovery-"));
+  const artifactDir = createTempDirSync("paseo-opencode-recovery-", { cleanup: "manual" });
   const runtime = createDisposableRuntime();
   const { runtimeDir, home, paseoHome, xdgConfig, xdgData, xdgCache, xdgState, workspace } =
     runtime;
@@ -273,7 +273,7 @@ async function createRealHarness() {
             ),
           );
         } finally {
-          rmSync(runtimeDir, { recursive: true, force: true });
+          removeTempDirSync(runtimeDir);
         }
         const credentialScan = scanRetainedArtifacts(artifactDir);
         writeFileSync(
@@ -286,7 +286,7 @@ async function createRealHarness() {
   } catch (error) {
     await setupManager?.shutdown().catch(() => undefined);
     await setupProxy?.close().catch(() => undefined);
-    rmSync(runtimeDir, { recursive: true, force: true });
+    removeTempDirSync(runtimeDir);
     throw error;
   }
 }
@@ -297,7 +297,7 @@ function createDisposableRuntime(
 ) {
   let runtimeDir: string | null = null;
   try {
-    runtimeDir = mkdtempSync(path.join(os.tmpdir(), "paseo-opencode-runtime-"));
+    runtimeDir = createTempDirSync("paseo-opencode-runtime-", { cleanup: "manual" });
     onCreate?.(runtimeDir);
     const home = path.join(runtimeDir, "home");
     const paseoHome = path.join(runtimeDir, "paseo-home");
@@ -318,7 +318,7 @@ function createDisposableRuntime(
     return { runtimeDir, home, paseoHome, xdgConfig, xdgData, xdgCache, xdgState, workspace };
   } catch (error) {
     if (runtimeDir) {
-      rmSync(runtimeDir, { recursive: true, force: true });
+      removeTempDirSync(runtimeDir);
     }
     throw error;
   }

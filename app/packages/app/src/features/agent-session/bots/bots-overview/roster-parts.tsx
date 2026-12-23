@@ -1,7 +1,9 @@
 import { useCallback, useContext, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { MoreHorizontal, TriangleAlert, OctagonAlert } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import OctagonAlert from "lucide-react-native/icons/octagon-alert";
 import { useBotsStrings, type BotsT } from "../kit/strings";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import {

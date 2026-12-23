@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProviderPoolRequestSchema } from "@getpaseo/protocol/credential-pool";
@@ -8,12 +7,13 @@ import type { FetchLike, GetLike } from "./oauth.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
 import { CredentialPoolSessionPort } from "./session-port.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-service-"));
+  dir = createTempDirSync("pool-service-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function reply(status: number, body: unknown) {
   return { status, headers: { get: () => null }, text: async () => JSON.stringify(body) };
@@ -540,5 +540,72 @@ describe("one account across the pool and the saved connection lists (ADR-0341)"
     expect(runtime.health("direct-key-a")).toBe("cooling");
     expect(runtime.health("unheld")).toBeUndefined();
     await expect(runtime.refresh("direct-key-a")).resolves.toBe(false);
+  });
+});
+
+// Cases adapted from Hermes Agent tests/hermes_cli/test_provider_auth_health.py (MIT, Copyright
+// (c) 2025 Nous Research) at 7c55a190c: a sign-in that stops working is announced once, a
+// working one is not news, and it is announced again after it recovers. Label: hermes-conduit.
+describe("sign-in health announcements (hermes-conduit)", () => {
+  async function signedIn() {
+    const context = setup([
+      reply(200, { access_token: "tok", refresh_token: "rt", expires_in: 3600 }),
+    ]);
+    const started = await context.call({ operation: "login-start", provider: "anthropic" });
+    const state = new URL(started.login!.url).searchParams.get("state");
+    const done = await context.call({
+      operation: "login-finish",
+      flowId: started.login!.flowId,
+      code: `abc#${state}`,
+      label: "Me",
+    });
+    return { ...context, entry: done.entries[0]! };
+  }
+
+  it("announces a dead sign-in once and a recovered one once, never a healthy first sight", async () => {
+    const { runtime, entry } = await signedIn();
+    const seen: Array<{ status: string; entryId: string; reason?: string }> = [];
+    runtime.onAuthHealth((change) => seen.push(change));
+    runtime.announceAuthHealth();
+    expect(seen).toEqual([]);
+    runtime.pool.markFailure({
+      provider: entry.provider,
+      id: entry.id,
+      bench: { status: "dead", reason: "terminal-authentication" },
+    } as never);
+    runtime.announceAuthHealth();
+    runtime.announceAuthHealth();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ status: "stale", entryId: entry.id });
+    expect(JSON.stringify(seen)).not.toContain("tok");
+    runtime.pool.resetStatus(entry.provider, entry.id);
+    runtime.announceAuthHealth();
+    expect(seen.map((change) => change.status)).toEqual(["stale", "healthy"]);
+  });
+
+  it("pushes to a session that may manage the pool, and stops after dispose", async () => {
+    const { runtime, entry, call, providers } = await signedIn();
+    void call;
+    void providers;
+    const emitted: unknown[] = [];
+    const port = new CredentialPoolSessionPort({
+      service: new CredentialPoolService({ runtime, hermesHome: path.join(dir, "hermes") }),
+      emit: (message) => emitted.push(message),
+      allowed: () => true,
+    });
+    runtime.announceAuthHealth();
+    runtime.pool.markFailure({
+      provider: entry.provider,
+      id: entry.id,
+      bench: { status: "dead", reason: "terminal-authentication" },
+    } as never);
+    runtime.announceAuthHealth();
+    expect(emitted).toMatchObject([
+      { type: "provider.auth.changed", payload: { status: "stale" } },
+    ]);
+    port.dispose();
+    runtime.pool.resetStatus(entry.provider, entry.id);
+    runtime.announceAuthHealth();
+    expect(emitted).toHaveLength(1);
   });
 });

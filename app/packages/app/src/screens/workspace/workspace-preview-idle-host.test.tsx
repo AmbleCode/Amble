@@ -9,6 +9,7 @@ import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layo
 import { useBrowserStore } from "@/desktop/browser/store";
 import { setPanelInstanceAttributes } from "@/panels/panel-instance-attributes";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
+import { workspaceRef } from "@/workspace/ref";
 import {
   PREVIEW_IDLE_TIMEOUT_MS,
   PREVIEW_RELAY_IDLE_TIMEOUT_MS,
@@ -172,7 +173,7 @@ it("closes background workspaces without needing a mounted panel", () => {
 
 it("keeps unsaved artifact edits and closes them only after they are saved", () => {
   add(tab("artifact", { kind: "file", path: "report.csv" }));
-  const identity = { serverId: "host", workspaceId: "workspace", tabId: "artifact" };
+  const identity = { workspace: workspaceRef("host", "workspace"), tabId: "artifact" };
   setPanelInstanceAttributes(identity, { modified: true });
   render(
     <WorkspacePreviewIdleHost>

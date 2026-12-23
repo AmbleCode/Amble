@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { RefObject } from "react";
 import type { KeyboardInputEvent } from "./overlays";
+export type ResolvedOverlayRegistration = OverlayRegistration & { manageFocus: boolean };
 export interface OverlayRegistration {
   active: boolean;
   layer: number;
@@ -15,6 +16,11 @@ export interface OverlayRegistration {
    * to whatever had focus when the overlay opened.
    */
   restoreFocusRef?: RefObject<unknown>;
+  /**
+   * Defaults to true: the overlay takes focus, traps it and covers the app's action scopes. Pass
+   * false for a registration that only claims keys while the user stays on the screen beneath,
+   * such as a hover card or select mode.
+   */
   manageFocus?: boolean;
   /**
    * Where focus lands when an overlay that manages focus opens. Defaults to `first-control`.
@@ -24,4 +30,6 @@ export interface OverlayRegistration {
   initialFocus?: "first-control" | "container";
   /** Read live DOM readiness before initial focus or an outside-focus redirect. Web only. */
   isFocusReady?: (scope: HTMLElement) => boolean;
+  /** The action scope name the overlay covers the app with, such as `paseo/dialog`. */
+  name?: string;
 }

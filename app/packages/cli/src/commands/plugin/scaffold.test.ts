@@ -5,9 +5,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkPluginDirectory } from "@getpaseo/server/plugin-authoring";
 import { PLUGIN_TEMPLATES } from "./templates.js";
+import { createPluginCommand } from "./index.js";
 import { scaffoldPluginDirectory } from "./scaffold.js";
 import { resolveCliVersion } from "../../version.js";
 
@@ -83,7 +84,7 @@ describe("plugin scaffold", () => {
 
   it(
     "creates a standalone split-runtime project that typechecks",
-    { timeout: 15_000 },
+    { timeout: 60_000 },
     async () => {
       const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
       directories.push(parent);
@@ -96,8 +97,19 @@ describe("plugin scaffold", () => {
         compilerOptions: { lib: string[]; types: string[] };
       };
       expect(config.compilerOptions.lib).toEqual(["ES2023"]);
-      expect(config.compilerOptions.types).toEqual(["react"]);
+      expect(config.compilerOptions.types).toEqual(["react", "node"]);
+      await writeFile(
+        path.join(directory, "server", "node-builtins.ts"),
+        `import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+export async function hashFile(filePath: string) {
+  return createHash("sha256").update(await readFile(filePath)).digest("hex");
+}
+`,
+      );
       await expect(typecheckPlugin(directory)).resolves.toBeUndefined();
+      expect(await readFile(path.join(directory, ".gitignore"), "utf8")).toBe("node_modules/\n");
       const cliPackageJson = JSON.parse(
         await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
       ) as { version: string };
@@ -132,6 +144,7 @@ describe("plugin scaffold", () => {
         devDependencies: {
           "@amble/plugin": cliPackageJson.version,
           "@tanstack/react-query": "^5.90.11",
+          "@types/node": "^20.9.0",
           "@types/react": "~19.2.0",
           react: "19.1.0",
           "react-native": "0.81.5",
@@ -367,7 +380,7 @@ export default function contribute(client: PluginClientContext) {
       const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
       directories.push(parent);
       const directory = path.join(parent, "recipe-plugin");
-      await scaffoldPluginDirectory(directory, undefined, template);
+      await scaffoldPluginDirectory(directory, { template });
       await typecheckPlugin(directory);
       expect((await checkPluginDirectory(directory, resolveCliVersion())).status).toBe(
         "static-check-passed",
@@ -386,9 +399,9 @@ export default function contribute(client: PluginClientContext) {
     const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "unknown");
-    await expect(scaffoldPluginDirectory(directory, undefined, "unknown" as never)).rejects.toThrow(
-      "Unknown plugin template",
-    );
+    await expect(
+      scaffoldPluginDirectory(directory, { template: "unknown" as never }),
+    ).rejects.toThrow("Unknown plugin template");
     await expect(readdir(directory)).rejects.toThrow();
   });
 
@@ -397,9 +410,108 @@ export default function contribute(client: PluginClientContext) {
     directories.push(directory);
     await writeFile(path.join(directory, "notes.txt"), "keep me");
 
-    await expect(scaffoldPluginDirectory(directory, "hello-plugin")).rejects.toThrow(
+    await expect(scaffoldPluginDirectory(directory, { id: "hello-plugin" })).rejects.toThrow(
       "Plugin directory must be empty",
     );
     expect(await readFile(path.join(directory, "notes.txt"), "utf8")).toBe("keep me");
+  });
+
+  it(
+    "creates a server-only project without client or React files and typechecks standalone",
+    { timeout: 60_000 },
+    async () => {
+      const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
+      directories.push(parent);
+      const directory = path.join(parent, "server-plugin");
+
+      await scaffoldPluginDirectory(directory, { serverOnly: true });
+
+      const entries = await readdir(directory);
+      expect(entries.sort()).toEqual([
+        ".gitignore",
+        "OVERVIEW.md",
+        "index.server.ts",
+        "package.json",
+        "amble-plugin.json",
+        "server",
+        "tsconfig.json",
+      ]);
+
+      const config = JSON.parse(await readFile(path.join(directory, "tsconfig.json"), "utf8")) as {
+        compilerOptions: { lib: string[]; types: string[]; jsx?: string };
+        include: string[];
+      };
+      expect(config.compilerOptions.lib).toEqual(["ES2023"]);
+      expect(config.compilerOptions.types).toEqual(["node"]);
+      expect(config.compilerOptions.jsx).toBeUndefined();
+      expect(config.include).toEqual(["**/*.ts"]);
+
+      const cliPackageJson = JSON.parse(
+        await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
+      ) as { version: string };
+      expect(JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"))).toEqual({
+        name: "server-plugin",
+        private: true,
+        version: "0.0.0",
+        files: [
+          "amble-plugin.json",
+          "OVERVIEW.md",
+          "OVERVIEW.*.md",
+          "index.server.ts",
+          "index.server.tsx",
+          "server/",
+        ],
+        scripts: { typecheck: "tsc --noEmit" },
+        devDependencies: {
+          "@amble/plugin": cliPackageJson.version,
+          "@types/node": "^20.9.0",
+          typescript: "^5.9.3",
+          zod: "^4.4.3",
+        },
+      });
+      expect(await readFile(path.join(directory, ".gitignore"), "utf8")).toBe("node_modules/\n");
+
+      const serverEntry = await readFile(path.join(directory, "index.server.ts"), "utf8");
+      expect(serverEntry).not.toContain("shared/");
+      await expect(typecheckPlugin(directory)).resolves.toBeUndefined();
+
+      await writeFile(
+        path.join(directory, "server", "node-builtins.ts"),
+        `import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+export async function hashFile(filePath: string) {
+  return createHash("sha256").update(await readFile(filePath)).digest("hex");
+}
+`,
+      );
+      await expect(typecheckPlugin(directory)).resolves.toBeUndefined();
+    },
+  );
+
+  it("parses --server-only on amble plugin init", async () => {
+    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    directories.push(parent);
+    const directory = path.join(parent, "cli-server-plugin");
+    const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    try {
+      await createPluginCommand().parseAsync(
+        ["init", directory, "--server-only", "--id", "custom-server-plugin", "--json"],
+        { from: "user" },
+      );
+    } finally {
+      stdout.mockRestore();
+    }
+
+    const entries = await readdir(directory);
+    expect(entries).not.toContain("index.client.tsx");
+    expect(entries).not.toContain("client");
+    expect(entries).not.toContain("shared");
+    expect(entries).toContain("index.server.ts");
+    const manifest = JSON.parse(
+      await readFile(path.join(directory, "amble-plugin.json"), "utf8"),
+    ) as { id: string };
+    expect(manifest.id).toBe("custom-server-plugin");
   });
 });

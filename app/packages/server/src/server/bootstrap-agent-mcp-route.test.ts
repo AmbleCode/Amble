@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { mkdtemp, rm } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 import { hashDaemonPassword } from "./auth.js";
@@ -15,6 +14,7 @@ import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { readLocalCredential } from "./local-credential.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
 import { createAgentMcpSocketConfig } from "../features/agent-tools/agent-mcp-transport/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 // These tests drive the real `/_internal/mcp/agents` route mounted by createPaseoDaemon, not auth.ts alone.
 const PASSWORD = "route-test-password";
@@ -53,21 +53,19 @@ async function createAgent(title: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  tempCwd = await mkdtemp(path.join(os.tmpdir(), "mcp-route-cwd-"));
+  tempCwd = await createTempDir("mcp-route-cwd-", { cleanup: "manual" });
   daemon = await createTestPaseoDaemon({
     agentClients: createTestAgentClients(),
     auth: { password: hashDaemonPassword(PASSWORD) },
   });
-  const token = daemon.daemon.agentManager.getMcpAuthToken();
-  if (!token) throw new Error("test daemon exposes no MCP capability root");
-  rootToken = token;
+  rootToken = daemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
   agentA = await createAgent("route agent A");
   agentB = await createAgent("route agent B");
 }, 30_000);
 
 afterAll(async () => {
   await daemon?.close();
-  await rm(tempCwd, { recursive: true, force: true });
+  await removeTempDir(tempCwd);
 });
 
 describe("/_internal/mcp/agents scoped capability (real route)", () => {
@@ -188,7 +186,7 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
       process.platform === "win32"
         ? `\\\\.\\pipe\\paseo-mcp-route-${randomUUID()}`
         : path.join(os.tmpdir(), `paseo-mcp-route-${randomUUID()}.sock`);
-    socketHome = await mkdtemp(path.join(os.tmpdir(), "mcp-route-socket-home-"));
+    socketHome = await createTempDir("mcp-route-socket-home-", { cleanup: "manual" });
     const started = await createPaseoDaemon(
       {
         listen: process.platform === "win32" ? `pipe://${socketPath}` : `unix://${socketPath}`,
@@ -211,7 +209,7 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
       daemon: started,
       close: async () => void (await started.stop().catch(() => undefined)),
     };
-    socketRoot = socketDaemon.daemon.agentManager.getMcpAuthToken() ?? "";
+    socketRoot = socketDaemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
     const snapshot = await socketDaemon.daemon.agentManager.createAgent(
       { provider: "claude", cwd: tempCwd, title: "socket agent", modeId: "bypassPermissions" },
       undefined,
@@ -223,7 +221,7 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
   afterAll(async () => {
     await socketDaemon?.close();
     await socketDaemon?.daemon.agentManager.flush().catch(() => undefined);
-    if (socketHome) await rm(socketHome, { recursive: true, force: true });
+    if (socketHome) await removeTempDir(socketHome);
   });
 
   function rawPost(authorization: string, agentId: string): Promise<number> {

@@ -1,20 +1,20 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { HomeMigrationError, migrateHome, type HomeMigrationReport } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 async function fixture(): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-home-migration-"));
+  const root = await createTempDir("amble-home-migration-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function writeJson(filePath: string, value: unknown): Promise<void> {

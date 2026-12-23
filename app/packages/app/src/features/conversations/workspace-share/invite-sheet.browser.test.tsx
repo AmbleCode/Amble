@@ -32,7 +32,6 @@ vi.mock("react-native-svg", async (importOriginal) => {
 });
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));

@@ -1,9 +1,9 @@
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BotHandoffRuleService } from "./service.js";
 import { FileBotHandoffRuleStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 let directory: string;
 let service: BotHandoffRuleService;
@@ -15,11 +15,11 @@ const set = (mode: string, botIds: string[] = []) => ({
 });
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), "handoff-rules-"));
+  directory = await createTempDir("handoff-rules-", { cleanup: "manual" });
   service = new BotHandoffRuleService(new FileBotHandoffRuleStore(directory));
 });
 afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 describe("BotHandoffRuleService", () => {

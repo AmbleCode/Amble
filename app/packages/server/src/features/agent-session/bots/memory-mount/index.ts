@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   AgentMemorySessions,
-  fenceMemoryContext,
   registerAgentMemoryToolsInScope,
   type AgentMemoryToolPort,
 } from "../../../agent-tools/agent-memory/index.js";
@@ -58,12 +57,6 @@ export interface ChordsMemoryMountDeps {
   /** Advisory scanner. None is currently provided, so scans report as unavailable. */
   scanner?: MemoryScanner;
   /**
-   * Reference text of the owner's shared person-level facts (the person-memory store). Only the
-   * host-side start-of-conversation path reads it: no agent tool and no agent access reaches the
-   * user scope. Empty when there is nothing to share, and on any refusal.
-   */
-  personFactsText?(authorize: () => Promise<boolean>): Promise<string>;
-  /**
    * Provider delivery of the prepared snapshot. Absent or `unsupported` is reported as such; it is
    * never reported as delivered. The text is reference data, never an instruction.
    */
@@ -113,7 +106,7 @@ const UNMOUNTED_TOOLS = new Set(["search_past_conversations"]);
  * construction. `dispose()` retires every snapshot; the host calls it at teardown.
  * User-profile memory is never reachable by an agent: project access does not grant an owner's
  * personal profile and the agent tools resolve the project scope only. The owner's shared
- * person-level facts reach a Bot only as host-delivered text in `prepareScopeSnapshotText`.
+ * person-level facts are added by the daemon when a Bot chat's session opens, not here.
  */
 export function createChordsMemoryMount(deps: ChordsMemoryMountDeps) {
   if (!deps.projectMemory) return undefined;
@@ -302,17 +295,7 @@ export function createChordsMemoryMount(deps: ChordsMemoryMountDeps) {
       authorize: () => Promise<boolean>,
     ): Promise<string> {
       if (disposed) return "";
-      const own = await botOwnText(binding, authorize);
-      let person = "";
-      try {
-        person = fenceMemoryContext(
-          (await deps.personFactsText?.(async () => !disposed && (await authorize()))) ?? "",
-        );
-      } catch {
-        person = "";
-      }
-      // The Bot's own memory first, then what the owner shares with all of their Bots.
-      return [own, person].filter(Boolean).join("\n\n");
+      return botOwnText(binding, authorize);
     },
     /** Owner-side access for the review RPC; never built from agent input. */
     ownerAccess(binding: ChordsMemoryBotBinding, authorize: () => Promise<boolean>): MemoryAccess {

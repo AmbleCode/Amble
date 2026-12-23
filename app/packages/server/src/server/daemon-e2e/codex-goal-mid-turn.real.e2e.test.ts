@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { resolveBinaryVersion } from "../agent/providers/diagnostic-utils.js";
@@ -12,9 +10,10 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-codex-goal-"));
+  return createTempDirSync("daemon-codex-goal-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -155,7 +154,7 @@ describe("daemon E2E (real codex) - /goal command", () => {
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 
@@ -232,7 +231,7 @@ describe("daemon E2E (real codex) - /goal command", () => {
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 360_000);
 
@@ -275,7 +274,7 @@ describe("daemon E2E (real codex) - /goal command", () => {
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 240_000);
 });

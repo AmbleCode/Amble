@@ -1,6 +1,6 @@
 // One shared screen as the frame shows it: its place on the stack, and the header its
 // `Stack.Screen` options describe, drawn with Amble's header pieces on every platform.
-import { ArrowLeft } from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useBotsStrings } from "../../strings";
 import { View } from "react-native";

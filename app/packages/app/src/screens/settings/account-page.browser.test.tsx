@@ -120,7 +120,6 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 const desktop = vi.hoisted(() => ({
   opener: null as { openUrl: (url: string) => Promise<void> } | null,
 }));

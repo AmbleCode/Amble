@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -12,6 +11,7 @@ import { SessionAuthorization } from "../../authorization/index.js";
 import type { SessionInboundMessage } from "../../messages.js";
 import { SessionDelivery } from "../owned-subscriptions/index.js";
 import { createChannelAgentSessionHandler } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const config: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",
@@ -41,7 +41,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
 });
 async function fixture() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-channel-management-"));
+  const directory = createTempDirSync("amble-channel-management-", { cleanup: "manual" });
   let allowed = true;
   const emit = vi.fn();
   const delivery = new SessionDelivery(emit);
@@ -96,7 +96,7 @@ async function fixture() {
   cleanups.push(async () => {
     await service.dispose();
     await delivery.close();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   await service.start();
   await configure();

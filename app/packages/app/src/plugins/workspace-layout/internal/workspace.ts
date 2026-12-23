@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PluginWorkspaceUnavailableError } from "@getpaseo/plugin/client";
 import { getFocusedWorkspaceSelection } from "@/navigation/workspace-route-navigation";
 import { selectWorkspace } from "@/stores/session-store-hooks/selectors";
@@ -11,14 +12,12 @@ import {
   type SheetTab,
   type WorkspaceLayout,
 } from "@/stores/workspace-layout-store";
-import { buildWorkspaceTabPersistenceKey, type WorkspaceTab } from "@/workspace-tabs/model";
+import type { WorkspaceTab } from "@/workspace-tabs/model";
 import type { AppOverlays } from "@/workspace-tabs/navigation";
+import { parseWorkspaceRef, type WorkspaceRef } from "@/workspace/ref";
 
 /** A workspace this client knows, ready to be read and arranged. */
-export interface Workspace {
-  serverId: string;
-  workspaceId: string;
-  key: string;
+export interface Workspace extends WorkspaceRef {
   directory: string | null;
 }
 
@@ -27,12 +26,12 @@ export function findWorkspace(serverId: string, workspaceId: string): Workspace 
   if (!useWorkspaceLayoutStore.persist.hasHydrated()) return null;
   const descriptor = selectWorkspace(useSessionStore.getState(), serverId, workspaceId);
   if (!descriptor) return null;
-  const key = buildWorkspaceTabPersistenceKey({ serverId, workspaceId: descriptor.id });
-  if (!key) return null;
+  const ref = parseWorkspaceRef({ serverId, workspaceId: descriptor.id });
+  if (!ref) return null;
   return {
-    serverId,
-    workspaceId: descriptor.id,
-    key,
+    serverId: ref.serverId,
+    workspaceId: ref.workspaceId,
+    key: ref.key,
     directory: descriptor.workspaceDirectory || null,
   };
 }

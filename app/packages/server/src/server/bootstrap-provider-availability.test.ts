@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
 import { ensureAgentLoaded } from "./agent/agent-loading.js";
 import type { PaseoDaemonConfig } from "./bootstrap.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const originalEnv = {
   PATH: process.env.PATH,
@@ -19,17 +19,13 @@ describe("bootstrap provider availability", () => {
   afterEach(async () => {
     process.env.PATH = originalEnv.PATH;
     process.env.PATHEXT = originalEnv.PATHEXT;
-    await Promise.all(
-      tempRoots
-        .splice(0)
-        .map((root) => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })),
-    );
+    await Promise.all(tempRoots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("loads a persisted Codex record without spawning a missing Codex binary", async () => {
     const { createPaseoDaemon } = await import("./bootstrap.js");
     const { BuiltinPluginLoader } = await import("./plugins/builtin/index.js");
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-bootstrap-provider-"));
+    const root = await createTempDir("paseo-bootstrap-provider-", { cleanup: "manual" });
     tempRoots.push(root);
     const gitPath = execFileSync(process.platform === "win32" ? "where" : "which", ["git"], {
       encoding: "utf8",
@@ -39,12 +35,10 @@ describe("bootstrap provider availability", () => {
     process.env.PATH = path.dirname(gitPath);
     expect(execFileSync("git", ["--version"], { encoding: "utf8" })).toMatch(/git version/i);
     const paseoHome = path.join(root, ".paseo");
-    const staticDir = path.join(root, "static");
     const agentStoragePath = path.join(paseoHome, "agents");
     const now = new Date("2026-04-16T00:00:00.000Z").toISOString();
     const agentId = "11111111-1111-4111-8111-111111111111";
     await mkdir(agentStoragePath, { recursive: true });
-    await mkdir(staticDir, { recursive: true });
     await writeFile(
       path.join(agentStoragePath, `${agentId}.json`),
       JSON.stringify({
@@ -76,7 +70,6 @@ describe("bootstrap provider availability", () => {
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
-      staticDir,
       mcpDebug: false,
       agentClients: {},
       agentStoragePath,

@@ -1,17 +1,18 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readGitFileContents } from "@server/utils/git-file-contents.js";
 import { runGitCommand, runGitCommandBytes } from "@server/utils/run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 let cwd: string;
 beforeEach(() => {
-  cwd = mkdtempSync(join(tmpdir(), "git-contents-"));
+  cwd = createTempDirSync("git-contents-", { cleanup: "manual" });
   execFileSync("git", ["init", "-q"], { cwd });
 });
-afterEach(() => rmSync(cwd, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(cwd));
 
 test("batch byte framing survives Unicode, invalid UTF-8, and missing objects", async () => {
   const text = Buffer.concat([Buffer.from("中文👩‍💻\n"), Buffer.from([0xff]), Buffer.from("\n")]);

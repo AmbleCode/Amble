@@ -7,6 +7,7 @@ import { readSideChatSourceAgentId } from "@/features/conversations/side-chat/mo
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { resolveAgentLabel } from "@/panels/tab-labels";
 import { useSessionStore, selectAgentTurnPresentation, type Agent } from "@/stores/session-store";
+import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
 import { deriveSidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 export { resolveAgentLabel };
@@ -29,6 +30,7 @@ function projectAgentDescriptorFields(agent: Agent | null, isTurnActive: boolean
       title: null,
       status: null,
       backgroundWork: undefined,
+      waitingOn: undefined,
       pendingPermissionCount: 0,
       requiresAttention: false,
       attentionReason: null,
@@ -41,6 +43,7 @@ function projectAgentDescriptorFields(agent: Agent | null, isTurnActive: boolean
     title: agent.title ?? null,
     status: agent.status ?? null,
     backgroundWork: agent.backgroundWork,
+    waitingOn: agent.waitingOn,
     pendingPermissionCount: agent.pendingPermissions.length,
     requiresAttention: agent.requiresAttention ?? false,
     attentionReason: agent.attentionReason ?? null,
@@ -69,11 +72,22 @@ export function useAgentDescriptor(
   return buildAgentDescriptor({ ...descriptorState, icon });
 }
 
+/**
+ * What a waiting agent waits on. It counts its own running background work plus the agents it
+ * awaits, so with none of the first running, it is waiting on agents.
+ */
+function describeWaiting(backgroundWork: Agent["backgroundWork"]): string {
+  return countedBackgroundWork(backgroundWork) > 0
+    ? i18n.t("message.backgroundWork.running")
+    : i18n.t("message.waitingOnAgents");
+}
+
 export function buildAgentDescriptor(input: {
   provider: Agent["provider"];
   title: string | null;
   status: Agent["status"] | null;
   backgroundWork?: Agent["backgroundWork"];
+  waitingOn?: Agent["waitingOn"];
   pendingPermissionCount: number;
   requiresAttention: boolean;
   attentionReason: Agent["attentionReason"];
@@ -89,6 +103,7 @@ export function buildAgentDescriptor(input: {
     ? deriveSidebarStateBucket({
         status: input.isTurnActive ? "running" : input.status,
         backgroundWork: input.backgroundWork,
+        waitingOn: input.waitingOn,
         pendingPermissionCount: input.pendingPermissionCount,
         requiresAttention: input.requiresAttention,
         attentionReason: input.attentionReason,
@@ -98,8 +113,8 @@ export function buildAgentDescriptor(input: {
   return {
     label,
     subtitle:
-      statusBucket === "running" && !input.isTurnActive && input.status !== "running"
-        ? i18n.t("message.backgroundWork.running")
+      statusBucket === "waiting"
+        ? describeWaiting(input.backgroundWork)
         : (sideChatLabel ?? `${formatProviderLabel(provider)} agent`),
     tooltip: resolvedLabel ?? sideChatLabel ?? `${formatProviderLabel(provider)} agent`,
     titleState: resolvedLabel || sideChatLabel ? "ready" : "loading",

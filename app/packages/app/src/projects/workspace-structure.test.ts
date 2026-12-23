@@ -2,7 +2,18 @@
 import { describe, expect, test } from "vitest";
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
 import { CHAT_PROJECT_VIEW_KEY } from "./chat-project";
-import { buildWorkspaceStructureProjects, createProjectViewKey } from "./workspace-structure";
+import {
+  buildWorkspaceStructure,
+  createProjectViewKey,
+  type WorkspaceSort,
+} from "./workspace-structure";
+
+function buildWorkspaceStructureProjects(input: {
+  sessions: Parameters<typeof buildWorkspaceStructure>[0]["sessions"];
+  workspaceSort?: WorkspaceSort;
+}) {
+  return buildWorkspaceStructure(input).projects;
+}
 
 function project(input: {
   id: string;
@@ -20,17 +31,17 @@ function project(input: {
   };
 }
 
-function workspace(id: string, projectId: string, root: string): WorkspaceDescriptor {
+function workspace(id: string, projectId: string | null, root: string): WorkspaceDescriptor {
   return {
     createdAt: null,
     lastUserMessageAt: null,
     id,
     projectId,
-    projectDisplayName: "acme/app",
+    projectDisplayName: projectId === null ? null : "acme/app",
     projectCustomName: null,
-    projectRootPath: root,
+    projectRootPath: projectId === null ? null : root,
     workspaceDirectory: root,
-    projectKind: "git",
+    projectKind: projectId === null ? null : "git",
     workspaceKind: "local_checkout",
     name: "main",
     status: "done",
@@ -371,4 +382,53 @@ test("orders Chats from every computer together by last prompt instead of by com
 
   expect(result).toHaveLength(1);
   expect(result[0]?.workspaceKeys).toEqual(["host-a:newest", "host-b:middle", "host-a:older"]);
+});
+
+describe("workspaces with no project", () => {
+  test("collect into one list across hosts and never become a project", () => {
+    const sessions = [
+      {
+        serverId: "host-a",
+        projects: [project({ id: "p", key: "p", root: "/p" })],
+        workspaces: [
+          { ...workspace("owned", "p", "/p"), name: "owned" },
+          { ...workspace("scratch-b", null, "/home/a/.paseo/workspaces/b"), name: "beta" },
+        ],
+      },
+      {
+        serverId: "host-b",
+        projects: [],
+        workspaces: [
+          { ...workspace("scratch-a", null, "/home/b/.paseo/workspaces/a"), name: "alpha" },
+        ],
+      },
+    ];
+
+    const structure = buildWorkspaceStructure({ sessions });
+
+    expect(structure.projects.map((item) => item.workspaceKeys)).toEqual([["host-a:owned"]]);
+    expect(structure.unownedWorkspaceKeys).toEqual(["host-b:scratch-a", "host-a:scratch-b"]);
+  });
+
+  test("follow the active workspace sort", () => {
+    const older = {
+      ...workspace("older", null, "/w/older"),
+      name: "A",
+      createdAt: new Date("2026-01-01"),
+    };
+    const newer = {
+      ...workspace("newer", null, "/w/newer"),
+      name: "B",
+      createdAt: new Date("2026-02-01"),
+    };
+    const sessions = [{ serverId: "h", projects: [], workspaces: [older, newer] }];
+
+    expect(buildWorkspaceStructure({ sessions }).unownedWorkspaceKeys).toEqual([
+      "h:older",
+      "h:newer",
+    ]);
+    expect(
+      buildWorkspaceStructure({ sessions, workspaceSort: "created" }).unownedWorkspaceKeys,
+    ).toEqual(["h:newer", "h:older"]);
+  });
 });

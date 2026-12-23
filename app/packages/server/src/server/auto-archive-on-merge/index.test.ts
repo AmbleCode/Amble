@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolve } from "node:path";
 import type { Logger } from "pino";
 import { expect, test, vi } from "vitest";
@@ -93,6 +94,7 @@ test("fans one fresh observation out to every workspace attached to its exact cw
   expect(getSnapshot).toHaveBeenCalledWith("/repo/worktree/.", {
     force: true,
     afterInFlight: true,
+    includeForge: true,
     reason: "auto-archive-on-merge",
   });
   expect(calls).toEqual([

@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execSync } from "node:child_process";
-import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
-import { readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { realpathSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
+import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
 const cleanupDaemons = new Set<TestPaseoDaemon>();
@@ -27,9 +27,7 @@ afterEach(async () => {
   cleanupClients.clear();
   await Promise.all(Array.from(cleanupDaemons, (daemon) => daemon.close().catch(() => undefined)));
   cleanupDaemons.clear();
-  await Promise.all(
-    Array.from(cleanupPaths, (target) => rm(target, { recursive: true, force: true })),
-  );
+  await Promise.all(Array.from(cleanupPaths, (target) => removeTempDir(target)));
   cleanupPaths.clear();
 });
 
@@ -37,9 +35,11 @@ test("project.add creates a project without creating a workspace", async () => {
   const previousSupervised = process.env.PASEO_SUPERVISED;
   process.env.PASEO_SUPERVISED = "0";
   try {
-    const repoRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "paseo-add-project-repo-")));
+    const repoRoot = realpathSync(
+      createTempDirSync("paseo-add-project-repo-", { cleanup: "manual" }),
+    );
     const paseoHomeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "paseo-add-project-home-")),
+      createTempDirSync("paseo-add-project-home-", { cleanup: "manual" }),
     );
     cleanupPaths.add(repoRoot);
     cleanupPaths.add(paseoHomeRoot);
@@ -87,9 +87,11 @@ test("archiving the last workspace leaves the project parent with no workspaces"
   const previousSupervised = process.env.PASEO_SUPERVISED;
   process.env.PASEO_SUPERVISED = "0";
   try {
-    const repoRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "paseo-empty-project-repo-")));
+    const repoRoot = realpathSync(
+      createTempDirSync("paseo-empty-project-repo-", { cleanup: "manual" }),
+    );
     const paseoHomeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "paseo-empty-project-home-")),
+      createTempDirSync("paseo-empty-project-home-", { cleanup: "manual" }),
     );
     cleanupPaths.add(repoRoot);
     cleanupPaths.add(paseoHomeRoot);

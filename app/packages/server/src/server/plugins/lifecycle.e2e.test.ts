@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, onTestFinished, test } from "vitest";
@@ -13,9 +12,10 @@ import { BuiltinPluginLoader } from "./builtin/index.js";
 import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
 import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { createPaseoApi } from "@getpaseo/client";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a plugin transforms workspace creation once across receipt replays and observes its committed lifecycle", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-lifecycle-"));
+  const directory = await createTempDir("paseo-lifecycle-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.8.0" });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   try {
@@ -77,12 +77,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("addHook transforms workspace creation once across receipt replays and observes its committed lifecycle", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-lifecycle-"));
+  const directory = await createTempDir("paseo-lifecycle-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.8.0" });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   try {
@@ -147,12 +147,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("plugins observe turns, answer permissions, and observe archive without blocking the agent", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-turn-hooks-"));
+  const directory = await createTempDir("paseo-turn-hooks-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.8.0" });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   try {
@@ -248,12 +248,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("metadata set at creation reaches the hooks, a before hook can add to it, and snapshots carry it", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-metadata-hooks-"));
+  const directory = await createTempDir("paseo-metadata-hooks-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -330,12 +330,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("hooks tell a background agent from a normal one", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-background-hooks-"));
+  const directory = await createTempDir("paseo-background-hooks-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -412,14 +412,14 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("metadata set at creation and through setMetadata survives a daemon restart", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-metadata-restart-"));
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-metadata-cwd-"));
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-metadata-plugin-"));
+  const root = await createTempDir("paseo-metadata-restart-", { cleanup: "manual" });
+  const directory = await createTempDir("paseo-metadata-cwd-", { cleanup: "manual" });
+  const pluginDirectory = await createTempDir("paseo-metadata-plugin-", { cleanup: "manual" });
   try {
     await writeFile(
       path.join(pluginDirectory, "paseo-plugin.json"),
@@ -515,14 +515,14 @@ export default function contribute(server) {
       await second.close();
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(directory, { recursive: true, force: true });
-    await rm(pluginDirectory, { recursive: true, force: true });
+    await removeTempDir(root);
+    await removeTempDir(directory);
+    await removeTempDir(pluginDirectory);
   }
 }, 60_000);
 
 test("agent creation hooks change the provider and environment before the session opens", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agent-hooks-"));
+  const directory = await createTempDir("paseo-agent-hooks-", { cleanup: "manual" });
   const pluginDirectory = await createProviderPlugin(directory, {
     acknowledgeClose: true,
     hooks: `
@@ -631,12 +631,12 @@ test("agent creation hooks change the provider and environment before the sessio
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("plugins wrap or refuse terminals and worktree setup and teardown commands", async () => {
-  const root = await realpath(await mkdtemp(path.join(tmpdir(), "paseo-terminal-hooks-")));
+  const root = await realpath(await createTempDir("paseo-terminal-hooks-", { cleanup: "manual" }));
   const repository = path.join(root, "repository");
   const pluginDirectory = path.join(root, "plugin");
   const hookLog = path.join(root, "hooks.jsonl");
@@ -860,12 +860,12 @@ export default function contribute(server) {
     await sdk.close();
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);
 
 test("invalid output from an untyped plugin rejects creation before later callbacks run", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-invalid-hook-"));
+  const directory = await createTempDir("paseo-invalid-hook-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.8.0" });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   try {
@@ -903,7 +903,7 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
@@ -932,7 +932,7 @@ async function createProviderPlugin(
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
-    `import { writeFileSync } from "node:fs";
+    `import { appendFileSync, writeFileSync } from "node:fs";
 import type {
   ProviderEvent,
   ProviderInput,
@@ -1036,15 +1036,15 @@ ${options.hooks ?? ""}
 }
 
 test("a clean daemon shutdown leaves a completed plugin-provider agent without an error", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-shutdown-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const root = await createTempDir("plugin-provider-shutdown-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const pluginDirectory = await createProviderPlugin(root);
   const workspace = path.join(root, "workspace");
   await mkdir(workspace, { recursive: true });
 
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     cleanup: false,
     pluginsEnabled: true,
     plugins: {
@@ -1080,15 +1080,15 @@ test("a clean daemon shutdown leaves a completed plugin-provider agent without a
 }, 60_000);
 
 test("reloading a plugin leaves a completed plugin-provider agent without an error", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-reload-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const root = await createTempDir("plugin-provider-reload-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const pluginDirectory = await createProviderPlugin(root);
   const workspace = path.join(root, "workspace");
   await mkdir(workspace, { recursive: true });
 
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {
       "shutdown-provider-plugin": { source: "directory", path: pluginDirectory, enabled: true },
@@ -1129,8 +1129,8 @@ test("reloading a plugin leaves a completed plugin-provider agent without an err
 }, 60_000);
 
 test("a timed-out catalogue refresh cancels its plugin request and keeps the provider's agent running", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-refresh-cancel-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const root = await createTempDir("plugin-provider-refresh-cancel-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const workspace = path.join(root, "workspace");
   const hangingWorkspace = path.join(root, "hanging-workspace");
   const marker = path.join(root, "canceled-request");
@@ -1143,7 +1143,7 @@ test("a timed-out catalogue refresh cancels its plugin request and keeps the pro
 
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     pluginsEnabled: true,
     providerCatalogRefreshTimeoutMs: 1_000,
     plugins: {
@@ -1176,15 +1176,15 @@ test("a timed-out catalogue refresh cancels its plugin request and keeps the pro
 }, 60_000);
 
 test("a provider that never acknowledges session.close does not hold the daemon open", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-stuck-close-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const root = await createTempDir("plugin-provider-stuck-close-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const pluginDirectory = await createProviderPlugin(root, { acknowledgeClose: false });
   const workspace = path.join(root, "workspace");
   await mkdir(workspace, { recursive: true });
 
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     cleanup: false,
     pluginsEnabled: true,
     plugins: {
@@ -1215,7 +1215,7 @@ const repoRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
 
 // Hold the provider close until the subprocess has entered shutdown cleanup.
 async function createSlowClosingProviderPlugin() {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-slow-close-plugin-"));
+  const directory = await createTempDir("paseo-slow-close-plugin-", { cleanup: "manual" });
   const closeStarted = path.join(directory, "close-started");
   const closeRelease = path.join(directory, "close-release");
   const cleanupStarted = path.join(directory, "cleanup-started");
@@ -1253,7 +1253,7 @@ test("reloading a plugin does not send on a closed IPC channel", async () => {
     closeRelease,
     cleanupStarted,
   } = await createSlowClosingProviderPlugin();
-  const cwd = await mkdtemp(path.join(tmpdir(), "paseo-reload-teardown-"));
+  const cwd = await createTempDir("paseo-reload-teardown-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -1283,13 +1283,13 @@ test("reloading a plugin does not send on a closed IPC channel", async () => {
     await writeFile(closeRelease, "release");
     await client.close();
     await daemon.close();
-    await rm(cwd, { recursive: true, force: true });
-    await rm(pluginDirectory, { recursive: true, force: true });
+    await removeTempDir(cwd);
+    await removeTempDir(pluginDirectory);
   }
 }, 60_000);
 
 test("waiting hook failures reject the operation while notification failures are logged and later handlers run", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-hook-failures-"));
+  const directory = await createTempDir("paseo-hook-failures-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -1347,14 +1347,14 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test.each([false, true])(
   "worktree creation waits for plugins before its first agent and rolls back failures (firstAgentContext: %s)",
   async (withFirstAgentContext) => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-hook-"));
+    const root = await createTempDir("paseo-worktree-hook-", { cleanup: "manual" });
     const repository = path.join(root, "repository");
     execFileSync("git", ["init", "-b", "main", repository], { stdio: "pipe" });
     execFileSync(
@@ -1393,29 +1393,29 @@ test.each([false, true])(
     );
     execFileSync("git", ["checkout", "main"], { cwd: repository, stdio: "pipe" });
     const orderFile = path.join(root, "order.jsonl");
+    // Each hook records itself synchronously as it starts, so the file shows the order Paseo
+    // fired the hooks. workspace.create.after is a notification Paseo does not wait for, so an
+    // asynchronous write could finish after the next hook's write.
     const pluginDirectory = await createProviderPlugin(root, {
       acknowledgeClose: true,
       hooks: `
   server.addHook("worktree.create.before", async ({ request }) => {
-    const { appendFile } = await import("node:fs/promises");
-    await appendFile(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "worktree.create.before", request }) + "\\n");
+    appendFileSync(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "worktree.create.before", request }) + "\\n");
     return { ...request, path: ${JSON.stringify(path.join(root, "elsewhere"))} + "/" + request.slug,
       branch: request.branch === "accept-hook" ? "plugin-branch" : request.branch,
       baseRef: request.branch === "accept-hook" ? "plugin-base" : request.baseRef };
   });
   server.addHook("worktree.create.after", async ({ worktree }) => {
-    const { appendFile, writeFile } = await import("node:fs/promises");
-    await appendFile(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "worktree.create.after", worktree }) + "\\n");
+    appendFileSync(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "worktree.create.after", worktree }) + "\\n");
+    const { writeFile } = await import("node:fs/promises");
     if (worktree.branch === "reject-hook") throw new Error("worktree rejected");
     await writeFile(worktree.path + "/plugin-ready.txt", "ready");
   });
   server.addHook("workspace.create.after", async () => {
-    const { appendFile } = await import("node:fs/promises");
-    await appendFile(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "workspace.create.after" }) + "\\n");
+    appendFileSync(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "workspace.create.after" }) + "\\n");
   });
   server.addHook("agent.create.before", async ({ request }) => {
-    const { appendFile } = await import("node:fs/promises");
-    await appendFile(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "agent.create.before" }) + "\\n");
+    appendFileSync(${JSON.stringify(orderFile)}, JSON.stringify({ hook: "agent.create.before" }) + "\\n");
     return request;
   });
   server.addHook("agent.open.before", async ({ request }) => {
@@ -1458,7 +1458,7 @@ test.each([false, true])(
       const cwd = created.workspace!.workspaceDirectory;
       expect(created.workspace!.gitRuntime?.currentBranch).toBe("plugin-branch");
       const persisted = JSON.parse(
-        await readFile(path.join(daemon.paseoHome, "projects", "workspaces.json"), "utf8"),
+        await readFile(path.join(daemon.paseoHome, "projects", "workspaces.v2.json"), "utf8"),
       );
       expect(persisted).toContainEqual(
         expect.objectContaining({
@@ -1577,14 +1577,14 @@ test.each([false, true])(
     } finally {
       await client.close();
       await daemon.close();
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   60_000,
 );
 
 test("worktree before hook rejects unsafe destinations with plugin attribution before creating branches", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-before-invalid-"));
+  const root = await createTempDir("paseo-worktree-before-invalid-", { cleanup: "manual" });
   const repository = path.join(root, "repository");
   execFileSync("git", ["init", "-b", "main", repository], { stdio: "pipe" });
   execFileSync(
@@ -1658,12 +1658,12 @@ test("worktree before hook rejects unsafe destinations with plugin attribution b
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("the placement example creates a sibling worktree, opens its first agent there, lists and archives it", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-placement-example-"));
+  const root = await createTempDir("paseo-placement-example-", { cleanup: "manual" });
   const repository = path.join(root, "repository");
   execFileSync("git", ["init", "-b", "main", repository], { stdio: "pipe" });
   execFileSync(
@@ -1743,12 +1743,12 @@ test("the placement example creates a sibling worktree, opens its first agent th
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("worktree includes reach the first agent without copying tracked or unignored files", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-include-"));
+  const root = await createTempDir("paseo-worktree-include-", { cleanup: "manual" });
   const repository = path.join(root, "repository");
   execFileSync("git", ["init", "-b", "main", repository], { stdio: "pipe" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repository, stdio: "pipe" });
@@ -1932,6 +1932,6 @@ test("worktree includes reach the first agent without copying tracked or unignor
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);

@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { FileBotsResponsibilityPersistence } from "./persistence.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 const empty = { version: 1 as const, requestHighWater: 0, records: [], receipts: [], outbox: [] };
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), "song-responsibility-store-"));
-  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("song-responsibility-store-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(directory));
   const file = (kind: string) =>
     join(directory, `${createHash("sha256").update("owner").digest("hex")}.${kind}.json`);
   return { directory, file, store: new FileBotsResponsibilityPersistence(directory) };

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import type pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -10,6 +9,7 @@ import {
 } from "@getpaseo/protocol/notification-preferences";
 
 import { createPushNotifications } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function createLogger(): pino.Logger {
   const logger = {
@@ -29,7 +29,7 @@ describe("push notifications", () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     for (const home of homes.splice(0)) {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -37,7 +37,7 @@ describe("push notifications", () => {
     "retry rechecks current recipient authority: %s",
     async (change) => {
       vi.useFakeTimers();
-      const home = mkdtempSync(path.join(tmpdir(), "amble-push-retry-authority-"));
+      const home = createTempDirSync("amble-push-retry-authority-", { cleanup: "manual" });
       homes.push(home);
       let now = 1000;
       const request = vi
@@ -87,7 +87,7 @@ describe("push notifications", () => {
 
   test("a retry keeps eligible peers without adding new recipients", async () => {
     vi.useFakeTimers();
-    const home = mkdtempSync(path.join(tmpdir(), "amble-push-retry-peers-"));
+    const home = createTempDirSync("amble-push-retry-peers-", { cleanup: "manual" });
     homes.push(home);
     const request = vi
       .fn<typeof fetch>()
@@ -123,7 +123,7 @@ describe("push notifications", () => {
   });
 
   test("a push carries each phone's icon number, remembered across a restart", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-push-badge-"));
+    const home = createTempDirSync("amble-push-badge-", { cleanup: "manual" });
     homes.push(home);
     const request = vi
       .fn<typeof fetch>()
@@ -156,7 +156,7 @@ describe("push notifications", () => {
   });
 
   test("a push carries each phone's chosen notification sound, remembered across a restart", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-push-sound-"));
+    const home = createTempDirSync("amble-push-sound-", { cleanup: "manual" });
     homes.push(home);
     const request = vi
       .fn<typeof fetch>()
@@ -186,7 +186,7 @@ describe("push notifications", () => {
   });
 
   test("disposed notification owner does not start a delivery", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-push-disposed-"));
+    const home = createTempDirSync("amble-push-disposed-", { cleanup: "manual" });
     homes.push(home);
     const deliver = vi.fn(async () => {});
     const notifications = createPushNotifications({
@@ -203,7 +203,7 @@ describe("push notifications", () => {
   test.each(["rebound", "preference", "renewal"])(
     "an old invalid-device response cannot revoke a newer lease: %s",
     async (change) => {
-      const home = mkdtempSync(path.join(tmpdir(), "amble-push-old-ticket-"));
+      const home = createTempDirSync("amble-push-old-ticket-", { cleanup: "manual" });
       homes.push(home);
       let now = 1000;
       let reply!: (response: Response) => void;
@@ -260,7 +260,7 @@ describe("push notifications", () => {
   );
 
   test("an offline device stops receiving notifications after 48 hours", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = createTempDirSync("paseo-push-notifications-", { cleanup: "manual" });
     homes.push(home);
     const filePath = path.join(home, "push-tokens.json");
     let now = Date.parse("2026-08-10T00:00:00.000Z");
@@ -281,7 +281,7 @@ describe("push notifications", () => {
   });
 
   test("online revocation stops notifications immediately", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = createTempDirSync("paseo-push-notifications-", { cleanup: "manual" });
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({
@@ -299,7 +299,7 @@ describe("push notifications", () => {
   });
 
   test("per-device modes filter offline delivery, survive restart and honor principal revocation", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-notification-modes-"));
+    const home = createTempDirSync("amble-notification-modes-", { cleanup: "manual" });
     homes.push(home);
     const deliveries: string[][] = [];
     const options = {
@@ -348,7 +348,7 @@ describe("push notifications", () => {
   });
 
   test("workspace deadlines filter persisted push leases across restart and resume", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-workspace-mute-"));
+    const home = createTempDirSync("amble-workspace-mute-", { cleanup: "manual" });
     homes.push(home);
     let now = 1000;
     const deliveries: string[][] = [];
@@ -393,7 +393,7 @@ describe("push notifications", () => {
   });
 
   test("agent deadlines filter persisted push leases across restart and resume", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-agent-mute-"));
+    const home = createTempDirSync("amble-agent-mute-", { cleanup: "manual" });
     homes.push(home);
     let now = 1000;
     const deliveries: string[][] = [];
@@ -435,7 +435,7 @@ describe("push notifications", () => {
   });
 
   test("tokens registered without preferences retain legacy push filtering while explicit defaults apply new defaults", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = createTempDirSync("paseo-push-notifications-", { cleanup: "manual" });
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({
@@ -466,7 +466,7 @@ describe("push notifications", () => {
   });
 
   test("per-token filtering delivers to eligible tokens and skips ineligible ones in the same send call", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = createTempDirSync("paseo-push-notifications-", { cleanup: "manual" });
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({

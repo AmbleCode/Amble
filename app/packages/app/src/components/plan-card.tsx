@@ -1,8 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useDisclosureHold } from "@/agent-stream/disclosure";
+import {
+  MarkdownOccurrenceContext,
+  useMarkdownOccurrenceContext,
+} from "@/components/markdown/occurrence-context";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { isWeb } from "@/constants/platform";
 import type { Theme } from "@/styles/theme";
-import { ChevronRight } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
@@ -18,6 +23,8 @@ interface PlanCardProps {
   footer?: ReactNode;
   disableOuterSpacing?: boolean;
   testID?: string;
+  occurrenceKey?: string;
+  itemTimestampMs?: number;
 }
 
 const ThemedChevron = withUnistyles(ChevronRight);
@@ -36,9 +43,24 @@ function PlanCardContent({
   footer,
   disableOuterSpacing = false,
   testID,
+  occurrenceKey,
+  itemTimestampMs,
 }: PlanCardProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(outcome !== "rejected" && outcome !== "canceled");
+  const outerOccurrence = useMarkdownOccurrenceContext();
+  const occurrenceValue = useMemo(
+    () => ({
+      occurrenceKey: occurrenceKey ?? outerOccurrence.occurrenceKey,
+      itemTimestampMs: itemTimestampMs ?? outerOccurrence.itemTimestampMs,
+    }),
+    [
+      itemTimestampMs,
+      occurrenceKey,
+      outerOccurrence.itemTimestampMs,
+      outerOccurrence.occurrenceKey,
+    ],
+  );
   const labels = {
     pending: title ?? t("agentStream.permission.plan"),
     rejected: t("agentStream.permission.rejectedPlan"),
@@ -80,7 +102,9 @@ function PlanCardContent({
       {expanded ? (
         <View style={styles.body}>
           {description ? <Text style={styles.description}>{description}</Text> : null}
-          <MarkdownRenderer text={text} />
+          <MarkdownOccurrenceContext.Provider value={occurrenceValue}>
+            <MarkdownRenderer text={text} />
+          </MarkdownOccurrenceContext.Provider>
         </View>
       ) : null}
       {footer ? <View style={styles.footer}>{footer}</View> : null}

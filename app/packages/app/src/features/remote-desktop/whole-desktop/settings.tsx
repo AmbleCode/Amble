@@ -9,6 +9,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
 import { AgentVoiceSettingRow } from "@/features/remote-desktop/agent-voice";
+import { ElevatedInputSettings } from "./elevated-input-settings";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -132,6 +133,7 @@ function DesktopSettingsForHost({
           </Text>
         </View>
         <AgentVoiceSettingRow />
+        <ElevatedInputSettings serverId={serverId} />
         {children}
       </View>
     </View>

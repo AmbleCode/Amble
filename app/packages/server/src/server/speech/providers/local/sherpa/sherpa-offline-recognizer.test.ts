@@ -1,21 +1,21 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { engineFiles, getLocalSttEngine, type LocalSttModelId } from "./model-catalog.js";
 import { loadSherpaOnnxNode } from "./sherpa-onnx-node-loader.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../../test-utils/temp-dir.js";
 vi.mock("./sherpa-onnx-node-loader.js", () => ({ loadSherpaOnnxNode: vi.fn() }));
 const roots: string[] = [];
 afterEach(() => {
   vi.mocked(loadSherpaOnnxNode).mockReset();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 // Create the files a model's engine expects; Parakeet needs real protobuf headers.
 function fixture(modelId: LocalSttModelId, content?: (name: string) => Buffer) {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-stt-constructor-"));
+  const root = createTempDirSync("amble-stt-constructor-", { cleanup: "manual" });
   roots.push(root);
   const engine = getLocalSttEngine(modelId);
   for (const name of engineFiles(engine)) {

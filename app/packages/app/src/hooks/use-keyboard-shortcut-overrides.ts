@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import type { ShortcutOverrides } from "@/keyboard/keyboard-shortcuts";
+import type { ShortcutOverrides } from "@/keyboard/shortcut-override-store";
 import {
   createShortcutOverrideStore,
   type ShortcutOverrideStore,

@@ -67,8 +67,6 @@ vi.mock("expo-sharing", async () => {
   const web = (await import("expo-sharing/src/SharingNativeModule.web")).default;
   return { isAvailableAsync: web.isAvailableAsync, shareAsync: web.shareAsync };
 });
-// Draw the shipped Lucide glyphs through web SVG in this browser harness.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: NativeStyleSheet } = await import("react-native");

@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { FileChange, FileObserverCallback } from "../../../server/file-observer/index.js";
@@ -17,6 +16,7 @@ import {
   createObserverPaths,
   type ObserverPaths,
 } from "../../../server/file-observer/internal/paths.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const EVENT_BATCH_DELAY_MS = 10;
 
@@ -27,7 +27,7 @@ afterEach(async () => {
   vi.useRealTimers();
   await Promise.all([...observations].map((observation) => observation.close()));
   observations.clear();
-  await Promise.all([...roots].map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all([...roots].map((root) => removeTempDir(root)));
   roots.clear();
 });
 
@@ -128,7 +128,7 @@ function createMetrics(): ObserverMetrics {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-observation-queue-"));
+  const root = await createTempDir("paseo-observation-queue-", { cleanup: "manual" });
   roots.add(root);
   await writeFile(join(root, ".keep"), "");
   return root;

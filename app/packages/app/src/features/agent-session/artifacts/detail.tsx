@@ -9,6 +9,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ArtifactActions, type ArtifactActionName } from "./actions";
 import { sendArtifactsAction, type ArtifactsPorts } from "./client";
 import { mergeVersions } from "./model";
+import { ArtifactComment } from "./comment";
 import { ArtifactViewer } from "./viewer";
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
@@ -19,6 +20,8 @@ const foregroundMutedColorMapping = (theme: Theme) => ({
 export interface ArtifactDetailProps {
   ports: ArtifactsPorts;
   artifactId: string;
+  /** The computer holding it. With it, a comment can be handed to a Bot there. */
+  serverId?: string;
   /** The computer's store changed, or may have: the list should read it again. */
   onChanged(): void;
   onDeleted(): void;
@@ -31,7 +34,13 @@ interface OpenArtifact {
 }
 
 /** One published item: its versions, content, archive, restore and delete. Owns no route. */
-export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: ArtifactDetailProps) {
+export function ArtifactDetail({
+  ports,
+  artifactId,
+  serverId,
+  onChanged,
+  onDeleted,
+}: ArtifactDetailProps) {
   const { t } = useTranslation();
   const [isReading, setIsReading] = useState(false);
   const [open, setOpen] = useState<OpenArtifact | null>(null);
@@ -192,6 +201,19 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       cancelDelete,
     ],
   );
+  const shown = open?.versions.find((version) => version.id === open.versionId);
+  const comment = useMemo(
+    () =>
+      serverId && artifact && shown ? (
+        <ArtifactComment
+          key={artifact.id}
+          serverId={serverId}
+          artifact={artifact}
+          version={shown}
+        />
+      ) : null,
+    [serverId, artifact, shown],
+  );
   if (unavailable)
     return (
       <View style={styles.status} testID="published-artifact-unavailable">
@@ -223,6 +245,7 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       reading={isReading}
       problem={problem}
       actions={actions}
+      footer={comment}
     />
   );
 }

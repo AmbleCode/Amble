@@ -172,3 +172,9 @@ engine's fields are shown (`effect`, `kinds`, `pattern`, default, ask-first); ri
 (`docs/implementation/stage2-approvals-20261122.md` section 6.5). New strings are in `i18n/resources/bots-standing.ts`.
 The rules cover the Bot's computer actions only, and the editor says so. The host answers `BOT_COMPUTER_NOT_SET_UP`
 when it has no record of the conversation as any Bot's; the editor then says to start a new chat with the Bot.
+
+**Moving schedules and memory.** Changing a Bot's computer moves nothing by itself. `computer-move/bot-data-rows.tsx`
+adds one row per other computer the person owns: after a confirmation it pauses the Bot's active schedules there,
+creates them for the Bot's chat on the current computer and copies its memories. The app reads one computer and writes
+the other with existing requests (`bot-data-hosts.ts`); connections, credentials, chats and files are not copied.
+Schedules limited by a run count, chained, tied to a usage reset, on an interval or owned by a responsibility stay.

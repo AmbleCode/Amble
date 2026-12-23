@@ -6,8 +6,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
-
 const themeHost = vi.hoisted(() => ({ name: "light" as "light" | "dark" }));
 
 vi.mock("react-native-unistyles", async () => {

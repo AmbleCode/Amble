@@ -19,7 +19,7 @@ export function createRemoteContextAuthority(deps: {
   getAgent(id: string): Promise<StoredAgentRecord | null>;
   getWorkspace(id: string): Promise<{
     cwd: string;
-    projectId: string;
+    projectId: string | null;
     archivedAt?: string | null;
   } | null>;
   getProject(id: string): Promise<{ archivedAt?: string | null } | null>;
@@ -57,8 +57,11 @@ export function createRemoteContextAuthority(deps: {
       if (purpose === "history") return;
       const workspace = await deps.getWorkspace(identity.workspaceId);
       if (!workspace || workspace.archivedAt) throw denied();
-      const project = await deps.getProject(workspace.projectId);
-      if (!project || project.archivedAt) throw denied();
+      // A projectless workspace has no project that could be archived.
+      if (workspace.projectId) {
+        const project = await deps.getProject(workspace.projectId);
+        if (!project || project.archivedAt) throw denied();
+      }
       try {
         const root = await realpath(workspace.cwd);
         const cwd = await realpath(identity.cwd);

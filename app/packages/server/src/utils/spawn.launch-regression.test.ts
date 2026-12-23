@@ -1,5 +1,5 @@
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { copyFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ChildProcess } from "node:child_process";
 import { afterEach, describe, expect, test } from "vitest";
@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";
 import { spawnProcess } from "./spawn.js";
 import { isPlatform } from "../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface SpawnResult {
   code: number | null;
@@ -42,7 +43,7 @@ function makeFixture(): {
   assertScript: string;
   expectedArgs: string[];
 } {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo spawn regression "));
+  const root = createTempDirSync("paseo spawn regression ", { cleanup: "manual" });
   tempDirs.push(root);
 
   const fakeDaemonNode = path.join(root, "Fake Paseo.exe");
@@ -154,7 +155,7 @@ interface LaunchFixture {
 }
 
 function makeLaunchFixture(ext: "exe" | "cmd" | "bat"): LaunchFixture {
-  const root = mkdtempSync(path.join(tmpdir(), `paseo-launch-${ext}-`));
+  const root = createTempDirSync(`paseo-launch-${ext}-`, { cleanup: "manual" });
   tempDirs.push(root);
 
   // Unique base name so a globally installed binary cannot satisfy findExecutable.
@@ -243,7 +244,7 @@ function expectWindowsPathsEqual(actual: string, expected: string): void {
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(dir);
   }
 });
 

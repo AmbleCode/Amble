@@ -24,7 +24,6 @@ vi.mock("@/constants/platform", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getIsElectron: () => fixture.desktop,
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   // Import the package's web elements directly; its aggregate entry pulls native Fabric into Vite.
   const svg = (await import(

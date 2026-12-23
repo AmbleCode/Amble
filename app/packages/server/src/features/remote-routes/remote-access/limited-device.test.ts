@@ -1,6 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -26,17 +24,22 @@ import { DEVICE_TOGGLE_RULES } from "@getpaseo/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { RemoteAccess } from "./access.js";
 import { RemoteOwnerAdmission } from "./index.js";
+import {
+  createTempDirSync,
+  removeTempDir,
+  removeTempDirSync,
+} from "../../../test-utils/temp-dir.js";
 
 let home: string;
 let access: RemoteAccess;
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "amble-limited-"));
+  home = createTempDirSync("amble-limited-", { cleanup: "manual" });
   access = new RemoteAccess(new PairingSnapshot(home), () => {});
 });
 afterEach(async () => {
   closeTestSnapshots();
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const request = (type: string, rest: object = {}) =>
@@ -90,7 +93,7 @@ describe("a limited device in the pairing store", () => {
   });
 
   test("a live admission switches to the chosen Owner permissions when upgraded", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "amble-limited-upgrade-"));
+    const root = createTempDirSync("amble-limited-upgrade-", { cleanup: "manual" });
     const snapshot = new PairingSnapshot(root);
     const admission = new RemoteOwnerAdmission(snapshot, "host");
     try {
@@ -141,7 +144,7 @@ describe("a limited device in the pairing store", () => {
     } finally {
       admission.close();
       (snapshot as unknown as { close?: () => void }).close?.();
-      rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+      removeTempDirSync(root);
     }
   });
 });

@@ -1,6 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, expect, test } from "vitest";
 import {
   RecipientConsentRegistry,
@@ -8,10 +7,11 @@ import {
   createRecipientConsentRuntime,
 } from "./index.js";
 import { createRemoteGatewayWorkspace } from "../../../server/agent/providers/remote/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 const input = {
   purpose: "completion" as const,
@@ -20,7 +20,7 @@ const input = {
   baseUrl: "https://model.example/v1",
 };
 async function fixture() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-consent-"));
+  const home = await createTempDir("amble-consent-", { cleanup: "manual" });
   homes.push(home);
   return { home, registry: new RecipientConsentRegistry(home) };
 }

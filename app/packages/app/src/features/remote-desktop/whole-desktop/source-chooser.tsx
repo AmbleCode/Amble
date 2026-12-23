@@ -13,7 +13,10 @@ import type {
   StreamVirtualDisplaySelection,
 } from "@getpaseo/protocol/whole-desktop";
 import { Dimensions, Text, View, type ViewStyle } from "react-native";
-import { Info, Layers, Monitor, Plus } from "lucide-react-native";
+import Info from "lucide-react-native/icons/info";
+import Layers from "lucide-react-native/icons/layers";
+import Monitor from "lucide-react-native/icons/monitor";
+import Plus from "lucide-react-native/icons/plus";
 import { withUnistyles } from "react-native-unistyles";
 import type { HostPlatform } from "@getpaseo/protocol/host-directory";
 import { Button } from "@/components/ui/button";

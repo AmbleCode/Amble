@@ -24,7 +24,7 @@ import path from "node:path";
 import { Readable, Writable } from "node:stream";
 import { setImmediate } from "node:timers/promises";
 
-import type { ProviderCatalogRefreshMode } from "@getpaseo/plugin/server/provider";
+import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@getpaseo/plugin/server/provider";
 import { resolveDaemonVersion } from "../../daemon-version.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import type { ProcessTerminator } from "../../../utils/tree-kill.js";
@@ -325,6 +325,7 @@ export const DEFAULT_ACP_CAPABILITIES: AgentCapabilityFlags = {
   supportsSessionListing: true,
   supportsDynamicModes: true,
   supportsMcpServers: true,
+  supportsAppendSystemPrompt: false,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
   supportsRewindConversation: false,
@@ -1153,7 +1154,10 @@ export class ACPAgentClient implements AgentClient {
     this.usageProvider = options.usageProvider;
     this.terminateProcess = options.terminateProcess ?? terminateWithTreeKill;
     this.prepareInstructions = options.prepareInstructions;
-    this.capabilities = options.capabilities ?? DEFAULT_ACP_CAPABILITIES;
+    this.capabilities = {
+      supportsAppendSystemPrompt: false,
+      ...(options.capabilities ?? DEFAULT_ACP_CAPABILITIES),
+    };
     this.logger = options.logger.child({
       module: "agent",
       provider: options.provider,
@@ -1180,6 +1184,17 @@ export class ACPAgentClient implements AgentClient {
     this.interruptKillGraceMs = options.interruptKillGraceMs;
     this.extensionCommandsParser = options.extensionCommandsParser;
     this.now = options.now ?? Date.now;
+  }
+
+  resolveCapabilities(providerOptions?: ProviderOptions): AgentCapabilityFlags {
+    const parsed = ACPProviderOptionsSchema.safeParse(providerOptions ?? {});
+    if (!parsed.success || parsed.data.supportsMcpServers === undefined) {
+      return this.capabilities;
+    }
+    return {
+      ...this.capabilities,
+      supportsMcpServers: parsed.data.supportsMcpServers,
+    };
   }
 
   async createSession(
@@ -1211,11 +1226,7 @@ export class ACPAgentClient implements AgentClient {
         beforeModeWriter: this.beforeModeWriter,
         thinkingOptionWriter: this.thinkingOptionWriter,
         prepareInstructions: this.prepareInstructions,
-        capabilities: {
-          ...this.capabilities,
-          supportsMcpServers:
-            providerOptions.supportsMcpServers ?? this.capabilities.supportsMcpServers,
-        },
+        capabilities: this.resolveCapabilities(providerOptions),
         configuredModelIds: options?.configuredModelIds,
         agentId: launchContext?.agentId,
         launchEnv: launchContext?.env,
@@ -1237,7 +1248,7 @@ export class ACPAgentClient implements AgentClient {
     overrides?: Partial<AgentSessionConfig>,
     launchContext?: AgentLaunchContext,
     options?: AgentResumeSessionOptions,
-  ): Promise<AgentSession> {
+  ): Promise<ACPAgentSession> {
     if (handle.provider !== this.provider) {
       throw new Error(`Cannot resume ${handle.provider} handle with ${this.provider} provider`);
     }
@@ -1274,11 +1285,7 @@ export class ACPAgentClient implements AgentClient {
       beforeModeWriter: this.beforeModeWriter,
       thinkingOptionWriter: this.thinkingOptionWriter,
       prepareInstructions: this.prepareInstructions,
-      capabilities: {
-        ...this.capabilities,
-        supportsMcpServers:
-          providerOptions.supportsMcpServers ?? this.capabilities.supportsMcpServers,
-      },
+      capabilities: this.resolveCapabilities(providerOptions),
       handle,
       resumePurpose: options?.purpose,
       configuredModelIds: options?.configuredModelIds,
@@ -2077,6 +2084,22 @@ export class ACPAgentClient implements AgentClient {
     };
   }
 
+  async resolveUsageLaunch(): Promise<ProviderLaunch | undefined> {
+    const prefix = await resolveProviderLaunch({
+      commandConfig: this.runtimeSettings?.command,
+      defaultBinary: this.defaultCommand[0],
+    });
+    const args =
+      prefix.source === "override"
+        ? prefix.args
+        : [...prefix.args, ...this.defaultCommand.slice(1)];
+    return {
+      command: prefix.command,
+      args,
+      env: createProviderEnv({ baseEnv: process.env, runtimeSettings: this.runtimeSettings }),
+    };
+  }
+
   private assertProvider(config: AgentSessionConfig): void {
     if (config.provider !== this.provider) {
       throw new Error(`Expected ${this.provider} config, received ${config.provider}`);
@@ -2643,7 +2666,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       this.currentMode = providerResult.currentModeId ?? modeId;
       if (providerResult.configOptions) {
         this.configOptions = this.transformConfigOptions(providerResult.configOptions);
-        this.syncThinkingAfterModeChange();
+        this.syncThinkingAfterConfigChange("mode");
       }
       this.availableModes = this.modesFromConfig().modes;
       this.pushEvent({
@@ -2725,7 +2748,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       requestedValue: modeId,
       label: "mode",
     });
-    this.syncThinkingAfterModeChange();
+    this.syncThinkingAfterConfigChange("mode");
     this.reportFeatureChanges(before);
     this.availableModes = this.modesFromConfig().modes;
     this.pushEvent({
@@ -2736,9 +2759,9 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     });
   }
 
-  private syncThinkingAfterModeChange(): void {
+  private syncThinkingAfterConfigChange(change: "mode" | "model"): void {
     const level = deriveCurrentConfigValue(this.configOptions, "thought_level");
-    if (level === null || level === this.thinkingOptionId) return;
+    if ((level === null && change === "mode") || level === this.thinkingOptionId) return;
     this.thinkingOptionId = level;
     this.pushEvent({
       type: "thinking_option_changed",
@@ -2803,25 +2826,11 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       throw new Error("ACP session not initialized");
     }
 
-    if (selection.hasAvailableModels && !selection.availableModel) {
-      this.warnInvalidSelection(
-        modelId,
-        `is not a valid ${this.provider} model. Available options: ${this.availableModels
-          ?.map((model) => model.modelId)
-          .join(", ")}`,
-      );
-      return;
-    }
-
-    if (
-      selection.availableModel &&
-      typeof this.connection.unstable_setSessionModel === "function"
-    ) {
-      try {
-        await this.connection.unstable_setSessionModel({
-          sessionId: this.sessionId,
-          modelId,
-        });
+    const { connection, sessionId } = this;
+    const modelOption = selection.configOption;
+    if (!selection.configChoice || !modelOption) {
+      if (selection.availableModel && typeof connection.unstable_setSessionModel === "function") {
+        await this.runACPRequest(() => connection.unstable_setSessionModel({ sessionId, modelId }));
         this.currentModel = modelId;
         this.pushEvent({
           type: "model_changed",
@@ -2829,16 +2838,19 @@ export class ACPAgentSession implements AgentSession, ACPClient {
           runtimeInfo: this.runtimeInfo(),
         });
         return;
-      } catch {
-        // Fall through to config option path.
       }
-    }
-
-    const modelOption = selection.configOption;
-    if (!modelOption) {
-      throw new Error(this.modelSelectionUnavailableMessage());
-    }
-    if (!selection.configChoice) {
+      if (selection.hasAvailableModels && !selection.availableModel) {
+        this.warnInvalidSelection(
+          modelId,
+          `is not a valid ${this.provider} model. Available options: ${this.availableModels
+            ?.map((model) => model.modelId)
+            .join(", ")}`,
+        );
+        return;
+      }
+      if (!modelOption) {
+        throw new Error(this.modelSelectionUnavailableMessage());
+      }
       this.warnInvalidSelection(
         modelId,
         `is not a valid ${this.provider} model config option. Available options: ${flattenSelectOptions(
@@ -2850,7 +2862,6 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       return;
     }
 
-    const { connection, sessionId } = this;
     const before = this.featureValues();
     const response = await this.runACPRequest(() =>
       connection.setSessionConfigOption({
@@ -2866,6 +2877,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       requestedValue: modelId,
       label: "model",
     });
+    this.syncThinkingAfterConfigChange("model");
     this.reportFeatureChanges(before);
     this.pushEvent({
       type: "model_changed",
@@ -3869,30 +3881,19 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   }
 
   private async applyConfiguredThinkingOption(modelChanged: boolean): Promise<void> {
-    if (this.initialHandle) {
-      // Restoring the saved model or mode can also change the current thinking level.
-      this.thinkingOptionId =
-        deriveCurrentConfigValue(this.configOptions, "thought_level") ?? this.thinkingOptionId;
-    }
-
     const requested = this.config.thinkingOptionId;
-    const switchedAtStartup = modelChanged && !this.initialHandle;
-    const usesConfigOptions = !this.thinkingOptionWriter;
-    if (switchedAtStartup && usesConfigOptions) {
-      this.thinkingOptionId = deriveCurrentConfigValue(this.configOptions, "thought_level");
-      if (requested) {
-        const option = findSelectConfigOption({
-          configOptions: this.configOptions,
-          category: "thought_level",
-          value: requested,
-        });
-        if (!findSelectConfigChoice({ option, value: requested })) {
-          return;
-        }
-      }
-    }
     if (!requested || requested === this.thinkingOptionId) {
       return;
+    }
+    if (modelChanged && !this.initialHandle && !this.thinkingOptionWriter) {
+      const option = findSelectConfigOption({
+        configOptions: this.configOptions,
+        category: "thought_level",
+        value: requested,
+      });
+      if (!findSelectConfigChoice({ option, value: requested })) {
+        return;
+      }
     }
 
     try {

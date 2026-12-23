@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import {
   forwardRef,
   useCallback,
@@ -7,21 +7,23 @@ import {
   useMemo,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type MouseEvent,
-  type ReactNode,
 } from "react";
-import type {
-  CodeBlockRendererProps,
-  LinkRendererProps,
-  MarkdownRenderers,
+import {
+  registerKaTeXStyleLoader,
+  type CodeBlockRendererProps,
+  type LinkRendererProps,
+  type MarkdownRenderers,
 } from "react-native-enriched-markdown";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { buildInternalLinkRoute } from "@getpaseo/protocol/internal-link";
 import { classifyLink } from "@getpaseo/protocol/link-classification";
-import { AssistantFileLinkMenu } from "@/assistant-file-links";
-import { parseFileProtocolUrl } from "@/assistant-file-links/parse";
-import { MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE } from "@/assistant-selection-copy/markup";
+import { isExternalHref, parseFileProtocolUrl } from "@/assistant-file-links/parse";
+import { AssistantFileLinkMenu, useFileLink } from "@/assistant-file-links";
+import {
+  MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE,
+  MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE,
+} from "@/assistant-selection-copy/markup";
 import { getIsElectron } from "@/constants/platform";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { isHttpUrl } from "@/utils/http-url";
@@ -36,13 +38,6 @@ import { SvgFence } from "./fence/svg";
 import { isRecognizedLink, markdownLinkSource } from "./source";
 import { PENDING_MARKDOWN_LINK } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
-import {
-  MarkdownMathContext,
-  MATH_FENCE_LANGUAGE,
-  MATH_LINK_SCHEME,
-  MathFormula,
-  type MarkdownMath,
-} from "./math";
 import { WebBlockquote } from "./quote-block.web";
 
 const ThemedCodeBlock = withUnistyles(HighlightedCodeBlock);
@@ -54,42 +49,9 @@ const codeStyle = (theme: Theme) => ({
   },
   textStyle: { backgroundColor: theme.colors.surface2, padding: 12, borderRadius: 8 },
 });
-/** The formula a placeholder stands for, or nothing for an ordinary link or code block. */
-function placeholderFormula(math: MarkdownMath, index: string) {
-  return /^\d+$/.test(index) ? math.formulas[Number(index)] : undefined;
-}
-
-// A formula on its own lines has no paragraph around it to take its size and colour from.
-const mathBlockStyle = (compact: boolean, muted: boolean) => (theme: Theme) => ({
-  textStyle: {
-    fontSize: compact ? theme.fontSize.base : theme.fontSize.content,
-    color: muted ? theme.colors.foregroundMuted : theme.colors.foreground,
-  },
-});
-// Not named `style`: the theming wrapper keeps that prop for itself and will not map it.
-const ThemedMathBlock = withUnistyles(function MathBlockText({
-  textStyle,
-  children,
-}: {
-  textStyle?: CSSProperties;
-  children: ReactNode;
-}) {
-  return <div style={textStyle}>{children}</div>;
-});
-
 function WebCodeBlock({ code, language }: CodeBlockRendererProps) {
-  const math = useContext(MarkdownMathContext);
   if (language?.toLowerCase() === "mermaid") return <MermaidFence code={code} />;
   if (language?.toLowerCase() === "svg") return <SvgFence code={code} />;
-  const formula =
-    language === MATH_FENCE_LANGUAGE ? placeholderFormula(math, code.trim()) : undefined;
-  if (formula) {
-    return (
-      <ThemedMathBlock uniProps={mathBlockStyle(math.compact, math.muted)}>
-        <MathFormula {...formula} block />
-      </ThemedMathBlock>
-    );
-  }
   return <ThemedCodeBlock code={code} language={language} uniProps={codeStyle} />;
 }
 
@@ -109,11 +71,6 @@ function PendingWebLink({
 
 function WebLink(props: LinkRendererProps) {
   const streaming = useContext(MarkdownStreamingContext);
-  const math = useContext(MarkdownMathContext);
-  const formula = props.link.url.startsWith(MATH_LINK_SCHEME)
-    ? placeholderFormula(math, props.link.url.slice(MATH_LINK_SCHEME.length))
-    : undefined;
-  if (formula) return <MathFormula {...formula} block={false} />;
   if (streaming && props.link.url === PENDING_MARKDOWN_LINK) {
     return <PendingWebLink anchorProps={props.anchorProps}>{props.children}</PendingWebLink>;
   }
@@ -140,11 +97,114 @@ function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
   return rawHref;
 }
 
-function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) {
+function matchesLinkDestination(
+  text: string | null,
+  rawDestination: string | undefined,
+  destination: string,
+  isWebUrl: boolean,
+): boolean {
+  const trimmed = text?.trim();
+  if (!trimmed) return false;
+  if (trimmed === rawDestination || trimmed === destination) return true;
+  if (!isWebUrl) return false;
+  const classified = classifyLink(trimmed);
+  return classified.kind === "web" && classified.url === destination;
+}
+
+interface WebLinkTooltipState {
+  skipTooltip: boolean;
+  title: string | null;
+  destination: string | null;
+}
+
+function resolveWebLinkTooltip(input: {
+  forgeUrl: string | null | undefined;
+  tooltipPath: string | null;
+  rawDestination: string | undefined;
+  rawTitle: string | undefined;
+  visibleText: string | null;
+}): WebLinkTooltipState {
+  const { forgeUrl, tooltipPath, rawDestination, rawTitle, visibleText } = input;
+  const knownDestination = forgeUrl ?? tooltipPath ?? null;
+  // File tokens like `README.md:10` or `C:\Users\Me\App.ts` parse as valid schemes in `new URL`;
+  // require `isExternalHref` so unresolved file links do not show a lowercased pseudo-URL.
+  const classified =
+    !knownDestination && rawDestination && isExternalHref(rawDestination)
+      ? classifyLink(rawDestination)
+      : null;
+  const destination =
+    knownDestination ?? (classified && classified.kind !== "block" ? classified.url : null);
+  const title = rawTitle?.trim() || null;
+  const isWebUrl = classified?.kind === "web";
+
+  if (
+    !knownDestination &&
+    !title &&
+    destination !== null &&
+    matchesLinkDestination(visibleText, rawDestination, destination, isWebUrl)
+  ) {
+    return { skipTooltip: true, title: null, destination: null };
+  }
+
+  const showDestination =
+    destination !== null && !matchesLinkDestination(title, rawDestination, destination, isWebUrl);
+
+  return {
+    skipTooltip: false,
+    title,
+    destination: showDestination ? destination : null,
+  };
+}
+
+function WebLinkTooltipBody({
+  title,
+  destination,
+}: {
+  title: string | null;
+  destination: string | null;
+}) {
+  if (title && destination) {
+    return (
+      <View style={styles.tooltipBody}>
+        <Text selectable={false} style={styles.tooltipTitle}>
+          {title}
+        </Text>
+        <Text selectable={false} style={styles.tooltipDestination}>
+          {destination}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <Text selectable={false} style={styles.tooltipPath}>
+      {title ?? destination}
+    </Text>
+  );
+}
+
+function InteractiveWebLink({ link, anchorProps, plainText, children }: LinkRendererProps) {
   const forgeShorthand = useForgeShorthand();
   // A forge reference like `#12` carries its web URL so hover, copy and new-tab opens work.
   const forgeUrl = link.sourceType === "text" ? forgeShorthand?.resolve(link.url) : null;
-  const resolvedHref = resolveWebAnchorHref(forgeUrl ?? anchorProps.href);
+  const { tooltipPath, onHoverIn } = useFileLink(
+    forgeUrl ? markdownLinkSource(forgeUrl) : markdownLinkSource(link.url, link.sourceType),
+  );
+  const rawDestination = forgeUrl ?? anchorProps.href;
+  const resolvedHref = resolveWebAnchorHref(rawDestination);
+  const visibleText = plainText ?? null;
+  const tooltipState = useMemo(
+    () =>
+      resolveWebLinkTooltip({
+        forgeUrl,
+        tooltipPath,
+        rawDestination,
+        rawTitle: anchorProps.title,
+        visibleText,
+      }),
+    [anchorProps.title, forgeUrl, rawDestination, tooltipPath, visibleText],
+  );
+  const hasTooltipContent =
+    !tooltipState.skipTooltip && (tooltipState.title !== null || tooltipState.destination !== null);
   const [hovered, setHovered] = useState(false);
   const handleMouseEnter = useCallback(() => setHovered(true), []);
   const handleMouseLeave = useCallback(() => setHovered(false), []);
@@ -175,13 +235,17 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
   });
   // Selection copy pastes a link the app recognized as the text the reply showed.
   const recognized = isRecognizedLink(link);
-  const copyAnchorProps = useMemo(
-    () =>
-      recognized
-        ? { ...anchorProps, [MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE]: "true" }
-        : anchorProps,
-    [anchorProps, recognized],
-  );
+  const copyAnchorProps = useMemo(() => {
+    const base =
+      hasTooltipContent && anchorProps.title !== undefined
+        ? {
+            ...anchorProps,
+            title: undefined,
+            [MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE]: anchorProps.title,
+          }
+        : anchorProps;
+    return recognized ? { ...base, [MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE]: "true" } : base;
+  }, [anchorProps, hasTooltipContent, recognized]);
   const openLinkMenu = useOpenLinkMenu();
   const handleContextMenu = useStableEvent((event: MouseEvent) => {
     const point = { x: event.pageX, y: event.pageY };
@@ -209,21 +273,25 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
       {children}
     </a>
   );
+  if (tooltipState.skipTooltip) {
+    return anchor;
+  }
   const source = forgeUrl
     ? markdownLinkSource(forgeUrl)
     : markdownLinkSource(link.url, link.sourceType);
   return (
     <AssistantFileLinkMenu source={source}>
-      {({ tooltipPath, onHoverIn, onContextMenu }) => (
+      {({ onContextMenu }) => (
         <Tooltip delayDuration={400}>
-          <TooltipTrigger asChild onHoverIn={onHoverIn}>
+          <TooltipTrigger asChild onHoverIn={onHoverIn} onFocus={onHoverIn}>
             <InlineLinkTrigger onContextMenu={onContextMenu}>{anchor}</InlineLinkTrigger>
           </TooltipTrigger>
-          {forgeUrl || tooltipPath ? (
+          {hasTooltipContent ? (
             <TooltipContent side="top" align="start" maxWidth={520}>
-              <Text selectable={false} style={styles.tooltipPath}>
-                {forgeUrl ?? tooltipPath}
-              </Text>
+              <WebLinkTooltipBody
+                title={tooltipState.title}
+                destination={tooltipState.destination}
+              />
             </TooltipContent>
           ) : null}
         </Tooltip>
@@ -235,12 +303,23 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
 // A View renders a div, which is invalid inside the library's prose paragraphs.
 const InlineLinkTrigger = forwardRef<HTMLSpanElement, ComponentProps<"span">>(
   function InlineLinkTrigger(
-    { children, onMouseEnter, onMouseLeave, onFocus, onBlur, onContextMenu },
+    {
+      children,
+      onPointerEnter,
+      onPointerLeave,
+      onMouseEnter,
+      onMouseLeave,
+      onFocus,
+      onBlur,
+      onContextMenu,
+    },
     ref,
   ) {
     return (
       <span
         ref={ref}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
         onFocus={onFocus}
@@ -253,12 +332,30 @@ const InlineLinkTrigger = forwardRef<HTMLSpanElement, ComponentProps<"span">>(
   },
 );
 const styles = StyleSheet.create((theme) => ({
+  tooltipBody: {
+    gap: theme.spacing[0.5],
+  },
   tooltipPath: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.normal,
   },
+  tooltipTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  tooltipDestination: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.normal,
+  },
 }));
+
+registerKaTeXStyleLoader(async () => {
+  const mod = await import("./katex-styles.web");
+  mod.ensureKaTeXStyles();
+});
 
 export const WEB_RENDERERS: MarkdownRenderers = {
   codeBlock: WebCodeBlock,

@@ -1,18 +1,16 @@
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { HostMemoryReview, type HostMemoryReviewPorts } from "./review.js";
 import { HostMemory } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let memory: HostMemory;
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-memory-review-"));
+  directory = await createTempDir("amble-memory-review-", { cleanup: "manual" });
   memory = new HostMemory(directory);
 });
 afterEach(async () => {
-  await fs.rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 const add = (content: string) => ({ target: "user", action: "add", content });

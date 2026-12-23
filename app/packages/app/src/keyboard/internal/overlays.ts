@@ -1,4 +1,5 @@
-import type { KeyboardShortcutInput } from "../keyboard-shortcuts";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { KeyboardShortcutInput } from "./key-event";
 
 export interface KeyboardInputEvent extends KeyboardShortcutInput {
   isComposing?: boolean;
@@ -6,6 +7,7 @@ export interface KeyboardInputEvent extends KeyboardShortcutInput {
   stopPropagation(): void;
 }
 export interface OverlayEntry {
+  manageFocus: boolean;
   getLayer(): number;
   getKeys(): readonly string[];
   onKeyDown(event: KeyboardInputEvent): boolean;
@@ -26,6 +28,7 @@ export function createOverlayRegistry() {
     getTop,
     getKeys: () => getTop()?.getKeys() ?? [],
     hasActive: () => entries.length > 0,
+    hasFocusManagingOverlay: () => entries.some((entry) => entry.manageFocus),
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {

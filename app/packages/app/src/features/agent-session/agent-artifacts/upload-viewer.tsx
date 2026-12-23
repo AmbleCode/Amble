@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
-import { Download } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
 import { AdaptiveModalSheet, SheetHeaderIconButton } from "@/components/adaptive-modal-sheet";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";

@@ -83,7 +83,7 @@ test("Just Chat opens each agent once in the shared Chats workspace", async ({
         (workspace) => workspace.name === "Chats",
       );
       expect(workspaces).toHaveLength(1);
-      projectId = workspaces[0].projectId;
+      projectId = workspaces[0].projectId ?? undefined;
       if (workspaceId) expect(workspaces[0].id).toBe(workspaceId);
       workspaceId = workspaces[0].id;
       await expect

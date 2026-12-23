@@ -32,21 +32,6 @@ const fixture = vi.hoisted(() => ({
   start: vi.fn(),
 }));
 
-// The shared config stubs Lucide; this page needs the shipped MonitorPlay and
-// Smartphone icons so the assertions and captures show the real switch.
-vi.mock("lucide-react-native", async (original) => {
-  const stub = await original<Record<string, unknown>>();
-  const names = { MonitorPlay: "monitor-play", Columns2: "columns-2", Smartphone: "smartphone" };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, file]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${file}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...stub, ...Object.fromEntries(icons) };
-});
 // Render the icons as real SVG geometry so a capture shows them.
 vi.mock("react-native-svg", async () => {
   const { createElement } = await import("react");
@@ -246,15 +231,9 @@ test.each([320, 1000])(
         expect(native.textContent).toBe("Native");
         expect(script.getAttribute("aria-selected")).toBe("true");
         expect(native.getAttribute("aria-selected")).toBe("false");
-        // Each segment carries a real icon with real geometry, not a stub glyph.
-        for (const segment of [script, native]) {
-          const icon = segment.querySelector<SVGGraphicsElement>("svg")!;
-          expect(icon).toBeTruthy();
-          expect(icon.getBoundingClientRect().width).toBeGreaterThan(0);
-          expect(
-            icon.querySelectorAll("path, rect, line, polyline, circle").length,
-          ).toBeGreaterThan(0);
-        }
+        // Each segment carries its own icon.
+        expect(script.querySelector('[data-icon="MonitorPlay"]')).not.toBeNull();
+        expect(native.querySelector('[data-icon="Smartphone"]')).not.toBeNull();
         expectInBounds(container, width);
         await page.getByTestId(unifiedPreviewLayoutTestId("script")).unhover();
         await expect

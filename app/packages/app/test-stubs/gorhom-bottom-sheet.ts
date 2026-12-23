@@ -12,9 +12,9 @@ export const BottomSheetModalProvider = PassThrough;
 export const BottomSheetBackdrop = Stub;
 export const BottomSheetHandle = Stub;
 export const BottomSheetScrollView = PassThrough;
+export const BottomSheetFlatList = PassThrough;
 export const BottomSheetView = PassThrough;
 export const BottomSheetTextInput = Stub;
-export const BottomSheetFlatList = Stub;
 
 export function useBottomSheetModal(): never {
   throw new Error("Modal stack interactions require the real Gorhom provider in browser E2E tests");

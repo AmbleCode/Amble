@@ -10,16 +10,26 @@ export interface AtomicWriteOptions {
   assertCurrent?(): void;
 }
 
-interface AtomicFileRuntime {
+export interface AtomicFileHandle {
+  writeFile: (data: string | Uint8Array, options?: BufferEncoding | null) => Promise<void>;
+  sync: () => Promise<void>;
+  close: () => Promise<void>;
+}
+
+export interface AtomicFileRuntime {
   platform: NodeJS.Platform;
+  open: (filePath: string, flags: string) => Promise<AtomicFileHandle>;
   rename: (source: string, destination: string) => Promise<void>;
+  rm: (filePath: string, options: { force: boolean }) => Promise<void>;
   now: () => number;
   sleep: (milliseconds: number) => Promise<void>;
 }
 
 const runtime: AtomicFileRuntime = {
   platform: process.platform,
+  open: fs.open,
   rename: fs.rename,
+  rm: fs.rm,
   now: () => performance.now(),
   sleep,
 };
@@ -52,73 +62,90 @@ function renameGuarded(tempPath: string, filePath: string, assertCurrent: () => 
   }
 }
 
-function splitThird(third: AtomicFileRuntime | AtomicWriteOptions | undefined): {
+function splitThird(third: Partial<AtomicFileRuntime> | AtomicWriteOptions | undefined): {
   operations: AtomicFileRuntime;
   options?: AtomicWriteOptions;
 } {
-  if (third && "rename" in third) return { operations: third };
-  return { operations: runtime, options: third };
+  if (!third || third === runtime) return { operations: runtime };
+  if ("assertCurrent" in third) return { operations: runtime, options: third };
+  return { operations: { ...runtime, ...(third as Partial<AtomicFileRuntime>) } };
+}
+
+async function writeHandlePayload(
+  handle: AtomicFileHandle,
+  data: string | NodeJS.ArrayBufferView,
+): Promise<void> {
+  if (typeof data === "string") {
+    await handle.writeFile(data, "utf8");
+    return;
+  }
+  const bytes =
+    data instanceof Uint8Array
+      ? data
+      : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  await handle.writeFile(bytes);
 }
 
 export async function writeFileAtomic(
   filePath: string,
   data: string | NodeJS.ArrayBufferView,
-  third?: AtomicFileRuntime | AtomicWriteOptions,
+  third?: Partial<AtomicFileRuntime> | AtomicWriteOptions,
 ): Promise<void> {
-  const { operations, options } = splitThird(third);
+  const { operations: resolved, options } = splitThird(third);
   options?.assertCurrent?.();
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const tempPath = path.join(
     path.dirname(filePath),
     `.${path.basename(filePath)}.${process.pid}.${Date.now()}.${randomUUID()}.tmp`,
   );
-  let created = false;
+  let handle: AtomicFileHandle | null = null;
+  let flushed = false;
   try {
-    options?.assertCurrent?.();
-    const file = await fs.open(tempPath, "wx");
-    created = true;
     try {
       options?.assertCurrent?.();
-      const contents =
-        typeof data === "string"
-          ? data
-          : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-      await file.writeFile(contents, "utf8");
+      handle = await resolved.open(tempPath, "w");
+      options?.assertCurrent?.();
+      await writeHandlePayload(handle, data);
       // Rename is atomic for readers, but does not flush cached file contents.
       // Persist the replacement before retiring the previous saved record.
-      await file.sync();
-    } catch (error) {
-      // Closing the owned handle must not replace the failed write or admission.
-      try {
-        await file.close();
-      } catch {
-        /* original error wins */
+      await handle.sync();
+      flushed = true;
+    } finally {
+      if (handle) {
+        if (flushed) {
+          await handle.close();
+        } else {
+          // Closing must not replace the failed write or admission.
+          await handle.close().catch(() => undefined);
+        }
       }
-      throw error;
     }
-    await file.close();
     options?.assertCurrent?.();
     if (options?.assertCurrent) renameGuarded(tempPath, filePath, options.assertCurrent);
-    else await replaceFile(tempPath, filePath, operations);
+    else await replaceFile(tempPath, filePath, resolved);
   } catch (error) {
-    if (created) {
-      if (options?.assertCurrent) {
-        // Preserve the original guarded admission or IO error if cleanup fails.
-        try {
-          await fs.rm(tempPath, { force: true });
-        } catch {
-          /* original error wins */
-        }
-      } else await fs.rm(tempPath, { force: true });
-    }
+    // Preserve the original admission or IO error if cleanup fails.
+    await resolved.rm(tempPath, { force: true }).catch(() => undefined);
     throw error;
   }
+}
+
+export type WindowsRenameRuntime = Pick<AtomicFileRuntime, "platform" | "rename" | "now" | "sleep">;
+
+export async function renameWithWindowsRetry(
+  source: string,
+  destination: string,
+  operations: Partial<WindowsRenameRuntime> = runtime,
+): Promise<void> {
+  const resolved: WindowsRenameRuntime =
+    operations === runtime ? runtime : { ...runtime, ...operations };
+  await replaceFile(source, destination, resolved);
 }
 
 async function replaceFile(
   source: string,
   destination: string,
-  operations: AtomicFileRuntime,
+  operations: WindowsRenameRuntime,
 ): Promise<void> {
   // Windows readers/scanners can briefly deny replacement. Yield with backoff,
   // but keep interactive persistence failures bounded to a one-second retry budget.
@@ -149,7 +176,7 @@ async function replaceFile(
 export async function writeJsonFileAtomic(
   filePath: string,
   value: unknown,
-  third?: AtomicFileRuntime | AtomicWriteOptions,
+  third?: Partial<AtomicFileRuntime> | AtomicWriteOptions,
 ): Promise<void> {
   await writeFileAtomic(filePath, JSON.stringify(value, null, 2), third);
 }

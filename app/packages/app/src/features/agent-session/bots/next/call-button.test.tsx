@@ -10,7 +10,6 @@ vi.mock("react-native", () => ({
   View: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("react-native-unistyles", () => ({ StyleSheet: { create: () => ({ group: {} }) } }));
-vi.mock("lucide-react-native", () => ({ Phone: () => null, PhoneOff: () => null }));
 // The host's UI, so that importing the toast provider's module loads and only its exports matter.
 vi.mock("@/components/toast-host", () => ({ ToastViewport: () => null, useToastHost: vi.fn() }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

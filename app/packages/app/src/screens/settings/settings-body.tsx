@@ -12,7 +12,7 @@ import { useFocusEffect } from "expo-router/react-navigation";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { ChevronRight } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";

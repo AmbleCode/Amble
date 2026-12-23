@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readPluginManifest } from "./manifest.js";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 const examplesDirectory = fileURLToPath(
@@ -20,7 +20,7 @@ afterEach(async () => {
 
 describe("plugin manifest", () => {
   it("retains bounded demo metadata and rejects remote, malformed and oversized demos", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-demo-manifest-"));
+    const directory = await createTempDir("amble-demo-manifest-", { cleanup: "manual" });
     directories.push(directory);
     const demo = {
       title: "Actual extension",
@@ -66,7 +66,7 @@ describe("plugin manifest", () => {
   });
 
   it("reads display metadata and ignores future top-level fields", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     const manifest = {
       id: "review",
@@ -117,9 +117,8 @@ describe("plugin manifest", () => {
     { category: "" },
     { category: null },
     { category: 42 },
-    { requirements: { paseoo: ">=0.11.0" } },
   ])("rejects invalid known fields: %j", async (fields) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     await writeFile(
       path.join(directory, "paseo-plugin.json"),
@@ -129,7 +128,7 @@ describe("plugin manifest", () => {
   });
 
   it("accepts omitted metadata and empty media", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     for (const manifest of [{ id: "example" }, { id: "example", media: [] }]) {
       await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify(manifest));
@@ -140,8 +139,8 @@ describe("plugin manifest", () => {
     }
   });
 
-  it("reads and validates requirements before any plugin code runs", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+  it("reads and validates requirements before any plugin code runs, stripping unknown requirement keys with a warning", async () => {
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     const manifest = path.join(directory, "paseo-plugin.json");
     await writeFile(manifest, JSON.stringify({ id: "example", requirements: { paseo: "^0.8.0" } }));
@@ -150,20 +149,38 @@ describe("plugin manifest", () => {
       category: "plugin",
       requirements: { paseo: "^0.8.0" },
     });
-    for (const requirements of [
-      { paseo: "latest" },
-      { paseo: "" },
-      { paseo: 8 },
-      { node: ">=20" },
-      "0.8.0",
-    ]) {
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await writeFile(
+        manifest,
+        JSON.stringify({ id: "example", requirements: { paseo: "^0.8.0", node: ">=20" } }),
+      );
+      await expect(readPluginManifest(directory)).resolves.toEqual({
+        id: "example",
+        requirements: { paseo: "^0.8.0" },
+      });
+      await writeFile(
+        manifest,
+        JSON.stringify({ id: "example", requirements: { paseoo: ">=0.11.0" } }),
+      );
+      await expect(readPluginManifest(directory)).resolves.toEqual({
+        id: "example",
+        requirements: {},
+      });
+      expect(warn).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+
+    for (const requirements of [{ paseo: "latest" }, { paseo: "" }, { paseo: 8 }, "0.8.0"]) {
       await writeFile(manifest, JSON.stringify({ id: "example", requirements }));
       await expect(readPluginManifest(directory)).rejects.toThrow();
     }
   });
 
   it("reads an optional description", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     await writeFile(
       path.join(directory, "paseo-plugin.json"),
@@ -184,7 +201,7 @@ describe("plugin manifest", () => {
   });
 
   it.each(["plugin", "addon"])("reads the declared %s category", async (category) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     await writeFile(
       path.join(directory, "paseo-plugin.json"),
@@ -201,7 +218,7 @@ describe("plugin manifest", () => {
     { "zh-CN": { media: ["assets/zh-CN.png", "../outside.png"] } },
     "zh-CN",
   ])("ignores listing translations: %j", async (translations) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     await writeFile(
       path.join(directory, "paseo-plugin.json"),
@@ -214,7 +231,7 @@ describe("plugin manifest", () => {
   });
 
   it("accepts only non-empty argv arrays for build commands", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await createTempDir("paseo-plugin-manifest-", { cleanup: "manual" });
     directories.push(directory);
     const manifest = path.join(directory, "paseo-plugin.json");
 

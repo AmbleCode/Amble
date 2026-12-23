@@ -1,7 +1,5 @@
 import { createServer } from "node:http";
 import { connect } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
@@ -10,9 +8,10 @@ import { mountLocalPreview, LOCAL_PREVIEW_PATH } from "./local-ipc.js";
 import type { PrivatePreviewHost } from "./host.js";
 import type { PreviewSocket } from "./channel.js";
 import { VoiceAssistantWebSocketServer } from "../../../server/websocket-server.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("local preview endpoint accepts actual IPC, rejects TCP, Origin and mismatched host identity", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "preview-ipc-"));
+  const directory = await createTempDir("preview-ipc-", { cleanup: "manual" });
   const socketPath =
     process.platform === "win32"
       ? `\\\\.\\pipe\\amble-preview-${randomUUID()}`
@@ -90,6 +89,6 @@ test("local preview endpoint accepts actual IPC, rejects TCP, Origin and mismatc
         (listener) => new Promise<void>((resolve) => listener.close(() => resolve())),
       ),
     );
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });

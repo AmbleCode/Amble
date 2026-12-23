@@ -1,17 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { loadConfig } from "./config.js";
 import { isBearerTokenValidAsync } from "./auth.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const CONFIG_PASSWORD_HASH = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
 
 async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-config-auth-"));
+  const root = await createTempDir("paseo-config-auth-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
   await mkdir(paseoHome, { recursive: true });
@@ -21,7 +21,7 @@ async function createPaseoHome(config: unknown): Promise<string> {
 
 describe("daemon auth config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("loads optional auth password hash from config.json", async () => {

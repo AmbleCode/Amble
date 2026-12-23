@@ -444,7 +444,8 @@ test('document readers use the same exact public package contract before server 
   assert.deepEqual(reader.exports, manifests['document-readers'].exports);
   assert.deepEqual(reader.dependencies, manifests['document-readers'].dependencies);
   assert.ok(reader.files.includes('dist') && reader.files.includes('legal'));
-  assert.ok(reader.files.includes('LICENSE') && reader.files.includes('PASEO-LICENSE'));
+  assert.ok(reader.files.includes('LICENSE') && reader.files.includes('NOTICE'));
+  assert.ok(reader.files.includes('PASEO-LICENSE'));
   assert.deepEqual(reader.publishConfig, { access: 'public' });
   for (const dependency of ['*', '0.0.9', 'npm:@getpaseo/document-readers@0.1.0'])
     assert.throws(

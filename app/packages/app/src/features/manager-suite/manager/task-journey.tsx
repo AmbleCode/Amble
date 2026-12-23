@@ -1,13 +1,11 @@
 import { Text, View } from "react-native";
-import {
-  Circle,
-  CircleCheck,
-  CircleDot,
-  CircleHelp,
-  CircleX,
-  Ban,
-  TriangleAlert,
-} from "lucide-react-native";
+import Circle from "lucide-react-native/icons/circle";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import CircleDot from "lucide-react-native/icons/circle-dot";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
+import CircleX from "lucide-react-native/icons/circle-x";
+import Ban from "lucide-react-native/icons/ban";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { ManagerTask } from "@getpaseo/protocol/manager";

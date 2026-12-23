@@ -3,8 +3,7 @@ import { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } fr
 import { createServer } from "http";
 import { createServer as createSocketServer, type Socket } from "net";
 import { execFileSync } from "child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
+import { existsSync, mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { z } from "zod";
@@ -18,6 +17,7 @@ import {
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { createAgentMcpServer } from "./mcp-server.js";
+import { createTestProjectConfigStore } from "../../test-utils/project-config-store.js";
 import { shutdownProviders } from "./provider-registry.js";
 import { ClaudeAgentClient } from "./providers/claude/agent.js";
 import { isCommandAvailable } from "../../executable-resolution/executable-resolution.js";
@@ -27,6 +27,7 @@ import {
   getRealProviderConfig,
 } from "../daemon-e2e/real-provider-test-config.js";
 import pino from "pino";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CODEX_TEST_MODEL = getRealProviderConfig("codex").model;
 const CODEX_TEST_THINKING_OPTION_ID = getRealProviderConfig("codex").thinkingOptionId;
@@ -42,7 +43,7 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
   app.use(express.json());
   const httpServer = createServer(app);
 
-  const registryDir = mkdtempSync(path.join(tmpdir(), "agent-mcp-registry-"));
+  const registryDir = createTempDirSync("agent-mcp-registry-", { cleanup: "manual" });
   const storagePath = path.join(registryDir, "agents");
   const agentStorage = new AgentStorage(storagePath, logger);
   const agentManager = new AgentManager({
@@ -58,6 +59,7 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
     const mcpServer = await createAgentMcpServer({
       agentManager,
       agentStorage,
+      projectConfigStore: createTestProjectConfigStore(),
       callerAgentId,
       logger,
     });
@@ -151,7 +153,7 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
     url,
     close: async () => {
       await new Promise<void>((resolve) => httpServer.close(() => resolve()));
-      rmSync(registryDir, { recursive: true, force: true });
+      removeTempDirSync(registryDir);
     },
   };
 }
@@ -178,7 +180,7 @@ describe("getStructuredAgentResponse (e2e)", () => {
   });
 
   beforeEach(async () => {
-    cwd = mkdtempSync(path.join(tmpdir(), "agent-response-loop-"));
+    cwd = createTempDirSync("agent-response-loop-", { cleanup: "manual" });
     manager = new AgentManager({
       clients: createRealProviderClients(["codex", "claude"], logger),
       logger,
@@ -186,7 +188,7 @@ describe("getStructuredAgentResponse (e2e)", () => {
   });
 
   afterEach(async () => {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
     await shutdownProviders(logger);
   }, 60000);
 
@@ -349,11 +351,11 @@ describe("generateStructuredAgentResponse process cleanup (e2e)", () => {
   });
 
   beforeEach(() => {
-    cwd = mkdtempSync(path.join(tmpdir(), "agent-response-loop-stall-"));
+    cwd = createTempDirSync("agent-response-loop-stall-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
     await shutdownProviders(logger);
   }, 60000);
 

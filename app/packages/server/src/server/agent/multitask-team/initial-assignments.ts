@@ -6,7 +6,7 @@ export async function queueInitialAssignments(input: {
   parentId: string;
   teamId: string;
   workers: Array<{ index: number; agentId: string }>;
-  assignments: Array<{ initialPrompt: string; notifyOnFinish?: boolean }>;
+  assignments: Array<{ initialPrompt: string; subscribe?: boolean; detached?: boolean }>;
   assertActive(): void;
 }): Promise<string> {
   if (!input.service)
@@ -22,7 +22,9 @@ export async function queueInitialAssignments(input: {
       id: String(worker.index),
       agentId: worker.agentId,
       objective: input.assignments[worker.index].initialPrompt,
-      notifyOnFinish: input.assignments[worker.index].notifyOnFinish ?? true,
+      // The same default as create_agent: an attached worker reports to its parent.
+      notifyOnFinish:
+        input.assignments[worker.index].subscribe ?? !input.assignments[worker.index].detached,
       expectedOutputs: [],
       completionCriteria: [],
       dependsOn: [],

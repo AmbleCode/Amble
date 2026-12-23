@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -565,7 +566,7 @@ test("patched react-native-gesture-handler Android root view passes mouse button
   );
   assert.match(
     rootView,
-    /dispatchGenericMotionEvent[\s\S]*?ev\.isButtonAction\(\)[\s\S]*?rootHelper!!\.dispatchTouchEvent\(ev\)/,
+    /dispatchGenericMotionEvent[\s\S]*?ev\.isButtonAction\(\)[\s\S]*?rootHelper!!\.dispatchTouchEvent\(ev[,)]/,
   );
   const extensions = readFileSync(path.resolve(gestureHandlerDir, "react/Extensions.kt"), "utf8");
   assert.match(extensions, /fun MotionEvent\.isButtonAction\(\)[\s\S]*?ACTION_BUTTON_PRESS/);

@@ -12,8 +12,6 @@ vi.mock("@/features/account-billing/account", async () => ({
 const CAPTURE_ROOT = "../../../../../../../output/desktop-role-policy-20261012/viewer-shell";
 
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-// Use Lucide's real web SVGs for captures instead of the harness's null native-icon stub.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
 vi.mock("@/runtime/host-runtime", async () => ({

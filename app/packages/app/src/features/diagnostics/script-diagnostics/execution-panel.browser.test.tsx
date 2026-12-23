@@ -4,6 +4,7 @@ import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
+import { workspaceRef } from "@/workspace/ref";
 import { useSessionStore } from "@/stores/session-store";
 import { scriptExecutionPanelRegistration } from "./execution-panel";
 import { i18n as testI18n } from "@/i18n/i18next";
@@ -21,8 +22,7 @@ const openTab = vi.fn();
 const Panel = scriptExecutionPanelRegistration.component;
 const target = { kind: "script_execution" as const, scriptName: "backend", executionId };
 const pane: PaneContextValue = {
-  serverId,
-  workspaceId,
+  workspace: workspaceRef(serverId, workspaceId),
   host: "main",
   tabId: "diagnostics-tab",
   target,

@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LEGACY_BOTS_DATA_DIRECTORY } from "@getpaseo/protocol/bots-compat-aliases";
 import { BOTS_DATA_DIRECTORY, migrateLegacyBotsData } from "./legacy-data-migration.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // The fixture is the layout 0.2.3 wrote: every Bots store under `<home>/<legacy directory>`.
 let home: string;
@@ -20,11 +20,11 @@ async function seedOldLayout() {
 }
 
 beforeEach(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "bots-data-migration-"));
+  home = await createTempDir("bots-data-migration-", { cleanup: "manual" });
   logger.info.mockClear();
   logger.warn.mockClear();
 });
-afterEach(() => rm(home, { recursive: true, force: true }));
+afterEach(() => removeTempDir(home));
 
 describe("Bots data written by 0.2.3", () => {
   test("is copied to the current directory and the old one is left untouched", async () => {

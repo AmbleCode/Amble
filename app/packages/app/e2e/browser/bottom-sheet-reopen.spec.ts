@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import { expectComposerVisible } from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
@@ -132,8 +133,8 @@ test.describe("mobile bottom sheet reopen", () => {
       await test.step("a model found by search returns to Home with that model", async () => {
         await openModelPage(page);
         const search = page.getByTestId("model-search-all-input");
-        await expect(search).not.toBeFocused();
-        await search.click();
+        // Desktop Chrome has no software keyboard, so opening Model focuses search immediately.
+        await expect(search).toBeFocused();
         await search.fill("Ten second");
         const model = page.getByRole("button", { name: /^Ten second stream/ });
         await expect(model).toBeVisible({ timeout: 10_000 });

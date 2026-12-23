@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
 import { ProviderInstaller } from "./installer.js";
 import { createProviderInstallationHost } from "./host.js";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { LEGACY_OPENCODE_INSTALL_RECIPE, PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each([
   { update: false, legacyOpenCode: false },
@@ -215,7 +215,7 @@ test.each([true, false])(
 test.each([false, true])(
   "same-version revision verification rolls back only unchanged configuration (concurrent edit: %s)",
   async (concurrentEdit) => {
-    const destination = await mkdtemp(path.join(tmpdir(), "provider-revision-rollback-"));
+    const destination = await createTempDir("provider-revision-rollback-", { cleanup: "manual" });
     try {
       const makeCommand = async (name: string, revision?: number) => {
         const root = path.join(destination, name);
@@ -286,7 +286,7 @@ test.each([false, true])(
       }
       await installer.close();
     } finally {
-      await rm(destination, { recursive: true, force: true });
+      await removeTempDir(destination);
     }
   },
 );

@@ -1,4 +1,4 @@
-import { createElement, type ComponentType, type ElementType } from "react";
+import { createElement, type ComponentType } from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -95,31 +95,6 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-// Render the shipped glyph paths through DOM SVG; native bottom-sheet acceptance
-// remains separate. The real sheet header, body, controls and palettes are used.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const names = {
-    Check: "check",
-    ChevronDown: "chevron-down",
-    Monitor: "monitor",
-    Plus: "plus",
-    RefreshCw: "refresh-cw",
-    Settings: "settings",
-    X: "x",
-    ArrowLeft: "arrow-left",
-    Search: "search",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, path]) => {
-      const icon = await vi.importActual<{ default: ElementType }>(
-        `lucide-react-native/icons/${path}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-svg", () => ({
   default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
@@ -169,7 +144,7 @@ test.each([
   const view = render(<MobileHostPickerSheet onAddHost={noop} onOpenHostSettings={noop} />);
   await waitFor(() => expect(view.getAllByText("Remote · Connected")).toHaveLength(2));
   const refresh = view.getByRole("button", { name: "Refresh computers" });
-  expect(refresh.querySelector("svg")).toBeTruthy();
+  expect(refresh.querySelector('[data-icon="RefreshCw"]')).toBeTruthy();
   const sheet = view.getByTestId("mobile-host-picker").getBoundingClientRect();
   const rect = refresh.getBoundingClientRect();
   // Touch widths keep a 44pt target; the shared md control is 32 on a pointer desktop.

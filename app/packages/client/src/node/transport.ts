@@ -1,11 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { createConnection as createNetConnection } from "node:net";
+import { connect } from "node:net";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import type { Agent } from "node:http";
 import { WebSocket } from "ws";
 import {
   localListenOfHostTarget,
+  isLocalHostTarget,
   parseHostTarget,
   type HostTarget,
   type HostTransportSpec,
@@ -54,7 +55,7 @@ const PEER_CLOSE_GRACE_MS = 2000;
  * messages still in it.
  */
 function deferredTransport(
-  { drainOnClose = false }: { drainOnClose?: boolean },
+  { local, drainOnClose = false }: { local: boolean; drainOnClose?: boolean },
   open: (
     scope: AttemptScope,
   ) => Promise<{ transport: DaemonTransport; describeError?: (error: unknown) => unknown } | null>,
@@ -148,6 +149,7 @@ function deferredTransport(
     get maxFrameBytes() {
       return transport?.maxFrameBytes;
     },
+    local,
     send(data) {
       if (closed || !transport) throw new Error("Host transport is unavailable");
       return transport.send(data);
@@ -188,8 +190,9 @@ export function createHostTransportFactory(
   // cannot be downgraded to legacy endpoint security.
   let securityFloor: SecurityMode | undefined =
     target.kind === "socket" ? target.offer?.minimumSecurityMode : undefined;
+  const local = isLocalHostTarget(target);
   return (attemptOptions) =>
-    deferredTransport({ drainOnClose: target.kind === "ssh" }, async (scope) => {
+    deferredTransport({ local, drainOnClose: target.kind === "ssh" }, async (scope) => {
       let sshTunnel: SshTunnel | null = null;
       let socketTarget: Extract<HostTarget, { kind: "socket" }>;
       if (target.kind === "ssh") {
@@ -203,18 +206,12 @@ export function createHostTransportFactory(
       let assertOutboundCapacity = (bytes: number) => budget.assertCapacity(bytes);
       let factory = createWebSocketTransportFactory((url, socketOptions) => {
         const socket = new WebSocket(
-          socketPath && url.startsWith("ws+unix:") ? `ws+unix://${socketPath}:/ws` : url,
+          socketPath ? "ws://localhost/ws" : url,
           socketOptions?.protocols,
           {
             headers: socketOptions?.headers,
             agent: socketPath ? undefined : options.webSocketAgent?.(url),
-            ...(socketPath ? { socketPath } : {}),
-            // ws 8.20 replaces the socketPath option with undefined and honours only a ws+unix:
-            // URL, which a Windows named pipe cannot use. Without this the pipe address falls back
-            // to localhost:80. ws keeps a caller-supplied createConnection, so open the pipe here.
-            ...(socketPath && !url.startsWith("ws+unix:")
-              ? { createConnection: () => createNetConnection({ path: socketPath }) }
-              : {}),
+            ...(socketPath ? { createConnection: () => connect(socketPath) } : {}),
             maxPayload: 100 * 1024 * 1024,
           },
         );
@@ -281,16 +278,20 @@ export function createHostTransportFactory(
         transport: factory({ ...attemptOptions, url: socketTarget.url }),
         describeError: (error) => {
           const detail = sshTunnel?.failureDetail() ?? "";
-          return /permission denied|authentication failed|host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED/i.test(
-            detail,
-          )
-            ? Object.assign(
-                new Error(
-                  "SSH authentication or host verification failed. Check the SSH configuration on this daemon.",
-                ),
-                { code: "authentication_failed" },
-              )
-            : error;
+          let reason: string;
+          if (/host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED/i.test(detail)) {
+            reason = "SSH host key verification failed";
+          } else if (/permission denied|authentication failed/i.test(detail)) {
+            reason = "SSH authentication failed";
+          } else {
+            return error;
+          }
+          return Object.assign(
+            new Error(`${reason}. Check the SSH configuration on this daemon.`),
+            {
+              code: "ssh_authentication_failed",
+            },
+          );
         },
       };
     });
@@ -308,7 +309,7 @@ function createRoutedTransportFactory(
   const listen = localListenOfHostTarget(parseHostTarget(spec.via));
   const { localCredential } = options;
   return (attemptOptions: DaemonTransportAttempt) =>
-    deferredTransport({}, async (scope) => {
+    deferredTransport({ local: false }, async (scope) => {
       // The full client loads the AOT protocol validator, so only routed specs import it.
       const { createHostChannelTransport, createHostClient } = await import("./index.js");
       if (scope.closed) return null;

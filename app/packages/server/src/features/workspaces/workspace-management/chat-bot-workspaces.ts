@@ -72,7 +72,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
         if (existing) {
           // A retained Chats workspace can outlive its project record. Repair its
           // owner at the host-allocated directory without replacing chat identity.
-          if (!(await projectRegistry.get(existing.projectId))) {
+          if (!existing.projectId || !(await projectRegistry.get(existing.projectId))) {
             const project = await findOrCreateProjectForDirectory(cwd);
             const repaired = {
               ...existing,
@@ -128,7 +128,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
         const workspaces = await workspaceRegistry.listAll();
         const existing = workspaces.find((workspace) => areEquivalentPaths(workspace.cwd, cwd));
         if (existing) {
-          if (!(await projectRegistry.get(existing.projectId))) {
+          if (!existing.projectId || !(await projectRegistry.get(existing.projectId))) {
             const project = await botsProject(paseoHome, cwd);
             const repaired = {
               ...existing,

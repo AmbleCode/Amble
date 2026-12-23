@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { settingsStyles } from "@/styles/settings";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { getElectronHost } from "@/desktop/electron/host";
 import {
   useHostRuntimeAgentDirectoryStatus,
@@ -408,7 +409,7 @@ function TalkPanel({
         <Text style={settingsStyles.rowHint}>{t("talkControl.needsComputerUse")}</Text>
       ) : null}
       <Text style={settingsStyles.rowTitle}>{t("talkControl.appLabel")}</Text>
-      <EditingTextInput
+      <FormTextInput
         ref={appInput}
         initialValue={app}
         editable={usable && !busy}
@@ -446,7 +447,7 @@ function TalkPanel({
         ) : null}
       </View>
       <Text style={settingsStyles.rowTitle}>{t("talkControl.commandLabel")}</Text>
-      <EditingTextInput
+      <FormTextInput
         ref={commandInput}
         initialValue={command}
         editable={usable && !busy && phase === "idle"}

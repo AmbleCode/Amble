@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
@@ -16,6 +15,7 @@ import {
   type ActDecisionInput,
   type BotsAutoReviewActDecider,
 } from "../autoreview-act/contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 /**
  * Auto-review ACT (ADR-0183) must leave the real decision EXACTLY as it is unless every gate holds. The same
@@ -172,7 +172,7 @@ async function scenario(policy: ComputerPolicy | null, autoReview?: BotsAutoRevi
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 async function realAct(
@@ -184,7 +184,7 @@ async function realAct(
     tamper?: boolean;
   } = {},
 ) {
-  const dir = await mkdtemp(path.join(tmpdir(), "act-effect-"));
+  const dir = await createTempDir("act-effect-", { cleanup: "manual" });
   dirs.push(dir);
   const clock = { now: T0 - (options.days ?? 8) * DAY };
   const shadow = createBotsAutoReviewShadow({

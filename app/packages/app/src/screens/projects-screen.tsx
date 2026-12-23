@@ -1,26 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  findNodeHandle,
-  Pressable,
-  Text,
-  View,
-  type PressableStateCallbackType,
-} from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { ChevronRight } from "lucide-react-native";
+import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { ProjectIconView } from "@/components/project-icon-view";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useProjects, type ProjectHostError } from "@/hooks/use-projects";
 import { isBotsHomeHost } from "@/features/agent-session/bots/home-project/index";
 import { useProjectIcons } from "@/projects/icons";
 import { createProjectIconTarget } from "@/projects/icon-target";
-import { settingsStyles } from "@/styles/settings";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import type { ProjectHostEntry, ProjectSummary } from "@/utils/projects";
 import { isWeb } from "@/constants/platform";
+import { settingsStyles } from "@/styles/settings";
 import { WorkspacesSettingsSection } from "./settings/workspaces-section";
 import { useSettingsScrollController } from "./settings/settings-scroll";
 
@@ -145,18 +138,17 @@ export default function ProjectsScreen({
     projectList = (
       <View testID="projects-list">
         {scopedErrors.length > 0 ? <HostErrorsBanner errors={scopedErrors} /> : null}
-        <View style={settingsStyles.card}>
-          {hostProjects.map(({ project, host }, index) => (
+        <SettingsCard>
+          {hostProjects.map(({ project, host }) => (
             <ProjectRow
               key={host.projectId}
               project={project}
               host={host}
               canManageHost={canManageHost}
-              isFirst={index === 0}
               iconDataUri={iconDataByProjectViewKey.get(project.viewKey) ?? null}
             />
           ))}
-        </View>
+        </SettingsCard>
       </View>
     );
   }
@@ -199,60 +191,42 @@ function HostErrorsBanner({ errors }: { errors: ProjectHostError[] }) {
 interface ProjectRowProps {
   project: ProjectSummary;
   host: ProjectHostEntry;
-  isFirst: boolean;
   iconDataUri: string | null;
   canManageHost: boolean;
 }
 
-function ProjectRow({ project, host, isFirst, iconDataUri, canManageHost }: ProjectRowProps) {
+function ProjectRow({ project, host, iconDataUri, canManageHost }: ProjectRowProps) {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const { viewKey } = project;
   const { projectName } = host;
   const handleNavigate = useCallback(() => {
     openProjectSettings(host.serverId, host.projectId);
   }, [host.projectId, host.serverId]);
 
-  const rowStyle = useCallback(
-    ({ pressed, hovered }: PressableStateCallbackType & { hovered?: boolean }) => [
-      settingsStyles.row,
-      !isFirst && settingsStyles.rowBorder,
-      styles.row,
-      hovered && styles.rowHovered,
-      pressed && styles.rowPressed,
-    ],
-    [isFirst],
+  const leading = useMemo(
+    () => (
+      <View style={styles.leading}>
+        <ProjectRowIcon
+          iconDataUri={iconDataUri}
+          projectName={projectName}
+          projectViewKey={viewKey}
+        />
+      </View>
+    ),
+    [iconDataUri, projectName, viewKey],
   );
 
   return (
-    <View style={styles.projectRow}>
-      <Pressable
-        style={rowStyle}
-        onPress={canManageHost ? handleNavigate : undefined}
-        disabled={!canManageHost}
-        accessibilityRole="button"
-        accessibilityLabel={
-          canManageHost ? t("settings.projectList.editProject", { projectName }) : projectName
-        }
-        testID={`project-row-${viewKey}`}
-      >
-        <View style={styles.rowMain}>
-          <View style={styles.leading}>
-            <ProjectRowIcon
-              iconDataUri={iconDataUri}
-              projectName={projectName}
-              projectViewKey={viewKey}
-            />
-          </View>
-          <Text style={settingsStyles.rowTitle} numberOfLines={1}>
-            {projectName}
-          </Text>
-        </View>
-        {canManageHost ? (
-          <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
-        ) : null}
-      </Pressable>
-    </View>
+    <SettingsDetailRow
+      leading={leading}
+      label={projectName}
+      onPress={handleNavigate}
+      disabled={!canManageHost}
+      accessibilityLabel={
+        canManageHost ? t("settings.projectList.editProject", { projectName }) : projectName
+      }
+      testID={`project-row-${viewKey}`}
+    />
   );
 }
 
@@ -300,23 +274,6 @@ const styles = StyleSheet.create((theme) => ({
   errorsBannerText: {
     color: theme.colors.palette.red[300],
     fontSize: theme.fontSize.sm,
-  },
-  row: {
-    flex: 1,
-    gap: theme.spacing[3],
-  },
-  rowMain: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-  },
-  rowHovered: {
-    backgroundColor: theme.colors.surface2,
-  },
-  rowPressed: {
-    backgroundColor: theme.colors.surface3,
   },
   leading: {
     width: 16,

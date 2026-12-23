@@ -1,18 +1,18 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readPluginListIcon } from "./provider-icon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("plugin list icon", () => {
   let root: string;
   let plugin: string;
 
   beforeEach(async () => {
-    root = await mkdtemp(path.join(tmpdir(), "plugin-icon-"));
+    root = await createTempDir("plugin-icon-", { cleanup: "manual" });
     plugin = await mkdtemp(path.join(root, "plugin-"));
   });
-  afterEach(() => rm(root, { recursive: true, force: true }));
+  afterEach(() => removeTempDir(root));
 
   it("sends a manifest's PNG as a data URI", async () => {
     await writeFile(path.join(plugin, "icon.png"), "png");

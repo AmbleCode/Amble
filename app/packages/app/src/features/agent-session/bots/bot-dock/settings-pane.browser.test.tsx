@@ -28,6 +28,8 @@ const client = vi.hoisted(() => ({
   scheduleUpdate: vi.fn(async () => ({ error: null })),
   schedulePause: vi.fn(async () => ({ error: null })),
   scheduleResume: vi.fn(async () => ({ error: null })),
+  // A computer without Bot knowledge: the Events card asks before it shows its connector rules.
+  getLastServerInfoMessage: () => null,
 }));
 
 vi.mock("@/hooks/use-aggregated-agents", () => ({

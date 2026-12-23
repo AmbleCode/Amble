@@ -8,6 +8,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { buildDraftStoreKey, buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useDraftStore } from "@/stores/draft-store";
 import { emptyDotsData, type DotsData } from "../model";
 import { preparePageChat } from "./page-chat";
@@ -26,6 +27,7 @@ const store = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
 }));
 
+vi.mock("@/stores/navigation-active-workspace-store", { spy: true });
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   // Every name the settings tree imports must exist, drawn or not.
@@ -99,7 +101,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   hasConfiguredLocalDaemonOverride: () => false,
   readInitialDaemonConnectionHint: () => null,
   getHostRuntimeConnectionStatusSince: () => null,
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => host.client,
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
   useHostRuntimeConnectionStatus: () => "online",
@@ -138,6 +140,7 @@ afterEach(async () => {
   cleanup = null;
   store.listeners.clear();
   host.client = null;
+  vi.mocked(navigateToWorkspace).mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -166,7 +169,11 @@ function device(): DotsData {
   } as unknown as DotsData;
 }
 
-function Place(props: { openChat(chat: unknown): void; notify(message: string): void }) {
+function Place(props: {
+  openChat(chat: unknown): void;
+  notify(message: string): void;
+  leave(): void;
+}) {
   const snapshot = useSyncExternalStore(
     (listener) => {
       store.listeners.add(listener);
@@ -176,16 +183,23 @@ function Place(props: { openChat(chat: unknown): void; notify(message: string): 
       (store.snapshot ??= { data: store.data, status: "saved", ready: true }) as { data: DotsData },
   );
   return (
-    <SpacesPlace data={snapshot.data} hosts={[]} notify={props.notify} openChat={props.openChat} />
+    <SpacesPlace
+      data={snapshot.data}
+      hosts={[]}
+      notify={props.notify}
+      openChat={props.openChat}
+      leave={props.leave}
+    />
   );
 }
 
-async function mount(width = 960) {
+async function mount(width = 960, seed: DotsData = device()) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(width < 600 ? width : 1200, 900);
-  store.data = device();
+  store.data = seed;
   store.snapshot = null;
-  const calls = { openChat: vi.fn(), notify: vi.fn() };
+  vi.mocked(navigateToWorkspace).mockImplementation(() => "");
+  const calls = { openChat: vi.fn(), notify: vi.fn(), leave: vi.fn() };
   const container = document.createElement("div");
   Object.assign(container.style, {
     height: "900px",
@@ -287,6 +301,50 @@ describe("Spaces in the new layout", () => {
     expect(editor.bottom).toBeLessThanOrEqual(talk.top);
     expect(chat.top).toBeGreaterThan(article.bottom);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(342);
+  });
+
+  /** The page as a chat wrote it, with that chat's computer connected. */
+  function written(chats: DotsData["chats"] = []): DotsData {
+    host.client = {
+      fetchAgent: async ({ agentId }) => ({ agent: { id: agentId, workspaceId: "w1" } }),
+    };
+    const seed = device();
+    const provenance = { serverId: "host", agentId: "agent-1", workspaceId: "w1" };
+    return {
+      ...seed,
+      chats,
+      pages: [{ ...seed.pages[0]!, provenance }],
+    } as unknown as DotsData;
+  }
+
+  async function openSourceChat() {
+    await page.getByRole("button", { name: "Open page: Launch plan" }).click();
+    await page.getByRole("button", { name: "More page actions" }).click();
+    await page.getByTestId("bot-page-source-chat").click();
+  }
+
+  for (const width of [960, 342]) {
+    it(`${width}px: opens the chat that made a page where it ran, closing what Spaces is shown in`, async () => {
+      const calls = await mount(width, written());
+      await openSourceChat();
+      await expect.poll(() => vi.mocked(navigateToWorkspace).mock.calls.length).toBe(1);
+      expect(navigateToWorkspace).toHaveBeenCalledWith({
+        serverId: "host",
+        workspaceId: "w1",
+        target: { kind: "agent", agentId: "agent-1" },
+      });
+      expect(calls.leave).toHaveBeenCalledTimes(1);
+      expect(calls.openChat).not.toHaveBeenCalled();
+    });
+  }
+
+  it("shows a Bot's own source chat in that Bot's place instead", async () => {
+    const chat = { draftId: "c1", dotId: "writer", serverId: "host", agentId: "agent-1" };
+    const calls = await mount(960, written([chat] as unknown as DotsData["chats"]));
+    await openSourceChat();
+    await expect.poll(() => calls.openChat.mock.calls.length).toBe(1);
+    expect(calls.openChat.mock.calls[0][0]).toMatchObject(chat);
+    expect(navigateToWorkspace).not.toHaveBeenCalled();
   });
 
   it("moves between Space tabs with the arrow keys", async () => {

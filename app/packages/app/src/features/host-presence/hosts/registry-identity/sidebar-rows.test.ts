@@ -4,7 +4,7 @@ import { defaultHostAppearance } from "@/hosts/appearance";
 import { buildSidebarWorkspacePlacementModel } from "@/hooks/sidebar-workspaces-view-model";
 import { HostRuntimeStore, type HostRuntimeStorage } from "@/runtime/host-runtime";
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
-import { selectWorkspaceStructureProjects } from "@/stores/session-store-hooks/selectors";
+import { selectWorkspaceStructure } from "@/stores/session-store-hooks/selectors";
 import type { HostProfile } from "@/types/host-connection";
 
 const SERVER_ID = "srv_saved_three_times";
@@ -96,7 +96,7 @@ describe("sidebar rows for a computer saved more than once", () => {
     try {
       // The sidebar takes one server id per saved computer, in order (useSidebarWorkspacesList).
       const serverIds = store.getHosts().map((host) => host.serverId);
-      const projects = selectWorkspaceStructureProjects(
+      const structure = selectWorkspaceStructure(
         {
           sessions: {
             [SERVER_ID]: {
@@ -107,10 +107,14 @@ describe("sidebar rows for a computer saved more than once", () => {
               projects: new Map([[project.projectId, project]]),
             },
           },
-        } as unknown as Parameters<typeof selectWorkspaceStructureProjects>[0],
+        } as unknown as Parameters<typeof selectWorkspaceStructure>[0],
         serverIds,
       );
-      const rows = buildSidebarWorkspacePlacementModel({ projects }).workspaces;
+      const rows = buildSidebarWorkspacePlacementModel({
+        projects: structure.projects,
+        unownedWorkspaceKeys: structure.unownedWorkspaceKeys,
+        serverIds,
+      }).workspaces;
 
       expect(rows.map((row) => row.workspaceKey)).toEqual([
         `${SERVER_ID}:wks_reader`,

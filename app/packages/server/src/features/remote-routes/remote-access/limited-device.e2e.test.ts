@@ -1,6 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket } from "ws";
@@ -16,6 +14,7 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { RemoteAccess } from "./access.js";
 import { openRelayChannel, startRelay } from "./relay-testing.js";
+import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // ADR-0426 against a running host: a limited device connects with the app's own client over the
 // encrypted relay, and each toggle is turned on and off while it stays connected.
@@ -27,8 +26,8 @@ afterEach(async () => {
 });
 
 function tempFolder(label: string) {
-  const folder = mkdtempSync(path.join(tmpdir(), `amble-limited-${label}-`));
-  cleanups.push(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }));
+  const folder = createTempDirSync(`amble-limited-${label}-`, { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(folder));
   return folder;
 }
 

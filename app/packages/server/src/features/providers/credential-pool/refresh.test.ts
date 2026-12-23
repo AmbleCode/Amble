@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withFileLock } from "./file-lock.js";
@@ -13,12 +12,13 @@ import {
 } from "./oauth.js";
 import { CredentialPool } from "./pool.js";
 import { refreshPoolEntry } from "./refresh.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-refresh-"));
+  dir = createTempDirSync("pool-refresh-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}) {
   return {

@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FileUserMemoryStorage, UserProfileMemory, type UserProfileState } from "./index.js";
 import {
@@ -9,6 +8,7 @@ import {
   type MemoryProposalState,
 } from "../../knowledge-and-memory/project-lessons/index.js";
 import { evidence, memoryFixture } from "./memory.fixture.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function profileFixture() {
   const h = memoryFixture();
@@ -173,7 +173,7 @@ test("owner can revoke profile consent while Memory is Off, without enabling rec
   ).rejects.toThrow("MEMORY_OFF");
 });
 test("private profile storage survives restart, enforces CAS and retains malformed bytes instead of resetting", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-user-memory-"));
+  const root = await createTempDir("amble-user-memory-", { cleanup: "manual" });
   try {
     const h = profileFixture();
     const storage = new FileUserMemoryStorage(root);
@@ -199,7 +199,7 @@ test("private profile storage survives restart, enforces CAS and retains malform
     await expect(profile.readConsent(h.owner)).rejects.toThrow("UNAVAILABLE");
     expect(await readFile(file, "utf8")).toBe("malformed bytes");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("concurrent reviewed profile proposals cannot overwrite a newer accepted revision", async () => {

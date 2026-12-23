@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { AgentManager } from "../agent-manager.js";
@@ -12,9 +10,10 @@ import type {
   AgentStreamEvent,
   AgentRunOptions,
 } from "../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function harness(options?: AgentRunOptions) {
-  const root = await mkdtemp(join(tmpdir(), "amble-restart-lifecycle-"));
+  const root = await createTempDir("amble-restart-lifecycle-", { cleanup: "manual" });
   const storage = new AgentStorage(join(root, "agents"), createTestLogger());
   const subscribers = new Set<(event: AgentStreamEvent) => void>();
   const turnId = randomUUID();
@@ -76,7 +75,7 @@ async function harness(options?: AgentRunOptions) {
     manager.prepareForShutdown();
     await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const stream = manager.streamAgent(agent.id, "unfinished task", options);
   await stream.next();

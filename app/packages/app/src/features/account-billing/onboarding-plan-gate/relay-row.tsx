@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Waypoints } from "lucide-react-native";
+import Waypoints from "lucide-react-native/icons/waypoints";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { SettingsDetailRow } from "@/components/settings";

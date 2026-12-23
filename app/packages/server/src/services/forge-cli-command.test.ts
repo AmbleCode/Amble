@@ -1,5 +1,5 @@
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -8,16 +8,17 @@ import {
   probeHostViaCliAuthStatus,
 } from "./forge-cli-command.js";
 import { isPlatform } from "../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe.skipIf(isPlatform("win32"))("probeHostViaCliAuthStatus", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-command-"));
+    tempDir = createTempDirSync("forge-cli-command-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   function writeFakeCli(script: string): string {
@@ -131,11 +132,11 @@ describe.skipIf(isPlatform("win32"))("createForgeCliRunner", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-runner-"));
+    tempDir = createTempDirSync("forge-cli-runner-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   function writeSlowCli(): string {
@@ -388,12 +389,12 @@ describe.runIf(isPlatform("win32"))("createForgeCliRunner (Windows)", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-win-"));
+    tempDir = createTempDirSync("forge-cli-win-", { cleanup: "manual" });
   });
 
   afterEach(() => {
     // Windows can keep the copied .exe locked for a moment after its process exits.
-    rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(tempDir);
   });
 
   class FakeCommandError extends Error {
@@ -471,14 +472,23 @@ describe("createCachedCliPathResolver", () => {
     expect(calls).toBe(1);
   });
 
-  it("retries on the next call after a miss instead of caching null forever", async () => {
+  it("caches a miss briefly within negative TTL and retries once expired instead of caching null forever", async () => {
     let calls = 0;
-    const resolveCliPath = createCachedCliPathResolver(async () => {
-      calls += 1;
-      return calls === 1 ? null : "/usr/bin/forge-cli";
-    });
+    let nowMs = 1_000;
+    const resolveCliPath = createCachedCliPathResolver(
+      async () => {
+        calls += 1;
+        return calls === 1 ? null : "/usr/bin/forge-cli";
+      },
+      { negativeTtlMs: 15_000, now: () => nowMs },
+    );
 
     await expect(resolveCliPath()).resolves.toBeNull();
+    nowMs += 10_000;
+    await expect(resolveCliPath()).resolves.toBeNull();
+    expect(calls).toBe(1);
+
+    nowMs += 5_000;
     await expect(resolveCliPath()).resolves.toBe("/usr/bin/forge-cli");
     expect(calls).toBe(2);
   });

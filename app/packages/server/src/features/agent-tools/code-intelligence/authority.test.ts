@@ -1,11 +1,11 @@
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { expect, test } from "vitest";
 import { createCodeIntelligenceAccessResolver } from "./authority.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("authority re-resolves actor, grants and project/workspace/root identities after awaits", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-code-authority-"));
+  const root = await createTempDir("amble-code-authority-", { cleanup: "manual" });
   try {
     let session = {};
     let actor = {
@@ -72,7 +72,7 @@ test("authority re-resolves actor, grants and project/workspace/root identities 
     actor = { ...actor, cwd: path.dirname(root) };
     expect(await resolve("caller")).toBeNull();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 

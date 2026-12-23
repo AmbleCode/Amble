@@ -1,5 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
@@ -15,6 +15,7 @@ import {
 } from "./real-provider-test-config.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type NativeProvider = "claude" | "codex" | "opencode";
 
@@ -28,7 +29,7 @@ async function withNativeConversation(
   run: (conversation: ReloadConversation) => Promise<void>,
 ): Promise<void> {
   const secret = `RELOAD_${provider.toUpperCase()}_7F31`;
-  const root = mkdtempSync(path.join(tmpdir(), `paseo-reload-${provider}-`));
+  const root = createTempDirSync(`paseo-reload-${provider}-`, { cleanup: "manual" });
   const cwd = path.join(root, "workspace");
   mkdirSync(cwd);
   const logger = pino({ level: "warn" });
@@ -108,8 +109,8 @@ async function withNativeConversation(
     await client?.close();
     await daemon?.close();
     await openCode?.shutdown();
-    if (openCodeRuntimeRoot) rmSync(openCodeRuntimeRoot, { recursive: true, force: true });
-    rmSync(root, { recursive: true, force: true });
+    if (openCodeRuntimeRoot) removeTempDirSync(openCodeRuntimeRoot);
+    removeTempDirSync(root);
   }
 }
 

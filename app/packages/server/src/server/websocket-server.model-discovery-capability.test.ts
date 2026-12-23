@@ -15,6 +15,7 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.daemonConfigStore = { get: () => ({}) };
   stub.passwordStore = new DaemonPasswordStore();
   stub.serverCapabilities = {};
+  stub.pushNotifications = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return (

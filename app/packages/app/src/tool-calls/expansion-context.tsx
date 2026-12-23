@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
 import type { ContextBridge } from "@/components/ui/isolated-bottom-sheet-modal";
 import {
@@ -26,7 +27,7 @@ export function useExpandedToolCallGroups(expansion: ToolCallExpansion): Expande
   );
 }
 
-function useToolCallExpansion(): ToolCallExpansion {
+export function useToolCallExpansion(): ToolCallExpansion {
   const expansion = useContext(ToolCallExpansionContext);
   if (!expansion) throw new Error("ToolCall requires a ToolCallExpansionContext");
   return expansion;

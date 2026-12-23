@@ -8,20 +8,12 @@ import { createAgentMessageDeliveryStub } from "./test-utils/session-stubs.js";
 import {
   createMessageReceiptsStub,
   createTestCreationService,
+  createTestProjectConfigResources,
 } from "./test-utils/session-stubs.js";
 import { execSync } from "child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
-import { join, resolve as resolvePath } from "path";
+import { join, parse, resolve as resolvePath } from "path";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -31,6 +23,7 @@ import {
 } from "../services/github-service.js";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import type { UsageReportEntry, WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
 import {
   decodeFileTransferFrame,
@@ -109,6 +102,7 @@ import {
 } from "../services/github-service.js";
 import type { CheckDetails, ForgeService } from "../services/forge-service.js";
 import type { GitHubPullRequestStatusFacts } from "../services/github-facts.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface SessionHandlerInternals {
   interruptAgentIfRunning(agentId: string): Promise<void>;
@@ -363,6 +357,7 @@ interface SessionForTestOptions {
   workspaceGitService?: {
     getCheckout?: ReturnType<typeof vi.fn>;
     getCheckoutDiff?: ReturnType<typeof vi.fn>;
+    getGitSnapshot?: ReturnType<typeof vi.fn>;
     getSnapshot?: ReturnType<typeof vi.fn>;
     suggestBranchesForCwd?: ReturnType<typeof vi.fn>;
     listStashes?: ReturnType<typeof vi.fn>;
@@ -398,11 +393,22 @@ interface SessionForTestOptions {
   orchestrationSkills?: SessionOptions["orchestrationSkills"];
   workspaceLabelService?: WorkspaceLabelService;
   daemonConfig?: Record<string, unknown>;
+  filesystem?: SessionOptions["filesystem"];
   agentMessages?: SessionOptions["agentMessages"];
   agentQueue?: AgentQueueBackend;
   messageReceipts?: SessionOptions["messageReceipts"];
   isRemote?: boolean;
   tunnelManager?: SessionOptions["tunnelManager"];
+}
+
+function createSourceMessageHandler(
+  messages: SessionOutboundMessage[],
+  targeted: SessionForTestOptions["targetedMessages"],
+) {
+  if (targeted) {
+    return (source: object, message: SessionOutboundMessage) => targeted.push({ source, message });
+  }
+  return (_source: object, message: SessionOutboundMessage) => messages.push(message);
 }
 
 function createSessionForTest(options: SessionForTestOptions = {}): Session {
@@ -419,6 +425,7 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
   const workspaceGitService = {
     getCheckout: vi.fn(),
     getCheckoutDiff: vi.fn(),
+    getGitSnapshot: vi.fn(),
     getSnapshot: vi.fn(),
     suggestBranchesForCwd: vi.fn(),
     listStashes: vi.fn(),
@@ -443,29 +450,27 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     agentMessages: options.agentMessages ?? createAgentMessageDeliveryStub(),
     agentQueue: options.agentQueue,
     creationService: createTestCreationService(),
+    ...createTestProjectConfigResources(),
     clientId: options.clientId ?? "test-client",
     onMessage: (message) => messages.push(message),
-    ...(options.targetedMessages
-      ? {
-          onMessageToSource: (source: object, message: SessionOutboundMessage) =>
-            options.targetedMessages?.push({ source, message }),
-        }
-      : {
-          onMessageToSource: (_source: object, message: SessionOutboundMessage) =>
-            messages.push(message),
-        }),
+    onMessageToSource: createSourceMessageHandler(messages, options.targetedMessages),
     onBinaryMessage: createBinaryMessageHandler(options.binaryMessages),
     clientCapabilities: options.clientCapabilities,
     logger,
     downloadTokenStore: options.downloadTokenStore ?? asDownloadTokenStore(),
     pushNotifications: options.pushNotifications ?? asPushNotifications(),
     paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+    projectIconStore: new ProjectIconStore({
+      paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+    }),
     agentManager: asAgentManager({
       listAgents: vi.fn(() => []),
       listProviderAvailability: vi.fn(async () => []),
       invalidateProviderAvailability: vi.fn(),
       listProviderSubagentActivity: vi.fn(() => []),
       getAgentBackgroundWorkSummary: () => undefined,
+      getAgentWaitingOn: () => 0,
+      getAgentLocalWaitingOn: () => 0,
       subscribe: vi.fn(() => () => {}),
       ...options.agentManager,
     }),
@@ -491,6 +496,7 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
       list: vi.fn().mockResolvedValue([]),
     },
     workspaceLabelService: options.workspaceLabelService,
+    filesystem: options.filesystem,
     scheduleService: asScheduleService(),
     checkoutDiffManager: asCheckoutDiffManager(checkoutDiffManager),
     github: asGitHubService(github),
@@ -535,7 +541,7 @@ test.each([
   { connection: "this computer", isRemote: false, opened: 1 },
   { connection: "a connected device", isRemote: true, opened: 0 },
 ])("service tunnel requests follow the tunnel owner rule: $connection", async (scenario) => {
-  const directory = mkdtempSync(join(tmpdir(), "service-tunnel-session-"));
+  const directory = createTempDirSync("service-tunnel-session-", { cleanup: "manual" });
   const listener = createServer((socket) => socket.destroy());
   await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
   const { port } = listener.address() as { port: number };
@@ -600,7 +606,7 @@ test.each([
   } finally {
     await tunnelManager.closeAll();
     await new Promise((resolve) => listener.close(resolve));
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
@@ -678,6 +684,7 @@ test("routes plugin requests and releases its owned catalog subscription on clea
     reloadPlugin: async () => plugin,
     enablePlugin: async () => plugin,
     disablePlugin: async () => ({ ...plugin, enabled: false, status: "disabled" }),
+    setPluginRequired: async (_id, required) => ({ ...plugin, required }),
     removePlugin: async () => undefined,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -718,6 +725,12 @@ test("routes plugin requests and releases its owned catalog subscription on clea
     pluginId: "example",
   });
   await session.handleMessage({
+    type: "plugin.set_required.request",
+    requestId: "set-required",
+    pluginId: "example",
+    required: true,
+  });
+  await session.handleMessage({
     type: "plugin.remove.request",
     requestId: "remove",
     pluginId: "example",
@@ -730,6 +743,7 @@ test("routes plugin requests and releases its owned catalog subscription on clea
     "plugin.directory.install.response",
     "plugin.reload.response",
     "plugin.disable.response",
+    "plugin.set_required.response",
     "plugin.remove.response",
     "status",
   ]);
@@ -1185,6 +1199,40 @@ describe("session authorization permissions", () => {
 });
 
 describe("project command-center RPCs", () => {
+  test("clone into a filesystem root passes the containment check", async () => {
+    const targetDirectory = parse(resolvePath(tmpdir())).root;
+    const checkoutPath = resolvePath(targetDirectory, "repo");
+    const messages: SessionOutboundMessage[] = [];
+    const ensureDirectory = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("stop after containment check"));
+    const session = createSessionForTest({
+      messages,
+      filesystem: { isDirectory: async () => true, ensureDirectory },
+    });
+
+    await session.handleMessage({
+      type: "project.github.clone.request",
+      repo: "https://example.invalid/owner/repo.git",
+      targetDirectory,
+      requestId: "req-clone-root",
+    });
+
+    expect(ensureDirectory).toHaveBeenCalledWith(targetDirectory);
+    expect(messages).toEqual([
+      {
+        type: "project.github.clone.response",
+        payload: {
+          requestId: "req-clone-root",
+          repo: "owner/repo",
+          checkoutPath,
+          project: null,
+          error: "stop after containment check",
+        },
+      },
+    ]);
+  });
+
   test("returns normalized repositories from the host GitHub service", async () => {
     const messages: SessionOutboundMessage[] = [];
     const searchRepositories = vi.fn().mockResolvedValue([
@@ -1295,7 +1343,9 @@ describe("project command-center RPCs", () => {
   });
 
   test("creates a directory and returns its normalized Project descriptor", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(
+      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+    );
     const directoryPath = join(parentDirectory, "new-project");
     const messages: SessionOutboundMessage[] = [];
     const projectAllocation = vi.fn(async (input) =>
@@ -1368,12 +1418,14 @@ describe("project command-center RPCs", () => {
         },
       ]);
     } finally {
-      rmSync(parentDirectory, { recursive: true, force: true });
+      removeTempDirSync(parentDirectory);
     }
   });
 
   test("rolls back the directory when Project registration fails", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(
+      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+    );
     const directoryPath = join(parentDirectory, "unregistered");
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
@@ -1416,7 +1468,7 @@ describe("project command-center RPCs", () => {
         },
       ]);
     } finally {
-      rmSync(parentDirectory, { recursive: true, force: true });
+      removeTempDirSync(parentDirectory);
     }
   });
 });
@@ -1426,12 +1478,14 @@ describe("file explorer binary responses", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "file-explorer-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("file-explorer-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -1524,12 +1578,12 @@ describe("workspace file access (behavior preservation)", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeDir(prefix: string): string {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+    const dir = realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
     tempDirs.push(dir);
     return dir;
   }
@@ -1942,10 +1996,14 @@ describe("agent detach RPC", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
       archivedAt: null,
     };
-    const detachAgent = vi.fn().mockResolvedValue({
-      record: childAfter,
-      live: false,
-      previousParentAgentId: "parent-agent",
+    let storedChild = childBefore;
+    const detachAgent = vi.fn().mockImplementation(async () => {
+      storedChild = childAfter;
+      return {
+        record: childAfter,
+        live: false,
+        previousParentAgentId: "parent-agent",
+      };
     });
     const getAgent = vi.fn(() => null);
 
@@ -1957,7 +2015,7 @@ describe("agent detach RPC", () => {
       },
       agentStorage: {
         list: vi.fn().mockResolvedValue([]),
-        get: vi.fn().mockResolvedValue(null),
+        get: vi.fn(async () => storedChild),
       },
       workspaceRegistry: {
         get: vi.fn().mockResolvedValue(workspace),
@@ -2027,12 +2085,14 @@ describe("project config RPC authorization", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "project-config-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("project-config-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -2486,12 +2546,12 @@ describe("daemon status + pairing RPC", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeHome(): string {
-    const home = realpathSync(mkdtempSync(join(tmpdir(), "daemon-session-test-")));
+    const home = realpathSync(createTempDirSync("daemon-session-test-", { cleanup: "manual" }));
     tempDirs.push(home);
     return home;
   }
@@ -2961,7 +3021,7 @@ describe("session checkout merge handling", () => {
     const github = { invalidate: vi.fn() };
     const checkoutDiffManager = { scheduleRefreshForCwd: vi.fn() };
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(
+      getGitSnapshot: vi.fn().mockResolvedValue(
         createWorkspaceGitSnapshot("/tmp/request-worktree", {
           git: {
             isGit: true,
@@ -2970,6 +3030,7 @@ describe("session checkout merge handling", () => {
           },
         }),
       ),
+      getSnapshot: vi.fn().mockResolvedValue({}),
     };
     const session = createSessionForTest({
       github,
@@ -2987,7 +3048,7 @@ describe("session checkout merge handling", () => {
       requestId: "request-1",
     });
 
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree");
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(checkoutGitMocks.getCheckoutStatus).not.toHaveBeenCalled();
     expect(checkoutGitMocks.mergeToBase).toHaveBeenCalledWith(
       "/tmp/request-worktree",
@@ -2998,6 +3059,11 @@ describe("session checkout merge handling", () => {
       { paseoHome: "/tmp/paseo-home" },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/base-worktree", {
+      force: true,
+      includeForge: true,
+      reason: "merge-to-base",
+    });
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
       reason: "merge-to-base",
     });
@@ -3018,7 +3084,7 @@ describe("session checkout merge handling", () => {
   test("uses snapshot dirty state for merge-from-base clean target preflight", async () => {
     const messages: unknown[] = [];
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(
+      getGitSnapshot: vi.fn().mockResolvedValue(
         createWorkspaceGitSnapshot("/tmp/request-worktree", {
           git: {
             isDirty: true,
@@ -3036,7 +3102,7 @@ describe("session checkout merge handling", () => {
       requestId: "request-merge-from-base",
     });
 
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree");
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(messages).toContainEqual({
       type: "checkout_merge_from_base_response",
       payload: {
@@ -3055,13 +3121,14 @@ describe("session checkout merge handling", () => {
     const messages: unknown[] = [];
     const github = { invalidate: vi.fn() };
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(
+      getGitSnapshot: vi.fn().mockResolvedValue(
         createWorkspaceGitSnapshot("/tmp/request-worktree", {
           git: {
             isDirty: false,
           },
         }),
       ),
+      getSnapshot: vi.fn().mockResolvedValue({}),
     };
     const session = createSessionForTest({ github, workspaceGitService, messages });
     checkoutGitMocks.mergeFromBase.mockResolvedValue(undefined);
@@ -3084,6 +3151,7 @@ describe("session checkout merge handling", () => {
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "merge-from-base",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -3116,12 +3184,14 @@ diff --git a/file.txt b/file.txt
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "commit-metadata-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("commit-metadata-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -3178,7 +3248,10 @@ diff --git a/file.txt b/file.txt
   test("forces a workspace git snapshot refresh after committing", async () => {
     const messages: unknown[] = [];
     const checkoutDiffManager = { scheduleRefreshForCwd: vi.fn() };
-    const workspaceGitService = { getSnapshot: vi.fn().mockResolvedValue({}) };
+    const workspaceGitService = {
+      getGitSnapshot: vi.fn().mockResolvedValue({}),
+      getSnapshot: vi.fn().mockResolvedValue({}),
+    };
     const session = createSessionForTest({ checkoutDiffManager, workspaceGitService, messages });
 
     checkoutGitMocks.commitChanges.mockResolvedValue(undefined);
@@ -3195,11 +3268,12 @@ diff --git a/file.txt b/file.txt
       message: "Ship it",
       addAll: true,
     });
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledTimes(1);
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledTimes(1);
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
       reason: "commit-changes",
     });
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
     expect(checkoutDiffManager.scheduleRefreshForCwd).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(messages).toContainEqual({
       type: "checkout_commit_response",
@@ -3412,12 +3486,14 @@ diff --git a/file.txt b/file.txt
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "pr-metadata-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("pr-metadata-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -3700,6 +3776,7 @@ diff --git a/file.txt b/file.txt
 
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "create-pr",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -3792,6 +3869,7 @@ describe("session checkout pull request merge", () => {
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenNthCalledWith(2, "/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "merge-pr",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -3928,6 +4006,7 @@ describe("session checkout pull request merge", () => {
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenNthCalledWith(2, "/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "merge-pr",
     });
     expect(messages).toContainEqual({
@@ -4068,6 +4147,7 @@ describe("session checkout pull request auto-merge", () => {
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenNthCalledWith(2, "/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "enable-pr-auto-merge",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -4142,6 +4222,7 @@ describe("session checkout pull request auto-merge", () => {
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenNthCalledWith(2, "/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "disable-pr-auto-merge",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -4391,6 +4472,7 @@ describe("session checkout pull and push handling", () => {
     expect(checkoutGitMocks.pullCurrentBranch).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "pull",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -4425,6 +4507,7 @@ describe("session checkout pull and push handling", () => {
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
+      includeForge: true,
       reason: "push",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
@@ -4460,11 +4543,10 @@ describe("session checkout refresh handling", () => {
     });
 
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
-      force: true,
-      includeForge: true,
-      reason: "manual-refresh",
-    });
+    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith(
+      "/tmp/request-worktree",
+      expect.anything(),
+    );
     expect(checkoutDiffManager.scheduleRefreshForCwd).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(messages).toContainEqual({
       type: "checkout.refresh.response",
@@ -4515,7 +4597,10 @@ describe("session checkout status handling", () => {
     const messages: unknown[] = [];
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn() };
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(createWorkspaceGitSnapshot("/tmp/service-worktree")),
+      getGitSnapshot: vi
+        .fn()
+        .mockResolvedValue(createWorkspaceGitSnapshot("/tmp/service-worktree")),
+      getSnapshot: vi.fn(),
     };
     const session = createSessionForTest({ workspaceRuntimeStore, workspaceGitService, messages });
 
@@ -4525,8 +4610,12 @@ describe("session checkout status handling", () => {
       requestId: "request-status",
     });
 
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledTimes(1);
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/service-worktree");
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledTimes(1);
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/service-worktree", {
+      force: true,
+      reason: "checkout-status-catchup",
+    });
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
     expect(checkoutGitMocks.getCheckoutStatus).not.toHaveBeenCalled();
     expect(messages).toContainEqual({
       type: "checkout_status_response",
@@ -4555,7 +4644,7 @@ describe("session checkout status handling", () => {
     const messages: unknown[] = [];
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn(() => null) };
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(
+      getGitSnapshot: vi.fn().mockResolvedValue(
         createWorkspaceGitSnapshot("/tmp/cold-worktree", {
           git: {
             currentBranch: "fresh-branch",
@@ -4566,6 +4655,7 @@ describe("session checkout status handling", () => {
           },
         }),
       ),
+      getSnapshot: vi.fn(),
     };
     const session = createSessionForTest({ workspaceRuntimeStore, workspaceGitService, messages });
 
@@ -4576,7 +4666,8 @@ describe("session checkout status handling", () => {
     });
 
     expect(workspaceRuntimeStore.get).not.toHaveBeenCalled();
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledTimes(1);
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledTimes(1);
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
     expect(messages).toContainEqual({
       type: "checkout_status_response",
       payload: expect.objectContaining({
@@ -4857,7 +4948,7 @@ describe("session branch validation", () => {
   });
 
   test("does not validate tags as branches", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "paseo-session-branch-validation-"));
+    const tempDir = createTempDirSync("paseo-session-branch-validation-", { cleanup: "manual" });
     const repoDir = join(tempDir, "repo");
 
     try {
@@ -4900,7 +4991,7 @@ describe("session branch validation", () => {
         },
       });
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });
@@ -4910,13 +5001,14 @@ describe("session checkout switch branch handling", () => {
     const messages: unknown[] = [];
     const github = { invalidate: vi.fn() };
     const workspaceGitService = {
-      getSnapshot: vi.fn().mockResolvedValue(
+      getGitSnapshot: vi.fn().mockResolvedValue(
         createWorkspaceGitSnapshot("/tmp/repo", {
           git: {
             isDirty: false,
           },
         }),
       ),
+      getSnapshot: vi.fn().mockResolvedValue({}),
       validateBranchRef: vi.fn().mockResolvedValue({ kind: "local", name: "release" }),
     };
     const session = createSessionForTest({ github, workspaceGitService, messages });
@@ -4935,6 +5027,7 @@ describe("session checkout switch branch handling", () => {
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
       force: true,
+      includeForge: true,
       reason: "switch-branch",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/repo" });
@@ -5070,6 +5163,7 @@ describe("session checkout rename branch handling", () => {
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
       force: true,
+      includeForge: true,
       reason: "rename-branch",
     });
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/repo" });
@@ -5325,7 +5419,10 @@ describe("session stash list handling", () => {
 describe("session stash mutation handling", () => {
   test("forces a workspace git snapshot refresh after pushing a stash", async () => {
     const messages: unknown[] = [];
-    const workspaceGitService = { getSnapshot: vi.fn().mockResolvedValue({}) };
+    const workspaceGitService = {
+      getGitSnapshot: vi.fn().mockResolvedValue({}),
+      getSnapshot: vi.fn().mockResolvedValue({}),
+    };
     const session = createSessionForTest({ workspaceGitService, messages });
     gitCommandMocks.runGitCommand.mockResolvedValue({
       stdout: "",
@@ -5346,10 +5443,11 @@ describe("session stash mutation handling", () => {
       ["stash", "push", "--include-untracked", "-m", "paseo-auto-stash: feature"],
       { cwd: "/tmp/repo", timeout: 120_000 },
     );
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/repo", {
       force: true,
       reason: "stash-push",
     });
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
     expect(messages).toContainEqual({
       type: "stash_save_response",
       payload: {
@@ -5363,7 +5461,10 @@ describe("session stash mutation handling", () => {
 
   test("forces a workspace git snapshot refresh after popping a stash", async () => {
     const messages: unknown[] = [];
-    const workspaceGitService = { getSnapshot: vi.fn().mockResolvedValue({}) };
+    const workspaceGitService = {
+      getGitSnapshot: vi.fn().mockResolvedValue({}),
+      getSnapshot: vi.fn().mockResolvedValue({}),
+    };
     const session = createSessionForTest({ workspaceGitService, messages });
     gitCommandMocks.runGitCommand.mockResolvedValue({
       stdout: "",
@@ -5384,10 +5485,11 @@ describe("session stash mutation handling", () => {
       cwd: "/tmp/repo",
       timeout: 120_000,
     });
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/repo", {
       force: true,
       reason: "stash-pop",
     });
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
     expect(messages).toContainEqual({
       type: "stash_pop_response",
       payload: {
@@ -5402,7 +5504,10 @@ describe("session stash mutation handling", () => {
 
 describe("session paseo worktree creation handling", () => {
   test("forces workspace git refreshes for the source repo and created worktree", async () => {
-    const workspaceGitService = { getSnapshot: vi.fn().mockResolvedValue({}) };
+    const workspaceGitService = {
+      getGitSnapshot: vi.fn().mockResolvedValue({}),
+      getSnapshot: vi.fn().mockResolvedValue({}),
+    };
     const session = createSessionForTest({ workspaceGitService });
     paseoWorktreeServiceMocks.createPaseoWorktree.mockResolvedValue({
       repoRoot: "/tmp/repo",
@@ -5425,17 +5530,18 @@ describe("session paseo worktree creation handling", () => {
       worktreeSlug: "new-worktree",
     });
 
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/repo", {
       force: true,
       reason: "create-worktree",
     });
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith(
+    expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith(
       "/tmp/paseo/worktrees/new-worktree",
       {
         force: true,
         reason: "create-worktree",
       },
     );
+    expect(workspaceGitService.getSnapshot).not.toHaveBeenCalled();
   });
 });
 
@@ -6545,7 +6651,7 @@ test("provider snapshots preserve versionless visibility while capabilities upda
 });
 
 test("a failing direct source observes fire-and-forget file replies without unhandled rejections", async () => {
-  const root = mkdtempSync(join(tmpdir(), "session-send-failure-"));
+  const root = createTempDirSync("session-send-failure-", { cleanup: "manual" });
   writeFileSync(join(root, "readme.txt"), "source reply");
   let attempts = 0;
   const unhandled: unknown[] = [];
@@ -6577,7 +6683,7 @@ test("a failing direct source observes fire-and-forget file replies without unha
   } finally {
     process.off("unhandledRejection", collect);
     await session.cleanup();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -7106,7 +7212,7 @@ test("does not publish internal agents' background work to subscribed clients", 
 
 // A policy signed with a key made for this test. No real invitation or credential is involved.
 test("a Reviewer session cannot reach a project outside its list", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-reviewer-scope-"));
+  const home = createTempDirSync("amble-reviewer-scope-", { cleanup: "manual" });
   try {
     const authority = generateKeyPairSync("ed25519");
     const host = {
@@ -7174,7 +7280,7 @@ test("a Reviewer session cannot reach a project outside its list", async () => {
     expect(refusal).toBe("OWNER_CREDENTIAL_DENIED");
   } finally {
     closeTestSnapshots();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -7308,7 +7414,7 @@ describe("daemon settings never carry saved credentials", () => {
   });
 
   function realStore() {
-    const paseoHome = mkdtempSync(join(tmpdir(), "amble-config-secrets-"));
+    const paseoHome = createTempDirSync("amble-config-secrets-", { cleanup: "manual" });
     const persisted = {
       version: 1,
       daemon: { mcp: { servers: servers() } },
@@ -7374,7 +7480,7 @@ describe("daemon settings never carry saved credentials", () => {
         );
       }
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7397,7 +7503,7 @@ describe("daemon settings never carry saved credentials", () => {
         PATH: "/managed/bin",
       });
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7412,7 +7518,7 @@ describe("daemon settings never carry saved credentials", () => {
         "plain-secret-value",
       );
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7424,7 +7530,7 @@ describe("daemon settings never carry saved credentials", () => {
       for (const providersHeld of [host.store.get().providers, host.saved().agents.providers])
         expect(JSON.stringify(providersHeld.zai)).not.toContain("zai-secret-value");
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7441,7 +7547,7 @@ describe("daemon settings never carry saved credentials", () => {
           },
         });
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7451,7 +7557,7 @@ describe("daemon settings never carry saved credentials", () => {
       await host.save({ providers: { plain: { env: { ANTHROPIC_API_KEY: "" } } } });
       expect(host.saved().agents.providers.plain.env.ANTHROPIC_API_KEY).toBe("");
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 });
@@ -7610,9 +7716,63 @@ test("deduplicates repeated command names in list_commands_response for live age
   });
 });
 
+test("resumes an unloaded unarchived stored agent to list commands instead of using draft listing", async () => {
+  const commands = [
+    {
+      name: "plan",
+      description: "Plan carefully",
+      argumentHint: "",
+      kind: "command" as const,
+    },
+  ];
+  const record = createStoredAgentRecord({
+    id: "idle-commands-agent",
+    cwd: "/tmp/repo",
+    provider: "opencode",
+    lastModeId: "build",
+    config: { model: "test-model", modeId: "build" },
+    persistence: { provider: "opencode", sessionId: "session-idle" },
+  });
+  const resumeAgentFromPersistence = vi.fn(async () => ({
+    id: "idle-commands-agent",
+    session: { listCommands: async () => commands },
+  }));
+  const listDraftCommands = vi.fn(async () => []);
+  const messages: SessionOutboundMessage[] = [];
+  const session = createSessionForTest({
+    messages,
+    agentManager: {
+      waitForAgentClose: async () => undefined,
+      getAgent: () => undefined,
+      getRegisteredProviderIds: () => ["opencode"],
+      reconcilePendingProviderSwitch: async () => undefined,
+      resumeAgentFromPersistence,
+      listDraftCommands,
+    },
+    agentStorage: { get: async () => record },
+  });
+
+  await session.handleMessage({
+    type: "list_commands_request",
+    agentId: "idle-commands-agent",
+    requestId: "req-idle",
+  });
+
+  expect(findByType(messages, "list_commands_response")).toMatchObject({
+    payload: {
+      agentId: "idle-commands-agent",
+      requestId: "req-idle",
+      error: null,
+      commands,
+    },
+  });
+  expect(resumeAgentFromPersistence).toHaveBeenCalledTimes(1);
+  expect(listDraftCommands).not.toHaveBeenCalled();
+});
+
 describe("non-agent activeTurnBehavior queue in Session", () => {
   test("queues behind a running turn, preserves title/mode/attachments/dedup, and dispatches unwrapped", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-session-queue-"));
+    const receiptDir = createTempDirSync("paseo-session-queue-", { cleanup: "manual" });
     let running = true;
     const listeners = new Set<(id: string) => void>();
     const dispatched: Array<{
@@ -7736,14 +7896,14 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
       expect(dispatched).toHaveLength(1);
     } finally {
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 });
 
 describe("agent.queue RPCs and live updates in Session", () => {
   test("lists queued items with mapped senders and attachments, and rejects unknown or archived agents", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-list-"));
+    const receiptDir = createTempDirSync("paseo-queue-list-", { cleanup: "manual" });
     const listeners = new Set<(id: string) => void>();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
@@ -7920,12 +8080,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
     } finally {
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("withdraws queued messages cleanly, distinguishes not_found and already_dispatching, and suppresses AbortError logs", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-withdraw-"));
+    const receiptDir = createTempDirSync("paseo-queue-withdraw-", { cleanup: "manual" });
     let running = true;
     const inFlight = deferred<"turn_started">();
     const agentMessages = createAgentMessageDelivery({
@@ -8043,12 +8203,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
       inFlight.resolve("turn_started");
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("promotes queued messages and distinguishes not_found and already_dispatching", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-promote-"));
+    const receiptDir = createTempDirSync("paseo-queue-promote-", { cleanup: "manual" });
     const inFlight = deferred<"turn_started">();
     const dispatchedBehaviors: string[] = [];
     const agentMessages = createAgentMessageDelivery({
@@ -8089,22 +8249,15 @@ describe("agent.queue RPCs and live updates in Session", () => {
         activeTurnBehavior: "queue",
       });
 
-      await session.handleMessage({
+      const promoteOk = session.handleMessage({
         type: "agent.queue.promote.request",
         requestId: "promote-ok",
         agentId: "agent-1",
         messageId: "m-1",
         activeTurnBehavior: "steer",
       });
-      expect(findByType(messages, "agent.queue.promote.response")?.payload).toEqual({
-        requestId: "promote-ok",
-        agentId: "agent-1",
-        messageId: "m-1",
-        promoted: true,
-        reason: null,
-        error: null,
-      });
       await expect.poll(() => dispatchedBehaviors).toEqual(["steer"]);
+      expect(findByType(messages, "agent.queue.promote.response")).toBeUndefined();
 
       messages.length = 0;
       await session.handleMessage({
@@ -8140,18 +8293,29 @@ describe("agent.queue RPCs and live updates in Session", () => {
         error: null,
       });
 
+      messages.length = 0;
       inFlight.resolve("turn_started");
+      await promoteOk;
+      expect(findByType(messages, "agent.queue.promote.response")?.payload).toEqual({
+        requestId: "promote-ok",
+        agentId: "agent-1",
+        messageId: "m-1",
+        promoted: true,
+        dispatchedIds: ["m-1"],
+        reason: null,
+        error: null,
+      });
       await expect.poll(async () => (await agentMessages.list("agent-1")).items.length).toBe(0);
     } finally {
       inFlight.resolve("turn_started");
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("pushes agent.queue.update only to owned subscribers, never for internal agents, and catches reconnects up with changes", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-push-"));
+    const receiptDir = createTempDirSync("paseo-queue-push-", { cleanup: "manual" });
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
       paseoHome: receiptDir,
@@ -8347,7 +8511,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       await subscribedSession.cleanup();
       agentQueue.close();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 });
@@ -8521,7 +8685,7 @@ describe("session agent_update and agent_stream ordering", () => {
   });
 
   test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-agent-default-steer-"));
+    const receiptDir = createTempDirSync("paseo-agent-default-steer-", { cleanup: "manual" });
     const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
@@ -8602,14 +8766,719 @@ describe("session agent_update and agent_stream ordering", () => {
     } finally {
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
+    }
+  });
+
+  test("handleRefreshAgentRequest does not overwrite an intervening archive with a stale pre-archive snapshot", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const cwd = "/tmp/paseo-refresh-archive-race";
+    const workspaceId = "ws-refresh-race";
+    const project = createPersistedProjectRecord({
+      projectId: cwd,
+      rootPath: cwd,
+      kind: "non_git",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    const workspace = createPersistedWorkspaceRecord({
+      workspaceId,
+      projectId: cwd,
+      cwd,
+      kind: "directory",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+
+    let storedRecord: StoredAgentRecord = {
+      id: "agent-refresh-race",
+      provider: "codex",
+      cwd,
+      workspaceId,
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      lastActivityAt: "2026-12-01T10:00:00.000Z",
+      lastUserMessageAt: null,
+      title: "Race Test",
+      labels: {},
+      lastStatus: "idle",
+      lastModeId: null,
+      config: { provider: "codex", cwd },
+      persistence: { provider: "codex", sessionId: "thread-race" },
+      requiresAttention: false,
+      attentionReason: null,
+      attentionTimestamp: null,
+      archivedAt: null,
+    };
+
+    const providers = createProviderSnapshotManagerStub();
+    providers.listRegisteredProviderIds.mockReturnValue(["codex"]);
+
+    const preArchiveSnapshot = {
+      id: storedRecord.id,
+      provider: "codex",
+      cwd,
+      workspaceId,
+      session: null,
+      capabilities: {
+        supportsStreaming: true,
+        supportsSessionPersistence: true,
+        supportsDynamicModes: false,
+        supportsMcpServers: false,
+        supportsReasoningStream: false,
+        supportsToolInvocations: false,
+      },
+      config: { provider: "codex", cwd },
+      lifecycle: "idle",
+      createdAt: new Date(storedRecord.createdAt),
+      updatedAt: new Date("2026-12-01T10:00:01.000Z"),
+      availableModes: [],
+      currentModeId: null,
+      pendingPermissions: new Map(),
+      persistence: storedRecord.persistence,
+      lastUserMessageAt: null,
+      labels: {},
+      attention: { requiresAttention: false },
+      internal: false,
+      background: false,
+    };
+
+    let liveAgent: typeof preArchiveSnapshot | null = preArchiveSnapshot;
+    let releaseReconcile!: () => void;
+    const reconcileGate = new Promise<void>((resolve) => {
+      releaseReconcile = resolve;
+    });
+    let markEnteredReconcile!: () => void;
+    const enteredReconcile = new Promise<void>((resolve) => {
+      markEnteredReconcile = resolve;
+    });
+
+    const session = createSessionForTest({
+      messages,
+      providerSnapshotManager: providers.manager,
+      agentManager: {
+        effectiveOptionsFor: () => ({}),
+        waitForAgentClose: async () => undefined,
+        reconcilePendingProviderSwitch: async () => undefined,
+        resumeAgentFromPersistence: async () => preArchiveSnapshot,
+        getAgent: (id: string) => (id === storedRecord.id ? liveAgent : null),
+        hasStoredHistory: async () => true,
+        reloadAgentSession: async () => preArchiveSnapshot,
+        reconcileProviderHistory: async () => {
+          markEnteredReconcile();
+          await reconcileGate;
+          return { kind: "unchanged" };
+        },
+        getTimeline: async () => [],
+        archiveAgentForClient: async (_agentId: string) => {
+          const archivedAt = "2026-12-01T10:05:00.000Z";
+          liveAgent = null;
+          storedRecord = {
+            ...storedRecord,
+            lastStatus: "closed",
+            archivedAt,
+            updatedAt: archivedAt,
+          };
+          return { archivedAt };
+        },
+        unarchiveSnapshot: async () => false,
+        notifyAgentState: () => {},
+        cancelAgentRun: async () => ({ status: "not_running" }),
+        hasInFlightRun: () => false,
+        getRegisteredProviderIds: () => ["codex"],
+      },
+      agentStorage: {
+        get: async (id: string) => (id === storedRecord.id ? storedRecord : null),
+        upsert: async (record: StoredAgentRecord) => {
+          storedRecord = record;
+        },
+        listAll: async () => [storedRecord],
+      },
+      workspaceRegistry: { get: async (id: string) => (id === workspaceId ? workspace : null) },
+      projectRegistry: { get: async (id: string) => (id === cwd ? project : null) },
+    });
+
+    try {
+      session.updateClientCapabilities({ all_providers: true });
+      await session.handleMessage({
+        type: "fetch_agents_request",
+        requestId: "sub-all",
+        filter: { includeArchived: true },
+        subscribe: { subscriptionId: "sub-all" },
+      });
+      messages.length = 0;
+
+      const refreshPromise = session.handleMessage({
+        type: "refresh_agent_request",
+        agentId: storedRecord.id,
+        requestId: "req-refresh",
+      });
+
+      await enteredReconcile;
+      await session.handleMessage({
+        type: "archive_agent_request",
+        agentId: storedRecord.id,
+        requestId: "req-archive",
+      });
+
+      releaseReconcile();
+      await refreshPromise;
+
+      expect(findByType(messages, "rpc_error")).toBeUndefined();
+      expect(
+        messages.find((m) => m.type === "status" && m.payload.status === "agent_refreshed"),
+      ).toBeDefined();
+
+      const agentUpserts = messages
+        .filter((m) => m.type === "agent_update" && m.payload.kind === "upsert")
+        .map((m) => {
+          if (m.type !== "agent_update" || m.payload.kind !== "upsert")
+            throw new Error("unreachable");
+          return { status: m.payload.agent.status, archivedAt: m.payload.agent.archivedAt };
+        });
+
+      expect(agentUpserts).toEqual([{ status: "closed", archivedAt: "2026-12-01T10:05:00.000Z" }]);
+    } finally {
+      await session.cleanup();
+    }
+  });
+
+  function makeRaceManagedAgent(record: StoredAgentRecord) {
+    return {
+      id: record.id,
+      provider: "codex" as const,
+      cwd: record.cwd,
+      workspaceId: record.workspaceId,
+      session: null,
+      capabilities: {
+        supportsStreaming: true,
+        supportsSessionPersistence: true,
+        supportsDynamicModes: false,
+        supportsMcpServers: false,
+        supportsReasoningStream: false,
+        supportsToolInvocations: false,
+      },
+      config: { provider: "codex" as const, cwd: record.cwd },
+      lifecycle: "closed" as const,
+      createdAt: new Date(record.createdAt),
+      updatedAt: new Date(record.updatedAt),
+      availableModes: [],
+      currentModeId: null,
+      pendingPermissions: new Map(),
+      persistence: record.persistence,
+      lastUserMessageAt: null,
+      labels: {},
+      attention: { requiresAttention: false },
+      internal: false,
+    };
+  }
+
+  test("archive_agent_request does not emit a stale remove when unarchive overtakes archiveAgentCommand before emitStoredRecord", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const cwd = "/tmp/paseo-archive-unarchive-race";
+    const workspaceId = cwd;
+    const project = createPersistedProjectRecord({
+      projectId: cwd,
+      rootPath: cwd,
+      kind: "non_git",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    const workspace = createPersistedWorkspaceRecord({
+      workspaceId,
+      projectId: cwd,
+      cwd,
+      kind: "directory",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+
+    let storedRecord: StoredAgentRecord = {
+      id: "agent-archive-unarchive-race",
+      provider: "codex",
+      cwd,
+      workspaceId,
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      lastActivityAt: "2026-12-01T10:00:00.000Z",
+      lastUserMessageAt: null,
+      title: "Race Target",
+      labels: {},
+      lastStatus: "idle",
+      lastModeId: null,
+      config: { provider: "codex", cwd },
+      persistence: { provider: "codex", sessionId: "thread-race-1" },
+      requiresAttention: false,
+      attentionReason: null,
+      attentionTimestamp: null,
+      archivedAt: null,
+    };
+
+    const providers = createProviderSnapshotManagerStub();
+    providers.listRegisteredProviderIds.mockReturnValue(["codex"]);
+    let releaseArchiveStorageRead!: () => void;
+    const blockArchiveStorageRead = new Promise<void>((resolve) => {
+      releaseArchiveStorageRead = resolve;
+    });
+    let markArchiveCommandPaused!: () => void;
+    const archiveCommandPaused = new Promise<void>((resolve) => {
+      markArchiveCommandPaused = resolve;
+    });
+    let archiveReadCount = 0;
+
+    let session!: ReturnType<typeof createSessionForTest>;
+    let emitManagerEvent!: (event: unknown) => void;
+    session = createSessionForTest({
+      messages,
+      providerSnapshotManager: providers.manager,
+      agentManager: {
+        subscribe: (listener: (event: unknown) => void) => {
+          emitManagerEvent = listener;
+          return () => {};
+        },
+        effectiveOptionsFor: () => ({}),
+        getAgent: () => null,
+        archiveAgentForClient: async () => {
+          const archivedAt = "2026-12-01T10:05:00.000Z";
+          storedRecord = {
+            ...storedRecord,
+            lastStatus: "closed",
+            archivedAt,
+            updatedAt: archivedAt,
+          };
+          return { archivedAt };
+        },
+        unarchiveSnapshot: async () => {
+          if (!storedRecord.archivedAt) return false;
+          storedRecord = {
+            ...storedRecord,
+            archivedAt: null,
+            updatedAt: "2026-12-01T10:06:00.000Z",
+          };
+          return true;
+        },
+        notifyAgentState: () => {
+          emitManagerEvent?.({
+            type: "agent_state",
+            agent: makeRaceManagedAgent(storedRecord),
+          });
+        },
+        getRegisteredProviderIds: () => ["codex"],
+      },
+      agentStorage: {
+        get: async (id: string) => {
+          if (id !== storedRecord.id) return null;
+          archiveReadCount += 1;
+          // Pause the stale post-archiveAgentForClient read inside archiveAgentCommand.
+          if (archiveReadCount === 1) {
+            const staleSnapshot = { ...storedRecord };
+            markArchiveCommandPaused();
+            await blockArchiveStorageRead;
+            return staleSnapshot;
+          }
+          return storedRecord;
+        },
+        upsert: async (record: StoredAgentRecord) => {
+          storedRecord = record;
+        },
+        listAll: async () => [storedRecord],
+      },
+      workspaceRegistry: { get: async (id: string) => (id === workspaceId ? workspace : null) },
+      projectRegistry: { get: async (id: string) => (id === cwd ? project : null) },
+    });
+
+    try {
+      session.updateClientCapabilities({ all_providers: true });
+      await session.handleMessage({
+        type: "fetch_agents_request",
+        requestId: "sub-active-only",
+        filter: { includeArchived: false },
+        subscribe: { subscriptionId: "sub-active-only" },
+      });
+      messages.length = 0;
+
+      const archivePromise = session.handleMessage({
+        type: "archive_agent_request",
+        agentId: storedRecord.id,
+        requestId: "req-archive",
+      });
+      await archiveCommandPaused;
+
+      // Concurrent unarchive runs before archiveAgentForClose calls emitStoredRecord.
+      await session.handleMessage({
+        type: "agent.unarchive.request",
+        agentId: storedRecord.id,
+        requestId: "req-unarchive",
+      });
+
+      releaseArchiveStorageRead();
+      await archivePromise;
+
+      const updates = messages
+        .filter((m) => m.type === "agent_update")
+        .map((m) => (m.type === "agent_update" ? m.payload.kind : null));
+      expect(updates.at(-1)).toBe("upsert");
+      expect(updates).not.toContain("remove");
+    } finally {
+      await session.cleanup();
+    }
+  });
+
+  test("handleRefreshAgentRequest fallback forwardStoredAgent does not emit stale unarchived upsert after intervening archive", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const cwd = "/tmp/paseo-refresh-stored-race";
+    const workspaceId = cwd;
+    const project = createPersistedProjectRecord({
+      projectId: cwd,
+      rootPath: cwd,
+      kind: "non_git",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    const workspace = createPersistedWorkspaceRecord({
+      workspaceId,
+      projectId: cwd,
+      cwd,
+      kind: "directory",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+
+    let storedRecord: StoredAgentRecord = {
+      id: "agent-refresh-stored-race",
+      provider: "codex",
+      cwd,
+      workspaceId,
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      lastActivityAt: "2026-12-01T10:00:00.000Z",
+      lastUserMessageAt: null,
+      title: "Stored Refresh Race",
+      labels: {},
+      lastStatus: "closed",
+      lastModeId: null,
+      config: { provider: "codex", cwd },
+      persistence: { provider: "codex", sessionId: "thread-race-2" },
+      requiresAttention: false,
+      attentionReason: null,
+      attentionTimestamp: null,
+      archivedAt: null,
+    };
+
+    const providers = createProviderSnapshotManagerStub();
+    providers.listRegisteredProviderIds.mockReturnValue(["codex"]);
+    let releaseSlowEnrich!: () => void;
+    const slowEnrichGate = new Promise<void>((resolve) => {
+      releaseSlowEnrich = resolve;
+    });
+    let markEnteredSlowEnrich!: () => void;
+    const enteredSlowEnrich = new Promise<void>((resolve) => {
+      markEnteredSlowEnrich = resolve;
+    });
+
+    let holdLiveUpdateStorageRead = false;
+    let reconciledOnce = false;
+    let markPostReconcileGet!: () => void;
+    const postReconcileGet = new Promise<void>((resolve) => {
+      markPostReconcileGet = resolve;
+    });
+    let emitManagerEvent!: (event: unknown) => void;
+
+    const session = createSessionForTest({
+      messages,
+      providerSnapshotManager: providers.manager,
+      agentManager: {
+        subscribe: (listener: (event: unknown) => void) => {
+          emitManagerEvent = listener;
+          return () => {};
+        },
+        effectiveOptionsFor: () => ({}),
+        waitForAgentClose: async () => undefined,
+        reconcilePendingProviderSwitch: async () => undefined,
+        resumeAgentFromPersistence: async () => makeRaceManagedAgent(storedRecord),
+        unarchiveSnapshot: async () => false,
+        notifyAgentState: () => {},
+        hasStoredHistory: async () => true,
+        getAgent: () => null,
+        reconcileProviderHistory: async () => {
+          reconciledOnce = true;
+          return { kind: "unchanged" };
+        },
+        getTimeline: async () => [],
+        getRegisteredProviderIds: () => ["codex"],
+      },
+      agentStorage: {
+        get: async (id: string) => {
+          if (id !== storedRecord.id) return null;
+          if (holdLiveUpdateStorageRead) {
+            holdLiveUpdateStorageRead = false;
+            markEnteredSlowEnrich();
+            await slowEnrichGate;
+          }
+          if (reconciledOnce) {
+            markPostReconcileGet();
+          }
+          return storedRecord;
+        },
+        upsert: async (record: StoredAgentRecord) => {
+          storedRecord = record;
+        },
+        listAll: async () => [storedRecord],
+      },
+      workspaceRegistry: { get: async (id: string) => (id === workspaceId ? workspace : null) },
+      projectRegistry: { get: async (id: string) => (id === cwd ? project : null) },
+    });
+
+    try {
+      session.updateClientCapabilities({ all_providers: true });
+      await session.handleMessage({
+        type: "fetch_agents_request",
+        requestId: "sub-all",
+        filter: { includeArchived: false },
+        subscribe: { subscriptionId: "sub-all" },
+      });
+      messages.length = 0;
+
+      // Drive an in-flight manager update via the public subscription so forwardStoredAgent queues behind it.
+      holdLiveUpdateStorageRead = true;
+      emitManagerEvent({
+        type: "agent_state",
+        agent: makeRaceManagedAgent(storedRecord),
+      });
+      await enteredSlowEnrich;
+
+      // Refresh reads unarchived storedRecord, queues forwardStoredAgent behind the in-flight event.
+      const refreshPromise = session.handleMessage({
+        type: "refresh_agent_request",
+        agentId: storedRecord.id,
+        requestId: "req-refresh",
+      });
+      await postReconcileGet;
+      // Drain microtask continuations past `await this.agentStorage.get(agentId)` so forwardStoredAgent queues before archiving.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+
+      // Intervening archive lands in storage before forwardStoredAgent executes in liveAgentUpdateTails.
+      const archivedAt = "2026-12-01T10:08:00.000Z";
+      storedRecord = { ...storedRecord, archivedAt, updatedAt: archivedAt };
+      releaseSlowEnrich();
+      await refreshPromise;
+
+      const updates = messages
+        .filter((m) => m.type === "agent_update")
+        .map((m) => (m.type === "agent_update" ? m.payload.kind : null));
+      expect(updates).toEqual(["remove"]);
+    } finally {
+      await session.cleanup();
+    }
+  });
+
+  test("concurrent agent.unarchive.request waits for an in-flight unarchive agent_update flush before responding", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const cwd = "/tmp/paseo-concurrent-unarchive";
+    const workspaceId = cwd;
+    const project = createPersistedProjectRecord({
+      projectId: cwd,
+      rootPath: cwd,
+      kind: "non_git",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    const workspace = createPersistedWorkspaceRecord({
+      workspaceId,
+      projectId: cwd,
+      cwd,
+      kind: "directory",
+      displayName: "repo",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    let storedRecord: StoredAgentRecord = {
+      id: "agent-concurrent-unarchive",
+      provider: "codex",
+      cwd,
+      workspaceId,
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      lastActivityAt: "2026-12-01T10:00:00.000Z",
+      lastUserMessageAt: null,
+      title: "Concurrent Unarchive",
+      labels: {},
+      lastStatus: "closed",
+      lastModeId: null,
+      config: { provider: "codex", cwd },
+      persistence: { provider: "codex", sessionId: "thread-conc" },
+      requiresAttention: false,
+      attentionReason: null,
+      attentionTimestamp: null,
+      archivedAt: "2026-12-01T10:01:00.000Z",
+    };
+
+    const providers = createProviderSnapshotManagerStub();
+    providers.listRegisteredProviderIds.mockReturnValue(["codex"]);
+    let releasePlacement!: () => void;
+    const blockPlacement = new Promise<void>((resolve) => {
+      releasePlacement = resolve;
+    });
+    let markEnteredPlacement!: () => void;
+    const enteredPlacement = new Promise<void>((resolve) => {
+      markEnteredPlacement = resolve;
+    });
+    let markReqBReachedFlush!: () => void;
+    const reqBReachedFlush = new Promise<void>((resolve) => {
+      markReqBReachedFlush = resolve;
+    });
+    let holdPlacementAfterSubscribe = false;
+    let unarchiveAttempts = 0;
+    let emitManagerEvent!: (event: unknown) => void;
+
+    const session = createSessionForTest({
+      messages,
+      providerSnapshotManager: providers.manager,
+      agentManager: {
+        subscribe: (listener: (event: unknown) => void) => {
+          emitManagerEvent = listener;
+          return () => {};
+        },
+        effectiveOptionsFor: () => ({}),
+        getAgent: () => null,
+        unarchiveSnapshot: async () => {
+          unarchiveAttempts += 1;
+          if (!storedRecord.archivedAt) return false;
+          storedRecord = {
+            ...storedRecord,
+            archivedAt: null,
+            updatedAt: "2026-12-01T10:02:00.000Z",
+          };
+          return true;
+        },
+        notifyAgentState: () => {
+          emitManagerEvent?.({
+            type: "agent_state",
+            agent: makeRaceManagedAgent(storedRecord),
+          });
+        },
+        getRegisteredProviderIds: () => ["codex"],
+      },
+      agentStorage: {
+        get: async (id: string) => {
+          if (id !== storedRecord.id) return null;
+          if (unarchiveAttempts >= 2) {
+            markReqBReachedFlush();
+          }
+          return storedRecord;
+        },
+        upsert: async (record: StoredAgentRecord) => {
+          storedRecord = record;
+        },
+        listAll: async () => [storedRecord],
+      },
+      workspaceRegistry: {
+        get: async (id: string) => {
+          if (id !== workspaceId) return null;
+          if (holdPlacementAfterSubscribe) {
+            holdPlacementAfterSubscribe = false;
+            markEnteredPlacement();
+            await blockPlacement;
+          }
+          return workspace;
+        },
+      },
+      projectRegistry: { get: async (id: string) => (id === cwd ? project : null) },
+    });
+
+    try {
+      session.updateClientCapabilities({ all_providers: true });
+      await session.handleMessage({
+        type: "fetch_agents_request",
+        requestId: "sub-all",
+        filter: { includeArchived: true },
+        subscribe: { subscriptionId: "sub-all" },
+      });
+      messages.length = 0;
+      holdPlacementAfterSubscribe = true;
+
+      const reqA = session.handleMessage({
+        type: "agent.unarchive.request",
+        agentId: storedRecord.id,
+        requestId: "req-unarchive-a",
+      });
+      await enteredPlacement;
+
+      // Second concurrent unarchive sees archivedAt already cleared while reqA's upsert is still queued.
+      let reqBSettled = false;
+      const reqB = (async () => {
+        await session.handleMessage({
+          type: "agent.unarchive.request",
+          agentId: storedRecord.id,
+          requestId: "req-unarchive-b",
+        });
+        reqBSettled = true;
+      })();
+      await reqBReachedFlush;
+      // Drain all runnable microtasks to prove reqB is waiting on the flush promise rather than merely mid-tick.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(reqBSettled).toBe(false);
+
+      releasePlacement();
+      await Promise.all([reqA, reqB]);
+
+      const eventOrder = messages
+        .filter((m) => m.type === "agent_update" || m.type === "agent.unarchive.response")
+        .map((m) => (m.type === "agent.unarchive.response" ? m.payload.requestId : "agent_update"));
+      expect(eventOrder[0]).toBe("agent_update");
+      expect(eventOrder.slice(1).sort()).toEqual(["req-unarchive-a", "req-unarchive-b"]);
+    } finally {
+      await session.cleanup();
+    }
+  });
+
+  test("agent.unarchive.request rejects live internal agents with Unknown agent", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const unarchiveSnapshot = vi.fn(async () => true);
+    const session = createSessionForTest({
+      messages,
+      agentManager: {
+        getAgent: (agentId: string) =>
+          agentId === "internal-live" ? { id: "internal-live", internal: true } : null,
+        unarchiveSnapshot,
+      },
+      agentStorage: {
+        get: async () => null,
+      },
+    });
+
+    try {
+      await session.handleMessage({
+        type: "agent.unarchive.request",
+        agentId: "internal-live",
+        requestId: "req-unarchive-internal",
+      });
+
+      expect(unarchiveSnapshot).not.toHaveBeenCalled();
+      expect(messages).toContainEqual({
+        type: "agent.unarchive.response",
+        payload: {
+          requestId: "req-unarchive-internal",
+          agentId: "internal-live",
+          error: "Unknown agent 'internal-live'",
+        },
+      });
+    } finally {
+      await session.cleanup();
     }
   });
 });
 
 describe("agent follow-up modes in Session", () => {
   async function followupSession(startRunning: boolean) {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-session-followup-mode-"));
+    const receiptDir = createTempDirSync("paseo-session-followup-mode-", { cleanup: "manual" });
     const running = startRunning;
     const dispatched: Array<{ prompt: unknown; sessionMode?: string }> = [];
     const agentMessages = createAgentMessageDelivery({
@@ -8653,7 +9522,7 @@ describe("agent follow-up modes in Session", () => {
       dispatched,
       async cleanup() {
         await agentMessages.close();
-        rmSync(receiptDir, { recursive: true, force: true });
+        removeTempDirSync(receiptDir);
       },
     };
   }

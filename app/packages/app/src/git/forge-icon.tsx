@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Brand marks are SVG React components, so they cannot travel over the wire as
  * a string. This file derives icon and brand-color lookup tables from
@@ -6,7 +7,7 @@
  * a generic pull-request glyph.
  */
 import { withUnistyles } from "react-native-unistyles";
-import { GitPullRequest } from "lucide-react-native";
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
 import {
   type ForgeBrandColor,
   type ForgeIconColorMapping,

@@ -1,7 +1,7 @@
 import { type ReactElement, useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { MoreHorizontal } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { createHostBackgroundWorkModel } from "@/background-work";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";

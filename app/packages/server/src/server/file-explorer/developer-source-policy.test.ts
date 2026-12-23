@@ -1,16 +1,16 @@
-import { mkdtemp, writeFile, mkdir, symlink, rm } from "node:fs/promises";
-import os from "node:os";
+import { writeFile, mkdir, symlink } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, test, expect } from "vitest";
 import { assertDeveloperSourceAccess, assertDeveloperWorkspaceFileAccess } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test("native build locations open only admitted native text source", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-native-source-"));
+  const root = await createTempDir("amble-native-source-", { cleanup: "manual" });
   roots.push(root);
   for (const file of [
     "App.swift",
@@ -56,7 +56,7 @@ test("native build locations open only admitted native text source", async () =>
 });
 
 test("developer source protects secrets, outside roots and linked paths using the existing gateway", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-developer-source-"));
+  const root = await createTempDir("amble-developer-source-", { cleanup: "manual" });
   roots.push(root);
   const project = path.join(root, "project"),
     outside = path.join(root, "other");

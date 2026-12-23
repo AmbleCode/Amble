@@ -29,7 +29,6 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}) }));
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");

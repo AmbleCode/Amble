@@ -45,8 +45,10 @@ const emitted = () =>
   })();`,
     ),
   ].join("\n");
-const inline = (text = emitted(), schemas = compiled) =>
-  inlineSchemaBindings(ts, text, runtimePath, 2, schemas);
+// The envelope plus one validator per session message.
+const sessionCount = compiled.length - 1;
+const inline = (text = emitted(), count = sessionCount) =>
+  inlineSchemaBindings(ts, text, runtimePath, count);
 const javascript = (text) =>
   ts.transpileModule(text, {
     compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
@@ -395,8 +397,16 @@ test("the installed emitter's real import and reference-table AST is admitted an
         functionDef: `function safeParse_${schema.exportName}(input){return __rf[0].safeParse(input);}`,
       },
     }));
-    const generated = generateCompiledFileContent(smallSchemas, runtimePath, { zodCompat: false });
-    const content = inlineSchemaBindings(ts, generated, runtimePath, 2, smallSchemas);
+    const emitterOutput = generateCompiledFileContent(smallSchemas, runtimePath, {
+      zodCompat: false,
+      lazy: true,
+    });
+    // compile-validation-aot.mjs swaps this import for a local type before the bindings are inlined.
+    const typeImport = 'import type { CompiledSchema as __CompiledSchema } from "zod-aot";';
+    assert.ok(emitterOutput.includes(typeImport));
+    const content = inline(
+      emitterOutput.replace(typeImport, "type __CompiledSchema<T> = unknown;"),
+    );
     await put(join(base, "package.json"), '{"type":"module"}');
     await put(
       join(base, "envelope.js"),
@@ -421,7 +431,6 @@ test("the installed emitter's real import and reference-table AST is admitted an
 for (const [label, transform] of [
   ["wrong source path", (text) => text.replace(runtimePath, "./foreign.js")],
   ["default import", (text) => text.replace("import {", "import unexpected, {")],
-  ["type-only import", (text) => text.replace("import {", "import type {")],
   ["wrong alias", (text) => text.replace("as __src_SessionOutboundMessage0", "as wrongAlias")],
   [
     "duplicate binding",
@@ -440,9 +449,6 @@ for (const [label, transform] of [
     (text) => text.replaceAll("SessionOutboundMessage1", "SessionOutboundMessage01"),
   ],
   ["unknown alias reference", (text) => text + "\n__src_Unknown.schema;"],
-  ["alias redeclaration", (text) => text + "\nconst __src_SessionOutboundMessage0 = {};"],
-  ["unexpected alias use", (text) => text + "\n__src_SessionOutboundMessage0.other;"],
-  ["unexpected alias assertion", (text) => text.replace("as any", "as unknown")],
   ["unexpected extra import", (text) => text + '\nimport "./foreign.js";'],
   ["unexpected Zod import shape", (text) => text + '\nimport malicious from "zod";'],
   [
@@ -455,16 +461,14 @@ for (const [label, transform] of [
 ])
   test("AST conversion refuses " + label, () => assert.throws(() => inline(transform(emitted()))));
 
-test("AST conversion refuses duplicate or incomplete compiler exports", () => {
-  assert.throws(() => inline(emitted(), [...compiled, compiled[0]]), /Duplicate/);
-  assert.throws(() => inline(emitted(), compiled.slice(1)), /Incomplete/);
-  assert.throws(
-    () =>
-      inline(emitted(), [
-        compiled[0],
-        compiled[1],
-        { ...compiled[2], exportName: "SessionOutboundMessage2" },
-      ]),
-    /out-of-bounds/,
-  );
+test("AST conversion admits the type-only imports the emitter writes for unread schemas", () => {
+  const result = inline(emitted().replace("import {", "import type {"));
+  assert.ok(!result.includes(`as __src_`));
+  for (const { exportName } of compiled)
+    assert.match(result, new RegExp(`const __src_${exportName} = \\{ schema: `));
+});
+
+test("AST conversion refuses a schema import set that does not match the session count", () => {
+  assert.throws(() => inline(emitted(), sessionCount + 1), /Incomplete/);
+  assert.throws(() => inline(emitted(), sessionCount - 1), /out-of-bounds/);
 });

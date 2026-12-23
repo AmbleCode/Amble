@@ -17,6 +17,8 @@ const sources = [
   "WatchSpeaker.swift",
   "WatchAudioSession.swift",
   "WatchProblemLog.swift",
+  "WatchJobStarts.swift",
+  "WatchCallMemoryAccess.swift",
   "BotsView.swift",
   "BotView.swift",
   "RequestsView.swift",

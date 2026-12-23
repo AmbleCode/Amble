@@ -65,7 +65,7 @@ export async function authorizeVerificationScope(
         samePath(item.workspaceDirectory, scope.cwd) &&
         (!scope.projectId || item.projectId === scope.projectId),
     );
-    if (found) {
+    if (found?.projectId) {
       const status = await client.getCheckoutStatus(scope.cwd);
       if (!current()) throw new Error("VERIFICATION_RUNS_RETIRED");
       if (status.error) throw new Error("VERIFICATION_RUNS_ACCESS_DENIED");

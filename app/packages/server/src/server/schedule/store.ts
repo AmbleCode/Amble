@@ -2,13 +2,14 @@
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import type { Logger } from "pino";
 import {
   StoredScheduleSchema,
   type ScheduleTarget,
   type StoredSchedule,
 } from "@getpaseo/protocol/schedule/types";
+import { isPathInsideRoot } from "../../utils/path.js";
 import { writeJsonFileAtomic } from "../atomic-file.js";
 import { classifyCorruptContent, quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
 
@@ -171,6 +172,9 @@ async function readFileVersion(filePath: string): Promise<string | null> {
   }
 }
 
+// The service and Bot folder moves each open a store on the same directory.
+const directoryRevisions = new Map<string, number>();
+
 export class ScheduleStore {
   private unloadRevision = 0;
   private unloadWrites = 0;
@@ -179,6 +183,7 @@ export class ScheduleStore {
   async captureIdleRuntimeGuard(agentId: string): Promise<() => boolean> {
     const revision = this.unloadRevision;
     const schedules = await this.list();
+    const directoryRevision = this.seenRevision;
     const blocked = schedules.some(
       (schedule) =>
         schedule.target.type === "agent" &&
@@ -189,12 +194,18 @@ export class ScheduleStore {
       !blocked &&
       this.reportedInvalidFiles.size === 0 &&
       revision === this.unloadRevision &&
+      directoryRevision === this.directoryRevision() &&
       this.unloadWrites === 0 &&
       this.scheduleMutations.size === 0 &&
       this.identityMutations.size === 0;
   }
   private readonly resolvedDir: string;
+  private loaded = false;
+  private loading: Promise<void> | null = null;
+  private seenRevision = 0;
   private cachedFiles = new Map<string, CachedScheduleFile>();
+  private readonly schedules = new Map<string, StoredSchedule>();
+  private readonly activeIds = new Set<string>();
   private readonly scheduleMutations = new Map<string, Promise<unknown>>();
   private readonly identityMutations = new Map<string, Promise<unknown>>();
   private reportedInvalidFiles = new Set<string>();
@@ -210,27 +221,66 @@ export class ScheduleStore {
   }
 
   private filePath(id: string): string {
-    // IDs are opaque saved names, not paths. Retain legacy names instead of
-    // requiring today's generated hex format; reject both separator styles and
-    // Windows drive/alternate-stream syntax before touching a caller's target.
-    if (!isValidScheduleId(id)) throw new InvalidScheduleIdError(id);
-    for (const character of id) {
-      if (character.charCodeAt(0) < 32) throw new Error("Invalid schedule id");
+    if (!isValidScheduleId(id)) {
+      throw new InvalidScheduleIdError(id);
     }
-    const directory = this.resolvedDir;
-    const target = resolve(directory, `${id}.json`);
-    if (dirname(target) !== directory) throw new Error("Invalid schedule id");
-    return target;
+    const resolvedPath = resolve(this.resolvedDir, `${id}.json`);
+    if (
+      !isPathInsideRoot(this.resolvedDir, resolvedPath) ||
+      dirname(resolvedPath) !== this.resolvedDir ||
+      basename(resolvedPath) !== `${id}.json`
+    ) {
+      throw new InvalidScheduleIdError(id);
+    }
+    return resolvedPath;
+  }
+
+  private trackSchedule(schedule: StoredSchedule): void {
+    this.schedules.set(schedule.id, schedule);
+    if (schedule.status === "active") {
+      this.activeIds.add(schedule.id);
+    } else {
+      this.activeIds.delete(schedule.id);
+    }
+  }
+
+  private async reload(): Promise<void> {
+    // Repeat when a write lands during the read, so an older snapshot cannot replace it.
+    do {
+      this.seenRevision = this.directoryRevision();
+      await this.loadFromDisk();
+    } while (this.seenRevision !== this.directoryRevision());
+  }
+
+  private async ensureLoaded(): Promise<void> {
+    if (this.loaded && this.seenRevision === this.directoryRevision()) {
+      return;
+    }
+    // A failed initial load is retried by the next caller.
+    this.loading ??= this.reload().finally(() => {
+      this.loading = null;
+    });
+    await this.loading;
+  }
+
+  private directoryRevision(): number {
+    return directoryRevisions.get(this.resolvedDir) ?? 0;
+  }
+
+  /** Call after this store changed a file, so other stores on the directory reload. */
+  private announceChange(): void {
+    const previous = this.directoryRevision();
+    directoryRevisions.set(this.resolvedDir, previous + 1);
+    if (this.seenRevision === previous) this.seenRevision = previous + 1;
   }
 
   private async ensureDir(): Promise<void> {
     await mkdir(this.dir, { recursive: true });
   }
 
-  // The service lists schedules on every tick, and finished schedules are kept, so a file is
-  // read and parsed only when its version changes. A file that is not a valid schedule is
-  // reported when it first appears rather than once per second.
-  async list(): Promise<StoredSchedule[]> {
+  // Finished schedules are kept, so a reload reads and parses a file only when its version
+  // changed. A file that is not a valid schedule is reported when it first appears.
+  private async loadFromDisk(): Promise<void> {
     await this.ensureDir();
     const entries = await readdir(this.dir, { withFileTypes: true });
     const previousFiles = this.cachedFiles;
@@ -263,6 +313,7 @@ export class ScheduleStore {
             return null;
           }
           return {
+            fileName: entry.name,
             filePath,
             version,
             parsed,
@@ -271,7 +322,7 @@ export class ScheduleStore {
           };
         }),
     ).then((items) => items.filter((item) => item !== null));
-    const schedules: StoredSchedule[] = [];
+    const schedules = new Map<string, StoredSchedule>();
     const invalidFiles = new Set<string>();
     const cachedFiles = new Map<string, CachedScheduleFile>();
     for (const file of files) {
@@ -280,32 +331,64 @@ export class ScheduleStore {
       }
       const { filePath, version, parsed } = file;
       if (!file.retryQuarantine) cachedFiles.set(filePath, { version, parsed });
-      if (parsed.success) {
-        schedules.push(structuredClone(parsed.data));
+      if (!parsed.success) {
+        invalidFiles.add(filePath);
+        if (!this.reportedInvalidFiles.has(filePath)) {
+          this.logger.error({ err: parsed.error, filePath }, "Skipping invalid schedule file");
+        }
         continue;
       }
-      invalidFiles.add(filePath);
-      if (!this.reportedInvalidFiles.has(filePath)) {
-        this.logger.error({ err: parsed.error, filePath }, "Skipping invalid schedule file");
+      const expectedFileName = `${parsed.data.id}.json`;
+      if (file.fileName !== expectedFileName) {
+        this.logger.error(
+          {
+            filePath: filePath,
+            scheduleId: parsed.data.id,
+            expectedFileName,
+          },
+          "Skipping schedule file whose name does not match its id",
+        );
+        continue;
       }
+      schedules.set(parsed.data.id, parsed.data);
+    }
+
+    this.schedules.clear();
+    this.activeIds.clear();
+    for (const schedule of schedules.values()) {
+      this.trackSchedule(schedule);
     }
     this.cachedFiles = cachedFiles;
     this.reportedInvalidFiles = invalidFiles;
+    this.loaded = true;
+  }
+
+  async list(): Promise<StoredSchedule[]> {
+    await this.ensureLoaded();
+    const schedules: StoredSchedule[] = [];
+    for (const schedule of this.schedules.values()) {
+      schedules.push(structuredClone(schedule));
+    }
+    return schedules.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+  }
+
+  async listActive(): Promise<StoredSchedule[]> {
+    await this.ensureLoaded();
+    const schedules: StoredSchedule[] = [];
+    for (const id of this.activeIds) {
+      const schedule = this.schedules.get(id);
+      if (schedule) {
+        schedules.push(structuredClone(schedule));
+      }
+    }
     return schedules.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
   }
 
   async get(id: string): Promise<StoredSchedule | null> {
-    const filePath = this.filePath(id);
-    await this.ensureDir();
-    const content = await readScheduleFile(filePath);
-    if (content === null) {
-      return null;
-    }
-    const schedule = StoredScheduleSchema.parse(JSON.parse(content));
-    if (!isValidScheduleId(schedule.id)) {
-      throw new InvalidScheduleIdError(schedule.id);
-    }
-    return schedule;
+    this.filePath(id);
+    await this.ensureLoaded();
+    const schedule = this.schedules.get(id);
+    return schedule ? structuredClone(schedule) : null;
   }
 
   async create(
@@ -314,9 +397,10 @@ export class ScheduleStore {
   ): Promise<StoredSchedule> {
     const created = StoredScheduleSchema.parse({ ...schedule, id: generateScheduleId() });
     return this.serializeScheduleMutation(created.id, async () => {
+      await this.ensureLoaded();
       beforeWrite?.(created);
       await this.write(created);
-      return created;
+      return structuredClone(created);
     });
   }
 
@@ -393,10 +477,12 @@ export class ScheduleStore {
   async update(id: string, updater: ScheduleUpdater): Promise<StoredSchedule | null> {
     this.filePath(id);
     return this.serializeScheduleMutation(id, async () => {
-      const current = await this.get(id);
-      if (!current) {
+      await this.ensureLoaded();
+      const existing = this.schedules.get(id);
+      if (!existing) {
         return null;
       }
+      const current = structuredClone(existing);
       const next = await updater(current);
       if (next === current) {
         return current;
@@ -406,7 +492,7 @@ export class ScheduleStore {
       }
       const updated = StoredScheduleSchema.parse(next);
       await this.write(updated);
-      return updated;
+      return structuredClone(updated);
     });
   }
 
@@ -432,9 +518,10 @@ export class ScheduleStore {
             throw new Error("Created schedule does not match requested identity");
           }
           return this.serializeScheduleMutation(created.id, async () => {
+            await this.ensureLoaded();
             options.beforeWrite?.(created);
             await this.write(created);
-            return created;
+            return structuredClone(created);
           });
         }
 
@@ -456,12 +543,16 @@ export class ScheduleStore {
   }
 
   private async write(schedule: StoredSchedule): Promise<void> {
+    const filePath = this.filePath(schedule.id);
+    const persisted = structuredClone(schedule);
     this.unloadRevision++;
     this.unloadWrites++;
     try {
       await this.ensureDir();
-      await writeJsonFileAtomic(this.filePath(schedule.id), schedule);
-      this.onChange?.(schedule, "write");
+      await writeJsonFileAtomic(filePath, persisted);
+      this.trackSchedule(persisted);
+      this.announceChange();
+      this.onChange?.(structuredClone(persisted), "write");
     } finally {
       this.unloadWrites--;
       this.unloadRevision++;
@@ -474,13 +565,16 @@ export class ScheduleStore {
   ): Promise<void> {
     const filePath = this.filePath(id);
     await this.serializeScheduleMutation(id, async () => {
-      const content = await readScheduleFile(filePath);
-      const parsed = content === null ? null : parseStoredSchedule(content);
-      const schedule = parsed?.success ? parsed.data : null;
+      await this.ensureLoaded();
+      const existing = this.schedules.get(id);
+      const schedule = existing ? structuredClone(existing) : null;
       assertDeletable?.(schedule);
       await rm(filePath, { force: true });
+      this.schedules.delete(id);
+      this.activeIds.delete(id);
+      this.announceChange();
       if (schedule) {
-        this.onChange?.(schedule, "delete");
+        this.onChange?.(structuredClone(schedule), "delete");
       }
     });
   }
@@ -524,10 +618,12 @@ export class ScheduleStore {
     updater: ScheduleUpdater,
   ): Promise<StoredSchedule | null> {
     return this.serializeScheduleMutation(id, async () => {
-      const current = await this.get(id);
-      if (!current || !matchesNameAndTarget(current, name, target)) {
+      await this.ensureLoaded();
+      const existing = this.schedules.get(id);
+      if (!existing || !matchesNameAndTarget(existing, name, target)) {
         return null;
       }
+      const current = structuredClone(existing);
       const next = await updater(current);
       if (next.id !== id) {
         throw new Error(`Schedule update cannot change id: ${id}`);
@@ -537,7 +633,7 @@ export class ScheduleStore {
         throw new Error("Updated schedule does not match requested identity");
       }
       await this.write(updated);
-      return updated;
+      return structuredClone(updated);
     });
   }
 }

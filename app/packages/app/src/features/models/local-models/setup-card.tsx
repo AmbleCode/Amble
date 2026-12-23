@@ -1,6 +1,8 @@
 import { useCallback, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Cpu, ExternalLink, Monitor } from "lucide-react-native";
+import Cpu from "lucide-react-native/icons/cpu";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import Monitor from "lucide-react-native/icons/monitor";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";

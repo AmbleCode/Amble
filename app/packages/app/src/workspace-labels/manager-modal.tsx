@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   useCallback,
   useEffect,
@@ -7,7 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
-import { Pencil } from "lucide-react-native";
+import Pencil from "lucide-react-native/icons/pencil";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   workspaceLabelKey,

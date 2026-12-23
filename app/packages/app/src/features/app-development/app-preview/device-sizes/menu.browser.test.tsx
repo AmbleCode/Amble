@@ -49,7 +49,6 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     },
   },
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // The repository's native presenter stub renders nothing. Adapt only that boundary
 // to a bounded DOM sheet; the production menu, pages, fields and responsive rows remain real.
 // Native Gorhom animation and physical keyboards require installed-device acceptance.
@@ -395,7 +394,7 @@ for (const theme of ["dark", "light"])
       await page.getByTestId("studio-brand-phones-Samsung").click();
       await expect.element(page.getByTestId("studio-preset-galaxy-s20-ultra")).toBeVisible();
       expect(
-        page.getByTestId("studio-preset-galaxy-s20-ultra").element().querySelector("svg"),
+        page.getByTestId("studio-preset-galaxy-s20-ultra").element().querySelector("[data-icon]"),
       ).not.toBeNull();
       assertBounds(page.getByTestId("studio-preset-galaxy-s20-ultra").element(), width);
       await page.screenshot({

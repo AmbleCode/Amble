@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { expect, test, vi } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("the host archives a finished subagent only while the setting is on", async () => {
   const artifactRoot = path.resolve(".artifacts");
@@ -47,6 +48,6 @@ test("the host archives a finished subagent only while the setting is on", async
   } finally {
     await client?.close();
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 });

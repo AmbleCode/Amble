@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Image, Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
-import { AppWindow } from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { HostApp } from "@getpaseo/protocol/host-apps";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";

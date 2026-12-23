@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import type { AgentMetric, AgentTimelineItem } from "../../agent-sdk-types.js";
 import type {
@@ -9,6 +10,7 @@ import { TimelineProjection, type ProjectedTimelineRow } from "../../timeline-pr
 import type { ProviderSubagentDescriptor } from "../../provider-subagents/store.js";
 import type {
   AgentTimelineBackend,
+  ChildUpdatePlan,
   TimelineBackendAppendResult,
   TimelineBackendCommitProviderSwitchResult,
   RetiredChildSelector,
@@ -120,6 +122,20 @@ export class MemoryTimelineBackend implements AgentTimelineBackend {
   setChild(scope: TimelineScope, descriptor: ProviderSubagentDescriptor): void {
     if (!this.states.has(scopeKey(scope))) this.create(scope, {});
     this.requireState(scope).descriptor = { ...descriptor };
+  }
+
+  updateChildren<T>(
+    agentId: string,
+    update: (children: readonly TimelineChild[]) => ChildUpdatePlan<T>,
+  ): T {
+    const { updates, result } = update(this.children(agentId).filter((child) => !child.retired));
+    for (const entry of updates) {
+      const scope: TimelineScope = { agentId, subagentId: entry.subagentId };
+      const existing = this.states.get(scopeKey(scope));
+      if (!existing || existing.childRetired) continue;
+      existing.descriptor = { ...entry.descriptor };
+    }
+    return result;
   }
 
   head(scope: TimelineScope): TimelineHead | null {
@@ -273,8 +289,8 @@ export class MemoryTimelineBackend implements AgentTimelineBackend {
     return state.projection.getLastItem(state.nextSeq - 1);
   }
 
-  lastAssistantMessage(scope: TimelineScope): string | null {
-    return this.requireState(scope).projection.getLastAssistantMessage();
+  lastAssistantMessage(scope: TimelineScope, turnId?: string): string | null {
+    return this.requireState(scope).projection.getLastAssistantMessage(turnId);
   }
 
   private describe(state: MemoryTimelineState): TimelineHead {

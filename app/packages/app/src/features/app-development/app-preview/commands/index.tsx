@@ -1,6 +1,8 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { Text, View, type AccessibilityState } from "react-native";
-import { ChevronDown, Globe, Play } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Globe from "lucide-react-native/icons/globe";
+import Play from "lucide-react-native/icons/play";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";

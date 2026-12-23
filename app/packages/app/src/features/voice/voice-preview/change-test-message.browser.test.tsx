@@ -7,7 +7,6 @@ import { i18n } from "@/i18n/i18next";
 import { VOICE_PREVIEW_SAMPLE } from "./preview-plan";
 import { TEST_MESSAGE_MAX_LENGTH, useVoiceTestMessageStore } from "./test-message";
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme } = await import("@/styles/theme");
   type Styles = Record<string, unknown>;

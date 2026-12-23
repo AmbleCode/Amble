@@ -1,4 +1,5 @@
-import { Settings2 } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import Settings2 from "lucide-react-native/icons/settings-2";
 import { describe, expect, it } from "vitest";
 import { getAgentFeatureIcon } from "./icons";
 

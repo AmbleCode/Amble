@@ -3,6 +3,7 @@
 // window.amble with storage only (no send), and reports activity to the preview clock.
 // See legal/licenses/hermes-conduit-desktop-cc86cae-MIT.txt.
 import { withPreviewCsp } from "@/file-panels/html-preview-csp";
+import { defaultLookFor } from "./default-look";
 
 export type LivePagePlatform = "web" | "native";
 
@@ -29,8 +30,9 @@ const VIEWPORT = '<meta name="viewport" content="width=device-width,initial-scal
  * inner one from going anywhere, and it only relays storage calls and their replies.
  */
 export function buildLivePageDocument(html: string, platform: LivePagePlatform): string {
-  if (platform === "native") return PAGE_API + html;
-  const inner = withPreviewCsp(html, { head: VIEWPORT + PAGE_API + LINK_GUARD });
+  const look = defaultLookFor(html);
+  if (platform === "native") return (look && VIEWPORT + look) + PAGE_API + html;
+  const inner = withPreviewCsp(html, { head: VIEWPORT + look + PAGE_API + LINK_GUARD });
   const source = JSON.stringify(inner).replace(/</g, "\\u003c");
   return `<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}body{overflow:hidden}</style><iframe id="live-page" title="Live page" sandbox="allow-scripts" allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; fullscreen 'none'" referrerpolicy="no-referrer"></iframe><script>(function(){var view=document.getElementById("live-page");
 addEventListener("message",function(e){var d=e.data;if(!d||typeof d!=="object")return;

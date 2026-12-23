@@ -1,20 +1,18 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { AgentManager } from "./agent-manager.js";
 import type { AgentStorage } from "./agent-storage.js";
 import { ARCHIVED_ATTACHMENT_RETENTION_MS } from "./attachment-retention.js";
 import { SentAttachmentArchive } from "./sent-attachment-archive.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "amble-sent-attachments-"));
+  const root = createTempDirSync("amble-sent-attachments-", { cleanup: "manual" });
   roots.push(root);
   const now = Date.parse("2026-09-24T00:00:00.000Z");
   const old = new Date(now - ARCHIVED_ATTACHMENT_RETENTION_MS - 1).toISOString();

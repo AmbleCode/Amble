@@ -23,7 +23,7 @@ export function VideoEditorPanel(props: VideoEditorPanelProps) {
     name: item.name,
     archivingAt: item.archivingAt,
   }));
-  if (!workspace || workspace.archivingAt) {
+  if (!workspace || workspace.archivingAt || workspace.projectId === null) {
     return (
       <View style={{ flex: 1, padding: 16, backgroundColor: props.theme.colors.surface0 }}>
         <Text style={{ color: props.theme.colors.foregroundMuted }}>

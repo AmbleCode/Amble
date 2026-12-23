@@ -3,7 +3,10 @@ import { Command, Option } from "commander";
 import { withOutput } from "./output/with-output.js";
 import {
   addDaemonHostOption,
+  addGlobalCliOptions,
   addJsonAndDaemonHostOptions,
+  getGlobalCliOptions,
+  selectSubcommandWithCommander,
   withGlobalOptions,
 } from "./utils/command-options.js";
 import {
@@ -20,7 +23,6 @@ const VERSION = resolveCliVersion();
 
 export type { CliOptions } from "./navigation/amble-commands.js";
 
-const ROOT_VALUE_OPTIONS = new Set(["-o", "--format", "--host", "--home"]);
 const ROOT_STOP_FLAGS = new Set(["-v", "--version", "-h", "--help"]);
 
 const UPSTREAM_COMMANDS: readonly CommandManifestEntry[] = [
@@ -93,7 +95,7 @@ const UPSTREAM_COMMANDS: readonly CommandManifestEntry[] = [
     description: "Attach to a running agent's output stream",
     load: async () => {
       const { addAttachOptions, runAttachCommand } = await import("./commands/agent/attach.js");
-      return addDaemonHostOption(addAttachOptions(new Command("attach"))).action(
+      return addJsonAndDaemonHostOptions(addAttachOptions(new Command("attach"))).action(
         withGlobalOptions(runAttachCommand),
       );
     },
@@ -227,7 +229,10 @@ const UPSTREAM_COMMANDS: readonly CommandManifestEntry[] = [
     name: "daemon",
     args: [],
     description: "Manage the Amble daemon",
-    load: async () => (await import("./commands/daemon/index.js")).createDaemonCommand(),
+    load: async (_context, subArgv) => {
+      const mod = await import("./commands/daemon/index.js");
+      return subArgv ? mod.createDaemonCommandForArgv(subArgv) : mod.createDaemonCommand();
+    },
   },
   {
     name: "hub",
@@ -324,14 +329,8 @@ function createRootProgram(options: CliOptions): Command {
   program
     .name(CLI_NAME)
     .description("Amble CLI - control your AI coding agents from the command line")
-    .version(VERSION, "-v, --version", "output the version number")
-    // Global output options
-    .option("-o, --format <format>", "output format: table, json, yaml", "table")
-    .option("--json", "output in JSON format (alias for --format json)")
-    .option("-q, --quiet", "minimal output (IDs only)")
-    .option("--no-headers", "omit table headers")
-    .option("--no-color", "disable colored output");
-  addDaemonHostOption(program);
+    .version(VERSION, "-v, --version", "output the version number");
+  addGlobalCliOptions(program);
   configureAmbleRoot(program, options);
   return program;
 }
@@ -381,28 +380,28 @@ function finalizeProgram(program: Command): Command {
   return program;
 }
 
+function resolveTargetCommand(
+  cliArgv: readonly string[],
+): { name: string; subArgv: readonly string[] } | null {
+  const resolved = selectSubcommandWithCommander({
+    argv: cliArgv,
+    parentName: "paseo",
+    options: getGlobalCliOptions(),
+    subcommandNames: [...KNOWN_CLI_COMMANDS],
+    version: VERSION,
+    enablePositional: true,
+    keepStubHelp: false,
+    allowDoubleDash: false,
+  });
+  return resolved ? { name: resolved.name, subArgv: resolved.restArgv } : null;
+}
+
 /**
  * Identify the single top-level command referenced by `cliArgv` (skipping root flags
  * and resolving `help <command>`) so runtime execution only imports that command's module.
  */
 export function resolveTargetCommandName(cliArgv: readonly string[]): string | null {
-  for (let index = 0; index < cliArgv.length; index += 1) {
-    const token = cliArgv[index];
-    if (token === undefined || token === "--") return null;
-    if (ROOT_STOP_FLAGS.has(token)) return null;
-    if (ROOT_VALUE_OPTIONS.has(token)) {
-      index += 1;
-      continue;
-    }
-    if (token.startsWith("-")) continue;
-
-    if (token === "help") {
-      const next = cliArgv[index + 1];
-      return next && KNOWN_CLI_COMMANDS.has(next) ? next : null;
-    }
-    return KNOWN_CLI_COMMANDS.has(token) ? token : null;
-  }
-  return null;
+  return resolveTargetCommand(cliArgv)?.name ?? null;
 }
 
 /**
@@ -413,13 +412,16 @@ export async function createCliForArgv(
   cliArgv: readonly string[],
   options: CliOptions = {},
 ): Promise<Command> {
-  const targetName = resolveTargetCommandName(cliArgv);
-  if (needsFullCommandTree(cliArgv, targetName, ROOT_STOP_FLAGS)) return createCli(options);
+  const target = resolveTargetCommand(cliArgv);
+  if (needsFullCommandTree(cliArgv, target?.name ?? null, ROOT_STOP_FLAGS))
+    return createCli(options);
   const program = createRootProgram(options);
 
   for (const entry of COMMAND_MANIFEST) {
     const command =
-      entry.name === targetName ? await entry.load({ program, options }) : createStubCommand(entry);
+      entry.name === target?.name
+        ? await entry.load({ program, options }, target.subArgv)
+        : createStubCommand(entry);
     if (entry.hidden) {
       program.addCommand(command, { hidden: true });
     } else {

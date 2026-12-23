@@ -1,11 +1,11 @@
-import { mkdtemp, mkdir, writeFile, symlink, rm, realpath } from "node:fs/promises";
+import { mkdir, writeFile, symlink, realpath } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { expect, test } from "vitest";
 import { createNativeMetadataGateway } from "./filesystem.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("native metadata uses bounded approved-root reads and denies traversal, symlink escape, and lost authority", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-native-gateway-"));
+  const home = await createTempDir("amble-native-gateway-", { cleanup: "manual" });
   try {
     const root = path.join(home, "project");
     const outside = path.join(home, "outside");
@@ -42,6 +42,6 @@ test("native metadata uses bounded approved-root reads and denies traversal, sym
       "NATIVE_TARGET_DENIED",
     );
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

@@ -1,9 +1,10 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { FileBotLookStore } from "./store.js";
 import { BotLookService, type BotLookPersistence } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const owner = { actor: "owner", current: () => true };
 const temporaryRoots: string[] = [];
@@ -14,7 +15,7 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-bot-look-service-test-")
     )
       throw new Error("Unexpected test cleanup target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
@@ -137,7 +138,7 @@ test("writes are serialized and a later write wins", async () => {
 });
 
 test("an unreadable file reads as no look and still lets the Owner choose a new one", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-look-service-test-"));
+  const directory = await createTempDir("amble-bot-look-service-test-", { cleanup: "manual" });
   temporaryRoots.push(directory);
   await writeFile(path.join(directory, "look.json"), "{broken", "utf8");
   const service = new BotLookService(new FileBotLookStore(directory));

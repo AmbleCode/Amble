@@ -9,7 +9,6 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import type { PoolPayload } from "./pool-controller";
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 // The native asset registry is unavailable in Vite; shipped SVG marks remain real.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: (uri: string) => ({ uri }) } }));
 // Replace only the native SVG hosts, so the shipped provider paths are drawn and photographed.
@@ -489,11 +488,11 @@ test.each([
     expect(row.textContent, id).toContain(title);
     expect(row.textContent, id).toContain(hint);
     // A provider's own mark, or the key; never the generic fallback agent.
-    const mark = row.querySelector("svg");
-    expect(mark?.querySelector("path"), id).toBeTruthy();
-    expect(row.querySelector(".lucide-bot"), id).toBeNull();
-    expect(Boolean(row.querySelector(".lucide-key-round")), id).toBe(id === "key");
-    marks.add(mark!.innerHTML);
+    const mark = row.querySelector("svg, [data-icon]");
+    if (id !== "key") expect(mark?.querySelector("path"), id).toBeTruthy();
+    expect(row.querySelector('[data-icon="Bot"]'), id).toBeNull();
+    expect(Boolean(row.querySelector('[data-icon="KeyRound"]')), id).toBe(id === "key");
+    marks.add(mark!.outerHTML);
     const rect = row.getBoundingClientRect();
     expect(rect.height, id).toBeGreaterThanOrEqual(44);
     expect(rect.top, id).toBeGreaterThanOrEqual(0);

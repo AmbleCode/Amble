@@ -57,6 +57,7 @@ describe("desktop unified opener", () => {
         openedInternal.push({ target, parentWindow: options?.parentWindow ?? null });
       },
       policy,
+      trustedOrigin: "paseo://app",
     });
 
     // Web URL opens externally without prompting.
@@ -135,6 +136,7 @@ describe("desktop unified opener", () => {
       },
       openInternal: async () => {},
       policy,
+      trustedOrigin: "paseo://app",
     });
 
     const result = opener.handleWindowOpen(windowOpenDetails(url, postBody), (error) => {
@@ -159,6 +161,7 @@ describe("desktop unified opener", () => {
         openedInternal.push(target);
       },
       policy,
+      trustedOrigin: "paseo://app",
     });
 
     expect(
@@ -176,5 +179,66 @@ describe("desktop unified opener", () => {
     await vi.waitFor(() =>
       expect(openedInternal).toEqual([{ kind: "workspace", serverId: "s1", workspaceId: "w1" }]),
     );
+  });
+
+  it("allows same-origin main-window navigations and intercepts cross-origin, custom, internal, and file navigations", async () => {
+    const openedExternal: string[] = [];
+    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: false });
+    const { policy } = await createTempPolicy(prompt);
+    const opener = createExternalUrlOpener({
+      openExternal: async (url) => {
+        openedExternal.push(url);
+      },
+      openInternal: async (target) => {
+        openedInternal.push(target);
+      },
+      policy,
+      trustedOrigin: "paseo://app",
+    });
+
+    // Same-origin navigation (e.g. reload) is allowed untouched.
+    const sameOriginEvent = { preventDefault: vi.fn() };
+    opener.handleWillNavigate(sameOriginEvent, "paseo://app/settings", (error) => {
+      throw error;
+    });
+    expect(sameOriginEvent.preventDefault).not.toHaveBeenCalled();
+
+    // Cross-origin https navigation is prevented and sent to system browser.
+    const webEvent = { preventDefault: vi.fn() };
+    opener.handleWillNavigate(webEvent, "https://example.com/docs", (error) => {
+      throw error;
+    });
+    expect(webEvent.preventDefault).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(openedExternal).toEqual(["https://example.com/docs"]));
+
+    // Internal lyre://h/... navigation is prevented (so origin stays paseo://app) and routed in-app.
+    const internalEvent = { preventDefault: vi.fn() };
+    opener.handleWillNavigate(internalEvent, "lyre://h/s1/agent/a1", (error) => {
+      throw error;
+    });
+    expect(internalEvent.preventDefault).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() =>
+      expect(openedInternal).toEqual([{ kind: "agent", serverId: "s1", agentId: "a1" }]),
+    );
+
+    // Custom scheme navigation is prevented and goes through consent policy.
+    const customEvent = { preventDefault: vi.fn() };
+    opener.handleWillNavigate(customEvent, "vscode://file/a.ts", (error) => {
+      throw error;
+    });
+    expect(customEvent.preventDefault).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() =>
+      expect(openedExternal).toEqual(["https://example.com/docs", "vscode://file/a.ts"]),
+    );
+
+    // Dropped file:// URL is prevented and never opens externally.
+    const fileEvent = { preventDefault: vi.fn() };
+    opener.handleWillNavigate(fileEvent, "file:///etc/passwd", (error) => {
+      throw error;
+    });
+    expect(fileEvent.preventDefault).toHaveBeenCalledTimes(1);
+    expect(openedExternal).toHaveLength(2);
+    expect(prompt).toHaveBeenCalledTimes(1);
   });
 });

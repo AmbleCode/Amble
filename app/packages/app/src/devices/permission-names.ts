@@ -19,6 +19,7 @@ const KEYS: Record<DaemonPermission, string> = {
   "deploy.manage": "deployManage",
   "deploy.admin": "deployAdmin",
   "permissions.manage": "permissionsManage",
+  "desktop.control": "desktopControl",
 };
 
 const KNOWN: ReadonlySet<string> = new Set(DAEMON_PERMISSIONS);

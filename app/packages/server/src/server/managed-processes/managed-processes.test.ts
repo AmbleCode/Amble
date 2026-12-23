@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -21,19 +18,20 @@ import {
   type ProcessTerminator,
   type TreeKillTarget,
 } from "../../utils/tree-kill.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 let tempHome: string | null = null;
 
 afterEach(async () => {
   if (tempHome) {
-    await rm(tempHome, { recursive: true, force: true });
+    await removeTempDir(tempHome);
     tempHome = null;
   }
 });
 
 describe("managed process registry", () => {
   test("reaps a validated leftover helper process and deletes its record", async () => {
-    tempHome = await mkdtemp(path.join(tmpdir(), "paseo-managed-processes-"));
+    tempHome = await createTempDir("paseo-managed-processes-", { cleanup: "manual" });
     const processTable = new FakeProcessTable([
       {
         pid: 4101,
@@ -77,7 +75,7 @@ describe("managed process registry", () => {
   });
 
   test("deletes a dead helper process record without terminating a PID", async () => {
-    tempHome = await mkdtemp(path.join(tmpdir(), "paseo-managed-processes-"));
+    tempHome = await createTempDir("paseo-managed-processes-", { cleanup: "manual" });
     const processTable = new FakeProcessTable([
       {
         pid: 4102,
@@ -121,7 +119,7 @@ describe("managed process registry", () => {
   });
 
   test("removes a reused PID record without terminating the new process", async () => {
-    tempHome = await mkdtemp(path.join(tmpdir(), "paseo-managed-processes-"));
+    tempHome = await createTempDir("paseo-managed-processes-", { cleanup: "manual" });
     const terminator = new FakeProcessTerminator();
     const registry = createManagedProcessRegistry({
       paseoHome: tempHome,
@@ -170,7 +168,7 @@ describe("managed process registry", () => {
   });
 
   test("keeps a helper record when inspection fails instead of orphaning a live process", async () => {
-    tempHome = await mkdtemp(path.join(tmpdir(), "paseo-managed-processes-"));
+    tempHome = await createTempDir("paseo-managed-processes-", { cleanup: "manual" });
     const terminator = new FakeProcessTerminator();
     const registry = createManagedProcessRegistry({
       paseoHome: tempHome,
@@ -209,7 +207,7 @@ describe("managed process registry", () => {
   });
 
   test("does not terminate a reused PID whose command line only mentions the tokens", async () => {
-    tempHome = await mkdtemp(path.join(tmpdir(), "paseo-managed-processes-"));
+    tempHome = await createTempDir("paseo-managed-processes-", { cleanup: "manual" });
     const terminator = new FakeProcessTerminator();
     const registry = createManagedProcessRegistry({
       paseoHome: tempHome,

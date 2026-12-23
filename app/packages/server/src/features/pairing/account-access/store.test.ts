@@ -1,13 +1,14 @@
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { AccountAccessStore } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("account/app associations survive restart, remain scoped and follow original grant revocation", async () => {
   const parent = await realpath(tmpdir());
-  const home = await mkdtemp(path.join(parent, "amble-account-access-"));
+  const home = await createTempDir("amble-account-access-", { cleanup: "manual" });
   try {
     const owner = randomUUID(),
       tester = randomUUID(),
@@ -59,6 +60,6 @@ test("account/app associations survive restart, remain scoped and follow origina
   } finally {
     expect(path.dirname(await realpath(home))).toBe(parent);
     expect(path.basename(home).startsWith("amble-account-access-")).toBe(true);
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

@@ -68,6 +68,17 @@ describe("EngineCommandSinkAdapter", () => {
     expect(engine.getSession("engine-1")).toBeNull();
   });
 
+  test("isControlSession is true only for a live control session", async () => {
+    const { engine, sink } = rig();
+    expect(sink.isControlSession("engine-1")).toBe(false);
+    await sink.open(OPEN);
+    expect(sink.isControlSession("engine-1")).toBe(true);
+    sink.stop("engine-1");
+    expect(sink.isControlSession("engine-1")).toBe(false);
+    await sink.open({ ...OPEN, sessionId: "engine-2", grant: "view" });
+    expect(sink.isControlSession("engine-2")).toBe(false);
+    engine.close();
+  });
   test("a denied open passes through without mapping", async () => {
     const { engine, sink } = rig();
     const result = await sink.open({ ...OPEN, sourceId: "sibling" });

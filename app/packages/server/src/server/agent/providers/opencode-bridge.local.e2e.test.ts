@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OpenCodeRuntimeClient } from "./opencode/runtime-client.js";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { createOpencodeClient } from "@opencode-ai/sdk/v2/client";
@@ -18,6 +17,7 @@ import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../tools/paseo-tools.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { serializePaseoToolInputParameters } from "../tools/paseo-tool-serialization.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
@@ -28,15 +28,17 @@ import {
   readAssistantText,
   requireSessionId,
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("real OpenCode server advertises agent-scoped notification descriptions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-manifest-real-"));
+  const root = await createTempDir("paseo-opencode-manifest-real-", { cleanup: "manual" });
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const dependencies = {
     agentManager: new AgentManager({ logger }),
     agentStorage: new AgentStorage(path.join(root, "agents"), logger),
     providerSnapshotManager,
+    projectConfigStore: createTestProjectConfigStore(),
     logger,
   };
   const bridge = new OpenCodeBridge({ paseoHome: root, logger });
@@ -62,30 +64,37 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     const response = await sdk.tool.list({ directory: root, provider: "openai", model: "gpt-5.4" });
     expect(response.error).toBeUndefined();
     const agentCatalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: "caller" });
-    for (const name of ["create_agent", "send_agent_prompt"]) {
-      const actual = response.data!.find((tool) => tool.id === `amble_${name}`)!;
-      expect(actual).toBeDefined();
-      const expected = serializePaseoToolInputParameters(agentCatalog.getTool(name)!);
-      expect(actual.parameters).toMatchObject({
-        properties: {
-          notifyOnFinish: {
-            description: (expected.properties as Record<string, { description: string }>)
-              .notifyOnFinish.description,
-          },
+    const createActual = response.data!.find((tool) => tool.id === "amble_create_agent")!;
+    expect(createActual).toBeDefined();
+    const createExpected = serializePaseoToolInputParameters(agentCatalog.getTool("create_agent")!);
+    expect(createActual.parameters).toMatchObject({
+      properties: {
+        subscribe: {
+          description: (createExpected.properties as Record<string, { description: string }>)
+            .subscribe.description,
         },
-      });
-    }
+        detached: {
+          description: (createExpected.properties as Record<string, { description: string }>)
+            .detached.description,
+        },
+      },
+    });
+    const sendActual = response.data!.find((tool) => tool.id === "amble_send_agent_prompt")!;
+    expect(sendActual).toBeDefined();
+    expect(sendActual.parameters).not.toMatchObject({
+      properties: { notifyOnFinish: expect.anything() },
+    });
   } finally {
     await inspection?.release();
     await manager.shutdown();
     await bridge.close();
     await providerSnapshotManager.shutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);
 
 test("real OpenCode server persists provider permissions across creation and resume", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-permissions-"));
+  const root = await createTempDir("paseo-opencode-permissions-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
   const manager = new OpenCodeServerManager({ logger, resolveHomeDir: () => root });
@@ -126,12 +135,12 @@ test("real OpenCode server persists provider permissions across creation and res
     await inspection?.release();
     await session?.close();
     await manager.shutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);
 
 test("real OpenCode server shares one process while shell.env stays session-scoped", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-real-"));
+  const root = await createTempDir("paseo-opencode-real-", { cleanup: "manual" });
   const firstCwd = path.join(root, "first");
   const secondCwd = path.join(root, "second");
   const logger = createTestLogger();
@@ -260,12 +269,12 @@ test("real OpenCode server shares one process while shell.env stays session-scop
     await second?.close();
     await manager.shutdown();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 240_000);
 
 test("real OpenCode server asks before running a Paseo tool with an ask rule", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-ask-"));
+  const root = await createTempDir("paseo-opencode-ask-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
   const bridge = new OpenCodeBridge({ paseoHome: root, logger });
@@ -326,7 +335,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     await session?.close();
     await manager.shutdown();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 180_000);
 
@@ -353,7 +362,7 @@ function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
 }
 
 test("v2 native tool bridge preserves caller identity", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-v2-"));
+  const root = await createTempDir("paseo-opencode-v2-", { cleanup: "manual" });
   const logger = createTestLogger();
   const bridge = new OpenCodeBridge({ paseoHome: root, logger });
   const catalog = createCallerCatalog("paseo-v2-caller");
@@ -394,7 +403,7 @@ test("v2 native tool bridge preserves caller identity", async () => {
     await session?.close();
     await client.shutdown();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);
 
@@ -404,7 +413,7 @@ test.each([
 ])(
   "versioned runtime v$major discovers models and preserves a native session handle",
   async ({ package: cliPackage, windowsPackage }) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-versioned-"));
+    const root = await createTempDir("paseo-opencode-versioned-", { cleanup: "manual" });
     const client = new OpenCodeRuntimeClient(createTestLogger(), {
       command: {
         mode: "replace",
@@ -476,7 +485,7 @@ test.each([
       await original?.close();
       await client.shutdown();
       // Windows can retain a transient executable lock after provider shutdown.
-      await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   240_000,

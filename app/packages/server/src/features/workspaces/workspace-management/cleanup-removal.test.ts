@@ -1,15 +1,7 @@
 // Independent regression coverage for cleanup's guarded canonical worktree removal.
 // Uses real disposable repositories; the removal implementation remains root-owned.
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
-import { rm } from "node:fs/promises";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -19,6 +11,7 @@ import {
   stopGitCommandMetrics,
 } from "../../../utils/run-git-command.js";
 import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
+import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 let metricsStarted = false;
@@ -46,7 +39,7 @@ afterEach(async () => {
     }
   } finally {
     for (const home of ownedHomes) {
-      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(home);
     }
   }
 });
@@ -60,7 +53,7 @@ function git(cwd: string, args: string[]): string {
 }
 
 async function fixture() {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "amble-cleanup-removal-")));
+  const home = realpathSync(createTempDirSync("amble-cleanup-removal-", { cleanup: "manual" }));
   homes.push(home);
   const repo = join(home, "repo");
   const paseoHome = join(home, "host-home");

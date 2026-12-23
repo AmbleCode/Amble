@@ -18,6 +18,7 @@ import {
   HostPreviewIdleSettingsObserver,
 } from "@/features/preview-lifecycle/preview-idle";
 import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import { workspaceRef } from "@/workspace/ref";
 
 /** Root-owned clocks survive tab eviction and workspace navigation on desktop and phone. */
 export function WorkspacePreviewIdleHost({ children }: { children: ReactNode }) {
@@ -54,7 +55,12 @@ export function WorkspacePreviewIdleHost({ children }: { children: ReactNode }) 
         const separator = entry.workspaceKey.indexOf(":");
         const serverId = entry.workspaceKey.slice(0, separator);
         const workspaceId = entry.workspaceKey.slice(separator + 1);
-        if (getPanelInstanceAttributes({ serverId, workspaceId, tabId: tab.tabId }).modified)
+        if (
+          getPanelInstanceAttributes({
+            workspace: workspaceRef(serverId, workspaceId),
+            tabId: tab.tabId,
+          }).modified
+        )
           return false;
         for (const browserId of collectPreviewTabResources(tab).browserGuestIds) {
           useBrowserStore.getState().removeBrowser(browserId);

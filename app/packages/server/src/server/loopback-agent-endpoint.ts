@@ -110,6 +110,15 @@ export interface LoopbackAgentEndpoint {
   getTerminalActivityUrl(): string | null;
 }
 
+/**
+ * Terminal activity hooks send small uncompressed JSON payloads over loopback,
+ * so body inflation is disabled on this unauthenticated route. `/_internal/mcp/agents`
+ * keeps standard `express.json()` parsing for general MCP HTTP clients.
+ */
+export function createTerminalActivityJsonParser(): express.RequestHandler {
+  return express.json({ inflate: false });
+}
+
 export function createLoopbackAgentEndpoint(
   options: LoopbackAgentEndpointOptions,
 ): LoopbackAgentEndpoint {
@@ -154,12 +163,16 @@ export function createLoopbackAgentEndpoint(
       next();
     });
     internalApp.use("/_internal/mcp/agents", options.authorizeAgentMcpRequest);
-    internalApp.use(express.json());
 
-    internalApp.post("/_internal/mcp/agents", options.handleAgentMcpRequest);
-    internalApp.get("/_internal/mcp/agents", options.handleAgentMcpRequest);
-    internalApp.delete("/_internal/mcp/agents", options.handleAgentMcpRequest);
-    internalApp.post("/api/terminal-activity", options.handleTerminalActivityRequest);
+    const parseJson = express.json();
+    internalApp.post("/_internal/mcp/agents", parseJson, options.handleAgentMcpRequest);
+    internalApp.get("/_internal/mcp/agents", parseJson, options.handleAgentMcpRequest);
+    internalApp.delete("/_internal/mcp/agents", parseJson, options.handleAgentMcpRequest);
+    internalApp.post(
+      "/api/terminal-activity",
+      createTerminalActivityJsonParser(),
+      options.handleTerminalActivityRequest,
+    );
 
     const server = createHTTPServer(internalApp);
     const boundPort = await new Promise<number>((resolve, reject) => {

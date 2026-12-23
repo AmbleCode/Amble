@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Writable } from "node:stream";
 import pino from "pino";
@@ -17,13 +16,14 @@ import {
   openCodeHomeKey,
 } from "./opencode/index.js";
 import type { AgentLaunchContext, AgentStreamEvent } from "../agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 function fixture() {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "oca-")));
+  const root = realpathSync(createTempDirSync("oca-", { cleanup: "manual" }));
   roots.push(root);
   const cwd = path.join(root, "project");
   mkdirSync(cwd);

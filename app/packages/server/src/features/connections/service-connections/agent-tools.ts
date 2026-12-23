@@ -27,9 +27,11 @@ export interface ServiceConnectionAgentDependencies {
   requirePrincipal(id: string): { permissions: readonly string[]; developer?: unknown };
   /** The owner's per-device "Use my connected accounts" choice. */
   allowsConnectedAccounts?(principalId: string): boolean;
-  captureWorkspace(
-    id: string,
-  ): Promise<Placement<{ cwd: string; projectId: string; archivedAt?: string | null }> | null>;
+  captureWorkspace(id: string): Promise<Placement<{
+    cwd: string;
+    projectId: string | null;
+    archivedAt?: string | null;
+  }> | null>;
   captureProject(id: string): Promise<Placement<{ archivedAt?: string | null }> | null>;
   /** Whether the host's plan includes Connections. */
   connectionsIncluded?: () => boolean;
@@ -114,8 +116,10 @@ export function createServiceConnectionToolPort(
           resolve(workspace.record.cwd) !== resolve(initial.cwd)
         )
           return null;
-        const project = await deps.captureProject(workspace.record.projectId);
-        if (!project || project.record.archivedAt) return null;
+        // A projectless workspace has no project that could be archived.
+        const projectId = workspace.record.projectId;
+        const project = projectId ? await deps.captureProject(projectId) : null;
+        if (projectId && (!project || project.record.archivedAt)) return null;
         const assertCurrent = () => {
           assertPlan();
           try {
@@ -128,7 +132,7 @@ export function createServiceConnectionToolPort(
             )
               deny();
             workspace.assertCurrent();
-            project.assertCurrent();
+            project?.assertCurrent();
             assertPrincipal();
           } catch {
             deny();

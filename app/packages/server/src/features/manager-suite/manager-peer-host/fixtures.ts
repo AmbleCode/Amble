@@ -830,6 +830,7 @@ export async function createReceivingHost(
     worktreeRoot: null,
     baseBranch: null,
     isPaseoOwnedWorktree: false,
+    isPaseoOwnedDirectory: false,
     mainRepoRoot: null,
     createdAt: now,
     updatedAt: now,
@@ -851,7 +852,6 @@ export async function createReceivingHost(
   );
   const configuredProvider = {
     enabled: true,
-    applyToolPolicy: (config: AgentSessionConfig) => config,
   };
   const agents = new AgentManager({
     clients: { [providerId]: client },

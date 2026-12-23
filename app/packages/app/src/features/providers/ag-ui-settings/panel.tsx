@@ -19,7 +19,11 @@ import {
   type AgUiDraftError,
   type AgUiFailure,
 } from "./model";
-import type { AgUiProvidersModel } from "./use-ag-ui-providers";
+import {
+  useAgUiProviders,
+  type AgUiProvidersClient,
+  type AgUiProvidersModel,
+} from "./use-ag-ui-providers";
 
 type T = ReturnType<typeof useTranslation>["t"];
 const DEFAULTS: Record<string, string> = agUiSettingsResources.en;
@@ -27,6 +31,7 @@ const tx = (t: T, key: string, values?: Record<string, unknown>) =>
   t(`agUiSettings.${key}`, { defaultValue: DEFAULTS[key] ?? key, ...values });
 
 type FormTarget = { mode: "add" } | { mode: "edit"; id: string };
+const ADD: FormTarget = { mode: "add" };
 
 export function AgUiProvidersPanel({ model }: { model: AgUiProvidersModel }) {
   const { t } = useTranslation();
@@ -89,6 +94,41 @@ export function AgUiProvidersPanel({ model }: { model: AgUiProvidersModel }) {
       {model.phase === "ready" && form?.mode === "add" && (
         <ProviderForm key="add" model={model} target={form} onDone={close} />
       )}
+    </View>
+  );
+}
+
+/**
+ * The add form alone, with an address already filled in, for a link that names an agent. Saving
+ * still needs the same confirmations, and nothing is sent to the address before it.
+ */
+export function AgUiAgentConnect({
+  client,
+  address,
+  onSaved,
+  onCancel,
+}: {
+  client: AgUiProvidersClient;
+  address: string;
+  onSaved(id: string, name: string): void;
+  onCancel(): void;
+}) {
+  const model = useAgUiProviders(client);
+  const { t } = useTranslation();
+  if (model.phase !== "ready")
+    return (
+      <Text style={styles.hint}>{tx(t, model.phase === "loading" ? "loading" : "loadError")}</Text>
+    );
+  return (
+    <View style={styles.stack}>
+      <FailureNote failure={model.failure} />
+      <ProviderForm
+        model={model}
+        target={ADD}
+        initialUrl={address}
+        onSaved={onSaved}
+        onDone={onCancel}
+      />
     </View>
   );
 }
@@ -251,16 +291,20 @@ function ProviderForm({
   model,
   target,
   original,
+  initialUrl,
+  onSaved,
   onDone,
 }: {
   model: AgUiProvidersModel;
   target: FormTarget;
   original?: AgUiProviderViewWire;
+  initialUrl?: string;
+  onSaved?(id: string, name: string): void;
   onDone(): void;
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<AgUiDraft>(() =>
-    original ? draftFromView(original) : emptyAgUiDraft,
+    original ? draftFromView(original) : { ...emptyAgUiDraft, url: initialUrl ?? "" },
   );
   const [touched, setTouched] = useState(false);
   // After a save whose key failed, the endpoint exists: the next Save edits it, not adds another.
@@ -295,9 +339,10 @@ function ProviderForm({
       );
     const result = await model.save(draftToSave(draft, id, original), draft.key);
     if (!result) return;
-    if (result.complete) onDone();
-    else setSavedId(id);
-  }, [draft, editing, model, onDone, original, savedId, target]);
+    if (!result.complete) setSavedId(id);
+    else if (onSaved) onSaved(id, draft.name.trim());
+    else onDone();
+  }, [draft, editing, model, onDone, onSaved, original, savedId, target]);
   const save = useCallback(() => void submit(), [submit]);
   let urlHint: string | undefined;
   if (shown !== "errUrl") {

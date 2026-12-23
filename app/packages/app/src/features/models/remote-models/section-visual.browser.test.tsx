@@ -353,52 +353,6 @@ vi.mock("react-native-svg", async () => ({
   },
 }));
 
-// The browser harness aliases lucide-react-native to a null-icon stub. Render the
-// two glyphs this section draws as real SVG so the capture shows the icons.
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  const glyph = (paths: React.ReactNode) =>
-    function Glyph({ size = 24, color = "currentColor" }: { size?: number; color?: string } = {}) {
-      return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke={color}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {paths}
-        </svg>
-      );
-    };
-  return {
-    ...actual,
-    Monitor: glyph(
-      <>
-        <rect x="3" y="4" width="18" height="14" rx="2" />
-        <path d="M8 22h8m-4-4v4" />
-      </>,
-    ),
-    X: glyph(
-      <>
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </>,
-    ),
-    Check: glyph(<path d="M20 6 9 17l-5-5" />),
-    AlertTriangle: glyph(
-      <>
-        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-        <path d="M12 9v4" />
-        <path d="M12 17h.01" />
-      </>,
-    ),
-  };
-});
-
 // The provider glyphs reach the branding barrel, whose logo owns the
 // expo-asset native module. The icons this screen shows are vector ones.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
@@ -709,10 +663,10 @@ describe("Models across computers", () => {
         // theme under test, never a hard black, and it is a touch target when compact (32pt md
         // control on a pointer desktop).
         const tokens = theme === "dark" ? darkTheme : lightTheme;
-        const remove = view.container.querySelector<SVGSVGElement>(
-          '[data-testid^="remote-model-in-use-remove-"] svg',
+        const remove = view.container.querySelector(
+          '[data-testid^="remote-model-in-use-remove-"] [data-icon="X"]',
         );
-        expect(remove?.getAttribute("stroke")).toBe(tokens.colors.foregroundMuted);
+        expect(remove?.getAttribute("color")).toBe(tokens.colors.foregroundMuted);
         const removeButton = view.container.querySelector<HTMLElement>(
           '[data-testid^="remote-model-in-use-remove-"]',
         );

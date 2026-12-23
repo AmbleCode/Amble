@@ -28,10 +28,10 @@
     "@amble/client": "0.11.2",
     "@amble/plugin": "0.11.2",
     "@amble/protocol": "0.9.7-beta.150",
-    "@types/node": "^20.9.0",
-    "@types/react": "~19.2.0",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.6"
+    "@types/node": "20.19.37",
+    "@types/react": "19.2.14",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",

@@ -68,7 +68,7 @@ describe("desktop-settings", () => {
       JSON.stringify({
         version: 1,
         settings: {
-          releaseChannel: "nightly",
+          releaseChannel: "weekly",
           daemon: {
             manageBuiltInDaemon: "sometimes",
             keepRunningAfterQuit: false,
@@ -137,6 +137,34 @@ describe("desktop-settings", () => {
     expect((await createDesktopSettingsStore({ userDataPath }).get()).updates).toEqual({
       mode: "notify",
     });
+  });
+
+  it("keeps a stored Beta preference", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    await writeFile(
+      settingsFilePath(userDataPath),
+      JSON.stringify({
+        version: 1,
+        settings: { releaseChannel: "beta", updates: { mode: "notify" } },
+        migrations: {
+          legacyRendererSettingsImported: true,
+          daemonStopOnQuitDefaultApplied: true,
+        },
+      }),
+    );
+    const store = createDesktopSettingsStore({ userDataPath });
+
+    const migrated = await store.get();
+    const chosen = await store.patch({ releaseChannel: "beta" });
+    const reloaded = await createDesktopSettingsStore({ userDataPath }).get();
+
+    expect(migrated.releaseChannel).toBe("beta");
+    expect(migrated.updates.mode).toBe("notify");
+    expect(chosen.releaseChannel).toBe("beta");
+    expect(chosen.updates.mode).toBe("notify");
+    expect(reloaded.releaseChannel).toBe("beta");
+    expect(reloaded.updates.mode).toBe("notify");
   });
 
   it("patches nested settings and leaves no temp files behind", async () => {
@@ -526,7 +554,7 @@ describe("desktop-settings", () => {
       settingsFilePath(userDataPath),
       JSON.stringify({
         version: 1,
-        settings: { releaseChannel: "nightly", tray: { enabled: true } },
+        settings: { releaseChannel: "beta", tray: { enabled: true } },
         migrations: { legacyRendererSettingsImported: true, daemonStopOnQuitDefaultApplied: true },
       }),
     );

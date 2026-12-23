@@ -30,7 +30,7 @@ export function BotTerminalView(props: {
         isPaneFocused={props.focused && props.typing}
         readOnly={!props.typing}
         onOpenFileExplorer={noop}
-        onOpenWorkspaceFile={noop}
+        onOpenPath={noop}
       />
     </View>
   );

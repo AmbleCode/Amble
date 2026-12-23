@@ -191,8 +191,10 @@ export class PreviewRtcSession {
         return false;
       const workspace = await this.options.workspaceRegistry.get(msg.target.workspaceId);
       if (!workspace || workspace.archivedAt) return false;
-      const project = await this.options.projectRegistry.get(workspace.projectId);
-      if (!project || project.archivedAt) return false;
+      if (workspace.projectId) {
+        const project = await this.options.projectRegistry.get(workspace.projectId);
+        if (!project || project.archivedAt) return false;
+      }
       return rtc.isConfiguredService(msg.target);
     };
     let active: OwnedOperation | null = null;

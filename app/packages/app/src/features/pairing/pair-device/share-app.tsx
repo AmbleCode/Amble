@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { router, type Href } from "expo-router";
 import * as Clipboard from "expo-clipboard";
-import { Share2, Clock, ArrowUpRight, ChevronDown } from "lucide-react-native";
+import Share2 from "lucide-react-native/icons/share-2";
+import Clock from "lucide-react-native/icons/clock";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
@@ -19,7 +22,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { getDesktopHost } from "@/desktop/host";
 import {
   clientPreviewInvitationLink,
@@ -1272,7 +1275,7 @@ function ShareAppBody({
         </Text>
       ) : null}
       <Text style={styles.heading}>{t("phoneAudit.share.nameApp")}</Text>
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("phoneAudit.share.nameAppA11y")}
         accessibilityHint={t("phoneAudit.share.enableHint", { action: createLabel })}
         testID="workspace-share-app-label"
@@ -1470,11 +1473,11 @@ function ShareInvitationResult({
         accessibilityLabel={t("phoneAudit.share.qrLabel", { title: invitation.title })}
         caption={t("phoneAudit.share.qrCaption", { title: invitation.title })}
       />
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("phoneAudit.share.appLinkLabel")}
         testID="workspace-share-app-link"
         initialValue={invitation.shareLink}
-        editable={false}
+        readOnly
         multiline={false}
         numberOfLines={1}
         scrollEnabled

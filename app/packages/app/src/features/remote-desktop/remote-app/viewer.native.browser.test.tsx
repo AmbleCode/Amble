@@ -144,7 +144,6 @@ vi.mock("react-native-unistyles", async () => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 // Only the native sheet presenter is adapted to DOM. The real viewer, picker,
 // AdaptiveModalSheet, header, form controls and transport admission remain in use.

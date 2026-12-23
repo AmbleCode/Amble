@@ -3,7 +3,7 @@
 // ios/Conduit/Cards/FloatingLiveCardOverlay.swift (RichCardFloatButton).
 import { useCallback } from "react";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { PictureInPicture2 } from "lucide-react-native";
+import PictureInPicture2 from "lucide-react-native/icons/picture-in-picture-2";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { canFloatLiveCards } from "./bridge";

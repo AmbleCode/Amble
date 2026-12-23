@@ -21,7 +21,6 @@ const fixture = vi.hoisted(() => ({
 // The base unit aliases deliberately render no native sheet or SVG. Restore the
 // installed web presenter and matching icons for this interaction/appearance route.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => fixture.client }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));

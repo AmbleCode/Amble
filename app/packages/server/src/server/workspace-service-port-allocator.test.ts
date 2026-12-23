@@ -1,17 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { allocateWorkspaceServicePort } from "./workspace-service-port-allocator.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe("allocateWorkspaceServicePort", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
     for (const tempDir of tempDirs.splice(0)) {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -47,7 +48,7 @@ describe("allocateWorkspaceServicePort", () => {
   });
 
   it("passes service and workspace context to portScript", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "workspace service port allocator "));
+    const tempDir = createTempDirSync("workspace service port allocator ", { cleanup: "manual" });
     tempDirs.push(tempDir);
     const port = await getFreePort();
     const scriptPath = createContextPortScript(tempDir, port);
@@ -103,7 +104,7 @@ describe("allocateWorkspaceServicePort", () => {
   });
 
   it.skipIf(process.platform !== "win32")("rejects arbitrary Windows batch commands", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "workspace-service-port-allocator-"));
+    const tempDir = createTempDirSync("workspace-service-port-allocator-", { cleanup: "manual" });
     tempDirs.push(tempDir);
     const scriptPath = join(tempDir, "unsupported.cmd");
     writeFileSync(scriptPath, "@echo off\r\necho 12345\r\n");
@@ -119,7 +120,7 @@ describe("allocateWorkspaceServicePort", () => {
   });
 
   function createPortScript(output: string): string {
-    const tempDir = mkdtempSync(join(tmpdir(), "workspace-service-port-allocator-"));
+    const tempDir = createTempDirSync("workspace-service-port-allocator-", { cleanup: "manual" });
     tempDirs.push(tempDir);
     const contents =
       process.platform === "win32"

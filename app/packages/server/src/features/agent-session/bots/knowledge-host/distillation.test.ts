@@ -1,13 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { expect, it } from "vitest";
 import { createBotsKnowledgeHost } from "./index.js";
 import type { BotsKnowledgeAccess } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 it("configured collection rechecks the current source page grant/revision instead of trusting archived state", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-distill-host-"));
+  const temporary = await createTempDir("amble-bot-distill-host-", { cleanup: "manual" });
   try {
     let sourceRevision = 1;
     let sourceSpaces = ["space"];
@@ -89,6 +87,6 @@ it("configured collection rechecks the current source page grant/revision instea
     ).toHaveLength(0);
   } finally {
     // The exact disposable mkdtemp path above is the only recursive cleanup target.
-    await rm(temporary, { recursive: true, force: true });
+    await removeTempDir(temporary);
   }
 });

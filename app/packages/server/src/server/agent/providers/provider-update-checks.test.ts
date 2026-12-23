@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -13,15 +12,16 @@ import { OpenCodeRuntimeClient } from "./opencode/runtime-client.js";
 import { PiRpcAgentClient } from "./pi/agent.js";
 import type { LatestReleaseLookup } from "./release-check.js";
 import type { ProviderUpdateReport } from "@getpaseo/plugin/server/provider";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 /** A command that prints `banner` for `--version`, the way the real CLI does. */
 async function versionCommand(banner: string): Promise<[string, string]> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-update-check-"));
+  const root = await createTempDir("paseo-update-check-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   await fs.writeFile(script, `console.log(${JSON.stringify(banner)});\n`);
@@ -37,7 +37,7 @@ async function updaterCommand(input: {
   stderr: string;
   exitCode: number;
 }): Promise<{ argv: [string, string]; recordedArgs: () => Promise<string[]> }> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-updater-"));
+  const root = await createTempDir("paseo-updater-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   const record = path.join(root, "args.json");
@@ -223,7 +223,7 @@ test("Claude Code is inconclusive when a wrapper command hides its version", asy
  * a CLI answers both its version and its update check.
  */
 async function cliCommand(input: { banner: string; rest: string }): Promise<[string, string]> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-cli-"));
+  const root = await createTempDir("paseo-cli-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   await fs.writeFile(
@@ -316,7 +316,7 @@ describe.each(selfUpdatingClis)("$name installation", (cli) => {
 
 // The agent spawn looks the bare command up on the provider's PATH, so the installation does too.
 test("Copilot reports the copy on the provider's PATH", async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-provider-path-"));
+  const dir = await createTempDir("paseo-provider-path-", { cleanup: "manual" });
   roots.push(dir);
   if (process.platform === "win32") {
     await fs.writeFile(

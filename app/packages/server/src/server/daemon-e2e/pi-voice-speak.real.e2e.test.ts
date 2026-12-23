@@ -1,9 +1,7 @@
 import { EventEmitter } from "node:events";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { mkdtemp, rm } from "node:fs/promises";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
 
@@ -15,6 +13,7 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 process.env.PASEO_SUPERVISED = "0";
 
@@ -101,9 +100,8 @@ function createFakeVoiceSpeechService(spokenTexts: string[]): SpeechService {
 }
 
 test("real Pi agent gets the speak tool when voice mode is armed on an existing session", async () => {
-  const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-pi-home-"));
-  const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-pi-static-"));
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-pi-cwd-"));
+  const paseoHome = await createTempDir("paseo-voice-pi-home-", { cleanup: "manual" });
+  const agentCwd = await createTempDir("paseo-voice-pi-cwd-", { cleanup: "manual" });
   const port = await getAvailablePort();
   const spokenTexts: string[] = [];
   const logger = pino({ level: "silent" });
@@ -115,7 +113,6 @@ test("real Pi agent gets the speak tool when voice mode is armed on an existing 
       hostnames: true,
       mcpEnabled: true,
       mcpInjectIntoAgents: true,
-      staticDir,
       mcpDebug: false,
       agentClients: createRealProviderClients(["pi"], logger),
       agentStoragePath: path.join(paseoHome, "agents"),
@@ -152,8 +149,7 @@ test("real Pi agent gets the speak tool when voice mode is armed on an existing 
   } finally {
     await wsClient.close();
     await daemon.stop();
-    await rm(paseoHome, { recursive: true, force: true });
-    await rm(staticDir, { recursive: true, force: true });
-    await rm(agentCwd, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
+    await removeTempDir(agentCwd);
   }
 }, 240_000);

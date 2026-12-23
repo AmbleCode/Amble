@@ -8,6 +8,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
+import { toolApprovalRulesResources } from "@/i18n/resources/tool-approval-rules";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { prRepairEnglish } from "@/i18n/resources/pr-repair";
 import { contextControlsResources } from "@/i18n/resources/context-controls";
@@ -42,10 +43,14 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -62,6 +67,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
@@ -77,9 +85,13 @@ export const enDelta = {
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   botCostHistory: botCostHistoryResources["en"],
+  browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
+  connectorOutcome: connectorOutcomeResources.en,
+  queueReceipt: queueReceiptResources.en,
   simulators: simulatorsResources.en,
   worktreeDirectory: worktreeDirectoryResources.en,
+  worktreeRetention: worktreeRetentionResources.en,
   agentNotifications: agentNotificationsResources.en,
   secureKeys: secureKeysResources.en,
   agentReplyDelivery: agentReplyDeliveryResources.en,
@@ -95,6 +107,9 @@ export const enDelta = {
   appBadge: appBadgeResources.en,
   desktopBackground: desktopBackgroundResources.en,
   desktopKeyBar: desktopKeyBarResources.en,
+  remoteAudioQuality: remoteAudioQualityResources.en,
+  desktopCodec: desktopCodecResources.en,
+  remoteDesktopSession: remoteDesktopSessionResources.en,
   appBackground: appBackgroundResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,
@@ -124,6 +139,7 @@ export const enDelta = {
   sharedChat: sharedChatResources["en"],
   dangerousCommands: dangerousCommandsResources["en"],
   sandboxTools: sandboxToolsResources["en"],
+  toolApprovalRules: toolApprovalRulesResources["en"],
   agentProtections: agentProtectionsResources["en"],
   agentMemory: agentMemoryResources["en"],
   prRepair: prRepairEnglish,
@@ -226,6 +242,7 @@ export const enDelta = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -635,7 +652,7 @@ export const enDelta = {
       providerUpdates: {
         title: "Provider CLI updates",
         label: "Automatically update provider CLIs",
-        hint: "Check every 5 hours and install Amble-supported updates on this computer. Running sessions and custom CLI commands stay unchanged.",
+        hint: "Checks when turned on, then every 5 hours. CLIs you installed move to the provider's newer releases; Amble's own copies move to the versions in your Amble build. Open chats and custom commands stay unchanged.",
         loading: "Loading this computer’s update setting…",
         saving: "Saving…",
         offline: "Connect to this computer to change automatic updates.",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
 import {
   readDaemonInstance,
@@ -22,6 +23,7 @@ export function daemonRestartCommand(): Command {
       ),
     ),
   )
+    .allowExcessArguments(false)
     .option("--timeout <seconds>", "Replacement readiness deadline (default: 600)")
     .option("--kill-terminals", "Close every terminal instead of keeping them across the restart")
     .action(withOutput(runRestartCommand));

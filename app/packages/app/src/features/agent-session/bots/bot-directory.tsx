@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { RefreshCw } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { hostDisplayName } from "@/hosts/host-display-name";

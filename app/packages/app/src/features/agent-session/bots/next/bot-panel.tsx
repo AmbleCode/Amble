@@ -2,7 +2,10 @@
 // on a wide window and in the chat's place otherwise. It is Amble's long Bot settings form, the one
 // editor for a Bot (autosave, Done, Delete with its guards), drawn as a sidebar. What a Bot has
 // outside the form (routines, activity, memory, skills) is a row of the section it belongs to.
-import { Activity, Brain, CalendarClock, Sparkles } from "lucide-react-native";
+import Activity from "lucide-react-native/icons/activity";
+import Brain from "lucide-react-native/icons/brain";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Sparkles from "lucide-react-native/icons/sparkles";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";

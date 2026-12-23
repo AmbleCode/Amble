@@ -12,8 +12,6 @@ import {
 import { useDraftAgentCreateFlow } from "./create-flow";
 import { useDraftPanelDescriptor } from "@/panels/draft-panel-descriptor";
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
-
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: async () => null,

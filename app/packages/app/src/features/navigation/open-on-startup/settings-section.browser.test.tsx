@@ -38,13 +38,6 @@ vi.mock("@/features/browser-access/web-access", () => ({
   WebAccessSettingsSection: ({ renderRows }: { renderRows: (rows: null) => React.ReactNode }) =>
     renderRows(null),
 }));
-vi.mock("@/features/providers/provider-updates", () => ({
-  ProviderUpdatesSettingsSection: ({
-    renderRows,
-  }: {
-    renderRows: (rows: null) => React.ReactNode;
-  }) => renderRows(null),
-}));
 vi.mock("@/features/host-presence/host-wake", () => ({
   HostWakeSettingsSection: ({ renderRows }: { renderRows: (rows: null) => React.ReactNode }) =>
     renderRows(null),

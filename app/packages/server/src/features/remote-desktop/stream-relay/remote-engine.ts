@@ -1,5 +1,7 @@
 import {
+  isValidNativeClipboardRequest,
   isValidNativeClipboardText,
+  type NativeClipboardExtras,
   NativeSnapshotResultSchema,
   NativeAgentInputResultSchema,
   type NativeAgentInputResult,
@@ -125,6 +127,8 @@ export class RemoteStreamEngine implements StreamEngineHost {
     {
       sessionId: string;
       operation: "read" | "write";
+      sync: boolean;
+      images: boolean;
       settle: (result: NativeClipboardResult) => void;
       timer: ReturnType<typeof setTimeout>;
     }
@@ -216,6 +220,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
     sessionId: string,
     operation: "read" | "write",
     text?: string,
+    extras?: NativeClipboardExtras,
   ): Promise<NativeClipboardResult> {
     const session = this.sessions.get(sessionId);
     if (!session || this.revokedDevices.has(session.deviceId))
@@ -228,8 +233,13 @@ export class RemoteStreamEngine implements StreamEngineHost {
       return Promise.resolve(denied("STREAM_UNAVAILABLE"));
     if (operation === "write" && session.grant !== "control")
       return Promise.resolve(denied("STREAM_INPUT_DENIED"));
-    if (operation === "write" ? !isValidNativeClipboardText(text) : text !== undefined)
+    if (!isValidNativeClipboardRequest(operation, text, extras))
       return Promise.resolve(denied("STREAM_INPUT_DENIED"));
+    if (
+      (extras?.png !== undefined || extras?.sync === true) &&
+      this.capabilities.nativeClipboardSync !== true
+    )
+      return Promise.resolve(denied("STREAM_UNAVAILABLE"));
     if (
       [...this.clipboardPending.values()].some((pending) => pending.sessionId === sessionId) ||
       this.clipboardPending.size >= 8
@@ -252,7 +262,14 @@ export class RemoteStreamEngine implements StreamEngineHost {
         5_000,
       );
       timer.unref?.();
-      this.clipboardPending.set(requestId, { sessionId, operation, settle, timer });
+      this.clipboardPending.set(requestId, {
+        sessionId,
+        operation,
+        sync: extras?.sync === true,
+        images: extras?.images === true,
+        settle,
+        timer,
+      });
       try {
         this.transport.send({
           type: "stream.engine.clipboard.request",
@@ -261,6 +278,10 @@ export class RemoteStreamEngine implements StreamEngineHost {
           operation,
           authorized: true,
           ...(text !== undefined ? { text } : {}),
+          ...(extras?.png !== undefined ? { png: extras.png } : {}),
+          ...(extras?.sync === true ? { sync: true } : {}),
+          ...(extras?.images === true ? { images: true } : {}),
+          ...(extras?.auto === true ? { auto: true } : {}),
         });
       } catch {
         this.finishClipboard(requestId, denied("STREAM_UNAVAILABLE"));
@@ -274,7 +295,11 @@ export class RemoteStreamEngine implements StreamEngineHost {
     if (
       (result.status === "read" &&
         (pending.operation !== "read" || !isValidNativeClipboardText(result.text))) ||
-      (result.status === "written" && pending.operation !== "write")
+      (result.status === "written" && pending.operation !== "write") ||
+      ((result.status === "concealed" || result.status === "empty") &&
+        (pending.operation !== "read" || !pending.sync)) ||
+      (result.status === "image" &&
+        (pending.operation !== "read" || !pending.sync || !pending.images))
     )
       this.finishClipboard(message.payload.requestId, denied("STREAM_UNAVAILABLE"));
     else this.finishClipboard(message.payload.requestId, result);
@@ -1053,9 +1078,10 @@ export class StreamEngineRegistry implements StreamEngineHost {
     sessionId: string,
     operation: "read" | "write",
     text?: string,
+    extras?: NativeClipboardExtras,
   ): Promise<NativeClipboardResult> {
     return (
-      this.engine?.clipboard(sessionId, operation, text) ??
+      this.engine?.clipboard(sessionId, operation, text, extras) ??
       Promise.resolve(denied("STREAM_UNAVAILABLE"))
     );
   }

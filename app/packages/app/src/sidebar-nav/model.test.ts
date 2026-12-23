@@ -10,6 +10,7 @@ import {
   type SidebarNavItem,
   type SidebarNavPreference,
 } from "./model";
+import { testFooterSidebarGroup } from "./testing";
 
 function group(pluginId: string, contributionId: string): PluginSidebarGroup {
   return {
@@ -173,24 +174,6 @@ describe("resolveSidebarNavItems", () => {
     ]);
   });
 
-  it("moves a row past one the screen does not list", () => {
-    const items = resolveSidebarNavItems({ section: "header", pluginGroups: [], preferences: [] });
-
-    const moved = moveSidebarNavItem({
-      items,
-      key: "library",
-      direction: "up",
-      previous: [],
-      isListed: (item) => item.key !== "new-workspace",
-    });
-
-    expect(moved.slice(0, 3).map((item) => item.key)).toEqual([
-      "library",
-      "search",
-      "new-workspace",
-    ]);
-  });
-
   it("skips keys that are unknown or not currently available", () => {
     const items = resolveSidebarNavItems({
       section: "header",
@@ -341,7 +324,13 @@ describe("moveSidebarNavItem", () => {
   });
 
   it("moves an item up", () => {
-    const next = moveSidebarNavItem({ items, key: "library", direction: "up", previous: [] });
+    const next = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: "library",
+      direction: "up",
+      previous: [],
+    });
 
     expect(next.map((preference) => preference.key)).toEqual([
       "library",
@@ -358,7 +347,13 @@ describe("moveSidebarNavItem", () => {
   });
 
   it("moves an item down", () => {
-    const next = moveSidebarNavItem({ items, key: "schedules", direction: "down", previous: [] });
+    const next = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: "schedules",
+      direction: "down",
+      previous: [],
+    });
 
     expect(next.map((preference) => preference.key)).toEqual([
       "search",
@@ -375,17 +370,65 @@ describe("moveSidebarNavItem", () => {
   });
 
   it("leaves the order alone at the boundaries", () => {
-    const first = moveSidebarNavItem({ items, key: "search", direction: "up", previous: [] });
-    const last = moveSidebarNavItem({ items, key: kanbanKey, direction: "down", previous: [] });
+    const first = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: "search",
+      direction: "up",
+      previous: [],
+    });
+    const last = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: kanbanKey,
+      direction: "down",
+      previous: [],
+    });
 
     expect(first).toEqual(summarize(items));
     expect(last).toEqual(summarize(items));
   });
 
   it("returns the normalized list unchanged for an unknown key", () => {
-    const next = moveSidebarNavItem({ items, key: "bogus", direction: "down", previous: [] });
+    const next = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: "bogus",
+      direction: "down",
+      previous: [],
+    });
 
     expect(next).toEqual(summarize(items));
+  });
+
+  it("swaps with the neighbour among the given keys and leaves the rest in place", () => {
+    const withNotes = resolveSidebarNavItems({
+      section: "header",
+      pluginGroups: [kanban, notes],
+      preferences: [
+        { key: "new-workspace", visible: true },
+        { key: kanbanKey, visible: true },
+        { key: "search", visible: true },
+        { key: notesKey, visible: true },
+        { key: "schedules", visible: true },
+      ],
+    });
+
+    const next = moveSidebarNavItem({
+      items: withNotes,
+      among: [kanbanKey, notesKey],
+      key: notesKey,
+      direction: "up",
+      previous: [],
+    });
+
+    expect(next.slice(0, 5).map((preference) => preference.key)).toEqual([
+      "new-workspace",
+      notesKey,
+      "search",
+      kanbanKey,
+      "schedules",
+    ]);
   });
 
   it("drops duplicate carried-over keys", () => {
@@ -394,7 +437,13 @@ describe("moveSidebarNavItem", () => {
       { key: notesKey, visible: true },
     ];
 
-    const next = moveSidebarNavItem({ items, key: "history", direction: "up", previous });
+    const next = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: "history",
+      direction: "up",
+      previous,
+    });
 
     expect(next.filter((preference) => preference.key === notesKey)).toEqual([
       { key: notesKey, visible: false },
@@ -404,15 +453,15 @@ describe("moveSidebarNavItem", () => {
 
 describe("builtinSidebarNavShortcutAction", () => {
   it("maps only the builtins that have a keyboard shortcut", () => {
-    expect(builtinSidebarNavShortcutAction("new-workspace")).toBe("new-workspace");
-    expect(builtinSidebarNavShortcutAction("search")).toBe("toggle-command-center");
+    expect(builtinSidebarNavShortcutAction("new-workspace")).toBe("paseo/workspace.new");
+    expect(builtinSidebarNavShortcutAction("search")).toBe("paseo/command-center.toggle");
     expect(builtinSidebarNavShortcutAction("history")).toBeNull();
     expect(builtinSidebarNavShortcutAction("schedules")).toBeNull();
   });
 });
 
 describe("footer section", () => {
-  const sync = group("sync", "status");
+  const sync = testFooterSidebarGroup("sync", "status");
   const syncKey = pluginSidebarNavKey(sync);
 
   it("resolves the Usage item first, then plugin rows", () => {
@@ -467,7 +516,13 @@ describe("footer section", () => {
       preferences: previous,
     });
 
-    const moved = moveSidebarNavItem({ items, key: syncKey, direction: "up", previous });
+    const moved = moveSidebarNavItem({
+      items,
+      among: items.map((item) => item.key),
+      key: syncKey,
+      direction: "up",
+      previous,
+    });
     const shown = setSidebarNavItemVisible({
       items: resolveSidebarNavItems({
         section: "footer",

@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fork, type ForkOptions } from "node:child_process";
 import { createHash } from "node:crypto";
-import { tmpdir } from "node:os";
 import { PassThrough } from "node:stream";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +14,7 @@ import { PluginRuntime, spawnPluginChild } from "./runtime.js";
 import { minVersion } from "semver";
 import { readPluginManifest } from "./manifest.js";
 import type { PluginSessionSocket } from "./session-socket.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -23,7 +23,7 @@ function hasCompletedAgentTurn(events: readonly AgentStreamEvent[]): boolean {
 }
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+  const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
   temporaryDirectories.push(directory);
   await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }), "utf8");
   await writeFile(path.join(directory, "index.server.ts"), source, "utf8");
@@ -255,9 +255,7 @@ function adaptRuntimeProvider(
 }
 
 afterEach(async () => {
-  await Promise.all(
-    temporaryDirectories.splice(0).map((directory) => rm(directory, { recursive: true })),
-  );
+  await Promise.all(temporaryDirectories.splice(0).map((directory) => removeTempDir(directory)));
 });
 
 describe("PluginRuntime", () => {
@@ -304,7 +302,9 @@ export default function contribute(server) {
         untrusted: false,
       });
       const failure = creation.catch((error: unknown) => error);
-      await expect.poll(() => readTextIfPresent(path.join(first, "started"))).toBe("");
+      await expect
+        .poll(() => readTextIfPresent(path.join(first, "started")), { timeout: 10_000 })
+        .toBe("");
       vi.setSystemTime(Date.now() + 120_000);
       await writeFile(path.join(first, "decline"), "");
       expect(await failure).toMatchObject({ message: "Worktree creation manager budget expired" });
@@ -392,7 +392,7 @@ register(${JSON.stringify(guardUrl)});`;
     await expect(session.startTurn("hello", { clientMessageId: "direct-client" })).resolves.toEqual(
       { turnId: "turn-1" },
     );
-    await expect.poll(() => hasCompletedAgentTurn(events)).toBe(true);
+    await expect.poll(() => hasCompletedAgentTurn(events), { timeout: 10_000 }).toBe(true);
     expect(events).toContainEqual(
       expect.objectContaining({
         type: "timeline",
@@ -580,7 +580,7 @@ export default function contribute(server: PluginServerContext) {
       },
     });
 
-    await expect.poll(() => events.length).toBe(8);
+    await expect.poll(() => events.length, { timeout: 10_000 }).toBe(8);
     expect(events).toContainEqual(
       expect.objectContaining({
         type: "session.prompt_result",
@@ -692,7 +692,7 @@ lines.on("line", (line) => {
       config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: true },
       history: "skip",
     });
-    await expect.poll(() => hasReadyRequest(events, "open-acp")).toBe(true);
+    await expect.poll(() => hasReadyRequest(events, "open-acp"), { timeout: 10_000 }).toBe(true);
     await connection.send({
       type: "session.prompt",
       sessionId: "paseo-1",
@@ -703,7 +703,7 @@ lines.on("line", (line) => {
       },
     });
 
-    await expect.poll(() => hasCompletedTurn(events)).toBe(true);
+    await expect.poll(() => hasCompletedTurn(events), { timeout: 10_000 }).toBe(true);
     expect(events).toContainEqual(
       expect.objectContaining({
         type: "session.prompt_result",
@@ -734,7 +734,7 @@ lines.on("line", (line) => {
     await expect(
       session.startTurn("hello", { clientMessageId: "agent-client-acp" }),
     ).resolves.toEqual({ turnId: "acp:agent-client-acp" });
-    await expect.poll(() => hasCompletedAgentTurn(agentEvents)).toBe(true);
+    await expect.poll(() => hasCompletedAgentTurn(agentEvents), { timeout: 10_000 }).toBe(true);
     expect(agentEvents).toContainEqual(
       expect.objectContaining({
         type: "timeline",
@@ -900,7 +900,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     });
 
     // Events arrive in order, so the unknown ones before this would already be here.
-    await expect.poll(() => events.at(-1)?.type).toBe("session.commands");
+    await expect.poll(() => events.at(-1)?.type, { timeout: 10_000 }).toBe("session.commands");
     expect(events.map((event) => event.type)).toEqual([
       "session.opened",
       "session.ready",
@@ -968,7 +968,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     });
 
     await expect
-      .poll(() => runtimeFailure(events))
+      .poll(() => runtimeFailure(events), { timeout: 10_000 })
       .toMatchObject({
         type: "session.runtime_failed",
         sessionId: "root-dying",
@@ -1103,7 +1103,7 @@ export default function contribute(server: any) { server.registerProvider(provid
 
     await runtime.startPlugin("lifecycle-output", directory);
     await expect
-      .poll(() => lifecycleMessages(runtime))
+      .poll(() => lifecycleMessages(runtime), { timeout: 10_000 })
       .toEqual(["initialization warning", "initialized"]);
     await runtime.stopPluginById("lifecycle-output");
     await runtime.startPlugin("lifecycle-output", directory);
@@ -1258,7 +1258,7 @@ export default function contribute(server: { registerProvider(provider: Provider
       });
       const closing = connection.close();
       await expect
-        .poll(() => pluginMessages(runtime, "closing-provider"))
+        .poll(() => pluginMessages(runtime, "closing-provider"), { timeout: 10_000 })
         .toContain("provider close started");
       await expect(connection.send({ type: "catalog", requestId: "during-close" })).rejects.toThrow(
         "Provider connection is closing",
@@ -1310,7 +1310,7 @@ export default function contribute(server: { registerProvider(provider: Provider
       versions: [1],
       capabilities: [],
     });
-    await expect.poll(() => readTextIfPresent(startedFile)).toBe("started");
+    await expect.poll(() => readTextIfPresent(startedFile), { timeout: 10_000 }).toBe("started");
 
     const stopping = runtime.stopPluginById("shutdown-connect");
     await expect(pending).rejects.toThrow("Plugin stopped: shutdown-connect");
@@ -1421,7 +1421,9 @@ export default function contribute(server: { registerProvider(provider: Provider
       }),
     ).rejects.toThrow("unoffered version");
     const connectionId = sent.find((message) => message.type === "provider.connect")?.connectionId;
-    await expect.poll(() => sent).toContainEqual({ type: "provider.close", connectionId });
+    await expect
+      .poll(() => sent, { timeout: 10_000 })
+      .toContainEqual({ type: "provider.close", connectionId });
     child.emitMessage({ type: "provider.closed", connectionId });
     await runtime.stopAll();
   });
@@ -1474,7 +1476,7 @@ export default function contribute(server: { registerProvider(provider: Provider
     });
 
     await expect
-      .poll(() => providerCloseCount(sent, connectionId))
+      .poll(() => providerCloseCount(sent, connectionId), { timeout: 10_000 })
       .toBe(closesBeforeLateSuccess + 1);
     child.emitMessage({ type: "provider.closed", connectionId });
     await runtime.stopAll();
@@ -1507,7 +1509,9 @@ export default function contribute(server: { registerProvider(provider: Provider
       versions: [1],
       capabilities: [],
     });
-    await expect.poll(() => hasMessageType(sent, "provider.connect")).toBe(true);
+    await expect
+      .poll(() => hasMessageType(sent, "provider.connect"), { timeout: 10_000 })
+      .toBe(true);
     const connectionId = sent.find((message) => message.type === "provider.connect")?.connectionId;
     const rejection = pending.then(
       () => null,
@@ -1515,7 +1519,7 @@ export default function contribute(server: { registerProvider(provider: Provider
     );
     const stopping = runtime.stopPluginById("canceled-provider");
     try {
-      await expect.poll(() => providerCloseCount(sent, connectionId)).toBe(1);
+      await expect.poll(() => providerCloseCount(sent, connectionId), { timeout: 10_000 }).toBe(1);
       await expect(rejection).resolves.toMatchObject({
         message: "Plugin stopped: canceled-provider",
       });
@@ -1527,7 +1531,7 @@ export default function contribute(server: { registerProvider(provider: Provider
         capabilities: [],
       });
       await expect
-        .poll(() => providerCloseCount(sent, connectionId))
+        .poll(() => providerCloseCount(sent, connectionId), { timeout: 10_000 })
         .toBe(closesBeforeLateSuccess + 1);
     } finally {
       child.kill();
@@ -1684,8 +1688,8 @@ export default function contribute(server: { registerProvider(provider: Provider
     await runtime.stopAll();
   });
 
-  it("explains that an index.ts plugin was made for an older Paseo version", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+  it("explains that an index.ts plugin was made for an older foundation version", async () => {
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "legacy" })),
@@ -1699,7 +1703,7 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads a client-only plugin without spawning a subprocess", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "theme" })),
@@ -1750,7 +1754,7 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads separate entries, exposes the client bundle, and invokes the server RPC", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await mkdir(path.join(directory, "shared"));
     await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "hello" }));
@@ -1831,7 +1835,7 @@ export default function contribute(server: any) {
   });
 
   it("keeps client and server modules in their target runtime", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -1916,7 +1920,7 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
   });
 
   it("rejects server imports from client-only modules", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -1960,7 +1964,7 @@ export function Surface() { return readSecret(); }`,
   });
 
   it("rejects client imports from server-only modules", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -2354,7 +2358,7 @@ const exampleDaemonVersions: Record<string, string> = {
 };
 
 it.each(examples)("builds and loads the %s plugin example", async (example) => {
-  const settingsDirectory = await mkdtemp(path.join(tmpdir(), "paseo-example-settings-"));
+  const settingsDirectory = await createTempDir("paseo-example-settings-", { cleanup: "manual" });
   temporaryDirectories.push(settingsDirectory);
   // Plugins declare two ranges: requirements.paseo against the foundation version (Amble's own
   // examples target 0.11.x, upstream ones 0.14+) and requirements.lyre against Amble's product

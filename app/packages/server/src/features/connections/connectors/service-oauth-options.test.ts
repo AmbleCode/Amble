@@ -1,6 +1,5 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -9,6 +8,7 @@ import { applyMcpRegistryWrite } from "../../mcp/mcp-servers/index.js";
 import { findConnector } from "./catalog.js";
 import { ConnectorsService, managedServerName } from "./service.js";
 import { ConnectorAccountStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // The real OAuth service and stores, with only the network and the browser faked.
 const ID = "gmail";
@@ -28,7 +28,7 @@ afterEach(async () => {
       .splice(0)
       .map((server) => new Promise<void>((resolve) => server.close(() => resolve()))),
   );
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 const fetchFake: GuardedFetch = async (url) => {
@@ -46,7 +46,7 @@ const fetchFake: GuardedFetch = async (url) => {
 };
 
 async function fixture() {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-connector-oauth-"));
+  const dir = await createTempDir("amble-connector-oauth-", { cleanup: "manual" });
   dirs.push(dir);
   const accountsFile = path.join(dir, "connectors", "accounts.json");
   const tokens = new McpOauthStore(path.join(dir, "tokens.json"));

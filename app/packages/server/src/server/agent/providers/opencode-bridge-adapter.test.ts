@@ -1,7 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
-
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -11,6 +8,7 @@ import {
   TestOpenCodeClient,
   TestOpenCodeHarness,
 } from "./opencode/test-utils/test-opencode-harness.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("OpenCode bridge adapter", () => {
   const cleanups: Array<() => Promise<void>> = [];
@@ -20,12 +18,12 @@ describe("OpenCode bridge adapter", () => {
   });
 
   test("shares the server and binds exact managed env per OpenCode session", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-adapter-"));
+    const paseoHome = await createTempDir("paseo-opencode-adapter-", { cleanup: "manual" });
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
     cleanups.push(async () => {
       await bridge.close();
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     });
 
     const runtime = new TestOpenCodeHarness();
@@ -72,12 +70,12 @@ describe("OpenCode bridge adapter", () => {
   });
 
   test("keeps process-scoped env and directory-scoped MCP on dedicated servers", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-adapter-"));
+    const paseoHome = await createTempDir("paseo-opencode-adapter-", { cleanup: "manual" });
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
     cleanups.push(async () => {
       await bridge.close();
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     });
     const runtime = new TestOpenCodeHarness();
     const envClient = new TestOpenCodeClient();
@@ -117,12 +115,12 @@ describe("OpenCode bridge adapter", () => {
   });
 
   test("starts a wrapped session on its own server behind the wrap", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-adapter-"));
+    const paseoHome = await createTempDir("paseo-opencode-adapter-", { cleanup: "manual" });
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
     cleanups.push(async () => {
       await bridge.close();
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     });
     const runtime = new TestOpenCodeHarness();
     const wrappedClient = new TestOpenCodeClient();

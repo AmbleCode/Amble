@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react-native";
+import ExternalLink from "lucide-react-native/icons/external-link";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";

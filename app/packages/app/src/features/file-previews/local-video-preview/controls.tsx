@@ -1,7 +1,11 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react-native";
+import Maximize from "lucide-react-native/icons/maximize";
+import Pause from "lucide-react-native/icons/pause";
+import Play from "lucide-react-native/icons/play";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import VolumeX from "lucide-react-native/icons/volume-x";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 

@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { readLocalCredentialForTarget } from "./local-credential.js";
+import { createTempDirSync } from "../test-utils/temp-dir.js";
 
 const token = "A".repeat(43);
 
@@ -17,7 +18,7 @@ function removeFixture(home: string) {
 }
 
 function fixture(check: (home: string) => void) {
-  const home = mkdtempSync(path.join(tmpdir(), "lyre credential test-"));
+  const home = createTempDirSync("lyre credential test-", { cleanup: "manual" });
   try {
     writeFileSync(path.join(home, "local-credential"), `${token}\n`);
     check(home);

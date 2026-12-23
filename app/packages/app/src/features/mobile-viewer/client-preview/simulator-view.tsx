@@ -19,12 +19,14 @@ import {
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { SimulatorVideo } from "./simulator-video";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Keyboard, RotateCwSquare } from "lucide-react-native";
+import Keyboard from "lucide-react-native/icons/keyboard";
+import RotateCwSquare from "lucide-react-native/icons/rotate-cw-square";
 import { isWeb } from "@/constants/platform";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
 import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
@@ -950,7 +952,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
       <SimulatorHeader model={model} />
       <SimulatorIdleWarning model={model} />
       <View style={[styles.controls, !keyboardOpen && styles.hidden]}>
-        <EditingTextInput
+        <FormTextInput
           ref={textInputRef}
           accessibilityLabel="Simulator text input"
           placeholder="Tap a field in the app, then type here"

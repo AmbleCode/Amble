@@ -9,7 +9,7 @@ import {
   type SafetyReportResult,
 } from "@getpaseo/protocol/safety-reporting";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { AccountSection } from "@/features/account-billing/account";
 import { createReportSender, type ReportDraft, type ReportTransport } from "./controller";
 import { createSafetyReportTransport } from "./transport";
@@ -197,7 +197,7 @@ export function SafetyReportForm({
         </Text>
       ) : null}
       <Text style={styles.label}>Excerpt (optional, up to 8,000 characters)</Text>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel="Report excerpt"
         initialValue={excerpt}
         onChangeText={setExcerpt}
@@ -219,7 +219,7 @@ export function SafetyReportForm({
         ))}
       </View>
       <Text style={styles.label}>Explanation (optional, up to 2,000 characters)</Text>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel="Report explanation"
         initialValue={comment}
         onChangeText={setComment}
@@ -229,7 +229,7 @@ export function SafetyReportForm({
         editable={!busy}
       />
       <Text style={styles.label}>Contact email (optional)</Text>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel="Report contact email"
         initialValue={contact}
         onChangeText={setContact}

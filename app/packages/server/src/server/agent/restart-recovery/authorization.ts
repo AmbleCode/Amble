@@ -44,6 +44,8 @@ async function currentPlacement(
   const workspace = await dependencies.workspaces.get(record.workspaceId);
   if (!workspace || workspace.archivedAt || workspace.workspaceId !== record.workspaceId)
     denyRestartPlacement();
+  // Recovery pins a project root, so a workspace without a project is not resumed.
+  if (!workspace.projectId) denyRestartPlacement();
   const project = await dependencies.projects.get(workspace.projectId);
   if (!project || project.archivedAt || project.projectId !== workspace.projectId)
     denyRestartPlacement();
@@ -57,7 +59,7 @@ async function currentPlacement(
   // Registry records can be replaced while an asynchronous lookup is pending.
   // The queue's existing generation fence still owns the surrounding lease.
   const latestWorkspace = await dependencies.workspaces.get(record.workspaceId);
-  const latestProject = await dependencies.projects.get(workspace.projectId);
+  const latestProject = await dependencies.projects.get(project.projectId);
   if (!latestWorkspace || !latestProject || latestWorkspace.archivedAt || latestProject.archivedAt)
     denyRestartPlacement();
   const latest = captureRestartPlacement({

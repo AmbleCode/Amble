@@ -1,5 +1,6 @@
 import { usePathname } from "expo-router";
-import { ChevronsUpDown, Server } from "lucide-react-native";
+import ChevronsUpDown from "lucide-react-native/icons/chevrons-up-down";
+import Server from "lucide-react-native/icons/server";
 import { useCallback, useMemo, type Ref } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";

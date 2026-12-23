@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { WebSocketServer } from "ws";
@@ -36,9 +35,10 @@ import {
   managerDigest,
   type ManagerAuthority,
 } from "../manager/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function fixture(uncertain = false, positiveGeneration = false, sourceManagerId?: string) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-manager-peer-wire-"));
+  const directory = await createTempDir("amble-manager-peer-wire-", { cleanup: "manual" });
   const sourceKeys = generateKeyPair();
   const targetKeys = generateKeyPair();
   const sourcePin = exportPublicKey(sourceKeys.publicKey);
@@ -275,7 +275,7 @@ async function fixture(uncertain = false, positiveGeneration = false, sourceMana
         !path.basename(target).startsWith("amble-manager-peer-wire-")
       )
         throw new Error("Unexpected test cleanup");
-      await rm(target, { recursive: true, force: true });
+      await removeTempDir(target);
     },
   };
 }
@@ -365,7 +365,7 @@ async function connectionsFixture(input?: Awaited<ReturnType<typeof fixture>>) {
 
 /** Real Source metadata guards; the existing peer fixture still owns native/proof unit ports. */
 async function sourceServiceConnectionsFixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-manager-source-metadata-"));
+  const directory = await createTempDir("amble-manager-source-metadata-", { cleanup: "manual" });
   const store = new ManagerStore(path.join(directory, "source.sqlite"), "source");
   let service: ManagerService | undefined;
   let wire: Awaited<ReturnType<typeof fixture>> | undefined;
@@ -389,7 +389,7 @@ async function sourceServiceConnectionsFixture() {
       !path.basename(target).startsWith("amble-manager-source-metadata-")
     )
       throw new Error("Unexpected Source metadata cleanup");
-    await rm(target, { recursive: true, force: true });
+    await removeTempDir(target);
     if (failure) throw failure;
   };
   try {

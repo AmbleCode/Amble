@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createAddonWebProfiles } from "./capabilities.js";
 import { configuredPluginFolder } from "../addon-runtime/index.js";
 import { createAddonWebServer } from "./index.js";
 
@@ -125,5 +126,89 @@ describe("add-on web interfaces from an installed plugin", () => {
       JSON.stringify({ plugins: { "video-editor": { source: "directory", path: checkout } } }),
     );
     expect(await page()).toBe("installed");
+  });
+
+  it("serves a plugin that declares webApp only after the person approved it", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "addon-web-"));
+    roots.push(home);
+    const folder = path.join(home, "plugin");
+    const root = path.join(folder, "editor-web");
+    await mkdir(root, { recursive: true });
+    await writeFile(path.join(root, "index.html"), "<p>daw</p>");
+    await writeFile(
+      path.join(root, "manifest.json"),
+      JSON.stringify({ files: { "index.html": entry("<p>daw</p>") } }),
+    );
+    const declare = (webApp: unknown) =>
+      writeFile(
+        path.join(folder, "amble-plugin.json"),
+        JSON.stringify({ id: "amble-daw", name: "Amble DAW", webApp }),
+      );
+    await declare({ isolated: true, scriptEval: true });
+    const consent = vi.fn(async () => true);
+    const profiles = createAddonWebProfiles({
+      pluginFolder: async (id) => (id === "amble-daw" ? folder : null),
+      grantsFile: path.join(home, "grants.json"),
+      consent,
+    });
+    const server = createAddonWebServer({
+      addonsDirectory: path.join(home, "none"),
+      pluginFolder: async (id) => (id === "amble-daw" ? folder : null),
+      ancestors: ["paseo:"],
+      profiles,
+    });
+    const page = await get(server, "paseo://addon-amble-daw/index.html");
+    expect(await page!.text()).toBe("<p>daw</p>");
+    expect(page!.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(page!.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(page!.headers.get("content-security-policy")).toContain("'unsafe-eval'");
+    expect(page!.headers.get("content-security-policy")).toContain(
+      "connect-src 'self' data: blob:",
+    );
+    await get(server, "paseo://addon-amble-daw/index.html");
+    expect(consent).toHaveBeenCalledTimes(1);
+    // A plugin that never declared webApp, or an unknown one, is not served.
+    expect((await get(server, "paseo://addon-other/index.html"))!.status).toBe(404);
+    // Asking for more later asks again.
+    await declare({ isolated: true, scriptEval: true, midi: true });
+    await get(server, "paseo://addon-amble-daw/index.html");
+    expect(consent).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses a plugin when the person declines, and ignores a malformed declaration", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "addon-web-"));
+    roots.push(home);
+    const folder = path.join(home, "plugin");
+    await mkdir(path.join(folder, "editor-web"), { recursive: true });
+    await writeFile(path.join(folder, "editor-web", "index.html"), "x");
+    await writeFile(
+      path.join(folder, "editor-web", "manifest.json"),
+      JSON.stringify({ files: { "index.html": entry("x") } }),
+    );
+    const make = (webApp: unknown, answer: boolean) => {
+      const consent = vi.fn(async () => answer);
+      return writeFile(
+        path.join(folder, "amble-plugin.json"),
+        JSON.stringify({ id: "p", webApp }),
+      ).then(() => ({
+        consent,
+        server: createAddonWebServer({
+          addonsDirectory: path.join(home, "none"),
+          ancestors: ["paseo:"],
+          profiles: createAddonWebProfiles({
+            pluginFolder: async () => folder,
+            grantsFile: path.join(home, "grants.json"),
+            consent,
+          }),
+        }),
+      }));
+    };
+    const declined = await make({ isolated: true }, false);
+    expect((await get(declined.server, "paseo://addon-p/index.html"))!.status).toBe(404);
+    await get(declined.server, "paseo://addon-p/index.html");
+    expect(declined.consent).toHaveBeenCalledTimes(1);
+    const typo = await make({ isolatd: true }, true);
+    expect((await get(typo.server, "paseo://addon-p/index.html"))!.status).toBe(404);
+    expect(typo.consent).not.toHaveBeenCalled();
   });
 });

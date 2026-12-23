@@ -1,8 +1,8 @@
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vitest";
 import { boundaryOverlap, cursorRateModel, readCursorToken, readCursorUsage } from "./cursor.js";
+import { createTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const jwt = (sub: string) => `h.${Buffer.from(JSON.stringify({ sub })).toString("base64url")}.s`;
 const TOKEN = jwt("user-1");
@@ -159,7 +159,7 @@ describe("boundaryOverlap", () => {
 
 describe("readCursorToken", () => {
   it("prefers the environment, then ~/.config/cursor/auth.json", async () => {
-    const home = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "cursor-token-"));
+    const home = await createTempDir("cursor-token-", { cleanup: "manual" });
     expect(await readCursorToken({}, home)).toBeNull();
     const dir = NodePath.join(home, ".config", "cursor");
     await NodeFS.mkdir(dir, { recursive: true });

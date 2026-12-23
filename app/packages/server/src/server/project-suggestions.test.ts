@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../test-utils/test-logger.js";
@@ -13,6 +13,7 @@ import type {
 import { listProjectSuggestions } from "./project-suggestions.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { PersistedProjectRecord } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const NOW = new Date("2026-10-31T12:00:00.000Z");
 
@@ -90,7 +91,7 @@ describe("listProjectSuggestions", () => {
 
   beforeEach(() => {
     // The native realpath expands Windows short names (RUNNER~1), which git reports in full.
-    root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "project-suggestions-")));
+    root = realpathSync.native(createTempDirSync("project-suggestions-", { cleanup: "manual" }));
     gitService = new WorkspaceGitServiceImpl({
       logger: createTestLogger(),
       paseoHome: path.join(root, ".paseo"),
@@ -99,7 +100,7 @@ describe("listProjectSuggestions", () => {
 
   afterEach(async () => {
     await gitService.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
 
   test("groups sessions in a repo, its subdirectories and its worktrees under the main checkout", async () => {

@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
 
@@ -18,6 +16,7 @@ import {
   type RealProvider,
 } from "./real-provider-test-config.js";
 import { fetchTimelineItems } from "./test-utils/rewind-helpers.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type ContractProvider = Extract<AgentProvider, RealProvider>;
 
@@ -56,7 +55,7 @@ const CONTRACT_CASES: ProviderContractCase[] = [
 ];
 
 function tmpCwd(provider: ContractProvider): string {
-  return mkdtempSync(path.join(tmpdir(), `daemon-real-${provider}-user-message-contract-`));
+  return createTempDirSync(`daemon-real-${provider}-user-message-contract-`, { cleanup: "manual" });
 }
 
 function collectUserMessageEvents(client: DaemonClient, agentId: string): AgentStreamEvent[] {
@@ -110,7 +109,7 @@ describe.each(CONTRACT_CASES)("daemon E2E (real $provider) - user_message contra
     await client?.close().catch(() => undefined);
     await daemon?.close().catch(() => undefined);
     if (cwd) {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
     client = null;
     daemon = null;

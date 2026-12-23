@@ -10,7 +10,8 @@ import {
 } from "@/features/agent-session/execution-location";
 
 /**
- * Which project the workspace belongs to, and which machine it runs on.
+ * Which project the workspace belongs to, and which machine it runs on. A workspace with no project
+ * shows only the machine.
  *
  * Compact gets both, on their own line under the workspace name: this header is the only thing on
  * screen that says where the workspace lives, because the sidebar that normally carries the host
@@ -23,13 +24,13 @@ export function WorkspaceHeaderProjectRow({
   isSubtitleDistinct,
   serverId,
 }: {
-  subtitle: string;
+  subtitle: string | null;
   isSubtitleDistinct: boolean;
   serverId: string;
 }) {
   const isCompact = useIsCompactFormFactor();
   const hostBadge = useHostBadges({ enabled: isCompact }).get(serverId) ?? null;
-  const showProject = isSubtitleDistinct || isCompact;
+  const showProject = subtitle !== null && (isSubtitleDistinct || isCompact);
   // Compact already names the computer in the host badge; keep "Running on ..." as the fallback
   // where the host badge is hidden, since it is then the only thing saying where the work runs.
   const showLocation = useExecutionLocation(serverId) !== null && (!isCompact || !hostBadge);
@@ -39,7 +40,11 @@ export function WorkspaceHeaderProjectRow({
   return (
     <View style={styles.row}>
       {showProject ? (
-        <Text testID="workspace-header-subtitle" style={styles.project} numberOfLines={1}>
+        <Text
+          testID="workspace-header-subtitle"
+          style={[styles.project, isCompact ? styles.projectCompact : styles.projectWide]}
+          numberOfLines={1}
+        >
           {subtitle}
         </Text>
       ) : null}
@@ -63,12 +68,14 @@ const styles = StyleSheet.create((theme) => ({
   },
   project: {
     color: theme.colors.foregroundMuted,
-    fontSize: {
-      xs: theme.fontSize.sm,
-      md: theme.fontSize.base,
-    },
     flexShrink: 1,
     minWidth: 0,
+  },
+  projectCompact: {
+    fontSize: theme.fontSize.sm,
+  },
+  projectWide: {
+    fontSize: theme.fontSize.base,
   },
   separator: {
     color: theme.colors.foregroundExtraMuted,

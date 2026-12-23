@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
     captureSystemShortcuts: false,
     swapMouseButtons: false,
     reverseScrolling: false,
+    sendGamepad: false,
     showStats: false,
     showCompactStats: false,
     showKeyboardTools: false,

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { KeyRound } from "lucide-react-native";
+import KeyRound from "lucide-react-native/icons/key-round";
 import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
 import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
 import { NATIVE_ACCOUNT_LABELS } from "@getpaseo/protocol/native-cli-accounts";

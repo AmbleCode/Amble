@@ -1,17 +1,17 @@
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { lookupRate } from "./pricing.js";
 import { createRatesLoader, type FetchJson } from "./rates.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "usage-rates-"));
+  dir = await createTempDir("usage-rates-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await NodeFS.rm(dir, { recursive: true, force: true });
+  await removeTempDir(dir);
 });
 
 const document = {

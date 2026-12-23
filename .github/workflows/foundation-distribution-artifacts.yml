@@ -17,6 +17,8 @@ on:
     secrets:
       NPM_TOKEN:
         required: false
+      VSCE_PAT:
+        required: false
       AMBLE_GITHUB_APP_CLIENT_ID:
         required: false
       AMBLE_GITHUB_APP_SLUG:

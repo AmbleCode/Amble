@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Crop, Plus, X } from "lucide-react-native";
+import Crop from "lucide-react-native/icons/crop";
+import Plus from "lucide-react-native/icons/plus";
+import X from "lucide-react-native/icons/x";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import {

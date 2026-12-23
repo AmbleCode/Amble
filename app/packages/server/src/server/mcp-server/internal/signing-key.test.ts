@@ -1,11 +1,11 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import os from "node:os";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
 import { mcpServerSchema } from "./schema.js";
 import { loadSigningKey, SigningKeyError } from "./signing-key.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("loadSigningKey", () => {
   let home: string;
@@ -15,14 +15,14 @@ describe("loadSigningKey", () => {
   const now = () => new Date("2026-01-01T00:00:00.000Z");
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-signing-key-"));
+    home = await createTempDir("paseo-signing-key-", { cleanup: "manual" });
     file = path.join(home, "paseo.db");
     database = openDaemonDatabase({ path: file, modules: [mcpServerSchema], logger });
   });
 
   afterEach(async () => {
     database.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   function storedKeys(): unknown[] {

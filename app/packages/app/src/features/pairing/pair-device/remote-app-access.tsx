@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { AppWindow, ArrowUp, Lock, RefreshCw, WifiOff } from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Lock from "lucide-react-native/icons/lock";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import WifiOff from "lucide-react-native/icons/wifi-off";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { SettingsSection, SettingsCard } from "@/components/settings";
 import { Alert } from "@/components/ui/alert";

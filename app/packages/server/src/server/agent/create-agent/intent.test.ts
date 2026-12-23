@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { resolveCreateAgentIntent } from "./intent.js";
@@ -59,7 +60,7 @@ describe("resolveCreateAgentIntent", () => {
     const intent = await resolveCreateAgentIntent({
       caller: { id: "parent-agent", cwd: "/parent", workspaceId: "workspace-parent" },
       labels: { [PARENT_AGENT_ID_LABEL]: "spoofed-parent" },
-      legacyDetached: true,
+      detached: true,
       resolveWorkspace: async (workspaceId) => ({ workspaceId, cwd: "/unused" }),
       createWorkspace: async () => ({ workspaceId: "workspace-created", cwd: "/created" }),
     });

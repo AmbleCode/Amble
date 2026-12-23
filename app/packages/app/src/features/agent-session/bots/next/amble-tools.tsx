@@ -211,7 +211,13 @@ export function AmbleTools({
           snapPoints={SNAP_POINTS}
           testID="bots-next-amble-spaces"
         >
-          <SpacesPlace data={data} hosts={hosts} notify={notify} openChat={openSpaceChat} />
+          <SpacesPlace
+            data={data}
+            hosts={hosts}
+            notify={notify}
+            openChat={openSpaceChat}
+            leave={closeTool}
+          />
         </AdaptiveModalSheet>
       ) : null}
     </>

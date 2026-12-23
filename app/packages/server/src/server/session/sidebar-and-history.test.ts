@@ -34,15 +34,24 @@ describe("sidebar-and-history usage history routing", () => {
         timeZone: "UTC",
         refresh: true,
       },
-      { paseoHome: "/host/home", emit, workspaceDirectories: async () => [] },
+      {
+        paseoHome: "/host/home",
+        listAgents: async () => [],
+        emit,
+        workspaceDirectories: async () => [],
+      },
     );
-    expect(readUsageHistorySummary).toHaveBeenCalledWith("/host/home", {
-      since: "2026-12-11T00:00:00.000Z",
-      until: "2026-12-18T00:00:00.000Z",
-      resolution: "day",
-      timeZone: "UTC",
-      refresh: true,
-    });
+    expect(readUsageHistorySummary).toHaveBeenCalledWith(
+      "/host/home",
+      {
+        since: "2026-12-11T00:00:00.000Z",
+        until: "2026-12-18T00:00:00.000Z",
+        resolution: "day",
+        timeZone: "UTC",
+        refresh: true,
+      },
+      expect.any(Function),
+    );
     expect(emit).toHaveBeenCalledWith({
       type: "usage.history.get.response",
       payload: { requestId: "r1", summary, error: null },
@@ -61,7 +70,12 @@ describe("sidebar-and-history usage history routing", () => {
         resolution: "hour",
         timeZone: "UTC",
       },
-      { paseoHome: "/host/home", emit, workspaceDirectories: async () => [] },
+      {
+        paseoHome: "/host/home",
+        listAgents: async () => [],
+        emit,
+        workspaceDirectories: async () => [],
+      },
     );
     expect(emit).toHaveBeenCalledWith({
       type: "usage.history.get.response",

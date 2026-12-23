@@ -1,17 +1,22 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { readFile, realpath, stat } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { stat } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
 import {
   PaseoConfigRawSchema,
   normalizeLifecycleCommands,
   type PaseoConfigRaw,
 } from "@getpaseo/protocol/paseo-config-schema";
+import {
+  readValidatedHeadState,
+  resolveGitDirsFromAncestors,
+} from "../../../git-metadata/index.js";
 import { READ_ONLY_GIT_ENV } from "../../checkout-git-utils.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
-import { resolvePaseoConfigPath } from "../../../utils/paseo-config-file.js";
-import { PROJECT_CONFIG_FILE_NAMES } from "../../../features/knowledge-and-memory/project-config-files/index.js";
+import {
+  PROJECT_CONFIG_FILE_NAMES,
+  resolveProjectConfigFilePath,
+} from "../../../features/knowledge-and-memory/project-config-files/index.js";
 
-const HEX_OID_PATTERN = /^[0-9a-f]{40,64}$/i;
 const MISSING_IN_REV_PATTERN =
   /does not exist in ['"]?(?:HEAD|[0-9a-f]{40,64})['"]?|exists on disk, but not in ['"]?(?:HEAD|[0-9a-f]{40,64})['"]?/i;
 const COMMITTED_SETUP_CACHE_MAX = 256;
@@ -55,103 +60,6 @@ function setCachedCommittedSetup(
   committedSetupCache.set(cacheKey, { headOid, committedSetup });
 }
 
-async function resolveGitDirsFromAncestors(
-  startDir: string,
-): Promise<{ gitDir: string; commonDir: string } | null> {
-  let current: string;
-  try {
-    current = await realpath(startDir);
-  } catch {
-    current = resolve(startDir);
-  }
-  while (true) {
-    const dotGitPath = join(current, ".git");
-    try {
-      const stats = await stat(dotGitPath);
-      if (stats.isDirectory()) {
-        return { gitDir: dotGitPath, commonDir: await resolveCommonDir(dotGitPath) };
-      }
-      if (stats.isFile()) {
-        const text = await readFile(dotGitPath, "utf8");
-        const match = /^gitdir:\s*(.+)\r?$/m.exec(text);
-        const rawGitDir = match?.[1]?.trim();
-        if (!rawGitDir) {
-          return null;
-        }
-        const gitDir = resolve(current, rawGitDir);
-        return { gitDir, commonDir: await resolveCommonDir(gitDir) };
-      }
-    } catch {
-      // Not present or unreadable at this directory; walk up to the ancestor.
-    }
-    const parent = dirname(current);
-    if (parent === current) {
-      return null;
-    }
-    current = parent;
-  }
-}
-
-async function resolveCommonDir(gitDir: string): Promise<string> {
-  try {
-    const commonDirRel = (await readFile(join(gitDir, "commondir"), "utf8")).trim();
-    return commonDirRel ? resolve(gitDir, commonDirRel) : gitDir;
-  } catch {
-    return gitDir;
-  }
-}
-
-async function readHeadOidFromGitDir(gitDir: string, commonDir: string): Promise<string | null> {
-  let headContent: string;
-  try {
-    headContent = (await readFile(join(gitDir, "HEAD"), "utf8")).trim();
-  } catch {
-    return null;
-  }
-  if (HEX_OID_PATTERN.test(headContent)) {
-    return headContent.toLowerCase();
-  }
-  if (!headContent.startsWith("ref:")) {
-    return null;
-  }
-  const refName = headContent.slice("ref:".length).trim();
-  if (!refName || refName.includes("..")) {
-    return null;
-  }
-  const refSegments = refName.split("/").filter((segment) => segment.length > 0);
-  for (const baseDir of [gitDir, commonDir]) {
-    try {
-      const refValue = (await readFile(join(baseDir, ...refSegments), "utf8")).trim();
-      if (HEX_OID_PATTERN.test(refValue)) {
-        return refValue.toLowerCase();
-      }
-    } catch {
-      // Fall through to commonDir / packed-refs.
-    }
-  }
-  try {
-    const packedRefs = await readFile(join(commonDir, "packed-refs"), "utf8");
-    for (const rawLine of packedRefs.split("\n")) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith("#") || line.startsWith("^")) {
-        continue;
-      }
-      const spaceIndex = line.indexOf(" ");
-      if (spaceIndex <= 0) {
-        continue;
-      }
-      const oid = line.slice(0, spaceIndex);
-      const name = line.slice(spaceIndex + 1);
-      if (name === refName && HEX_OID_PATTERN.test(oid)) {
-        return oid.toLowerCase();
-      }
-    }
-  } catch {
-    // No packed-refs file.
-  }
-  return null;
-}
-
 async function readCommittedSetupFromGit(
   repoRoot: string,
   revision: string,
@@ -193,7 +101,7 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
     throw new Error(`Not a git repository: ${repoRoot}`);
   }
 
-  const configName = basename(resolvePaseoConfigPath(normalizedRoot));
+  const configName = basename(resolveProjectConfigFilePath(normalizedRoot));
   // With no config file on disk, any supported name may be the committed one.
   const onDisk = await stat(join(normalizedRoot, configName)).then(
     () => true,
@@ -201,7 +109,9 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
   );
   const configNames = onDisk ? [configName] : PROJECT_CONFIG_FILE_NAMES;
   const cacheKey = `${normalizedRoot}\0${configNames.join("\0")}`;
-  const headOid = await readHeadOidFromGitDir(gitDirs.gitDir, gitDirs.commonDir);
+  const headState = await readValidatedHeadState(gitDirs);
+  const headOid =
+    headState.kind === "branch" || headState.kind === "detached" ? headState.headOid : null;
   if (headOid !== null) {
     const cached = getCachedCommittedSetup(cacheKey, headOid);
     if (cached !== null) {

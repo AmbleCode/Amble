@@ -1,12 +1,12 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { readPluginManifest } from "./manifest.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 async function pluginDir(files: Record<string, unknown>): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-manifest-"));
+  const dir = await createTempDir("amble-manifest-", { cleanup: "manual" });
   dirs.push(dir);
   for (const [name, body] of Object.entries(files)) {
     await writeFile(path.join(dir, name), JSON.stringify(body));
@@ -14,7 +14,7 @@ async function pluginDir(files: Record<string, unknown>): Promise<string> {
   return dir;
 }
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 describe("plugin manifest file name", () => {

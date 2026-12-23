@@ -13,19 +13,17 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { Platform, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  Copy,
-  Eye,
-  Globe,
-  Monitor,
-  Play,
-  RotateCw,
-  Square,
-  SquareTerminal,
-  WandSparkles,
-  Wrench,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Copy from "lucide-react-native/icons/copy";
+import Eye from "lucide-react-native/icons/eye";
+import Globe from "lucide-react-native/icons/globe";
+import Monitor from "lucide-react-native/icons/monitor";
+import Play from "lucide-react-native/icons/play";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import Square from "lucide-react-native/icons/square";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import Wrench from "lucide-react-native/icons/wrench";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 // Modified by Amble: completed script diagnostics remain readable after terminal disposal.

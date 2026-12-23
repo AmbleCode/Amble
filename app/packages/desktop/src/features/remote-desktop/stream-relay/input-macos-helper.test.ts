@@ -281,8 +281,8 @@ describe("macOS mouse click state and drag button resolution", () => {
     );
     expect(swift).toContain('"com.apple.mouse.doubleClickThreshold"');
     expect(swift).toContain("if down || up || dragging {");
-    // The pointer path and the owned-release path both carry it.
-    expect(swift.match(/setIntegerValueField\(\.mouseEventClickState/g)).toHaveLength(2);
+    // The pointer path, the relative path and the owned-release path each carry it.
+    expect(swift.match(/setIntegerValueField\(\.mouseEventClickState/g)).toHaveLength(3);
   });
 
   it("a move without a button drags with the button this session holds", () => {
@@ -290,5 +290,34 @@ describe("macOS mouse click state and drag button resolution", () => {
       'let held = ["left", "right", "middle"].first { (heldButtons[$0] ?? []).contains(id) }',
     );
     expect(swift).toContain('let button = string(value["button"]) ?? held ?? "left"');
+  });
+});
+
+describe("macOS relative mouse in the authored Swift", () => {
+  it("moves from the current pointer, bounded to the session's screen", () => {
+    expect(swift).toContain("func mouseRelative(_ value: [String: Any])");
+    expect(swift).toContain("dx >= -2048, dx <= 2048, dy >= -2048, dy <= 2048");
+    expect(swift).toContain("CGEvent(source: nil)?.location");
+    expect(swift).toContain("min(max(current.x + dx, rect.x), rect.x + rect.width - 1)");
+    expect(swift).toContain("min(max(current.y + dy, rect.y), rect.y + rect.height - 1)");
+  });
+
+  it("an unbound session reaches nothing, and the delta fields are filled", () => {
+    expect(swift).toMatch(
+      /func mouseRelative[\s\S]*?guard let id = string\(value\["sessionId"\]\), let rect = screens\[id\]/,
+    );
+    expect(swift).toContain("event.setIntegerValueField(.mouseEventDeltaX, value: Int64(dx))");
+    expect(swift).toContain("event.setIntegerValueField(.mouseEventDeltaY, value: Int64(dy))");
+  });
+
+  it("shares the button ownership and drag rules of the absolute mouse", () => {
+    const body = swift.slice(
+      swift.indexOf("func mouseRelative"),
+      swift.indexOf("func textForBoundSession"),
+    );
+    expect(body).toContain("post = holdButton(button, id: id, down: true)");
+    expect(body).toContain("post = holdButton(button, id: id, down: false)");
+    expect(body).toContain("let dragging = !down && !up && owns");
+    expect(swift).toContain('else if kind == "mouse-relative" { mouseRelative(value) }');
   });
 });

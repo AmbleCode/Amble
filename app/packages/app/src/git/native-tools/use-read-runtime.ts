@@ -59,7 +59,7 @@ export function useGitReadRuntime<Page>({
     const session = state.sessions[serverId];
     const workspace = session?.workspaces.get(workspaceId);
     if (!workspace?.workspaceDirectory || workspace.archivingAt) return null;
-    if (!session?.projects.has(workspace.projectId)) return null;
+    if (!workspace.projectId || !session?.projects.has(workspace.projectId)) return null;
     return JSON.stringify([
       workspace.projectId,
       workspace.workspaceDirectory,

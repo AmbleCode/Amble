@@ -22,7 +22,6 @@ import {
   type PreviewLayout,
 } from "./unified-preview-state";
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // The browser harness substitutes incomplete theme tokens; these captures and
 // layout checks need the production palette, typography and control sizes.
 vi.mock("react-native-unistyles", async () => {

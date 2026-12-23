@@ -173,22 +173,6 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("lucide-react-native", async () => {
-  // The real package's react-native entry pulls react-native-svg's Flow sources, which the
-  // browser runner cannot parse. Read the shared stand-in and take the web glyphs the page paints.
-  const actual = await vi.importActual<Record<string, unknown>>(
-    "../../../test-stubs/lucide-react-native",
-  );
-  const web = await import("lucide-react");
-  return {
-    ...actual,
-    X: web.X,
-    Monitor: web.Monitor,
-    Network: web.Network,
-    ArrowDownToLine: web.ArrowDownToLine,
-    Check: web.Check,
-  };
-});
 
 // A full stand-in: the real runtime imports modules that import it back, so loading it
 // from inside its own mock never finishes.
@@ -231,17 +215,6 @@ vi.mock("@/contexts/toast-api-context", () => {
     useOptionalToast: () => toast,
     ToastApiProvider: ({ children }: { children: React.ReactNode }) => children,
   };
-});
-vi.mock("@/keyboard/keyboard-action-dispatcher-context", async () => {
-  try {
-    const { createKeyboardActionDispatcher } =
-      await import("@/keyboard/keyboard-action-dispatcher");
-    const dispatcher = createKeyboardActionDispatcher();
-    return { useKeyboardActionDispatcher: () => dispatcher };
-  } catch (error) {
-    console.error("MOCK_FAIL keyboard-dispatcher", error);
-    throw error;
-  }
 });
 vi.mock("@/window-layout/window-safe-area", () => ({
   useWindowSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),

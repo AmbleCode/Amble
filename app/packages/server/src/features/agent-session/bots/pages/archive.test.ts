@@ -1,17 +1,16 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BotPageReview, BotPageSource } from "@getpaseo/protocol/bot-pages";
 import { FileBotsPagesPersistence, BotsPagesService, type BotsPagesAccess } from "./index.js";
 import { BotsArchiveFiles } from "./archive-files.js";
 import type { BotsPagesState } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const keyHash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -45,7 +44,7 @@ function closedReview(
   };
 }
 async function fixture(overrides: Partial<BotsPagesState> = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-archive-"));
+  const directory = await createTempDir("amble-bot-archive-", { cleanup: "manual" });
   directories.push(directory);
   const persistence = new FileBotsPagesPersistence(directory);
   const state: BotsPagesState = {

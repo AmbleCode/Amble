@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useTranslation } from "react-i18next";
 import {
   useCallback,
   useEffect,
@@ -9,11 +10,12 @@ import {
 } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
-import { CalendarClock, Plus, Search } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Plus from "lucide-react-native/icons/plus";
+import Search from "lucide-react-native/icons/search";
 import { StyleSheet } from "react-native-unistyles";
 import { MenuHeader } from "@/components/headers/menu-header";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { DestinationHeader } from "@/components/headers/destination-header";
 import { ExternalLink } from "@/components/ui/external-link";
 import { HostFilter } from "@/components/hosts/host-filter";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
@@ -63,18 +65,12 @@ type FormState =
   | { mode: "create"; draft?: InitialScheduleDraft }
   | { mode: "edit"; serverId: string; schedule: ScheduleSummary };
 
-const STATUS_FILTER_OPTIONS: { value: ScheduleBucket; label: string; testID: string }[] = [
-  { value: "runnable", label: "Active", testID: "schedules-filter-active" },
-  { value: "ended", label: "Ended", testID: "schedules-filter-ended" },
-];
-
 type ScheduleViewMode = "table" | "calendar";
 
 const VIEW_MODE_OPTIONS: { value: ScheduleViewMode; label: string; testID: string }[] = [
   { value: "table", label: "Table", testID: "schedules-view-table" },
   { value: "calendar", label: "Calendar", testID: "schedules-view-calendar" },
 ];
-
 const EMPTY_SCHEDULES: AggregatedSchedule[] = [];
 /** The list is a snapshot; a due run disappears without an action of ours. */
 const REFRESH_MS = 15_000;
@@ -90,7 +86,7 @@ export function SchedulesScreen(): ReactElement {
 }
 
 function SchedulesScreenContent(): ReactElement {
-  const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const { loadState, hostWarnings, isError, refetch } = useSchedules();
   const botsAgentKeys = useBotsScheduleAgentKeys();
   const loadedSchedules = loadState.status === "loaded" ? loadState.data : EMPTY_SCHEDULES;
@@ -154,23 +150,6 @@ function SchedulesScreenContent(): ReactElement {
   }, []);
   const closeForm = useCallback(() => setForm({ mode: "closed" }), []);
   useScheduleDeepLink({ schedules, loaded: loadState.status === "loaded", onOpen: openEdit });
-  const compactCreateAction = useMemo(
-    () =>
-      compact ? (
-        <Button
-          variant="outline"
-          leftIcon={Plus}
-          size="sm"
-          onPress={openCreate}
-          accessibilityLabel="New task"
-          testID="schedules-compact-new"
-        >
-          New task
-        </Button>
-      ) : undefined,
-    [compact, openCreate],
-  );
-
   const agentsByKey = useMemo(() => {
     const map = new Map<string, ScheduleTargetAgent>();
     for (const agent of agents) {
@@ -198,9 +177,10 @@ function SchedulesScreenContent(): ReactElement {
         agentsByKey,
         projectNameByCwd,
         agentDataLoaded: agentDirReadyHosts.has(schedule.serverId),
+        t,
       }),
     }));
-  }, [schedules, agentsByKey, projectNameByCwd, agentDirReadyHosts]);
+  }, [schedules, agentsByKey, projectNameByCwd, agentDirReadyHosts, t]);
 
   const visibleRows = useMemo<ScheduleRowView[]>(() => {
     const singleHost = hosts.length <= 1;
@@ -239,7 +219,7 @@ function SchedulesScreenContent(): ReactElement {
 
   return (
     <View style={styles.container}>
-      <MenuHeader borderless compactTitle="Schedules" rightContent={compactCreateAction} />
+      <MenuHeader title={t("schedules.title")} />
       <SchedulesScreenBody
         rows={visibleRows}
         waiting={hostWaiting}
@@ -305,11 +285,19 @@ function SchedulesScreenBody({
   onTemplate: (template: ScheduleTemplate) => void;
   onEdit: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const statusOptions = useMemo<{ value: ScheduleBucket; label: string; testID: string }[]>(
+    () => [
+      { value: "runnable", label: t("schedules.active"), testID: "schedules-filter-active" },
+      { value: "ended", label: t("schedules.ended"), testID: "schedules-filter-ended" },
+    ],
+    [t],
+  );
   const bodyState = resolveSchedulesScreenBodyState({
     loadState: withoutWaiting(loadState, waitingKeys),
     showLoadError,
   });
-  const compact = useIsCompactFormFactor();
   const [viewMode, setViewMode] = useState<ScheduleViewMode>("table");
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -339,9 +327,9 @@ function SchedulesScreenBody({
   } else if (bodyState.kind === "load-error") {
     content = (
       <View style={styles.centered}>
-        <Text style={styles.message}>Unable to load schedules</Text>
+        <Text style={styles.message}>{t("schedules.loadFailed")}</Text>
         <Button variant="ghost" onPress={onRetry} testID="schedules-retry">
-          Try again
+          {t("schedules.retry")}
         </Button>
       </View>
     );
@@ -350,6 +338,7 @@ function SchedulesScreenBody({
       <View style={styles.centered}>
         <SchedulesEmptyState
           testID="schedules-empty"
+          onCreate={onCreate}
           title={
             hostWarnings.length > 0 ? "No tasks available from connected computers" : undefined
           }
@@ -366,49 +355,15 @@ function SchedulesScreenBody({
         query={query}
         statusFilter={statusFilter}
         viewMode={viewMode}
+        onCreate={onCreate}
         onEdit={onEdit}
       />
     );
   }
 
-  const createAction = useMemo(
-    () => (
-      <Button variant="default" leftIcon={Plus} onPress={onCreate} size="md" testID="schedules-new">
-        New task
-      </Button>
-    ),
-    [onCreate],
-  );
   return (
     <View style={styles.body}>
-      <DestinationHeader
-        title="Scheduled Tasks"
-        subtitle="Manage recurring tasks for your projects"
-        actions={createAction}
-      />
-      <View style={styles.toolbar}>
-        <Button
-          variant="ghost"
-          size="sm"
-          leftIcon={Search}
-          accessibilityLabel={searchOpen ? "Hide task search" : "Search tasks"}
-          accessibilityState={searchAccessibility}
-          onPress={toggleSearch}
-          testID="schedules-search-toggle"
-        />
-      </View>
-      {searchOpen ? (
-        <FormTextInput
-          initialValue={search}
-          onChangeText={setSearch}
-          size={compact ? "md" : "sm"}
-          placeholder="Search tasks, projects, or computers"
-          accessibilityLabel="Search scheduled tasks"
-          testID="schedules-search"
-          autoFocus
-        />
-      ) : null}
-      {bodyState.kind === "content" ? (
+      <View style={styles.filterRow}>
         <View style={styles.filterRowControls}>
           {showHostFilter ? (
             <HostFilter
@@ -427,10 +382,35 @@ function SchedulesScreenBody({
           <SegmentedControl
             value={statusFilter}
             onValueChange={onStatusFilterChange}
-            options={STATUS_FILTER_OPTIONS}
+            options={statusOptions}
             testID="schedules-status-filter"
           />
         </View>
+        <View style={styles.filterRowActions}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={Search}
+            accessibilityLabel={searchOpen ? "Hide task search" : "Search tasks"}
+            accessibilityState={searchAccessibility}
+            onPress={toggleSearch}
+            testID="schedules-search-toggle"
+          />
+          <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-new">
+            {t("schedules.new")}
+          </Button>
+        </View>
+      </View>
+      {searchOpen ? (
+        <FormTextInput
+          initialValue={search}
+          onChangeText={setSearch}
+          size={isCompact ? "md" : "sm"}
+          placeholder="Search tasks, projects, or computers"
+          accessibilityLabel="Search scheduled tasks"
+          testID="schedules-search"
+          autoFocus
+        />
       ) : null}
       <ScrollView
         style={styles.scroll}
@@ -463,12 +443,14 @@ function SchedulesFilteredList({
   query,
   statusFilter,
   viewMode,
+  onCreate,
   onEdit,
 }: {
   rows: ScheduleRowView[];
   query: string;
   statusFilter: ScheduleBucket;
   viewMode: ScheduleViewMode;
+  onCreate: () => void;
   onEdit: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
   if (rows.length > 0 && viewMode === "calendar") {
@@ -487,6 +469,7 @@ function SchedulesFilteredList({
     <View style={styles.filterEmpty}>
       <SchedulesEmptyState
         testID="schedules-empty"
+        onCreate={onCreate}
         title="No active tasks in this view"
         description="Choose another filter or create a task"
       />
@@ -495,31 +478,38 @@ function SchedulesFilteredList({
 }
 
 function SchedulesEmptyState({
+  onCreate,
   testID,
-  title = "No scheduled tasks yet",
-  description = "Create a task or choose a template below",
+  title,
+  description,
 }: {
+  onCreate: () => void;
   testID?: string;
   title?: string;
   description?: string;
 }): ReactElement {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyState} testID={testID}>
       <CalendarClock size={styles.emptyIcon.width} color={styles.emptyIcon.color} />
       <View style={styles.emptyTextStack}>
-        <Text style={styles.emptyTitle}>{title}</Text>
-        <Text style={styles.emptyDescription}>{description}</Text>
+        <Text style={styles.emptyTitle}>{title ?? t("schedules.empty")}</Text>
+        <Text style={styles.emptyDescription}>{description ?? t("schedules.emptyHint")}</Text>
       </View>
+      <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-empty-new">
+        {t("schedules.new")}
+      </Button>
     </View>
   );
 }
 
 function SchedulesEndedEmptyState(): ReactElement {
+  const { t } = useTranslation();
   return (
     <View style={styles.filterEmpty}>
       <View style={styles.endedEmptyState}>
         <CalendarClock size={styles.emptyIcon.width} color={styles.emptyIcon.color} />
-        <Text style={styles.emptyTitle}>No ended schedules</Text>
+        <Text style={styles.emptyTitle}>{t("schedules.noEnded")}</Text>
       </View>
     </View>
   );
@@ -530,11 +520,12 @@ function ScheduleHostWarningsBanner({
 }: {
   warnings: ScheduleHostWarning[];
 }): ReactElement {
+  const { t } = useTranslation();
   return (
     <View style={styles.errorsBanner} testID="schedules-host-errors">
       {warnings.map((warning) => (
         <Text key={warning.serverId} style={styles.errorsBannerText}>
-          {`${warning.serverName}: ${warning.reason === "connecting" ? "Still connecting" : "Could not load schedules"}`}
+          {`${warning.serverName}: ${warning.reason === "connecting" ? t("schedules.connecting") : t("schedules.hostLoadFailed")}`}
         </Text>
       ))}
     </View>
@@ -556,19 +547,24 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: { xs: 0, md: theme.spacing[4] },
     gap: theme.spacing[3],
   },
-  toolbar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    flexWrap: "wrap",
-    gap: theme.spacing[3],
-    paddingTop: theme.spacing[3],
-  },
   centered: {
     justifyContent: "center",
     alignItems: "center",
     gap: theme.spacing[6],
     paddingVertical: theme.spacing[8],
+  },
+  filterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: theme.spacing[3],
+    paddingTop: theme.spacing[3],
+  },
+  filterRowActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
   },
   filterRowControls: {
     flexDirection: "row",

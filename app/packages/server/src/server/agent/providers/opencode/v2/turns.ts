@@ -56,6 +56,7 @@ type TurnResolution =
 
 interface TurnFailure {
   error: string;
+  code?: string;
   limit?: ProviderLimitSignal;
 }
 
@@ -81,9 +82,15 @@ function isTurnFinalized(info: SessionInfo, turn: Turn): boolean {
 function readFailure(value: unknown, at?: number): TurnFailure | undefined {
   if (!value || typeof value !== "object") return undefined;
   const message: unknown = Reflect.get(value, "message");
-  if (typeof message !== "string" || message.length === 0) return undefined;
+  if (typeof message !== "string" || !message) return undefined;
+  const status: unknown = Reflect.get(value, "status");
+  const type: unknown = Reflect.get(value, "type");
+  let code: string | undefined;
+  if (typeof status === "number" && Number.isInteger(status) && status >= 400 && status <= 599)
+    code = String(status);
+  else if (typeof type === "string" && type) code = type;
   const limit = readOpenCodeSessionLimitSignal(value, at);
-  return { error: message, ...(limit ? { limit } : {}) };
+  return { error: message, ...(code ? { code } : {}), ...(limit ? { limit } : {}) };
 }
 
 /**
@@ -164,7 +171,7 @@ interface TurnOptions {
   signal: AbortSignal;
   logger?: Logger;
   sessionIdleTime(): number | undefined;
-  updateInfo?(info: SessionInfo): void;
+  refreshInfo(isCurrent: () => boolean): Promise<SessionInfo>;
   emit(event: AgentStreamEvent): void;
   reconcile(): Promise<TurnSnapshot>;
   scheduleReconcile(): void;
@@ -270,12 +277,9 @@ export class SessionTurns {
       // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Amble
       // was idle cannot falsely satisfy `time.idle > baselineIdleTime` on OpenCode < 2.2.2.
       try {
-        const info = await this.options
-          .client()
-          .session.get({ sessionID: this.options.id }, { signal: this.options.signal });
+        const info = await this.options.refreshInfo(() => this.turn === turn);
         if (this.turn !== turn) return;
         turn.baselineIdleTime = info.time.idle;
-        this.options.updateInfo?.(info);
       } catch {
         // Keep the cached baselineIdleTime if the pre-dispatch read fails transiently.
       }
@@ -358,10 +362,11 @@ export class SessionTurns {
     const execution = this.execution;
     if (!execution) return null;
     if (execution.type === "session.execution.succeeded") return { outcome: "succeeded" };
-    if (execution.type === "session.execution.failed") {
-      const failure = readFailure(execution.data.error);
-      return { outcome: "failed", error: execution.data.error.message, ...failure };
-    }
+    if (execution.type === "session.execution.failed")
+      return {
+        outcome: "failed",
+        ...(readFailure(execution.data.error) ?? { error: execution.data.error.message }),
+      };
     if (
       execution.type === "session.execution.interrupted" &&
       (execution.data.reason !== "shutdown" || turn.requestDenied || turn.interruptRequested)
@@ -384,14 +389,11 @@ export class SessionTurns {
   ): Promise<TurnResolution | "stale" | null> {
     // OpenCode disables durable event log persistence by default, so recover missed terminal
     // SSE events from the persisted SessionInfo projection instead of session.log.
-    const info = await this.options
-      .client()
-      .session.get({ sessionID: this.options.id }, { signal: this.options.signal });
+    const info = await this.options.refreshInfo(() => revision === this.revision);
     if (revision !== this.revision) {
       this.logReconcileReturn("revision_changed_after_session_get", turn);
       return "stale";
     }
-    this.options.updateInfo?.(info);
     if (!isTurnFinalized(info, turn)) {
       if (turn.requestDenied || turn.interruptRequested) return { outcome: "interrupted" };
       this.logReconcileReturn("turn_not_finalized", turn, {
@@ -444,6 +446,7 @@ export class SessionTurns {
         provider: "opencode",
         turnId: turn.id,
         error: resolution.error,
+        ...(resolution.code ? { code: resolution.code } : {}),
         ...(resolution.limit ? { limit: resolution.limit } : {}),
       });
     }

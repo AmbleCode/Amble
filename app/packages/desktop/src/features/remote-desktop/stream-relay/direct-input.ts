@@ -1,4 +1,8 @@
-import { DIRECT_INPUT_LEASE_MS, type StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import {
+  DIRECT_INPUT_LEASE_MS,
+  POINTER_RELATIVE_MAX_DELTA,
+  type StreamInputEvent,
+} from "@getpaseo/protocol/remote-desktop";
 
 /**
  * Authority gate for input that arrives over the media peer (ADR-0336).
@@ -27,6 +31,8 @@ export interface DirectInputLease {
 export interface DirectInputGate {
   lease(lease: DirectInputLease): void;
   input(event: StreamInputEvent): void;
+  /** True while the daemon's latest confirmation still holds. Elevated frames need it too. */
+  leased(): boolean;
   dispose(): void;
 }
 
@@ -38,9 +44,34 @@ export interface DirectInputGateOptions {
   nowMs?: () => number;
 }
 
-/** A pointer move is replaceable by a later one; presses and keys are not. */
-function isMove(event: StreamInputEvent): boolean {
-  return event.kind === "pointer" && event.down === undefined;
+function clampDelta(value: number): number {
+  return Math.max(-POINTER_RELATIVE_MAX_DELTA, Math.min(POINTER_RELATIVE_MAX_DELTA, value));
+}
+
+/**
+ * One waiting event standing for two, or null when both must stay. An absolute pointer move is
+ * replaceable by a later one. Relative motion adds up, so waiting loses no distance. A pen sample
+ * or touch move replaces an earlier sample of the same kind, phase and contact. Presses, lifts and
+ * keys are never merged.
+ */
+function merge(last: StreamInputEvent, event: StreamInputEvent): StreamInputEvent | null {
+  if (last.kind === "pointer" && event.kind === "pointer")
+    return last.down === undefined && event.down === undefined ? event : null;
+  if (last.kind === "pointer-relative" && event.kind === "pointer-relative")
+    return last.down === undefined && event.down === undefined
+      ? {
+          kind: "pointer-relative",
+          dx: clampDelta(last.dx + event.dx),
+          dy: clampDelta(last.dy + event.dy),
+        }
+      : null;
+  if (last.kind === "pen" && event.kind === "pen")
+    return last.phase === event.phase && (event.phase === "hover" || event.phase === "move")
+      ? event
+      : null;
+  if (last.kind === "touch" && event.kind === "touch")
+    return last.phase === "move" && event.phase === "move" && last.id === event.id ? event : null;
+  return null;
 }
 
 export function createDirectInputGate(options: DirectInputGateOptions): DirectInputGate {
@@ -55,8 +86,9 @@ export function createDirectInputGate(options: DirectInputGateOptions): DirectIn
   };
   const hold = (event: StreamInputEvent, at: number) => {
     const last = waiting.at(-1);
-    if (last && isMove(event) && isMove(last.event)) {
-      last.event = event;
+    const merged = last ? merge(last.event, event) : null;
+    if (last && merged) {
+      last.event = merged;
       return;
     }
     if (waiting.length >= MAX_WAITING_EVENTS) {
@@ -97,6 +129,7 @@ export function createDirectInputGate(options: DirectInputGateOptions): DirectIn
       }
       hold(event, at);
     },
+    leased: () => !disposed && now() < expiresAt,
     dispose: () => {
       disposed = true;
       waiting = [];

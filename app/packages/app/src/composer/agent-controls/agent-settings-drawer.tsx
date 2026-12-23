@@ -15,10 +15,12 @@ import type { ModelPickerActions } from "@/components/model-browser-panes";
 import {
   CollapsibleProfilesCard,
   getSheetSearchFooterStyle,
+  handleMobileModelPageKeyDown,
   MobileModelPageView,
   SheetSearchDock,
   useMobileModelPage,
 } from "@/components/mobile-model-page";
+import { MOBILE_MODEL_PAGE_KEYBOARD_KEYS } from "@/components/mobile-model-page-view";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { MODEL_BROWSER_KEYBOARD_KEYS } from "@/components/model-browser-view";
 import {
@@ -30,6 +32,7 @@ import {
 import type { ContextBridge } from "@/components/ui/isolated-bottom-sheet-modal";
 import type { KeyboardInputEvent } from "@/keyboard";
 import { ICON_SIZE } from "@/styles/theme";
+import { KeyboardToggleClose } from "@/hooks/use-keyboard-toggle";
 import { AGENT_SHEET_HOME, resolveAgentSheetEscape, type AgentSheetPage } from "./model-sheet-flow";
 import {
   AgentSheetHome,
@@ -42,10 +45,13 @@ import {
 const SNAP_POINTS = ["80%", "90%"];
 const ESCAPE_KEYS = ["Escape"] as const;
 const PAGE_KEYS = ["Escape", ...MODEL_BROWSER_KEYBOARD_KEYS] as const;
+const MODEL_PAGE_KEYS = ["Escape", ...MOBILE_MODEL_PAGE_KEYBOARD_KEYS] as const;
 
 export interface AgentSettingsDrawerProps {
   visible: boolean;
   onClose: () => void;
+  /** The keyboard action that opened the drawer; it closes it too. */
+  toggleActionId?: string;
   contextBridge: ContextBridge | null;
   /** The browser behind the Model page, with the chat's switching controls. */
   source: ModelPickerSource;
@@ -68,13 +74,14 @@ export interface AgentSettingsDrawerProps {
 }
 
 /**
- * The compact agent settings: one drawer whose page changes in place. Home lays out every control;
- * Model (which also holds Profiles) and a long select each take the drawer over with a way back
- * to Home.
+ * Folded agent settings: one drawer whose page changes in place, rendered as a bottom sheet on
+ * compact viewports and a centered card on wide ones. Home lays out every control; Model (which
+ * also holds Profiles) and a long select each take the drawer over with a way back to Home.
  */
 export function AgentSettingsDrawer({
   visible,
   onClose,
+  toggleActionId,
   contextBridge,
   source,
   selectedModel,
@@ -177,30 +184,6 @@ export function AgentSettingsDrawer({
     setPageSearchKey((key) => key + 1);
   }, []);
 
-  const openPageId = page.kind === "model" ? compact.entryId : null;
-  const { handleKey } = pages;
-  const keyboard = useMemo<SheetKeyboard>(
-    () => ({
-      keys: openPageId ? PAGE_KEYS : ESCAPE_KEYS,
-      onKeyDown: (event: KeyboardInputEvent) => {
-        if (openPageId) {
-          if (event.key !== "Escape") return handleKey(event);
-          goHome();
-          return true;
-        }
-        if (event.key !== "Escape") return false;
-        const query = page.kind === "model" ? modelPage.query : pageQuery;
-        const step = resolveAgentSheetEscape({ page, query });
-        if (step === "close") return false;
-        if (step === "home") goHome();
-        else if (page.kind === "model") modelPage.clearQuery();
-        else clearPageQuery();
-        return true;
-      },
-    }),
-    [clearPageQuery, goHome, handleKey, modelPage, openPageId, page, pageQuery],
-  );
-
   const handlePickModel = useCallback(
     (provider: string, modelId: string) => {
       onSelect(provider, modelId);
@@ -266,6 +249,35 @@ export function AgentSettingsDrawer({
     ],
   );
 
+  const openPageId = page.kind === "model" ? compact.entryId : null;
+  const { handleKey } = pages;
+  const keyboard = useMemo<SheetKeyboard>(() => {
+    let keys: SheetKeyboard["keys"] = ESCAPE_KEYS;
+    if (openPageId) keys = PAGE_KEYS;
+    else if (page.kind === "model") keys = MODEL_PAGE_KEYS;
+    return {
+      keys,
+      onKeyDown: (event: KeyboardInputEvent) => {
+        if (openPageId) {
+          if (event.key !== "Escape") return handleKey(event);
+          goHome();
+          return true;
+        }
+        if (event.key !== "Escape") {
+          return page.kind === "model"
+            ? handleMobileModelPageKeyDown(modelPage, event, pickerActions)
+            : false;
+        }
+        const query = page.kind === "model" ? modelPage.query : pageQuery;
+        const step = resolveAgentSheetEscape({ page, query });
+        if (step === "close") return false;
+        if (step === "home") goHome();
+        else if (page.kind === "model") modelPage.clearQuery();
+        else clearPageQuery();
+        return true;
+      },
+    };
+  }, [clearPageQuery, goHome, handleKey, modelPage, openPageId, page, pageQuery, pickerActions]);
   const pageHeader = openPageId ? pages.header(openPageId, compact.close ?? goHome) : null;
   const header = useMemo<SheetHeader>(() => {
     const back = { onPress: goHome };
@@ -411,6 +423,7 @@ export function AgentSettingsDrawer({
       visible={visible}
       onClose={close}
       snapPoints={SNAP_POINTS}
+      desktopHeight="80%"
       scrollable={false}
       footer={footer}
       footerContainerStyle={getSheetSearchFooterStyle()}
@@ -419,6 +432,7 @@ export function AgentSettingsDrawer({
       contextBridge={contextBridge}
       testID="agent-controls-model-sheet"
     >
+      <KeyboardToggleClose actionId={toggleActionId} onClose={close} />
       {/* Keyed by page, so each page opens at its top. */}
       <View key={pageKey(page)} style={styles.page}>
         {body}

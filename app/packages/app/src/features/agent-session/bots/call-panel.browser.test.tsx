@@ -32,21 +32,6 @@ vi.mock("@/contexts/voice-context", () => ({
   useVoiceOptional: () => voiceState.value,
   useVoiceTelemetryOptional: () => ({ volume: 0.4, isSpeaking: true, segmentDuration: 1 }),
 }));
-vi.mock("lucide-react-native", async (original) => {
-  const icon = () =>
-    function Icon() {
-      return <svg width={16} height={16} />;
-    };
-  return {
-    ...(await original<Record<string, unknown>>()),
-    Mic: icon(),
-    MicOff: icon(),
-    Phone: icon(),
-    PhoneOff: icon(),
-    Volume2: icon(),
-    VolumeX: icon(),
-  };
-});
 
 import { BotsCallPanel } from "./call-panel";
 

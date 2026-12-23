@@ -15,7 +15,7 @@ export function trustedDirectoryCheckpoint(
 ): DirectoryCheckpoint | undefined {
   if (!cached.checkpoint) return undefined;
   for (const workspace of cached.workspaces.values()) {
-    if (!cached.projects.has(workspace.projectId)) return undefined;
+    if (workspace.projectId && !cached.projects.has(workspace.projectId)) return undefined;
   }
   return cached.checkpoint;
 }

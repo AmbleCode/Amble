@@ -20,7 +20,7 @@ import type { AgentProviderRuntime } from "../../../../server/agent/provider-run
 import type { ProviderSnapshotManager } from "../../../../server/agent/provider-snapshot-manager.js";
 import type { AgentHistoryCache } from "../../../agent-tools/agent-history-cache/index.js";
 import { readCachedAgentHistoryPage } from "../../../agent-tools/agent-history-cache/index.js";
-import type { FinishSubscriptions } from "../../../../server/agent/finish-subscriptions/index.js";
+import type { AgentSubscriptions } from "../../../../server/agent/agent-subscriptions/index.js";
 import {
   createHostCloudEntitlementGate,
   createSupabaseCloudEntitlementReader,
@@ -34,6 +34,7 @@ import {
   BotsRuntimeService,
   BotsUsageHold,
   createBotsScheduleAdmission,
+  createBotsSwitchedOffRead,
   usageHoldDescription,
   type BotsRuntimeActiveOperation,
 } from "../runtime/index.js";
@@ -53,6 +54,7 @@ import {
   FileBotsConnectorEventsStore,
   type ConnectorEventInput,
 } from "../connector-events/service.js";
+import { createConnectorEventJudge } from "../connector-events/judge.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -140,6 +142,7 @@ import {
 import { createChordsMemoryMount, createChordsMemoryReviewRpc } from "../memory-mount/index.js";
 import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory } from "../person-memory/index.js";
+import { fenceMemoryContext } from "../../../agent-tools/agent-memory/memory-fence.js";
 import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import {
@@ -228,6 +231,8 @@ export interface BotsCompositionInput {
   config: PaseoDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
+  /** Refuses new model work on a cloud computer that may not start any. */
+  assertNewWork(): void;
   orchestrationSkills: OrchestrationSkills;
   browserToolsPolicy: DaemonConfigBrowserToolsPolicy;
   browserToolsBroker: BrowserToolsBroker;
@@ -249,7 +254,7 @@ export interface BotsCompositionInput {
   agentManager: AgentManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
-  finishSubscriptions: FinishSubscriptions;
+  agentSubscriptions: AgentSubscriptions;
   /** Late-bound: the websocket server owns delivery and starts after this composition. */
   agentMessages: () => AgentMessageDelivery;
   /** Late-bound: bootstrap assigns the tier reader after this composition runs. */
@@ -297,6 +302,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config,
     logger,
     daemonConfigStore,
+    assertNewWork,
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -317,7 +323,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentManager,
     emitWorkspaceUpdatesExternal,
     scheduleService,
-    finishSubscriptions,
+    agentSubscriptions,
     agentMessages,
   } = input;
   let invalidateBotsBinding: (agentId: string) => Promise<void> = async () => {};
@@ -753,6 +759,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (result.disposition !== "turn_started" && result.disposition !== "steered")
           throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
       },
+      models: () => listBotsAutoReviewModels({ providers: providerSnapshotManager }),
+      judge: createConnectorEventJudge({
+        providers: providerSnapshotManager,
+        store: daemonConfigStore,
+        assertNewWork,
+        chat: (agentId) => {
+          const agent = agentManager.getAgent(agentId);
+          const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+          return agent && model ? { provider: agent.provider, model } : null;
+        },
+      }),
     },
   );
   botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
@@ -1125,11 +1142,27 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     // The same request rings a closed phone, when one registered a PushKit token.
     ...(input.ringPhone ? { ringPhone: input.ringPhone } : {}),
-    // The asking bot gets the target's result through the existing finish-subscription owner.
+    // The asking bot gets the target's result through the agent-subscription owner.
     // Peer mode keeps the notice informational and never tells the asker to approve the
     // target's permission request.
-    subscribeFinish: ({ callerAgentId, childAgentId }) =>
-      finishSubscriptions.register({ callerAgentId, childAgentId, peer: true }, true),
+    subscribeFinish: async ({ callerAgentId, childAgentId }) => {
+      await agentSubscriptions.subscribe({
+        subscriberAgentId: callerAgentId,
+        targetAgentId: childAgentId,
+        peer: true,
+        initiallyActive: true,
+        awaitingInitialRun: true,
+      });
+      return {
+        accept: () => {},
+        reject: async () => {
+          await agentSubscriptions.unsubscribe({
+            subscriberAgentId: callerAgentId,
+            targetAgentId: childAgentId,
+          });
+        },
+      };
+    },
     log: (entry, message) => logger.info(entry, message),
   });
   // COMPAT(botHandoffRecovery): Owner view and recovery of Bot-to-Bot handoffs. The ledger is
@@ -1286,6 +1319,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       usageHold: botsUsageHold,
     }),
   );
+  scheduleService.setBotsSwitchedOff(createBotsSwitchedOffRead(botsRuntime));
   scheduleService.setBotWakeObserver({
     failed: async (agentId, error) => {
       await botsUsageHold.observeFailure(agentId, [error]);
@@ -1397,6 +1431,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     // chordsOwnerApprovals is built below; the port is only called after startup.
     approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
     standing: botsComputerStanding,
+    // botsConnectionsHost is built below and owns the setting; only called after startup.
+    asksKind: (kind) => botsConnectionsHost.service.asksKind("owner", kind),
     reviewerAnswer: (decisionId, answer) => botsAutoReview.noteOwnerAnswer(decisionId, answer),
     protectedLoopbackPorts: listenPorts(config.listen),
     audit: async (event) => {
@@ -1918,7 +1954,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const chordsMemory = chordsMemoryBinding
     ? createChordsMemoryMount({
-        personFactsText: (authorize) => botsPersonMemory.snapshotText(authorize),
         resolveBot: chordsMemoryBinding.resolveBot,
         authorizeBot: chordsMemoryBinding.authorizeBot,
         memoryEnabled: chordsMemoryBinding.memoryEnabled,
@@ -2325,6 +2360,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       store: botsComputerPolicy.store,
       approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
       standing: botsComputerStanding,
+      askKinds: () => botsConnectionsHost.service.askKinds("owner"),
       audit: chordsHardening.audit,
       scope: (access, agentId) => botsComputerHost.rulesScope(access, agentId),
       diagnose: (refusal) => logger.warn(refusal, "Bots computer rules request refused"),
@@ -2455,5 +2491,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    /**
+     * For the owner's own Bot chats: shared facts, fenced as reference data, then the owner's
+     * instructions for every Bot, which are instructions and so not fenced.
+     */
+    ownerSharedPrompt: async () => {
+      const facts = await botsPersonMemory.snapshotText(async () => true);
+      const instructions = await botsPersonMemory.instructionsText(async () => true);
+      return [fenceMemoryContext(facts), instructions].filter(Boolean).join("\n\n");
+    },
   };
 }

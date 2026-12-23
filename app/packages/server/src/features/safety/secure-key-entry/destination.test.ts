@@ -1,19 +1,17 @@
 import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { gitWouldTrack, resolveDestination, writeValues, type Destination } from "./destination.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let base: string;
 let root: string;
@@ -21,18 +19,18 @@ let outside: string;
 const open = () => false;
 
 beforeEach(() => {
-  base = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-key-dest-")));
+  base = realpathSync(createTempDirSync("amble-key-dest-", { cleanup: "manual" }));
   root = path.join(base, "workspace");
   outside = path.join(base, "outside");
   mkdirSync(root);
   mkdirSync(outside);
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(base));
 
 // Junctions need no privilege on Windows; elsewhere the type is ignored.
 const linkFolder = (target: string, at: string) => symlinkSync(target, at, "junction");
 function canLinkFiles(): boolean {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-key-link-"));
+  const dir = createTempDirSync("amble-key-link-", { cleanup: "manual" });
   try {
     writeFileSync(path.join(dir, "a"), "");
     symlinkSync(path.join(dir, "a"), path.join(dir, "b"), "file");
@@ -40,7 +38,7 @@ function canLinkFiles(): boolean {
   } catch {
     return false;
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 }
 const fileLinks = canLinkFiles();

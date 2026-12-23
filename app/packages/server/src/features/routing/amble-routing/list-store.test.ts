@@ -1,14 +1,14 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { RoutingListError, RoutingListStore } from "./list-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "amble-routing-list-"));
+  home = createTempDirSync("amble-routing-list-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 const entries = [
   { id: "a", providerId: "cli-account-1", modelId: "gpt-5", label: "GPT" },

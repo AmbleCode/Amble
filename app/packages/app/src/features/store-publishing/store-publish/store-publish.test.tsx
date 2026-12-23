@@ -134,35 +134,6 @@ vi.mock("react-native-unistyles", () => ({
   withUnistyles: (Component: unknown) => Component,
   useUnistyles: () => ({ theme: mockTheme, rt: { breakpoint: "md" } }),
 }));
-vi.mock("lucide-react-native", () => {
-  const StubIcon = () => null;
-  return {
-    AlertTriangle: StubIcon,
-    ArrowLeft: StubIcon,
-    ArrowRight: StubIcon,
-    ArrowUpRight: StubIcon,
-    Check: StubIcon,
-    CheckCircle2: StubIcon,
-    ChevronDown: StubIcon,
-    ChevronRight: StubIcon,
-    CircleAlert: StubIcon,
-    CircleCheck: StubIcon,
-    CircleHelp: StubIcon,
-    CircleX: StubIcon,
-    ClipboardCheck: StubIcon,
-    ExternalLink: StubIcon,
-    FolderTree: StubIcon,
-    GitBranch: StubIcon,
-    Image: StubIcon,
-    Info: StubIcon,
-    Rocket: StubIcon,
-    Send: StubIcon,
-    ShieldCheck: StubIcon,
-    Tag: StubIcon,
-    Upload: StubIcon,
-    XCircle: StubIcon,
-  };
-});
 vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

@@ -1,14 +1,15 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createPiExtensionHost } from "../index.js";
 import { readSubagentFixture, verifySubagentFixture } from "../subagent-fixture-test.js";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { edxethPiSubagents } from "./index.js";
 import { streamPiHistory } from "../../history-mapper.js";
 import { ProviderSubagentStore } from "../../../../provider-subagents/store.js";
 import { AgentTimeline } from "../../../../timeline/index.js";
+import { createTempDir, removeTempDir } from "../../../../../../test-utils/temp-dir.js";
 
 const args = {
   agent: "scout",
@@ -152,7 +153,7 @@ describe("edxeth/pi-subagents adapter", () => {
   });
 
   test("a resume gets its own run and reads the retained child session", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-edxeth-resume-"));
+    const dir = await createTempDir("paseo-edxeth-resume-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     const host = createPiExtensionHost();
     try {
@@ -204,7 +205,7 @@ describe("edxeth/pi-subagents adapter", () => {
       ).toEqual([{ type: "upsert", id: "resume-1", status: "completed" }]);
     } finally {
       host.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 

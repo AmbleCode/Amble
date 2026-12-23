@@ -26,9 +26,6 @@ vi.mock("expo-router", () => ({
 vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
   useKeyboardShortcutOverrides: () => ({ overrides: {} }),
 }));
-vi.mock("@/keyboard/keyboard-action-dispatcher-context", () => ({
-  useKeyboardActionDispatcher: () => ({ dispatch: vi.fn(() => false) }),
-}));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
   getLastWorkspaceSelection: () => null,
   useActiveWorkspaceSelection: () => null,
@@ -40,9 +37,11 @@ function ShortcutSubscriber() {
   useKeyboardShortcuts({
     enabled: true,
     isMobile: false,
-    isWorkspaceFocusModeEnabled: false,
-    toggleAgentList: () => {},
-    exitFocusMode: () => {},
+    badgeModifierKey: null,
+    claimKeyDown: () => false,
+    keyUp: () => {},
+    blur: () => {},
+    handled: () => {},
   });
   return null;
 }
@@ -119,7 +118,6 @@ vi.mock("react-native-unistyles", async () => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 const testContainers = new Set<HTMLDivElement>();
 const testRoots = new Set<ReturnType<typeof createRoot>>();

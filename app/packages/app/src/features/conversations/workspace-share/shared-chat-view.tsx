@@ -11,7 +11,8 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import Animated from "react-native-reanimated";
-import { ArrowUp, Lock } from "lucide-react-native";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Lock from "lucide-react-native/icons/lock";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WORKSPACE_SHARE_MAX_PROMPT_CHARS } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
@@ -26,7 +27,8 @@ import { ToolCallSheetProvider } from "@/components/tool-call-sheet";
 import { Button } from "@/components/ui/button";
 import { TOOLBAR_CONTROL_HEIGHT, TOOLBAR_DISC_SIZE } from "@/components/ui/control-geometry";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import {
   COMPOSER_CORNER_RADIUS,
   COMPOSER_PADDING_BOTTOM,
@@ -86,7 +88,7 @@ function People({ state, onRename }: { state: GuestChatState; onRename: (name: s
   if (editing) {
     return (
       <View style={styles.people}>
-        <EditingTextInput
+        <FormTextInput
           initialValue={draft}
           onChangeText={setDraft}
           accessibilityLabel={t("sharedChat.yourName")}
@@ -240,7 +242,8 @@ function Composer({ shareId, state }: { shareId: string; state: GuestChatState }
         </Text>
       ) : null}
       <View style={styles.composer}>
-        <EditingTextInput
+        <FormTextInput
+          appearance="flush"
           ref={input}
           initialValue={draft}
           onChangeText={change}
@@ -347,7 +350,6 @@ export function SharedChatView({ shareId, state }: { shareId: string; state: Gue
       {compact ? (
         <CompactHeader
           navigation="menu"
-          standalone
           title={state.title}
           subtitle={subtitle}
           actions={leaveButton}
