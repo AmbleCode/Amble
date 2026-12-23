@@ -430,3 +430,42 @@ export function decideCarPlayStart(input: {
     };
   return { kind: "start", target: input.target };
 }
+
+export interface CarPlayInterruptionState {
+  interrupted: boolean;
+  error: { issue: CarPlaySetupIssue; message?: string } | null;
+}
+
+/**
+ * How the car follows an audio interruption (a phone call, Siri, another app's audio).
+ * `began` shows Error while a call is live; `ended` (the system said to resume) returns to the
+ * live voice state; `blocked` (it ended without a resume) leaves the call stopped, so the car
+ * keeps naming the cause and offers Listen instead of falling back to a silent Ready.
+ */
+export function applyCarPlayInterruption(
+  current: CarPlayInterruptionState,
+  phase: "began" | "ended" | "blocked",
+  callLive: boolean,
+): CarPlayInterruptionState {
+  switch (phase) {
+    case "began":
+      return callLive ? { ...current, interrupted: true } : current;
+    case "ended":
+      return { ...current, interrupted: false };
+    case "blocked":
+      return callLive
+        ? { interrupted: false, error: { issue: "audioInterrupted" } }
+        : { ...current, interrupted: false };
+  }
+}
+
+/**
+ * A call the car started ends when the car disconnects and the phone's screen is not up, so a
+ * call nobody can see or end is not left running. A call the phone started is never ended here.
+ */
+export function endsCallOnCarDisconnect(input: {
+  startedFromCar: boolean;
+  phoneInForeground: boolean | undefined;
+}): boolean {
+  return input.startedFromCar && input.phoneInForeground !== true;
+}

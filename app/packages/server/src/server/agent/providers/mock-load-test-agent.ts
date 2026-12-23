@@ -469,7 +469,9 @@ function promptToText(prompt: AgentPromptInput): string {
 function parseUserMessageDelayMs(prompt: AgentPromptInput): number {
   const match = /delay synthetic user message by (\d+)ms/i.exec(promptToText(prompt));
   const delayMs = Number(match?.[1] ?? 0);
-  return Number.isSafeInteger(delayMs) ? Math.min(delayMs, 2_000) : 0;
+  // Specs that need a long pre-acknowledgement window ask for it by name, so the cap must not
+  // quietly shorten it: a rewind spec asks for 12 s and needs all of it on a loaded runner.
+  return Number.isSafeInteger(delayMs) ? Math.min(delayMs, 15_000) : 0;
 }
 
 function shouldWithholdUserMessageUntilInterrupt(prompt: AgentPromptInput): boolean {
