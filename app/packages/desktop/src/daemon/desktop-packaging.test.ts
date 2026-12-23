@@ -240,8 +240,17 @@ describe("desktop packaging", () => {
     };
     const deps = pkg.dependencies ?? {};
 
-    for (const required of ["@getpaseo/cli", "@getpaseo/server"]) {
-      expect(deps[required], `${required} must be declared in dependencies`).toBe("*");
+    // The workspace packages ship at one pinned version, so the desktop depends on exactly that.
+    for (const [required, directory] of [
+      ["@getpaseo/cli", "cli"],
+      ["@getpaseo/server", "server"],
+    ] as const) {
+      const workspace = JSON.parse(
+        readFileSync(join(packageRoot, "..", directory, "package.json"), "utf8"),
+      ) as { version: string };
+      expect(deps[required], `${required} must be declared in dependencies`).toBe(
+        workspace.version,
+      );
     }
   });
 
@@ -659,18 +668,22 @@ it("installs the Linux helper as root-owned 4755 regardless of root's namespace 
 });
 
 it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @getpaseo/server", async () => {
-  const afterPack = requireFromTest("../../scripts/after-pack.js").default as (context: {
-    appOutDir: string;
-    electronPlatformName: string;
-    arch: number;
-  }) => Promise<void>;
+  // The whole after-pack hook also audits a complete packaged app, so this runs its pruning step.
+  const { pruneNativeModules } = requireFromTest("../../scripts/after-pack.js") as {
+    pruneNativeModules: (
+      appOutDir: string,
+      platform: string,
+      arch: string,
+      productFilename: string,
+    ) => void;
+  };
 
   const root = mkdtempSync(join(tmpdir(), "paseo-after-pack-claude-sdk-"));
   try {
     const appOutDir = join(root, "dist");
     const unpackedNodeModules = join(
       appOutDir,
-      "Paseo.app",
+      "Amble.app",
       "Contents",
       "Resources",
       "app.asar.unpacked",
@@ -711,7 +724,7 @@ it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @ge
       return { bundledDir, foreignRipgrepDir, keptRipgrep };
     });
 
-    await afterPack({ appOutDir, electronPlatformName: "darwin", arch: 3 });
+    pruneNativeModules(appOutDir, "darwin", "arm64", "Amble");
 
     for (const { bundledDir, foreignRipgrepDir, keptRipgrep } of fixtures) {
       expect(existsSync(bundledDir)).toBe(false);

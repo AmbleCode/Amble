@@ -553,6 +553,7 @@ exports.default = async function afterPack(context) {
   }
 };
 
+exports.pruneNativeModules = pruneNativeModules;
 exports.pruneOnnxRuntime = pruneOnnxRuntime;
 exports.verifyComputerUsePayload = verifyComputerUsePayload;
 exports.verifyEmbeddedMarketplaceConfig = verifyEmbeddedMarketplaceConfig;
