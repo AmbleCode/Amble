@@ -381,10 +381,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
 
   supportsLiveBitrate(sourceId: string): boolean {
     const target = this.options.resolveSource(sourceId);
-    return (
-      this.options.windows.liveBitrateUpdate === true &&
-      Boolean(target?.rawSourceId.startsWith("screen:") && !target.portalLeaseId)
-    );
+    if (this.options.windows.liveBitrateUpdate !== true || !target) return false;
+    // A consented portal screen reuses the same sender-ceiling path, but only while
+    // its lease is still the live one; a stale lease never changes a sender.
+    if (target.portalLeaseId !== undefined)
+      return this.options.authorizePortalLease?.(target.portalLeaseId) === true;
+    return target.rawSourceId.startsWith("screen:");
   }
 
   async start(input: StreamCaptureStart): Promise<StreamCaptureHandle> {
@@ -525,6 +527,11 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
     return {
       updateBitrate: async (maxBitrateKbps) => {
         if (ended || suspended) return { status: "denied", code: "STREAM_REVOKED" };
+        if (
+          target.portalLeaseId !== undefined &&
+          !this.options.authorizePortalLease?.(target.portalLeaseId)
+        )
+          return { status: "denied", code: "STREAM_REVOKED" };
         if (!this.supportsLiveBitrate(input.sourceId) || !captureWindow.updateBitrate)
           return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "unsupported" };
         const fresh = this.options.resolveSource(input.sourceId);

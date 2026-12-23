@@ -4017,6 +4017,8 @@ export class VoiceAssistantWebSocketServer {
         usageSources: true,
         // COMPAT(usageHistory): added in Amble 0.2.7; local transcript history tab.
         usageHistory: true,
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8; usage history names the agent.
+        usageHistoryAgents: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
         daemonToolsConfig: true,
         providerInstallation: true,

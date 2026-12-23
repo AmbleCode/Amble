@@ -87,6 +87,98 @@ describe("desktop stream host composition", () => {
       await host.close();
     }
   });
+  const portalScreen = {
+    descriptor: {
+      id: "portal-screen",
+      kind: "virtual" as const,
+      label: "Virtual Screen",
+      width: 1280,
+      height: 720,
+    },
+    target: { rawSourceId: "portal:lease-1", portalLeaseId: "lease-1" },
+  };
+
+  test("Linux offers a live bitrate change only when a portal pipeline can prove support", async () => {
+    const { registry } = rig();
+    registry.setDesktopScreens([portalScreen]);
+    // Pin the base capabilities so the result does not depend on the OS running the test.
+    const base = {
+      registry,
+      platform: "linux" as const,
+      isHostLocked: () => false,
+      capabilities: {
+        encoders: ["software" as const],
+        softwareFallback: true,
+        maxFrameRate: 120,
+        videoPreferences: ["detail" as const, "motion" as const],
+      },
+    };
+    const none = createDesktopStreamHost(base);
+    const withoutSeam = createDesktopStreamHost({
+      ...base,
+      portalPipeline: { start: vi.fn() },
+    });
+    const withPortal = createDesktopStreamHost({
+      ...base,
+      portalPipeline: { supportsLiveBitrate: () => true, start: vi.fn() },
+    });
+    try {
+      expect(none.engine.getCapabilities().liveBitrateUpdate).toBeUndefined();
+      expect(withoutSeam.engine.getCapabilities().liveBitrateUpdate).toBeUndefined();
+      expect(withPortal.engine.getCapabilities().liveBitrateUpdate).toBe(true);
+      // Nothing else changes: no native text, direct input or clipboard on Linux.
+      const capabilities = withPortal.engine.getCapabilities();
+      expect(capabilities.textInput).toBeUndefined();
+      expect(capabilities.directInput).toBeUndefined();
+      expect(capabilities.nativeClipboard).toBe(false);
+    } finally {
+      await Promise.all([none.close(), withoutSeam.close(), withPortal.close()]);
+    }
+  });
+
+  test("a portal screen routes live bitrate to the portal owner and rechecks it per change", async () => {
+    const { registry } = rig();
+    registry.setDesktopScreens([portalScreen]);
+    const updateBitrate = vi.fn(async (kbps: number | null) => ({
+      status: "applied" as const,
+      maxBitrateKbps: kbps,
+      effectiveMaxBitrateKbps: kbps ?? 50_000,
+    }));
+    const supports = vi.fn(() => true);
+    const host = createDesktopStreamHost({
+      registry,
+      platform: "linux",
+      isHostLocked: () => false,
+      portalPipeline: {
+        supportsLiveBitrate: supports,
+        start: async () => ({
+          applyInput: () => ({ status: "accepted" as const }),
+          signal: () => true,
+          stop: async () => undefined,
+          updateBitrate,
+        }),
+      },
+    });
+    try {
+      const opened = host.engine.openSession({
+        deviceId: "paired",
+        paired: true,
+        sourceId: "portal-screen",
+        grant: "view",
+      });
+      if (opened.status !== "opened") throw new Error("expected viewable portal screen");
+      await flush();
+      expect(opened.session.liveBitrateUpdate).toBe(true);
+      expect(supports).toHaveBeenCalledWith("portal-screen");
+      await expect(
+        host.engine.updateBitrate(opened.session.sessionId, 5000),
+      ).resolves.toMatchObject({ status: "applied" });
+      expect(updateBitrate).toHaveBeenCalledExactlyOnceWith(5000);
+    } finally {
+      await host.close();
+    }
+  });
+
   test("only supported OS adapters advertise optional committed text", async () => {
     const { registry } = rig();
     const host = createDesktopStreamHost({ registry });
