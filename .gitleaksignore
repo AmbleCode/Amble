@@ -47,3 +47,5 @@ b08a7b98f5381989a7a53627a4404de591de8854:app/packages/server/src/features/chat-a
 1fa0626daaa0bf1cc94d571562270edc31af3ed4:app/rust/relay/fixtures/vectors.json:generic-api-key:7
 b01e4a675af4702b4f8ccf91ccbf34beab320cab:app/packages/server/src/features/store-publishing/publish-setup/publish-setup.test.ts:generic-api-key:247
 d6bde54d4e8b28f2389f1d9c325a931ed48a93bf:app/rust/protocol/src/generated/table.rs:private-key:388
+# Reviewed false positive: a fake token returned by a mocked createMcpServerToken in a browser test (already replaced in the file). One fingerprint, no history rewrite.
+e146f0abb2b5daad7ed0d8540f6dd671832957c2:app/packages/app/src/mcp-server/mcp-server.browser.test.tsx:generic-api-key:65
