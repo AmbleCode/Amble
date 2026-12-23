@@ -95,10 +95,12 @@ export async function ensureExplorerSidebar(page: Page): Promise<Locator> {
   await expect(toggle).toBeVisible({ timeout: 30_000 });
   // Decide from the toggle, which reports the open state. The sidebar's own visibility lags it:
   // a compact layout draws its closed Explorer for a frame before hiding it.
-  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
-    await toggle.click();
-  }
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  // A press right after the render that made the toggle visible can reach its previous handler
+  // and be dropped, so press again while it still reports closed.
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   const explorer = explorerSidebar(page);
   await expect(explorer).toBeVisible({ timeout: 30_000 });
   return explorer;

@@ -144,6 +144,19 @@ import {
   applyDangerousCommandFloor,
   clampResponse,
 } from "../../features/safety/dangerous-commands/index.js";
+import {
+  annotateApprovalFacts,
+  AnsweredRequests,
+  changedApprovedTarget,
+  clampSharedChatResponse,
+  PERMISSION_ALREADY_ANSWERED,
+} from "../../features/safety/approval-card-facts/index.js";
+import {
+  applyToolApprovalRules,
+  clampToolRuleResponse,
+  recordExpiredPrompt,
+} from "../../features/safety/tool-approval-rules/index.js";
+import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
@@ -2603,8 +2616,10 @@ export class AgentManager {
     );
     const agent = this.agents.get(agentId);
     if (!agent || agent.pendingPermissions.size === 0) return;
-    for (const request of agent.pendingPermissions.values())
+    for (const request of agent.pendingPermissions.values()) {
       request.metadata = { ...request.metadata, workspaceShare: true };
+      annotateApprovalFacts(request, { home: resolveAmbleHome() });
+    }
     this.emitState(agent);
   }
 
@@ -9349,6 +9364,8 @@ export class AgentManager {
     });
   }
 
+  private readonly answeredPermissions = new AnsweredRequests();
+
   async respondToPermission(
     agentId: string,
     requestId: string,
@@ -9367,12 +9384,28 @@ export class AgentManager {
     if (agent.inFlightPermissionResponses.has(requestId)) {
       throw new Error("A response to this permission request is already being submitted");
     }
+    // An answer is used once: a second one to the same request is refused, never forwarded.
+    if (this.answeredPermissions.was(agentId, requestId)) {
+      throw new Error(
+        `${PERMISSION_ALREADY_ANSWERED}: This permission request was already answered. Ask the agent to make a new request.`,
+      );
+    }
     agent.inFlightPermissionResponses.add(requestId);
 
     try {
       const pendingRequest = agent.pendingPermissions.get(requestId);
-      const floored = pendingRequest ? clampResponse(pendingRequest, response) : response;
+      if (pendingRequest) {
+        const changed = changedApprovedTarget(pendingRequest, response);
+        if (changed) throw new Error(changed);
+      }
+      const floored = pendingRequest
+        ? clampSharedChatResponse(
+            pendingRequest,
+            clampToolRuleResponse(pendingRequest, clampResponse(pendingRequest, response)),
+          )
+        : response;
       const result = await agent.session.respondToPermission(requestId, floored);
+      this.answeredPermissions.mark(agentId, requestId);
       agent.pendingPermissions.delete(requestId);
 
       try {
@@ -10429,6 +10462,7 @@ export class AgentManager {
   async deleteAgentState(agentId: string): Promise<void> {
     this.ambleRouting?.chats.leave(agentId);
     finishMultitaskTeam(this, agentId);
+    this.answeredPermissions.forget(agentId);
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.disposeClosedOrArchivedAgent(agentId);
@@ -12513,6 +12547,7 @@ export class AgentManager {
       ))
     ) {
       const denyResponse = buildUnattendedHubPermissionDenyResponse();
+      recordExpiredPrompt(agent.id, event.request);
       try {
         await this.respondToPermission(agent.id, event.request.id, denyResponse);
         flags.shouldDispatchEvent = false;
@@ -12568,6 +12603,12 @@ export class AgentManager {
       }
     }
 
+    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
+
     if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
       void this.answerCloudBotPermission(agent, event.request);
       return;
@@ -12575,11 +12616,46 @@ export class AgentManager {
     this.showPendingPermission(agent, event.request);
   }
 
+  /**
+   * The owner's per-tool rules (ADR-0452). A deny rule or an unreadable rules file answers deny, an
+   * allow rule answers allow (never in a shared chat or a Cloud Bot run, and never for a command
+   * the dangerous-command floor flagged), and an ask rule annotates the request in place so the
+   * person sees it and cannot remember the answer. Returns true when the request was answered.
+   */
+  private async answerFromToolApprovalRules(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    const decision = applyToolApprovalRules(request, {
+      home: resolveAmbleHome(),
+      mayAutoAllow: !this.workspaceShare?.isShared(agent.id) && !this.cloudBotPermissionPolicy,
+    });
+    if (decision.kind !== "respond") return false;
+    try {
+      await this.respondToPermission(agent.id, request.id, decision.response);
+      this.logger.info(
+        { agentId: agent.id, requestId: request.id, name: request.name, verdict: decision.verdict },
+        "Answered a permission request from the owner's approval rules",
+      );
+      return true;
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId: agent.id, requestId: request.id, verdict: decision.verdict },
+        "Failed to answer a permission request from the owner's approval rules",
+      );
+      // The request is shown instead: the person can still answer it, and a deny that could not be
+      // delivered is not turned into an allow by anything here.
+      return this.agents.get(agent.id) !== agent;
+    }
+  }
+
   private showPendingPermission(agent: ActiveManagedAgent, request: AgentPermissionRequest): void {
     const hadPendingPermissions = agent.pendingPermissions.size > 0;
     // Tells the Owner's apps not to let an agent on another computer answer this one.
     if (this.workspaceShare?.isShared(agent.id))
       request.metadata = { ...request.metadata, workspaceShare: true };
+    // What the card says: where it runs, who it sends to, who can answer (ADR-0452).
+    annotateApprovalFacts(request, { home: resolveAmbleHome() });
     agent.pendingPermissions.set(request.id, request);
     this.refreshSessionPersistence(agent);
     if (!hadPendingPermissions && raisesAttention(agent)) {
@@ -12610,6 +12686,7 @@ export class AgentManager {
       return;
     }
     const message = `Cloud run refused a native permission request: ${request.name}. The run did not wait for an answer.`;
+    recordExpiredPrompt(agent.id, request);
     try {
       await this.respondToPermission(agent.id, request.id, {
         behavior: "deny",
@@ -12655,9 +12732,11 @@ export class AgentManager {
     options: { fromHistory?: boolean } | undefined,
     message: string,
   ): void {
-    for (const [requestId] of agent.pendingPermissions) {
+    for (const [requestId, request] of agent.pendingPermissions) {
       agent.pendingPermissions.delete(requestId);
       if (!options?.fromHistory) {
+        // The prompt ended unanswered; its card may stay on screen long enough to save a rule.
+        recordExpiredPrompt(agent.id, request);
         this.dispatchStream(agent.id, {
           type: "permission_resolved",
           provider,

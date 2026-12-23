@@ -1433,6 +1433,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/open.ts`
 - `packages/cli/src/commands/permit/allow.ts`
 - `packages/cli/src/commands/permit/deny.ts`
+- `packages/cli/src/commands/permit/index.ts`
 - `packages/cli/src/commands/permit/permit-response.test.ts`
 - `packages/cli/src/commands/plugin/index.test.ts`
 - `packages/cli/src/commands/plugin/index.ts`
@@ -1441,6 +1442,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/project/create.ts`
 - `packages/cli/src/commands/project/project.test.ts`
 - `packages/cli/src/commands/project/rename.ts`
+- `packages/cli/src/commands/provider/index.ts`
 - `packages/cli/src/commands/schedule/index.ts`
 - `packages/cli/src/commands/schedule/inspect.ts`
 - `packages/cli/src/commands/schedule/logs.ts`

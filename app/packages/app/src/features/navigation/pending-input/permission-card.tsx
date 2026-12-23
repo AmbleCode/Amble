@@ -14,6 +14,7 @@ import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { QuestionFormCard } from "@/components/question-form-card";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { useApprovalArmed, type ApprovalPlace } from "@/features/safety/approval-arrival";
+import { ApprovalFactsBlock } from "@/features/safety/approval-facts";
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
@@ -549,6 +550,8 @@ function PermissionRequestCardContent(props: PermissionRequestCardProps) {
       <Text style={permissionStyles.title}>{title}</Text>
 
       {description ? <Text style={permissionStyles.description}>{description}</Text> : null}
+
+      <ApprovalFactsBlock metadata={request.metadata} />
 
       {planMarkdown ? (
         <PlanCard

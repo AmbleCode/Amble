@@ -323,7 +323,10 @@ import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
 import { createChangeRequestWatches } from "./agent/change-request-watches/index.js";
 import { createIdleRuntimeCleanup } from "./agent/idle-runtime-cleanup/index.js";
 import {
+  buildCheckReceipts,
   createFinishSubscriptions,
+  currentTurnStart,
+  markSharedWorkspace,
   createFinishObservation,
   createJsonFinishSubscriptionStore,
 } from "./agent/finish-subscriptions/index.js";
@@ -3123,6 +3126,26 @@ async function assemblePaseoDaemon({
     serverId,
     logger,
     replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
+    checkReceipts: async (agentId) => {
+      const child = agentManager.getAgent(agentId);
+      if (!child) return null;
+      const rows = await agentManager.getTimeline(agentId);
+      const receipts = buildCheckReceipts(rows, currentTurnStart(rows));
+      if (!receipts) return null;
+      // Two children of one parent in one workspace: no check judged the files as both left them.
+      const parentId = getParentAgentIdFromLabels(child.labels);
+      const shared =
+        parentId !== null &&
+        agentManager
+          .listAgents()
+          .some(
+            (other) =>
+              other.id !== agentId &&
+              other.cwd === child.cwd &&
+              getParentAgentIdFromLabels(other.labels) === parentId,
+          );
+      return shared ? markSharedWorkspace(receipts) : receipts;
+    },
     messages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
       return wsServer.agentMessages;
