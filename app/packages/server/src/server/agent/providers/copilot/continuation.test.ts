@@ -286,6 +286,7 @@ test("checked resume retains origin identity across account switch and denies un
     handle,
     undefined,
     expect.objectContaining({ env: expect.objectContaining({ COPILOT_HOME: f.home }) }),
+    undefined,
   );
   expect(session.describePersistence()?.metadata?.copilotHomeKey).toBe(copilotHomeKey(f.home));
   resume.mockClear();
@@ -327,7 +328,7 @@ test("ordinary legacy startup and archived reopen retain same-home ACP resume wi
     };
     const context = { env: { RETAINED_SETTING: "fixture" } };
     const reopened = await client.resumeSession(legacy, { cwd: f.cwd }, context);
-    expect(resume).toHaveBeenLastCalledWith(legacy, { cwd: f.cwd }, context);
+    expect(resume).toHaveBeenLastCalledWith(legacy, { cwd: f.cwd }, context, undefined);
     expect(reopened.describePersistence()?.metadata?.copilotHomeKey).toBe(copilotHomeKey(f.home));
   }
   expect(resolver).not.toHaveBeenCalled();

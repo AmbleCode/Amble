@@ -95,6 +95,7 @@ import { CursorACPAgentClient } from "./providers/cursor-acp-agent.js";
 import { fileURLToPath } from "node:url";
 import { V2Harness } from "./providers/opencode/test-utils/v2-harness.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
+import { HostImageValidator } from "../../features/file-previews/image-input/index.js";
 
 const DESKTOP_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("desktop-client");
 const MOBILE_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("mobile-client");
@@ -6011,7 +6012,8 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
   expect(client.resumeOverrides[0]?.mcpServers).toEqual({
     amble: {
       type: "http",
-      url: `http://127.0.0.1:6768/_internal/mcp/agents?callerAgentId=${snapshot.id}`,
+      url: "http://127.0.0.1:6768/_internal/mcp/agents",
+      headers: { Authorization: expect.stringMatching(/^Bearer \S+$/) },
     },
     paseo: {
       type: "http",
@@ -7156,6 +7158,8 @@ test.each([
                 reasoningEffort: "medium",
               }),
               "thread/read": () => ({ thread: { id, turns } }),
+              // The reload checks that the thread has no goal still running.
+              "thread/goal/get": () => ({ goal: null }),
             });
             onTestFinished(() => server.assertNoErrors());
             return server.child;
@@ -20198,6 +20202,7 @@ describe("tool policy", () => {
       const manager = new AgentManager({
         clients: { [provider]: new TestAgentClient(provider) },
         providerDefinitions: { [provider]: definition },
+        mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
         logger,
       });
       const toolPolicy = {
@@ -20754,6 +20759,7 @@ test("a provider question raised during a conversation rewind reaches the agent 
 
 test("bundled user messages keep distinct row messageIds while preserving outer providerMessageId for rewind", async () => {
   const workdir = createTempDirSync("agent-bundled-rewind-", { cleanup: "manual" });
+  initRewindRepo(workdir);
   const rewindMessageIds: string[] = [];
   class BundledRewindSession extends SteeringTestSession {
     override readonly capabilities = {
@@ -20968,6 +20974,8 @@ test("streamAgent broadcasts canonical user_message before turn_started and isol
     clients: { codex: client },
     registry: storage,
     logger: testLogger,
+    // The host image checker is a native helper; this test is about which row shows which image.
+    imageValidator: new HostImageValidator({ validate: async () => {} }),
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
@@ -20988,10 +20996,22 @@ test("streamAgent broadcasts canonical user_message before turn_started and isol
   );
 
   try {
+    // A row shows the bytes of the images inlined in the prompt, matched to its uploads by index.
+    const inlineImage = {
+      type: "image" as const,
+      mimeType: "image/png",
+      data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+    };
     const batchedPrompt = [
-      formatAgentMessage({ id: "msg-1", source: null, text: "With image" }),
-      formatAgentMessage({ id: "msg-2", source: null, text: "Text only" }),
-    ].join("\n\n");
+      {
+        type: "text" as const,
+        text: [
+          formatAgentMessage({ id: "msg-1", source: null, text: "With image" }),
+          formatAgentMessage({ id: "msg-2", source: null, text: "Text only" }),
+        ].join("\n\n"),
+      },
+      inlineImage,
+    ];
     const img = {
       id: "img-1",
       fileName: "shot.png",
@@ -21042,9 +21062,15 @@ test("streamAgent broadcasts canonical user_message before turn_started and isol
       throw new Error("provider refused batch");
     };
     const rejectedPrompt = [
-      formatAgentMessage({ id: "rej-1", source: null, text: "Rejected with image" }),
-      formatAgentMessage({ id: "rej-2", source: null, text: "Rejected text only" }),
-    ].join("\n\n");
+      {
+        type: "text" as const,
+        text: [
+          formatAgentMessage({ id: "rej-1", source: null, text: "Rejected with image" }),
+          formatAgentMessage({ id: "rej-2", source: null, text: "Rejected text only" }),
+        ].join("\n\n"),
+      },
+      inlineImage,
+    ];
     const rejectedStream = manager.streamAgent(agent.id, rejectedPrompt, {
       clientMessageId: "rej-1",
       uploadedImages: [img],
