@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -26,6 +24,7 @@ import { createPaseoToolCatalog } from "../../../server/agent/tools/paseo-tools.
 import type { ToolHosts } from "../../../server/agent/host-operations/index.js";
 import type { ScheduleService } from "../../../server/schedule/service.js";
 import { CROSS_HOST_CHILD_LABEL_PREFIX } from "../../cross-host/cross-host-agent-bridge/composition.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const HERE = "srv_here";
 const MAC = "srv_mac";
@@ -164,7 +163,7 @@ afterEach(async () => {
 
 async function createHarness() {
   const logger = createTestLogger();
-  const workdir = await mkdtemp(join(tmpdir(), "agent-protections-gate-"));
+  const workdir = await createTempDir("agent-protections-gate-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
   const clients = { claude: new Client("claude"), pi: new Client("pi") };
   const agentManager = new AgentManager({
@@ -185,7 +184,7 @@ async function createHarness() {
     snapshots.destroy();
     await agentManager.flush();
     await agentStorage.flush();
-    await rm(workdir, { recursive: true, force: true });
+    await removeTempDir(workdir);
   });
 
   const spawn = (

@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { rm, writeFile } from "node:fs/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" });
@@ -15,7 +16,7 @@ test.each(["uncommitted", "base", "commit"] as const)(
   "%s diff preserves removed SQL comments and their deletion counts",
   async (mode) => {
     const ctx = await createDaemonTestContext();
-    const cwd = mkdtempSync(join(tmpdir(), "checkout-diff-content-"));
+    const cwd = createTempDirSync("checkout-diff-content-", { cleanup: "manual" });
 
     try {
       git(cwd, "init", "-b", "main");
@@ -82,7 +83,7 @@ test.each(["uncommitted", "base", "commit"] as const)(
         );
     } finally {
       await ctx.cleanup();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   60_000,
@@ -92,7 +93,7 @@ test.each(["single", "batch", "rename"] as const)(
   "%s diff includes hunks from a repository subdirectory before and after commit",
   async (shape) => {
     const ctx = await createDaemonTestContext();
-    const cwd = mkdtempSync(join(tmpdir(), "checkout-diff-subdirectory-"));
+    const cwd = createTempDirSync("checkout-diff-subdirectory-", { cleanup: "manual" });
 
     try {
       git(cwd, "init", "-b", "main");
@@ -151,7 +152,7 @@ test.each(["single", "batch", "rename"] as const)(
       await expectSubdirectoryDiff("base");
     } finally {
       await ctx.cleanup();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   60_000,
@@ -159,7 +160,7 @@ test.each(["single", "batch", "rename"] as const)(
 
 test("All changes subscriptions refresh on file edits and commits", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "checkout-diff-all-"));
+  const cwd = createTempDirSync("checkout-diff-all-", { cleanup: "manual" });
   try {
     git(cwd, "init", "-b", "main");
     git(cwd, "config", "user.name", "Test");
@@ -217,13 +218,13 @@ test("All changes subscriptions refresh on file edits and commits", async () => 
     }
   } finally {
     await ctx.cleanup();
-    await rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(cwd);
   }
 }, 60_000);
 
 test("large source diffs stay renderable for reads, subscriptions, and commit files", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "checkout-diff-budget-"));
+  const cwd = createTempDirSync("checkout-diff-budget-", { cleanup: "manual" });
   const runGit = promisify(execFile);
   try {
     git(cwd, "init", "-b", "main");
@@ -290,13 +291,13 @@ test("large source diffs stay renderable for reads, subscriptions, and commit fi
     });
   } finally {
     await ctx.cleanup();
-    await rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(cwd);
   }
 }, 60_000);
 
 test("streams whole-file batches and answers a same-socket ping before the revision ends", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "diff-stream-wire-"));
+  const cwd = createTempDirSync("diff-stream-wire-", { cleanup: "manual" });
   let probe: Awaited<ReturnType<typeof openDiffWireProbe>> | null = null;
   try {
     git(cwd, "init", "-b", "main");
@@ -339,7 +340,7 @@ test("streams whole-file batches and answers a same-socket ping before the revis
   } finally {
     probe?.socket.terminate();
     await ctx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60_000);
 
@@ -431,7 +432,7 @@ async function openDiffWireProbe(port: number, cwd: string) {
 
 test("SDK diff journey publishes a tag tree, commits a one-file refresh and shares two sockets", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "sdk-stream-diff-"));
+  const cwd = createTempDirSync("sdk-stream-diff-", { cleanup: "manual" });
   const { DaemonClient } = await import("../test-utils/daemon-client.js");
   const { startGitCommandMetrics, stopGitCommandMetrics } =
     await import("../../utils/run-git-command.js");
@@ -497,13 +498,13 @@ test("SDK diff journey publishes a tag tree, commits a one-file refresh and shar
   } finally {
     await second.close();
     await ctx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 45000);
 
 test("commit-file RPC keeps the existing read ceiling for patches larger than one MiB", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "commit-file-budget-"));
+  const cwd = createTempDirSync("commit-file-budget-", { cleanup: "manual" });
   try {
     git(cwd, "init", "-b", "main");
     git(cwd, "config", "user.name", "Test");
@@ -522,13 +523,13 @@ test("commit-file RPC keeps the existing read ceiling for patches larger than on
     expect(actual.file?.hunks).toEqual(expected?.hunks);
   } finally {
     await ctx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
 test("commit-file RPC selects renamed content when the source path becomes a directory", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = mkdtempSync(join(tmpdir(), "commit-rename-directory-"));
+  const cwd = createTempDirSync("commit-rename-directory-", { cleanup: "manual" });
   try {
     git(cwd, "init", "-b", "main");
     git(cwd, "config", "user.name", "Test");
@@ -552,6 +553,6 @@ test("commit-file RPC selects renamed content when the source path becomes a dir
     expect(actual.file?.hunks).toEqual(expected?.hunks);
   } finally {
     await ctx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);

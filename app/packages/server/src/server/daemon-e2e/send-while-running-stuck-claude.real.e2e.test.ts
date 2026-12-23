@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -12,9 +10,10 @@ import {
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
 import { applyAgentInputProcessingTransition } from "./send-while-running-stuck-test-utils.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-stuck-claude-"));
+  return createTempDirSync("daemon-real-stuck-claude-", { cleanup: "manual" });
 }
 
 describe("daemon E2E (real claude) - send while running recovery", () => {
@@ -128,7 +127,7 @@ describe("daemon E2E (real claude) - send while running recovery", () => {
     } finally {
       await secondary.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 });

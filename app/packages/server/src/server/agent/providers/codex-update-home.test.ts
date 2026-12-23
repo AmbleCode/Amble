@@ -1,14 +1,14 @@
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerAgentClient } from "./codex-app-server-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.skipIf(process.platform === "win32").each([true, false])(
   "codex update selects the install home only for standalone binaries (standalone=%s)",
   async (standalone) => {
-    const root = await realpath(await mkdtemp(path.join(tmpdir(), "codex-update-")));
+    const root = await realpath(await createTempDir("codex-update-", { cleanup: "manual" }));
     try {
       const exe = path.join(
         root,
@@ -37,7 +37,7 @@ test.skipIf(process.platform === "win32").each([true, false])(
         standalone ? "" : "profile",
       );
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );

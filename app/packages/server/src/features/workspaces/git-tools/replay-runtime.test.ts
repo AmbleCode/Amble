@@ -2,8 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { createHash, randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
-import { mkdtemp, mkdir, realpath, readFile, writeFile, rm, unlink } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, realpath, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
@@ -15,6 +14,7 @@ import { ReplayRuntime, type ReplayRuntimePorts, type ReplayContext } from "./re
 import { ReplayJournal } from "./replay-journal.js";
 import type { GitReplayStep } from "@getpaseo/protocol/git-replay";
 import { GitToolsService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const require = createRequire(import.meta.url);
 const fixtures: { root: string; signal: AbortController; runtimes: ReplayRuntime[] }[] = [];
@@ -24,7 +24,7 @@ afterEach(async () => {
   for (const ownedFixture of fixtures.splice(0)) {
     ownedFixture.signal.abort();
     await Promise.all(ownedFixture.runtimes.map((runtime) => runtime.dispose()));
-    await rm(ownedFixture.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(ownedFixture.root);
   }
 });
 
@@ -247,7 +247,9 @@ test("actual Stage retains legacy refresh, private Save remains available and pu
   expect(invalidations).toBe(1);
 }, 120000);
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-replay ' runtime-")));
+  const root = await realpath(
+    await createTempDir("amble-replay ' runtime-", { cleanup: "manual" }),
+  );
   const cwd = path.join(root, "repo");
   const home = path.join(root, "private");
   await mkdir(cwd);

@@ -1,7 +1,6 @@
 // Test shapes ported from T3 Code (MIT, Copyright (c) 2026 T3 Tools Inc.)
 // Source: apps/server/src/provider/Drivers/antigravityUsageReader.test.ts
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -14,13 +13,14 @@ import {
   seedAntigravityDatabase as seed,
 } from "./antigravity.fixtures.js";
 import { parseRateTable, priceUsage } from "./pricing.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "usage-antigravity-"));
+  dir = await createTempDir("usage-antigravity-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await NodeFS.rm(dir, { recursive: true, force: true });
+  await removeTempDir(dir);
 });
 
 const records = (result: Awaited<ReturnType<ReturnType<typeof createAntigravityReader>>>) =>

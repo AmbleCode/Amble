@@ -1,22 +1,21 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import pino from "pino";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { CheckoutSession } from "../../../server/session/checkout/checkout-session.js";
 import { createNoopWorkspaceGitService } from "../../../server/test-utils/workspace-git-service-stub.js";
 import { GitToolsService, runGitRepositoryMutation } from "./index.js";
 import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [],
   services: GitToolsService[] = [];
 afterEach(async () => {
   await Promise.all(services.splice(0).map((service) => service.dispose()));
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-git-queue-"));
+  const cwd = await createTempDir("amble-git-queue-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) =>
     (await runGitCommand(args, { cwd, timeout: 10000 })).stdout;

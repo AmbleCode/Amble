@@ -1,16 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /**
  * Auto Restart is opt-in (ADR-0372). The store test lives with the feature.
  */
 test("Auto Restart is off until the owner turns it on, and a saved choice is kept", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-auto-restart-opt-in-"));
+  const home = createTempDirSync("amble-auto-restart-opt-in-", { cleanup: "manual" });
   try {
     const initial = MutableDaemonConfigSchema.parse({
       mcp: { injectIntoAgents: false },
@@ -35,12 +33,12 @@ test("Auto Restart is off until the owner turns it on, and a saved choice is kep
     expect(loadPersistedConfig(home).daemon?.autoRestart).toBe(false);
     expect(new DaemonConfigStore(home, initial).get().autoRestart).toBe(false);
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("When a limit is hit has no choice until the owner makes one, and a saved choice is kept", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-limit-policy-"));
+  const home = createTempDirSync("amble-limit-policy-", { cleanup: "manual" });
   try {
     const initial = MutableDaemonConfigSchema.parse({
       mcp: { injectIntoAgents: false },
@@ -74,6 +72,6 @@ test("When a limit is hit has no choice until the owner makes one, and a saved c
     expect(store.get().whenUsageRunsOut).toEqual({});
     expect(new DaemonConfigStore(home, initial).get().whenUsageRunsOut).toEqual({});
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

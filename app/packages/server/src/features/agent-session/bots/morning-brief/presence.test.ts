@@ -1,20 +1,18 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { PersonPresence } from "./presence.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 const DAY = 24 * 60 * 60_000;
 
 describe("the away break", () => {
   it("starts after 14 days without a person and ends when one returns", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-presence-"));
+    const directory = await createTempDir("amble-presence-", { cleanup: "manual" });
     directories.push(directory);
     const file = path.join(directory, "presence.json");
     let time = Date.parse("2026-12-01T00:00:00.000Z");

@@ -1,15 +1,13 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import type { LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { LocalModelCatalog, buildLocalModelProfile, parseSavedLocalModel } from "./catalog.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 const model: LocalModelEntry = {
   key: "ollama:qwen",
@@ -96,7 +94,7 @@ test("an unqualified executor preserves discovery and saved data without agent r
   ).toEqual([]);
 });
 function harness() {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-local-model-test-"));
+  const home = createTempDirSync("amble-local-model-test-", { cleanup: "manual" });
   homes.push(home);
   const raw = new DaemonConfigStore(
     home,

@@ -1,10 +1,10 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { installNode, runInstallCommand } from "../../agent-tools/tool-runtime/index.js";
 import { prepareProviderInstallation } from "./prepare.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 vi.mock("./opencode-v2-native.js", () => ({ materializeOpenCodeV2Native: vi.fn() }));
 vi.mock("../../agent-tools/tool-runtime/index.js", async (original) => ({
@@ -18,7 +18,7 @@ let destination: string;
 let runtime: { node: string; npm: string };
 
 beforeEach(async () => {
-  destination = await mkdtemp(path.join(tmpdir(), "amble-npm-prerequisite-"));
+  destination = await createTempDir("amble-npm-prerequisite-", { cleanup: "manual" });
   vi.mocked(installNode)
     .mockReset()
     .mockImplementation(async (root) => {
@@ -48,7 +48,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(destination, { recursive: true, force: true });
+  await removeTempDir(destination);
   vi.unstubAllEnvs();
 });
 

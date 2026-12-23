@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import {
   enrollTest,
@@ -11,9 +8,10 @@ import {
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { RemoteAccess } from "./access.js";
 import { allowsHostCapability } from "./host-capabilities.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-owner-wake-"));
+  const home = createTempDirSync("amble-owner-wake-", { cleanup: "manual" });
   const store = new PairingSnapshot(home);
   return {
     home,
@@ -48,7 +46,7 @@ test("wake is default-off, owner-set, persisted and revocation-cleared", () => {
     expect(restart().wakeAllowed(device.principalId)).toBe(false);
   } finally {
     closeTestSnapshots();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -59,7 +57,7 @@ test("an unknown principal cannot be opted in and never wakes", () => {
     expect(access.wakeAllowed("missing")).toBe(false);
   } finally {
     closeTestSnapshots();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -101,6 +99,6 @@ test("an explicit host wake rule admits live owners and disabled denies them", (
     expect(allowsHostCapability(developers, "wake", "viewer")).toBe(false);
   } finally {
     closeTestSnapshots();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

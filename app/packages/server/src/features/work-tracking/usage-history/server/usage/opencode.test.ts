@@ -1,8 +1,8 @@
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { opencodeRoots, parseOpenCodeMessage, readOpenCodeUsage } from "./opencode.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const sqlite = await import("node:sqlite").catch(() => null);
 
@@ -62,9 +62,9 @@ describe("parseOpenCodeMessage", () => {
 describe("readOpenCodeUsage", () => {
   let root: string;
   beforeEach(async () => {
-    root = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "opencode-usage-"));
+    root = await createTempDir("opencode-usage-", { cleanup: "manual" });
   });
-  afterEach(() => NodeFS.rm(root, { recursive: true, force: true }));
+  afterEach(() => removeTempDir(root));
 
   it("reports a directory with no history as missing", async () => {
     expect(await readOpenCodeUsage(root, 0)).toEqual({ files: [], missing: true, error: false });

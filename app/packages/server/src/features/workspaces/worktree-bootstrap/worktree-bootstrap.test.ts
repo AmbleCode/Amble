@@ -6,20 +6,18 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { writeFile as writeFileAsync } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prepareWorktreeBootstrap, readWorktreeBootstrapConfig } from "./index.js";
 import { parseWorktreeIncludeEntries } from "./include-file.js";
 import { WORKTREE_INCLUDE_FILE, type WorktreeBootstrapReport } from "./types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function git(cwd: string, args: string[]): string {
   return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], {
@@ -79,12 +77,12 @@ describe("worktree bootstrap", () => {
   let repoDir: string;
 
   beforeEach(() => {
-    root = realpathSync(mkdtempSync(join(tmpdir(), "amble-worktree-bootstrap-")));
+    root = realpathSync(createTempDirSync("amble-worktree-bootstrap-", { cleanup: "manual" }));
     repoDir = createRepository(root);
   });
 
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(root);
   });
 
   describe("include file parsing", () => {

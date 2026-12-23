@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { runPaseoCli } from "../test-utils/cli.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 let daemon: TestPaseoDaemon;
 let client: DaemonClient;
@@ -15,7 +15,7 @@ let cwd: string;
 let sdk: PaseoClient;
 
 beforeEach(async () => {
-  cwd = await mkdtemp(path.join(tmpdir(), "terminal-workspace-sdk-"));
+  cwd = await createTempDir("terminal-workspace-sdk-", { cleanup: "manual" });
   daemon = await createTestPaseoDaemon();
   client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   await client.connect();
@@ -29,7 +29,7 @@ afterEach(async () => {
   await daemon.close();
   // Windows releases a stopped script's working directory after the process exits; rm's
   // retries wait up to about 5 s for it.
-  await rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  await removeTempDir(cwd);
 });
 
 async function createQuietTerminal() {

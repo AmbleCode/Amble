@@ -1,12 +1,12 @@
 import { createServer } from "node:http";
 import { connect } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket } from "ws";
 import { expect, test, vi } from "vitest";
 import { mountLocalNativePreview, LOCAL_NATIVE_PREVIEW_PATH } from "./local-viewer.js";
 import type { NativePreviewChannelAdapter } from "../../mobile-viewer/client-preview/index.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const identity = { serverId: "host", daemonPublicKeyB64: "key" };
 const headers = { "x-amble-server-id": "host", "x-amble-host-key": "key" };
@@ -19,7 +19,7 @@ const request = {
   grant: "control",
 };
 async function fixture(tcp = false) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "native-ipc-"));
+  const root = await createTempDir("native-ipc-", { cleanup: "manual" });
   const socketPath =
     process.platform === "win32"
       ? `\\\\.\\pipe\\native-${path.basename(root)}`

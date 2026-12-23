@@ -3,8 +3,7 @@ import { expect, test, vi } from "vitest";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 import { UsageSourceRegistry } from "./index.js";
 import { selectProviderUsageEnv } from "./provider-env.js";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   discover as discoverClaude,
@@ -17,6 +16,7 @@ import {
   fetchUsage as fetchCursorUsage,
 } from "../../../../../../plugins/cursor-usage-source/server/usage.js";
 import { inputSchema as cursorInputSchema } from "../../../../../../plugins/cursor-usage-source/shared/input.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("target usage returns pending within its budget and warms the cache", async () => {
   let finish!: (value: unknown) => void;
@@ -47,7 +47,7 @@ test("target usage returns pending within its budget and warms the cache", async
 });
 
 test("switching a shared Claude home replaces the account without borrowing its usage", async () => {
-  const root = await mkdtemp(join(tmpdir(), "claude-accounts-"));
+  const root = await createTempDir("claude-accounts-", { cleanup: "manual" });
   try {
     const defaultHome = join(root, "default");
     const otherHome = join(root, "other");
@@ -146,12 +146,12 @@ test("switching a shared Claude home replaces the account without borrowing its 
       "old@example.com": 100,
     });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("#7142: host usage retains distinct Cursor accounts after their individual details are read", async () => {
-  const root = await mkdtemp(join(tmpdir(), "cursor-accounts-"));
+  const root = await createTempDir("cursor-accounts-", { cleanup: "manual" });
   try {
     const sessions = new Map<
       string,
@@ -205,7 +205,7 @@ test("#7142: host usage retains distinct Cursor accounts after their individual 
     expect(spent(await registry.listReports({ agentId: "a-copy" }))).toEqual([1]);
     expect(spent(await registry.listReports())).toEqual([1, 2]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -1380,7 +1380,7 @@ test("with a forced-refresh interval a good report answers repeated refreshes in
 });
 
 test("Cursor multi-candidate discovery recovers from a 401 via fetchWithFallback", async () => {
-  const root = await mkdtemp(join(tmpdir(), "cursor-fallback-"));
+  const root = await createTempDir("cursor-fallback-", { cleanup: "manual" });
   const { createRequire } = await import("node:module");
   const testRequire = createRequire(import.meta.url);
   try {
@@ -1468,12 +1468,12 @@ test("Cursor multi-candidate discovery recovers from a 401 via fetchWithFallback
     });
     expect(reports[0]?.loginErrors).toBeUndefined();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("Cursor macOS discovery recovers from a stale desktop 401 via Keychain fallback", async () => {
-  const root = await mkdtemp(join(tmpdir(), "cursor-mac-fallback-"));
+  const root = await createTempDir("cursor-mac-fallback-", { cleanup: "manual" });
   const { createRequire } = await import("node:module");
   const testRequire = createRequire(import.meta.url);
   try {
@@ -1552,7 +1552,7 @@ test("Cursor macOS discovery recovers from a stale desktop 401 via Keychain fall
     });
     expect(reports[0]?.loginErrors).toBeUndefined();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 

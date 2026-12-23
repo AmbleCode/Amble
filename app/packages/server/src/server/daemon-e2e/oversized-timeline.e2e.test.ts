@@ -1,15 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // #2220: a timeline page is one WebSocket message, so a few huge entries used to close the socket.
 test.each([40, 0])(
   "fetching image-heavy history with limit %i keeps the direct connection usable",
   async (limit) => {
     const ctx = await createDaemonTestContext();
-    const cwd = mkdtempSync(path.join(tmpdir(), "oversized-timeline-"));
+    const cwd = createTempDirSync("oversized-timeline-", { cleanup: "manual" });
     try {
       const agent = await ctx.client.createAgent({ provider: "codex", cwd });
       const imageUrl = `data:image/jpeg;base64,${"A".repeat(14 * 1024 * 1024)}`;
@@ -39,7 +38,7 @@ test.each([40, 0])(
       expect(next.entries).toHaveLength(1);
     } finally {
       await ctx.cleanup();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   60_000,

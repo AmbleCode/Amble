@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, readFile, readdir, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -13,6 +13,7 @@ import {
   type CheckpointGitState,
   type CheckpointScope,
 } from "./index.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const digest = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 const scope: CheckpointScope = {
@@ -57,7 +58,7 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-cloud-checkpoint-")
     )
       throw new Error("fixture cleanup target rejected");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 async function fixture() {

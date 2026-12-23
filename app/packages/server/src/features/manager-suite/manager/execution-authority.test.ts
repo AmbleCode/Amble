@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
@@ -31,6 +30,7 @@ import {
   TaskQueueStore,
   QueuedTaskContractSchema,
 } from "../../../server/agent/multitask-team/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -39,7 +39,7 @@ afterEach(async () => {
 
 /** Real controller, SQLite approval/graph and queue hooks; native/proof fences are explicit unit ports. */
 async function fixture(multipleSteps = false) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-authority-"));
+  const directory = await createTempDir("amble-manager-authority-", { cleanup: "manual" });
   const store = new ManagerStore(path.join(directory, "manager.sqlite"), "target");
   const queueStore = new TaskQueueStore(path.join(directory, "queue.sqlite"));
   const unexpected = () => {
@@ -65,7 +65,7 @@ async function fixture(multipleSteps = false) {
       !path.basename(directory).startsWith("amble-manager-authority-")
     )
       throw new Error("Unexpected fixture cleanup target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const manager = store.bindResolution(
     store.beginResolution(store.reserveResolution({ kind: "host" }, "owner").record),

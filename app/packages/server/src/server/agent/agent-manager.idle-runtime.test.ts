@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -14,6 +13,7 @@ import { ScheduleService } from "../schedule/service.js";
 import { wrapSessionProvider } from "./provider-session-mapping.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 import type { ImagePromptValidator } from "../../features/file-previews/image-input/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -29,7 +29,7 @@ async function harness(
   imageValidator?: ImagePromptValidator,
   missingProof?: "external" | "schedule",
 ) {
-  const root = await mkdtemp(join(tmpdir(), "amble-idle-runtime-"));
+  const root = await createTempDir("amble-idle-runtime-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
   let now = 0;
@@ -122,7 +122,7 @@ async function harness(
     for (const session of sessions) session.close.mockResolvedValue();
     for (const current of manager.listAgents()) await manager.closeAgent(current.id);
     await manager.flushForShutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   return {
     manager,
@@ -774,7 +774,7 @@ test("a direct prompt promotes an already loaded history session", async () => {
   const h = await harness();
   const cwd = h.agent.config.cwd;
   await h.manager.closeAgent(h.agent.id);
-  await rm(cwd, { recursive: true, force: true });
+  await removeTempDir(cwd);
   await ensureAgentLoaded(h.agent.id, {
     agentManager: h.manager,
     agentStorage: h.storage,

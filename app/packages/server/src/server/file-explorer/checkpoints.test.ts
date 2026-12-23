@@ -1,17 +1,17 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";
 import { FileCheckpoints } from "./checkpoints.js";
 import { readExplorerFile, writeExplorerFile } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await fs.rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-checkpoints-"));
+  const directory = await createTempDir("amble-checkpoints-", { cleanup: "manual" });
   roots.push(directory);
   const root = path.join(directory, "project");
   const home = path.join(directory, "home");

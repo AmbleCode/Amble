@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -14,6 +13,11 @@ import { FakeOmp } from "./test-utils/fake-omp.js";
 import { OMP_HISTORY_MAPPER_HOOKS } from "./history-hooks.js";
 import { readActiveOmpEntryChain, readOmpHistoryTodoState, streamOmpHistory } from "./history.js";
 import { reloadProviderHistory } from "../../test-utils/provider-history-reload.js";
+import {
+  createTempDir,
+  createTempDirSync,
+  removeTempDir,
+} from "../../../../test-utils/temp-dir.js";
 
 isolatePaseoHome();
 
@@ -187,7 +191,7 @@ describe("OMP history mapper", () => {
   });
 
   test("replays a browser screenshot stored in the OMP blob directory", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "omp-screenshot-history-"));
+    const directory = await createTempDir("omp-screenshot-history-", { cleanup: "manual" });
     const sessionFile = join(directory, "session.jsonl");
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
@@ -236,7 +240,7 @@ describe("OMP history mapper", () => {
       if (!imagePath) throw new Error("Missing screenshot URL");
       expect(await readFile(new URL(imagePath))).toEqual(png);
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 
@@ -356,7 +360,7 @@ describe("OMP history mapper", () => {
   });
 
   test("reload picks up a new turn from the session file", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "omp-reload-history-"));
+    const dir = await createTempDir("omp-reload-history-", { cleanup: "manual" });
     try {
       const sessionFile = join(dir, "session.jsonl");
       const entries: unknown[] = [{ type: "session", id: "root" }];
@@ -391,12 +395,12 @@ describe("OMP history mapper", () => {
         reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
       ).toEqual(["u1", "u2", "u3"]);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   test("ignores non-string persisted tool intents during journal replay", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "omp-intent-history-"));
+    const dir = await createTempDir("omp-intent-history-", { cleanup: "manual" });
     try {
       const sessionFile = join(dir, "session.jsonl");
       await writeFile(
@@ -446,12 +450,12 @@ describe("OMP history mapper", () => {
       expect(items[1]).not.toHaveProperty("metadata");
       expect(items[2]).not.toHaveProperty("metadata");
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   test("restores blocked and abandoned todo state from a session file", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-todo-state-history-"));
+    const dir = createTempDirSync("omp-todo-state-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     writeFileSync(
       sessionFile,
@@ -488,7 +492,7 @@ describe("OMP history mapper", () => {
   });
 
   test("hides persisted developer reminders and shows other developer messages", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-developer-history-"));
+    const dir = createTempDirSync("omp-developer-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     writeFileSync(
       sessionFile,
@@ -542,7 +546,7 @@ describe("OMP history mapper", () => {
   });
 
   test("replays a rule-violation run with the same rows the live timeline showed", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-rule-reminder-history-"));
+    const dir = createTempDirSync("omp-rule-reminder-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     writeFileSync(
       sessionFile,
@@ -994,7 +998,7 @@ describe("OMP history mapper", () => {
   });
 
   test("maps only the active JSONL chain with native user ids and visible unknown roles", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-history-"));
+    const dir = createTempDirSync("omp-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     writeFileSync(
       sessionFile,
@@ -1119,7 +1123,7 @@ describe("OMP history mapper", () => {
   });
 
   test("replays a compaction entry as a completed compaction row", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-compaction-history-"));
+    const dir = createTempDirSync("omp-compaction-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     writeFileSync(
       sessionFile,
@@ -1178,7 +1182,7 @@ describe("OMP history mapper", () => {
 
   // repro: getpaseo/paseo#6854 — OMP writes credential_pin between messages for OAuth account affinity
   test("ignores credential_pin control entries during history replay", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "omp-credential-pin-history-"));
+    const dir = await createTempDir("omp-credential-pin-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     try {
       await writeFile(
@@ -1224,12 +1228,12 @@ describe("OMP history mapper", () => {
         { type: "assistant_message", text: "All clear.", messageId: "resp-1" },
       ]);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   test("maps omp 18.1 custom_message entries like live custom messages", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-custom-message-history-"));
+    const dir = createTempDirSync("omp-custom-message-history-", { cleanup: "manual" });
     const sessionFile = join(dir, "session.jsonl");
     const skillPrompt =
       '[IMPORTANT: User invoked the "commit" skill; follow its instructions. Full skill below.]\n\n# Commit';
@@ -1431,7 +1435,7 @@ describe("OMP history mapper", () => {
   });
 
   test("rehydrates structured batch and nested task transcripts with stable status and time", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omp-subagent-history-"));
+    const dir = createTempDirSync("omp-subagent-history-", { cleanup: "manual" });
     const parentFile = join(dir, "parent.jsonl");
     const parentStem = parentFile.slice(0, -".jsonl".length);
     const echoId = "EchoChild";
@@ -1641,7 +1645,7 @@ describe("OMP history mapper", () => {
 });
 
 test("indexes out-of-order branches, duplicate IDs and cycles before selecting history", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "omp-history-branches-"));
+  const directory = await createTempDir("omp-history-branches-", { cleanup: "manual" });
   const sessionFile = join(directory, "session.jsonl");
   const root = { id: "root", parentId: null };
   const earlyLeaf = {
@@ -1686,7 +1690,7 @@ test("indexes out-of-order branches, duplicate IDs and cycles before selecting h
     });
     await expect(readOmpHistoryTodoState(join(directory, "missing"))).resolves.toBeNull();
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 

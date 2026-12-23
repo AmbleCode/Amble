@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -12,6 +11,7 @@ import {
   getRealpathAwareRelativePathAsync,
   isPathInsideRoot,
 } from "./path.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe("path equivalence", () => {
   test.each([
@@ -100,7 +100,7 @@ describe("path equivalence", () => {
   test.skipIf(process.platform === "win32")(
     "derives the contained suffix from a realpath-equivalent root",
     async () => {
-      const tempDir = mkdtempSync(join(tmpdir(), "paseo-path-"));
+      const tempDir = createTempDirSync("paseo-path-", { cleanup: "manual" });
       try {
         const realRoot = join(tempDir, "real-root");
         const nestedPath = join(realRoot, "packages", "app");
@@ -129,7 +129,7 @@ describe("path equivalence", () => {
           await getRealpathAwareRelativePathAsync({ root: aliasRoot, candidate: tempDir }),
         ).toBeNull();
       } finally {
-        rmSync(tempDir, { recursive: true, force: true });
+        removeTempDirSync(tempDir);
       }
     },
   );

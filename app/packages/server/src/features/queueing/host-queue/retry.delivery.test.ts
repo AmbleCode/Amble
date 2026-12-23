@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
   createAgentMessageDelivery,
@@ -8,9 +5,10 @@ import {
   type AgentMessageDelivery,
 } from "../../../server/agent/agent-messages/index.js";
 import { createQueueRetry } from "./retry.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("a queued message whose delivery fails once is delivered by the retry", async () => {
-  const home = await mkdtemp(join(tmpdir(), "queue-retry-"));
+  const home = await createTempDir("queue-retry-", { cleanup: "manual" });
   const sent: string[][] = [];
   const timers: Array<() => void> = [];
   let failures = 1;
@@ -58,12 +56,12 @@ test("a queued message whose delivery fails once is delivered by the retry", asy
   } finally {
     retry.close();
     await delivery.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("a saved retry wait resumes after a daemon restart", async () => {
-  const home = await mkdtemp(join(tmpdir(), "queue-retry-restart-"));
+  const home = await createTempDir("queue-retry-restart-", { cleanup: "manual" });
   const store = createMemoryAgentMessageQueueStore();
   const timers: Array<{ run: () => void; delayMs: number }> = [];
   const sent: string[][] = [];
@@ -149,6 +147,6 @@ test("a saved retry wait resumes after a daemon restart", async () => {
   } finally {
     firstRetry?.close();
     secondRetry?.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

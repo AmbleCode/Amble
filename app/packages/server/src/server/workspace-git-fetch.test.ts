@@ -2,8 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readFile, writeFile, rm, chmod } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile, chmod } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
@@ -18,6 +17,7 @@ import { isGitVersionAtLeast, readGitVersion } from "../utils/git-version.js";
 import { runGitCommand, type RunGitCommand } from "../utils/run-git-command.js";
 import { execFileSync } from "node:child_process";
 import { readdir } from "node:fs/promises";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 // Git 2.41 added `fetch --porcelain`, which enables the 1-spawn dry-run no-op fast path.
 const SUPPORTS_FETCH_PORCELAIN = isGitVersionAtLeast(await readGitVersion(), [2, 41]);
@@ -146,7 +146,7 @@ describe("buildBackgroundFetchEnvOverlay", () => {
 
 describe("workspace Git remote refs", () => {
   test("runs the complete fetch through the supplied Git runner", async () => {
-    const objectsDir = await mkdtemp(join(tmpdir(), "paseo-fetch-objects-"));
+    const objectsDir = await createTempDir("paseo-fetch-objects-", { cleanup: "manual" });
     const commands: string[][] = [];
     const fetchOverlays: Array<Record<string, string | undefined> | undefined> = [];
     let refRead = 0;
@@ -182,7 +182,7 @@ describe("workspace Git remote refs", () => {
       expect(subcommands[0]).toBe("for-each-ref");
       expect(subcommands.at(-1)).toBe("for-each-ref");
     } finally {
-      await rm(objectsDir, { recursive: true, force: true });
+      await removeTempDir(objectsDir);
     }
   });
 
@@ -267,7 +267,7 @@ async function withAuthenticatedRemote(
     expectedOid: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-fetch-auth-"));
+  const root = await createTempDir("paseo-fetch-auth-", { cleanup: "manual" });
   const cwd = join(root, "checkout");
   const remote = join(root, "remote.git");
   const emptyConfig = join(root, "gitconfig");
@@ -338,7 +338,7 @@ async function withAuthenticatedRemote(
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 
@@ -506,7 +506,7 @@ interface LocalRemoteFixture {
 async function withLocalRemote(
   verify: (fixture: LocalRemoteFixture) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-fetch-local-"));
+  const root = await createTempDir("paseo-fetch-local-", { cleanup: "manual" });
   const config = join(root, "gitconfig");
   await writeFile(
     config,
@@ -534,7 +534,7 @@ async function withLocalRemote(
   try {
     await verify({ root, clone, remote, work, git, run });
   } finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 

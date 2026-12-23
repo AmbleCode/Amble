@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -9,11 +8,12 @@ import { ConnectorAccountStore } from "./store.js";
 import { CONNECTORS, findConnector } from "./catalog.js";
 import { HIDDEN_CONNECTORS } from "./catalog-hidden.js";
 import { ConnectorsError, ConnectorsService, managedServerName } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 
 async function fixture(options: { fetchOk?: boolean } = {}) {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-connectors-"));
+  const dir = await createTempDir("amble-connectors-", { cleanup: "manual" });
   dirs.push(dir);
   const registry: McpServerRegistry = {};
   const writes: string[] = [];
@@ -94,7 +94,7 @@ async function fixture(options: { fetchOk?: boolean } = {}) {
 }
 
 afterEach(async () => {
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 describe("OAuth onboarding goes through the existing registry and host sign-in", () => {

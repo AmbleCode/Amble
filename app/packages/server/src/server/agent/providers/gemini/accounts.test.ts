@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, realpath, rm, writeFile, readFile, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath, rm, writeFile, readFile, symlink } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -13,13 +12,14 @@ import { GeminiACPAgentClient } from "./agent.js";
 import { GenericACPAgentClient } from "../generic-acp-agent.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import type { AgentSession, AgentPersistenceHandle } from "../../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(tmpdir(), "amble-gemini-")));
+  const root = await realpath(await createTempDir("amble-gemini-", { cleanup: "manual" }));
   roots.push(root);
   const cwd = path.join(root, "project");
   await mkdir(cwd);

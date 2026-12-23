@@ -6,17 +6,16 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
-  rmSync,
   writeFileSync,
   renameSync,
   mkdirSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { createDaemonTestContext, type DaemonTestContext } from "./test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Undo of a workspace archive, end to end through a real daemon. The archive is parked inside a
 // worktree teardown command that waits on a file, so the undo lands at a known point.
@@ -31,7 +30,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await ctx.cleanup();
   for (const tempRoot of tempRoots.splice(0)) {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }
 });
 
@@ -47,7 +46,7 @@ function git(repoDir: string, args: string[]): void {
 
 /** A repo whose worktree teardown parks until released. */
 function createRepoWithGatedTeardown(): GatedRepo {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-archive-undo-"));
+  const tempRoot = createTempDirSync("workspace-archive-undo-", { cleanup: "manual" });
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "repo");
   const teardownStartedPath = path.join(tempRoot, "teardown-started");
@@ -138,7 +137,7 @@ test.skipIf(process.platform === "win32")(
 test.skipIf(process.platform === "win32")(
   "an undo during a teardown that never exits returns once the deadline stops it",
   async () => {
-    const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-archive-undo-hang-"));
+    const tempRoot = createTempDirSync("workspace-archive-undo-hang-", { cleanup: "manual" });
     tempRoots.push(tempRoot);
     const repoDir = path.join(tempRoot, "repo");
     const pidFile = path.join(tempRoot, "sleep.pid");
@@ -352,7 +351,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test("an undone archive starts without the setup history from before the archive", async () => {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-archive-undo-setup-"));
+  const tempRoot = createTempDirSync("workspace-archive-undo-setup-", { cleanup: "manual" });
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
@@ -507,7 +506,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test("restoring an archived workspace and project delivers all agent upserts before workspace upsert without removals", async () => {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "paseo-atomic-restore-"));
+  const tempRoot = createTempDirSync("paseo-atomic-restore-", { cleanup: "manual" });
   // Removed after the daemon stops: Windows cannot delete a directory the daemon still holds.
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "multi-agent-atomic-restore");

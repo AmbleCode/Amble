@@ -1,9 +1,9 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // PATH shell probes are unrelated to these storage checks and vary by test machine.
 vi.mock("./diagnostic-utils.js", async (original) => ({
@@ -14,7 +14,7 @@ vi.mock("./diagnostic-utils.js", async (original) => ({
 test.each([false, true])(
   "diagnostic checks configured storage (incompatible: %s)",
   async (incompatible) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-opencode-diagnostic-"));
+    const root = await createTempDir("amble-opencode-diagnostic-", { cleanup: "manual" });
     const script = path.join(root, "fake-opencode.cjs");
     const dataHome = path.join(root, "private-data");
     await writeFile(
@@ -49,7 +49,7 @@ test.each([false, true])(
       }
     } finally {
       await client.shutdown();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );

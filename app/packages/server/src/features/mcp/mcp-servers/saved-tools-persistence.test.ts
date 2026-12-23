@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
@@ -8,16 +6,17 @@ import { loadPersistedConfig } from "../../../server/persisted-config.js";
 import { ConnectorAccountStore } from "../../connections/connectors/store.js";
 import { ConnectorsService, managedServerName } from "../../connections/connectors/service.js";
 import { applyMcpRegistryWrite, type McpRegistryWrite } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const tool = { type: "stdio" as const, command: "never-executed" };
 const dirs: string[] = [];
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function openStore() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-saved-tools-"));
+  const home = createTempDirSync("amble-saved-tools-", { cleanup: "manual" });
   dirs.push(home);
   const store = new DaemonConfigStore(home, {
     relay: { enabled: true },
@@ -139,7 +138,7 @@ describe("saved tools", () => {
       enableTerminalAgentHooks: false,
       appendSystemPrompt: "",
     };
-    const home = mkdtempSync(path.join(tmpdir(), "amble-saved-tools-"));
+    const home = createTempDirSync("amble-saved-tools-", { cleanup: "manual" });
     dirs.push(home);
     const store = new DaemonConfigStore(home, initial, undefined, {
       reloadSource: {

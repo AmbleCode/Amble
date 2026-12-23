@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -19,6 +16,7 @@ import { AgentStorage } from "../agent-storage.js";
 import { AgentTimeline } from "../timeline/index.js";
 import { DeferredTimelineBackend } from "../timeline/testing.js";
 import { FakeRewindSession, REWIND_TEST_CAPABILITIES } from "./test-rewind-session.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 class FakeRewindClient implements AgentClient {
   readonly provider = "claude";
@@ -61,11 +59,11 @@ class FlakyAgentStorage extends AgentStorage {
 
 const storageDirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(storageDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(storageDirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 async function createFlakyStorage(): Promise<FlakyAgentStorage> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-rewind-storage-"));
+  const dir = await createTempDir("paseo-rewind-storage-", { cleanup: "manual" });
   storageDirs.push(dir);
   return new FlakyAgentStorage(dir, createTestLogger());
 }

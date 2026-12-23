@@ -8,6 +8,7 @@ import {
   parseSubmoduleDefinitions,
   parseSubmoduleGitlinks,
 } from "./submodule-observations.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const first = "a".repeat(40),
   second = "b".repeat(40);
@@ -23,11 +24,11 @@ afterEach(() => {
     const resolved = fs.realpathSync(root);
     expect(path.dirname(resolved).toLowerCase()).toBe(fs.realpathSync(os.tmpdir()).toLowerCase());
     expect(path.basename(resolved)).toMatch(/^amble-submodule-observations-/);
-    fs.rmSync(resolved, { recursive: true, force: true });
+    removeTempDirSync(resolved);
   }
 });
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "amble-submodule-observations-"));
+  const root = createTempDirSync("amble-submodule-observations-", { cleanup: "manual" });
   roots.push(root);
   const git = (args: string[], input?: string) =>
     execFileSync("git", args, {

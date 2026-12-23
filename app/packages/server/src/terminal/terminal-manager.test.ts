@@ -3,9 +3,10 @@ import { it, expect, afterEach } from "vitest";
 import { isPlatform } from "../test-utils/platform.js";
 import { createTerminalManager, type TerminalManager } from "./terminal-manager.js";
 import type { TerminalWorkspaceContributionChangedEvent } from "./terminal-manager.js";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 if (isPlatform("win32") && !process.env.ComSpec && !process.env.COMSPEC) {
   process.env.ComSpec = "C:\\Windows\\System32\\cmd.exe";
@@ -44,7 +45,7 @@ afterEach(async () => {
     const dir = temporaryDirs.pop();
     if (dir) {
       try {
-        rmSync(dir, { recursive: true, force: true });
+        removeTempDirSync(dir);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "EBUSY") {
           throw error;
@@ -87,8 +88,8 @@ it("accepts Windows absolute paths", async () => {
 
 it("creates separate terminals for different cwds", async () => {
   manager = createTerminalManager();
-  const firstCwd = mkdtempSync(join(tmpdir(), "terminal-manager-first-"));
-  const secondCwd = mkdtempSync(join(tmpdir(), "terminal-manager-second-"));
+  const firstCwd = createTempDirSync("terminal-manager-first-", { cleanup: "manual" });
+  const secondCwd = createTempDirSync("terminal-manager-second-", { cleanup: "manual" });
   temporaryDirs.push(firstCwd, secondCwd);
   const tmpTerminals = [await manager.createTerminal({ cwd: firstCwd, workspaceId: "ws-test" })];
   const homeTerminals = [await manager.createTerminal({ cwd: secondCwd, workspaceId: "ws-test" })];
@@ -100,7 +101,7 @@ it("creates separate terminals for different cwds", async () => {
 
 it("lists subdirectory terminals when querying the workspace root", async () => {
   manager = createTerminalManager();
-  const rootCwd = mkdtempSync(join(tmpdir(), "terminal-manager-subdir-root-"));
+  const rootCwd = createTempDirSync("terminal-manager-subdir-root-", { cleanup: "manual" });
   const subdirCwd = join(rootCwd, "apps", "mobile");
   mkdirSync(subdirCwd, { recursive: true });
   temporaryDirs.push(rootCwd);
@@ -173,7 +174,7 @@ it("throws for relative paths", async () => {
 
 it("does not reject Windows absolute paths as relative", async () => {
   manager = createTerminalManager();
-  const cwd = mkdtempSync(join(tmpdir(), "terminal-manager-absolute-path-"));
+  const cwd = createTempDirSync("terminal-manager-absolute-path-", { cleanup: "manual" });
   temporaryDirs.push(cwd);
 
   try {
@@ -185,7 +186,7 @@ it("does not reject Windows absolute paths as relative", async () => {
 
 it("inherits registered env for the worktree root cwd", async () => {
   manager = createTerminalManager();
-  const cwd = mkdtempSync(join(tmpdir(), "terminal-manager-env-root-"));
+  const cwd = createTempDirSync("terminal-manager-env-root-", { cleanup: "manual" });
   temporaryDirs.push(cwd);
   const markerPath = join(cwd, "root-port.txt");
 
@@ -212,7 +213,7 @@ it("inherits registered env for the worktree root cwd", async () => {
 
 it("inherits registered env for subdirectories within the worktree", async () => {
   manager = createTerminalManager();
-  const rootCwd = mkdtempSync(join(tmpdir(), "terminal-manager-env-subdir-"));
+  const rootCwd = createTempDirSync("terminal-manager-env-subdir-", { cleanup: "manual" });
   const subdirCwd = join(rootCwd, "packages", "app");
   mkdirSync(subdirCwd, { recursive: true });
   temporaryDirs.push(rootCwd);
@@ -323,8 +324,8 @@ it("returns empty array initially", () => {
 
 it("returns all cwds with active terminals", async () => {
   manager = createTerminalManager();
-  const firstCwd = mkdtempSync(join(tmpdir(), "terminal-manager-list-first-"));
-  const secondCwd = mkdtempSync(join(tmpdir(), "terminal-manager-list-second-"));
+  const firstCwd = createTempDirSync("terminal-manager-list-first-", { cleanup: "manual" });
+  const secondCwd = createTempDirSync("terminal-manager-list-second-", { cleanup: "manual" });
   temporaryDirs.push(firstCwd, secondCwd);
   await manager.createTerminal({ cwd: firstCwd, workspaceId: "ws-test" });
   await manager.createTerminal({ cwd: secondCwd, workspaceId: "ws-test" });
@@ -337,8 +338,8 @@ it("returns all cwds with active terminals", async () => {
 
 it("kills all terminals and clears state", async () => {
   manager = createTerminalManager();
-  const firstCwd = mkdtempSync(join(tmpdir(), "terminal-manager-kill-first-"));
-  const secondCwd = mkdtempSync(join(tmpdir(), "terminal-manager-kill-second-"));
+  const firstCwd = createTempDirSync("terminal-manager-kill-first-", { cleanup: "manual" });
+  const secondCwd = createTempDirSync("terminal-manager-kill-second-", { cleanup: "manual" });
   temporaryDirs.push(firstCwd, secondCwd);
   const tmpSession = await manager.createTerminal({ cwd: firstCwd, workspaceId: "ws-test" });
   const homeSession = await manager.createTerminal({ cwd: secondCwd, workspaceId: "ws-test" });

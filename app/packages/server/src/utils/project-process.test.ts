@@ -1,6 +1,5 @@
 import { EventEmitter, once } from "node:events";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, expect, test, vi } from "vitest";
 import {
@@ -9,6 +8,7 @@ import {
   WindowsProjectProcess,
   type ProjectProcess,
 } from "./project-process.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 test.each([
   ["", '""'],
@@ -77,10 +77,10 @@ function handle(line) {
 }
 `;
 
-const workdir = mkdtempSync(join(tmpdir(), "project-process-"));
+const workdir = createTempDirSync("project-process-", { cleanup: "manual" });
 const fixturePath = join(workdir, "helper-fixture.mjs");
 writeFileSync(fixturePath, FIXTURE);
-afterAll(() => rmSync(workdir, { recursive: true, force: true }));
+afterAll(() => removeTempDirSync(workdir));
 
 function launch(mode: string, piped = false): WindowsProjectProcess {
   const child = new WindowsProjectProcess(process.execPath, [], {

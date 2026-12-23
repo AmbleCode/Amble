@@ -1,9 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { planPoolRecovery } from "./failure-policy.js";
 import { CredentialPool } from "./pool.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 let clock = 1_800_000_000_000;
@@ -28,10 +27,10 @@ function add(
 }
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "pool-"));
+  home = createTempDirSync("pool-", { cleanup: "manual" });
   clock = 1_800_000_000_000;
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 describe("CredentialPool", () => {
   it("appends entries in priority order and survives a reopen", () => {

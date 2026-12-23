@@ -1,20 +1,19 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 let ctx: DaemonTestContext;
 let cwd: string;
 
 beforeEach(async () => {
   ctx = await createDaemonTestContext();
-  cwd = mkdtempSync(path.join(tmpdir(), "fork-background-work-"));
+  cwd = createTempDirSync("fork-background-work-", { cleanup: "manual" });
 });
 
 afterEach(async () => {
   await ctx.cleanup();
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 30_000);
 
 test("forks from a reply that background work outlived", async () => {

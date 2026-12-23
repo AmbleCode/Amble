@@ -1,17 +1,17 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createNodeExec } from "./node-exec.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 /** Installs a fake command-line tool in the folder the platform's package managers use. */
 function install(name: string): Record<string, string> {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-pm-"));
+  const root = createTempDirSync("amble-pm-", { cleanup: "manual" });
   dirs.push(root);
   if (process.platform === "win32") {
     const bin = path.join(root, "npm");

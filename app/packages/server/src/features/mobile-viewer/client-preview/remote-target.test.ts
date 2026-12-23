@@ -2,9 +2,7 @@ import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { EventEmitter } from "node:events";
 import { createServer, type Socket } from "node:net";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
 import { createRemoteAccessTime } from "../../remote-routes/remote-access-time/index.js";
@@ -113,7 +111,7 @@ test("downgrade ends a relayed preview while device revocation still retires the
 async function fixture(
   remoteAccessTime?: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"],
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "preview-target-"));
+  const home = await createTempDir("preview-target-", { cleanup: "manual" });
   cleanup.push(() => rm(home, { recursive: true, force: true }));
   const peers = new Set<Socket>();
   const server = createServer((socket) => {
@@ -599,6 +597,7 @@ test("an unverifiable tier gets the Free local-only baseline without gaining pai
   expect(f.launch).not.toHaveBeenCalled();
 });
 import { identityWireRequest } from "../../pairing/client-identity/testing.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const rm: typeof originalrm = (...args) => {
   closeTestSnapshots();

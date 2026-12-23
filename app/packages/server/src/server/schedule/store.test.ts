@@ -1,25 +1,25 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { Writable } from "node:stream";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { ScheduleStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("ScheduleStore", () => {
   let tempDir: string;
   let store: ScheduleStore;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "schedule-store-test-"));
+    tempDir = await createTempDir("schedule-store-test-", { cleanup: "manual" });
     store = new ScheduleStore(tempDir, createTestLogger());
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
   });
 
   test("unloading proof blocks active heartbeat targets and detects later schedule writes", async () => {
@@ -351,7 +351,7 @@ describe("ScheduleStore", () => {
     expect(await reloaded.list()).toEqual([active, paused, completed]);
 
     // Removing the backing directory proves repeated reads issue zero mkdir/readdir/stat/readFile calls.
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
 
     expect(await reloaded.list()).toEqual([active, paused, completed]);
     expect(await reloaded.listActive()).toEqual([active]);

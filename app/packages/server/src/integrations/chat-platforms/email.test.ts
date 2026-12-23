@@ -1,12 +1,10 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { duplexPair, type Duplex } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, expect, it } from "vitest";
 import { createEmailTransport } from "./email.js";
 import { newMessageText, parseHeaders, plainTextBody, senderAuthenticated } from "./email-wire.js";
 import { collector, connection, until } from "./extra-test-support.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const credentials = {
   platform: "email" as const,
@@ -153,14 +151,13 @@ const header = (from: string, extra: string[] = [], auth = "mx.example.org; dmar
 
 const directories: string[] = [];
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 async function start(servers: ReturnType<typeof mailServers>, patch = {}) {
   const sink = collector();
   const diagnostics: string[] = [];
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-email-"));
+  const directory = createTempDirSync("amble-email-", { cleanup: "manual" });
   directories.push(directory);
   const abort = new AbortController();
   const asked: string[] = [];

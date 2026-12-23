@@ -1,13 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 describe("daemon E2E - permission flow: Claude", () => {
@@ -71,7 +72,7 @@ describe("daemon E2E - permission flow: Claude", () => {
 
       await ctx.client.deleteAgent(agent.id);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
@@ -120,7 +121,7 @@ describe("daemon E2E - permission flow: Claude", () => {
 
       await ctx.client.deleteAgent(agent.id);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 });

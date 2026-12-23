@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino, { type Logger } from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -19,6 +18,7 @@ import { createGitHubService } from "../../services/github-service.js";
 import { archiveIfSafe } from "./archive-if-safe.js";
 import { killTerminalsForWorkspace } from "../workspace-archive-service.js";
 import { isPaseoOwnedWorktreeCwd, createWorktree } from "../../utils/worktree.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type PullRequestState = "open" | "closed" | "merged";
 
@@ -41,7 +41,7 @@ async function settleObservation(): Promise<void> {
 }
 
 async function createWorkspaceFiles() {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "auto-archive-behavior-")));
+  const tempDir = realpathSync(createTempDirSync("auto-archive-behavior-", { cleanup: "manual" }));
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   run(tempDir, ["init", "-b", "main", repoDir]);
@@ -303,7 +303,7 @@ function pullRequest(
 afterEach(async () => {
   for (const service of cleanupServices.splice(0)) await service.dispose();
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 

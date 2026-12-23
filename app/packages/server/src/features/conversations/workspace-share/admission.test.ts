@@ -1,23 +1,21 @@
 // Routing on the existing encrypted LAN, relay and overlay door.
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { RemoteOwnerAdmission } from "../../remote-routes/remote-access/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 let admission: RemoteOwnerAdmission;
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "share-admission-"));
+  home = createTempDirSync("share-admission-", { cleanup: "manual" });
   admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
 });
 afterEach(() => {
   admission.close();
   closeTestSnapshots();
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 function connect(options?: { allowEnrollment?: boolean }) {

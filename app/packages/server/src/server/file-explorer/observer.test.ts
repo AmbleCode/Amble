@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, rename, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { FileVersion } from "@getpaseo/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 import { isPlatform } from "../../test-utils/platform.js";
 import { FileObserver, type FileObserverDependencies } from "./observer.js";
 import { getExplorerFileVersion } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 interface FileVersionInput {
   cwd: string;
@@ -130,11 +130,11 @@ function createOneShotReadGate() {
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function workspace() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-file-observer-"));
+  const root = await createTempDir("paseo-file-observer-", { cleanup: "manual" });
   roots.push(root);
   await writeFile(path.join(root, "file.txt"), "one", "utf8");
   return root;
@@ -311,7 +311,7 @@ describe("FileObserver", () => {
       updates.push(version.status),
     );
 
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
     controls.emitWatcherError();
     expect(controls.hasInterval).toBe(true);
 
@@ -393,7 +393,7 @@ describe("FileObserver", () => {
 
   test("publishes shared watcher updates in each subscriber's path coordinates", async () => {
     const root = await workspace();
-    const aliasParent = await mkdtemp(path.join(os.tmpdir(), "paseo-file-observer-alias-"));
+    const aliasParent = await createTempDir("paseo-file-observer-alias-", { cleanup: "manual" });
     roots.push(aliasParent);
     const aliasRoot = path.join(aliasParent, "workspace-link");
     await symlink(root, aliasRoot, "dir");
@@ -434,7 +434,7 @@ describe("FileObserver", () => {
   test.skipIf(isPlatform("win32"))(
     "reattaches watcher and publishes updates when the watched directory is renamed and recreated",
     async () => {
-      const parent = await mkdtemp(path.join(os.tmpdir(), "paseo-file-observer-replace-"));
+      const parent = await createTempDir("paseo-file-observer-replace-", { cleanup: "manual" });
       roots.push(parent);
       const root = path.join(parent, "repo");
       const moved = path.join(parent, "repo-old");

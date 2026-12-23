@@ -1,20 +1,9 @@
 // What a Bot that already moved still needs: its saved conversations and checkpoints name the
 // other folder, and the copy that put it there must not be led outside by a link or a stale file.
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, symlinkSync, mkdtempSync, rmSync, mkdirSync } from "node:fs";
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  rm,
-  symlink,
-  utimes,
-  writeFile,
-} from "node:fs/promises";
+import { existsSync, readFileSync, symlinkSync, mkdirSync } from "node:fs";
+import { cp, mkdir, readdir, realpath, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { lstat, readFile, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
@@ -33,6 +22,12 @@ import { assertCopyMatches, copyFolder, scanFolder, type CopiedFiles } from "./c
 import { fileJournalStore, type BotFolderEntry } from "./journal.js";
 import { moveBotFolders, type MovePorts } from "./move.js";
 import { botFolderPlaces } from "./other-places/index.js";
+import {
+  createTempDir,
+  createTempDirSync,
+  removeTempDir,
+  removeTempDirSync,
+} from "../../../../test-utils/temp-dir.js";
 
 const NAME = botWorkspaceName("demo-bot");
 const THREAD = "12345678-1234-1234-1234-123456789abc";
@@ -42,7 +37,7 @@ let earlier: string;
 let current: string;
 
 beforeEach(async () => {
-  home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-moved-")));
+  home = await realpath(await createTempDir("bot-folder-moved-", { cleanup: "manual" }));
   earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(earlier, { recursive: true });
@@ -50,7 +45,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const journalSays = (state: BotFolderEntry["state"]) =>
@@ -259,7 +254,7 @@ describe("links in Amble's own copy folders are not followed", () => {
 
 /** Windows lets only some accounts make relative links. */
 function canMakeRelativeLinks(): boolean {
-  const root = mkdtempSync(path.join(tmpdir(), "link-probe-"));
+  const root = createTempDirSync("link-probe-", { cleanup: "manual" });
   try {
     mkdirSync(path.join(root, "target"));
     symlinkSync("target", path.join(root, "link"), "dir");
@@ -267,7 +262,7 @@ function canMakeRelativeLinks(): boolean {
   } catch {
     return false;
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 }
 

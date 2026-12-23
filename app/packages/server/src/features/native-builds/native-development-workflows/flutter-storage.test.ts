@@ -1,16 +1,16 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createFlutterBuildStorage, createFlutterStorageEnvironment } from "./flutter-storage.js";
 import type { ResolvedIosArtifactExportStorage } from "../native-artifact-export/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-flutter-storage-"));
+  const root = await createTempDir("amble-flutter-storage-", { cleanup: "manual" });
   roots.push(root);
   const controller = new AbortController();
   const layout: ResolvedIosArtifactExportStorage = {

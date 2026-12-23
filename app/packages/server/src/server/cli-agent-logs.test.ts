@@ -5,14 +5,12 @@ import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { once } from "node:events";
 import { WebSocket, WebSocketServer } from "ws";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import type { Readable } from "node:stream";
-import { join } from "node:path";
 import { createDaemonTestContext } from "./test-utils/daemon-test-context.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import type { AgentStreamEvent } from "@getpaseo/protocol/agent-types";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 interface CliResult {
   exitCode: number | null;
@@ -54,7 +52,7 @@ function waitForCliOutput(child: CliProcess, text: string): Promise<void> {
 }
 
 test("logs --since filters history and live output through the CLI and daemon", async () => {
-  const cliHome = await mkdtemp(join(tmpdir(), "paseo-logs-cli-home-"));
+  const cliHome = await createTempDir("paseo-logs-cli-home-", { cleanup: "manual" });
   const port = 1; // Invalid dates must fail before trying this unavailable endpoint.
   const runLocalPaseo = (
     args: string[],
@@ -293,7 +291,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
       await ctx.cleanup();
     }
   } finally {
-    await rm(cliHome, { recursive: true, force: true });
+    await removeTempDir(cliHome);
   }
 }, 120_000);
 

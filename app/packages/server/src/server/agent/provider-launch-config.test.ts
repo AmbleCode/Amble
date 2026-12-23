@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmodSync, copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, copyFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -16,6 +15,7 @@ import {
   sanitizeProviderEnvOverlay,
   type ProviderRuntimeSettings,
 } from "./provider-launch-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const originalPath = process.env.PATH;
 const tempDirs: string[] = [];
@@ -23,12 +23,12 @@ const tempDirs: string[] = [];
 afterEach(() => {
   process.env.PATH = originalPath;
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-provider-launch-"));
+  const dir = createTempDirSync("paseo-provider-launch-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

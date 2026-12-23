@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import {
   AgentManager,
@@ -43,6 +42,7 @@ import {
   listImportableProviderSessions,
   normalizeImportAgentRequest,
 } from "./import-sessions.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const directorySymlinkType = process.platform === "win32" ? "junction" : "dir";
 const importTestDirectories: string[] = [];
@@ -62,7 +62,7 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const directory of importTestDirectories.splice(0)) {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
@@ -731,7 +731,7 @@ test("listImportableProviderSessions filters out metadata generation sessions", 
 });
 
 test("listImportableProviderSessions keeps realpath-equivalent cwd matches", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-import-cwd-"));
+  const root = createTempDirSync("paseo-import-cwd-", { cleanup: "manual" });
   const realCwd = path.join(root, "real-project");
   const linkedCwd = path.join(root, "linked-project");
   mkdirSync(realCwd, { recursive: true });
@@ -978,7 +978,7 @@ class ProviderImportHarness {
       nativeHandle?: string;
     } = {},
   ): Promise<ProviderImportHarness> {
-    const directory = mkdtempSync(path.join(tmpdir(), "provider-import-"));
+    const directory = createTempDirSync("provider-import-", { cleanup: "manual" });
     importTestDirectories.push(directory);
     const storage = new AgentStorage(path.join(directory, "agents"), createTestLogger());
     await storage.initialize();
@@ -1493,8 +1493,8 @@ async function createRealReimportEnvironment(
     oneShotReplay?: boolean;
   } = {},
 ) {
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-reimport-real-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("paseo-reimport-real-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(workdir, "agents"), logger);
   await storage.initialize();
@@ -1733,7 +1733,7 @@ test("importProviderSession imports history once for an archived agent without s
 async function codexProfiles() {
   const logger = createTestLogger();
   const { storage } = await ProviderImportHarness.create();
-  const cwd = mkdtempSync(path.join(tmpdir(), "codex-profiles-"));
+  const cwd = createTempDirSync("codex-profiles-", { cleanup: "manual" });
   importTestDirectories.push(cwd);
   const providers = new ProviderSnapshotManager({
     logger,
@@ -1889,8 +1889,8 @@ test.each(["disabled", "symlink"] as const)(
 async function createRealWorkspaceImportEnv(
   sessions: Record<string, { title?: string; firstUserMessage?: string }>,
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-import-workspace-title-"));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const root = createTempDirSync("paseo-import-workspace-title-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(root));
   const cwd = path.join(root, "shared-project");
   mkdirSync(cwd, { recursive: true });
   const logger = createTestLogger();

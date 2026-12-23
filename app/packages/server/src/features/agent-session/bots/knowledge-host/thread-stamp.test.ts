@@ -2,8 +2,6 @@
  * A Bot chat's first connection reads where its history stands. A loaded agent on a manager built as
  * the daemon builds it answers from its one timeline (ADR-0413), so a Bot's first chat can start.
  */
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
@@ -18,6 +16,7 @@ import {
   type BotsPagesPersistence,
 } from "../pages/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const intent: BotCreationIntent = {
   draftId: "draft-one",
@@ -29,7 +28,7 @@ const intent: BotCreationIntent = {
 };
 
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-bot-thread-stamp-"));
+  const home = await createTempDir("amble-bot-thread-stamp-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentStorage = new AgentStorage(join(home, "agents"), logger);
   // As the daemon builds it.
@@ -40,7 +39,7 @@ async function fixture() {
   });
   onTestFinished(async () => {
     await agentStorage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: home }, undefined, {
     workspaceId: undefined,

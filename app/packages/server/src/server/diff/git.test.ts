@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm, readFile, lstat, utimes } from "node:fs/promises";
+import { writeFile, rm, readFile, lstat, utimes } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import { listComparison, type Comparison } from "./git.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("working tree comparisons preserve staged deletions whose file remains on disk", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-comparison-"));
+  const cwd = await createTempDir("diff-comparison-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -45,12 +45,12 @@ test("working tree comparisons preserve staged deletions whose file remains on d
     await comparison.close();
     expect(git("diff", "--cached", "--name-status")).toBe("D\tx.ts");
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("supports empty trees, unborn HEAD, staged and unstaged comparisons", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-endpoints-"));
+  const cwd = await createTempDir("diff-endpoints-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -104,7 +104,7 @@ test("supports empty trees, unborn HEAD, staged and unstaged comparisons", async
     });
     await unstaged.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
@@ -115,7 +115,7 @@ test.each([
     base: { kind: "rev", rev: "HEAD" } as const,
   },
 ])("$name sees a same-size edit saved in the timestamp tick it was staged", async ({ base }) => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-racy-index-"));
+  const cwd = await createTempDir("diff-racy-index-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const file = join(cwd, "x.ts");
   const indexPath = join(cwd, ".git", "index");
@@ -165,12 +165,12 @@ test.each([
     expect(await readFile(indexPath)).toEqual(originalIndex);
     expect((await lstat(indexPath, { bigint: true })).mtimeNs).toBe(originalMtime);
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("lists oversized untracked files without treating their truncated contents as additions", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-large-file-"));
+  const cwd = await createTempDir("diff-large-file-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -194,12 +194,12 @@ test("lists oversized untracked files without treating their truncated contents 
     expect(await comparison.read(comparison.files[0])).toEqual({ kind: "too_large" });
     await comparison.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("preserves highlighting context outside the emitted hunks", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-highlight-context-"));
+  const cwd = await createTempDir("diff-highlight-context-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -228,12 +228,12 @@ test("preserves highlighting context outside the emitted hunks", async () => {
     });
     await comparison.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("reads patches independently of repository color and prefix presentation settings", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-presentation-"));
+  const cwd = await createTempDir("diff-presentation-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -256,12 +256,12 @@ test("reads patches independently of repository color and prefix presentation se
     expect(record.body.hunks[0].lines).toContainEqual({ type: "add", content: "after" });
     await comparison.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("preserves blank context lines and highlighting when diff.suppressBlankEmpty is true", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-suppress-blank-empty-"));
+  const cwd = await createTempDir("diff-suppress-blank-empty-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -295,12 +295,12 @@ test("preserves blank context lines and highlighting when diff.suppressBlankEmpt
     expect(addedLine?.runs?.length).toBeGreaterThan(0);
     await comparison.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("merge-base index comparisons resolve against HEAD while reporting both endpoint SHAs", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-index-merge-base-"));
+  const cwd = await createTempDir("diff-index-merge-base-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-b", "main");
@@ -332,7 +332,7 @@ test("merge-base index comparisons resolve against HEAD while reporting both end
     expect(comparison.files.map((file) => file.entry.path)).toEqual(["main.txt", "staged.txt"]);
     await comparison.close();
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
@@ -345,7 +345,7 @@ async function readBody(comparison: Comparison) {
 test.each(["worktree", "index", "rev"] as const)(
   "%s whitespace filtering omits spacing-only edits and retains meaningful edits",
   async (headKind) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-whitespace-"));
+    const cwd = await createTempDir("diff-whitespace-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
     try {
       git("init", "-b", "main");
@@ -371,7 +371,7 @@ test.each(["worktree", "index", "rev"] as const)(
       expect(comparison.files.map((file) => file.entry.path)).toEqual(["b.txt"]);
       await comparison.close();
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -379,7 +379,7 @@ test.each(["worktree", "index", "rev"] as const)(
 test.skipIf(process.platform === "win32")(
   "comparison roots preserve trailing folder spaces",
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "diff-space-"));
+    const root = await createTempDir("diff-space-", { cleanup: "manual" });
     const cwd = join(root, "repo ");
     const { mkdir } = await import("node:fs/promises");
     await mkdir(cwd);
@@ -388,7 +388,7 @@ test.skipIf(process.platform === "win32")(
       const { worktreeRoot } = await import("./git.js");
       expect(await worktreeRoot(cwd)).toBe(cwd);
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
@@ -396,7 +396,7 @@ test.skipIf(process.platform === "win32")(
 test.each(["worktree", "index", "rev"] as const)(
   "%s rename reads select the destination when the old path becomes a directory",
   async (headKind) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-rename-directory-"));
+    const cwd = await createTempDir("diff-rename-directory-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const { mkdir } = await import("node:fs/promises");
     try {
@@ -433,7 +433,7 @@ test.each(["worktree", "index", "rev"] as const)(
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -441,7 +441,7 @@ test.each(["worktree", "index", "rev"] as const)(
 test.skipIf(process.platform === "win32")(
   "a dangling untracked symlink exposes its target text alongside tracked changes",
   async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-dangling-link-"));
+    const cwd = await createTempDir("diff-dangling-link-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
     const { symlink } = await import("node:fs/promises");
     try {
@@ -471,13 +471,13 @@ test.skipIf(process.platform === "win32")(
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
 
 test("untracked nested repositories do not hide tracked edits", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-nested-repository-"));
+  const cwd = await createTempDir("diff-nested-repository-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   const { mkdir } = await import("node:fs/promises");
   try {
@@ -507,14 +507,14 @@ test("untracked nested repositories do not hide tracked edits", async () => {
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test.each(["worktree", "index", "rev"] as const)(
   "%s preserves hunks for paths containing a patch prefix delimiter",
   async (headKind) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-path-delimiter-"));
+    const cwd = await createTempDir("diff-path-delimiter-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const { mkdir } = await import("node:fs/promises");
     try {
@@ -547,7 +547,7 @@ test.each(["worktree", "index", "rev"] as const)(
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -555,7 +555,7 @@ test.each(["worktree", "index", "rev"] as const)(
 test("highlighted BOM source content survives the production frame codec", async () => {
   const { encodeDiffFrame, decodeDiffFrame } =
     await import("@getpaseo/protocol/binary-frames/index");
-  const cwd = await mkdtemp(join(tmpdir(), "diff-bom-"));
+  const cwd = await createTempDir("diff-bom-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   try {
     git("init", "-b", "main");
@@ -578,14 +578,14 @@ test("highlighted BOM source content survives the production frame codec", async
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test.skipIf(process.platform === "win32")(
   "symlink replacement retains both patch sections",
   async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-type-change-"));
+    const cwd = await createTempDir("diff-type-change-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
     const { symlink, unlink } = await import("node:fs/promises");
     try {
@@ -616,7 +616,7 @@ test.skipIf(process.platform === "win32")(
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -626,7 +626,7 @@ test.skipIf(process.platform === "win32")(
   async () => {
     const { encodeDiffFrame, decodeDiffFrame } =
       await import("@getpaseo/protocol/binary-frames/index");
-    const cwd = await mkdtemp(join(tmpdir(), "diff-highlighted-link-"));
+    const cwd = await createTempDir("diff-highlighted-link-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
     const { symlink, unlink } = await import("node:fs/promises");
     try {
@@ -655,7 +655,7 @@ test.skipIf(process.platform === "win32")(
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -663,7 +663,7 @@ test.skipIf(process.platform === "win32")(
 test("files removed between listing and highlighting retain their deletion patch", async () => {
   const { encodeDiffFrame, decodeDiffFrame } =
     await import("@getpaseo/protocol/binary-frames/index");
-  const cwd = await mkdtemp(join(tmpdir(), "diff-source-disappeared-"));
+  const cwd = await createTempDir("diff-source-disappeared-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   try {
     git("init", "-b", "main");
@@ -691,12 +691,12 @@ test("files removed between listing and highlighting retain their deletion patch
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("a batched oversized tracked patch does not hide its small sibling", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-batch-budget-"));
+  const cwd = await createTempDir("diff-batch-budget-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   try {
     git("init", "-b", "main");
@@ -726,12 +726,12 @@ test("a batched oversized tracked patch does not hide its small sibling", async 
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("replacing a submodule with a regular file preserves its replacement body", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-gitlink-replacement-"));
+  const cwd = await createTempDir("diff-gitlink-replacement-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   const { mkdir } = await import("node:fs/promises");
   try {
@@ -747,7 +747,7 @@ test("replacing a submodule with a regular file preserves its replacement body",
     git("-C", "sub", "-c", "commit.gpgsign=false", "commit", "-m", "base");
     git("add", ".");
     git("-c", "commit.gpgsign=false", "commit", "-m", "record submodule");
-    await rm(join(cwd, "sub"), { recursive: true, force: true });
+    await removeTempDir(join(cwd, "sub"));
     await writeFile(join(cwd, "sub"), "replacement contents\n");
     const comparison = await listComparison({
       cwd,
@@ -763,7 +763,7 @@ test("replacing a submodule with a regular file preserves its replacement body",
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
@@ -773,7 +773,7 @@ test.each([
 ])(
   "interpretation checks ignore content edits but detect new binary attributes, whitespace=$ignoreWhitespace",
   async ({ ignoreWhitespace, after, files }) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-interpretation-check-"));
+    const cwd = await createTempDir("diff-interpretation-check-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     try {
       git("init", "-b", "main");
@@ -814,13 +814,13 @@ test.each([
         await comparison.close();
       }
     } finally {
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
 
 test("an uninitialized submodule below a bare repository layout does not fail the comparison", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-uninitialized-submodule-"));
+  const cwd = await createTempDir("diff-uninitialized-submodule-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const { mkdir } = await import("node:fs/promises");
   try {
@@ -852,6 +852,6 @@ test("an uninitialized submodule below a bare repository layout does not fail th
       await comparison.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });

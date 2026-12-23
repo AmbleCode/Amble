@@ -1,5 +1,5 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -8,11 +8,12 @@ import { loadConfig, resolveReloadableConfig } from "./config.js";
 import { DaemonConfigStore } from "./daemon-config-store.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import { resolveDaemonToolsFromConfigOptions } from "./tools-config.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-config-tools-"));
+  const root = await createTempDir("paseo-config-tools-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
   await mkdir(paseoHome, { recursive: true });
@@ -22,7 +23,7 @@ async function createPaseoHome(config: unknown): Promise<string> {
 
 describe("daemon.tools config resolution and backward compatibility", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("defaults tools.enabled to true and browser group to false on fresh installs", async () => {

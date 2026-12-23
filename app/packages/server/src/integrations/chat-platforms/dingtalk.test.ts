@@ -1,11 +1,9 @@
-import { mkdtempSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it } from "vitest";
 import { createDingTalkTransport } from "./dingtalk.js";
 import type { MinimalWebSocket } from "./extra-common.js";
 import { collector, connection, json, until } from "./extra-test-support.js";
+import { createTempDirSync } from "../../test-utils/temp-dir.js";
 
 const credentials = {
   platform: "dingtalk" as const,
@@ -14,7 +12,7 @@ const credentials = {
 };
 const WEBHOOK = "https://oapi.dingtalk.com/robot/sendBySession?session=abc";
 const NOW = 1_700_000_000_000;
-const dir = mkdtempSync(path.join(os.tmpdir(), "amble-chat-"));
+const dir = createTempDirSync("amble-chat-", { cleanup: "manual" });
 const pause = (signal: AbortSignal, ms: number) =>
   delay(Math.min(ms, 20), undefined, { signal }).catch(() => undefined);
 

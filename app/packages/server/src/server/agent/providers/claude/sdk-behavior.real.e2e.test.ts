@@ -1,9 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Direct SDK behavior tests - uses same setup as the Claude provider
  */
-import { mkdtempSync, rmSync, realpathSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { realpathSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import {
@@ -12,6 +11,7 @@ import {
 } from "../../../daemon-e2e/real-provider-test-config.js";
 import { findExecutable } from "../../../../executable-resolution/executable-resolution.js";
 import { claudeQuery } from "./query.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 class Pushable<T> implements AsyncIterable<T> {
   private queue: T[] = [];
@@ -50,7 +50,7 @@ class Pushable<T> implements AsyncIterable<T> {
 }
 
 function tmpCwd(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "sdk-behavior-"));
+  const dir = createTempDirSync("sdk-behavior-", { cleanup: "manual" });
   try {
     return realpathSync(dir);
   } catch {
@@ -60,7 +60,7 @@ function tmpCwd(): string {
 
 function rmCwd(cwd: string): void {
   try {
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(cwd);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EBUSY" && code !== "ENOTEMPTY" && code !== "EPERM") {

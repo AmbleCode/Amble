@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { OpenCodeBridge } from "./bridge.js";
@@ -12,13 +9,14 @@ import {
 } from "../../tools/types.js";
 import { buildProviderRegistry } from "../../provider-registry.js";
 import { remoteProviderId } from "../../../../features/models/remote-models/settings.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const close of cleanups.splice(0)) await close();
 });
 async function setup() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-compact-tools-"));
+  const home = await createTempDir("amble-compact-tools-", { cleanup: "manual" });
   const handler = vi.fn(async (input: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(input) }],
   }));
@@ -51,7 +49,7 @@ async function setup() {
   cleanups.push(async () => {
     release();
     await bridge.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const env = bridge.decorateServerEnv({}, { compactTools: true });
   const [url, options] = JSON.parse(env.OPENCODE_CONFIG_CONTENT!).plugin[0];

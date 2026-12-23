@@ -1,14 +1,14 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { Webhook } from "standardwebhooks";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { ScheduleWebhookService, scheduleWebhookReviewHash } from "./service.js";
 import { createScheduleWebhookStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
-afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
+afterEach(() => roots.splice(0).forEach((root) => removeTempDirSync(root)));
 export function scheduleFixture(): StoredSchedule {
   return {
     id: "task-1",
@@ -28,7 +28,7 @@ export function scheduleFixture(): StoredSchedule {
   };
 }
 async function setup() {
-  const root = mkdtempSync(join(tmpdir(), "amble-webhooks-"));
+  const root = createTempDirSync("amble-webhooks-", { cleanup: "manual" });
   roots.push(root);
   const file = join(root, "hooks.json");
   const schedule = scheduleFixture();

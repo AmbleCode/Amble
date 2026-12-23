@@ -1,16 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SessionDelivery } from "../owned-subscriptions/index.js";
 import { execFileSync } from "node:child_process";
-import {
-  appendFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { appendFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import pino from "pino";
@@ -50,6 +41,7 @@ import { createTestProjectConfigStore } from "../../../test-utils/project-config
 import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
 import { expandTilde } from "../../../utils/path.js";
 import type { GitMetadataGenerator } from "./git-metadata-generator.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function isCheckDetailsResponse(msg: SessionOutboundMessage): boolean {
   return msg.type === "checkout.forge.get_check_details.response";
@@ -614,7 +606,7 @@ describe("CheckoutSession", () => {
 
   describe("discard changes", () => {
     it("discards the paths, notifies git mutation, refreshes diffs, and confirms success", async () => {
-      const tempDir = mkdtempSync(join(tmpdir(), "checkout-session-discard-"));
+      const tempDir = createTempDirSync("checkout-session-discard-", { cleanup: "manual" });
       const cwd = realpathSync(tempDir);
       try {
         execFileSync("git", ["init", "-q"], { cwd });
@@ -653,12 +645,12 @@ describe("CheckoutSession", () => {
           },
         ]);
       } finally {
-        rmSync(tempDir, { recursive: true, force: true });
+        removeTempDirSync(tempDir);
       }
     });
 
     it("returns the checkout error without notifying git or refreshing diffs", async () => {
-      const tempDir = mkdtempSync(join(tmpdir(), "checkout-session-discard-error-"));
+      const tempDir = createTempDirSync("checkout-session-discard-error-", { cleanup: "manual" });
       const cwd = realpathSync(tempDir);
       try {
         const { subscriber, refreshedCwds } = createFakeDiffSubscriber({
@@ -689,7 +681,7 @@ describe("CheckoutSession", () => {
           },
         ]);
       } finally {
-        rmSync(tempDir, { recursive: true, force: true });
+        removeTempDirSync(tempDir);
       }
     });
   });
@@ -1877,7 +1869,7 @@ describe("CheckoutSession", () => {
 });
 
 it("creates a PR from a restored exact base using the host metadata and a forge branch name", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-restored-pr-")));
+  const root = realpathSync(createTempDirSync("paseo-restored-pr-", { cleanup: "manual" }));
   const repo = join(root, "repo");
   const remote = join(root, "remote.git");
   const paseoHome = join(root, "home");
@@ -1963,12 +1955,14 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
       git(restored.worktreePath, "rev-parse", "HEAD"),
     );
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
 it("blocks branch switch, rename, commit, and stash mutations on non-git managed directories inside an enclosing git repo", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-managed-escape-")));
+  const root = realpathSync(
+    createTempDirSync("paseo-checkout-managed-escape-", { cleanup: "manual" }),
+  );
   const logger = pino({ level: "silent" });
   const paseoHome = join(root, ".dev", "paseo-home");
   const managedDir = join(paseoHome, "workspaces", "wks_1111111111111111");
@@ -2053,13 +2047,15 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
     ).toEqual([false, false, false, false]);
   } finally {
     workspaceGitService.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
 describe("checkout_status_request vs checkout_pr_status_request forge hydration", () => {
   it("checkout_status_request skips forge CLI calls while still populating sync-derived forgeWeb, and checkout_pr_status_request hydrates forge", async () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-status-forge-")));
+    const root = realpathSync(
+      createTempDirSync("paseo-checkout-status-forge-", { cleanup: "manual" }),
+    );
     const git = (cwd: string, ...args: string[]) =>
       execFileSync("git", args, { cwd, stdio: "pipe" }).toString().trim();
     git(root, "init", "-b", "main");
@@ -2173,7 +2169,7 @@ describe("checkout_status_request vs checkout_pr_status_request forge hydration"
       });
     } finally {
       await workspaceGitService.dispose();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 });

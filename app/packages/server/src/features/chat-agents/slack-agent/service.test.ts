@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import {
@@ -19,6 +18,7 @@ import type {
   SlackInboundJob,
 } from "./types.js";
 import { SlackHostError } from "./types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const endpoint = "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack";
 const config: SlackAgentConnectionConfig = {
   connectionId: "connection-1",
@@ -66,7 +66,7 @@ describe("Slack host authorization and durable lifecycle", () => {
     execution: SlackExecution,
     service: ReturnType<typeof createSlackAgentService>;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "amble-slack-fixture-"));
+    directory = await createTempDir("amble-slack-fixture-", { cleanup: "manual" });
     transport = {
       configure: vi.fn(async () => {}),
       revoke: vi.fn(async () => {}),
@@ -89,7 +89,7 @@ describe("Slack host authorization and durable lifecycle", () => {
     const target = path.resolve(directory);
     expect(path.dirname(target)).toBe(path.resolve(os.tmpdir()));
     expect(path.basename(target).startsWith("amble-slack-fixture-")).toBe(true);
-    await rm(target, { recursive: true, force: true });
+    await removeTempDir(target);
   });
   function resultJobIds() {
     return vi.mocked(transport.result).mock.calls.map((call) => call[1].jobId);

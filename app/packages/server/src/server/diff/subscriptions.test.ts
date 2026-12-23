@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm, mkdir, rename } from "node:fs/promises";
+import { writeFile, rm, mkdir, rename } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import { DiffOpcode, type DiffFrame } from "@getpaseo/protocol/binary-frames/index";
 import { DiffSubscriptions } from "./index.js";
@@ -19,9 +18,10 @@ import {
   DEFAULT_GIT_PROCESS_POLICY,
   resolveGitProcessPolicy,
 } from "../../utils/git-process-scheduler.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function createObservedWorktreeDiff(prefix: string) {
-  const cwd = await mkdtemp(join(tmpdir(), prefix));
+  const cwd = await createTempDir(prefix, { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const observer = createFileObserver();
   const subscriptions = new DiffSubscriptions({
@@ -61,7 +61,7 @@ async function createObservedWorktreeDiff(prefix: string) {
     async close() {
       await subscriptions.close();
       await observer.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     },
   };
 }
@@ -121,7 +121,7 @@ test("a cold diff finishes ahead of a queued background Git burst", async () => 
 }, 30_000);
 
 test("shares computation, highlights only the changed file, recovers refs and releases observations", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-subscriptions-"));
+  const cwd = await createTempDir("diff-subscriptions-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const observer = createFileObserver();
   const subscriptions = new DiffSubscriptions({
@@ -247,12 +247,12 @@ test("shares computation, highlights only the changed file, recovers refs and re
   } finally {
     await subscriptions.close();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 60_000);
 
 test("supersedes an in-flight revision at a batch boundary and ends the replacement", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-supersede-"));
+  const cwd = await createTempDir("diff-supersede-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const observer = createFileObserver();
   const subscriptions = new DiffSubscriptions({
@@ -315,12 +315,12 @@ test("supersedes an in-flight revision at a batch boundary and ends the replacem
   } finally {
     await subscriptions.close();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30_000);
 
 test("moving, deleting and recreating a branch recovers, and staging changes the resolved index SHA", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-ref-index-"));
+  const cwd = await createTempDir("diff-ref-index-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const observer = createFileObserver();
   const subscriptions = new DiffSubscriptions({
@@ -408,12 +408,12 @@ test("moving, deleting and recreating a branch recovers, and staging changes the
   } finally {
     await subscriptions.close();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30000);
 
 test("a cached replay completes before a live refresh can depend on it", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-replay-order-"));
+  const cwd = await createTempDir("diff-replay-order-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   const subscriptions = new DiffSubscriptions({
     async requestWorkingTreeWatch() {
@@ -474,13 +474,13 @@ test("a cached replay completes before a live refresh can depend on it", async (
   } finally {
     resume();
     await subscriptions.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("submodule commits invalidate cached worktree gitlink bodies", async () => {
   const { lstat } = await import("node:fs/promises");
-  const cwd = await mkdtemp(join(tmpdir(), "diff-gitlink-cache-"));
+  const cwd = await createTempDir("diff-gitlink-cache-", { cleanup: "manual" });
   const sub = join(cwd, "sub");
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const streams = new DiffSubscriptions({
@@ -531,7 +531,7 @@ test("submodule commits invalidate cached worktree gitlink bodies", async () => 
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
@@ -541,7 +541,7 @@ const uninitializedSubmodulePaths = process.platform === "win32" ? ["sub"] : ["s
 test.each(uninitializedSubmodulePaths)(
   "staged commits invalidate cached bodies for an uninitialized submodule at %s",
   async (submodule) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-uninitialized-gitlink-cache-"));
+    const cwd = await createTempDir("diff-uninitialized-gitlink-cache-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
       async requestWorkingTreeWatch(root) {
@@ -585,14 +585,14 @@ test.each(uninitializedSubmodulePaths)(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
 
 test("stat-only changes reuse cached bodies and send no body frames", async () => {
   const { utimes } = await import("node:fs/promises");
-  const cwd = await mkdtemp(join(tmpdir(), "diff-stat-only-"));
+  const cwd = await createTempDir("diff-stat-only-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const streams = new DiffSubscriptions({
     async requestWorkingTreeWatch(root) {
@@ -642,12 +642,12 @@ test("stat-only changes reuse cached bodies and send no body frames", async () =
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("staging unchanged worktree content reuses its cached body", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-staging-only-"));
+  const cwd = await createTempDir("diff-staging-only-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const streams = new DiffSubscriptions({
     async requestWorkingTreeWatch(root) {
@@ -686,14 +686,14 @@ test("staging unchanged worktree content reuses its cached body", async () => {
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test.skipIf(process.platform === "win32")(
   "untracked bodies use the same patch conversion as tracked files",
   async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-textconv-"));
+    const cwd = await createTempDir("diff-textconv-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
       async requestWorkingTreeWatch(root) {
@@ -734,7 +734,7 @@ test.skipIf(process.platform === "win32")(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -743,7 +743,7 @@ test.skipIf(process.platform === "win32")(
   "comparison-side file type changes refresh cached bodies",
   async () => {
     const { symlink } = await import("node:fs/promises");
-    const cwd = await mkdtemp(join(tmpdir(), "diff-base-mode-"));
+    const cwd = await createTempDir("diff-base-mode-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
       async requestWorkingTreeWatch(root) {
@@ -801,7 +801,7 @@ test.skipIf(process.platform === "win32")(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -810,7 +810,7 @@ test.each([true, false])(
   "tracked=%s timestamp-preserving replacements refresh cached bodies",
   async (tracked) => {
     const { lstat, utimes } = await import("node:fs/promises");
-    const cwd = await mkdtemp(join(tmpdir(), "diff-preserved-time-"));
+    const cwd = await createTempDir("diff-preserved-time-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
       async requestWorkingTreeWatch(root) {
@@ -870,7 +870,7 @@ test.each([true, false])(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
@@ -878,7 +878,7 @@ test.each([true, false])(
 test.each([true, false])(
   "autocrlf=%s highlighted CRLF worktrees keep the revision readable",
   async (autocrlf) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-crlf-"));
+    const cwd = await createTempDir("diff-crlf-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
       async requestWorkingTreeWatch(root) {
@@ -919,14 +919,14 @@ test.each([true, false])(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
 );
 
 test("explicit refresh accepts an equivalent worktree path alias", async () => {
   const { symlink } = await import("node:fs/promises");
-  const root = await mkdtemp(join(tmpdir(), "diff-refresh-alias-"));
+  const root = await createTempDir("diff-refresh-alias-", { cleanup: "manual" });
   const cwd = join(root, "repo");
   const alias = join(root, "alias");
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -966,12 +966,12 @@ test("explicit refresh accepts an equivalent worktree path alias", async () => {
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("attribute changes refresh interpreted content without rewriting the tracked file", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-attribute-input-"));
+  const cwd = await createTempDir("diff-attribute-input-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const streams = new DiffSubscriptions({
     async requestWorkingTreeWatch(root) {
@@ -1021,12 +1021,12 @@ test("attribute changes refresh interpreted content without rewriting the tracke
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
 test("explicit refresh resolves subdirectories without refreshing a nested repository's parent", async () => {
-  const root = await mkdtemp(join(tmpdir(), "diff-refresh-directory-"));
+  const root = await createTempDir("diff-refresh-directory-", { cleanup: "manual" });
   const cwd = join(root, "repo");
   const directory = join(cwd, "workspace");
   const nested = join(directory, "nested");
@@ -1090,7 +1090,7 @@ test("explicit refresh resolves subdirectories without refreshing a nested repos
     await subscription.release();
   } finally {
     await streams.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -1099,7 +1099,7 @@ test.each(["main", "linked"] as const)(
   async (checkout) => {
     const { resolve } = await import("node:path");
     const { readFile } = await import("node:fs/promises");
-    const root = await mkdtemp(join(tmpdir(), "diff-interpretation-watch-"));
+    const root = await createTempDir("diff-interpretation-watch-", { cleanup: "manual" });
     let cwd = join(root, "repo");
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const streams = new DiffSubscriptions({
@@ -1185,14 +1185,14 @@ test.each(["main", "linked"] as const)(
       await subscription.release();
     } finally {
       await streams.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   30000,
 );
 
 test("pinned comparisons refresh Git interpretation before replaying to a joining subscriber", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-pinned-interpretation-"));
+  const cwd = await createTempDir("diff-pinned-interpretation-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const streams = new DiffSubscriptions({
     async requestWorkingTreeWatch(root) {
@@ -1247,14 +1247,14 @@ test("pinned comparisons refresh Git interpretation before replaying to a joinin
     await first.release();
   } finally {
     await streams.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30000);
 
 test.each(["pinned", "HEAD"] as const)(
   "%s revision comparisons observe worktree attributes and replay their current result",
   async (endpoint) => {
-    const cwd = await mkdtemp(join(tmpdir(), "diff-worktree-attributes-"));
+    const cwd = await createTempDir("diff-worktree-attributes-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const observer = createFileObserver();
     const streams = new DiffSubscriptions({
@@ -1314,7 +1314,7 @@ test.each(["pinned", "HEAD"] as const)(
     } finally {
       await streams.close();
       await observer.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
   30000,
@@ -1425,7 +1425,7 @@ test.skipIf(process.platform !== "linux")(
   "a running comparison follows its ref after watcher overflow beside an invalid revision expression",
   async () => {
     const fixture = await createObservedWorktreeDiff("diff-runtime-overflow-");
-    const overflow = await mkdtemp(join(tmpdir(), "diff-runtime-refs-"));
+    const overflow = await createTempDir("diff-runtime-refs-", { cleanup: "manual" });
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: fixture.cwd, encoding: "utf8" }).trim();
     const frames: DiffFrame[] = [];
@@ -1490,7 +1490,7 @@ test.skipIf(process.platform !== "linux")(
       });
     } finally {
       await fixture.close();
-      await rm(overflow, { recursive: true, force: true });
+      await removeTempDir(overflow);
     }
   },
   35000,
@@ -1500,7 +1500,7 @@ test.skipIf(process.platform !== "linux")(
   "an unreachable worktree leaves shared revision probes available to other comparisons",
   async () => {
     const fixture = await createObservedWorktreeDiff("diff-shared-ref-");
-    const removed = await mkdtemp(join(tmpdir(), "diff-removed-worktree-"));
+    const removed = await createTempDir("diff-removed-worktree-", { cleanup: "manual" });
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: fixture.cwd, encoding: "utf8" }).trim();
     const frames: DiffFrame[] = [];
@@ -1559,7 +1559,7 @@ test.skipIf(process.platform !== "linux")(
       await remaining.release();
     } finally {
       await fixture.close();
-      await rm(removed, { recursive: true, force: true });
+      await removeTempDir(removed);
     }
   },
   35000,

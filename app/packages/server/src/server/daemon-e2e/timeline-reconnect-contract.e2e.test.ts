@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import {
   createDaemonTestContext,
@@ -10,6 +8,7 @@ import {
 } from "../test-utils/index.js";
 import { createMessageCollector } from "../test-utils/message-collector.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 async function observeTimeline(
   client: DaemonClient,
@@ -29,7 +28,7 @@ async function observeTimeline(
 }
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 async function waitFor(
@@ -164,7 +163,7 @@ test("reconnect catches up committed rows without replaying a provisional seed",
     }
   } finally {
     primaryCollector.unsubscribe();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);
 
@@ -257,6 +256,6 @@ test("reconnect with no new committed rows resumes from future live provisional 
     }
   } finally {
     primaryCollector.unsubscribe();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);

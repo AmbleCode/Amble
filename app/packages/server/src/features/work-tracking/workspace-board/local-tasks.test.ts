@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   WORKSPACE_BOARD_MAX_CARDS,
@@ -16,10 +15,11 @@ import {
   type WorkspaceBoardAuthority,
   type WorkspaceBoardWorkspace,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 const timestamp = "2026-10-24T12:00:00.000Z";
 function hasProjectWorkspace(
@@ -45,7 +45,7 @@ const storedTask = (
   updatedAt: timestamp,
 });
 function fixture() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-local-tasks-"));
+  const home = createTempDirSync("amble-local-tasks-", { cleanup: "manual" });
   homes.push(home);
   const workspaces: WorkspaceBoardWorkspace[] = [];
   const source = {

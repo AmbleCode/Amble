@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import pino from "pino";
 import { createAgUiHost } from "./host.js";
 import { sse, startFakeAgUi, startSseHeaders, type FakeAgUi } from "./test-support.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const KEY = "sk-live-SECRET-key-9f8e7d";
 let home: string;
@@ -14,14 +14,14 @@ let logs: string[];
 const onChange = vi.fn();
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "agui-host-"));
+  home = createTempDirSync("agui-host-", { cleanup: "manual" });
   logs = [];
   onChange.mockClear();
 });
 afterEach(async () => {
   await fake?.close();
   fake = undefined;
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 const logger = () =>

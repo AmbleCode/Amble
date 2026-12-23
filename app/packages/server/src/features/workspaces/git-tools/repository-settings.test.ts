@@ -1,6 +1,5 @@
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, realpath, writeFile, readFile, rm, link, rename } from "node:fs/promises";
+import { realpath, writeFile, readFile, rm, link, rename } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
 import { runGitCommandBytes } from "../../../utils/run-git-command.js";
 import {
@@ -8,14 +7,14 @@ import {
   type RepositorySettingsContext,
   type RepositorySettingsPorts,
 } from "./repository-settings.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 3 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const cwd = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-settings-")));
+  const cwd = await realpath(await createTempDir("amble-settings-", { cleanup: "manual" }));
   roots.push(cwd);
   const env: Record<string, string | undefined> = Object.fromEntries(
     Object.keys(process.env)

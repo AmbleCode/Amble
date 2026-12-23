@@ -1,24 +1,22 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Writable } from "node:stream";
 import pino from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { runPluginBuild } from "./preparation.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("runPluginBuild", () => {
   const directories: string[] = [];
 
   afterEach(async () => {
-    await Promise.all(
-      directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
-    );
+    await Promise.all(directories.splice(0).map((dir) => removeTempDir(dir)));
   });
 
   it("executes build commands in the target directory", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const logger = createTestLogger();
 
@@ -46,7 +44,7 @@ describe("runPluginBuild", () => {
   it.runIf(process.platform === "win32")(
     "executes explicitly requested Windows command scripts",
     async () => {
-      const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+      const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
       directories.push(directory);
       const logger = createTestLogger();
       const scriptPath = path.join(directory, "build.cmd");
@@ -67,7 +65,7 @@ describe("runPluginBuild", () => {
   it.runIf(process.platform === "win32")(
     "rejects implicit execution of an unknown Windows script",
     async () => {
-      const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+      const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
       directories.push(directory);
       const scriptPath = path.join(directory, "build.cmd");
       await writeFile(scriptPath, "@echo off\r\necho unexpected> result.txt\r\n");
@@ -84,7 +82,7 @@ describe("runPluginBuild", () => {
   it.runIf(process.platform === "win32")(
     "runs a standard command shim as the program it forwards to, with its arguments intact",
     async () => {
-      const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+      const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
       directories.push(directory);
       const tool = path.join(directory, "node_modules", "tool", "bin");
       await mkdir(tool, { recursive: true });
@@ -136,7 +134,7 @@ describe("runPluginBuild", () => {
   it.runIf(process.platform === "win32")(
     "executes bare Windows command scripts resolved through PATH",
     async () => {
-      const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+      const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
       directories.push(directory);
       const logger = createTestLogger();
 
@@ -148,7 +146,7 @@ describe("runPluginBuild", () => {
   );
 
   it("passes arguments unchanged to a native executable", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const logger = createTestLogger();
 
@@ -170,7 +168,7 @@ describe("runPluginBuild", () => {
   });
 
   it.runIf(process.platform !== "win32")("executes POSIX shell scripts", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const logger = createTestLogger();
     const scriptPath = path.join(directory, "build.sh");
@@ -184,7 +182,7 @@ describe("runPluginBuild", () => {
   });
 
   it("throws when a build command exits with a non-zero code", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const logger = createTestLogger();
 
@@ -198,7 +196,7 @@ describe("runPluginBuild", () => {
   });
 
   it("forwards build progress and output from the worker to the caller's logger", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const records: Array<{ msg: string; output?: string }> = [];
     const logger = pino(
@@ -222,7 +220,7 @@ describe("runPluginBuild", () => {
   });
 
   it("uses the caller's current environment across consecutive builds", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const previous = process.env.PASEO_PLUGIN_TEST_BUILD_VALUE;
     const command = [
@@ -244,7 +242,7 @@ describe("runPluginBuild", () => {
   });
 
   it("handles empty or undefined build commands gracefully", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-build-"));
+    const directory = await createTempDir("paseo-plugin-build-", { cleanup: "manual" });
     directories.push(directory);
     const logger = createTestLogger();
 

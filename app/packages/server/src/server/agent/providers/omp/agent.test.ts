@@ -2,8 +2,8 @@
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { setImmediate as waitForImmediate, setTimeout as delay } from "node:timers/promises";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
@@ -20,6 +20,7 @@ import { OmpAgentClient } from "./agent.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 isolatePaseoHome();
 
@@ -118,7 +119,7 @@ test("OMP ready timeout defaults to 20 seconds and RPC timeout overrides both", 
 });
 
 test("OMP import uses the runtime's custom agent directory without a configured sessionDir", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-omp-import-dir-"));
+  const root = await createTempDir("paseo-omp-import-dir-", { cleanup: "manual" });
   const agentDir = path.join(root, "agent");
   const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
   await mkdir(path.dirname(sessionFile), { recursive: true });
@@ -148,8 +149,8 @@ test.each([
 ])(
   "replays an OMP screenshot from the command-selected profile ($profileArgs, profile .env: $usesProfileEnv)",
   async ({ profileArgs, usesProfileEnv }) => {
-    const configRoot = await mkdtemp(path.join(tmpdir(), "paseo-omp-profile-"));
-    onTestFinished(() => rm(configRoot, { recursive: true, force: true }));
+    const configRoot = await createTempDir("paseo-omp-profile-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(configRoot));
     const agentDir = path.join(configRoot, "profiles", "work", "agent");
     const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
     const png = Buffer.from(ONE_PIXEL_PNG, "base64");
@@ -3216,8 +3217,8 @@ test.each([
 ])(
   "OMP import preserves explicit session title and retains local renames on reload: $label",
   async ({ records, prompt, trailing, expected }) => {
-    const workdir = await mkdtemp(path.join(tmpdir(), "paseo-omp-import-title-"));
-    onTestFinished(() => rm(workdir, { recursive: true, force: true }));
+    const workdir = await createTempDir("paseo-omp-import-title-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(workdir));
     const sessionsDir = path.join(workdir, "sessions");
     await mkdir(sessionsDir, { recursive: true });
     const timestamp = "2026-06-09T00:00:00.000Z";

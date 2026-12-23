@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const VALID_WINDOWS_ROOT = String.raw`E:\project\node-ai`;
 const OLD_GIT_PATH_FORMAT_ECHO = `--path-format=absolute\n${VALID_WINDOWS_ROOT}\n`;
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-checkout-git-"));
+  const dir = createTempDirSync("paseo-checkout-git-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }
@@ -73,7 +73,7 @@ describe("checkout git rev-parse path handling", () => {
     vi.doUnmock("./run-git-command.js");
     vi.resetModules();
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 

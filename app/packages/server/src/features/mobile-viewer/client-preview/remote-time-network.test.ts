@@ -1,8 +1,5 @@
 import { once } from "node:events";
 import { createServer, type Socket } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import { expect, test } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
@@ -16,6 +13,7 @@ import {
   RemoteTimeUnavailable,
 } from "../../remote-routes/remote-access-time/index.js";
 import { probeRemoteAccessTimeDeployment } from "../../../integrations/supabase/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const account = {
   projectUrl: "https://abcdefghijklmnopqrst.supabase.co",
@@ -26,7 +24,7 @@ const target = { workspaceId: "project", scriptName: "app" };
 async function connectedPreview(
   remoteAccessTime: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"],
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-remote-time-network-"));
+  const home = await createTempDir("amble-remote-time-network-", { cleanup: "manual" });
   const appPeers = new Set<Socket>();
   const app = createServer((socket) => {
     appPeers.add(socket);
@@ -113,7 +111,7 @@ async function connectedPreview(
         new Promise<void>((resolve) => app.close(() => resolve())),
       ]);
       closeTestSnapshots();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     },
   };
 }

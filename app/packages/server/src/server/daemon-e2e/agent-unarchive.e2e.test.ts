@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import type { AgentProvider } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("unarchiveAgent restores an archived agent without close/respawn/history-reload, is idempotent, and lazy-resumes across providers", async () => {
   const artifactRoot = path.resolve(".artifacts");
@@ -171,6 +172,6 @@ test("unarchiveAgent restores an archived agent without close/respawn/history-re
   } finally {
     await Promise.all([client?.close(), observer?.close()]);
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);

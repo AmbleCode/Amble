@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
@@ -8,10 +7,11 @@ import { resolveProviderLaunch, checkProviderLaunchAvailable } from "../provider
 import { spawnProcess } from "../../../utils/spawn.js";
 import { claudeProjectDir } from "./claude/project-dir.js";
 import { claudeHomeKey, createClaudeContinuationResolver } from "./claude/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Native parser/writer acceptance with a local slash command; no login or model inference.
 test("native Claude continues the exact origin transcript using another credential-free home", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-claude-offline-"));
+  const root = await createTempDir("amble-claude-offline-", { cleanup: "manual" });
   let child: ChildProcessWithoutNullStreams | undefined;
   try {
     const cwd = path.join(root, "project"),
@@ -161,6 +161,6 @@ test("native Claude continues the exact origin transcript using another credenti
     ).toBe(filename);
   } finally {
     child?.kill();
-    await rm(root, { force: true, recursive: true, maxRetries: 20, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 25_000);

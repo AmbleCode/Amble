@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, rm, stat, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, test } from "vitest";
@@ -10,10 +9,11 @@ import { readPluginManifest } from "../manifest.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
 import { BuiltinPluginLoader, builtinPlugins, resolveBuiltinPluginsRoot } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function fixture(root: string, id: string, client = false): Promise<string> {
@@ -57,7 +57,7 @@ test("listed built-ins resolve to matching manifests and compile", async () => {
 });
 
 test("listed client bundle is published while plugins are disabled; unlisted directory is inert", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-fixture-"));
+  const root = await createTempDir("paseo-builtin-fixture-", { cleanup: "manual" });
   roots.push(root);
   await fixture(root, "listed", true);
   await fixture(root, "unlisted", true);
@@ -80,7 +80,7 @@ test("listed client bundle is published while plugins are disabled; unlisted dir
 }, 60_000);
 
 test("a repeated catalog fetch leaves out the client bundle the client already holds", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-catalog-cache-"));
+  const root = await createTempDir("paseo-builtin-catalog-cache-", { cleanup: "manual" });
   roots.push(root);
   const directory = await fixture(root, "large", true);
   // About the size of a real plugin client bundle.
@@ -135,7 +135,7 @@ export default function contribute() { void payload; return () => {}; }`,
 }, 60_000);
 
 test("directory, Git, and npm installs reject a reserved ID", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-install-"));
+  const root = await createTempDir("paseo-builtin-install-", { cleanup: "manual" });
   roots.push(root);
   const directory = await fixture(root, "reserved");
   const gitDirectory = await fixture(root, "git-source");

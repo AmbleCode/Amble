@@ -1,21 +1,21 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import { BundledAddonLoader } from "./builtin/addons.js";
 import { PluginService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function setup(initial: Record<string, unknown> = {}) {
-  const home = await mkdtemp(path.join(tmpdir(), "bundled-addons-home-"));
-  const addons = await mkdtemp(path.join(tmpdir(), "bundled-addons-root-"));
+  const home = await createTempDir("bundled-addons-home-", { cleanup: "manual" });
+  const addons = await createTempDir("bundled-addons-root-", { cleanup: "manual" });
   roots.push(home, addons);
   await mkdir(path.join(addons, "sample"));
   await writeFile(
@@ -111,8 +111,8 @@ describe("bundled add-on registration", () => {
 
 describe("bundled add-on registration with release installs", () => {
   async function setupWithHome(bundledVersion: string | null, initial: Record<string, unknown>) {
-    const home = await mkdtemp(path.join(tmpdir(), "bundled-release-home-"));
-    const root = await mkdtemp(path.join(tmpdir(), "bundled-release-root-"));
+    const home = await createTempDir("bundled-release-home-", { cleanup: "manual" });
+    const root = await createTempDir("bundled-release-root-", { cleanup: "manual" });
     roots.push(home, root);
     const directory = path.join(root, "sample");
     await mkdir(directory);
@@ -230,8 +230,8 @@ describe("bundled add-on registration with release installs", () => {
 
 describe("add-ons that stopped shipping on 2026-12-02", () => {
   it("drops entries into the old shipped folder and keeps release installs and other folders", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "unbundled-home-"));
-    const root = await mkdtemp(path.join(tmpdir(), "unbundled-root-"));
+    const home = await createTempDir("unbundled-home-", { cleanup: "manual" });
+    const root = await createTempDir("unbundled-root-", { cleanup: "manual" });
     roots.push(home, root);
     const release = path.join(home, "addons", "video-editor-0.2.0-0a1b2c3d");
     await mkdir(release, { recursive: true });

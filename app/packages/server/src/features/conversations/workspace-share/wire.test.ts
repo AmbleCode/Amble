@@ -1,11 +1,10 @@
 // The real running computer, over the Owner's own connection: sharing is wired to the real Bots
 // records, so an ordinary chat can be shared and a Bot's or a service's chat cannot.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const MANAGED = "WORKSPACE_SHARE_AGENT_MANAGED";
 
@@ -36,7 +35,7 @@ async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
 }
 
 test("the running computer shares an ordinary chat and refuses a Bot or service chat", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-share-wire-"));
+  const directory = await createTempDir("amble-share-wire-", { cleanup: "manual" });
   const ctx = await createDaemonTestContext({
     pluginsEnabled: false,
     mcpEnabled: false,
@@ -77,6 +76,6 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
     await expect(inspect(ordinary.id)).resolves.toEqual({ eligible: true, code: null });
   } finally {
     await ctx.cleanup();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

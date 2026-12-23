@@ -1,9 +1,10 @@
-import { mkdtemp, mkdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("real owner RPC negotiates and imports a reviewed package through the retained host gateway", async () => {
   const temporaryRoot = path.resolve(os.tmpdir());
@@ -76,6 +77,6 @@ test("real owner RPC negotiates and imports a reviewed package through the retai
     await client.close();
     await daemon.close();
     // Delete only the verified, newly created test directory.
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30_000);

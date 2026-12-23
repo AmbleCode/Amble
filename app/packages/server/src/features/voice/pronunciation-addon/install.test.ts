@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -13,6 +12,7 @@ import {
   removePronunciationAddon,
   type PronunciationAddonRelease,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const PLATFORM = "test-x64";
 const BASE = "https://github.com/AmbleCode/amble-espeak-ng-addon/releases/download/v1.52.0-1/";
@@ -58,9 +58,9 @@ function fetcherFor(url: string, bytes: Buffer): typeof fetch {
 }
 
 beforeEach(async () => {
-  modelsDir = await mkdtemp(path.join(tmpdir(), "amble-pron-install-"));
+  modelsDir = await createTempDir("amble-pron-install-", { cleanup: "manual" });
 });
-afterEach(() => rm(modelsDir, { recursive: true, force: true }));
+afterEach(() => removeTempDir(modelsDir));
 
 describe("pronunciation add-on install", () => {
   it("has no published release yet, so installing is unavailable", async () => {

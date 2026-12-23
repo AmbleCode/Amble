@@ -1,14 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { discoverProjectScripts } from "./index.js";
 import {
@@ -19,10 +10,11 @@ import {
 } from "../../../utils/worktree.js";
 import { MAX_SCRIPT_METADATA_BYTES } from "./metadata.js";
 import { readBoundedExplorerFileSync } from "../../../server/file-explorer/service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 function project(files: Record<string, string>): string {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-project-scripts-")));
+  const root = realpathSync(createTempDirSync("amble-project-scripts-", { cleanup: "manual" }));
   roots.push(root);
   for (const [name, contents] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
@@ -32,7 +24,7 @@ function project(files: Record<string, string>): string {
 }
 const pkg = (value: unknown) => JSON.stringify(value);
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 describe("project script discovery", () => {

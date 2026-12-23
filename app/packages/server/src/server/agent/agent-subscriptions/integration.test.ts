@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
 import { afterEach, describe, expect, test } from "vitest";
@@ -29,6 +27,7 @@ import {
   agentSubscriptionsSchema,
   createSqliteAgentSubscriptionStore,
 } from "./internal/sqlite-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred<T>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -194,7 +193,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
 
   afterEach(async () => {
     for (const home of homes.splice(0)) {
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 
@@ -478,7 +477,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   }
 
   test("suppresses human finish alert while awaiting a child (#13128) but NOT for provider background work or PR watches", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-alert-suppression-"));
+    const home = await createTempDir("subs-alert-suppression-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, { canSteer: false, manualTimers: true });
     try {
@@ -558,7 +557,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("reciprocal durable subscriptions settle cleanly on non-steering providers without looping", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-reciprocal-queue-"));
+    const home = await createTempDir("subs-reciprocal-queue-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: false,
@@ -607,7 +606,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("reciprocal durable subscriptions settle cleanly with #11915 default-steer finish notices", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-reciprocal-steer-"));
+    const home = await createTempDir("subs-reciprocal-steer-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: true,
@@ -679,7 +678,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("reciprocal subscriptions with active background work (#11853) do not wake each other in a loop", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-reciprocal-bg-"));
+    const home = await createTempDir("subs-reciprocal-bg-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: true,
@@ -756,7 +755,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("parent and child with reciprocal subscriptions while parent waits on another child (#11589) do not loop", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-parent-child-sibling-"));
+    const home = await createTempDir("subs-parent-child-sibling-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: true,
@@ -821,7 +820,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("real queued prompts and #6346 background wakeups hold settled idle until final completion", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-real-work-"));
+    const home = await createTempDir("subs-real-work-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: false,
@@ -884,7 +883,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("mixed batch (finish notice + real prompt in same turn) counts as real work", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-mixed-batch-"));
+    const home = await createTempDir("subs-mixed-batch-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: false,
@@ -930,7 +929,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("steering a real prompt into a running notification-only turn promotes it to real work", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-steer-upgrade-"));
+    const home = await createTempDir("subs-steer-upgrade-", { cleanup: "manual" });
     homes.push(home);
     const daemon = await openIntegratedDaemon(home, {
       canSteer: true,
@@ -973,7 +972,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   });
 
   test("queued finish notice does not count as local root work for its sender across SQLite daemon restart", async () => {
-    const home = await mkdtemp(join(tmpdir(), "subs-sqlite-restart-"));
+    const home = await createTempDir("subs-sqlite-restart-", { cleanup: "manual" });
     homes.push(home);
     const first = await openIntegratedDaemon(home, {
       canSteer: false,

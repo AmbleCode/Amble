@@ -1,7 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
-import { mkdtemp, writeFile, appendFile, rm, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createPiExtensionHost } from "../index.js";
 import {
@@ -16,6 +16,7 @@ import pino from "pino";
 import { PiRpcAgentClient } from "../../agent.js";
 import { FakePi } from "../../test-utils/fake-pi.js";
 import type { AgentStreamEvent } from "../../../../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../../../../test-utils/temp-dir.js";
 
 function mapping(toolCall: PiTrackedToolCall, result: PiToolResult) {
   return createPiExtensionHost().mapToolCall({
@@ -149,7 +150,7 @@ describe("pi-subagents adapter", () => {
   });
 
   test("keeps each workflow answer with its reviewer when child indices restart at zero", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-pi-reviewers-"));
+    const dir = await createTempDir("paseo-pi-reviewers-", { cleanup: "manual" });
     const host = createPiExtensionHost();
     try {
       const keys = ["alpha", "beta", "gamma"];
@@ -180,12 +181,12 @@ describe("pi-subagents adapter", () => {
       expect(ids.map((id) => childAssistantTexts(events, id))).toEqual(keys.map((key) => [key]));
     } finally {
       host.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   test("maps a reported workflowScript run to its reviewer row and saved timeline", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-pi-workflow-script-"));
+    const dir = await createTempDir("paseo-pi-workflow-script-", { cleanup: "manual" });
     const host = createPiExtensionHost();
     try {
       const sessionFile = join(dir, "child.jsonl");
@@ -233,7 +234,7 @@ describe("pi-subagents adapter", () => {
       expect(hasChildTimeline(await output!.hydration)).toBe(true);
     } finally {
       host.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
   test("registers a successful resume as a new async attempt without spawn arguments", () => {
@@ -332,7 +333,7 @@ describe("pi-subagents adapter", () => {
   });
 
   test("follows consecutive resumed attempts and keeps stale notices on their own rows", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paseo-pi-resume-"));
+    const root = await createTempDir("paseo-pi-resume-", { cleanup: "manual" });
     const host = createPiExtensionHost();
     const replay = createPiExtensionHost();
     const received: AgentStreamEvent[] = [];
@@ -470,12 +471,12 @@ describe("pi-subagents adapter", () => {
     } finally {
       host.close();
       replay.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("follows async status and transcript without bg_wait", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-pi-async-"));
+    const dir = await createTempDir("paseo-pi-async-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     const received: AgentStreamEvent[] = [];
     const host = createPiExtensionHost();
@@ -512,11 +513,11 @@ describe("pi-subagents adapter", () => {
       await expect.poll(() => hasCompletedChild(received)).toBe(true);
     } finally {
       host.close();
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
   test("settles an async run and reads its transcript from the completion notice on replay", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "paseo-pi-async-"));
+    const dir = await createTempDir("paseo-pi-async-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     try {
       await writeFile(
@@ -549,7 +550,7 @@ describe("pi-subagents adapter", () => {
       expect(notice?.subagents).toEqual([{ type: "upsert", id: "call-1", status: "completed" }]);
       expect(hasChildTimeline(await notice!.hydration)).toBe(true);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
   test("maps completed subagent calls with task input to sub-agent detail", () => {

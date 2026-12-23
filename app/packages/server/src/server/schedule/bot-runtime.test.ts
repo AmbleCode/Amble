@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { ScheduleService, type ScheduleServiceOptions } from "./service.js";
@@ -12,12 +10,13 @@ import {
 } from "../../features/agent-session/bots/runtime/index.js";
 import { createChordsScheduleGuard } from "../../features/agent-session/bots/schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../agent/providers/account-switching/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const BOT_AGENT = "11111111-1111-4111-8111-111111111111";
 const OTHER_AGENT = "22222222-2222-4222-8222-222222222222";
 
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-bot-schedule-"));
+  const home = await createTempDir("amble-bot-schedule-", { cleanup: "manual" });
   const logger = createTestLogger();
   let now = new Date("2026-10-19T00:00:00.000Z");
   let paused = true;
@@ -58,7 +57,7 @@ async function fixture() {
   );
   onTestFinished(async () => {
     await service.stop();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const input = {
     prompt: "A recurring Bot task",

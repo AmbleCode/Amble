@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
@@ -19,12 +18,13 @@ import {
   CreateAgentLifecycleDispatch,
   registerAgentAutoArchive,
 } from "./create-agent-lifecycle-dispatch.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -51,7 +51,7 @@ class AgentLifecycleEvents {
 }
 
 async function createUntrustedWorktreeFixture(slug: string, markerName: string) {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "lifecycle-dispatch-"));
+  const tempDir = createTempDirSync("lifecycle-dispatch-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   const paseoHome = path.join(tempDir, ".paseo");

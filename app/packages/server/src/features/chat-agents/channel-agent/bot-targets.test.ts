@@ -1,9 +1,9 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createChannelAgentService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const bot = { agentId: "agent-1", dotId: "dot-1" };
 const config: ChannelAgentConnectionConfig = {
@@ -43,11 +43,11 @@ describe("saving a connection that names a Bot", () => {
     return service;
   }
   beforeEach(() => {
-    directory = mkdtempSync(path.join(os.tmpdir(), "amble-channel-bot-"));
+    directory = createTempDirSync("amble-channel-bot-", { cleanup: "manual" });
   });
   afterEach(async () => {
     for (const service of services.splice(0)) await service.dispose();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
 
   it("keeps the shared list readable by an older host, with the Bot connection off", async () => {

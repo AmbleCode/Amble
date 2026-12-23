@@ -1,25 +1,23 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setProcessSpawnBackend } from "@getpaseo/plugin/internal/process-backend";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createProcessLauncher } from "../process-launcher/index.js";
 import { flushGitCommandTrace } from "./git-command-trace.js";
 import { runGitCommand } from "./run-git-command.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("git command trace", () => {
   const tempDirectories: string[] = [];
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await Promise.all(
-      tempDirectories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-    );
+    await Promise.all(tempDirectories.splice(0).map((directory) => removeTempDir(directory)));
   });
 
   it("writes one asynchronous settlement record for a real git process", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-git-trace-"));
+    const directory = await createTempDir("paseo-git-trace-", { cleanup: "manual" });
     tempDirectories.push(directory);
     const tracePath = path.join(directory, "git.jsonl");
     vi.stubEnv("PASEO_GIT_TRACE_FILE", tracePath);
@@ -57,7 +55,7 @@ describe("git command trace", () => {
   it.runIf(process.platform === "linux")(
     "records the spawned pid on the async spawn event when the proxy process launcher is active",
     async () => {
-      const directory = await mkdtemp(path.join(tmpdir(), "paseo-git-trace-proxy-"));
+      const directory = await createTempDir("paseo-git-trace-proxy-", { cleanup: "manual" });
       tempDirectories.push(directory);
       const tracePath = path.join(directory, "git-proxy.jsonl");
       vi.stubEnv("PASEO_GIT_TRACE_FILE", tracePath);

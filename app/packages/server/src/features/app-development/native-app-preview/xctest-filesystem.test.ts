@@ -1,14 +1,14 @@
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createXCTestIpcFilesystem } from "./xctest-filesystem.js";
 import { createNativeInteractionSession } from "./interaction.js";
 import { createXCTestInputBridge } from "./xctest-input.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-fs-"));
+  const root = await createTempDir("amble-xctest-fs-", { cleanup: "manual" });
   const directory = path.join(root, "ipc");
   await mkdir(directory);
   return { root, directory };
@@ -20,7 +20,7 @@ test("writes atomically with fixed names and reads bounded content", async () =>
   await fs.writeAtomic("request.json", '{"ok":true}');
   expect(await fs.read("request.json", 100)).toBe('{"ok":true}');
   await fs.remove("request.json");
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("rejects traversal, arbitrary names, and oversized writes", async () => {
@@ -31,7 +31,7 @@ test("rejects traversal, arbitrary names, and oversized writes", async () => {
   await expect(fs.writeAtomic("request.json", "x".repeat(16 * 1024 + 1))).rejects.toThrow(
     "IOS_XCTEST_IPC_PATH_DENIED",
   );
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("accepts the capture request and reads only a bounded regular frame", async () => {
@@ -51,12 +51,12 @@ test("accepts the capture request and reads only a bounded regular frame", async
   // A directory junction needs no privilege on Windows; a file link does on some systems.
   await symlink(f.root, frame, process.platform === "win32" ? "junction" : "dir");
   await expect(fs.readFrame()).rejects.toThrow("IOS_XCTEST_IPC_PATH_DENIED");
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("rejects an IPC directory that resolves outside the approved root", async () => {
   const f = await fixture();
-  const outside = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-outside-"));
+  const outside = await createTempDir("amble-xctest-outside-", { cleanup: "manual" });
   const link = path.join(f.root, "escape");
   try {
     await symlink(outside, link, process.platform === "win32" ? "junction" : "dir");
@@ -64,8 +64,8 @@ test("rejects an IPC directory that resolves outside the approved root", async (
       "IOS_XCTEST_IPC_PATH_DENIED",
     );
   } finally {
-    await rm(f.root, { recursive: true, force: true });
-    await rm(outside, { recursive: true, force: true });
+    await removeTempDir(f.root);
+    await removeTempDir(outside);
   }
 });
 
@@ -75,7 +75,7 @@ test("revalidates the owned directory and authorization before operations", asyn
   const fs = await createXCTestIpcFilesystem({ ...f, authorize: () => allowed });
   allowed = false;
   await expect(fs.remove("response.json")).rejects.toThrow("IOS_XCTEST_IPC_PATH_DENIED");
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("integrates the real filesystem adapter with the XCTest input bridge", async () => {
@@ -142,5 +142,5 @@ test("integrates the real filesystem adapter with the XCTest input bridge", asyn
   await watched;
   await pending;
   await bridge.stop();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });

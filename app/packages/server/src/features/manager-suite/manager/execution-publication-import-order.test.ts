@@ -1,7 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // No static Manager/queue import: each case must enter through its actual public owner.
 const cleanups: (() => Promise<void>)[] = [];
@@ -26,7 +26,7 @@ test.each(["manager-first", "queue-first"] as const)(
   async (order) => {
     const { queue, manager } = await publicEntries(order);
     const { proposal, task, fixtureTime } = await import("./test-fixtures.js");
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-publication-"));
+    const directory = await createTempDir("amble-manager-publication-", { cleanup: "manual" });
     const store = new manager.ManagerStore(path.join(directory, "manager.sqlite"), "host");
     cleanups.push(async () => {
       store.close();
@@ -35,7 +35,7 @@ test.each(["manager-first", "queue-first"] as const)(
         !path.basename(directory).startsWith("amble-manager-publication-")
       )
         throw new Error("Unexpected publication fixture cleanup target");
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     });
     const principal = {
       principalKey: "owner",

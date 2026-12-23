@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test, vi } from "vitest";
@@ -13,9 +12,10 @@ import type { AgentClient, AgentSessionConfig } from "../../../server/agent/agen
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { TerminalSession } from "../../../terminal/terminal.js";
 import { RemoteAgentClient } from "../../../server/agent/providers/remote/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("registered remote provider edits the execution workspace with source-native tools denied", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-integration-"));
+  const root = await createTempDir("amble-remote-integration-", { cleanup: "manual" });
   const broker = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   const ref = { sourceServerId: "desktop", provider: "opencode", model: "deepseek-v4" };
   const provider = remoteProviderId(ref.sourceServerId);
@@ -108,12 +108,12 @@ test("registered remote provider edits the execution workspace with source-nativ
     await session.close();
   } finally {
     broker.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a remote model can create a new file in the execution workspace", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-create-integration-"));
+  const root = await createTempDir("amble-remote-create-integration-", { cleanup: "manual" });
   const broker = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   const ref = { sourceServerId: "desktop", provider: "opencode", model: "deepseek-v4" };
   const provider = remoteProviderId(ref.sourceServerId);
@@ -195,12 +195,12 @@ test("a remote model can create a new file in the execution workspace", async ()
     await session.close();
   } finally {
     broker.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("remote model edits the execution project and controls only its owned terminal", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-terminal-integration-"));
+  const root = await createTempDir("amble-remote-terminal-integration-", { cleanup: "manual" });
   const broker = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   const ref = { sourceServerId: "source", provider: "opencode", model: "fixture-model" };
   const provider = remoteProviderId(ref.sourceServerId);
@@ -383,7 +383,7 @@ test("remote model edits the execution project and controls only its owned termi
     await session.close();
   } finally {
     broker.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -512,7 +512,7 @@ test("plan refuses terminal mutation and build requests host approval", async ()
 });
 
 test("a grouped remote provider lists every selected model and binds the requested one", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-grouped-"));
+  const root = await createTempDir("amble-remote-grouped-", { cleanup: "manual" });
   const broker = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   const first = { sourceServerId: "studio-mac", provider: "opencode", model: "deepseek-v4" };
   const second = { sourceServerId: "studio-mac", provider: "opencode", model: "qwen3-coder" };
@@ -541,12 +541,12 @@ test("a grouped remote provider lists every selected model and binds the request
     await session.close();
   } finally {
     broker.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("switching a live remote agent routes duplicate model names to the selected source provider", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-switch-"));
+  const root = await createTempDir("amble-remote-switch-", { cleanup: "manual" });
   const broker = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   const first = { sourceServerId: "studio-mac", provider: "opencode", model: "shared" };
   const second = { sourceServerId: "studio-mac", provider: "ollama", model: "shared" };
@@ -589,6 +589,6 @@ test("switching a live remote agent routes duplicate model names to the selected
   } finally {
     route.dispose();
     broker.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

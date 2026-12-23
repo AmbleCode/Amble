@@ -1,12 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
-import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 // Use gpt-5.4-mini with low thinking preset for faster test execution
@@ -85,7 +84,7 @@ describe("timestamp behavior", () => {
     expect(clearResult?.agent.updatedAt).toBe(initialUpdatedAt);
 
     // Cleanup
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000);
 
   test("sending message DOES update timestamp", async () => {
@@ -121,7 +120,7 @@ describe("timestamp behavior", () => {
     expect(finalUpdatedAt.getTime()).toBeGreaterThan(initialUpdatedAt.getTime());
 
     // Cleanup
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 180000);
 });
 
@@ -194,7 +193,7 @@ describe("cancelAgent", () => {
     }
 
     // Cleanup
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000);
 });
 
@@ -306,7 +305,7 @@ describe("setAgentMode", () => {
     expect(stateAfterFullAccess.currentModeId).toBe("full-access");
 
     // Cleanup
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 });
 
@@ -385,7 +384,7 @@ describe("listAgents", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent2.id);
-    rmSync(cwd1, { recursive: true, force: true });
-    rmSync(cwd2, { recursive: true, force: true });
+    removeTempDirSync(cwd1);
+    removeTempDirSync(cwd2);
   }, 60000); // 1 minute timeout
 });

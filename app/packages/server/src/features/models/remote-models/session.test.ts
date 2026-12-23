@@ -27,9 +27,9 @@ import {
   ModelLendingService,
   ModelLendingHistory,
 } from "../model-lending/index.js";
-import { mkdtempSync, rmSync, mkdirSync } from "node:fs";
-import os from "node:os";
+import { rmSync, mkdirSync } from "node:fs";
 import path from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const ref = { sourceServerId: "source", provider: "opencode", model: "deepseek" };
 const input: RemoteModelInput = { messages: [{ role: "user", content: "test" }] };
@@ -124,7 +124,7 @@ function lendingFixture(
   principalLabel?: (principalId: string) => string | undefined,
   eligibility = testEligibility,
 ) {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-source-lending-"));
+  const root = createTempDirSync("amble-source-lending-", { cleanup: "manual" });
   const store = new ModelLendingStore(root, [], false, eligibility);
   const warnings: string[] = [];
   const history = new ModelLendingHistory(root, (code) => warnings.push(code));
@@ -143,7 +143,7 @@ function lendingFixture(
     history,
     warnings,
     root,
-    dispose: () => rmSync(root, { recursive: true, force: true }),
+    dispose: () => removeTempDirSync(root),
   };
 }
 

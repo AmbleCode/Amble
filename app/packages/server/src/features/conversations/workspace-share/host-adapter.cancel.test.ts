@@ -1,8 +1,6 @@
 // Stopping a collaborator's turn through the real agent manager: a revoke that lands while the
 // turn is still starting, and a turn something else steered into, must both be stopped.
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -14,6 +12,7 @@ import type {
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
 import { createWorkspaceShareHost } from "./host-adapter.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function gate() {
   let resolve!: () => void;
@@ -30,7 +29,7 @@ async function until(check: () => boolean): Promise<void> {
 }
 
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), "amble-share-cancel-"));
+  const directory = await createTempDir("amble-share-cancel-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(directory, "agents"), logger);
   const listeners = new Set<(event: AgentStreamEvent) => void>();
@@ -111,7 +110,7 @@ async function fixture() {
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
     await storage.flush();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const started = () => Boolean(manager.getAgent(agent.id)?.activeForegroundTurnId);
   return { manager, host, agent, entered, release, interrupt, started, emit };

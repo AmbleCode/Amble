@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hasLegacyGitRemotesDir, readGitConfigSnapshot } from "../git-metadata/index.js";
 import { runGitCommand } from "./run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], {
@@ -16,7 +16,9 @@ function git(cwd: string, ...args: string[]): string {
 
 describe("GitConfigSnapshot", () => {
   it("preserves case-sensitive subsections, last-value-wins, valueless booleans, multiline values, and longest-first remotes", async () => {
-    const tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "paseo-git-config-values-")));
+    const tempDir = realpathSync.native(
+      createTempDirSync("paseo-git-config-values-", { cleanup: "manual" }),
+    );
     try {
       const repoDir = join(tempDir, "repo");
       mkdirSync(repoDir, { recursive: true });
@@ -62,12 +64,14 @@ describe("GitConfigSnapshot", () => {
       expect(snapshot?.get("test.multiline")).toBe("line1\nline2");
       expect(snapshot?.getRemotes()).toEqual(["team/company", "with.dot", "origin", "team"]);
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
   it("respects extensions.worktreeConfig and detects legacy .git/remotes directories", async () => {
-    const tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "paseo-git-config-snap-")));
+    const tempDir = realpathSync.native(
+      createTempDirSync("paseo-git-config-snap-", { cleanup: "manual" }),
+    );
     try {
       const remoteDir = join(tempDir, "repo-remote.git");
       const repoDir = join(tempDir, "repo");
@@ -100,7 +104,7 @@ describe("GitConfigSnapshot", () => {
       writeFileSync(join(commonDir, "remotes", "legacy"), "URL: https://example.com/legacy.git\n");
       expect(await hasLegacyGitRemotesDir(commonDir)).toBe(true);
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });

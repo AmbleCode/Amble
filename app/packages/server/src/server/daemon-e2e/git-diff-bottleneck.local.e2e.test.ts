@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect } from "vitest";
 import { execSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const RUN = process.env.PASEO_GIT_DIFF_BOTTLENECK_E2E === "1";
 const LARGE_CHANGESET_SIZE = Number.parseInt(
@@ -14,7 +14,7 @@ const LARGE_CHANGESET_SIZE = Number.parseInt(
 );
 
 function tmpRepo(): string {
-  return mkdtempSync(path.join(tmpdir(), "paseo-git-diff-bottleneck-"));
+  return createTempDirSync("paseo-git-diff-bottleneck-", { cleanup: "manual" });
 }
 
 function initGitRepo(cwd: string): void {
@@ -92,7 +92,7 @@ runDescribe("daemon E2E git diff bottleneck profiling", () => {
         await ctx.cleanup();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 240000);
 });

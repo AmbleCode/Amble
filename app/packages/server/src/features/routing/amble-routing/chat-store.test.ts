@@ -1,14 +1,14 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { RoutingChatStore } from "./chat-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "amble-routing-chats-"));
+  home = createTempDirSync("amble-routing-chats-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 const file = () => path.join(home, "amble-routing-chats.json");
 
 test("a chat is routed only after the host enrolls it, and the state survives a restart", () => {

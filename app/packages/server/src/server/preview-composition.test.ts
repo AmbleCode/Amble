@@ -1,21 +1,19 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
 import { createServer, type AddressInfo, type Server } from "node:net";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createPreviewComposition } from "./preview-composition.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function compose(
   listeners: Array<() => void> = [],
   overrides: Partial<Parameters<typeof createPreviewComposition>[0]> = {},
 ) {
-  const home = mkdtempSync(path.join(tmpdir(), "preview-composition-"));
+  const home = createTempDirSync("preview-composition-", { cleanup: "manual" });
   roots.push(home);
   const logger = { warn() {}, info() {}, error() {}, debug() {} };
   return createPreviewComposition({

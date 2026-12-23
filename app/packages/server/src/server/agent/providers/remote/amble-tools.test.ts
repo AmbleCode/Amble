@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { AgentSession } from "../../agent-sdk-types.js";
@@ -16,6 +13,7 @@ import {
   RemoteContextError,
   RemoteContextStore,
 } from "../../../../features/models/remote-models/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const sessions: AgentSession[] = [];
 function waitForAbort(signal: AbortSignal): Promise<void> {
@@ -283,7 +281,7 @@ describe("managed remote Amble tools", () => {
   });
 
   it("refreshes the injected catalog on reopen and keeps history-only opens tool-free", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-managed-tools-reopen-"));
+    const root = await createTempDir("amble-managed-tools-reopen-", { cleanup: "manual" });
     try {
       const s = setup();
       const client = new RemoteAgentClient({
@@ -319,7 +317,7 @@ describe("managed remote Amble tools", () => {
       await reopened.close();
       await history.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 

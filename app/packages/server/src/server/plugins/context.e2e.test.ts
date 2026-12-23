@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, vi } from "vitest";
@@ -13,12 +12,13 @@ import {
   shelfSchema,
   resultSchema,
 } from "../../../../../extensions/amble-context/shared/actions.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const directory = fileURLToPath(
   new URL("../../../../../extensions/amble-context/", import.meta.url),
 );
 test("Context compiles, installs in an isolated owner host, persists across reload, and refuses old client execution", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-context-runtime-"));
+  const root = await createTempDir("amble-context-runtime-", { cleanup: "manual" });
   const workspaceDirectory = path.join(root, "workspace");
   await mkdir(workspaceDirectory);
   const host = await createTestPaseoDaemon({
@@ -126,6 +126,6 @@ test("Context compiles, installs in an isolated owner host, persists across relo
     await legacy.close();
     await client.close();
     await host.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 90_000);

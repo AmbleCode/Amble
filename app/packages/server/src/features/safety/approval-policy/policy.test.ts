@@ -1,6 +1,5 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -21,6 +20,7 @@ import {
   type ApprovalRule,
   type ApprovalRuleKind,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const NOW = 1_800_000_000_000;
 const BASE = createDefaultApprovalSettings();
@@ -49,12 +49,12 @@ const unattended = (outsideText = false) => ({ attended: false, outsideText });
 
 const dirs: string[] = [];
 async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-approval-policy-"));
+  const dir = await createTempDir("amble-approval-policy-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 }
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 describe("evaluateApproval", () => {

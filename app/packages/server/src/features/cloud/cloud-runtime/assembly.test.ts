@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
@@ -17,6 +17,7 @@ import {
   type CheckpointBundle,
   type CheckpointRestoreAuthority,
 } from "../cloud-workspace-checkpoints/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const directories: string[] = [];
 const owners: Array<{ close(): Promise<void> }> = [];
 afterEach(async () => {
@@ -27,11 +28,11 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-cloud-runtime-")
     )
       throw new Error("cleanup denied");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 async function fixture() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-"));
+  const home = await createTempDir("amble-cloud-runtime-", { cleanup: "manual" });
   directories.push(home);
   let now = Date.parse("2026-10-22T12:00:00Z");
   let commands: CloudRuntimeCommand[] = [];

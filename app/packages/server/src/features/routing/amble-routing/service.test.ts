@@ -1,18 +1,16 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   SessionInboundMessageSchema,
   SessionOutboundMessageSchema,
 } from "../../../server/messages.js";
 import { createAmbleRouting, describeRoutingConnection } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "amble-routing-service-"));
+  home = createTempDirSync("amble-routing-service-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 const definitions = {
   "cli-account-codex-1": { label: "GPT login", cliAccountSource: "codex", cliAccountKey: "h1" },

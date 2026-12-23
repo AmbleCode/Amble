@@ -1,6 +1,5 @@
-import { mkdtemp, rm } from "node:fs/promises";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import pino from "pino";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
@@ -10,9 +9,10 @@ import { createMessageCollector } from "../test-utils/message-collector.js";
 import { CodexAppServerAgentSession } from "./providers/codex-app-server-agent.js";
 import { createFakeCodexAppServer } from "./providers/codex/test-utils/fake-app-server.js";
 import type { AgentClient } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("projects Codex child history and confines old-client degradation to the child transcript", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "paseo-projected-contract-"));
+  const cwd = await createTempDir("paseo-projected-contract-", { cleanup: "manual" });
   const app = createFakeCodexAppServer();
   const session = new CodexAppServerAgentSession(
     { provider: "codex", cwd },
@@ -115,7 +115,7 @@ test("projects Codex child history and confines old-client degradation to the ch
     messages.unsubscribe();
     await legacy.close();
     await ctx.cleanup();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30_000);
 

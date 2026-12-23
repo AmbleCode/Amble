@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, it, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 import { execFileSync } from "child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync, mkdirSync } from "fs";
+import { realpathSync, writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
-import { tmpdir } from "os";
 import { createServer } from "node:net";
 import { promisify } from "node:util";
 import {
@@ -25,6 +24,7 @@ import {
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { TerminalSession } from "../terminal/terminal.js";
 import { workspaceScriptInput } from "./session/workspace-scripts/terminal-input.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface CreateAgentWorktreeTestOptions {
   cwd: string;
@@ -129,7 +129,7 @@ describe("runWorktreeAutoTerminals", () => {
 
   beforeEach(() => {
     realTerminalManagers = [];
-    tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-bootstrap-test-")));
+    tempDir = realpathSync(createTempDirSync("worktree-bootstrap-test-", { cleanup: "manual" }));
     repoDir = join(tempDir, "repo");
     paseoHome = join(tempDir, "paseo-home");
 
@@ -147,7 +147,7 @@ describe("runWorktreeAutoTerminals", () => {
 
   afterEach(async () => {
     await Promise.all(realTerminalManagers.map(cleanupTerminalManager));
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   it("waits for terminal output before sending bootstrap commands", async () => {

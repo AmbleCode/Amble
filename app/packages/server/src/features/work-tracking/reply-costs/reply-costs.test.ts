@@ -1,10 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, test } from "vitest";
 import type { Reply } from "@getpaseo/protocol/reply-costs";
 import { parseCost, replyFrom } from "./reply.js";
 import { createStore, summarize } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const agent = { id: "a1", title: "Fix login", provider: "claude" };
 const at = "2026-12-16T10:00:00.000Z";
@@ -85,7 +83,7 @@ describe("totals", () => {
   });
 
   test("the ledger survives a restart", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "reply-costs-"));
+    const directory = await createTempDir("reply-costs-", { cleanup: "manual" });
     try {
       await createStore(directory).append(row(at, 0.5));
       expect(await createStore(directory).summary("2026-12-16T00:00:00.000Z")).toMatchObject({
@@ -93,7 +91,7 @@ describe("totals", () => {
         costUsd: 0.5,
       });
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 });

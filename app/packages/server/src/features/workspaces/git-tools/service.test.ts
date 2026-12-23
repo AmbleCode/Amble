@@ -1,20 +1,19 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, rm, mkdir, readFile } from "node:fs/promises";
+import { writeFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, type GitToolsPorts } from "./index.js";
 import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 const services = new Set<GitToolsService>();
 afterEach(async () => {
   await Promise.all([...services].map((service) => service.dispose()));
   services.clear();
-  for (const p of roots.splice(0))
-    await rm(p, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  for (const p of roots.splice(0)) await removeTempDir(p);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-git-tools-"));
+  const cwd = await createTempDir("amble-git-tools-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "--initial-branch=main");

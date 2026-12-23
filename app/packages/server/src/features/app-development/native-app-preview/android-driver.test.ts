@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 vi.mock("./toolchains.js", () => ({ inspectNativeToolchains: vi.fn(async () => []) }));
@@ -12,14 +11,15 @@ const runtime = vi.hoisted(() => ({
 vi.mock("./android-provision.js", () => ({ provisionManagedAndroidAvd: provision.run }));
 vi.mock("./android-runtime.js", () => ({ launchSystemAndroidPreview: runtime.run }));
 import { createSystemAndroidPreviewDriver } from "./android-driver.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function wearProject() {
-  const created = await mkdtemp(path.join(os.tmpdir(), "amble-wear-driver-"));
+  const created = await createTempDir("amble-wear-driver-", { cleanup: "manual" });
   roots.push(created);
   const root = await realpath(created);
   const sdk = path.join(root, "sdk");
@@ -187,7 +187,7 @@ test("a removed or changed Wear image invalidates the selected target before pro
 });
 
 test("does not consult Android setup when the project has no Android target", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-only-driver-"));
+  const root = await createTempDir("amble-ios-only-driver-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, "App.xcodeproj"));
   await writeFile(path.join(root, "App.xcodeproj", "project.pbxproj"), "{}");
@@ -206,7 +206,7 @@ test("does not consult Android setup when the project has no Android target", as
 });
 
 test("inspects a real filesystem Android fixture without executing Gradle", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-"));
+  const root = await createTempDir("amble-android-driver-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, "app"));
   await writeFile(path.join(root, "settings.gradle"), `include ':app'\n`);
@@ -233,7 +233,7 @@ test("inspects a real filesystem Android fixture without executing Gradle", asyn
 });
 
 test("denies inspection after authority revocation without reading further project state", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-denied-"));
+  const root = await createTempDir("amble-android-driver-denied-", { cleanup: "manual" });
   roots.push(root);
   let authorized = false;
   const driver = createSystemAndroidPreviewDriver({
@@ -246,7 +246,7 @@ test("denies inspection after authority revocation without reading further proje
 });
 
 test("reports unsupported Gradle selection instead of an empty ready inventory", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-dynamic-"));
+  const root = await createTempDir("amble-android-dynamic-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, "app"));
   await writeFile(path.join(root, "settings.gradle.kts"), 'include(":app")');
@@ -271,7 +271,7 @@ test("reports unsupported Gradle selection instead of an empty ready inventory",
 });
 
 test("publishes literal flavor debug variants without executing Gradle", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-flavor-"));
+  const root = await createTempDir("amble-android-driver-flavor-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, "app"));
   await writeFile(path.join(root, "settings.gradle"), `include ':app'\n`);
@@ -292,7 +292,7 @@ test("publishes literal flavor debug variants without executing Gradle", async (
 });
 
 test("passes the selected debug variant and derived metadata path to runtime", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-launch-"));
+  const root = await createTempDir("amble-android-driver-launch-", { cleanup: "manual" });
   roots.push(root);
   const sdk = path.join(root, "sdk");
   await mkdir(path.join(root, "app"));
@@ -338,7 +338,7 @@ test("passes the selected debug variant and derived metadata path to runtime", a
 
 test("does not launch a hostile variant identifier", async () => {
   runtime.run.mockClear();
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-hostile-"));
+  const root = await createTempDir("amble-android-driver-hostile-", { cleanup: "manual" });
   roots.push(root);
   const driver = createSystemAndroidPreviewDriver({
     managedRoot: path.join(root, ".lyre"),
@@ -359,7 +359,7 @@ test("does not launch a hostile variant identifier", async () => {
 
 test("passes plain debug without a flavor metadata override", async () => {
   runtime.run.mockClear();
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-debug-"));
+  const root = await createTempDir("amble-android-driver-debug-", { cleanup: "manual" });
   roots.push(root);
   const sdk = path.join(root, "sdk");
   await mkdir(path.join(root, "app"), { recursive: true });
@@ -398,7 +398,7 @@ test("passes plain debug without a flavor metadata override", async () => {
 });
 
 test("uses a Amble-managed command-line-tools root when the selected SDK lacks one", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-managed-tools-"));
+  const root = await createTempDir("amble-android-driver-managed-tools-", { cleanup: "manual" });
   roots.push(root);
   const sdk = path.join(root, "sdk");
   const managed = path.join(root, ".lyre", "cmdline-tools", "12.0");
@@ -462,7 +462,7 @@ test("uses a Amble-managed command-line-tools root when the selected SDK lacks o
 
 test("rejects a managed command-line-tools callback that escapes Amble storage", async () => {
   provision.run.mockClear();
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-driver-managed-escape-"));
+  const root = await createTempDir("amble-android-driver-managed-escape-", { cleanup: "manual" });
   roots.push(root);
   const driver = createSystemAndroidPreviewDriver({
     managedRoot: path.join(root, ".lyre"),
@@ -485,7 +485,7 @@ test("rejects a managed command-line-tools callback that escapes Amble storage",
 });
 
 async function platformProject(compileSdk: number, installed: number[]) {
-  const created = await mkdtemp(path.join(os.tmpdir(), "amble-android-platform-"));
+  const created = await createTempDir("amble-android-platform-", { cleanup: "manual" });
   roots.push(created);
   const root = await realpath(created);
   const sdk = path.join(root, "sdk");

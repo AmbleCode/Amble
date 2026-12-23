@@ -12,6 +12,7 @@ import {
   flutterFixtureFile,
   installFlutterSdkFixture,
 } from "./flutter-test-fixture.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -149,7 +150,7 @@ test.each([
     expect(target).toBeDefined();
     const missing = path.resolve(input.sdkRoot, relative);
     expect(missing.startsWith(`${input.sdkRoot}${path.sep}`)).toBe(true);
-    await rm(missing, { recursive: true, force: true });
+    await removeTempDir(missing);
     expect(
       (await inspectFlutterReadiness({ ...input, targetPlatform: "android" })).requirements,
     ).toContainEqual(expect.objectContaining({ id: "engine-artifacts", status: "missing" }));
@@ -184,7 +185,7 @@ test("stamp-only SDK and broken SDK tool package roots remain unprepared", async
   ).not.toBe("ready");
   const artifacts = path.join(input.sdkRoot, "bin/cache/artifacts");
   expect(artifacts.startsWith(`${input.sdkRoot}${path.sep}`)).toBe(true);
-  await rm(artifacts, { recursive: true, force: true });
+  await removeTempDir(artifacts);
   const result = await inspectFlutterReadiness(input);
   expect(result.ready).toBe(false);
   expect(result.requirements).toContainEqual(

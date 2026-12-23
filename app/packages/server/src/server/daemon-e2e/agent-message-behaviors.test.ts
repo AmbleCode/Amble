@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { createPaseoApi } from "@getpaseo/client";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
@@ -12,6 +12,7 @@ import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js"
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 /** A recipient whose first turn keeps running until the test ends it. Its provider can steer. */
 async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
@@ -65,7 +66,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     await client.close();
     await daemon.close();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   };
   try {
     await client.connect();
@@ -267,7 +268,7 @@ async function createModeBoundaryRecipient(input: {
     }
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   };
   try {
     await client.connect();
@@ -504,6 +505,6 @@ test("agent steer falls back to queue on a non-steering provider without interru
     await client.close();
     await daemon.close();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

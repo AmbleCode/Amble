@@ -1,20 +1,20 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { assertDeveloperHistoricalSourceAccess } from "../../../server/file-explorer/service.js";
 import { StashRecovery } from "./stash-recovery.js";
 import type { StashReadPorts } from "./stash-details.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { cwd: string; recovery: StashRecovery }[] = [];
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     f.recovery.dispose();
-    await rm(f.cwd, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(f.cwd);
   }
 });
 async function fixture(protectedFile = false) {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-stash-recovery-"));
+  const cwd = await createTempDir("amble-stash-recovery-", { cleanup: "manual" });
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "-b", "main");
   await git("config", "user.name", "Test");

@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { readdir, writeFile } from "node:fs/promises";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestPaseoDaemon } from "./paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("createTestPaseoDaemon", () => {
   const cleanups: Array<() => Promise<void>> = [];
@@ -17,8 +17,8 @@ describe("createTestPaseoDaemon", () => {
   });
 
   test("keeps a caller-owned home when startup on a taken port fails", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-owned-home-"));
-    cleanups.push(() => rm(paseoHomeRoot, { recursive: true, force: true }));
+    const paseoHomeRoot = await createTempDir("paseo-owned-home-", { cleanup: "manual" });
+    cleanups.push(() => removeTempDir(paseoHomeRoot));
     const ownedFile = path.join(paseoHomeRoot, "owned-by-caller");
     await writeFile(ownedFile, "keep");
     const takenPort = await occupyPort(cleanups);
@@ -37,8 +37,8 @@ describe("createTestPaseoDaemon", () => {
   }, 60_000);
 
   test("removes the directories it created when startup on a taken port fails", async () => {
-    const scratchTmp = await mkdtemp(path.join(os.tmpdir(), "paseo-daemon-scratch-"));
-    cleanups.push(() => rm(scratchTmp, { recursive: true, force: true }));
+    const scratchTmp = await createTempDir("paseo-daemon-scratch-", { cleanup: "manual" });
+    cleanups.push(() => removeTempDir(scratchTmp));
     for (const name of ["TMPDIR", "TMP", "TEMP"]) vi.stubEnv(name, scratchTmp);
     const takenPort = await occupyPort(cleanups);
 

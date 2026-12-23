@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { SharedPendingQueue } from "./index.js";
 import { sharedQueueKey, SharedQueueStaging } from "./staging.js";
 import { SharedQueuePersistence } from "./persistence.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const PNG_1X1 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 function createStaging() {
-  const root = mkdtempSync(join(tmpdir(), "shared-queue-staging-"));
+  const root = createTempDirSync("shared-queue-staging-", { cleanup: "manual" });
   const staging = new SharedQueueStaging({ rootDirectory: join(root, randomUUID()) });
-  return { staging, cleanup: () => rmSync(root, { recursive: true, force: true }) };
+  return { staging, cleanup: () => removeTempDirSync(root) };
 }
 
 function publish(queue: SharedPendingQueue, attachmentCount = 0) {
@@ -61,7 +61,7 @@ describe("SharedPendingQueue", () => {
   });
 
   test("composer drafts survive disconnect and restart without dispatch, then requeue in place", async () => {
-    const root = mkdtempSync(join(tmpdir(), "queue-composer-hold-"));
+    const root = createTempDirSync("queue-composer-hold-", { cleanup: "manual" });
     const persisted = new SharedQueuePersistence(join(root, "queue.json"));
     const dispatch = vi.fn().mockResolvedValue(true);
     let clock = 1791468000000;
@@ -116,7 +116,7 @@ describe("SharedPendingQueue", () => {
     } finally {
       queue.close();
       restored?.close();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
   test("discarding a held attached request releases bytes and keeps it retired", async () => {
@@ -349,7 +349,7 @@ describe("SharedPendingQueue", () => {
   });
 
   test("retains an offline device's queued attachments across restart and another device's merge", async () => {
-    const root = mkdtempSync(join(tmpdir(), "shared-queue-durable-"));
+    const root = createTempDirSync("shared-queue-durable-", { cleanup: "manual" });
     const stagePath = join(root, "staging");
     const persistence = new SharedQueuePersistence(join(root, "queue.json"));
     const key = sharedQueueKey({ sourceId: "phone", agentId: "agent", id: "first" });
@@ -438,11 +438,11 @@ describe("SharedPendingQueue", () => {
       expect(restored.snapshot().entries.map((entry) => entry.id)).toEqual(["second"]);
     } finally {
       restored.close();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
   test("rejects damaged staged bytes without deleting the queued request", async () => {
-    const root = mkdtempSync(join(tmpdir(), "queue-corrupt-stage-"));
+    const root = createTempDirSync("queue-corrupt-stage-", { cleanup: "manual" });
     const stagePath = join(root, "staging");
     const persistence = new SharedQueuePersistence(join(root, "queue.json"));
     const key = sharedQueueKey({ sourceId: "phone", agentId: "agent", id: "first" });
@@ -493,7 +493,7 @@ describe("SharedPendingQueue", () => {
       expect(restored.snapshot().entries[0].staged).toBeUndefined();
     } finally {
       restored.close();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
   test("preserves device names without creating separate numbered queue labels", () => {
@@ -782,7 +782,7 @@ describe("SharedPendingQueue", () => {
   });
 
   test("stages non-image attachments but refuses images when a review is required", async () => {
-    const root = mkdtempSync(join(tmpdir(), "shared-queue-review-"));
+    const root = createTempDirSync("shared-queue-review-", { cleanup: "manual" });
     const staging = new SharedQueueStaging({
       rootDirectory: join(root, "staging"),
       reviewRequired: true,
@@ -802,12 +802,12 @@ describe("SharedPendingQueue", () => {
       ).rejects.toThrow("SHARED_QUEUE_IMAGES_UNAVAILABLE");
     } finally {
       staging.dispose();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 
   test("dispatches a review host's staged non-image attachment after disconnect", async () => {
-    const root = mkdtempSync(join(tmpdir(), "shared-queue-review-drain-"));
+    const root = createTempDirSync("shared-queue-review-drain-", { cleanup: "manual" });
     const staging = new SharedQueueStaging({
       rootDirectory: join(root, "staging"),
       reviewRequired: true,
@@ -836,7 +836,7 @@ describe("SharedPendingQueue", () => {
       );
     } finally {
       queue.close();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 });

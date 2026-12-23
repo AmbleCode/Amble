@@ -1,6 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  mkdtemp,
   mkdir,
   writeFile,
   readFile,
@@ -12,7 +11,6 @@ import {
 } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
@@ -32,16 +30,17 @@ import {
   replayMessage,
 } from "./replay-editor-data.js";
 import type { ValidatedReplayPlan } from "./replay-plans.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const require = createRequire(import.meta.url);
 const fixtures: { root: string; prepared: PreparedReplayEditors[] }[] = [];
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     await Promise.all(f.prepared.map((value) => value.dispose()));
-    await rm(f.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(f.root);
   }
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-editor ' space-")));
+  const root = await realpath(await createTempDir("amble-editor ' space-", { cleanup: "manual" }));
   const cwd = path.join(root, "project ' space");
   const privateRoot = path.join(root, "private ' space");
   await mkdir(cwd);

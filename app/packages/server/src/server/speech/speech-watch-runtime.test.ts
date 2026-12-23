@@ -1,16 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSpeechSettingsService } from "./speech-settings-service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 let paseoHome: string;
 
 beforeEach(async () => {
-  paseoHome = await mkdtemp(path.join(tmpdir(), "amble-watch-runtime-rpc-"));
+  paseoHome = await createTempDir("amble-watch-runtime-rpc-", { cleanup: "manual" });
 });
-afterEach(() => rm(paseoHome, { recursive: true, force: true }));
+afterEach(() => removeTempDir(paseoHome));
 
 function service() {
   return createSpeechSettingsService({

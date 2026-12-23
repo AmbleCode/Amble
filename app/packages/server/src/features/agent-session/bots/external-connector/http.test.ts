@@ -1,13 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { createExternalConnectorRoutes } from "./http.js";
 import { ExternalConnectorService } from "./service.js";
 import type { ExternalWebhookPost } from "./webhooks.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -15,8 +13,8 @@ afterEach(async () => {
 });
 
 async function startApp(options: { postWebhook?: ExternalWebhookPost } = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-external-http-"));
-  cleanups.push(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("amble-external-http-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(directory));
   const service = new ExternalConnectorService({
     directory,
     autoProcessDeliveries: false,

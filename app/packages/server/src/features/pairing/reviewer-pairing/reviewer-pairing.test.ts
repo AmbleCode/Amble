@@ -1,7 +1,6 @@
 import { generateKeyPairSync, randomBytes, randomUUID, sign, createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -31,6 +30,7 @@ import {
   verifyPinnedReviewerPolicy,
   type ReviewerPolicy,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const authority = generateKeyPairSync("ed25519");
 const publicKey = authority.publicKey.export({ type: "spki", format: "pem" }).toString();
@@ -38,7 +38,7 @@ const verifier = createReviewerVerifier(publicKey);
 const host = { serverId: "review-host", daemonPublicKeyB64: randomBytes(32).toString("base64") };
 const homes: string[] = [];
 function fixture(faults = {}, prefix: string = REVIEWER_CODE_PREFIX) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-reviewer-fixture-"));
+  const home = createTempDirSync("amble-reviewer-fixture-", { cleanup: "manual" });
   homes.push(home);
   const store = new PairingSnapshot(home, faults);
   const code = prefix + randomBytes(32).toString("base64url");
@@ -71,7 +71,7 @@ const enroll = (access: RemoteAccess, code: string, key = createSigningIdentity(
 afterEach(() => {
   vi.useRealTimers();
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 test("signed authority binds host, code, scope and host execution disclosure; the production pin rejects test keys", () => {

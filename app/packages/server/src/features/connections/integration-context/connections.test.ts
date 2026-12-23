@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
@@ -10,9 +9,10 @@ import {
   writeIntegrationCredential,
 } from "./connections.js";
 import { matchContextReader } from "./readers.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function createHome(): string {
-  return mkdtempSync(path.join(tmpdir(), "amble-integration-connections-"));
+  return createTempDirSync("amble-integration-connections-", { cleanup: "manual" });
 }
 
 describe("saveIntegrationConnection", () => {
@@ -39,7 +39,7 @@ describe("saveIntegrationConnection", () => {
           JSON.parse(readFileSync(path.join(home, "integrations", "github.json"), "utf8")),
         ).toEqual({ token: "existing-secret" });
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -70,7 +70,7 @@ describe("saveIntegrationConnection", () => {
           connected: false,
         });
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -94,7 +94,7 @@ describe("saveIntegrationConnection", () => {
       ).toEqual(["github", "notion"]);
       expect(listIntegrationConnections(home, true, [])).toEqual([]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
   test("writes a Slack token into the owner-only credential file", () => {
@@ -211,7 +211,7 @@ describe("expanded token providers", () => {
         { provider, connected: false },
       ]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -231,7 +231,7 @@ describe("expanded token providers", () => {
         expect(existsSync(path.join(home, "integrations", `${provider}.json`))).toBe(false);
       }
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -258,7 +258,7 @@ describe("expanded token providers", () => {
         ),
       ).toEqual(["gitlab", "figma"]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 

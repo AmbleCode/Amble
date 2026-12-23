@@ -3,15 +3,12 @@ import { SessionDelivery } from "../owned-subscriptions/index.js";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -34,6 +31,7 @@ import {
 import { FileObserver } from "../../file-explorer/observer.js";
 import { DaemonStateGuard } from "../../daemon-state-guard.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 const fileObservers: FileObserver[] = [];
@@ -43,12 +41,12 @@ afterEach(() => {
     observer.dispose();
   }
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeDir(prefix: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+  const dir = realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
   tempDirs.push(dir);
   return dir;
 }

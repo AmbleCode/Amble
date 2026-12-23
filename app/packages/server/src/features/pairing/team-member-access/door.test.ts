@@ -1,8 +1,5 @@
 // A teammate's connection end to end against the real grant store, admission and shared chats.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import {
   TeamMemberHostFrameSchema,
   decodeTeamComputerLink,
@@ -20,6 +17,7 @@ import {
 } from "../../conversations/workspace-share/fixtures.js";
 import { closeTestSnapshots, PairingSnapshot } from "../client-identity/testing.js";
 import { composeTeamMemberAccess } from "./compose.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const org = randomUUID();
 const account = randomUUID();
@@ -32,7 +30,7 @@ let access: ReturnType<typeof composeTeamMemberAccess>;
 
 beforeEach(async () => {
   f = await shareFixture();
-  home = mkdtempSync(path.join(tmpdir(), "team-door-"));
+  home = createTempDirSync("team-door-", { cleanup: "manual" });
   member = true;
   switchOn = true;
   access = composeTeamMemberAccess({
@@ -66,7 +64,7 @@ beforeEach(async () => {
 afterEach(async () => {
   access.close();
   closeTestSnapshots();
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
   await f.dispose();
 });
 

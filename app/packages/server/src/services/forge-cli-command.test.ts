@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -9,16 +8,17 @@ import {
   probeHostViaCliAuthStatus,
 } from "./forge-cli-command.js";
 import { isPlatform } from "../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe.skipIf(isPlatform("win32"))("probeHostViaCliAuthStatus", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-command-"));
+    tempDir = createTempDirSync("forge-cli-command-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   function writeFakeCli(script: string): string {
@@ -132,11 +132,11 @@ describe.skipIf(isPlatform("win32"))("createForgeCliRunner", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-runner-"));
+    tempDir = createTempDirSync("forge-cli-runner-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   function writeSlowCli(): string {
@@ -389,12 +389,12 @@ describe.runIf(isPlatform("win32"))("createForgeCliRunner (Windows)", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "forge-cli-win-"));
+    tempDir = createTempDirSync("forge-cli-win-", { cleanup: "manual" });
   });
 
   afterEach(() => {
     // Windows can keep the copied .exe locked for a moment after its process exits.
-    rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(tempDir);
   });
 
   class FakeCommandError extends Error {

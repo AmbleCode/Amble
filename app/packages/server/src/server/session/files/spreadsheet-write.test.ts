@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, writeFile, rm, link } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile, link } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import pino from "pino";
@@ -10,9 +9,10 @@ import { DaemonStateGuard } from "../../daemon-state-guard.js";
 import { getExplorerFileVersion, writeExplorerSpreadsheet } from "../../file-explorer/service.js";
 import { SessionAuthorization, OWNER_PERMISSIONS } from "../../authorization/index.js";
 import type { FileWriteRequest, SessionOutboundMessage } from "../../messages.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and linked writes are refused", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-xlsx-write-"));
+  const root = await createTempDir("amble-xlsx-write-", { cleanup: "manual" });
   const file = join(root, "budget.xlsx");
   const emitted: SessionOutboundMessage[] = [];
   let allowed = true;
@@ -87,6 +87,6 @@ test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and li
   } finally {
     fileObserver.dispose();
     session.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

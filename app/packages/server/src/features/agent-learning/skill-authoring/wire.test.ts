@@ -1,9 +1,10 @@
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Proves the host composes the skill-authoring service and routes the owner RPC to it. Proposals
 // are created by agent tools, which a bare test daemon has none of, so this checks an empty queue
@@ -40,6 +41,6 @@ test("a real daemon serves the owner skill-proposal RPC from the composed host",
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);

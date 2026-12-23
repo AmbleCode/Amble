@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +11,7 @@ import {
   featuresOwnedBy,
   type MigratedFeature,
 } from "./migrated-features.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const feature: MigratedFeature = {
   id: "gateway",
@@ -24,11 +24,11 @@ const feature: MigratedFeature = {
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function plugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "migrated-plugin-"));
+  const directory = await createTempDir("migrated-plugin-", { cleanup: "manual" });
   roots.push(directory);
   await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
   await writeFile(path.join(directory, "index.server.ts"), source);
@@ -39,7 +39,7 @@ async function service(
   migratedFeatures: readonly MigratedFeature[],
   versions = { product: "0.4.0", foundation: "0.4.0" },
 ): Promise<PluginService> {
-  const home = await mkdtemp(path.join(tmpdir(), "migrated-home-"));
+  const home = await createTempDir("migrated-home-", { cleanup: "manual" });
   roots.push(home);
   const store = new DaemonConfigStore(home, {
     mcp: { injectIntoAgents: true },

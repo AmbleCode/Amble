@@ -1,6 +1,5 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readFileSync } from "node:fs";
 
 import pino from "pino";
 import { expect, test } from "vitest";
@@ -8,6 +7,7 @@ import { expect, test } from "vitest";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.js";
 import { ClaudeAgentClient } from "./agent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const ROOT_PROMPT = `You are ROOT_OWNER. Use Claude Code's native Agent tool exactly once, never Paseo tools.
 Name the agent direct_owner and give it this complete task:
@@ -19,7 +19,7 @@ Wait for nested_owner to finish, then reply exactly DIRECT_DONE.
 Wait for direct_owner to finish, then reply exactly ROOT_DONE.`;
 
 test("attributes a nested Claude child and its background notification to their direct owners", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-claude-nested-ownership-"));
+  const cwd = createTempDirSync("paseo-claude-nested-ownership-", { cleanup: "manual" });
   const client = new ClaudeAgentClient({ logger: pino({ level: "trace" }) });
   const session = await client.createSession({
     provider: "claude",
@@ -144,6 +144,6 @@ test("attributes a nested Claude child and its background notification to their 
     }
   } finally {
     await session.close().catch(() => undefined);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 360_000);

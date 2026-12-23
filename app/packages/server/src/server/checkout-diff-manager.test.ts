@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm, mkdir } from "node:fs/promises";
+import { writeFile, rm, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { DiffOpcode } from "@getpaseo/protocol/binary-frames/index";
 import { CheckoutDiffManager, type CheckoutDiffSnapshotPayload } from "./checkout-diff-manager.js";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import { createFileObserver } from "./file-observer/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 async function withCheckout(
   run: (input: {
@@ -17,7 +17,7 @@ async function withCheckout(
     git(...args: string[]): string;
   }) => Promise<void>,
 ): Promise<void> {
-  const cwd = await mkdtemp(join(tmpdir(), "legacy-diff-adapter-"));
+  const cwd = await createTempDir("legacy-diff-adapter-", { cleanup: "manual" });
   const observer = createFileObserver();
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const manager = new CheckoutDiffManager({
@@ -49,7 +49,7 @@ async function withCheckout(
   } finally {
     await manager.dispose();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }
 

@@ -1,15 +1,13 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { expect, test, vi } from "vitest";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
 import { startCreatedAgentInitialPrompt } from "../../../server/agent/agent-prompt.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test("actual manager async final-admission fence denies revocation while pending before a fake provider first turn", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "amble-workflow-admission-"));
+  const directory = createTempDirSync("amble-workflow-admission-", { cleanup: "manual" });
   const logger = createTestLogger();
   const registry = new AgentStorage(directory, logger);
   const providerStart = vi.fn();
@@ -52,6 +50,6 @@ test("actual manager async final-admission fence denies revocation while pending
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
     await registry.flush();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });

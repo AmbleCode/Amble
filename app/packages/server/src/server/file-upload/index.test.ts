@@ -4,7 +4,6 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
@@ -14,7 +13,6 @@ import {
   truncateSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +24,7 @@ import {
 } from "@getpaseo/protocol/binary-frames/index";
 import type { FileUploadResponse } from "../messages.js";
 import { FileUploadStore } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
@@ -33,7 +32,7 @@ describe("file uploads", () => {
   afterEach(() => {
     vi.useRealTimers();
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
@@ -520,7 +519,7 @@ describe("file uploads", () => {
         if (steps.includes("end") && receipts.length === 0)
           violations.push(prefix + "end was sent but no receipt arrived");
         await cancel();
-        rmSync(join(paseoHome, "uploads"), { recursive: true, force: true });
+        removeTempDirSync(join(paseoHome, "uploads"));
       }
     }
     expect(runs).toBe(2730);
@@ -551,7 +550,7 @@ async function uploadNamed(uploads: FileUploadStore, fileName: string) {
 }
 
 function makePaseoHome(): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "file-upload-test-")));
+  const root = realpathSync(createTempDirSync("file-upload-test-", { cleanup: "manual" }));
   tempDirs.push(root);
   return root;
 }

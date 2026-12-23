@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -7,6 +5,7 @@ import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { ClaudeAgentClient } from "./agent.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 function gate() {
   let resolve!: () => void;
@@ -21,7 +20,7 @@ function gate() {
 test.each(["replace", "rewind"] as const)(
   "F017 actual Claude manager bridge refuses %s while native ownership is uncertain",
   async (action) => {
-    const directory = await mkdtemp(join(tmpdir(), "amble-claude-interruption-"));
+    const directory = await createTempDir("amble-claude-interruption-", { cleanup: "manual" });
     const logger = createTestLogger();
     const storage = new AgentStorage(join(directory, "agents"), logger);
     const entered = gate();
@@ -162,7 +161,7 @@ test.each(["replace", "rewind"] as const)(
       for (const stream of streams) await stream.return(undefined);
       await manager.flush();
       await storage.flush();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   },
 );

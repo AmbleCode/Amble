@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -9,12 +9,13 @@ import { resolveDaemonVersion } from "./daemon-version.js";
 import { resolveLogConfig } from "./logger.js";
 import { loadConfig } from "./config.js";
 import type { PersistedConfig } from "./persisted-config.js";
+import { createTempDir } from "../test-utils/temp-dir.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
 const loggerModuleUrl = new URL("./logger.ts", import.meta.url).href;
 
 async function runLoggerFixture(source: string): Promise<{ stdout: string; stderr: string }> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "paseo-logger-fixture-"));
+  const tempDir = await createTempDir("paseo-logger-fixture-", { cleanup: "manual" });
   const runnerPath = path.join(tempDir, "runner.mjs");
   await writeFile(
     runnerPath,
@@ -136,7 +137,7 @@ describe("resolveLogConfig", () => {
 
 describe("loadConfig logger config", () => {
   it("applies log format env at the config boundary", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-logger-config-"));
+    const root = await createTempDir("paseo-logger-config-", { cleanup: "manual" });
     const paseoHome = path.join(root, ".paseo");
     await mkdir(paseoHome, { recursive: true });
     await writeFile(
@@ -155,7 +156,7 @@ describe("loadConfig logger config", () => {
 
 describe("createRootLogger", () => {
   it("includes the daemon version in child logger entries", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-logger-version-"));
+    const paseoHome = await createTempDir("paseo-logger-version-", { cleanup: "manual" });
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger(undefined, { paseoHome: ${JSON.stringify(paseoHome)} });
@@ -173,7 +174,7 @@ describe("createRootLogger", () => {
   });
 
   it("writes JSON to stdout by default and does not initialize file logging", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-logger-default-"));
+    const paseoHome = await createTempDir("paseo-logger-default-", { cleanup: "manual" });
     const missingLogDir = path.join(paseoHome, "logs");
 
     const { stdout } = await runLoggerFixture(`
@@ -189,7 +190,7 @@ describe("createRootLogger", () => {
   });
 
   it("writes to an explicit file target without creating rotation files", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-logger-file-"));
+    const paseoHome = await createTempDir("paseo-logger-file-", { cleanup: "manual" });
     const logPath = path.join(paseoHome, "logs", "programmatic.log");
 
     await runLoggerFixture(`
@@ -210,7 +211,7 @@ describe("createRootLogger", () => {
   });
 
   it("can disable file output for supervised workers", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-logger-no-worker-file-"));
+    const paseoHome = await createTempDir("paseo-logger-no-worker-file-", { cleanup: "manual" });
     const logPath = path.join(paseoHome, "daemon.log");
 
     const { stdout } = await runLoggerFixture(`
@@ -228,7 +229,7 @@ describe("createRootLogger", () => {
   });
 
   it("keeps pretty output available as a format choice", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-logger-pretty-"));
+    const paseoHome = await createTempDir("paseo-logger-pretty-", { cleanup: "manual" });
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger({ level: "info", format: "pretty" }, {

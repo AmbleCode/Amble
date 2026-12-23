@@ -1,5 +1,4 @@
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
@@ -9,11 +8,12 @@ import {
 import { judgeGoal, type GoalJudgeInput } from "./judge.js";
 import { createManagedGoal, restoreManagedGoal } from "./state.js";
 import { applyManagedGoalCommand, parseManagedGoalCommand } from "./commands.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 vi.mock("../../models/remote-models/index.js", () => ({ completeSourceInference: vi.fn() }));
 const complete = vi.mocked(completeSourceInference);
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "amble-goal-judge-"));
+  root = await createTempDir("amble-goal-judge-", { cleanup: "manual" });
   await writeFile(join(root, "result.txt"), "actual saved result");
   complete.mockReset();
   complete.mockResolvedValue({
@@ -22,7 +22,7 @@ beforeEach(async () => {
   });
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 function input(): GoalJudgeInput {
   return {

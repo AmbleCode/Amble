@@ -1,10 +1,10 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 
 import { createRemoteContextAuthority } from "./context-authority.js";
 import type { RemoteContextIdentity } from "./context-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 test("native execution admits only local or current device Owners", async () => {
@@ -35,11 +35,11 @@ test("native execution admits only local or current device Owners", async () => 
   );
 });
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test("rechecks current execution workspace and host record, while archived history stays read-only", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-authority-"));
+  const root = await createTempDir("amble-remote-authority-", { cleanup: "manual" });
   roots.push(root);
   const projectCwd = join(root, "project");
   await mkdir(projectCwd);
@@ -81,7 +81,7 @@ test("rechecks current execution workspace and host record, while archived histo
 });
 
 test("rejects a realpath escape even when the stored directory is lexically beneath the workspace", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-authority-"));
+  const root = await createTempDir("amble-remote-authority-", { cleanup: "manual" });
   roots.push(root);
   const projectCwd = join(root, "project");
   const outside = join(root, "outside");

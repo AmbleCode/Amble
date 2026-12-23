@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const PROVIDER_ID = "claude-secondary";
 const SESSION_ID = "provider-config-dir-session";
@@ -30,7 +31,7 @@ describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR"
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
-    tempRoot = mkdtempSync(path.join(tmpdir(), "claude-provider-config-dir-"));
+    tempRoot = createTempDirSync("claude-provider-config-dir-", { cleanup: "manual" });
     paseoHomeRoot = path.join(tempRoot, "paseo-home");
     providerConfigDir = path.join(tempRoot, "custom-claude-dir");
     cwd = path.join(tempRoot, "repo");
@@ -72,7 +73,7 @@ describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR"
     await daemon?.close().catch(() => undefined);
     client = undefined;
     daemon = undefined;
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
     if (prevClaudeConfigDir === undefined) {
       delete process.env.CLAUDE_CONFIG_DIR;
     } else {

@@ -4,9 +4,6 @@ const testEligibility = () =>
     allowed: true,
     reason: "Fake policy for grant and limit tests",
   }));
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { ModelLendingStore } from "./store.js";
 import { ModelLendingDailyCounter } from "./daily-counter.js";
@@ -15,13 +12,14 @@ import { ModelLendingSession } from "./session.js";
 import { ModelLendingHistory } from "./history.js";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import { VoiceAssistantWebSocketServer } from "../../../server/websocket-server.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 test("activity records the resolved provider name for display", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-lending-provider-label-"));
+  const root = createTempDirSync("amble-lending-provider-label-", { cleanup: "manual" });
   roots.push(root);
   const service = new ModelLendingService(
     new ModelLendingStore(root, [], false, testEligibility),
@@ -48,7 +46,7 @@ test("activity records the resolved provider name for display", () => {
 });
 
 test("owner lending RPC round trip, developer denial, and principal cleanup", async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-lending-rpc-"));
+  const root = createTempDirSync("amble-lending-rpc-", { cleanup: "manual" });
   roots.push(root);
   const service = new ModelLendingService(
     new ModelLendingStore(root, [], false, testEligibility),
@@ -103,7 +101,7 @@ test("owner lending RPC round trip, developer denial, and principal cleanup", as
 });
 
 test("empty principal permissions remove saved lending limits", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-lending-revoke-"));
+  const root = createTempDirSync("amble-lending-revoke-", { cleanup: "manual" });
   roots.push(root);
   const service = new ModelLendingService(
     new ModelLendingStore(root, [], false, testEligibility),
@@ -131,7 +129,7 @@ test("empty principal permissions remove saved lending limits", () => {
 });
 
 test("activity and stop RPCs require owner and principal removal retains history", async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-lending-activity-rpc-"));
+  const root = createTempDirSync("amble-lending-activity-rpc-", { cleanup: "manual" });
   roots.push(root);
   const history = new ModelLendingHistory(root, () => {});
   const service = new ModelLendingService(
@@ -192,7 +190,7 @@ test("activity and stop RPCs require owner and principal removal retains history
 });
 
 test("removing one Owner pairing cancels only its requests while activity groups Owners", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-lending-owner-revoke-"));
+  const root = createTempDirSync("amble-lending-owner-revoke-", { cleanup: "manual" });
   roots.push(root);
   const service = new ModelLendingService(
     new ModelLendingStore(root, [], false, testEligibility),

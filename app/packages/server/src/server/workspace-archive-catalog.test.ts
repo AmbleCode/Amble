@@ -1,7 +1,6 @@
 import { expect, test, vi } from "vitest";
 import path from "node:path";
 import os from "node:os";
-import { mkdtemp, rm } from "node:fs/promises";
 import { WorkspaceDirectory } from "./workspace-directory.js";
 import { Session } from "./session.js";
 import { SessionDelivery } from "./session/owned-subscriptions/index.js";
@@ -17,6 +16,7 @@ import {
   freezeGitToolsQualification,
   createWorktreeLifecycle,
 } from "../features/workspaces/git-tools/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const now = "2026-10-10T12:00:00.000Z";
 const project = (id: string, archivedAt: string | null = null) => ({
@@ -259,7 +259,7 @@ test.each(["project-retired", "authority", "copied-page"])(
 test.each(["during-read", "queued-delivery"])(
   "actual registry project archive and restore retires the original catalogue %s",
   async (mode) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-archive-proof-"));
+    const root = await createTempDir("amble-archive-proof-", { cleanup: "manual" });
     const resolved = path.resolve(root);
     const temp = path.resolve(os.tmpdir());
     if (
@@ -306,7 +306,7 @@ test.each(["during-read", "queued-delivery"])(
       }
     } finally {
       lifecycle.dispose();
-      await rm(resolved, { recursive: true, force: true });
+      await removeTempDir(resolved);
     }
   },
 );

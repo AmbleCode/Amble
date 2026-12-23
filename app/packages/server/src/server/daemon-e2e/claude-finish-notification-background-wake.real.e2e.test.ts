@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { experimental_createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import pino from "pino";
@@ -13,6 +10,7 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CallToolResultSchema = z.object({
   structuredContent: z.object({ agentId: z.string() }),
@@ -53,7 +51,7 @@ describe("daemon E2E (real claude) - finish notification across a background wak
 
   test("the caller hears the turn that started the task, then the autonomous final reply", async () => {
     const logger = pino({ level: "silent" });
-    const cwd = mkdtempSync(path.join(tmpdir(), "daemon-real-claude-finish-wake-"));
+    const cwd = createTempDirSync("daemon-real-claude-finish-wake-", { cleanup: "manual" });
     const callerPrompts: string[] = [];
     const daemon = await createTestPaseoDaemon({
       agentClients: {
@@ -121,7 +119,7 @@ describe("daemon E2E (real claude) - finish notification across a background wak
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 420_000);
 });

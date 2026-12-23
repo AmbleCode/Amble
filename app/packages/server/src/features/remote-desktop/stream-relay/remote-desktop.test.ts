@@ -1,22 +1,20 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 describe("DaemonConfigStore remoteDesktop", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
     for (const dir of tempDirs) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   test("patches, persists, and revalidates the stream app list", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-remote-desktop-"));
+    const paseoHome = createTempDirSync("paseo-remote-desktop-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },

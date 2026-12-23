@@ -1,6 +1,4 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import {
   createNativeDevelopmentHost,
@@ -8,13 +6,14 @@ import {
   type NativeDevelopmentHostOptions,
 } from "./host.js";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-native-development-"));
+  const root = await createTempDir("amble-native-development-", { cleanup: "manual" });
   roots.push(root);
   const controller = new AbortController();
   let allowed = true;

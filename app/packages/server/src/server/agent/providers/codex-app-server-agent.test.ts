@@ -669,6 +669,7 @@ import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
 import { mergeToolCallItems } from "../timeline-projection.js";
+import { createTempDir, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 isolatePaseoHome();
 
@@ -2315,7 +2316,7 @@ async function runCustomCodexProviderTurn(
   providerId: string,
   baseUrl: string,
 ): Promise<CapturedFakeCodexRecord[]> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "codex-custom-provider-"));
+  const tempDir = await createTempDir("codex-custom-provider-", { cleanup: "manual" });
   const fakeAppServerPath = path.join(tempDir, "fake-codex-app-server.cjs");
   const capturedRequestsPath = path.join(tempDir, "requests.jsonl");
   writeFileSync(
@@ -2397,7 +2398,7 @@ process.stdin.on("data", (chunk) => {
       .map((line) => JSON.parse(line) as CapturedFakeCodexRecord);
   } finally {
     await session.close();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 }
 
@@ -2408,7 +2409,7 @@ async function withCustomCodexProviderHome<T>(
   }) => Promise<T>,
   providerPrompts: Record<string, string> = {},
 ): Promise<T> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "codex-provider-home-"));
+  const tempDir = await createTempDir("codex-provider-home-", { cleanup: "manual" });
   const daemonCodexHome = path.join(tempDir, "daemon-codex-home");
   const providerCodexHome = path.join(tempDir, "provider-codex-home");
   const fakeAppServerPath = path.join(tempDir, "fake-codex-app-server.cjs");
@@ -2502,7 +2503,7 @@ process.stdin.on("data", (chunk) => {
     await session.close();
     expect(session.usageSession?.()).toBeNull();
     vi.unstubAllEnvs();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 }
 
@@ -2540,7 +2541,7 @@ async function listCommandsFromFakeCodex(
   skills: unknown[],
   filesystemSkills: Array<{ name: string; description: string }> = [],
 ): Promise<AgentSlashCommand[]> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "codex-command-list-"));
+  const tempDir = await createTempDir("codex-command-list-", { cleanup: "manual" });
   const projectCwd = path.join(tempDir, "project");
   const fakeCodexPath = path.join(tempDir, "fake-codex.cjs");
   mkdirSync(projectCwd, { recursive: true });
@@ -2612,7 +2613,7 @@ process.stdin.on("data", (chunk) => {
     return await session.listCommands();
   } finally {
     await session.close();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 }
 
@@ -4796,7 +4797,7 @@ describe("Codex app-server provider", () => {
     } finally {
       if (codex.manager.getAgent(codex.agentId)) await codex.manager.closeAgent(codex.agentId);
       await storage.flush();
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
@@ -5656,7 +5657,7 @@ describe("Codex app-server provider", () => {
   });
 
   test("lists repo skills using WorkspaceGitService repo-root resolution", async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), "codex-skills-"));
+    const tempDir = await createTempDir("codex-skills-", { cleanup: "manual" });
     const cwd = path.join(tempDir, "repo", "packages", "app");
     const repoSkillDir = path.join(tempDir, "repo", ".codex", "skills", "shipper");
     mkdirSync(cwd, { recursive: true });
@@ -5680,7 +5681,7 @@ describe("Codex app-server provider", () => {
       });
       expect(workspaceGitService.resolveRepoRoot).toHaveBeenCalledWith(cwd);
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -6238,7 +6239,7 @@ describe("Codex app-server provider", () => {
   });
 
   test("resolves Codex skill mentions in /prompts:* arguments while keeping saved template text literal", async () => {
-    const codexHome = await mkdtemp(path.join(tmpdir(), "codex-custom-prompt-skill-"));
+    const codexHome = await createTempDir("codex-custom-prompt-skill-", { cleanup: "manual" });
     mkdirSync(path.join(codexHome, "prompts"), { recursive: true });
     writeFileSync(
       path.join(codexHome, "prompts", "review.md"),
@@ -6297,7 +6298,7 @@ describe("Codex app-server provider", () => {
       appServer.assertNoErrors();
     } finally {
       await session.close();
-      rmSync(codexHome, { recursive: true, force: true });
+      removeTempDirSync(codexHome);
     }
   });
 
@@ -11241,7 +11242,7 @@ describe("Codex app-server provider", () => {
       imageValidator: new HostImageValidator({ validate: async () => undefined }),
       logger: createTestLogger(),
     });
-    const tempDir = await mkdtemp(path.join(tmpdir(), "codex-image-final-write-"));
+    const tempDir = await createTempDir("codex-image-final-write-", { cleanup: "manual" });
     const agent = await manager.createAgent({ ...createConfig(), cwd: tempDir }, undefined, {
       workspaceId: undefined,
     });
@@ -11320,7 +11321,7 @@ describe("Codex app-server provider", () => {
       await manager.flushForShutdown();
       await stop?.catch(() => undefined);
       owner.dispose();
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 

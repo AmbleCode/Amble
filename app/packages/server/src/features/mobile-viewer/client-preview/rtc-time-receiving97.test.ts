@@ -2,9 +2,6 @@
 // attestedRoute is server-private ingress provenance, never a preview field or ICE preference.
 import { once } from "node:events";
 import { createServer, type Socket } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import { expect, test, vi } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
@@ -20,6 +17,7 @@ import {
   resolveAttestedViewingRoute,
   type RemoteTimeClient,
 } from "../../remote-routes/remote-access-time/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const target = { workspaceId: "project", scriptName: "app" };
 type TrustedFixtureRoute =
@@ -35,7 +33,7 @@ async function fixture(
   remoteAccessTime: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"],
   options: { freeHost?: boolean } = {},
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-rtc-time97-"));
+  const home = await createTempDir("amble-rtc-time97-", { cleanup: "manual" });
   const appPeers = new Set<Socket>();
   let applicationPayloadBytes = 0;
   const app = createServer((socket) => {
@@ -179,7 +177,7 @@ async function fixture(
         new Promise<void>((resolve) => app.close(() => resolve())),
       ]);
       closeTestSnapshots();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     },
   };
 }

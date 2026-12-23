@@ -1,13 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, expect, test, vi } from "vitest";
@@ -17,6 +8,7 @@ import {
   restrictFileToCurrentUserWindows,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const hooks = vi.hoisted(() => ({
   exec: null as null | ((command: string, args: string[]) => unknown),
@@ -40,10 +32,10 @@ const homes: string[] = [];
 afterEach(() => {
   hooks.exec = null;
   vi.restoreAllMocks();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 function fixture() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-initial-config-"));
+  const home = createTempDirSync("amble-initial-config-", { cleanup: "manual" });
   homes.push(home);
   return { home, file: path.join(home, "config.json") };
 }

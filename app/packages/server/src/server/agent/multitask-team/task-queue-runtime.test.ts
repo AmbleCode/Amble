@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -19,6 +19,7 @@ import type {
   ManagerExecutionWitness,
   ManagerExecutionFailureReceipt,
 } from "../../../features/manager-suite/manager/native-evidence/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred() {
   let resolve!: () => void;
@@ -55,7 +56,7 @@ test.each([
   "native-generic-exception",
   "native-failed-no-hook",
 ])("real Manager queue run and committed witness fence %s registry removal", async (mutation) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-queue-runtime-"));
+  const directory = await createTempDir("amble-manager-queue-runtime-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(directory, "agents"), logger);
   const projects = new FileBackedProjectRegistry(path.join(directory, "projects.json"), logger);
@@ -114,7 +115,7 @@ test.each([
       !path.basename(directory).startsWith("amble-manager-queue-runtime-")
     )
       throw new Error("Invalid temporary target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const stamp = new Date().toISOString();
   for (const suffix of ["A", "B"]) {

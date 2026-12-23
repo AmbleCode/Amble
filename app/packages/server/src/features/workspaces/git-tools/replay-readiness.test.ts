@@ -1,24 +1,24 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, mkdir, realpath, writeFile, rm, readFile, symlink } from "node:fs/promises";
+import { mkdir, realpath, writeFile, readFile, symlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { ReplayReadiness } from "./replay-readiness.js";
 import * as processOwner from "../../../utils/project-process.js";
 import * as editorOwner from "./replay-editor.js";
 import type { TrustedReplayEditorRuntime } from "./replay-editor.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { root: string; readiness: ReplayReadiness; abort: AbortController }[] = [];
 afterEach(async () => {
   for (const ownedFixture of fixtures.splice(0)) {
     ownedFixture.abort.abort();
     await ownedFixture.readiness.dispose();
-    await rm(ownedFixture.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(ownedFixture.root);
   }
   vi.restoreAllMocks();
 });
 async function fixture(injectRuntime = true) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-replay-ready-")));
+  const root = await realpath(await createTempDir("amble-replay-ready-", { cleanup: "manual" }));
   const home = path.join(root, "private");
   await mkdir(home, { mode: 0o700 });
   const entry = path.join(root, "emitted-editor.js");

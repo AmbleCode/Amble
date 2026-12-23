@@ -1,12 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "vitest";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
 import pino from "pino";
 import { ClaudeAgentClient } from "./agent.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("lists a session containing a large image record and retains the final prompt", async () => {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-import-image-"));
+  const configDir = await createTempDir("paseo-import-image-", { cleanup: "manual" });
   try {
     const project = path.join(configDir, "projects", "image-project");
     await fs.mkdir(project, { recursive: true });
@@ -48,6 +49,6 @@ test("lists a session containing a large image record and retains the final prom
       }),
     ]);
   } finally {
-    await fs.rm(configDir, { recursive: true, force: true });
+    await removeTempDir(configDir);
   }
 });

@@ -1,18 +1,18 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DownloadTransfers } from "./transfers.js";
 import { DownloadTokenStore } from "./token-store.js";
 import { getDownloadableFileInfo } from "../file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const dispose: (() => Promise<unknown> | void)[] = [];
 afterEach(async () => {
   for (const close of dispose.splice(0).toReversed()) await close();
 });
 async function fixture(extension = "mp4") {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-file-media-"));
-  dispose.push(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("amble-file-media-", { cleanup: "manual" });
+  dispose.push(() => removeTempDir(root));
   const bytes = Buffer.alloc(400_000);
   for (let i = 0; i < bytes.length; i++) bytes[i] = i % 251;
   const file = path.join(root, `clip.${extension}`);

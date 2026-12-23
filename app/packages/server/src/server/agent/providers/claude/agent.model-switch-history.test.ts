@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import * as os from "node:os";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -11,6 +10,7 @@ import { openTestTimelineDatabase } from "../../timeline/testing.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import type { ClaudeQueryFactory, ClaudeQueryInput } from "./query.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 /**
  * Claude Code journals what it does into `<sessionId>.jsonl`. A model switch through the SDK
@@ -125,7 +125,7 @@ function claudeCodeQuery(input: ClaudeQueryInput) {
 }
 
 beforeEach(() => {
-  tempRoot = mkdtempSync(path.join(os.tmpdir(), "claude-model-switch-"));
+  tempRoot = createTempDirSync("claude-model-switch-", { cleanup: "manual" });
   cwd = path.join(tempRoot, "repo");
   configDir = path.join(tempRoot, "claude-config");
   mkdirSync(cwd, { recursive: true });
@@ -134,7 +134,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  rmSync(tempRoot, { recursive: true, force: true });
+  removeTempDirSync(tempRoot);
 });
 
 test("Reload agent still matches Paseo's turns after the model was switched in between", async () => {

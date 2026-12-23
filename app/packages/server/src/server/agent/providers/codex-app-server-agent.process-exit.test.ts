@@ -1,7 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -18,6 +15,7 @@ import {
   createFakeCodexAppServer,
   type FakeCodexAppServer,
 } from "./codex/test-utils/fake-app-server.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -30,7 +28,7 @@ interface PendingPlanLifecycle {
 async function withPendingPlan(
   runScenario: (plan: PendingPlanLifecycle) => Promise<void>,
 ): Promise<void> {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-plan-cancel-"));
+  const workdir = createTempDirSync("codex-plan-cancel-", { cleanup: "manual" });
   const appServer = createFakeCodexAppServer();
   const client = new ProcessExitCodexClient([appServer]);
   const session = await client.createSession({
@@ -84,7 +82,7 @@ async function withPendingPlan(
     });
   } finally {
     await session.close();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 }
 
@@ -138,7 +136,7 @@ class ProcessExitCodexClient extends CodexAppServerAgentClient implements AgentC
 }
 
 test("unexpected Codex app-server exit fails the active run and agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-exit-"));
+  const workdir = createTempDirSync("codex-process-exit-", { cleanup: "manual" });
   const appServer = createFakeCodexAppServer();
   const manager = new AgentManager({
     clients: { codex: new ProcessExitCodexClient([appServer]) },
@@ -189,12 +187,12 @@ test("unexpected Codex app-server exit fails the active run and agent", async ()
       await manager.closeAgent(agentId);
     }
     unsubscribe();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("replacement self-heals when Codex reports that the tracked turn is already idle", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-already-idle-replace-"));
+  const workdir = createTempDirSync("codex-already-idle-replace-", { cleanup: "manual" });
   const appServer = createFakeCodexAppServer({
     "turn/interrupt": () => ({
       __jsonRpcError: { code: -32600, message: "no active turn to interrupt" },
@@ -245,12 +243,12 @@ test("replacement self-heals when Codex reports that the tracked turn is already
     if (agentId && manager.getAgent(agentId)) {
       await manager.closeAgent(agentId);
     }
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("intentional agent close stays clean while a Codex turn is active", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-close-"));
+  const workdir = createTempDirSync("codex-process-close-", { cleanup: "manual" });
   const appServer = createFakeCodexAppServer();
   const manager = new AgentManager({
     clients: { codex: new ProcessExitCodexClient([appServer]) },
@@ -293,12 +291,12 @@ test("intentional agent close stays clean while a Codex turn is active", async (
     );
   } finally {
     unsubscribe();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("idle Codex app-server exit reconnects without publishing a failed turn", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-idle-exit-"));
+  const workdir = createTempDirSync("codex-process-idle-exit-", { cleanup: "manual" });
   const exitedAppServer = createFakeCodexAppServer();
   const replacementAppServer = createFakeCodexAppServer();
   const manager = new AgentManager({
@@ -341,12 +339,12 @@ test("idle Codex app-server exit reconnects without publishing a failed turn", a
       await manager.closeAgent(agentId);
     }
     unsubscribe();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("failed reconnect preserves manager events for a later successful run", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-reconnect-failure-"));
+  const workdir = createTempDirSync("codex-process-reconnect-failure-", { cleanup: "manual" });
   const exitedAppServer = createFakeCodexAppServer();
   const failedReconnect = createFakeCodexAppServer({
     initialize: async () => {
@@ -387,12 +385,12 @@ test("failed reconnect preserves manager events for a later successful run", asy
     if (agentId && manager.getAgent(agentId)) {
       await manager.closeAgent(agentId);
     }
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("unexpected exit fails an autonomous Codex turn", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-autonomous-exit-"));
+  const workdir = createTempDirSync("codex-process-autonomous-exit-", { cleanup: "manual" });
   const appServer = createFakeCodexAppServer();
   const manager = new AgentManager({
     clients: { codex: new ProcessExitCodexClient([appServer]) },
@@ -427,12 +425,12 @@ test("unexpected exit fails an autonomous Codex turn", async () => {
       await manager.closeAgent(agentId);
     }
     unsubscribe();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("provider permissions do not survive an unexpected exit and reconnect", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-permission-exit-"));
+  const workdir = createTempDirSync("codex-process-permission-exit-", { cleanup: "manual" });
   const exitedAppServer = createFakeCodexAppServer();
   const replacementAppServer = createFakeCodexAppServer();
   const manager = new AgentManager({
@@ -503,12 +501,12 @@ test("provider permissions do not survive an unexpected exit and reconnect", asy
     if (agentId && manager.getAgent(agentId)) {
       await manager.closeAgent(agentId);
     }
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("idle provider exit preserves a synthetic plan approval across reconnect", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-plan-exit-"));
+  const workdir = createTempDirSync("codex-process-plan-exit-", { cleanup: "manual" });
   const exitedAppServer = createFakeCodexAppServer();
   const replacementAppServer = createFakeCodexAppServer();
   const manager = new AgentManager({
@@ -575,12 +573,12 @@ test("idle provider exit preserves a synthetic plan approval across reconnect", 
     if (agentId && manager.getAgent(agentId)) {
       await manager.closeAgent(agentId);
     }
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("concurrent session APIs share one reconnect after an idle provider exit", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-concurrent-reconnect-"));
+  const workdir = createTempDirSync("codex-process-concurrent-reconnect-", { cleanup: "manual" });
   const appServers = [
     createFakeCodexAppServer(),
     createFakeCodexAppServer(),
@@ -630,12 +628,12 @@ test("concurrent session APIs share one reconnect after an idle provider exit", 
   } finally {
     releaseReconnect?.();
     await session.close();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("session close disposes a provider that arrives from an in-flight reconnect", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "codex-process-close-reconnect-"));
+  const workdir = createTempDirSync("codex-process-close-reconnect-", { cleanup: "manual" });
   const initialAppServer = createFakeCodexAppServer();
   const lateAppServer = createFakeCodexAppServer();
   let spawnCount = 0;
@@ -687,6 +685,6 @@ test("session close disposes a provider that arrives from an in-flight reconnect
   } finally {
     releaseReconnect?.();
     await session.close();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });

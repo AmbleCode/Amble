@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
-import { mkdtemp, open, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { open, readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -14,10 +13,11 @@ import {
   releasePidLock,
   updatePidLock,
 } from "./pid-lock.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("pid-lock ownership", () => {
   test("writes and releases lock for explicit owner pid", async () => {
-    const parent = await mkdtemp(join(tmpdir(), "paseo-pid-lock-owner-"));
+    const parent = await createTempDir("paseo-pid-lock-owner-", { cleanup: "manual" });
     const paseoHome = join(parent, "home");
     const ownerPid = process.pid + 10_000;
 
@@ -85,12 +85,12 @@ describe("pid-lock ownership", () => {
       const lockAfterOwnerRelease = await getPidLockInfo(paseoHome);
       expect(lockAfterOwnerRelease).toBeNull();
     } finally {
-      await rm(parent, { recursive: true, force: true });
+      await removeTempDir(parent);
     }
   });
 
   test("keeps a stale heartbeat lock when the recorded pid is alive without a reachability check", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-stale-heartbeat-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-stale-heartbeat-", { cleanup: "manual" });
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
@@ -118,12 +118,14 @@ describe("pid-lock ownership", () => {
       const lock = await getPidLockInfo(paseoHome);
       expect(lock?.pid).toBe(process.pid);
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("preserves a stale live desktop heartbeat lock", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-stale-desktop-heartbeat-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-stale-desktop-heartbeat-", {
+      cleanup: "manual",
+    });
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
@@ -151,12 +153,12 @@ describe("pid-lock ownership", () => {
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.listen).toBe("127.0.0.1:6767");
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("keeps a stale live lock written by a pre-heartbeat daemon", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-legacy-live-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-legacy-live-", { cleanup: "manual" });
     const pidPath = join(paseoHome, "lyre.pid");
 
     try {
@@ -181,12 +183,12 @@ describe("pid-lock ownership", () => {
       const lock = await getPidLockInfo(paseoHome);
       expect(lock?.pid).toBe(process.pid);
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("preserves a stale live legacy desktop lock", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-legacy-desktop-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-legacy-desktop-", { cleanup: "manual" });
     const replacementOwnerPid = process.pid + 10_000;
     const pidPath = join(paseoHome, "lyre.pid");
 
@@ -213,12 +215,12 @@ describe("pid-lock ownership", () => {
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.heartbeat).toBeUndefined();
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("rejects a heartbeat refresh after another supervisor takes ownership", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-refresh-owner-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-refresh-owner-", { cleanup: "manual" });
 
     try {
       await acquirePidLock(paseoHome, null, { ownerPid: process.pid + 10_000 });
@@ -227,12 +229,12 @@ describe("pid-lock ownership", () => {
         PidLockError,
       );
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("retries a heartbeat refresh while its owner is rewriting the lock", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-refresh-rewrite-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-refresh-rewrite-", { cleanup: "manual" });
     const pidPath = join(paseoHome, "lyre.pid");
 
     try {
@@ -250,12 +252,12 @@ describe("pid-lock ownership", () => {
 
       await expect(refresh).resolves.toBeUndefined();
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("keeps a fresh lock when the recorded pid is alive", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-fresh-heartbeat-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-fresh-heartbeat-", { cleanup: "manual" });
 
     try {
       await writeFile(
@@ -279,12 +281,12 @@ describe("pid-lock ownership", () => {
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.listen).toBe("127.0.0.1:6767");
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("honors a legacy paseo.pid and keeps writing there", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-legacy-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-legacy-", { cleanup: "manual" });
     const ownerPid = process.pid + 10_000;
 
     try {
@@ -317,12 +319,12 @@ describe("pid-lock ownership", () => {
       expect(lock?.pid).toBe(ownerPid);
       expect(existsSync(join(paseoHome, "lyre.pid"))).toBe(false);
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("honors an amble.pid lock", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-amble-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-amble-", { cleanup: "manual" });
     try {
       await writeFile(
         join(paseoHome, "amble.pid"),
@@ -339,12 +341,12 @@ describe("pid-lock ownership", () => {
         acquirePidLock(paseoHome, null, { ownerPid: process.pid + 10_000 }),
       ).rejects.toThrow("Another Amble daemon is already running");
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("starts over an empty lock file left by a supervisor killed before writing it", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-empty-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-empty-", { cleanup: "manual" });
     const ownerPid = process.pid + 10_000;
 
     try {
@@ -356,12 +358,12 @@ describe("pid-lock ownership", () => {
       const lock = await getPidLockInfo(paseoHome);
       expect(lock?.pid).toBe(ownerPid);
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 
   test("keeps a lock file whose contents cannot be read as a lock", async () => {
-    const paseoHome = await mkdtemp(join(tmpdir(), "paseo-pid-lock-unparseable-"));
+    const paseoHome = await createTempDir("paseo-pid-lock-unparseable-", { cleanup: "manual" });
     const pidPath = join(paseoHome, "lyre.pid");
 
     try {
@@ -373,7 +375,7 @@ describe("pid-lock ownership", () => {
 
       await expect(readFile(pidPath, "utf-8")).resolves.toBe(JSON.stringify({ pid: "unknown" }));
     } finally {
-      await rm(paseoHome, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
     }
   });
 });

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
+import { unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +37,7 @@ import {
   type ManagerPeerContentPorts,
   type ManagerPeerOutputReaderPorts,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanup: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
@@ -138,7 +139,7 @@ async function fixture(
   project = "a",
   options: { developer?: boolean; filename?: string } = {},
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-content-"));
+  const directory = await createTempDir("amble-manager-content-", { cleanup: "manual" });
   cleanup.push(async () => {
     const resolved = path.resolve(directory);
     if (
@@ -146,7 +147,7 @@ async function fixture(
       !path.basename(resolved).startsWith("amble-manager-content-")
     )
       throw new Error("Unexpected cleanup target");
-    await rm(resolved, { recursive: true, force: true });
+    await removeTempDir(resolved);
   });
   const filename = options.filename ?? "report.txt";
   const file = path.join(directory, filename);

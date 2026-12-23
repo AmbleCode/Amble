@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DRAFT_RETENTION_MS, FileTeachDraftStore, TeachDraftError } from "./drafts.js";
+import { createTempDir } from "../../../../test-utils/temp-dir.js";
 
 const step = (name: string) => ({
   kind: "click" as const,
@@ -13,7 +13,7 @@ const step = (name: string) => ({
 
 async function store() {
   let now = 1_000_000;
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-teach-"));
+  const home = await createTempDir("amble-teach-", { cleanup: "manual" });
   return {
     store: new FileTeachDraftStore(home, () => now),
     home,

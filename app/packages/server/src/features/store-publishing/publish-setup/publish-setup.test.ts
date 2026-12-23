@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
-import { link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { link, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
@@ -10,6 +9,7 @@ import { createPublishSetupApprovals } from "./approvals.js";
 import { publishSetupAttendance } from "./attendance.js";
 import { createPublishSetupService, type PublishSetupAttendance } from "./service.js";
 import { registerPublishSetupToolsInScope, type PublishSetupToolPort } from "./tools.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----\nMIIEfake\n-----END PRIVATE KEY-----";
 const APP_JSON = `${JSON.stringify({ expo: { name: "Demo" } }, null, 2)}\n`;
@@ -83,7 +83,7 @@ const put = async (path: string, content: string) => {
 };
 
 beforeEach(async () => {
-  base = await mkdtemp(join(tmpdir(), "amble-publish-setup-"));
+  base = await createTempDir("amble-publish-setup-", { cleanup: "manual" });
   root = join(base, "project");
   await mkdir(root);
   await put("app.json", APP_JSON);
@@ -94,7 +94,7 @@ beforeEach(async () => {
   onCard = (request) => void answer(request);
 });
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTempDir(base);
 });
 
 describe("a change the person approves", () => {

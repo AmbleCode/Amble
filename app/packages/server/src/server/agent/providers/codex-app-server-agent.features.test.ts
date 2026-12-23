@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pino from "pino";
@@ -24,6 +23,7 @@ import {
   type FakeCodexAppServer,
 } from "./codex/test-utils/fake-app-server.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const CODEX_PROVIDER = "codex";
 
@@ -904,7 +904,7 @@ describe("Codex app-server provider controls", () => {
             handle.sessionId,
           ),
       };
-      const workdir = mkdtempSync(join(tmpdir(), "codex-legacy-fast-"));
+      const workdir = createTempDirSync("codex-legacy-fast-", { cleanup: "manual" });
       const storage = new AgentStorage(join(workdir, "agents"), logger);
       const manager = new AgentManager({
         clients: { [providerId]: client },

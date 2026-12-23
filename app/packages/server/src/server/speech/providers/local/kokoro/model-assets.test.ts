@@ -1,15 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  mkdtemp,
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, rename, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import {
@@ -17,16 +7,16 @@ import {
   ensureCleanKokoroModel,
   type KokoroSource,
 } from "./model-assets.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 async function fixture() {
-  const modelsDir = await mkdtemp(path.join(tmpdir(), "amble-kokoro-fixture-"));
+  const modelsDir = await createTempDir("amble-kokoro-fixture-", { cleanup: "manual" });
   directories.push(modelsDir);
   const legacy = path.join(modelsDir, "kokoro-en-v0_19");
   await mkdir(legacy);

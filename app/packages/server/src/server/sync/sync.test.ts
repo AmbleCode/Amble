@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { join } from "node:path";
 import {
   defineSyncCollection,
@@ -32,6 +31,7 @@ import {
   timelineReducer,
 } from "./test-utils/timeline.js";
 import { openSqliteTimelineStore } from "./test-utils/sqlite-timeline.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
@@ -512,8 +512,8 @@ const timelineStores: Array<[string, () => TimelineStore]> = [
   [
     "sqlite",
     () => {
-      const dir = mkdtempSync(join(tmpdir(), "paseo-sync-timeline-"));
-      cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+      const dir = createTempDirSync("paseo-sync-timeline-", { cleanup: "manual" });
+      cleanups.push(() => removeTempDirSync(dir));
       return openSqliteTimelineStore(join(dir, "timeline.sqlite"));
     },
   ],
@@ -606,9 +606,9 @@ describe.each(timelineStores)("proof: chat timeline over %s storage", (_name, op
 });
 
 test("proof: a SQLite timeline keeps its epoch across a restart and answers old cursors with changes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-sync-restart-"));
+  const dir = createTempDirSync("paseo-sync-restart-", { cleanup: "manual" });
   const path = join(dir, "timeline.sqlite");
-  cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+  cleanups.push(() => removeTempDirSync(dir));
   const before = openSqliteTimelineStore(path);
   createTimelineBackend(before).append("m1", "one");
   const { connect } = hostWith<undefined>([

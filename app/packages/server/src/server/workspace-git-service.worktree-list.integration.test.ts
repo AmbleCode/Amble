@@ -1,15 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { getPaseoWorktreesRoot } from "../utils/worktree.js";
 import { writePaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 async function fixture() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "worktree-list-")));
+  const root = realpathSync(createTempDirSync("worktree-list-", { cleanup: "manual" }));
   const repo = join(root, "repo");
   const home = join(root, "home");
   mkdirSync(repo);
@@ -48,7 +48,7 @@ test("worktree list reflects a git worktree add and remove made outside Paseo", 
     expect(await service.listWorktrees(repo)).toEqual([]);
   } finally {
     await service.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -59,7 +59,7 @@ test("a worktree outside the Paseo worktrees root without metadata is not listed
     expect(await service.listWorktrees(repo)).toEqual([]);
   } finally {
     await service.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -75,6 +75,6 @@ test("a worktree outside the Paseo worktrees root is listed once its Paseo metad
     );
   } finally {
     await service.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });

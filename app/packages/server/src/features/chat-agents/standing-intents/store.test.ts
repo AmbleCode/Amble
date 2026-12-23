@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -12,6 +11,7 @@ import {
   encodeSenderScope,
 } from "./model.js";
 import { createStandingIntentStore, StandingIntentError } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const HOUR = 3_600_000;
 const T0 = Date.UTC(2026, 11, 15, 9, 0, 0);
@@ -46,11 +46,11 @@ const turn = (prompt: string, over: Record<string, string> = {}) => ({
 });
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "intents-"));
+  directory = await createTempDir("intents-", { cleanup: "manual" });
   clock = T0;
   sequence = 0;
 });
-afterEach(() => rm(directory, { recursive: true, force: true }));
+afterEach(() => removeTempDir(directory));
 
 describe("standing intents matching", () => {
   it("fires on whole-token keywords, case and normalization insensitive, with no model call", async () => {
@@ -334,7 +334,7 @@ describe("standing intents persistence", () => {
   it("spends no fire when the commit fails", async () => {
     const store = open();
     await store.create(base);
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
     await writeFile(directory, "a file where the directory was");
     await expect(store.match(turn("launch checklist"))).rejects.toBeTruthy();
     await rm(directory, { force: true });

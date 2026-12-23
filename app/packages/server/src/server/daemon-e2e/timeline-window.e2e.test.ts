@@ -1,12 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 async function appendToolLifecycleAcrossCursor(
@@ -85,7 +84,7 @@ describe("daemon E2E - timeline window", () => {
       expect(assistantTexts).toEqual([expected]);
       expect(timeline.startCursor?.seq).toBe(timeline.endCursor?.seq);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
@@ -124,7 +123,7 @@ describe("daemon E2E - timeline window", () => {
       expect(timeline.hasOlder).toBe(true);
       expect(timeline.startCursor?.seq).toBeGreaterThan(1);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
@@ -174,7 +173,7 @@ describe("daemon E2E - timeline window", () => {
       expect(toolEntries[0]?.sourceSeqRanges).toEqual([{ startSeq: 2, endSeq: 121 }]);
       expect(timeline.endCursor?.seq).toBe(121);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -213,7 +212,7 @@ describe("daemon E2E - timeline window", () => {
       ]);
       expect(timeline.entries[0]?.item.type).toBe("tool_call");
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -252,7 +251,7 @@ describe("daemon E2E - timeline window", () => {
       ]);
       expect(timeline.entries[0]?.item.type).toBe("tool_call");
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -284,7 +283,7 @@ describe("daemon E2E - timeline window", () => {
       expect(timeline.startCursor?.seq).toBeGreaterThan(timeline.window.minSeq);
       expect(timeline.hasOlder).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -314,7 +313,7 @@ describe("daemon E2E - timeline window", () => {
       expect(timeline.endCursor?.seq).toBe(600);
       expect(timeline.hasOlder).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -351,7 +350,7 @@ describe("daemon E2E - timeline window", () => {
       expect(timeline.endCursor?.seq).toBe(400);
       expect(timeline.hasNewer).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -422,7 +421,7 @@ describe("daemon E2E - timeline window", () => {
         hasNewer: true,
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -461,7 +460,7 @@ describe("daemon E2E - timeline window", () => {
       expect(after.entries).toHaveLength(0);
       expect(after.hasOlder).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -498,7 +497,7 @@ describe("daemon E2E - timeline window", () => {
       expect(timeline.endCursor?.seq).toBe(500);
       expect(timeline.hasOlder).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 });

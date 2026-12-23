@@ -1,5 +1,4 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -7,6 +6,7 @@ import { autoUpdateInstalledSkills, updateSkills, type SkillTargets } from "./op
 import { syncSkills } from "./sync.js";
 import { resolveBundledSkillsDir } from "./paths.js";
 import { RENAMED_SKILLS } from "./skill-names.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let targets: SkillTargets;
@@ -34,7 +34,7 @@ async function seedLegacyCodexCopies(names: string[]) {
 }
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "amble-skill-rename-"));
+  root = await createTempDir("amble-skill-rename-", { cleanup: "manual" });
   const agentsDir = path.join(root, ".agents", "skills");
   const claudeDir = path.join(root, ".claude", "skills");
   targets = {
@@ -50,7 +50,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await fs.rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 describe("installed skill branding migration", () => {

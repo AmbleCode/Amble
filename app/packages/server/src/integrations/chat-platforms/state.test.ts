@@ -1,14 +1,14 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { PrivateFileChatState } from "./state.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 let directory: string;
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-sdk-state-"));
+  directory = createTempDirSync("amble-sdk-state-", { cleanup: "manual" });
 });
 afterEach(() => {
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 it("persists subscriptions, polling offsets, retry data and lists across restart", async () => {
   const state = new PrivateFileChatState(directory);

@@ -1,20 +1,20 @@
-import { mkdtemp, mkdir, symlink, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createSystemIosSelectionGateway, createSystemIosPathGateway } from "./ios-filesystem.js";
 import { selectIosSharedScheme, type IosSchemeSelectionRequest } from "./ios-selection.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 describe("system iOS selection filesystem", () => {
   it("excludes symlinked scheme directories", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, "App.xcodeproj", "xcshareddata", "xcschemes"), { recursive: true });
-    const outside = await mkdtemp(path.join(os.tmpdir(), "amble-ios-outside-"));
+    const outside = await createTempDir("amble-ios-outside-", { cleanup: "manual" });
     roots.push(outside);
     await writeFile(path.join(outside, "Secret.xcscheme"), "secret");
     await symlink(outside, path.join(root, "App.xcodeproj", "xcshareddata", "xcschemes", "escape"));
@@ -25,7 +25,7 @@ describe("system iOS selection filesystem", () => {
   });
 
   it("bounds metadata reads through the explorer gateway", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await writeFile(path.join(root, "scheme.xcscheme"), "123456789");
     const gateway = createSystemIosSelectionGateway(() => true);
@@ -33,7 +33,7 @@ describe("system iOS selection filesystem", () => {
   });
 
   it("treats a container without a shared schemes directory as having none", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, "App.xcodeproj"), { recursive: true });
     const gateway = createSystemIosSelectionGateway(() => true);
@@ -41,7 +41,7 @@ describe("system iOS selection filesystem", () => {
   });
 
   it("selects a referenced project's scheme when the workspace folder has none", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, "App.xcworkspace"), { recursive: true });
     await mkdir(path.join(root, "App.xcodeproj", "xcshareddata", "xcschemes"), { recursive: true });
@@ -67,7 +67,7 @@ describe("system iOS selection filesystem", () => {
   });
 
   it("reports the missing shared Debug scheme instead of unreadable metadata", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, "App.xcodeproj"), { recursive: true });
     await expect(
@@ -83,7 +83,7 @@ describe("system iOS selection filesystem", () => {
   });
 
   it("still fails on a schemes path that is not a directory", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-files-"));
+    const root = await createTempDir("amble-ios-files-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, "App.xcodeproj", "xcshareddata"), { recursive: true });
     await writeFile(
@@ -121,7 +121,7 @@ function debugSchemeXml(): string {
 }
 
 it("allows owned derived data outside source while denying source and managed symlink escape", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-paths-"));
+  const root = await createTempDir("amble-ios-paths-", { cleanup: "manual" });
   roots.push(root);
   const source = path.join(root, "source"),
     managed = path.join(root, "managed"),
@@ -143,7 +143,7 @@ it("allows owned derived data outside source while denying source and managed sy
 });
 
 it("resolves bounded workspace project references and denies an escaping reference", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-workspace-"));
+  const root = await createTempDir("amble-ios-workspace-", { cleanup: "manual" });
   roots.push(root);
   await mkdir(path.join(root, "App.xcworkspace"));
   await mkdir(path.join(root, "App.xcodeproj"));

@@ -1,15 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import os from "node:os";
 import path from "node:path";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 
 import { beforeEach, afterEach, describe, expect, test } from "vitest";
 
@@ -25,6 +16,7 @@ import {
   resolveWorkspaceName,
   type WorkspaceMutation,
 } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe("resolveWorkspaceName", () => {
   test("prefers the user-set title over the derived display name", () => {
@@ -78,7 +70,7 @@ describe("workspace registries", () => {
   const logger = createTestLogger();
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(path.join(os.tmpdir(), "workspace-registry-"));
+    tmpDir = createTempDirSync("workspace-registry-", { cleanup: "manual" });
     projectFilePath = path.join(tmpDir, "projects", "projects.json");
     projectRegistry = new FileBackedProjectRegistry(projectFilePath, logger);
     workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -88,7 +80,7 @@ describe("workspace registries", () => {
   });
 
   afterEach(() => {
-    rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDirSync(tmpDir);
   });
 
   test("creates, updates, archives, deletes, and lists project records", async () => {
@@ -855,7 +847,7 @@ describe("workspace registry v2 file", () => {
 
   beforeEach(() => {
     projectsDir = path.join(
-      mkdtempSync(path.join(os.tmpdir(), "workspace-registry-v2-")),
+      createTempDirSync("workspace-registry-v2-", { cleanup: "manual" }),
       "projects",
     );
     mkdirSync(projectsDir, { recursive: true });
@@ -864,7 +856,7 @@ describe("workspace registry v2 file", () => {
   });
 
   afterEach(() => {
-    rmSync(path.dirname(projectsDir), { recursive: true, force: true });
+    removeTempDirSync(path.dirname(projectsDir));
   });
 
   function openRegistry(options?: {

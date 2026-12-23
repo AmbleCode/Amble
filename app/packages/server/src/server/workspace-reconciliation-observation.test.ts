@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, renameSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
@@ -27,6 +26,7 @@ import {
   type ReconciliationTimer,
   WorkspaceReconciliationService,
 } from "./workspace-reconciliation-service.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const TIMESTAMP = "2026-07-15T00:00:00.000Z";
 const DEBOUNCE_MS = 10;
@@ -34,7 +34,7 @@ const RESCAN_INTERVAL_MS = 50;
 const cleanupPaths: string[] = [];
 
 afterEach(() => {
-  for (const target of cleanupPaths.splice(0)) rmSync(target, { recursive: true, force: true });
+  for (const target of cleanupPaths.splice(0)) removeTempDirSync(target);
 });
 
 interface ProjectSpec {
@@ -178,7 +178,7 @@ interface RootWatch {
 
 /** One public behavioral seam for the complete observed-placement lifecycle. */
 class ObservedPlacements {
-  private readonly home = mkdtempSync(path.join(tmpdir(), "observed-placement-"));
+  private readonly home = createTempDirSync("observed-placement-", { cleanup: "manual" });
   private readonly projects: ObservedProjectRegistry;
   private readonly workspaces: ObservedWorkspaceRegistry;
   private readonly clock = new TestClock();
@@ -403,7 +403,7 @@ class ObservedPlacements {
   async deleteWorkspaceDirectory(workspaceId: string): Promise<void> {
     const workspace = await this.workspaces.get(workspaceId);
     if (!workspace) throw new Error(`Unknown workspace: ${workspaceId}`);
-    rmSync(workspace.cwd, { recursive: true, force: true });
+    removeTempDirSync(workspace.cwd);
   }
 
   get projectUpdates(): ProjectUpdate[] {

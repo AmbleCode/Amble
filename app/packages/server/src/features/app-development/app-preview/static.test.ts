@@ -1,8 +1,8 @@
-import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { startStaticPreview } from "./static.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const servers: Awaited<ReturnType<typeof startStaticPreview>>[] = [];
@@ -16,10 +16,10 @@ afterEach(async () => {
         }),
     ),
   );
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "amble-static-"));
+  const root = await createTempDir("amble-static-", { cleanup: "manual" });
   roots.push(root);
   await writeFile(join(root, "index.html"), "<h1>Static app</h1>");
   const server = await startStaticPreview(root, 0);
@@ -46,7 +46,7 @@ test("denies private metadata, malformed paths and symlinks outside the served r
   const { root, url } = await fixture();
   await writeFile(join(root, "amble.json"), '{"private":true}');
   await writeFile(join(root, "paseo.json"), '{"private":true}');
-  const outside = await mkdtemp(join(tmpdir(), "amble-static-outside-"));
+  const outside = await createTempDir("amble-static-outside-", { cleanup: "manual" });
   roots.push(outside);
   await writeFile(join(outside, "index.html"), "private outside content");
   await symlink(outside, join(root, "outside"), "junction");
@@ -73,7 +73,7 @@ test("serves Flutter OpenType font assets while retaining file and path denials"
   expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([0, 1, 2, 3]));
   await writeFile(join(root, "assets/private.bin"), "private");
   expect((await fetch(`${url}/assets/private.bin`)).status).toBe(404);
-  const outside = await mkdtemp(join(tmpdir(), "amble-font-outside-"));
+  const outside = await createTempDir("amble-font-outside-", { cleanup: "manual" });
   roots.push(outside);
   await writeFile(join(outside, "secret.otf"), "outside");
   await symlink(outside, join(root, "outside"), "junction");

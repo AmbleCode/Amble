@@ -1,11 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { TaskQueueService, TaskQueueStore } from "../../../server/agent/multitask-team/index.js";
 import type { PersistedWorkspaceRecord } from "../../../server/workspace-registry.js";
 import { captureManagerAuthority } from "./authority.js";
 import { createLocalManagerHost, type LocalManagerPorts } from "./local.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 type Workspace = Pick<
   PersistedWorkspaceRecord,
@@ -105,7 +104,7 @@ describe("native Manager catalogue (perf)", () => {
   });
 
   async function host() {
-    const directory = await mkdtemp(join(tmpdir(), "amble-manager-catalogue-"));
+    const directory = await createTempDir("amble-manager-catalogue-", { cleanup: "manual" });
     const queue = new TaskQueueService(new TaskQueueStore(join(directory, "queue.sqlite")), {
       authorize: async () => {
         throw new Error("unused");
@@ -121,7 +120,7 @@ describe("native Manager catalogue (perf)", () => {
     cleanup.push(async () => {
       await local.dispose();
       queue.dispose();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     });
     return { local, fixture };
   }

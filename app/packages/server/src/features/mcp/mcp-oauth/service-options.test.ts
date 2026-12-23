@@ -1,12 +1,12 @@
-import { mkdtemp } from "node:fs/promises";
 import { Server as HttpServer } from "node:http";
 import { connect, createServer, type Server } from "node:net";
-import { networkInterfaces, tmpdir } from "node:os";
+import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GuardedFetch } from "./network.js";
 import { McpOauthService } from "./service.js";
 import { McpOauthStore } from "./store.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const SERVER_URL = "https://mcp.example.com/v1";
 const SECRET = "typed-secret-value";
@@ -63,7 +63,7 @@ async function freePort(): Promise<number> {
 }
 
 async function setup() {
-  const dir = await mkdtemp(path.join(tmpdir(), "mcp-oauth-options-"));
+  const dir = await createTempDir("mcp-oauth-options-", { cleanup: "manual" });
   const store = new McpOauthStore(path.join(dir, "tokens.json"));
   const calls: Call[] = [];
   const opened: string[] = [];

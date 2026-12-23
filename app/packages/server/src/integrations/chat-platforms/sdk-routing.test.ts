@@ -1,16 +1,13 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import path from "node:path";
-import os from "node:os";
 import { afterEach, expect, it, vi } from "vitest";
 import { Chat, Message, parseMarkdown, type Adapter } from "chat";
 import { createChatPlatformTransportFactory } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 const directories: string[] = [];
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 it("passes actual SDK DM routing and allows retry after failed durable host admission", async () => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-real-sdk-"));
+  const directory = createTempDirSync("amble-real-sdk-", { cleanup: "manual" });
   directories.push(directory);
   let chat!: Chat;
   const adapter = {

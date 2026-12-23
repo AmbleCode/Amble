@@ -1,8 +1,8 @@
-import { mkdtemp, writeFile, symlink, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, symlink } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { readPreviewAuthenticationConfiguration } from "./configuration.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const declaration = {
   version: 1,
   providers: [
@@ -16,7 +16,7 @@ const declaration = {
   ],
 };
 test("amble.json takes precedence over paseo.json", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-preview-auth-config-"));
+  const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     await writeFile(
       path.join(root, "paseo.json"),
@@ -32,11 +32,11 @@ test("amble.json takes precedence over paseo.json", async () => {
       declaration,
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("lyre.json is read when amble.json is absent and shadows paseo.json", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-preview-auth-config-"));
+  const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     await writeFile(
       path.join(root, "paseo.json"),
@@ -52,11 +52,11 @@ test("lyre.json is read when amble.json is absent and shadows paseo.json", async
       declaration,
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("protected configuration reads are bounded and fingerprint only validated metadata", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-preview-auth-config-"));
+  const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     expect(await readPreviewAuthenticationConfiguration(root)).toBeNull();
     await writeFile(
@@ -95,12 +95,12 @@ test("protected configuration reads are bounded and fingerprint only validated m
       );
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("project configuration cannot follow an external file link", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-preview-auth-link-"));
-  const outside = await mkdtemp(path.join(tmpdir(), "amble-preview-auth-outside-"));
+  const root = await createTempDir("amble-preview-auth-link-", { cleanup: "manual" });
+  const outside = await createTempDir("amble-preview-auth-outside-", { cleanup: "manual" });
   try {
     const file = path.join(outside, "outside.json");
     await writeFile(file, JSON.stringify({ preview: { authentication: declaration } }));
@@ -114,7 +114,7 @@ test("project configuration cannot follow an external file link", async (context
       "PREVIEW_AUTH_SETUP_REQUIRED",
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(outside, { recursive: true, force: true });
+    await removeTempDir(root);
+    await removeTempDir(outside);
   }
 });

@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { createWorkspaceCardActivityPort } from "./card-activity.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function git(cwd: string, args: string[]): string {
@@ -16,7 +16,7 @@ function git(cwd: string, args: string[]): string {
 }
 
 function repository(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "amble-card-activity-"));
+  const directory = createTempDirSync("amble-card-activity-", { cleanup: "manual" });
   homes.push(directory);
   git(directory, ["init", "-b", "main"]);
   git(directory, ["config", "user.email", "test@example.com"]);
@@ -80,7 +80,7 @@ describe("card activity port", () => {
   });
 
   it("returns null outside a repository and on timeout", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "amble-not-git-"));
+    const directory = createTempDirSync("amble-not-git-", { cleanup: "manual" });
     homes.push(directory);
     const signal = new AbortController().signal;
     expect(await port(directory).read({ projectId: "p1", workspaceId: "ws1", signal })).toBeNull();

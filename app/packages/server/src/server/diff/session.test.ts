@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import pino from "pino";
 import { expect, test } from "vitest";
 import {
@@ -13,9 +12,10 @@ import {
 import { DiffSession, DiffSubscriptions } from "./index.js";
 import { createFileObserver } from "../file-observer/index.js";
 import { SessionDelivery } from "../session/owned-subscriptions/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a failed physical send releases that subscriber while its sibling completes the revision", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "diff-send-failure-"));
+  const cwd = await createTempDir("diff-send-failure-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const observer = createFileObserver();
   const subscriptions = new DiffSubscriptions({
@@ -88,7 +88,7 @@ test("a failed physical send releases that subscriber while its sibling complete
     await delivery.close();
     await subscriptions.close();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30000);
 

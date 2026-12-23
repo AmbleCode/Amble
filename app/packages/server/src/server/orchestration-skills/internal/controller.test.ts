@@ -14,7 +14,6 @@ import {
 } from "node:fs/promises";
 import { access } from "node:fs/promises";
 import { watch } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -22,6 +21,7 @@ import type { SkillSelection, SkillTargets } from "./operations";
 import type { SkillSelectionStore } from "./selection-store";
 import { createSkillsController, type SkillsController } from "./controller";
 import { beginSkillsTransaction } from "./transaction";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface TestSkillTargets extends SkillTargets {
   agentsDir: string;
@@ -40,7 +40,7 @@ interface Harness {
 const BUNDLED_SKILLS = ["amble", "amble-advisor", "paseo-loop"];
 
 async function makeHarness(selectionStore?: SkillSelectionStore): Promise<Harness> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-skills-controller-"));
+  const root = await createTempDir("paseo-skills-controller-", { cleanup: "manual" });
   const agentsDir = path.join(root, "home", ".agents", "skills");
   const claudeDir = path.join(root, "home", ".claude", "skills");
   const codexDir = path.join(root, "home", ".codex", "skills");
@@ -230,7 +230,7 @@ async function waitForTransactionDirectory(parent: string): Promise<void> {
 
 /** Puts a regular file where the agents skills tree goes, so convergence fails with ENOTDIR. */
 async function blockAgentsDir(targets: TestSkillTargets): Promise<void> {
-  await rm(targets.agentsDir, { recursive: true, force: true });
+  await removeTempDir(targets.agentsDir);
   await mkdir(path.dirname(targets.agentsDir), { recursive: true });
   await writeFile(targets.agentsDir, "not a directory");
 }
@@ -287,7 +287,7 @@ describe("skills controller", () => {
   });
 
   afterEach(async () => {
-    await rm(harness.root, { recursive: true, force: true });
+    await removeTempDir(harness.root);
   });
 
   it("reports one snapshot with catalog, selection, status, and pending work", async () => {
@@ -552,7 +552,7 @@ describe("skills controller", () => {
       "hand written",
     ]);
     expect(await backupArtifacts(readOnly.targets)).toEqual([[], [], [], []]);
-    await rm(readOnly.root, { recursive: true, force: true });
+    await removeTempDir(readOnly.root);
   });
 
   it("preserves files added by another writer before rollback", async () => {
@@ -574,7 +574,7 @@ describe("skills controller", () => {
       "keep this",
       "keep this",
     ]);
-    await rm(readOnly.root, { recursive: true, force: true });
+    await removeTempDir(readOnly.root);
   });
 
   it("does not automatically delete files preserved from a rolled-back add", async () => {
@@ -599,7 +599,7 @@ describe("skills controller", () => {
       "keep this",
       "keep this",
     ]);
-    await rm(readOnly.root, { recursive: true, force: true });
+    await removeTempDir(readOnly.root);
   });
 
   it("merges a deleted directory backup into files another writer recreated", async () => {
@@ -634,7 +634,7 @@ describe("skills controller", () => {
       "keep this",
       "keep this",
     ]);
-    await rm(readOnly.root, { recursive: true, force: true });
+    await removeTempDir(readOnly.root);
   });
 
   it("atomically stages a deletion before another writer can recreate its path", async () => {
@@ -707,10 +707,7 @@ describe("skills controller", () => {
       entry.startsWith(".paseo-skills-transaction-"),
     );
     expect(codexStage).toBeDefined();
-    await rm(path.join(harness.targets.codexDir, codexStage!, "paseo-loop"), {
-      recursive: true,
-      force: true,
-    });
+    await removeTempDir(path.join(harness.targets.codexDir, codexStage!, "paseo-loop"));
 
     await transaction.rollback();
 
@@ -809,7 +806,7 @@ describe("skills controller", () => {
       { kind: "add", name: "amble-advisor" },
     ]);
     const replacedUpdate = path.join(harness.targets.agentsDir, "amble");
-    await rm(replacedUpdate, { recursive: true, force: true });
+    await removeTempDir(replacedUpdate);
     await writeFile(replacedUpdate, "external update replacement");
     const replacedAdd = path.join(harness.targets.codexDir, "amble-advisor");
     await writeFile(replacedAdd, "external add replacement");
@@ -866,7 +863,7 @@ describe("skills controller", () => {
       transactionParent,
       `.paseo-skills-recovered-amble-${transactionName!.replace(".paseo-skills-transaction-", "")}`,
     );
-    await rm(entry!.livePath, { recursive: true, force: true });
+    await removeTempDir(entry!.livePath);
     await writeFile(entry!.livePath, "external replacement");
     await rename(backup, recovered);
 
@@ -885,7 +882,7 @@ describe("skills controller", () => {
     };
     await harness.controller.save(previous);
     const live = path.join(harness.targets.agentsDir, "amble");
-    await rm(live, { recursive: true, force: true });
+    await removeTempDir(live);
     await writeFile(live, "captured file");
 
     await beginSkillsTransaction(harness.targets, previous, next, [
@@ -933,7 +930,7 @@ describe("skills controller", () => {
         await transaction.rollback();
         expect(await isInstalled(harness.targets, "paseo-loop")).toBe(true);
       } finally {
-        await rm(crossFilesystemRoot, { recursive: true, force: true });
+        await removeTempDir(crossFilesystemRoot);
       }
     },
   );
@@ -951,7 +948,7 @@ describe("skills controller", () => {
       await mkdir(shared, { recursive: true });
       await writeFile(path.join(shared, "SKILL.md"), "shared target");
       const live = path.join(harness.targets.claudeDir, "paseo-loop");
-      await rm(live, { recursive: true, force: true });
+      await removeTempDir(live);
       await symlink(path.relative(harness.targets.claudeDir, shared), live, "dir");
 
       const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
@@ -975,7 +972,7 @@ describe("skills controller", () => {
       await mkdir(shared, { recursive: true });
       await writeFile(path.join(shared, "SKILL.md"), "paseo-v1");
       const live = path.join(readOnly.targets.claudeDir, "amble");
-      await rm(live, { recursive: true, force: true });
+      await removeTempDir(live);
       await symlink(path.relative(readOnly.targets.claudeDir, shared), live, "dir");
       await writeFile(path.join(readOnly.targets.sourceDir, "amble", "SKILL.md"), "paseo-v2");
 
@@ -986,7 +983,7 @@ describe("skills controller", () => {
 
       expect((await lstat(live)).isSymbolicLink()).toBe(true);
       expect(await readFile(path.join(shared, "SKILL.md"), "utf8")).toBe("paseo-v1");
-      await rm(readOnly.root, { recursive: true, force: true });
+      await removeTempDir(readOnly.root);
     },
   );
 
@@ -994,7 +991,7 @@ describe("skills controller", () => {
     "stages one deletion when two agent roots alias the same directory",
     async () => {
       await harness.controller.install();
-      await rm(harness.targets.claudeDir, { recursive: true, force: true });
+      await removeTempDir(harness.targets.claudeDir);
       await symlink(
         path.relative(path.dirname(harness.targets.claudeDir), harness.targets.agentsDir),
         harness.targets.claudeDir,
@@ -1053,7 +1050,7 @@ describe("skills controller", () => {
         expect((await lstat(restored)).isSymbolicLink()).toBe(true);
         expect(await readlink(restored)).toBe("before.md");
       }
-      await rm(readOnly.root, { recursive: true, force: true });
+      await removeTempDir(readOnly.root);
     },
   );
 
@@ -1095,7 +1092,7 @@ describe("skills controller", () => {
         const restored = await lstat(path.join(root, "paseo-loop", "hooks", "run.sh"));
         expect(restored.mode & 0o777).toBe(0o751);
       }
-      await rm(readOnly.root, { recursive: true, force: true });
+      await removeTempDir(readOnly.root);
     },
   );
 
@@ -1130,7 +1127,7 @@ describe("skills controller", () => {
       expect(await gated.store.get()).toEqual(next);
       await blocked.controller.status();
       expect(await backupArtifacts(blocked.targets)).toEqual([[], [], [], []]);
-      await rm(blocked.root, { recursive: true, force: true });
+      await removeTempDir(blocked.root);
     },
   );
 
@@ -1167,7 +1164,7 @@ describe("skills controller", () => {
       harness.targets.codexDir,
       harness.targets.antigravityDir,
     ]) {
-      await rm(path.join(root, "paseo-loop"), { recursive: true, force: true });
+      await removeTempDir(path.join(root, "paseo-loop"));
     }
 
     await harness.controller.status();
@@ -1200,7 +1197,7 @@ describe("skills controller", () => {
       harness.targets.codexDir,
       harness.targets.antigravityDir,
     ]) {
-      await rm(path.join(root, "paseo-loop"), { recursive: true, force: true });
+      await removeTempDir(path.join(root, "paseo-loop"));
     }
     await harness.selectionStore.set(next);
 
@@ -1370,7 +1367,7 @@ describe("skills controller", () => {
       // Install v1 everywhere, remove ~/.gemini/config so ~/.gemini (0555) blocks
       // Antigravity writes with EACCES, then upgrade bundle to v2 and autoUpdate.
       await harness.controller.install();
-      await rm(path.dirname(harness.targets.antigravityDir), { recursive: true, force: true });
+      await removeTempDir(path.dirname(harness.targets.antigravityDir));
       for (const name of BUNDLED_SKILLS) {
         await writeFile(path.join(harness.targets.sourceDir, name, "SKILL.md"), `${name}-v2`);
       }
@@ -1444,10 +1441,7 @@ describe("skills controller", () => {
     await harness.controller.install();
     // Startup finds drift it wants to repair while the user narrows the
     // selection. Whichever runs first, disk must end up matching what is saved.
-    await rm(path.join(harness.targets.claudeDir, "paseo-loop"), {
-      recursive: true,
-      force: true,
-    });
+    await removeTempDir(path.join(harness.targets.claudeDir, "paseo-loop"));
 
     const [, saved] = await Promise.all([
       harness.controller.autoUpdate(),

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -19,6 +18,7 @@ import {
   type ProviderSnapshotTransition,
   ProviderSnapshotManager,
 } from "./provider-snapshot-manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 const CONTROLLED_PROVIDERS = {
@@ -97,12 +97,12 @@ function mutableConfig(persisted: PersistedConfig): MutableDaemonConfig {
 }
 
 afterEach(() => {
-  for (const tempDir of tempDirs.splice(0)) rmSync(tempDir, { recursive: true, force: true });
+  for (const tempDir of tempDirs.splice(0)) removeTempDirSync(tempDir);
 });
 
 describe("mutable provider config owner", () => {
   test("publishes provider changes after commit and emits nothing on rollback", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-provider-config-owner-"));
+    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
     const manager = new ProviderSnapshotManager({
@@ -154,7 +154,7 @@ describe("mutable provider config owner", () => {
   });
 
   test("does no provider work for unrelated CORS, Git, and app URL reloads", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-provider-config-owner-"));
+    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const initial: PersistedConfig = {
       version: 1,
@@ -222,7 +222,7 @@ describe("mutable provider config owner", () => {
   });
 
   test("replaces an in-flight catalog after provider config commits", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-provider-config-owner-"));
+    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
     const catalogResolvers: Array<(value: Catalog) => void> = [];
@@ -272,7 +272,7 @@ describe("mutable provider config owner", () => {
   });
 
   test("lets the original in-flight catalog publish after provider config rolls back", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-provider-config-owner-"));
+    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
     const catalogResolvers: Array<(value: Catalog) => void> = [];

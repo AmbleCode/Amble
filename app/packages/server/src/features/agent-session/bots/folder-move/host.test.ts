@@ -1,8 +1,7 @@
 // What startup knows that the move itself cannot: who was mid-turn, which terminals and queued
 // tasks are live, where provider state is filed, and what moved Bots still need on disk.
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { TaskQueueStore } from "../../../../server/agent/multitask-team/task-queue-store.js";
@@ -17,6 +16,7 @@ import {
   type StartupMoveDeps,
 } from "./host.js";
 import { fileJournalStore, type BotFolderEntry } from "./journal.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const NAME = botWorkspaceName("demo-bot");
 
@@ -25,14 +25,14 @@ let earlier: string;
 let current: string;
 
 beforeEach(async () => {
-  home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-host-")));
+  home = await realpath(await createTempDir("bot-folder-host-", { cleanup: "manual" }));
   earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(earlier, { recursive: true });
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const agent = (id: string, extra: Partial<StoredAgentRecord> = {}) =>

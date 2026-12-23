@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -21,6 +20,7 @@ import {
 import { isPlatform } from "../test-utils/platform.js";
 import { CheckoutPrStatusResponseSchema } from "@getpaseo/protocol/messages";
 import type { ChangeRequestSnapshot } from "./change-request-source.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const EXPECTED_GITHUB_FAST_POLL_MS = 20_000;
 const EXPECTED_GITHUB_SLOW_POLL_MS = 120_000;
@@ -127,7 +127,7 @@ function createFakeGitHubCliFixture(input: {
 }): FakeGitHubCliFixture {
   const previousPath = process.env.PATH;
   const previousLog = process.env.GH_TEST_LOG;
-  const tempDir = mkdtempSync(join(tmpdir(), "github-service-gh-host-"));
+  const tempDir = createTempDirSync("github-service-gh-host-", { cleanup: "manual" });
   const repoDir = join(tempDir, "repo");
   const binDir = join(tempDir, "bin");
   const logPath = join(tempDir, "gh.log");
@@ -232,7 +232,7 @@ exit 1
       } else {
         process.env.GH_TEST_LOG = previousLog;
       }
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     },
   };
 }
@@ -5475,7 +5475,7 @@ describe("ForgeService", () => {
   ])(
     "creates a PR in $expectedBase from $originOwner/repo with selected base $selectedBase",
     async ({ originOwner, currentOriginOwner, selectedBase, expectedBase, expectedHead }) => {
-      const cwd = mkdtempSync(join(tmpdir(), "gh-fork-pr-"));
+      const cwd = createTempDirSync("gh-fork-pr-", { cleanup: "manual" });
       try {
         execFileSync("git", ["init", "-q"], { cwd });
         execFileSync(
@@ -5521,7 +5521,7 @@ describe("ForgeService", () => {
           "base=main",
         ]);
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );

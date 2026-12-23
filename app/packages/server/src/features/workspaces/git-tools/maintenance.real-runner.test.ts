@@ -1,23 +1,23 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, expect, test } from "vitest";
 import { ownedGitExecutionAvailable } from "../../../utils/git-owned-process.js";
 import { createRunGitCommand } from "../../../utils/run-git-command.js";
 import { GIT_MAINTENANCE_COMMANDS, RepositoryMaintenance } from "./maintenance.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Exercises the production runner (owned process tree; the Windows job helper where present).
 const available = ownedGitExecutionAvailable();
 const dirs: string[] = [];
 afterAll(async () => {
-  for (const dir of dirs) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs) await removeTempDir(dir);
 });
 
 test.skipIf(!available)(
   "the production Git runner completes a confirmed run",
   async () => {
-    const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-maint-real-")));
+    const root = await realpath(await createTempDir("amble-maint-real-", { cleanup: "manual" }));
     dirs.push(root);
     const run = (...args: string[]) =>
       execFileSync("git", args, {

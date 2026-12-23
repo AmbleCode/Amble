@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
@@ -9,9 +7,10 @@ import {
   createRealProviderClient,
   getRealProviderConfig,
 } from "../../daemon-e2e/real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "codex-plan-mode-real-"));
+  return createTempDirSync("codex-plan-mode-real-", { cleanup: "manual" });
 }
 
 describe("Codex app-server provider (real) plan mode", () => {
@@ -68,7 +67,7 @@ describe("Codex app-server provider (real) plan mode", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 240_000);
 });

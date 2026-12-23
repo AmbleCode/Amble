@@ -1,15 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createQueuedMessageDetails } from "./details.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let home = "";
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "queue-details-"));
+  home = await createTempDir("queue-details-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const open = () =>

@@ -1,5 +1,5 @@
-import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { access, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -7,16 +7,17 @@ import {
   ProjectDirectoryRequestError,
   validateDirectoryName,
 } from "./project-directory-service.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("project directory creation", () => {
   const roots: string[] = [];
 
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   async function createRoot(): Promise<string> {
-    const root = await mkdtemp(join(tmpdir(), "paseo-project-directory-"));
+    const root = await createTempDir("paseo-project-directory-", { cleanup: "manual" });
     roots.push(root);
     return root;
   }

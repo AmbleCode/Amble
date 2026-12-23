@@ -1,6 +1,5 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { emptyBrief, type Decision } from "@getpaseo/protocol/project-memory";
 import {
@@ -9,12 +8,13 @@ import {
   type AgentEngineeringLearningPorts,
   type LearningProjectAccess,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 let fixtureRoot: string;
 beforeEach(async () => {
-  fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "amble-ecc-learning-"));
+  fixtureRoot = await createTempDir("amble-ecc-learning-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await fs.rm(fixtureRoot, { recursive: true, force: true });
+  await removeTempDir(fixtureRoot);
 });
 async function fixture() {
   const root = path.join(fixtureRoot, "worktree");

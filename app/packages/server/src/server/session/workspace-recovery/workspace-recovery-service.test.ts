@@ -3,15 +3,12 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   realpathSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, test } from "vitest";
@@ -35,13 +32,14 @@ import {
 } from "../../workspace-registry.js";
 import { createWorkspaceProvisioningService } from "../workspace-provisioning/workspace-provisioning-service.js";
 import { createWorkspaceRecoveryService } from "./workspace-recovery-service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const NOW = "2026-07-11T10:12:30.752Z";
 const tempDirectories: string[] = [];
 
 afterEach(() => {
   for (const directory of tempDirectories.splice(0)) {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
@@ -165,7 +163,7 @@ describe("workspace recovery", () => {
     });
     const worktreeRoot = realpathSync(created.worktreePath);
     const workspaceCwd = join(worktreeRoot, "packages", "app");
-    rmSync(worktreeRoot, { recursive: true, force: true });
+    removeTempDirSync(worktreeRoot);
     execFileSync("git", ["worktree", "prune"], { cwd: repoDir, stdio: "pipe" });
 
     const projectRoot = join(tempDir, "explicit-non-git-project");
@@ -221,7 +219,7 @@ describe("workspace recovery", () => {
     });
     const worktreeRoot = realpathSync(created.worktreePath);
     const workspaceCwd = join(worktreeRoot, "packages", "app");
-    rmSync(worktreeRoot, { recursive: true, force: true });
+    removeTempDirSync(worktreeRoot);
     execFileSync("git", ["worktree", "prune"], { cwd: repoDir, stdio: "pipe" });
 
     const project = createProject({ rootPath: repoDir });
@@ -376,7 +374,7 @@ describe("workspace recovery", () => {
 
 describe("recreating an archived projectless managed workspace", () => {
   function createManagedHarness() {
-    const tempDir = mkdtempSync(join(tmpdir(), "paseo-managed-recovery-"));
+    const tempDir = createTempDirSync("paseo-managed-recovery-", { cleanup: "manual" });
     tempDirectories.push(tempDir);
     const paseoHome = join(tempDir, "paseo-home");
     const workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -478,7 +476,7 @@ describe("recreating an archived projectless managed workspace", () => {
 });
 
 function createGitRepository(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(join(tmpdir(), "paseo-workspace-recovery-"));
+  const tempDir = createTempDirSync("paseo-workspace-recovery-", { cleanup: "manual" });
   tempDirectories.push(tempDir);
   const repoDir = join(tempDir, "repo");
   mkdirSync(repoDir);
@@ -597,7 +595,7 @@ test("archives a workspace whose worktree Git administration is missing", async 
     cwd: fixture.workspace.cwd,
     encoding: "utf8",
   }).trim();
-  rmSync(gitDir, { recursive: true, force: true });
+  removeTempDirSync(gitDir);
   await archivePersistedWorkspaceRecord({
     workspaceId: fixture.workspace.workspaceId,
     workspaceRegistry: fixture.registry,

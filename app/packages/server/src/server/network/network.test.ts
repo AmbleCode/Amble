@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fork } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, type Server } from "node:http";
@@ -12,6 +11,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { getGlobalDispatcher, setGlobalDispatcher } from "undici";
 import { initializeEnvironmentProxy, webSocketProxyAgent } from "./index.js";
 import { ConnectedHosts } from "../connected-hosts/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const original = getGlobalDispatcher();
 const servers: Server[] = [];
 afterEach(async () => {
@@ -138,7 +138,7 @@ test.each([
 });
 
 test("daemon starts with an ignored proxy and writes one redacted warning to daemon.log", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "daemon-invalid-proxy-"));
+  const home = await createTempDir("daemon-invalid-proxy-", { cleanup: "manual" });
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       ([key]) => !["http_proxy", "https_proxy"].includes(key.toLowerCase()),
@@ -188,7 +188,7 @@ test("daemon starts with an ignored proxy and writes one redacted warning to dae
       worker.kill("SIGTERM");
       await exited;
     }
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 }, 60_000);
 
@@ -233,7 +233,7 @@ test("case-insensitive environment access reports a variable only once", () => {
 test("connected-host links send remote WebSockets through the environment proxy", async () => {
   const recorder = await proxy();
   initializeEnvironmentProxy({ HTTPS_PROXY: recorder.url });
-  const home = await mkdtemp(path.join(os.tmpdir(), "connected-host-proxy-"));
+  const home = await createTempDir("connected-host-proxy-", { cleanup: "manual" });
   const hosts = new ConnectedHosts({ home, self: { serverId: "self", label: "Self" } });
   try {
     await hosts.add(
@@ -243,7 +243,7 @@ test("connected-host links send remote WebSockets through the environment proxy"
     await expect.poll(() => recorder.tunnels, { timeout: 15000 }).toContain("remote.invalid:443");
   } finally {
     await hosts.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 

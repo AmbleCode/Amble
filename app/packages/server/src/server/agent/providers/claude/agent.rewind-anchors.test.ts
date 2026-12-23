@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { AgentManager } from "../../agent-manager.js";
 import { FileCheckpoints } from "../../../file-explorer/checkpoints.js";
@@ -21,6 +20,7 @@ import {
   type ConversationRewindCut,
 } from "../../agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const SESSION_ID = "session-1";
 
@@ -336,7 +336,7 @@ describe("Claude rewind after a turn whose last assistant message came from a su
 
 describe("Claude rewind to a message steered into a running turn", () => {
   test("forks at the entry Claude read the message after", async () => {
-    const configDir = mkdtempSync(path.join(tmpdir(), "claude-rewind-steer-"));
+    const configDir = createTempDirSync("claude-rewind-steer-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = configDir;
     const conversation = createConversation([{ assistantMessageId: "assistant-1" }]);
@@ -373,7 +373,7 @@ describe("Claude rewind to a message steered into a running turn", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      rmSync(configDir, { recursive: true, force: true });
+      removeTempDirSync(configDir);
     }
 
     expect(rewindSdk.recordedForks).toEqual([{ upToMessageId: "tool-result-1" }]);

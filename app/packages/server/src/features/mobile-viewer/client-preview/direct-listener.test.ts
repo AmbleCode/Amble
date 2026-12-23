@@ -10,15 +10,13 @@ import {
   closeTestSnapshots,
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import nodePath from "node:path";
 import { createHash, createHmac } from "node:crypto";
 import {
   NATIVE_PREVIEW_CREDENTIAL_CONTEXT,
   nativeBrowserLanProofMessage,
   nativeBrowserLanProofToken,
 } from "@getpaseo/protocol/native-browser-lan";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const network = vi.hoisted(() => ({ allows: vi.fn(() => true) }));
 // Socket fixture uses loopback; direct-network.test independently proves production subnet denial.
 vi.mock("./direct-network.js", () => ({
@@ -149,7 +147,7 @@ test("a browser is admitted only by a live invitation bearer, and the native cha
 });
 
 test("enrolled native proof requires the live host hook and subprotocol, then encrypted admission", async () => {
-  const home = await mkdtemp(nodePath.join(tmpdir(), "amble-native-upgrade-"));
+  const home = await createTempDir("amble-native-upgrade-", { cleanup: "manual" });
   const access = new PreviewAccess(new PairingSnapshot(home), () => undefined);
   const target = { workspaceId: "workspace", scriptName: "native-target" };
   const scope = { projectId: "project", targetId: "native-target", grant: "view" as const };
@@ -213,6 +211,6 @@ test("enrolled native proof requires the live host hook and subprotocol, then en
     for (const peer of peers) peer.terminate();
     await listener.close();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import pino from "pino";
@@ -18,20 +17,21 @@ import {
 } from "./index.js";
 import { SqliteDaemonDatabase } from "./internal/daemon-database.js";
 import { WalCheckpointer } from "./internal/wal-checkpointer.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 let directory: string;
 let databasePath: string;
 const opened: DaemonDatabase[] = [];
 
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), "paseo-database-"));
+  directory = createTempDirSync("paseo-database-", { cleanup: "manual" });
   databasePath = path.join(directory, "paseo.db");
 });
 
 afterEach(() => {
   for (const database of opened.splice(0)) database.close();
   // Windows keeps a SQLite file locked for a moment after the WAL checkpointer thread closes it.
-  rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  removeTempDirSync(directory);
 });
 
 function open(modules: readonly SchemaModule[]): DaemonDatabase {

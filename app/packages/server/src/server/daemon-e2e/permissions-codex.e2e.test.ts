@@ -1,12 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, existsSync, rmSync, readFileSync } from "fs";
-import { tmpdir } from "os";
+import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 // Use gpt-5.4-mini with low thinking preset for faster test execution
@@ -95,7 +96,7 @@ describe("permission flow: Codex", () => {
       });
     await expect.poll(hasPermissionResolved).toBe(true);
 
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 
   test("denies permission and prevents execution", async () => {
@@ -161,7 +162,7 @@ describe("permission flow: Codex", () => {
       });
     await expect.poll(hasPermissionDenied).toBe(true);
 
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 
   test("Codex agent can complete a new turn after interrupt", async () => {
@@ -220,7 +221,7 @@ describe("permission flow: Codex", () => {
     );
     expect(hasAssistantMessage).toBe(true);
 
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 
   test("aborting Codex actually stops execution (sleep + write test)", async () => {
@@ -260,7 +261,7 @@ describe("permission flow: Codex", () => {
     const fileExists = existsSync(filePath);
     expect(fileExists).toBe(false);
 
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 
   test("switching from auto to full-access mode allows writes without permission", async () => {
@@ -363,6 +364,6 @@ describe("permission flow: Codex", () => {
     );
     expect(hasPermissionRequest).toBe(false);
 
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 30_000);
 });

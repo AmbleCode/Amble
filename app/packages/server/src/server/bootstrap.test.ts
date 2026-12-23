@@ -1,5 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, onTestFinished } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
@@ -12,6 +12,7 @@ import {
 import { createTestLogger } from "../test-utils/test-logger.js";
 
 import { fanOutReconciledWorkspaceUpdates, connectIdleRuntimeCleanupConfig } from "./bootstrap.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 test("reconciliation emits workspace updates when observer sync fails", async () => {
   const emittedWorkspaceIds: string[][] = [];
@@ -69,7 +70,7 @@ test("reconciliation isolates workspace update failures between sessions", async
 // Exercise bootstrap's actual live-config binding with the real collector and store.
 
 function liveCleanupHost() {
-  const home = mkdtempSync(path.join(tmpdir(), "paseo-live-cleanup-"));
+  const home = createTempDirSync("paseo-live-cleanup-", { cleanup: "manual" });
   writeFileSync(path.join(home, "config.json"), JSON.stringify({ version: 1 }));
   const store = new DaemonConfigStore(
     home,
@@ -121,7 +122,7 @@ function liveCleanupHost() {
   onTestFinished(async () => {
     unsubscribe();
     await cleanup.close();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
   return {
     home,

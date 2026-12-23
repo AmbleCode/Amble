@@ -1,6 +1,5 @@
 import { constants } from "node:fs";
-import { mkdtemp, mkdir, open, rename, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, open, rename, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Writable } from "node:stream";
 import { afterEach, expect, test } from "vitest";
@@ -12,13 +11,14 @@ import {
 import { DownloadTokenStore } from "../../../server/file-download/token-store.js";
 import { createFileDownloadHandler } from "./index.js";
 import { formatAttachmentContentDisposition } from "../../../server/file-download/content-disposition.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const flags =
   process.platform === "win32" ? constants.O_RDONLY : constants.O_RDONLY | constants.O_NOFOLLOW;
 const roots: string[] = [];
 const handlerErrors: unknown[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
   const errors = handlerErrors.splice(0);
   // Gateway denials can be logged, but a missing extraction dependency must not
   // masquerade as the handler's opaque 404 and make a denial regression pass.
@@ -93,7 +93,7 @@ function expectFileDenied(response: Response) {
   expect(response.headers["Content-Type"]).toBeUndefined();
 }
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-http-download-audit-"));
+  const root = await createTempDir("paseo-http-download-audit-", { cleanup: "manual" });
   roots.push(root);
   const approved = path.join(root, "approved");
   await mkdir(path.join(approved, "sub"), { recursive: true });

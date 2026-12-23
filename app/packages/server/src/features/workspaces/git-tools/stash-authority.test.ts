@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, unlink } from "node:fs/promises";
+import { mkdir, readFile, writeFile, symlink, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
 import { runGitCommand } from "../../../utils/run-git-command.js";
@@ -10,15 +9,16 @@ import {
   assertDeveloperHistoricalSourceAccess,
 } from "../../../server/file-explorer/service.js";
 import { GitToolsService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const owned: { root: string; service: GitToolsService }[] = [];
 afterEach(async () => {
   for (const item of owned.splice(0)) {
     await item.service.dispose();
-    await rm(item.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(item.root);
   }
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-stash-authority-"));
+  const root = await createTempDir("amble-stash-authority-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   await mkdir(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;

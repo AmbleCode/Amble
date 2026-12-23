@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
@@ -14,6 +13,7 @@ import { builtInProviderOf, cannotResumeElsewhere } from "./host.js";
 import { fileJournalStore } from "./journal.js";
 import { Interrupted, MOVE_BACK_REQUEST, moveBotFolders, type MovePorts } from "./move.js";
 import { placementDigest } from "./records.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const AGENT_ID = "11111111-1111-4111-8111-111111111111";
 const NAME = botWorkspaceName("demo-bot");
@@ -23,7 +23,7 @@ let earlier: string;
 let current: string;
 
 beforeEach(async () => {
-  home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-move-")));
+  home = await realpath(await createTempDir("bot-folder-move-", { cleanup: "manual" }));
   earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(path.join(earlier, "notes"), { recursive: true });
@@ -32,7 +32,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 interface World {

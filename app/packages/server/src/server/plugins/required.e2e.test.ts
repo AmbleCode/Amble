@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import type { DaemonLifecycleIntent } from "../bootstrap.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
 const SUPERVISOR_ENTRYPOINT = fileURLToPath(
@@ -43,7 +43,7 @@ export default function contribute(server) {
 
 // Amble retired the global switch: add-ons are always on, whatever an old config saved.
 test("starts an enabled required plugin when the retired pluginsEnabled switch is off", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-off-"));
+  const root = await createTempDir("paseo-req-off-", { cleanup: "manual" });
   try {
     const pluginDir = await writePlugin(root, "guard", HEALTHY_RPC_PLUGIN);
     const daemon = await createTestPaseoDaemon({
@@ -65,12 +65,12 @@ test("starts an enabled required plugin when the retired pluginsEnabled switch i
       await daemon.close();
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("refuses startup when an enabled required plugin fails to load, and allows disabled required entries", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-boot-fail-"));
+  const root = await createTempDir("paseo-req-boot-fail-", { cleanup: "manual" });
   try {
     const brokenDir = await writePlugin(
       root,
@@ -107,12 +107,12 @@ test("refuses startup when an enabled required plugin fails to load, and allows 
     });
     await daemon.close();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("required plugin RPC validation, reload behavior, intentional disable/remove, and runtime crash vs optional crash", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-lifecycle-"));
+  const root = await createTempDir("paseo-req-lifecycle-", { cleanup: "manual" });
   const fatalIntents: DaemonLifecycleIntent[] = [];
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.20.4",
@@ -203,12 +203,12 @@ test("required plugin RPC validation, reload behavior, intentional disable/remov
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 90_000);
 
 test("reload of a required plugin fails closed if the new process throws during initialization", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-init-"));
+  const root = await createTempDir("paseo-req-reload-init-", { cleanup: "manual" });
   const fatalIntents: DaemonLifecycleIntent[] = [];
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.20.4",
@@ -242,12 +242,12 @@ test("reload of a required plugin fails closed if the new process throws during 
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("intentional remove of a required plugin does not trigger fatal daemon exit", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-remove-"));
+  const root = await createTempDir("paseo-req-remove-", { cleanup: "manual" });
   const fatalIntents: DaemonLifecycleIntent[] = [];
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.20.4",
@@ -271,12 +271,12 @@ test("intentional remove of a required plugin does not trigger fatal daemon exit
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("supervised daemon exits non-zero without boot-looping when a required plugin crashes at runtime", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-supervisor-"));
+  const root = await createTempDir("paseo-req-supervisor-", { cleanup: "manual" });
   const paseoHome = path.join(root, "home");
   await mkdir(paseoHome, { recursive: true });
   const guardDir = await writePlugin(root, "guard", HEALTHY_RPC_PLUGIN);
@@ -360,12 +360,12 @@ test("supervised daemon exits non-zero without boot-looping when a required plug
     expect(output).not.toContain("Restarting worker");
   } finally {
     if (supervisor.exitCode === null) supervisor.kill("SIGKILL");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("supervised daemon refuses startup without boot-looping when a required plugin fails to load", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-supervisor-boot-"));
+  const root = await createTempDir("paseo-req-supervisor-boot-", { cleanup: "manual" });
   const paseoHome = path.join(root, "home");
   await mkdir(paseoHome, { recursive: true });
   const brokenDir = await writePlugin(
@@ -423,12 +423,12 @@ test("supervised daemon refuses startup without boot-looping when a required plu
     expect(output).toContain("amble plugin unrequire broken-guard --offline");
   } finally {
     if (supervisor.exitCode === null) supervisor.kill("SIGKILL");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("schedules do not dispatch before required plugins finish starting", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-schedule-order-"));
+  const root = await createTempDir("paseo-req-schedule-order-", { cleanup: "manual" });
   const paseoHomeRoot = path.join(root, "daemon-root");
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   const schedulesDir = path.join(paseoHome, "schedules");
@@ -511,12 +511,12 @@ export default function contribute(server) {
     expect(lines).toContainEqual({ event: "hook_agent_create" });
   } finally {
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("enabling an already-running required plugin preserves config, process, and fail-closed shutdown", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-reenable-"));
+  const root = await createTempDir("paseo-req-reenable-", { cleanup: "manual" });
   const fatalIntents: DaemonLifecycleIntent[] = [];
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.21.6",
@@ -562,6 +562,6 @@ test("enabling an already-running required plugin preserves config, process, and
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

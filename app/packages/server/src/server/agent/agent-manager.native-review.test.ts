@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -13,9 +11,10 @@ import type {
   AgentRunOptions,
 } from "./agent-sdk-types.js";
 import { NativeReviewStartUnknown } from "../../features/review/native-review/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function harness() {
-  const root = await mkdtemp(join(tmpdir(), "amble-native-review-"));
+  const root = await createTempDir("amble-native-review-", { cleanup: "manual" });
   const logger = createTestLogger(),
     storage = new AgentStorage(join(root, "agents"), logger);
   const listeners = new Set<(event: AgentStreamEvent) => void>();
@@ -73,7 +72,7 @@ async function harness() {
     manager.prepareForShutdown();
     await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const actor = {},
     assertCanRun = vi.fn(),

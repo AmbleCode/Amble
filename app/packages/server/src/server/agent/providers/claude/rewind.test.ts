@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import {
   mkdirSync,
@@ -5,10 +6,8 @@ import {
   readFileSync,
   readdirSync,
   readlinkSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
@@ -21,6 +20,7 @@ import {
   realClaudeRewindSdk,
 } from "./rewind.js";
 import { FakeClaudeSdk } from "./test-rewind-claude-sdk.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 describe("Claude rewind", () => {
   test("forks the conversation up to the user message", async () => {
@@ -146,7 +146,7 @@ describe("Claude rewind against the Claude SDK", () => {
   const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
 
   afterEach(() => {
-    if (tempRoot) rmSync(tempRoot, { recursive: true, force: true });
+    if (tempRoot) removeTempDirSync(tempRoot);
     tempRoot = null;
     if (previousConfigDir === undefined) {
       delete process.env.CLAUDE_CONFIG_DIR;
@@ -156,7 +156,7 @@ describe("Claude rewind against the Claude SDK", () => {
   });
 
   test("forks a session that lives in a provider's own CLAUDE_CONFIG_DIR", async () => {
-    tempRoot = mkdtempSync(path.join(tmpdir(), "claude-rewind-config-dir-"));
+    tempRoot = createTempDirSync("claude-rewind-config-dir-", { cleanup: "manual" });
     // The provider sets CLAUDE_CONFIG_DIR for Claude Code; the daemon's own environment does not.
     delete process.env.CLAUDE_CONFIG_DIR;
     const projectDir = path.join(tempRoot, "custom-claude-dir", "projects", "-repo");
@@ -192,7 +192,7 @@ describe("Claude rewind against the Claude SDK", () => {
   });
 
   test("skips transcript lines that are not entries when forking", async () => {
-    tempRoot = mkdtempSync(path.join(tmpdir(), "claude-rewind-config-dir-"));
+    tempRoot = createTempDirSync("claude-rewind-config-dir-", { cleanup: "manual" });
     delete process.env.CLAUDE_CONFIG_DIR;
     const projectDir = path.join(tempRoot, "custom-claude-dir", "projects", "-repo");
     mkdirSync(projectDir, { recursive: true });
@@ -228,7 +228,7 @@ describe("Claude rewind against the Claude SDK", () => {
   });
 
   test("forks just before a message steered into a running turn", async () => {
-    tempRoot = mkdtempSync(path.join(tmpdir(), "claude-rewind-steer-"));
+    tempRoot = createTempDirSync("claude-rewind-steer-", { cleanup: "manual" });
     delete process.env.CLAUDE_CONFIG_DIR;
     const projectDir = path.join(tempRoot, "projects", "-repo");
     mkdirSync(projectDir, { recursive: true });
@@ -315,7 +315,7 @@ test.runIf(process.platform === "linux")(
       }
       await expect.poll(openDescriptors, { timeout: 1000 }).toBe(0);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   },
 );

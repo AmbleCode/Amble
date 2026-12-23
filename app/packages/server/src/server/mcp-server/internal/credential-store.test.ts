@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
-import os from "node:os";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -8,6 +7,7 @@ import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js
 import type { McpServerAuthKind } from "@getpaseo/protocol/messages";
 import { CredentialLimitError, CredentialStore } from "./credential-store.js";
 import { mcpServerSchema } from "./schema.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BOTH: ReadonlySet<McpServerAuthKind> = new Set(["token", "oauth"]);
 
@@ -28,7 +28,7 @@ describe("CredentialStore", () => {
   }
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-credentials-"));
+    home = await createTempDir("paseo-credentials-", { cleanup: "manual" });
     file = path.join(home, "paseo.db");
     database = openDatabase();
     nowMs = Date.parse("2026-01-01T00:00:00.000Z");
@@ -36,7 +36,7 @@ describe("CredentialStore", () => {
 
   afterEach(async () => {
     database.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   function issue(store: CredentialStore, expiresAt: string | null = null) {

@@ -1,10 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import os from "node:os";
 import path from "node:path";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { DaemonClient, type DaemonEvent } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
 const cleanupDaemons = new Set<TestPaseoDaemon>();
@@ -22,9 +24,7 @@ afterEach(async () => {
   cleanupClients.clear();
   await Promise.all(Array.from(cleanupDaemons, (daemon) => daemon.close().catch(() => undefined)));
   cleanupDaemons.clear();
-  await Promise.all(
-    Array.from(cleanupPaths, (target) => rm(target, { recursive: true, force: true })),
-  );
+  await Promise.all(Array.from(cleanupPaths, (target) => removeTempDir(target)));
   cleanupPaths.clear();
 });
 
@@ -59,7 +59,7 @@ test("openProject on a nonexistent directory does not broadcast an upsert that i
   });
   await client.fetchWorkspaces({ subscribe: {} });
 
-  const tempParent = await mkdtemp(path.join(os.tmpdir(), "paseo-open-project-"));
+  const tempParent = await createTempDir("paseo-open-project-", { cleanup: "manual" });
   cleanupPaths.add(tempParent);
   const missingPath = path.join(tempParent, "this-directory-does-not-exist");
   const response = await client.openProject(missingPath);
