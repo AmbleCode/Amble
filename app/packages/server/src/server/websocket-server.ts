@@ -235,6 +235,7 @@ import type { PluginNotificationDelivery } from "./plugins/notifications.js";
 import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session-identity.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
+import { createWebPushSender } from "./push/web-push.js";
 import {
   ACTIVE_DEVICE_WINDOW_MS,
   createPushNotifications,
@@ -379,11 +380,6 @@ export interface SessionAdmission {
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   /** A virtual channel has no address of its own; it keeps its physical socket's peer. */
   inheritedPeer?: WebSocketConnectionIdentity["peer"];
-  /**
-   * Admitted over the owner pipe. Such a session changes or removes the password only with the
-   * current one, whatever credential opened it.
-   */
-  ownerPipe?: boolean;
 }
 
 interface SocketDetachDetails {
@@ -398,8 +394,6 @@ interface PendingConnection {
   identity: WebSocketConnectionIdentity;
   admission: SessionAdmission | null;
   authenticating: boolean;
-  /** The socket arrived on the owner pipe, so its hello must carry a credential. */
-  ownerPipe: boolean;
 }
 
 interface WebSocketConnectionIdentity {
@@ -810,7 +804,6 @@ interface SessionConnectionBase {
   session: Session;
   principalId: string;
   authMethod: SessionAuthMethod;
-  ownerPipe?: boolean;
   sessionKey: string;
   clientId: string;
   clientType: WSHelloMessage["clientType"];
@@ -1001,6 +994,7 @@ function initPushNotifications(
     createPushNotifications({
       logger: logger.child({ module: "push" }),
       filePath: join(paseoHome, "push-tokens.json"),
+      webPush: createWebPushSender({ filePath: join(paseoHome, "web-push-keys.json") }),
       countAppBadge,
       ...coordination,
     });
@@ -1950,7 +1944,9 @@ export class VoiceAssistantWebSocketServer {
   }
 
   private async attachAuthenticatedSocket(ws: WebSocket, request: IncomingMessage): Promise<void> {
+    const ownerPipe = isOwnerSocket(request.socket);
     if (
+      !ownerPipe &&
       refusesDirectSocket({
         remoteAddress: request.socket.remoteAddress,
         passwordConfigured: Boolean(this.passwordStore.getPasswordHash()),
@@ -1974,7 +1970,9 @@ export class VoiceAssistantWebSocketServer {
       const password = this.passwordStore.getPasswordHash();
       const versionBefore = this.passwordStore.getVersion();
       let preAdmitted: SessionAdmission | null = null;
-      if (password && hasHeaderCredential) {
+      if (ownerPipe) {
+        preAdmitted = { ...OWNER_SESSION_ADMISSION, authMethod: "local_credential" };
+      } else if (password && hasHeaderCredential) {
         const requestMetadata = extractSocketRequestMetadata(request);
         const verification = await this.passwordStore.verify(token);
         if (!verification.ok) {
@@ -3185,7 +3183,6 @@ export class VoiceAssistantWebSocketServer {
       identity,
       admission,
       authenticating: false,
-      ownerPipe: isOwnerUpgrade(request),
     };
     const timeout = setTimeout(() => {
       if (this.pendingConnections.get(ws) !== pending) {
@@ -3344,9 +3341,7 @@ export class VoiceAssistantWebSocketServer {
         admission.principalId,
         clientId,
         admission.authMethod ?? "paired",
-        admission.ownerPipe === true,
       ),
-      ...(admission.ownerPipe ? { ownerPipe: true } : {}),
       clientId,
       clientType,
       clientInfo,
@@ -3744,7 +3739,6 @@ export class VoiceAssistantWebSocketServer {
       admitted.principalId,
       clientId,
       admitted.authMethod ?? "paired",
-      admitted.ownerPipe === true,
     );
     const existing = pluginId ? undefined : this.externalSessionsByKey.get(sessionKey);
     if (existing) {
@@ -3846,7 +3840,6 @@ export class VoiceAssistantWebSocketServer {
         allowLocalCredential:
           pending.identity.transport === "direct" &&
           (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc"),
-        requireCredential: pending.ownerPipe,
         verifyPassword: (candidate) => this.passwordStore.verify(candidate),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
@@ -3875,9 +3868,7 @@ export class VoiceAssistantWebSocketServer {
         });
         return false;
       }
-      pending.admission = pending.ownerPipe
-        ? { ...resolved.admission, ownerPipe: true }
-        : resolved.admission;
+      pending.admission = resolved.admission;
       return true;
     } catch (error) {
       pending.connectionLogger.error({ err: error }, "Failed to resolve hello credential");
@@ -4062,6 +4053,11 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** The key browsers subscribe with; absent where the host composes no web push. */
+  private webPushFeature(): { webPushPublicKey: string | undefined } {
+    return { webPushPublicKey: this.pushNotifications?.webPushPublicKey?.() };
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -4106,7 +4102,7 @@ export class VoiceAssistantWebSocketServer {
         : {}),
       passwordConfigured: passwordStatus.configured,
       passwordManagedByEnv: passwordStatus.managedByEnv,
-      localCredentialAuth: isExemptFromCurrentPassword(connection),
+      localCredentialAuth: connection.authMethod === "local_credential",
       ...(this.serverCapabilities ? { capabilities: this.serverCapabilities } : {}),
       features: {
         connectedHosts: true,
@@ -4169,6 +4165,8 @@ export class VoiceAssistantWebSocketServer {
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
+        // COMPAT(webPush): added in Amble 0.2.8; browsers subscribe with this key.
+        ...this.webPushFeature(),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.
         hostWakeGrant: true,
@@ -4810,7 +4808,7 @@ export class VoiceAssistantWebSocketServer {
     const result = await this.passwordStore.setPassword({
       password: input.password,
       currentPassword: input.currentPassword,
-      isLocalCredential: isExemptFromCurrentPassword(connection),
+      isLocalCredential: connection.authMethod === "local_credential",
       signedInWithPassword: endsOnPasswordRemoval(connection.authMethod),
     });
     if (!result.changed) {
@@ -5524,7 +5522,6 @@ export class VoiceAssistantWebSocketServer {
             principalId: connection.principalId,
             permissions,
             authMethod: connection.authMethod,
-            ...(connection.ownerPipe ? { ownerPipe: true } : {}),
           });
         },
         onChannelsChanged: () => this.connectedClientsNotifier.notify(),
@@ -6333,31 +6330,16 @@ function applySessionPermissionCeiling(
   };
 }
 
-function isOwnerUpgrade(request: unknown): boolean {
-  const socket = (request as IncomingMessage | undefined)?.socket;
-  return socket !== undefined && isOwnerSocket(socket);
-}
-
-function isExemptFromCurrentPassword(connection: {
-  authMethod: SessionAuthMethod;
-  ownerPipe?: boolean;
-}): boolean {
-  return connection.authMethod === "local_credential" && !connection.ownerPipe;
-}
-
 function sessionConnectionKey(
   principalId: string,
   clientId: string,
   authMethod: SessionAuthMethod,
-  ownerPipe: boolean,
 ): string {
   const scope =
     authMethod === "local_credential" || authMethod === "hub" || authMethod === "paired"
       ? authMethod
       : "remote";
-  // A pipe session never resumes one that may change the password without the current one.
-  const trustScope = ownerPipe ? `owner_pipe:${scope}` : scope;
-  return JSON.stringify([principalId, trustScope, clientId]);
+  return JSON.stringify([principalId, scope, clientId]);
 }
 
 function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<string, string> {

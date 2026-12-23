@@ -1,10 +1,127 @@
-# Elevated remote input (design, not yet built)
+# Elevated remote input (design; both halves built, no level working)
 
-Built so far: the level rules and session encodings in
-`packages/protocol/src/desktop-permission-levels.ts` and
-`desktop-elevated-session.ts`. Nothing uses them yet, and no privileged code
-exists. The enrollment code is 60 bits, so a program on the computer cannot
-practically grind a key that shows another device's code.
+Built so far, none of it proven against a real service:
+
+- `native/`: the stage 1 Windows service candidate (C++). Unpackaged, uninstalled, not
+  signed, and never run as a service; see `native/README.md`.
+
+- `packages/protocol/src/desktop-permission-levels.ts`,
+  `desktop-elevated-session.ts` and `desktop-elevated-crypto.ts`: level rules,
+  session encodings and reference cryptography the native service must match.
+- `desktop-elevated-pipe.ts`: the pipe frame codec (bounded, checks length and
+  type before allocating).
+- `desktop-elevated-device.ts` and `desktop-elevated-device-key-store.ts`: the
+  viewing device's key-store interface, handshake, enrollment and pinning.
+- `availability.ts`, `relay.ts`, `device-key-store.ts` and `ipc.ts` here: the
+  presence probe, the viewer-to-pipe relay, the desktop viewer's key and the
+  Settings presence channel.
+- `app/.../whole-desktop/elevated-input-settings.tsx`: the per-device level
+  selector, which renders nothing unless the service answers the probe.
+
+## What is wired, and what is not
+
+Wired (TypeScript only, proven against a TypeScript fake of the service on a real
+named pipe, `elevated-input.integration.test.ts`; not against the native service):
+
+- Viewer to host messages on the SAME direct input channel that control input
+  uses (`protocol/src/desktop-elevated-channel.ts`): `elevated-open`,
+  `elevated-frame`, `elevated-close` and the host's `elevated-open-result`,
+  `elevated-frame`, `elevated-end`. They are bounded (a frame is at most 4224
+  bytes, base64 inside the 8192-character channel limit) and schema-checked at
+  the capture window, behind the same enabled gate and rate limit as input.
+  A host that does not know them drops them; a viewer asks first and treats no
+  answer within its timeout as "absent", keeping ordinary input.
+- One `ElevatedInputRelay` per desktop stream host (Windows with native input
+  only), built in `desktop-stream-host.ts`. It connects to the pipe only when a
+  viewer asks. `DesktopStreamEngine.elevatedAuthorized` is its
+  `isControlSession`: a live control session, device not revoked, the daemon's
+  input confirmation still inside its one-second lease, and the host's own input
+  checks (locked host) passing. It is asked before open and for every frame.
+- Teardown: session end, device revocation, daemon withdrawal of control
+  (lease of zero), a lapsed lease on the next frame, and the peer disconnecting
+  all close the pipe connection and tell the viewer.
+- Fallback: when `open` returns anything but `opened` (no pipe, denied, busy),
+  the viewer is told and keeps today's protected-window path. With no service
+  installed, ordinary input never reaches the elevated code (tested).
+- Viewer controller: `app/.../remote-app/elevated-input-controller.ts` takes an
+  `ElevatedDeviceKeyStore` and pins, runs the handshake over those messages, and
+  carries key, mouse press and release, wheel and text as sealed frames only
+  while the host's `input-protected` notice is true. Pointer moves stay
+  ordinary (that is how the host learns the pointer left the window). It stops
+  on REFUSED, a lowered level or an ended session, and never asks for a higher
+  level. `createDesktopInputRoute` accepts an optional `elevated` hook and
+  `RemotePeer` has optional `sendElevated` / `setElevatedHandler` (the browser
+  peer implements them; the phone WebView page does not).
+
+- Desktop viewer signing path: `viewer-ipc.ts` (preload `elevatedViewer`) lets
+  the Amble window use the `safeStorage` device key without the private key
+  crossing. It returns the public key, single-use ephemeral points, an ECDH
+  secret for an ephemeral this same window was issued, and a signature over one
+  shape only: the device session transcript, naming this device's key and an
+  ephemeral this window was issued. It is not a general signing oracle. Pins can
+  be read and written (bounded). The renderer store
+  (`remote-app/desktop-elevated-key-store.ts`) checks every answer's exact size.
+- `whole-desktop/viewer.web.tsx` builds the controller through
+  `elevated-viewer.ts` only when the desktop key bridge exists, the session has
+  the direct channel, and the peer carries elevated messages. Browsers and the
+  phone viewer never get it (no bridge; browsers are not eligible). It is dormant
+  until the host reports a protected window, then sends `elevated-open`; any
+  answer but `opened` leaves ordinary input exactly as it was.
+
+Pointer coordinates (fails closed): the service maps `0..16384` fractions to the
+whole virtual screen, while the viewer's fractions are of the captured surface.
+The host and daemon are untrusted, so the viewer never lets them describe a
+display rectangle. Elevated POINTER events are sent only when `normalized`
+fractions are used and the session's own display list (from the authenticated
+owner connection, not the relay) has exactly one display, which is then the
+whole virtual screen; it is re-read on every event. With more displays, or a
+window source, pointer events stay ordinary input (the protected-window notice
+still applies) and only keys, wheel and text go elevated. If the display set
+changes while a button is held, the session ends so the service releases it.
+Native-side option, not done here: a sealed display rectangle the service
+validates against its own monitor list would make multiple displays work.
+
+Wheel: travel is clamped to 50 notches per axis and a zero event is dropped,
+because the service rejects both; ordinary input has no such cap.
+
+Sealed frames must carry at least one plaintext byte (25 bytes after the type),
+matching the service.
+
+Enrollment (TypeScript half; the service half is on the native branch):
+
+- Pipe frame 7, `ENROLL_PENDING{serviceKey65}`, travels service to device only.
+  An unknown device gets it after its hello; the service records the request,
+  signs nothing, derives nothing, and closes. The relay forwards it only as the
+  answer to the device's hello, and a viewer sending it is cut off. The relay
+  ends that session as `pending` (not `refused`); other REFUSED codes are
+  unchanged, and an older service that still refuses an unknown device is
+  handled as before.
+- The device computes the code from both identity keys and the controller shows
+  phase `enrolling` with it. Nothing is pinned. Only `confirmEnrollment()`,
+  called after the person confirms the code matches the one the computer
+  showed, saves the key whose code was shown; `cancelEnrollment()` discards it.
+- A pin that differs from the key the service presents is a hard failure: never
+  re-pinned, never retried. After confirming, the next protected window connects
+  with the pin; if the computer has not granted yet the service answers pending
+  again, the controller shows `waiting` and backs off (30 seconds by default,
+  nothing starts on its own, no loop). A granted device with no pin is told to
+  enroll the same way.
+- `viewer.web.tsx` shows the code with Confirm and Cancel (strings in all ten
+  locales under `elevatedInput.enroll*`), or the waiting line.
+- Open on the native side: it must send frame 7 for unknown devices; until it
+  does, a real service still answers REFUSED unknown-device, which the viewer
+  treats as a refusal and cannot enroll from.
+
+Not wired:
+
+- The phone viewer (WebView page and mobile key stores).
+- Settings: the native pipe has no read command. The device list and saved
+  levels are in `grants.txt`, written only by administrators and read by the
+  `--list` command; the pipe gives a device only its own level in `READY`.
+  So `DesktopElevatedInputBridge.devices` and `.request` stay absent and the
+  selector stays hidden. A device's own request is its hello, which the service
+  records in `pending.txt` for `--enroll`; raising happens only at the computer.
+- No level works until the installed acceptance below passes.
 
 Lets an approved viewing device answer Windows prompts that ordinary Amble input
 cannot reach. The controlled computer is Windows. Off until granted.
@@ -55,6 +172,29 @@ service trusts none of them. They only relay bytes.
 
 On a desktop viewer, other programs there can also drive the viewer window.
 "Never usable by agents" is enforced on the controlled computer, not the viewer.
+
+## Bridge (what the TypeScript half does and does not do)
+
+- The daemon, this process and agents are untrusted relays. `relay.ts` carries
+  bytes between one viewing device and the pipe, one session per device, and
+  checks only framing and order. It opens only for a live control session on the
+  native owner connection (`EngineCommandSinkAdapter.isControlSession`), and
+  re-checks that on every frame; view sessions never reach it.
+- When the pipe is absent, refuses, or stalls, `open` reports it and the
+  existing protected-window message path is unchanged.
+- `elevatedInputAvailable()` is true only when the pipe exists and answers a
+  keyless hello with REFUSED malformed. It never throws. A different program
+  that owns the pipe name and gives that answer would only make Settings show
+  the selector; it gains no authority, because the device pins the service key.
+- The desktop viewer key is `safeStorage`-encrypted (DPAPI on Windows) and held
+  non-extractable in memory. That keeps it from other users and copied disks,
+  not from a program running as the same user, and it is not TPM backed.
+  Mobile keys (Secure Enclave, Keystore) are separate native modules that
+  implement `ElevatedDeviceKeyStore`.
+- Wire, read against `native/wire.h` and `session.cpp` on the native branch
+  (PR 642): the length counts the type byte and the payload, frame types 1 to 6
+  and refusal codes 1 to 5 match, the sealed minimum is 25 on both sides, and
+  the plaintext allow-list matches what `elevatedInputCommand` produces. Not yet run against the compiled service.
 
 ## Setup technique
 

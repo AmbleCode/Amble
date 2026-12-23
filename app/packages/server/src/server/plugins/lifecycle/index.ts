@@ -622,7 +622,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     this.active.set(id, controller);
     try {
       if (name === "workspace.archive.before") {
-        return await this.checkArchive(input, { paseo, signal: controller.signal });
+        return await this.checkArchive(input, { paseo, amble: paseo, signal: controller.signal });
       }
       if (Object.hasOwn(beforeSchemas, name)) {
         const hookName = name as keyof PluginHookRequests;

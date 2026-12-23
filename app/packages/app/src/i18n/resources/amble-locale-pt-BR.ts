@@ -10,6 +10,8 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -29,6 +31,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -65,6 +68,8 @@ export const ptBRLocalePorted = {
   botsStanding: botsStandingResources["pt-BR"],
   workspaceCleanup: workspaceCleanupResources["pt-BR"],
   botsPets: botsPetsResources["pt-BR"],
+  elevatedInput: elevatedInputResources["pt-BR"],
+  gamepad: gamepadInputResources["pt-BR"],
   chatHistory: chatHistoryResources["pt-BR"],
   attachmentReader: attachmentReaderResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],
@@ -85,6 +90,7 @@ export const ptBRLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
+  botsMoveData: botsMoveDataResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
@@ -1538,6 +1544,7 @@ export const ptBRLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {

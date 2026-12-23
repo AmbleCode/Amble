@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Agent } from "undici";
 
-/** The pipe proves nothing by itself: pass the local credential or an agent token to be admitted. */
+/** A request over the owner pipe, which needs no credential. A token names an agent caller. */
 export function ownerRequest(endpoint: string, token?: string | null): RequestInit {
   const dispatcher = new Agent({ socketPath: endpoint });
   return {

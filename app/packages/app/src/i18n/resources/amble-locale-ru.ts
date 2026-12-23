@@ -10,6 +10,8 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -29,6 +31,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -65,6 +68,8 @@ export const ruLocalePorted = {
   botsStanding: botsStandingResources["ru"],
   workspaceCleanup: workspaceCleanupResources["ru"],
   botsPets: botsPetsResources["ru"],
+  elevatedInput: elevatedInputResources["ru"],
+  gamepad: gamepadInputResources["ru"],
   chatHistory: chatHistoryResources["ru"],
   attachmentReader: attachmentReaderResources["ru"],
   botsPersonMemory: botsPersonMemoryResources["ru"],
@@ -85,6 +90,7 @@ export const ruLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ru"],
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
+  botsMoveData: botsMoveDataResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
@@ -1804,6 +1810,7 @@ export const ruLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {

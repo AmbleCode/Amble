@@ -185,8 +185,10 @@ import {
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
+  isOwnersBotChat,
   renderMemoryPrompt,
   resolveChatMemory,
+  type MemoryAccessPorts,
   type HostMemory,
   type MemoryChatFacts,
   type PastChat,
@@ -263,12 +265,7 @@ import {
   foldHookFeatureValues,
   type ProviderOptionsPatch,
 } from "./option-controls.js";
-import {
-  answerFromToolPolicy,
-  inheritToolPolicy,
-  isDaemonOnlyToolPolicy,
-  preapprovedMcpTools,
-} from "./tool-policy.js";
+import { answerFromToolPolicy, inheritToolPolicy, preapprovedMcpTools } from "./tool-policy.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
@@ -888,15 +885,6 @@ export interface ArchivedQueueBoundary {
 interface LifecycleMutationTail {
   settled: Promise<void>;
   archive?: { requestedArchivedAt?: string; result: Promise<{ archivedAt: string }> };
-}
-
-export interface ArchivedQueueBoundary {
-  /** Message IDs currently queued or awaiting startup purge for `agentId`. */
-  pendingIds(agentId: string): readonly string[];
-  /** Clears the recipient's durable queue on archive and reports whether storage succeeded. */
-  clearArchived(
-    agentId: string,
-  ): Promise<{ cleared: true } | { cleared: false; unclearedIds: readonly string[] }>;
 }
 
 interface LifecycleMutationTail {
@@ -1984,6 +1972,7 @@ export class AgentManager {
   private readonly plannedBotChats = new Map<string, string>();
   private readonly openingMemoryFacts = new Map<string, MemoryChatFacts>();
   private readonly memoryLoaded = new Set<string>();
+  private ownerBotPrompt?: () => Promise<string>;
   private readonly memoryReloads = new Set<string>();
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
@@ -2402,6 +2391,11 @@ export class AgentManager {
     }
   }
 
+  /** What the owner shares with all of their Bots, read each time a Bot chat's session opens. */
+  setOwnerBotPrompt(prompt: () => Promise<string>): void {
+    this.ownerBotPrompt = prompt;
+  }
+
   /** A Bot chat that is about to be created, before it carries anything that says so. */
   noteBotChat(agentId: string, botId: string): void {
     this.plannedBotChats.set(agentId, botId);
@@ -2416,27 +2410,41 @@ export class AgentManager {
     );
   }
 
+  private memoryPorts(memory: HostMemory, owners: HostMemoryOwners): MemoryAccessPorts {
+    return {
+      memory,
+      facts: async (id) =>
+        this.agents.get(id) ??
+        this.openingMemoryFacts.get(id) ??
+        (await this.registry?.get(id)) ??
+        null,
+      isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
+      botOf: (id, chat) => this.botOfChat(id, chat),
+      isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
+      isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
+    };
+  }
+
+  private async sharedBotPrompt(agentId: string, opening: MemoryChatFacts): Promise<string> {
+    const memory = this.hostMemory;
+    const owners = this.memoryOwners;
+    if (!this.ownerBotPrompt || !memory || !owners) return "";
+    try {
+      const ports = this.memoryPorts(memory, owners);
+      if (!(await isOwnersBotChat(ports, agentId, opening))) return "";
+      return await this.ownerBotPrompt();
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Shared Bot facts could not be loaded");
+      return "";
+    }
+  }
+
   /** Which memory a chat reads and writes; the rule is in `host-memory/access.ts`. */
   async memoryForAgent(agentId: string, facts?: MemoryChatFacts): Promise<HostMemory | null> {
     const memory = this.hostMemory;
     const owners = this.memoryOwners;
     if (!memory || !owners) return null;
-    return resolveChatMemory(
-      {
-        memory,
-        facts: async (id) =>
-          this.agents.get(id) ??
-          this.openingMemoryFacts.get(id) ??
-          (await this.registry?.get(id)) ??
-          null,
-        isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
-        botOf: (id, chat) => this.botOfChat(id, chat),
-        isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
-        isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
-      },
-      agentId,
-      facts,
-    );
+    return resolveChatMemory(this.memoryPorts(memory, owners), agentId, facts);
   }
 
   /**
@@ -4398,8 +4406,6 @@ export class AgentManager {
       };
       options = { ...options, env: request.env, metadata: request.metadata ?? options.metadata };
     }
-    // A requested policy is checked here, where it is still told apart from the daemon's own.
-    if (config.toolPolicy) this.requireToolPolicySupport(config);
     config = await this.withInheritedToolPolicy(config, options.labels, options.owner);
     // This entry receives a current explicit creation request, not handle metadata.
     declareExternalMcpServers(config.mcpServers);
@@ -8166,9 +8172,20 @@ export class AgentManager {
     return this.runLifecycleMutation(id, () => this.appendTimelineItemUnlocked(id, item));
   }
 
+  /**
+   * The record of an unloaded agent that may still receive `item`. Plugin items always can. A
+   * notification (a skipped scheduled run) only joins a saved conversation: starting a timeline
+   * here would stop the provider's history from being loaded on resume.
+   */
+  private async storedAgentAcceptingItem(agentId: string, item: AgentTimelineItem) {
+    if (item.type !== "plugin" && item.type !== "notification") return null;
+    if (item.type === "notification" && !(await this.timeline.describe({ agentId }))) return null;
+    return this.registry?.get(agentId);
+  }
+
   private async appendTimelineItemUnlocked(agentId: string, item: AgentTimelineItem) {
     const agent = this.agents.get(agentId);
-    const stored = !agent && item.type === "plugin" ? await this.registry?.get(agentId) : null;
+    const stored = !agent ? await this.storedAgentAcceptingItem(agentId, item) : null;
     const provider = agent?.provider ?? stored?.provider;
     if (!provider || stored?.archivedAt || stored?.internal) {
       throw new Error(`Unknown agent '${agentId}'`);
@@ -13343,13 +13360,6 @@ export class AgentManager {
       config.toolPolicy,
       parent?.config?.toolPolicy ?? undefined,
     );
-    // A subagent must not escape a refusal someone set on its parent.
-    if (
-      toolPolicy &&
-      parent?.config?.toolPolicy?.unmatched === "deny" &&
-      parent.owner?.kind !== "daemon"
-    )
-      this.requireToolPolicySupport({ ...config, toolPolicy });
     return toolPolicy ? { ...config, toolPolicy } : config;
   }
 
@@ -14193,19 +14203,7 @@ export class AgentManager {
 
   private applyProviderConfiguration(config: AgentSessionConfig): AgentSessionConfig {
     this.validateToolPolicyServers(config);
-    if (!config.toolPolicy || isDaemonOnlyToolPolicy(config.toolPolicy)) return config;
-    return this.requireToolPolicySupport(config);
-  }
-
-  /** Refuses a provider that cannot enforce the policy, before anything of it starts. */
-  private requireToolPolicySupport(config: AgentSessionConfig): AgentSessionConfig {
-    const definition = this.providerDefinitions.get(config.provider);
-    if (!definition?.applyToolPolicy) {
-      throw new Error(
-        `Provider '${config.provider}' cannot preapprove exact MCP tools for unattended execution`,
-      );
-    }
-    return definition.applyToolPolicy(config, config.toolPolicy);
+    return config;
   }
 
   private validateToolPolicyServers(config: AgentSessionConfig): void {
@@ -14534,7 +14532,12 @@ export class AgentManager {
     }
     if (opening && (opening.purpose ?? "interactive") === "interactive") {
       const memory = await this.hostMemoryPrompt(agentId, opening);
-      if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
+      // An AG-UI Bot runs at somebody else's address, which must not receive the owner's facts.
+      const shared = client.provider.startsWith("ag-ui-")
+        ? ""
+        : await this.sharedBotPrompt(agentId, opening);
+      const prompts = [memory, shared].filter(Boolean);
+      if (prompts.length) appendSystemPrompt = [...(appendSystemPrompt ?? []), ...prompts];
     }
     const launchContext: AgentLaunchContext = {
       agentId,

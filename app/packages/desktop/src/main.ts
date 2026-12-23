@@ -38,6 +38,7 @@ import {
   net,
   powerSaveBlocker,
   protocol,
+  safeStorage,
   screen,
   session,
   shell,
@@ -104,6 +105,12 @@ import {
   applyRemotePlayoutDelay,
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
+import { registerElevatedInputIpc } from "./features/remote-desktop/elevated-input/ipc.js";
+import {
+  createDesktopElevatedDeviceKeyStore,
+  createDesktopElevatedServicePins,
+} from "./features/remote-desktop/elevated-input/device-key-store.js";
+import { registerElevatedViewerIpc } from "./features/remote-desktop/elevated-input/viewer-ipc.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
 import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
@@ -1826,6 +1833,18 @@ async function bootstrap(): Promise<void> {
     nativeInputAllowed: !isMacStoreHost,
     virtualDisplaysAllowed: !isMacStoreHost,
   });
+  closeElevatedInput = registerElevatedInputIpc({ isTrustedRequest: isTrustedAppRequest });
+  // This computer as a viewer: the device key is created on first use, never returned.
+  const elevatedViewerDirectory = app.getPath("userData");
+  const closeElevatedViewer = registerElevatedViewerIpc({
+    isTrustedRequest: isTrustedAppRequest,
+    keys: createDesktopElevatedDeviceKeyStore({
+      directory: elevatedViewerDirectory,
+      storage: safeStorage,
+    }),
+    pins: createDesktopElevatedServicePins({ directory: elevatedViewerDirectory }),
+  });
+  app.once("will-quit", closeElevatedViewer);
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
   const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
   app.once("will-quit", () => workOnThisComputer.close());
@@ -2110,6 +2129,7 @@ let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(asyn
 });
 let closeProviderInstall: () => Promise<void> = async () => {};
 let closeStreamRelay: () => Promise<void> = async () => {};
+let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
 app.on("will-quit", () => {
@@ -2148,6 +2168,7 @@ const quitLifecycle = createQuitLifecycle({
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();
+        closeElevatedInput();
         await closePreviewRtc();
         await closeProviderInstall();
         await closeFileDownloads();

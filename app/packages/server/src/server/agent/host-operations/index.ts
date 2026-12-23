@@ -523,9 +523,6 @@ export function createHostResolver(input: {
                 isRemote: true,
               });
             }
-            await context.beforeRemotePromptSend?.(agentId).catch((error) => {
-              throw new HostOperationRejectedError(error);
-            });
             const receipt = await client
               .sendMessage(agentId, args.prompt as string, {
                 sessionMode: input.callerAgentId

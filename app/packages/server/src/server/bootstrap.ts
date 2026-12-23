@@ -853,6 +853,10 @@ export interface PaseoDaemonConfig {
   relayPublicEndpoint?: string;
   relayUseTls?: boolean;
   relayPublicUseTls?: boolean;
+  serviceProxy?: {
+    publicBaseUrl: string | null;
+    standaloneListen: string | null;
+  };
   deprecatedConfigWarnings?: string[];
   webUi?: {
     enabled: boolean;
@@ -1358,6 +1362,9 @@ async function assemblePaseoDaemon({
       },
     },
   });
+  // Declared before the broker: a headless browser host registers during startup and announces
+  // itself on a timer, which can run long before the server below is created.
+  let wsServer: VoiceAssistantWebSocketServer | null = null;
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     resolveParentAgentId: (agentId) =>
@@ -1592,7 +1599,6 @@ async function assemblePaseoDaemon({
   daemonConfigStore.onFieldChange("app.baseUrl", (value) => {
     appBaseUrl = typeof value === "string" ? value : "https://app.amblecode.com";
   });
-  let wsServer: VoiceAssistantWebSocketServer | null = null;
   let previewRtcSessions: PreviewRtcSessions | null = null;
   // The installer reads its own activation back in the same tick, so it gets the synchronous patch.
   const providerInstallation = new HostProviderInstallation({
@@ -2901,6 +2907,7 @@ async function assemblePaseoDaemon({
         sessionLogger: logger,
         terminalManager,
         scriptRuntimeStore,
+        serviceProxy,
         projectConfigStore,
         getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
         getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
@@ -3427,7 +3434,9 @@ async function assemblePaseoDaemon({
       chats: () => agentStorage.listActive(),
       workspaceProject: async (workspaceId) => {
         const workspace = await workspaceRegistry.get(workspaceId);
-        const project = workspace ? await projectRegistry.get(workspace.projectId) : null;
+        const project = workspace?.projectId
+          ? await projectRegistry.get(workspace.projectId)
+          : null;
         return project ? { projectId: project.projectId, projectName: project.displayName } : null;
       },
       shares: workspaceShare,
@@ -3608,6 +3617,7 @@ async function assemblePaseoDaemon({
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    ownerSharedPrompt,
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
@@ -3615,6 +3625,7 @@ async function assemblePaseoDaemon({
     config,
     logger,
     daemonConfigStore,
+    assertNewWork: () => assertCloudNewWork(),
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -3651,11 +3662,11 @@ async function assemblePaseoDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   // Recovery runs after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.
   // Only occurrences before recovery count as downtime. Later slots wait for plugin startup.
   await scheduleService.recover();
-
   ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   const contextHandoffAuthority = new ContextHandoffAuthority({
@@ -3729,7 +3740,8 @@ async function assemblePaseoDaemon({
   ): Promise<EngineeringWorkspaceAccess | null> => {
     const source = await codeIntelligence.resolveAccess(agentId);
     const agent = agentManager.getAgent(agentId);
-    if (!source || !agent?.workspaceId) return null;
+    if (!source?.projectId || !agent?.workspaceId) return null;
+    const { projectId } = source;
     const workspaceId = agent.workspaceId;
     const owner = JSON.stringify(agent.owner ?? null);
     const current = () => {
@@ -3748,9 +3760,9 @@ async function assemblePaseoDaemon({
       if (!current()) return false;
       try {
         const workspace = await workspaceRegistry.get(workspaceId);
-        const project = await projectRegistry.get(source.projectId);
+        const project = await projectRegistry.get(projectId);
         if (!workspace || !project || workspace.archivedAt || project.archivedAt) return false;
-        if (workspace.projectId !== source.projectId) return false;
+        if (workspace.projectId !== projectId) return false;
         return await source.authorize();
       } catch {
         return false;
@@ -3758,7 +3770,7 @@ async function assemblePaseoDaemon({
     };
     return {
       root: source.root,
-      projectId: source.projectId,
+      projectId,
       workspaceId,
       agentId,
       current,
@@ -4133,6 +4145,7 @@ async function assemblePaseoDaemon({
     terminalManager,
     workspaceRegistry,
     projectRegistry,
+    projectConfigStore,
     workspaceRuntimeStore,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
@@ -4259,7 +4272,7 @@ async function assemblePaseoDaemon({
     home: config.paseoHome,
     resolveWorkspace: async (id) => {
       const workspace = await workspaceRegistry?.get(id);
-      const project = workspace ? await projectRegistry.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await projectRegistry.get(workspace.projectId) : null;
       if (!workspace || workspace.archivedAt || !project || project.archivedAt) return null;
       return {
         projectId: project.projectId,
@@ -4898,7 +4911,7 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        // Authentication already required an owner credential for a URL without a caller id.
+        // Authentication already required the owner pipe or a credential for an unscoped URL.
         const owner =
           !boundAgentId &&
           !Object.hasOwn(req.query, "callerAgentId") &&

@@ -113,7 +113,7 @@ export function createWorkspaceScriptsService(deps: {
   // Capture the requesting source before async work; bind only its resolved target.
   captureInactivityRoute?(): (target: {
     workspaceId: string;
-    projectId: string;
+    projectId: string | null;
     scriptName: string;
   }) => import("../../../features/preview-lifecycle/app-idle/index.js").AppIdleActor;
 }): WorkspaceScriptsService {
@@ -162,6 +162,12 @@ export function createWorkspaceScriptsService(deps: {
     };
   }
 
+  async function findProject(
+    workspace: PersistedWorkspaceRecord,
+  ): Promise<PersistedProjectRecord | null> {
+    return workspace.projectId ? projectRegistry.get(workspace.projectId) : null;
+  }
+
   async function buildSnapshot(
     workspace: PersistedWorkspaceRecord,
     project?: PersistedProjectRecord | null,
@@ -184,7 +190,7 @@ export function createWorkspaceScriptsService(deps: {
       serviceProxyPublicBaseUrl,
       gitMetadata: resolveGitMetadata(
         workspace,
-        project === undefined ? await projectRegistry.get(workspace.projectId) : project,
+        project === undefined ? await findProject(workspace) : project,
       ),
       resolveHealth: resolveScriptHealth
         ? (scriptName) => resolveScriptHealth(workspace.workspaceId, scriptName)
@@ -274,7 +280,7 @@ export function createWorkspaceScriptsService(deps: {
   ): Promise<WorkspaceScriptPayload[]> {
     const available = requireAvailable();
     const workspace = await getWorkspace(workspaceId);
-    const project = await projectRegistry.get(workspace.projectId);
+    const project = await findProject(workspace);
     const scripts = await buildSnapshot(workspace, project);
     if (!verifyPreview) return scripts;
     return Promise.all(
@@ -314,6 +320,8 @@ export function createWorkspaceScriptsService(deps: {
     const globalServicePorts = await getGlobalServicePorts();
     const workspace = await getWorkspace(input.workspaceId);
     await assertAutomationAllowed(workspace.workspaceId);
+    const project = await findProject(workspace);
+    const gitMetadata = resolveGitMetadata(workspace, project);
     const result = await spawnWorkspaceScript({
       repoRoot: workspace.cwd,
       workspaceId: workspace.workspaceId,
@@ -408,6 +416,7 @@ export function createWorkspaceScriptsService(deps: {
   }): Promise<WorkspaceScriptPayload> {
     const available = requireAvailable();
     const workspace = await getWorkspace(input.workspaceId);
+    const project = await findProject(workspace);
     const runtime = available.runtimeStore.get(input);
     if (!runtime || runtime.lifecycle !== "running") {
       throw new Error(`Script '${input.scriptName}' is not running`);
@@ -438,7 +447,7 @@ export function createWorkspaceScriptsService(deps: {
     const available = requireAvailable();
     const workspace = await getWorkspace(input.workspaceId);
     await assertAutomationAllowed(workspace.workspaceId);
-    const project = await projectRegistry.get(workspace.projectId);
+    const project = await findProject(workspace);
     const runtime = available.runtimeStore.get(input);
     const snapshot = await buildSnapshot(workspace, project);
     if (

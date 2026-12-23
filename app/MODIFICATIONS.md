@@ -1094,6 +1094,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-settings/index.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`
+- `packages/app/src/push-notifications/index.web.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.ts`
 - `packages/app/src/review/comment-sheet.tsx`
@@ -2003,6 +2004,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-launch-config.test.ts`
 - `packages/server/src/server/agent/provider-launch-config.ts`
 - `packages/server/src/server/agent/provider-options.test.ts`
+- `packages/server/src/server/agent/provider-options.ts`
 - `packages/server/src/server/agent/provider-registry-wrap.test.ts`
 - `packages/server/src/server/agent/provider-registry.test.ts`
 - `packages/server/src/server/agent/provider-registry.ts`
@@ -2035,8 +2037,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/hooks.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.test.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.test.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
 - `packages/server/src/server/agent/providers/claude/models.test.ts`
+- `packages/server/src/server/agent/providers/claude/models.ts`
 - `packages/server/src/server/agent/providers/claude/options.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
@@ -2329,6 +2334,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/host-name.ts`
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
+- `packages/server/src/server/hub/execution-controller.test.ts`
+- `packages/server/src/server/hub/execution-controller.ts`
 - `packages/server/src/server/hub/execution-session.websocket.test.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
 - `packages/server/src/server/hub/relationship-controller.ts`

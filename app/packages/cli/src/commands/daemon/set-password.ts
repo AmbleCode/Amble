@@ -213,7 +213,10 @@ async function tryConnectLiveClient(
     // The owner pipe is not exempt from the current password, so send it there too.
     return {
       client,
-      connectedPassword: instance.listen ? resolveDaemonPassword(instance.listen) : undefined,
+      connectedPassword:
+        !instance.ownerEndpoint && instance.listen
+          ? resolveDaemonPassword(instance.listen)
+          : undefined,
     };
   }
   const client = await connectToDaemon({

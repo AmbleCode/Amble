@@ -183,6 +183,7 @@ export class WorkspaceAutoName {
             agentManager: this.agentManager,
             cwd: input.cwd,
             workspaceGitService: this.workspaceGitService,
+            projectConfigStore: this.projectConfigStore,
             providerSnapshotManager: this.providerSnapshotManager,
             daemonConfig: this.readDaemonConfig(),
             currentSelection: input.currentSelection ?? undefined,

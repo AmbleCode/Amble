@@ -15,8 +15,6 @@ export async function resolveSessionAdmission(input: {
   /** The file credential of this computer. */
   localCredential?: string | null;
   allowLocalCredential?: boolean;
-  /** Set for the owner pipe: a missing password admits nobody without a credential. */
-  requireCredential?: boolean;
   verifyPassword?: (candidate: string) => Promise<{ ok: boolean; throttled: boolean }>;
 }): Promise<AdmissionResolution> {
   const { credential, passwordHash, localCredential, allowLocalCredential, verifyPassword } = input;
@@ -44,9 +42,6 @@ export async function resolveSessionAdmission(input: {
     }
   }
   if (!passwordHash) {
-    if (input.requireCredential) {
-      return { rejection: credential ? "incorrect_password" : "password_required" };
-    }
     return {
       admission: {
         principalId: "owner",

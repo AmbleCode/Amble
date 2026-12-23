@@ -1952,7 +1952,6 @@ d29105b468339f51f1571e1b55df70b2088fb0b6ed1f53051244b8c779605002  app/packages/a
 e18f2d35fa5f86711917373863c89dfe7771ea5f7a32cfb3d387ec7c99578d0e  app/packages/app/src/provider-settings/internal/use-shown-models.tsx
 859480f514c1a4c92bbf4e55e393032490fa3b8456848dc12e39489d7571c0d7  app/packages/app/src/push-notifications/index.native.ts
 815ac2e7d6f326c8ff2aa0cc78fbf8fd49c4ae288cfbe6cace2ac2048d360ff5  app/packages/app/src/push-notifications/index.ts
-815ac2e7d6f326c8ff2aa0cc78fbf8fd49c4ae288cfbe6cace2ac2048d360ff5  app/packages/app/src/push-notifications/index.web.ts
 c569afdfe8212b33ac95339645c74d6614a948d53f008f290433f15dcda68213  app/packages/app/src/push-notifications/internal/expo-token.ts
 d634ed012a4b8f8abc53bd22da131b17c3d891dff076997f6f8e36707be3886a  app/packages/app/src/push-notifications/internal/types.ts
 1a0fdf357b1d148b6788a2868383fdecc74e6179e2d3e22bf3737fdd44e4ccef  app/packages/app/src/review/editor/index.test.ts
@@ -3920,7 +3919,6 @@ ed0078c9c8ecca3a37db38e1115f1f0fd4fc52ee96ba6ea491f09a9382344892  app/packages/s
 72e4e59577d6e5f4458386e6bd37100b04485785a0b66a5afe0ff7eb801b530f  app/packages/server/src/server/agent/provider-history-timestamps.ts
 e55f3c8efd7c1b1e3458e0dd0b313f357173927a6fdc1bcc198960fcee607b02  app/packages/server/src/server/agent/provider-installation/provider-update-operation.ts
 f0555c7e39ab296f23ed5fc49edde254baa591a5906af7d7070db005476ebfe3  app/packages/server/src/server/agent/provider-notices.ts
-a0d7dac2be86dbb6eb039b4243df04051328c59956a4976366dc4c8305db0fcd  app/packages/server/src/server/agent/provider-options.ts
 345e07a558880611e8f926e5cabbc51323c859d39048a7cf6879b1aa7225007c  app/packages/server/src/server/agent/provider-refresh-deadline.ts
 941a684de529b9e894cbfaa49ee4bc79758d393ad2665db1246493ec3c2fb386  app/packages/server/src/server/agent/provider-refresh-schedule.ts
 d879687c37770fa04f6433f1870f32b8c0670dfd37f02f0e1d607e56bb581915  app/packages/server/src/server/agent/provider-runtime.test.ts
@@ -3961,9 +3959,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 934756b2a77f89ee687fa6cabd57ca09020e2c8996312892160f102d8a54fa7c  app/packages/server/src/server/agent/providers/claude/feature-definitions.ts
 26745cc36078552c8afa8b6ada88174f5ba4ceb0a4aec52141240b14fa1ac0e5  app/packages/server/src/server/agent/providers/claude/import-descriptor-scheduler.ts
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
-beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
-f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
-c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
 1f9464e9940d0836e3deef790f5ef15eb76d18374a53624cd605e50abc750db4  app/packages/server/src/server/agent/providers/claude/partial-json.ts
 d0f0ccb36a9198e3c31a11819351ff50c2ffba77517abe81a72299f221e8ce9d  app/packages/server/src/server/agent/providers/claude/project-dir.test.ts
@@ -4341,8 +4336,6 @@ e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/s
 9cd3e02c2dc940b5ae016f8a081ceefe93fd88ee0edbc27c7e1bf7e4a956009b  app/packages/server/src/server/host-machine-kind.ts
 c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/server/src/server/hostnames.test.ts
 2c11d24f5d047b7b86f21c2f1e15482be97ad4c96f1cd3de3a37fe7c85479e2b  app/packages/server/src/server/hostnames.ts
-0736cdabcea532d9e58a6753f922ec40cd29f3afa3e2c8eae6d654bc431248a0  app/packages/server/src/server/hub/execution-controller.test.ts
-3a44a39a253187fec507201d63debdf49f1f8e4194884f12e9a165cf063cb3cb  app/packages/server/src/server/hub/execution-controller.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 19a00dddbd3079bf11d9af31afa83a01020f18c69b16c50ec07e4470c70c1cda  app/packages/server/src/server/hub/provider-policy.real.e2e.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts

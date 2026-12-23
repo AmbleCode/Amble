@@ -4,6 +4,7 @@ import {
   isAgentMcpRequestAuthorized,
   isLocalSocketRequest,
 } from "../../../server/auth.js";
+import { isOwnerSocket } from "../../../server/owner-ipc.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
 
@@ -47,11 +48,11 @@ export function resolveMcpCaller(raw: Request["query"][string]): string | undefi
 /**
  * Authenticates the native agent MCP endpoint before the shared JSON parser reads a body: a wrong
  * credential is 401 whatever the body is, and an unauthenticated body is never parsed. This route
- * is exempt from the daemon-password middleware, so this is its only credential check. A
- * caller-scoped URL accepts only the capability derived for that exact, existing agent.
+ * is exempt from the daemon-password middleware, so this is its only credential check. Except
+ * over the owner pipe, a caller-scoped URL accepts only a capability for that existing agent.
  */
 export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHandler {
-  /** A per-agent token binds its caller. No transport, the owner pipe included, is an identity. */
+  /** A per-agent token binds its caller, on every transport. */
   const authorizeByIdentity = (req: Request, res: Response): boolean | null => {
     const header = req.header("authorization");
     if (!header) return null;
@@ -75,6 +76,8 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
   const authorize = async (req: Request, res: Response): Promise<boolean> => {
     const identified = authorizeByIdentity(req, res);
     if (identified !== null) return identified;
+    // The owner pipe with no Authorization header is the owner, whatever caller it names.
+    if (!req.header("authorization") && isOwnerSocket(req.socket)) return true;
     const password = deps.getPasswordHash();
     const release = password ? deps.budget.acquireAuthentication(req, res) : () => {};
     if (!release) return false;

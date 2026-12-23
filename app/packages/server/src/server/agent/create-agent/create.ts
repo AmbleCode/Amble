@@ -360,12 +360,14 @@ export async function createAgentCommand(
   let liveSnapshot = snapshot;
   let initialPromptStarted = false;
   let initialPromptError: unknown | null = null;
-  const shouldSubscribe = input.kind === "mcp" && input.subscribe && Boolean(input.callerAgentId);
-  if (shouldSubscribe && input.callerAgentId) {
+  // Read once: `input` is reassigned above, so a separate flag would not narrow it.
+  const subscriberAgentId =
+    input.kind === "mcp" && input.subscribe ? input.callerAgentId : undefined;
+  if (subscriberAgentId) {
     await requireAgentSubscriptions(dependencies).subscribe({
-      subscriberAgentId: input.callerAgentId,
+      subscriberAgentId,
       targetAgentId: snapshot.id,
-      boundToParent: !(input.detached ?? false),
+      boundToParent: !(input.kind === "mcp" && input.detached),
       initiallyActive: resolved.prompt !== undefined,
       awaitingInitialRun: resolved.prompt !== undefined,
     });
@@ -374,9 +376,9 @@ export async function createAgentCommand(
   if (resolved.prompt !== undefined) {
     const sendResult = await sendInitialPrompt(dependencies, resolved, snapshot).catch(
       async (error) => {
-        if (shouldSubscribe && input.callerAgentId) {
+        if (subscriberAgentId) {
           await dependencies.agentSubscriptions?.unsubscribe({
-            subscriberAgentId: input.callerAgentId,
+            subscriberAgentId,
             targetAgentId: snapshot.id,
           });
         }

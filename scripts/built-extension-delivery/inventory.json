@@ -420,6 +420,7 @@
     }
   ],
   "authorRecipes": [
+    "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
     "app/plugin-examples/agent-tools",
     "app/plugin-examples/buttons",
@@ -444,6 +445,8 @@
     "app/plugin-examples/provider-acp-transformer",
     "app/plugin-examples/provider-direct",
     "app/plugin-examples/settings",
+    "app/plugin-examples/shortcuts",
+    "app/plugin-examples/sidebar-footer-icons",
     "app/plugin-examples/sidebar-views",
     "app/plugin-examples/timeline-items",
     "app/plugin-examples/translations",

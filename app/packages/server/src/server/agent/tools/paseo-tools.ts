@@ -553,7 +553,7 @@ export interface PaseoToolHostDependencies {
   emitWorkspaceUpdatesForWorkspaceIds?: ArchiveDependencies["emitWorkspaceUpdatesForWorkspaceIds"];
   workspaceRegistry?: Pick<
     WorkspaceRegistry,
-    "get" | "listActive" | "hasSkippedRecords" | "upsert" | "update"
+    "get" | "listActive" | "listAll" | "hasSkippedRecords" | "upsert" | "update"
   >;
   projectRegistry?: Pick<ProjectRegistry, "get" | "list">;
   workspaceRuntimeStore?: WorkspaceRuntimeStore;

@@ -1,4 +1,12 @@
 import {
+  parseGamepadHostMessage,
+  type GamepadHostMessage,
+} from "@getpaseo/protocol/desktop-gamepad-channel";
+import {
+  parseElevatedHostMessage,
+  type ElevatedHostMessage,
+} from "@getpaseo/protocol/desktop-elevated-channel";
+import {
   DIRECT_INPUT_CHANNEL,
   parseInputProtectedNotice,
   type StreamIceServer,
@@ -112,6 +120,19 @@ export interface RemotePeer {
   sendInput?(data: string): boolean;
   /** Reports the host's protected window notice from that channel. */
   setInputProtectedHandler?(handler: (value: boolean) => void): void;
+  /**
+   * COMPAT(elevatedChannel): elevated-input messages on that same channel. A
+   * peer without them (a phone page today) leaves these out and the viewer keeps
+   * ordinary input.
+   */
+  sendElevated?(text: string): boolean;
+  setElevatedHandler?(handler: (message: ElevatedHostMessage) => void): void;
+  /**
+   * COMPAT(gamepadChannel): gamepad messages on that same channel. A peer
+   * without them leaves these out and the viewer never offers gamepads.
+   */
+  sendGamepad?(text: string): boolean;
+  setGamepadHandler?(handler: (message: GamepadHostMessage) => void): void;
   /**
    * Sanitized consumer reads only aggregate inbound media counters. A peer
    * implementation returns the same bounded shape the browser peer produces,
@@ -440,17 +461,47 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
   let beforePicture = 0;
   let inputChannel: RTCDataChannel | null = null;
   let onInputProtected: ((value: boolean) => void) | null = null;
+  let onElevated: ((message: ElevatedHostMessage) => void) | null = null;
+  let onGamepad: ((message: GamepadHostMessage) => void) | null = null;
   peer.ondatachannel = (event) => {
     if (event.channel.label !== DIRECT_INPUT_CHANNEL) return;
     inputChannel = event.channel;
     inputChannel.addEventListener("message", (message) => {
       const value = parseInputProtectedNotice(message.data);
       if (value !== null) onInputProtected?.(value);
+      const elevated = parseElevatedHostMessage(message.data);
+      if (elevated) onElevated?.(elevated);
+      const gamepad = parseGamepadHostMessage(message.data);
+      if (gamepad) onGamepad?.(gamepad);
     });
   };
   return {
     setInputProtectedHandler: (handler) => {
       onInputProtected = handler;
+    },
+    setElevatedHandler: (handler) => {
+      onElevated = handler;
+    },
+    setGamepadHandler: (handler) => {
+      onGamepad = handler;
+    },
+    sendGamepad: (data) => {
+      if (inputChannel?.readyState !== "open") return false;
+      try {
+        inputChannel.send(data);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    sendElevated: (data) => {
+      if (inputChannel?.readyState !== "open") return false;
+      try {
+        inputChannel.send(data);
+        return true;
+      } catch {
+        return false;
+      }
     },
     sendInput: (data) => {
       if (inputChannel?.readyState !== "open") return false;

@@ -11,7 +11,6 @@ import {
   waitForDaemonReady,
   resolvePaseoHome,
   type DaemonInstance,
-  readLocalCredential,
   readLocalCredentialForTarget,
 } from "@getpaseo/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
@@ -159,19 +158,12 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
       ? await waitForDaemonReady(home, { timeoutMs: timeout, instance: options.instance })
       : { listen: options.target.host, ownerEndpoint: undefined };
   const host = target.ownerEndpoint ?? target.listen;
-  // The owner pipe asks for this computer's local credential and never gets PASEO_PASSWORD.
-  // Read it from the selected home: a legacy supervisor's lock does not list the pipe.
-  const readCredential = () =>
-    target.ownerEndpoint ? readLocalCredential(home) : readLocalCredentialForTarget(home, host);
-  let credential: ReturnType<typeof resolveDaemonCredential>;
-  if (target.ownerEndpoint) {
-    const token = readCredential();
-    credential = token ? { kind: "localCredential", token } : null;
-  } else {
-    credential = resolveDaemonCredential(host, home, {
-      preferLocalCredential: options.preferLocalCredential,
-    });
-  }
+  // The owner pipe takes no credential and never gets PASEO_PASSWORD.
+  const credential = target.ownerEndpoint
+    ? null
+    : resolveDaemonCredential(host, home, {
+        preferLocalCredential: options.preferLocalCredential,
+      });
   const client = await createLeanRpcHostClient(host, {
     clientId: await getOrCreateCliClientId(home),
     clientType: "cli",
@@ -183,7 +175,7 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
     },
     ...(credential?.kind === "password" ? { password: credential.password } : {}),
     ...(credential?.kind === "localCredential"
-      ? { localCredential: () => readCredential() ?? undefined }
+      ? { localCredential: () => readLocalCredentialForTarget(home, host) ?? undefined }
       : {}),
     connectTimeoutMs: timeout,
     reconnect: { enabled: false },
