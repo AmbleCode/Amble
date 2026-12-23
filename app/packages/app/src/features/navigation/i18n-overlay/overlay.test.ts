@@ -171,6 +171,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // The retry row's closing wording names its attempts and the time waited.
+  "failedReply.retry.reconnectedAfter",
+  "failedReply.retry.gaveUp",
+  "failedReply.retry.stoppedAfter",
   "voicePreview",
   "appBadge",
   "desktopBackground",
