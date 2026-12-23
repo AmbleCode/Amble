@@ -133,6 +133,7 @@ function renderComposer() {
       canConfirm: () => client.isConnected,
       onTranscript: (text) => {
         applyDictationTranscript(text, {
+          isSubmitDisabled: false,
           value: draft,
           defaultSendBehavior: "interrupt",
           isAgentRunning: false,

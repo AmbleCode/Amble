@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 import type { ModeChangeActor } from "../../features/agent-session/agent-mode-guard/index.js";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import { withoutHostOnlyLabels } from "./reserved-agent-labels.js";
 
 import {
@@ -36,6 +36,11 @@ export interface LifecycleAgentManager {
     actor: ModeChangeActor,
     options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null>;
+  setAgentGoalObjective?(
+    agentId: string,
+    input: AgentGoalEdit,
+    assertCanChange: () => Promise<void>,
+  ): Promise<void>;
   setAgentGoalMode?(
     agentId: string,
     input: AgentGoalModeChange,
@@ -147,9 +152,26 @@ export async function updateAgentCommand(
     name?: string;
     labels?: Record<string, string>;
     goalModeChange?: AgentGoalModeChange;
+    goalEdit?: AgentGoalEdit;
     assertCanChangeGoalMode?: () => Promise<void>;
   },
 ): Promise<UpdateAgentResult> {
+  if (input.goalEdit) {
+    if (
+      input.name !== undefined ||
+      input.labels !== undefined ||
+      input.goalModeChange ||
+      !input.assertCanChangeGoalMode ||
+      !dependencies.agentManager.setAgentGoalObjective
+    )
+      return { accepted: false, error: "AGENT_GOAL_EDIT_UNSUPPORTED" };
+    await dependencies.agentManager.setAgentGoalObjective(
+      input.agentId,
+      input.goalEdit,
+      input.assertCanChangeGoalMode,
+    );
+    return { accepted: true, error: null };
+  }
   if (input.goalModeChange) {
     if (
       input.name !== undefined ||

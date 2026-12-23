@@ -9,7 +9,8 @@ import { getDesktopHost } from "@/desktop/host";
 import { useScreenshotAction } from "./use-screenshot-action";
 
 export function ScreenshotButton({ compact }: { compact: boolean }) {
-  const { serverId, workspaceId, target } = usePaneContext();
+  const { workspace, target } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const browserId = target.kind === "browser" ? target.browserId : "";
   const snapshot = useCallback(
     async () => (await getDesktopHost()?.browser?.captureElement?.(browserId)) ?? null,

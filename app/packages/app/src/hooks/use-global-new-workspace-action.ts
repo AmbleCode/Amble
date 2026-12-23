@@ -29,7 +29,7 @@ export function useGlobalNewWorkspaceAction() {
     } else {
       router.navigate(route as never);
     }
-    return true;
+    return undefined;
   }, [hosts.length, route, serverId, workspaceId]);
 
   useActionHandler("paseo/workspace.new", handle, { enabled: hosts.length > 0 });

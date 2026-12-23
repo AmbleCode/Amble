@@ -595,7 +595,7 @@ const FOOTER_BUILTIN_ROWS: Record<BuiltinSidebarItemId<"footer">, typeof UsageSi
  * Archived is in the Projects header; Computers, Usage, Settings and Help live in the Quick Access
  * Bar and account menu.
  */
-function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
+export function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   const { arrangement } = useSidebarArrangement("wide");
   const footerItems = shownSidebarItems(arrangement.footer);
   const icons = footerItems.filter(

@@ -4,6 +4,12 @@ import {
   currentFloorPolicy,
   isFlooredBash,
 } from "../../../../features/safety/dangerous-commands/index.js";
+import {
+  createEffectFencePreToolUseHook,
+  currentEffectFences,
+} from "../../restart-recovery/index.js";
+import { createToolRulesPreToolUseHook } from "../../../../features/safety/tool-approval-rules/index.js";
+import { resolveAmbleHome } from "../../../amble-home.js";
 import { setImmediate } from "node:timers/promises";
 import {
   ClaudeRewindCoverage,
@@ -49,6 +55,7 @@ import {
   type HookCallback,
   type McpSdkServerConfigWithInstance,
   type McpServerConfig as ClaudeSdkMcpServerConfig,
+  type ModelInfo,
   type PermissionMode,
   type PermissionResult,
   type PermissionUpdate,
@@ -79,6 +86,7 @@ import {
   getClaudeContextWindowMaxTokens,
   getClaudeModelsWithSettings,
   normalizeClaudeRuntimeModelId,
+  resolveObservedClaudeModelId,
   resolveConfiguredClaudeModel,
 } from "./models.js";
 import {
@@ -2126,21 +2134,16 @@ export class ClaudeAgentClient implements AgentClient {
     }
     this.version = Promise.resolve(claudeCodeVersion);
     const env = this.buildProviderEnv();
-    let discoveredModelIds = new Set<string>();
+    let advertisedModels: ModelInfo[] = [];
     let incomplete = false;
     try {
-      const advertisedModels = await runProviderRefreshActivity(context, "models", () =>
+      advertisedModels = await runProviderRefreshActivity(context, "models", () =>
         this.discoverModels({
           resolveBinary: this.resolveBinary,
           runtimeSettings: this.runtimeSettings,
           env,
           signal: context?.signal,
         }),
-      );
-      discoveredModelIds = new Set(
-        advertisedModels
-          .map((model) => normalizeClaudeRuntimeModelId(model.resolvedModel ?? model.value))
-          .filter((id): id is string => id !== null),
       );
     } catch (error) {
       context?.signal.throwIfAborted();
@@ -2155,7 +2158,7 @@ export class ClaudeAgentClient implements AgentClient {
         this.logger,
         claudeConfigDir(env),
         claudeCodeVersion,
-        discoveredModelIds,
+        advertisedModels,
       ),
     );
     return {
@@ -7228,7 +7231,7 @@ class ClaudeAgentSession implements AgentSession {
       if (normalizedRuntimeModel) {
         this.lastOptionsModel = normalizedRuntimeModel;
       } else if (!this.lastOptionsModel) {
-        this.lastOptionsModel = this.config.model ?? null;
+        this.lastOptionsModel = this.config.model ?? resolveObservedClaudeModelId(message.model);
       }
       this.lastRuntimeModel = message.model;
       this.cachedRuntimeInfo = null;
@@ -7480,6 +7483,9 @@ class ClaudeAgentSession implements AgentSession {
   private buildSubagentEffortHooks(): NonNullable<ClaudeOptions["hooks"]> {
     const idleRuntimeState = this.idleRuntimeState;
     const floorHook = createFloorPreToolUseHook(currentFloorPolicy);
+    // A call a restart cut off may already have run: an identical repeat goes to the person.
+    const fenceHook = createEffectFencePreToolUseHook(() => this.agentId, currentEffectFences);
+    const toolRulesHook = createToolRulesPreToolUseHook(resolveAmbleHome);
     const observe = async (input: unknown): Promise<Record<string, never>> => {
       await this.fileCoverage().observe(input);
       idleRuntimeState.observeHook(input);
@@ -7498,7 +7504,12 @@ class ClaudeAgentSession implements AgentSession {
     // SubagentStart carries no effort (documented as absent for lifecycle hooks), so the value
     // lands on the child's first tool use. SubagentStop covers a child that used no tools.
     return {
-      PreToolUse: [{ hooks: [observe] }, { matcher: "Bash", hooks: [floorHook] }],
+      PreToolUse: [
+        { hooks: [observe] },
+        { matcher: "Bash", hooks: [floorHook] },
+        { hooks: [fenceHook] },
+        { hooks: [toolRulesHook] },
+      ],
       PostToolUse: [{ hooks: [observe] }],
       PostToolUseFailure: [{ hooks: [observe] }],
       Stop: [{ hooks: [observe] }],

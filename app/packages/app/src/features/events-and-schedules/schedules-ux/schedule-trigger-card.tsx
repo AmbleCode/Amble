@@ -197,8 +197,9 @@ function LiveScheduleBody({
         agentsByKey: EMPTY_AGENTS,
         projectNameByCwd: EMPTY_PROJECTS,
         agentDataLoaded: false,
+        t,
       }).state,
-    [schedule, serverId],
+    [schedule, serverId, t],
   );
   const noun = scheduleProductName(schedule).toLowerCase();
   const nextRun = state === "active" ? formatAbsoluteNextRun(schedule.nextRunAt) : null;

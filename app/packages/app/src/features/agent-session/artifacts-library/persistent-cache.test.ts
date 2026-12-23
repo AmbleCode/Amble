@@ -116,7 +116,11 @@ describe("persistent artifact catalog", () => {
       const history = historyPage();
       if (reason === "missing") history.entries = [];
       if (reason === "workspace") history.entries[0].agent.cwd = "/another-worktree";
-      if (reason === "project") history.entries[0].project.projectKey = "another-project";
+      if (reason === "project") {
+        const { project } = history.entries[0];
+        if (!project) throw new Error("Expected a project placement");
+        project.projectKey = "another-project";
+      }
       client.fetchAgentHistory.mockResolvedValue(history);
       if (reason === "denied") client.fetchAgentHistory.mockRejectedValue(new Error("Denied"));
       client.fetchAgentTimeline.mockResolvedValue({ ...timelinePage(), entries: [] });

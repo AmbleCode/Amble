@@ -101,7 +101,8 @@ export function asPushNotifications(
 }
 
 export function asScheduleService(): SessionOptions["scheduleService"] {
-  return createStub<SessionOptions["scheduleService"]>({});
+  // Every message a person sends is noted for the away break, so this one is always called.
+  return createStub<SessionOptions["scheduleService"]>({ notePersonAction: () => {} });
 }
 
 export function asCheckoutDiffManager(stub: {

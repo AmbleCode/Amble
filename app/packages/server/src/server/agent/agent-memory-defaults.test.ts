@@ -258,3 +258,31 @@ test("a Bot keeps its own memory prompt, tools, and storage when defaults are us
   ]);
   expect((await f.hostMemory.state()).stores[0].entries).toEqual([]);
 });
+
+test("every Bot chat of the owner gets the shared facts, however it was started", async () => {
+  const f = setup();
+  f.manager.setOwnerBotPrompt(async () => "Shared: likes metric.");
+  const prompt = () => f.client.launches.at(-1)!.config.pluginAppendSystemPrompt?.join("\n") ?? "";
+  const create = (labels?: Record<string, string>, agentId?: string) =>
+    f.manager.createAgent({ provider: "codex", cwd: f.workdir }, agentId, { labels });
+
+  await create();
+  expect(prompt()).not.toContain("Shared:");
+
+  // Created by an agent: the chat carries the Bot label.
+  const descriptor = {
+    version: 1,
+    dotId: "scout",
+    name: "S",
+    instructions: "Watch.",
+    createdAt: 1,
+  };
+  await create({ [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) });
+  expect(prompt()).toContain("Shared: likes metric.");
+
+  // Started in the app: only announced before creation.
+  const agentId = randomUUID();
+  f.manager.noteBotChat(agentId, "scout");
+  await create(undefined, agentId);
+  expect(prompt()).toContain("Shared: likes metric.");
+});

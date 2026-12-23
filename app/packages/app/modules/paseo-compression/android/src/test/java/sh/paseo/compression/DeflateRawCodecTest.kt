@@ -10,7 +10,7 @@ import org.junit.Test
 class DeflateRawCodecTest {
   @Test
   fun roundTripsUtf8AndBinaryPayloads() {
-    val text = "Paseo cross-runtime deflate-raw vector 🌍 ".repeat(50)
+    val text = "Amble cross-runtime deflate-raw vector 🌍 ".repeat(50)
     val raw = text.toByteArray(Charsets.UTF_8)
     val compressed = DeflateRawCodec.deflate(raw)
     assertTrue("Expected significant compression", compressed.size < raw.size / 4)
@@ -21,7 +21,7 @@ class DeflateRawCodecTest {
 
   @Test
   fun decodesNodeZlibDeflateRawVector() {
-    val expected = "Paseo cross-runtime deflate-raw vector 🌍 ".repeat(50).toByteArray(Charsets.UTF_8)
+    val expected = "Amble cross-runtime deflate-raw vector 🌍 ".repeat(50).toByteArray(Charsets.UTF_8)
     val nodeCompressed = Base64.getDecoder().decode(
       "C0gsTs1XSC7KLy7WLSrNK8nMTVVISU3LSSxJ1S1KLFcoS00uyS9S+DC/p1chYFTtqNpRtaNqR9WOqh1VO6qWhmoB",
     )

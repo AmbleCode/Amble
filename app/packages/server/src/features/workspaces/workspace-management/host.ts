@@ -80,7 +80,12 @@ export function createWorkspaceManagementHost(options: {
     environment: async () => recipeProcessEnvironment(options.environment ?? process.env),
   });
   const workspaces = {
-    get: (id: string) => options.workspaces.get(id),
+    // Boards, card activity and relationships are organised by project.
+    get: async (id: string) => {
+      const workspace = await options.workspaces.get(id);
+      const projectId = workspace?.projectId;
+      return workspace && projectId ? { ...workspace, projectId } : null;
+    },
     listProject: async (projectId: string) =>
       (await options.workspaces.listAll()).filter(
         (workspace): workspace is typeof workspace & { projectId: string } =>

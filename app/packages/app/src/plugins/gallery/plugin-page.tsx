@@ -30,6 +30,7 @@ import {
   useIsCompactFormFactor,
 } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
+import { VSCODIUM_PLUGIN_ID, VscodiumRemove } from "@/features/plugin-inventory/extensions";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { pluginExecutionApprovals, usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName, pluginListQueryKey } from "@/plugins/plugin-list";
@@ -626,6 +627,7 @@ function UnlistedPluginView({
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
+      {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>
@@ -763,6 +765,7 @@ function ListedPluginLayout({
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
+      {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>
@@ -1119,6 +1122,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   controls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdate: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdateLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   installRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   tabBar: {
     flexGrow: 0,

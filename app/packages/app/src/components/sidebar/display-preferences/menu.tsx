@@ -11,6 +11,12 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { bySizing, TOUCH_TARGET, type SizingValue } from "@/components/ui/control-geometry";
+import {
+  iconButtonChromeHitSlop,
+  useIconButtonChromeGlyphSize,
+  useIconButtonChromeStyle,
+} from "@/components/ui/icon-button-chrome";
+import { foregroundIconColorMapping } from "@/components/ui/icon-color";
 import Captions from "lucide-react-native/icons/captions";
 import Circle from "lucide-react-native/icons/circle";
 import CircleCheck from "lucide-react-native/icons/circle-check";

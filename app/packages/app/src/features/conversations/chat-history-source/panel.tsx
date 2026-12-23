@@ -175,7 +175,8 @@ function ChatHistorySnapshotView({ text, notice }: { text: string | null; notice
 }
 
 function ChatHistoryPanelContent({ target }: { target: ChatHistoryTabTarget }) {
-  const { serverId, workspaceId, openFileInWorkspace, openTab } = usePaneContext();
+  const { workspace: paneWorkspace, openFileInWorkspace, openTab } = usePaneContext();
+  const { serverId, workspaceId } = paneWorkspace;
   const isActive = useRetainedPanelActive();
   const sourceAgentId = target.source?.agentId ?? null;
   const boundaryCursor = target.source?.boundaryCursor ?? null;

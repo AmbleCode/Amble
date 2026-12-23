@@ -182,7 +182,7 @@ vi.mock("@/panels/agent-panel", async () => {
       const closeTab = useCallback(() => pane.closeCurrentTab(), [pane]);
       return (
         <div data-composer-purpose={useComposerPurpose()}>
-          <span>{`${pane.serverId}/${pane.workspaceId}/${pane.target.kind}/${pane.host}`}</span>
+          <span>{`${pane.workspace.serverId}/${pane.workspace.workspaceId}/${pane.target.kind}/${pane.host}`}</span>
           <span>
             {focus.isInteractive && active ? "Conversation active" : "Conversation hidden"}
           </span>

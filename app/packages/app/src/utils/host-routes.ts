@@ -578,7 +578,6 @@ export const HOST_SECTION_SLUGS = [
   "remote-desktop",
   "devices",
   "simulators",
-  "mcp-server",
   "daemon",
 ] as const;
 

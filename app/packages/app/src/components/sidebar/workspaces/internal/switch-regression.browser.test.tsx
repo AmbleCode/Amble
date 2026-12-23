@@ -430,6 +430,39 @@ const SIX_CELL_FIXTURES = {
       ],
     },
   },
+  label: {
+    pinned: {
+      label: "label / pinned",
+      targetServerId: SERVER_A,
+      targetWorkspaceId: "ws-2",
+      pinnedKeys: [`${SERVER_A}:ws-2`],
+      hosts: [
+        {
+          serverId: SERVER_A,
+          label: "Host A",
+          workspaces: [
+            makeWorkspace({ id: "ws-1", name: "Performance" }),
+            makeWorkspace({ id: "ws-2", name: "Product", pinnedAt: "2026-12-10T01:00:00.000Z" }),
+          ],
+        },
+      ],
+    },
+    regular: {
+      label: "label / regular",
+      targetServerId: SERVER_A,
+      targetWorkspaceId: "ws-2",
+      hosts: [
+        {
+          serverId: SERVER_A,
+          label: "Host A",
+          workspaces: [
+            makeWorkspace({ id: "ws-1", name: "Performance" }),
+            makeWorkspace({ id: "ws-2", name: "Product" }),
+          ],
+        },
+      ],
+    },
+  },
   none: {
     pinned: {
       label: "none / pinned",

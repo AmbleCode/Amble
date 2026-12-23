@@ -29,6 +29,7 @@ import {
   assertArchiveEffect,
   restorableAgentIds,
 } from "../features/workspaces/workspace-management/index.js";
+import { notifyWorktreeChanged } from "./worktree-retention/trigger.js";
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
@@ -147,10 +148,13 @@ export async function archiveByScope(
 ): Promise<ArchiveResult> {
   // These callers have no warning dialog: a dirty worktree is refused (DirtyWorktreeArchiveError)
   // rather than reported as a warning. The other checks still apply.
-  return createWorkspaceArchive(dependencies).archive({
+  const result = await createWorkspaceArchive(dependencies).archive({
     ...request,
     refuseUncommittedChanges: true,
   });
+  // ADR-0448: a single best-effort call; it never throws and never fails the archive.
+  notifyWorktreeChanged("archived");
+  return result;
 }
 
 export type ArchiveWorkspaceContentsDependencies = Pick<

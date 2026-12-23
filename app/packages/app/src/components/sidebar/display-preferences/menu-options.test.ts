@@ -10,7 +10,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
-import { buildWorkspaceStructureProjects } from "@/projects/workspace-structure";
+import { buildWorkspaceStructure } from "@/projects/workspace-structure";
 import { composeWorkspaceStructure } from "@/stores/session-store-hooks/selectors";
 import { computeSidebarOrderUpdates } from "@/hooks/sidebar-workspaces-view-model";
 import { hasVisibleOrderChanged, mergeWithRemainder } from "@/utils/sidebar-reorder";
@@ -81,10 +81,10 @@ function keysFor(
   sort: "manual" | "created" | "lastPrompt" | undefined,
   workspaces: WorkspaceDescriptor[],
 ) {
-  return buildWorkspaceStructureProjects({
+  return buildWorkspaceStructure({
     sessions: [{ serverId: "h", projects: [project], workspaces }],
     workspaceSort: sort,
-  })[0].workspaceKeys;
+  }).projects[0].workspaceKeys;
 }
 
 // a: oldest, prompted most recently. b: middle, never prompted. c: newest, prompted long ago.
@@ -115,12 +115,12 @@ describe("Sort menu: each choice orders rows differently", () => {
   it("Manual starts from newest first, then the saved order takes over", () => {
     const base = keysFor("manual", [A, B, C]);
     expect(base).toEqual(["h:c", "h:b", "h:a"]);
-    const projects = buildWorkspaceStructureProjects({
+    const { projects } = buildWorkspaceStructure({
       sessions: [{ serverId: "h", projects: [project], workspaces: [A, B, C] }],
       workspaceSort: "manual",
     });
     const composed = composeWorkspaceStructure({
-      projects,
+      structure: { projects, unownedWorkspaceKeys: [] },
       projectOrder: [projects[0].viewKey],
       workspaceOrderByProject: { [projects[0].viewKey]: ["h:a", "h:c", "h:b"] },
     });
@@ -128,12 +128,12 @@ describe("Sort menu: each choice orders rows differently", () => {
   });
 
   it("without Manual the saved drag order is ignored", () => {
-    const projects = buildWorkspaceStructureProjects({
+    const { projects } = buildWorkspaceStructure({
       sessions: [{ serverId: "h", projects: [project], workspaces: [A, B, C] }],
       workspaceSort: "created",
     });
     const composed = composeWorkspaceStructure({
-      projects,
+      structure: { projects, unownedWorkspaceKeys: [] },
       projectOrder: [projects[0].viewKey],
     });
     expect(composed.projects[0].workspaceKeys).toEqual(["h:c", "h:b", "h:a"]);

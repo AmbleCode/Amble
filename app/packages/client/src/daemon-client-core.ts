@@ -142,6 +142,8 @@ import type {
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
   PaseoWorktreeListResponse,
+  ManagedWorktreeEntry,
+  ListManagedWorktreesResponse,
   PaseoWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
@@ -274,7 +276,7 @@ import type {
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 // Kept out of the static graph: the CLI's thin commands and the lean host client must start
 // without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
@@ -1392,6 +1394,7 @@ export interface UpdateScheduleOptions {
   maxRuns?: number | null;
   expiresAt?: string | null;
   requestId?: string;
+  checkInAnswered?: boolean;
 }
 export interface RenameBranchInput {
   cwd: string;
@@ -4683,16 +4686,22 @@ export class DaemonClientCore extends AmbleClientHost {
       name?: string;
       labels?: Record<string, string>;
       goalModeChange?: AgentGoalModeChange;
+      goalEdit?: AgentGoalEdit;
     },
   ): Promise<void> {
-    if (updates.goalModeChange && (updates.name !== undefined || updates.labels !== undefined))
+    if (
+      (updates.goalModeChange || updates.goalEdit) &&
+      (updates.name !== undefined || updates.labels !== undefined)
+    )
       throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
+    if (updates.goalModeChange && updates.goalEdit) throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "update_agent_request",
       agentId,
       ...(updates.name !== undefined ? { name: updates.name } : {}),
       ...(updates.goalModeChange ? { goalModeChange: updates.goalModeChange } : {}),
+      ...(updates.goalEdit ? { goalEdit: updates.goalEdit } : {}),
       ...(updates.labels && Object.keys(updates.labels).length > 0
         ? { labels: updates.labels }
         : {}),
@@ -6965,6 +6974,20 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** Worktrees Amble manages on this host, for Settings. Remove one with archivePaseoWorktree with onlyIfRemovable. */
+  async listManagedWorktrees(requestId?: string): Promise<{ worktrees: ManagedWorktreeEntry[] }> {
+    const payload: ListManagedWorktreesResponse["payload"] =
+      await this.sendCorrelatedSessionRequest({
+        requestId,
+        message: { type: "list_managed_worktrees_request" },
+        responseType: "list_managed_worktrees_response",
+      });
+    if (payload.error) {
+      throw new Error(payload.error);
+    }
+    return { worktrees: payload.worktrees };
+  }
+
   async archivePaseoWorktree(
     input: {
       worktreePath?: string;
@@ -6975,6 +6998,7 @@ export class DaemonClientCore extends AmbleClientHost {
       confirmDiscardUncommittedChanges?: true;
       uncommittedChangesFingerprint?: string;
       force?: boolean;
+      onlyIfRemovable?: boolean;
     },
     requestId?: string,
   ): Promise<PaseoWorktreeArchivePayload> {
@@ -6994,6 +7018,7 @@ export class DaemonClientCore extends AmbleClientHost {
           ? { uncommittedChangesFingerprint: input.uncommittedChangesFingerprint }
           : {}),
         ...(input.force ? { force: true } : {}),
+        ...(input.onlyIfRemovable ? { onlyIfRemovable: true } : {}),
       },
       responseType: "paseo_worktree_archive_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,
@@ -9298,6 +9323,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(options.briefLeftOut !== undefined ? { briefLeftOut: options.briefLeftOut } : {}),
         ...(options.maxRuns !== undefined ? { maxRuns: options.maxRuns } : {}),
         ...(options.expiresAt !== undefined ? { expiresAt: options.expiresAt } : {}),
+        ...(options.checkInAnswered ? { checkInAnswered: true } : {}),
       },
       responseType: "schedule/update/response",
     });

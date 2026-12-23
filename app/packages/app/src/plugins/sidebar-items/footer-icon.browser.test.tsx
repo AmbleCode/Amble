@@ -9,7 +9,7 @@ import { Dimensions, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { SidebarFooter } from "@/components/left-sidebar";
+import { DesktopSidebarFooter } from "@/components/left-sidebar";
 import { PhoneFloatingControls } from "@/components/sidebar/phone/internal/floating-controls";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -43,16 +43,6 @@ const WIDE_INTENT: ShellIntent = {
   touchPrimaryPointer: false,
 };
 
-const FOOTER_LABELS = {
-  addProject: "Add project",
-  hosts: "Hosts",
-  schedules: "Schedules",
-  archived: "Archived",
-  settings: "Settings",
-  searchHosts: "Search hosts",
-  usage: "Usage",
-};
-
 const PHONE_ACTIONS = {
   closeSidebar: NOOP,
   onAddProject: NOOP,
@@ -80,16 +70,7 @@ function SettingsAndFooterHarness() {
   return (
     <View style={SETTINGS_ROW_STYLE}>
       <View style={FOOTER_COLUMN_STYLE}>
-        <SidebarFooter
-          handleOpenProject={NOOP}
-          handleSchedules={NOOP}
-          handleArchived={NOOP}
-          handleSettings={NOOP}
-          labels={FOOTER_LABELS}
-          handleAddHost={NOOP}
-          handleManageHosts={NOOP}
-          handleOpenHostSettings={NOOP}
-        />
+        <DesktopSidebarFooter onBeforeNavigate={NOOP} />
       </View>
       <View style={SETTINGS_COLUMN_STYLE}>
         <SidebarNavSection />
@@ -335,16 +316,7 @@ describe("SidebarFooterIcon compact sheet, Settings, and presentation guards", (
             queryClient,
             <View>
               <View style={FOOTER_COLUMN_STYLE}>
-                <SidebarFooter
-                  handleOpenProject={NOOP}
-                  handleSchedules={NOOP}
-                  handleArchived={NOOP}
-                  handleSettings={NOOP}
-                  labels={FOOTER_LABELS}
-                  handleAddHost={NOOP}
-                  handleManageHosts={NOOP}
-                  handleOpenHostSettings={NOOP}
-                />
+                <DesktopSidebarFooter onBeforeNavigate={NOOP} />
               </View>
               <CompactPhoneHarness />
             </View>,

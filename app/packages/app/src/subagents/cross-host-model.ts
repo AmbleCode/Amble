@@ -1,6 +1,6 @@
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import type { Agent, SessionState } from "@/stores/session-store";
-import { deriveSidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { deriveSidebarStateBucket, type SidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 export type CrossHostDirectoryState =
   | "loading"
@@ -64,7 +64,14 @@ export function crossHostDirectoryAgents(
   childIds: ReadonlySet<string>,
 ): Agent[] {
   if (!session || (state !== "ready" && state !== "stale")) return [];
-  const priority = { needs_input: 0, failed: 1, attention: 2, running: 3, done: 4 };
+  const priority: Record<SidebarStateBucket, number> = {
+    needs_input: 0,
+    failed: 1,
+    attention: 2,
+    running: 3,
+    waiting: 4,
+    done: 5,
+  };
   return [...session.agents.values()]
     .filter(
       (agent) =>

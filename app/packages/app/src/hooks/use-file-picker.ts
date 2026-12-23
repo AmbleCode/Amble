@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useRef } from "react";
+import { File } from "expo-file-system";
 import * as DocumentPicker from "expo-document-picker";
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";
 import { isWeb } from "@/constants/platform";

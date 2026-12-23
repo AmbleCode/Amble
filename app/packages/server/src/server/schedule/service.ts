@@ -101,6 +101,7 @@ import type {
   UpdateScheduleInput,
   UpdateScheduleNewAgentConfig,
 } from "@getpaseo/protocol/schedule/types";
+import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/schedule/check-in";
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
@@ -210,6 +211,14 @@ function buildScheduleFireBody(schedule: StoredSchedule, runId: string): string 
     ? `Schedule "${schedule.name}" fired (id=${schedule.id}, run=${runId}).`
     : `Schedule fired (id=${schedule.id}, run=${runId}).`;
   return `${heading}\n${schedule.prompt}`;
+}
+
+function withCheckInAnswer(
+  schedule: StoredSchedule,
+  answered: boolean | undefined,
+  now: Date,
+): StoredSchedule {
+  return answered ? { ...schedule, checkInAnsweredAt: now.toISOString() } : schedule;
 }
 
 function normalizePrompt(prompt: string, taskMode?: PromptTaskMode): string {
@@ -692,6 +701,11 @@ export class ScheduleService {
     this.botsCoordinator.setBotAdmission(admission);
   }
 
+  /** Trusted host composition: whether the Owner has switched this agent's Bots off. */
+  setBotsSwitchedOff(read: (agentId: string) => Promise<boolean>): void {
+    this.botsSwitchedOff = read;
+  }
+
   /**
    * COMPAT(chordsScheduleGuard): trusted host composition. Cadence floor, enabled cap, missed-window
    * skip and failure fatigue apply to Chords agent schedules only, and are checked on
@@ -735,6 +749,7 @@ export class ScheduleService {
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
+  private botsSwitchedOff?: (agentId: string) => Promise<boolean>;
   private readonly continuationAttachment: ScheduleServiceOptions["continuationAttachment"];
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
@@ -1161,6 +1176,10 @@ export class ScheduleService {
         pausedAt: null,
         nextRunAt: computeNextRunAt(schedule.cadence, now).toISOString(),
         updatedAt: now.toISOString(),
+        // Turning a check-in back on starts its 14 day answer window again.
+        ...(schedule.name?.startsWith(CHECK_IN_NAME_PREFIX)
+          ? { checkInAnsweredAt: now.toISOString() }
+          : {}),
       };
     });
     const result = requireSchedule(resumed, id);
@@ -1236,6 +1255,8 @@ export class ScheduleService {
       if (input.expiresAt !== undefined) {
         updated = { ...updated, expiresAt: input.expiresAt };
       }
+
+      updated = withCheckInAnswer(updated, input.checkInAnswered, now);
 
       return { ...updated, updatedAt: now.toISOString() };
     });
@@ -1444,6 +1465,7 @@ export class ScheduleService {
       if (new Date(schedule.nextRunAt).getTime() > now.getTime()) {
         continue;
       }
+      if (await this.pauseUnansweredCheckIn(schedule, now)) continue;
       if (this.admitDueRun && !(await this.admitDueRun(schedule))) {
         await this.store.delete(schedule.id);
         continue;
@@ -1455,6 +1477,25 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+  }
+
+  /**
+   * While Bots are switched off nobody is expected to answer, so the unanswered clock starts over
+   * instead. The due check-in then stays queued like any other Bot run and fires after the switch
+   * is turned back on.
+   */
+  private async pauseUnansweredCheckIn(schedule: StoredSchedule, now: Date): Promise<boolean> {
+    if (!isCheckInUnanswered(schedule, now.getTime())) return false;
+    const { target } = schedule;
+    if (target.type === "agent" && (await this.botsSwitchedOff?.(target.agentId))) {
+      await this.store.update(schedule.id, (current) => ({
+        ...current,
+        checkInAnsweredAt: now.toISOString(),
+      }));
+      return false;
+    }
+    await this.pause(schedule.id);
+    return true;
   }
 
   /**

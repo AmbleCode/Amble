@@ -154,14 +154,15 @@ function HostWorkspaceRouteContent() {
   useLayoutEffect(() => {
     if (!openValue || !serverId || !workspaceId) return;
     const openIntent = parseWorkspaceOpenIntent(openValue);
-    if (openIntent?.kind === "attention") {
+    const attentionWorkspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
+    if (openIntent?.kind === "attention" && attentionWorkspaceKey) {
       // The Agents attention tab is retired; an old attention link opens Changes instead.
       openExplorerSidebarView({
         isCompact: compact,
-        workspaceKey: buildWorkspaceTabPersistenceKey({ serverId, workspaceId }),
+        workspaceKey: attentionWorkspaceKey,
         view: "changes",
       });
-    } else if (openIntent) {
+    } else if (openIntent && openIntent.kind !== "attention") {
       prepareWorkspaceTab(
         {
           serverId,

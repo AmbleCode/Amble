@@ -14,7 +14,8 @@ import { ScriptExecutionHistory } from "./execution-history";
 import { ScriptExecutionView } from "./execution-view";
 
 function ScriptExecutionPanel() {
-  const { serverId, workspaceId, target, openTab } = usePaneContext();
+  const { workspace, target, openTab } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const supported = useHostFeature(serverId, "workspaceScriptExecutions");
   const client = useSessionStore((state) => state.sessions[serverId]?.client ?? null);
   const scriptName = target.kind === "script_execution" ? target.scriptName : "";

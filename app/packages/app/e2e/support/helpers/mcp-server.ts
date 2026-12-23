@@ -107,7 +107,7 @@ export async function resetMcpServerState(options?: { enabled?: boolean }): Prom
 export async function openMcpServerSettings(page: Page, serverId = getServerId()): Promise<void> {
   await gotoAppShell(page);
   await openSettings(page);
-  await openHostSection(page, serverId, "mcp-server");
+  await openHostSection(page, serverId, "mcp");
   await expect(page.getByTestId("page-title")).toHaveText("MCP Server");
 }
 

@@ -117,10 +117,6 @@ function tunnelPageId(scriptName: string): string {
   return `workspace-scripts-tunnel/${scriptName}`;
 }
 
-function tunnelPageId(scriptName: string): string {
-  return `workspace-scripts-tunnel/${scriptName}`;
-}
-
 interface ScriptRowActionButtonProps {
   accessibilityLabel: string;
   disabled?: boolean;

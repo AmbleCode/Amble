@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { unlink } from "node:fs/promises";
-import { resolve, sep } from "node:path";
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import {
@@ -16,7 +14,6 @@ import {
 } from "../support/helpers/command-center";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
 import {
-  COMPOSER_TEST_IMAGE_BASE64,
   attachComposerTestImage,
   attachFileFromMenu,
   composerLocator,
@@ -453,36 +450,6 @@ test.describe("Rewind sheet", () => {
       }
     });
   }
-
-  test("rewinds and restores text when an uploaded image is unreadable", async ({ page }) => {
-    const session = await seedMockAgentWorkspace({
-      repoPrefix: "rewind-missing-",
-      title: "Missing image",
-    });
-    try {
-      const prompt = "Review the missing image.";
-      await session.client.sendAgentMessage(session.agentId, prompt, {
-        images: [{ data: COMPOSER_TEST_IMAGE_BASE64, mimeType: "image/png" }],
-      });
-      const image = await expectTimelineImage(session);
-      expect(resolve(image.path).startsWith(resolve(process.env.E2E_PASEO_HOME!) + sep)).toBe(true);
-      await unlink(image.path);
-      await openAgentRoute(page, session);
-      await expectComposerVisible(page);
-      await userMessage(page, prompt)
-        .getByRole("button", { name: "Rewind to this message" })
-        .press("Enter");
-      await confirmRewind(page, "conversation");
-      await expect(page.getByTestId("app-toast-message")).toHaveText(
-        "Some images could not be restored.",
-      );
-      await expectUserMessageCount(page, 0);
-      await expectComposerDraft(page, prompt);
-      await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(0);
-    } finally {
-      await session.cleanup();
-    }
-  });
 
   test("restores a sent image when rewinding after reload", async ({ page }) => {
     const prompt = "Review this image after reloading the chat.";

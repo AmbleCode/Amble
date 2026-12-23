@@ -72,7 +72,7 @@ export function LauncherAppTile({
     if (!client || !connected || !workspace) return;
     if (!service) {
       onClose();
-      openProjectSettings(serverId, workspace.projectId);
+      if (workspace.projectId) openProjectSettings(serverId, workspace.projectId);
       return;
     }
     setLaunching(true);
@@ -147,6 +147,8 @@ export function LauncherAppTile({
   ]);
   const guardPress = useGuardedLauncherPress();
   const guardedLaunch = useCallback(() => guardPress(launch)(), [guardPress, launch]);
+  // Workspaces that belong to no project have no tile to launch from.
+  if (!placement.projectName || !placement.projectViewKey) return null;
   return (
     <LauncherTile
       name={placement.projectName}

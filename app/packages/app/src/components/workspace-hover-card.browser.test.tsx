@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { WorkspaceHoverCard } from "./workspace-hover-card";
 import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list";
-import { WEB_SURFACE_PLANE } from "@/lib/overlay-root";
+import { WEB_SURFACE_PLANE } from "@/lib/web-surface-plane";
 const copied = vi.hoisted(() => vi.fn());
 // Exercise real RN-web geometry and hit testing without native animation bookkeeping.
 vi.mock("react-native-reanimated", async () => {

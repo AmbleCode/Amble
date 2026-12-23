@@ -31,7 +31,8 @@ export function StudioToolbar({
   onStopped?: () => void;
   serviceScriptName?: string | null;
 }) {
-  const { serverId, workspaceId } = usePaneContext();
+  const { workspace: ref } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const client = useHostRuntimeClient(serverId);
   const workspace = useWorkspace(serverId, workspaceId);
   const helpLabel = "Ask agent to fix app";
@@ -41,7 +42,7 @@ export function StudioToolbar({
   // the pending request guard with the toolbar, as the native toolbar does.
   const tests = useProjectTestsAction({ serverId, workspaceId });
   const edit = useCallback(() => {
-    if (workspace) openProjectSettings(serverId, workspace.projectId);
+    if (workspace?.projectId) openProjectSettings(serverId, workspace.projectId);
   }, [serverId, workspace]);
   const expandLabel = expanded ? "Restore preview" : "Expand preview";
   return (

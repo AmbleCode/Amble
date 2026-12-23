@@ -117,6 +117,7 @@ const PUBLISHED_FILE_NAMES = {
   html: "published.html",
   image: "published.png",
   diagram: "published.mmd",
+  dashboard: "published.csv",
 } as const;
 
 /** A published item. Its content is read only when it opens, so the card shows its type. */
@@ -697,13 +698,15 @@ function LibraryControls({
   );
   const projectOptions = [
     ...new Map(
-      scopeEntries.map((entry) => [
-        artifactScopeKey(entry.serverId, entry.projectId),
-        {
-          value: artifactScopeKey(entry.serverId, entry.projectId),
-          label: `${entry.projectName} · ${entry.serverName}`,
-        },
-      ]),
+      scopeEntries
+        .filter((entry) => entry.projectId)
+        .map((entry) => [
+          artifactScopeKey(entry.serverId, entry.projectId),
+          {
+            value: artifactScopeKey(entry.serverId, entry.projectId),
+            label: `${entry.projectName} · ${entry.serverName}`,
+          },
+        ]),
     ).values(),
   ].sort((a, b) => a.label.localeCompare(b.label));
   const workspaceOptions = [
@@ -718,7 +721,9 @@ function LibraryControls({
           artifactScopeKey(entry.serverId, entry.workspaceId),
           {
             value: artifactScopeKey(entry.serverId, entry.workspaceId),
-            label: `${entry.workspaceName} · ${entry.projectName} · ${entry.serverName}`,
+            label: [entry.workspaceName, entry.projectName, entry.serverName]
+              .filter(Boolean)
+              .join(" · "),
           },
         ]),
     ).values(),

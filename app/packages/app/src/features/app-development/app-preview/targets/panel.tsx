@@ -111,7 +111,7 @@ export function PreviewTargetsPanel(props: PreviewTargetsProps) {
         </Button>
         <RemoteAppsSection
           serverId={props.serverId}
-          projectId={workspace.projectId}
+          projectId={workspace.projectId ?? undefined}
           onOpen={openRemoteApp}
         />
         <DesktopEntry serverId={props.serverId} />
@@ -187,7 +187,7 @@ export function PreviewTargetsPanel(props: PreviewTargetsProps) {
       ) : null}
       <RemoteAppsSection
         serverId={props.serverId}
-        projectId={workspace.projectId}
+        projectId={workspace.projectId ?? undefined}
         onOpen={openRemoteApp}
       />
       <DesktopEntry serverId={props.serverId} />

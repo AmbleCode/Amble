@@ -34,8 +34,22 @@ it("does not consider an interrupted return to the same active panel settled bef
     selection: { target: "agent", revision: 2 },
   }).state;
   expect(isMobilePanelActive(state, "agent")).toBe(true);
-  expect(canBeginMobilePanelGesture(state, "agent", -0.5)).toBe(false);
-  expect(canBeginMobilePanelGesture(state, "agent", 0)).toBe(true);
+  expect(
+    canBeginMobilePanelGesture({
+      state,
+      origin: "agent",
+      destination: "file-explorer",
+      position: -0.5,
+    }),
+  ).toBe(false);
+  expect(
+    canBeginMobilePanelGesture({
+      state,
+      origin: "agent",
+      destination: "file-explorer",
+      position: 0,
+    }),
+  ).toBe(true);
   expect(state.revision).toBe(2);
 });
 

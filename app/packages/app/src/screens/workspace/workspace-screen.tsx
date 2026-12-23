@@ -248,7 +248,7 @@ import { SheetPaneHostProvider, type SheetPaneHost } from "@/screens/workspace/s
 import { SheetTabs } from "@/screens/workspace/sheet-tabs";
 import type { PaneHost } from "@/panels/panel-manifest";
 import { WorkspaceProvider, WorkspaceScreenModelProvider } from "@/workspace/context";
-import { parseWorkspaceRef, type WorkspaceRef } from "@/workspace/ref";
+import { parseWorkspaceRef, workspaceRef, type WorkspaceRef } from "@/workspace/ref";
 import type {
   PaneDirection,
   WorkspaceScreenModel,
@@ -1196,6 +1196,11 @@ function resolveCompactHeaderLayout(input: {
   return { header: input.header, floating: floatsHeaderOverContent(input.activeTab) };
 }
 
+/** A workspace with no project has no subtitle; the context tools fall back to its title. */
+function contextProjectName(subtitle: string | null): string {
+  return subtitle ?? "";
+}
+
 function shouldShowWorkspaceScreenHeader(input: {
   isFocusModeEnabled: boolean;
   isMobile: boolean;
@@ -1204,7 +1209,7 @@ function shouldShowWorkspaceScreenHeader(input: {
 }
 
 interface WorkspaceTerminalTabActionsInput {
-  tabCommands: Pick<WorkspaceTabCommands, "open" | "replace">;
+  tabCommands: Pick<WorkspaceTabCommands, "open" | "openInBackground" | "replace">;
   labels: {
     workspacePathUnavailable: string;
     terminalQueued: string;
@@ -2337,8 +2342,7 @@ function WorkspaceScreenContent({
       const pane = layout && findPaneContainingTab(layout.root, tabId);
       if (!tab || !pane) return;
       const attributes = getPanelInstanceAttributes({
-        serverId: normalizedServerId,
-        workspaceId: normalizedWorkspaceId,
+        workspace: workspaceRef(normalizedServerId, normalizedWorkspaceId),
         tabId,
       });
       const fileDraft = attributes.transferDraft?.() ?? null;
@@ -2393,8 +2397,7 @@ function WorkspaceScreenContent({
     const panels = currentTabs.map((tab) => {
       const pane = findPaneContainingTab(layout.root, tab.tabId)!;
       const attributes = getPanelInstanceAttributes({
-        serverId: normalizedServerId,
-        workspaceId: normalizedWorkspaceId,
+        workspace: workspaceRef(normalizedServerId, normalizedWorkspaceId),
         tabId: tab.tabId,
       });
       const fileDraft = attributes.transferDraft?.() ?? null;
@@ -3259,7 +3262,7 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
     projectId: workspaceDescriptor?.projectId ?? undefined,
-    projectName: workspaceHeaderSubtitle,
+    projectName: contextProjectName(workspaceHeaderSubtitle),
     fallbackProjectName: workspaceHeaderTitle,
     cwd: workspaceDirectory,
     client,

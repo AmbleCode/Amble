@@ -309,6 +309,7 @@ function hostProfileChanged(input: {
   matchedCount: number;
   previous: HostProfile;
   serverId: string;
+  password?: string;
   createdAt: string;
   label: string;
   hostname: string | null;

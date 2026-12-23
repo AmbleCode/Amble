@@ -10,9 +10,25 @@ interface RetryLineCall {
   metadata?: Record<string, unknown>;
 }
 
+function closingKey(status: string): "reconnectedAfter" | "gaveUp" | "stoppedAfter" | null {
+  if (status === "completed") return "reconnectedAfter";
+  if (status === "failed") return "gaveUp";
+  return status === "canceled" ? "stoppedAfter" : null;
+}
+
 export function retryLineDetail(call: RetryLineCall): ToolCallDetail {
   const { detail, metadata } = call;
   if (metadata?.source !== "claude_api_retry" || detail.type !== "plain_text") return detail;
+  // A closed episode names its attempts and the time waited (counts only, see retry-episode.ts).
+  const closing = closingKey(call.status);
+  const attempts = Number(metadata.attempts);
+  if (closing && Number.isFinite(attempts) && attempts > 0) {
+    const seconds = Math.round(Number(metadata.waitedSeconds) || 0);
+    return {
+      ...detail,
+      label: i18n.t(`failedReply.retry.${closing}`, { attempts, seconds }),
+    };
+  }
   if (call.status === "completed")
     return { ...detail, label: i18n.t("failedReply.retry.reconnected") };
   const key = metadata.rateLimited === true ? "rateLimited" : "retrying";

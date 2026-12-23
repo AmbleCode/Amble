@@ -40,7 +40,9 @@ export function useGitHistoryAvailable(serverId: string): boolean {
 
 function GitHistoryPanel() {
   const { t } = useTranslation();
-  const { serverId, workspaceId } = usePaneContext();
+  const {
+    workspace: { serverId, workspaceId },
+  } = usePaneContext();
   const directory = useWorkspaceDirectory(serverId, workspaceId);
   const compact = useIsCompactFormFactor();
   const available = useGitHistoryAvailable(serverId);

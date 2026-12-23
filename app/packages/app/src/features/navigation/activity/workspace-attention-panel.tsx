@@ -5,7 +5,9 @@ import { usePaneContext } from "@/panels/pane-context";
 import { WorkspaceAttentionExplorer } from "./workspace-attention-screen";
 
 function WorkspaceAttentionPanel() {
-  const { serverId, workspaceId } = usePaneContext();
+  const {
+    workspace: { serverId, workspaceId },
+  } = usePaneContext();
   return <WorkspaceAttentionExplorer serverId={serverId} workspaceId={workspaceId} />;
 }
 

@@ -1906,7 +1906,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       replaceText,
       isDictating,
       isProcessing: isDictationProcessing,
-      status: dictationStatus,
+      status: dictationStatus.kind,
       messages: liveMessages,
     });
     liveDraftRef.current = liveDraft;

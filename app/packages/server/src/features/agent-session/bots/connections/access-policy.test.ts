@@ -321,6 +321,40 @@ describe("Bot connection settings for a computer", () => {
     expect((await bots.prepare("send", "d@example.test")).status).toBe("ready");
   });
 
+  it("asks every time for a kind the Owner set, over saved answers and Ask first off", async () => {
+    const bots = fixture();
+    await bots.ready();
+    await bots.approve(await bots.prepare("send"), "always");
+    expect((await bots.prepare("send", "b@example.test")).status).toBe("ready");
+    expect((await bots.prepare("tag")).requiresApproval).toBe(false);
+
+    const set = (kind: "send" | "other", askEveryTime: boolean, access = bots.owner) =>
+      bots.service.botAccess(access, { action: "access_set_kind", kind, askEveryTime });
+    // An agent cannot change what asks, so it cannot lift an ask it is waiting on.
+    await expect(set("send", true, bots.agent)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+
+    expect(await set("send", true)).toEqual({ type: "bot-ask-kinds", askEveryTime: ["send"] });
+    const held = await bots.prepare("send", "c@example.test");
+    expect(held).toMatchObject({ status: "pending", answers: ["once"] });
+    await expect(bots.runAction(held)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(bots.approve(held, "always")).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+    expect((await bots.prepare("tag", "other@example.test")).requiresApproval).toBe(false);
+
+    await set("other", true);
+    expect((await bots.prepare("tag", "d@example.test")).status).toBe("pending");
+    expect((await bots.catalog()).tools.every((tool) => tool.requiresApproval)).toBe(true);
+    expect(bots.review).not.toHaveBeenCalled();
+
+    // Turning a switch off returns to the built-in behaviour and no further.
+    await set("send", false);
+    await set("other", false);
+    expect(await bots.service.botAccess(bots.owner, { action: "access_read_kinds" })).toMatchObject(
+      { askEveryTime: [] },
+    );
+    expect((await bots.prepare("send", "e@example.test")).status).toBe("ready");
+    expect((await bots.prepare("tag", "f@example.test")).requiresApproval).toBe(false);
+  });
+
   it("applies one Bot's ask setting and can only tighten under the computer setting", async () => {
     const bots = fixture();
     await bots.ready();

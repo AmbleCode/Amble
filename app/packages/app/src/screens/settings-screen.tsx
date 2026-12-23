@@ -1601,10 +1601,15 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   },
   groupLabel: {
     fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
-    color: theme.colors.foregroundMuted,
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[2] },
+    fontWeight: theme.fontWeight.normal,
+    color: theme.colors.foregroundExtraMuted,
     paddingVertical: theme.spacing[1],
+  },
+  groupLabelCompact: {
+    paddingHorizontal: theme.spacing[4],
+  },
+  groupLabelWide: {
+    paddingHorizontal: theme.spacing[2],
   },
   hostSectionGroup: { gap: { xs: theme.spacing[1], md: theme.spacing[0.5] } },
   searchWrap: { paddingHorizontal: theme.spacing[2], paddingTop: theme.spacing[2] },

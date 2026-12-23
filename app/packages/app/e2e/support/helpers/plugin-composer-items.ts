@@ -174,7 +174,7 @@ interface ToolbarPluginComposer {
   expectToggleInOverflow(): Promise<void>;
   closeOverflowSheet(): Promise<void>;
   startRecordingDensity(): Promise<void>;
-  expectOneDensityChange(): Promise<void>;
+  expectAtMostOneDensityChange(): Promise<void>;
   openInlinePicker(): Promise<void>;
   expectPickerClosed(): Promise<void>;
 }

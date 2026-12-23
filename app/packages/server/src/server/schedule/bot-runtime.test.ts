@@ -5,6 +5,7 @@ import { ScheduleStore } from "./store.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   createBotsScheduleAdmission,
+  createBotsSwitchedOffRead,
   BotsUsageHold,
 } from "../../features/agent-session/bots/runtime/index.js";
 import { createChordsScheduleGuard } from "../../features/agent-session/bots/schedule-guard/index.js";
@@ -46,6 +47,14 @@ async function fixture() {
     }),
   );
   service.setBotAdmission(admission);
+  service.setBotsSwitchedOff(
+    createBotsSwitchedOffRead({
+      isBotAgent: async (id) => id === BOT_AGENT,
+      assertAgentAllowed: async () => {
+        if (paused) throw new Error("BOT_RUNTIME_PAUSED");
+      },
+    }),
+  );
   onTestFinished(async () => {
     await service.stop();
     await removeTempDir(home);
@@ -68,6 +77,9 @@ async function fixture() {
     },
     resume: () => {
       paused = false;
+    },
+    pause: () => {
+      paused = true;
     },
     setBusy: (value: boolean) => {
       busy = value;
@@ -93,6 +105,30 @@ test("paused Bot schedules preserve the due cursor and run budget, then fire onc
   expect(completed.runs).toHaveLength(1);
   expect(completed.runs[0]).toMatchObject({ scheduledFor: saved.nextRunAt, status: "succeeded" });
   expect(completed.status).toBe("completed");
+});
+
+test("a check-in is queued, not auto-paused, while Bots are switched off", async () => {
+  const f = await fixture();
+  f.resume();
+  f.runner.mockResolvedValue({ agentId: BOT_AGENT, output: "Needs you: reply to Sam" });
+  const day = 24 * 60 * 60_000;
+  const saved = await f.service.create({
+    ...f.input,
+    name: "Check-in: inbox",
+    cadence: { type: "every", everyMs: day },
+  });
+  f.advance(day);
+  await f.service.tick();
+  f.pause();
+  f.advance(20 * day);
+  await f.service.tick();
+  await f.service.tick();
+  expect(await f.service.inspect(saved.id)).toMatchObject({ status: "active" });
+  expect(f.runner).toHaveBeenCalledOnce();
+  f.resume();
+  await f.service.tick();
+  expect(await f.service.inspect(saved.id)).toMatchObject({ status: "active" });
+  expect(f.runner).toHaveBeenCalledTimes(2);
 });
 
 test("busy Bot conversations retain an overdue single-run task until foreground work finishes", async () => {

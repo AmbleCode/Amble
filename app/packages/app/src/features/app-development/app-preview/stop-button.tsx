@@ -24,7 +24,8 @@ export function PreviewStopButton({
   onStopped?: () => void;
   scriptName?: string;
 }) {
-  const { serverId, workspaceId } = usePaneContext();
+  const { workspace: ref } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const client = useHostRuntimeClient(serverId);
   const workspace = useWorkspace(serverId, workspaceId);
   const toast = useToast();

@@ -26,6 +26,7 @@ import {
   shareTerms,
   type ShareDurationChoice,
 } from "./model";
+import { JoinedComputers } from "./joined-computers";
 import { sharedChatStyles as styles } from "./styles";
 import { sharesChanged, useOwnerShares } from "./use-owner-shares";
 
@@ -421,19 +422,23 @@ function ShareCard({
   const renew = useCallback(() => onRenew(share), [onRenew, share]);
   const live = share.state !== "ended";
   const time = formatShareTime(share.expiresAt, locale);
-  let status = t("sharedChat.nobody", { time });
-  if (share.participants.length > 0)
-    status = t("sharedChat.here", { names: share.participants.join(", "), time });
-  if (!live) status = t("sharedChat.ended");
   return (
     <View style={[settingsStyles.card, styles.card]} testID="shared-chat-status">
-      {live ? (
-        <StatusBadge
-          label={t(share.mode === "view" ? "sharedChat.modeTagView" : "sharedChat.modeTagSend")}
-          variant="muted"
-        />
+      <View style={styles.cardHeader}>
+        {live ? (
+          <StatusBadge
+            label={t(share.mode === "view" ? "sharedChat.modeTagView" : "sharedChat.modeTagSend")}
+            variant="muted"
+          />
+        ) : null}
+        <Text style={[styles.body, styles.bannerText]}>
+          {live ? t("sharedChat.bannerLink", { time }) : t("sharedChat.ended")}
+        </Text>
+      </View>
+      {live && share.participants.length === 0 ? (
+        <Text style={styles.body}>{t("sharedChat.nobody", { time })}</Text>
       ) : null}
-      <Text style={styles.body}>{status}</Text>
+      {live ? <JoinedComputers names={share.participants} testID="shared-chat-joined" /> : null}
       {live ? (
         <View style={styles.actions}>
           <Button

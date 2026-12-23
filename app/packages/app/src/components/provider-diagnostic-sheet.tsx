@@ -406,6 +406,7 @@ function DiagnosticSubSheet({
       onClose={onClose}
       snapPoints={DIAGNOSTIC_SNAP_POINTS}
       scrollable={false}
+      desktopHeight="85%"
       testID="provider-diagnostic-sheet"
     >
       {body}

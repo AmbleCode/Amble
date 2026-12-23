@@ -213,8 +213,6 @@ function Harness({
         canSwitchProvider
         controls={EMPTY_CONTROLS}
         pluginItems={null}
-        openControlId={null}
-        onOpenControlIdChange={noop}
       />
     );
   }
@@ -234,7 +232,6 @@ function Harness({
 const FRAME_STYLE = { flex: 1 };
 const TOUCH_GLYPHS = toolbarGlyphsFor("touch");
 const EMPTY_CONTROLS = { thinkingItems: [], featureItems: [], modeControl: null };
-function noop() {}
 
 const found = (testId: string) => document.querySelector(`[data-testid="${testId}"]`);
 const press = async (testId: string) => {

@@ -42,7 +42,8 @@ const SCRIPT_PREVIEW_VIEWPORT = () => createFixedBrowserViewport(390, 844);
  * mounted and keeps running behind the switch.
  */
 function NativePreviewTab() {
-  const { serverId, workspaceId, target, state, openFileInWorkspace } = usePaneContext();
+  const { workspace: ref, target, state, openFileInWorkspace } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const openSource = useCallback(
     (location: WorkspaceFileLocation) =>
       openFileInWorkspace({ location, disposition: "preferred" }),

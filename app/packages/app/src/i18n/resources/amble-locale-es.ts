@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -10,6 +12,8 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -29,6 +33,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -58,13 +63,17 @@ export const esLocalePorted = {
   computerUseBots: computerUseBotsResources["es"],
   talkControl: talkControlResources["es"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["es"],
+  desktopClipboardSync: desktopClipboardSyncResources["es"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["es"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],
   botsHandoffCard: botsHandoffCardResources["es"],
   botsHandoffRules: botsHandoffRulesResources["es"],
   botsStanding: botsStandingResources["es"],
   workspaceCleanup: workspaceCleanupResources["es"],
   botsPets: botsPetsResources["es"],
+  elevatedInput: elevatedInputResources["es"],
+  gamepad: gamepadInputResources["es"],
   chatHistory: chatHistoryResources["es"],
   attachmentReader: attachmentReaderResources["es"],
   botsPersonMemory: botsPersonMemoryResources["es"],
@@ -85,6 +94,7 @@ export const esLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["es"],
   botsRoomTranscript: botsRoomTranscriptResources["es"],
   botsHandoffRecovery: botsHandoffRecoveryResources["es"],
+  botsMoveData: botsMoveDataResources["es"],
   botsLiveVoice: botsLiveVoiceResources["es"],
   botsTracking: botsTrackingResources["es"],
   botCheckpoints: botsHermesResources["es"].checkpoints,
@@ -1534,6 +1544,7 @@ export const esLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -2793,7 +2804,7 @@ export const esLocalePorted = {
       providerUpdates: {
         title: "Actualizaciones de las CLI de proveedores",
         label: "Actualizar automáticamente las CLI de proveedores",
-        hint: "Buscar cada 5 horas e instalar actualizaciones compatibles con Amble en este ordenador. Las sesiones en curso y los comandos CLI personalizados no cambian.",
+        hint: "Busca al activarse y después cada 5 horas. Las CLI que instalaste pasan a las versiones nuevas del proveedor; las copias de Amble pasan a las versiones de tu compilación de Amble. Los chats abiertos y los comandos personalizados no cambian.",
         loading: "Cargando la configuración de actualización de este ordenador…",
         saving: "Guardando…",
         offline: "Conéctate a este ordenador para cambiar las actualizaciones automáticas.",

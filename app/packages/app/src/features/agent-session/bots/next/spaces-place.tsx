@@ -10,15 +10,29 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { generateDraftId } from "@/stores/draft-keys";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { useHostRuntimeConnectionStatuses } from "@/runtime/host-runtime";
+import {
+  getHostRuntimeStore,
+  isHostRuntimeConnected,
+  useHostRuntimeConnectionStatuses,
+} from "@/runtime/host-runtime";
 import { addSpace } from "../actions";
+import { openBotsSourceConversation } from "../conversation";
 import { dotsRepository as repository } from "../device-store";
 import type { DotsWorkspaceActions } from "../dot-home";
 import { exportDotPage } from "../export";
 import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
-import { buildBotsPageLink, type DotChat, type DotsData, type Page, type Space } from "../model";
+import {
+  buildBotsPageLink,
+  type BotsProvenance,
+  type DotChat,
+  type DotsData,
+  type Page,
+  type Space,
+} from "../model";
+import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { BotsPageSyncStatus } from "../page-sync-status";
 import { SpaceLibrary, SpaceSettings, PageDocument } from "../space-workspace";
 import { framePageActions } from "./bot-removal";
@@ -36,6 +50,8 @@ export interface SpacesPlaceProps {
   notify(message: string): void;
   /** Shows a chat in its Bot's place beside the column. */
   openChat(chat: DotChat): void;
+  /** Closes what this place is shown in, before the app goes to another screen. */
+  leave(): void;
 }
 
 /** What a page chat that cannot start or continue tells the person; each is a kit phrase. */
@@ -146,7 +162,7 @@ function SpaceBody({
   );
 }
 
-export function SpacesPlace({ data, hosts, notify, openChat }: SpacesPlaceProps) {
+export function SpacesPlace({ data, hosts, notify, openChat, leave }: SpacesPlaceProps) {
   const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const compact = useIsCompactFormFactor();
@@ -198,6 +214,47 @@ export function SpacesPlace({ data, hosts, notify, openChat }: SpacesPlaceProps)
     },
     [notify, openChat, t],
   );
+  // "Open the chat that made this": a Bot's own chat opens in its Bot's place, any other one where
+  // it ran, found through its computer and never by title.
+  const openSource = useCallback(
+    async (source: BotsProvenance) => {
+      const linked = repository
+        .getSnapshot()
+        .data.chats.find(
+          (chat) => chat.serverId === source.serverId && chat.agentId === source.agentId,
+        );
+      if (linked) {
+        openChat(linked);
+        return;
+      }
+      const saved = await flushBotsPageBeforeLeaving({
+        flush: repository.flush,
+        getSnapshot: repository.getSnapshot,
+        isCurrent: () => alive.current,
+      });
+      if (!saved) {
+        notify(
+          t("Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment."),
+        );
+        return;
+      }
+      const runtime = getHostRuntimeStore();
+      const result = await openBotsSourceConversation(source, {
+        hasDraft: () => false,
+        openDraft: () => undefined,
+        getClient: (serverId) => runtime.getClient(serverId),
+        isConnected: (serverId) => isHostRuntimeConnected(runtime.getSnapshot(serverId)),
+        isCurrent: () => alive.current,
+        navigate: (target) => {
+          leave();
+          navigateToWorkspace(target);
+        },
+      });
+      if (result === "unavailable")
+        notify(t("Source conversation is unavailable. Reconnect its computer and try again."));
+    },
+    [leave, notify, openChat, t],
+  );
   const actions = useMemo<DotsWorkspaceActions>(
     () => ({
       ...framePageActions(notify),
@@ -225,9 +282,10 @@ export function SpacesPlace({ data, hosts, notify, openChat }: SpacesPlaceProps)
       openChat,
       prepareChat,
       continuePageChat: continueChat,
+      openSource: (source) => void openSource(source),
       renderComposer: noComposer,
     }),
-    [continueChat, hosts, notify, openChat, prepareChat, statuses],
+    [continueChat, hosts, notify, openChat, openSource, prepareChat, statuses],
   );
   const syncTarget = useMemo(
     () =>

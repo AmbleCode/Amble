@@ -496,7 +496,7 @@ export function PreviewStartPanel(props: PreviewStartPanelProps) {
         {services.length === 0 ? (
           <EmptyPreviewActions
             compact={compact}
-            projectId={workspace?.projectId}
+            projectId={workspace?.projectId ?? undefined}
             openSettings={openSettings}
             onShowNative={props.onShowNative}
           />

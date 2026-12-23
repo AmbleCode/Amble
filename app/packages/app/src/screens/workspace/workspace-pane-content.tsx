@@ -200,7 +200,7 @@ export function WorkspacePaneContent({
 
   const panel = isIdlePreviewTab(paneContextValue) ? (
     <WorkspacePreviewActivity
-      workspaceKey={`${paneContextValue.serverId}:${paneContextValue.workspaceId}`}
+      workspaceKey={paneContextValue.workspace.key}
       tabId={paneContextValue.tabId}
     >
       <Component key={key} />

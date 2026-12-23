@@ -371,7 +371,7 @@ test.describe("MCP Server settings", () => {
       const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
       if (nonce) localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
     });
-    await page.goto(buildSettingsHostSectionRoute(outdatedDaemon.serverId, "mcp-server"));
+    await page.goto(buildSettingsHostSectionRoute(outdatedDaemon.serverId, "mcp"));
     await expect(page.getByTestId("mcp-server-unavailable")).toHaveText(
       "Update this host to run the MCP Server.",
     );

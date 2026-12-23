@@ -195,7 +195,7 @@ export function mergeGitCeilingDirectories(
 ): ProcessEnvRecord {
   const existingRaw = baseOverlay?.GIT_CEILING_DIRECTORIES ?? process.env.GIT_CEILING_DIRECTORIES;
   const existing = existingRaw
-    ? existingRaw.split(delimiter).filter((entry) => entry.length > 0)
+    ? existingRaw.split(delimiter).filter((entry: string) => entry.length > 0)
     : [];
   const merged = Array.from(new Set([...existing, ...ceilingDirectories]));
   return {

@@ -183,7 +183,7 @@ export function MobileDevelopmentIndicatorNative({
           setStatus("Preparing app preview...");
           const prepared = await prepareProjectPreview({
             client,
-            repoRoot: workspace.projectRootPath,
+            repoRoot: workspace.projectRootPath ?? workspace.workspaceDirectory,
             scripts: workspace.scripts,
             isActive,
             onStatus: setStatus,

@@ -74,6 +74,7 @@ export function buildWorkspaceStructure(input: {
     workspaces: [...session.workspaces],
   }));
   const viewKeyByServerProjectId = addProjectsToViews({ sessions, byProject });
+  const unownedWorkspaces: WorkspaceSortItem[] = [];
 
   for (const session of sessions) {
     for (const workspace of session.workspaces) {
@@ -310,6 +311,7 @@ function isMainCheckoutWorkspace(workspace: WorkspaceDescriptor): boolean {
   return (
     workspace.workspaceKind === "local_checkout" &&
     workspace.workspaceDirectory.length > 0 &&
+    workspace.projectRootPath !== null &&
     samePath(workspace.workspaceDirectory, workspace.projectRootPath)
   );
 }

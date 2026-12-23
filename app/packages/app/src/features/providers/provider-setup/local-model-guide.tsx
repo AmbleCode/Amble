@@ -149,6 +149,7 @@ export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bord
           header={header}
           desktopMaxWidth={900}
           scrollable={false}
+          desktopHeight="auto"
           snapPoints={snapPoints}
           contentStyle={styles.sheetBody}
           testID="local-model-guide"

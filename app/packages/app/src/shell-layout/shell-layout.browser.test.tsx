@@ -14,7 +14,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FloatingHeaderLayout } from "@/components/floating-header";
-import { LeftSidebar, SidebarFooter } from "@/components/left-sidebar";
+import { DesktopSidebarFooter, LeftSidebar } from "@/components/left-sidebar";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { SidebarModelProvider } from "@/components/sidebar/workspaces";
 import { SidebarCalloutProvider } from "@/contexts/sidebar-callout-context";
@@ -126,15 +126,6 @@ function makeIntent(overrides: Partial<ShellIntent> = {}): ShellIntent {
   };
 }
 
-const FOOTER_LABELS = {
-  addProject: "Add project",
-  hosts: "Hosts",
-  schedules: "Schedules",
-  archived: "Archived",
-  settings: "Settings",
-  searchHosts: "Search hosts",
-  usage: "Usage",
-};
 const FOOTER_TEST_INTENT = makeIntent({
   leadingPreferredWidth: 200,
   touchPrimaryPointer: true,
@@ -165,16 +156,7 @@ function SidebarFooterHarness({
         <ViewportProvider>
           <ShellLayoutProvider intent={intent} reconcileOverlayStore={false}>
             <View testID="footer-harness" style={harnessStyle}>
-              <SidebarFooter
-                handleOpenProject={NOOP}
-                handleSchedules={NOOP}
-                handleArchived={NOOP}
-                handleSettings={NOOP}
-                labels={FOOTER_LABELS}
-                handleAddHost={NOOP}
-                handleManageHosts={NOOP}
-                handleOpenHostSettings={NOOP}
-              />
+              <DesktopSidebarFooter onBeforeNavigate={NOOP} />
             </View>
           </ShellLayoutProvider>
         </ViewportProvider>
@@ -192,16 +174,7 @@ function SyncShellHarness({ queryClient }: { queryClient: QueryClient }) {
     <TabRailProviders queryClient={queryClient}>
       <ViewportProvider>
         <ShellLayoutProvider intent={intent}>
-          <SidebarFooter
-            handleOpenProject={NOOP}
-            handleSchedules={NOOP}
-            handleArchived={NOOP}
-            handleSettings={NOOP}
-            labels={FOOTER_LABELS}
-            handleAddHost={NOOP}
-            handleManageHosts={NOOP}
-            handleOpenHostSettings={NOOP}
-          />
+          <DesktopSidebarFooter onBeforeNavigate={NOOP} />
           <AdaptiveWorkspaceChrome compactHeader={COMPACT_HEADER_LABEL}>
             {FULL_HEADER_LABEL}
           </AdaptiveWorkspaceChrome>

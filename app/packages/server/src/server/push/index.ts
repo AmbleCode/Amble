@@ -13,6 +13,7 @@ import {
 } from "@getpaseo/protocol/notification-preferences";
 
 import { PushService, type PushDeliverySummary, type PushPayload } from "./push-service.js";
+import type { WebPushSender } from "./web-push.js";
 import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
 import { shouldDeliverNotification as shouldDeliverForMode } from "@getpaseo/protocol/agent-attention-notification";
@@ -93,6 +94,8 @@ export interface PushNotifications {
     subscriber?: PushSubscriberIdentity,
   ): void;
   revoke(token: string): void;
+  /** The key a browser subscribes with; absent when this host cannot send to browsers. */
+  webPushPublicKey?(): string | undefined;
   revokePrincipal(principalId: string): void;
   send(
     payload: PushPayload,
@@ -205,6 +208,7 @@ export function createPushNotifications(
       badges?: ReadonlyMap<string, number>,
     ) => Promise<void>;
     countAppBadge?: HostAppBadgeCounter;
+    webPush?: WebPushSender;
   } & PushNotificationCoordination,
 ): PushNotifications {
   const now = options.now ?? Date.now;
@@ -215,6 +219,7 @@ export function createPushNotifications(
     revokeToken: (token) => store.revokeToken(token),
     now,
     captureRevocation: (token) => store.captureRevocation(token),
+    webPush: options.webPush,
   });
   let disposed = false;
   interface PendingDelay {
@@ -367,6 +372,14 @@ export function createPushNotifications(
       disposed = true;
       for (const entry of pendingDelays) cancelDelay(entry);
       service.dispose();
+    },
+    webPushPublicKey() {
+      try {
+        return options.webPush?.publicKey();
+      } catch (error) {
+        options.logger.warn({ err: error }, "Web push keys are unavailable");
+        return undefined;
+      }
     },
     quietHours() {
       for (const subscriber of store.getActiveSubscribers()) {

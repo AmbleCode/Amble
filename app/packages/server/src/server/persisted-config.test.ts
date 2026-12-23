@@ -1203,3 +1203,37 @@ test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory wit
     removeTempDirSync(home);
   }
 });
+
+describe("a new Amble Cloud computer", () => {
+  const names = ["LYRE_CLOUD_COMPUTER_ID", "LYRE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
+  function newHomeProviders(values: Partial<Record<(typeof names)[number], string>>) {
+    const saved = names.map((name) => process.env[name]);
+    const home = createTempHome();
+    try {
+      for (const name of names) delete process.env[name];
+      Object.assign(process.env, values);
+      return loadPersistedConfig(home).agents?.providers;
+    } finally {
+      names.forEach((name, index) => {
+        if (saved[index] === undefined) delete process.env[name];
+        else process.env[name] = saved[index];
+      });
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+
+  test("starts with the agents its image ships with switched on", () => {
+    const providers = newHomeProviders({
+      LYRE_CLOUD_COMPUTER_ID: "computer",
+      LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
+    });
+    expect(providers?.claude?.enabled).toBe(true);
+    expect(providers?.codex?.enabled).toBe(true);
+    expect(providers?.opencode?.enabled).toBe(false);
+  });
+
+  test("changes nothing on any other host", () => {
+    const providers = newHomeProviders({ LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
+    expect(providers?.claude?.enabled).toBe(false);
+  });
+});

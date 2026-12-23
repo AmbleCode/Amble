@@ -104,6 +104,11 @@
       "source": "./src/server/server-id.ts",
       "default": "./dist/server/server/server-id.js"
     },
+    "./state-compat": {
+      "types": "./dist/server/server/database/internal/state-compat.d.ts",
+      "source": "./src/server/database/internal/state-compat.ts",
+      "default": "./dist/server/server/database/internal/state-compat.js"
+    },
     "./daemon-control": {
       "types": "./dist/server/server/daemon-instance.d.ts",
       "source": "./src/server/daemon-instance.ts",

@@ -87,7 +87,7 @@ export function useBotsKnowledgeReviews({
     allowed,
     projectHint: (target: BotsKnowledgeTarget) =>
       useSessionStore.getState().sessions[target.serverId]?.workspaces.get(target.workspaceId)
-        ?.projectId,
+        ?.projectId ?? undefined,
   };
   useEffect(() => {
     lifetime.alive = true;

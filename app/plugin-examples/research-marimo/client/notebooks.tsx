@@ -12,11 +12,9 @@ import {
 export type { NotebookDrafts } from "./use-notebooks";
 
 export function NotebookPanel(props: PluginWorkspacePanelProps & { drafts: NotebookDrafts }) {
-  const workspace = useWorkspace(props.workspaceId, ({ projectId, name, directory }) => ({
-    projectId,
-    name,
-    directory,
-  }));
+  const workspace = useWorkspace(props.workspaceId, ({ projectId, name, directory }) =>
+    projectId ? { projectId, name, directory } : null,
+  );
   const styles = useNotebookStyles(props.theme, props.layout.compact);
   if (!workspace) return <Text style={styles.text}>Select an active workspace.</Text>;
   const id = JSON.stringify([props.host.id, workspace.projectId, props.workspaceId]);

@@ -161,7 +161,7 @@ export function MobileWorkspaceTools({
     onAgent();
   }, [close, onAgent]);
   const commands = useCallback(() => {
-    if (workspace) {
+    if (workspace?.projectId) {
       close();
       openProjectSettings(serverId, workspace.projectId);
     }
