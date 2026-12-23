@@ -115,7 +115,11 @@ enum CarPlayBrowseTemplateFactory {
     jobs.tabTitle = CarPlayHomeTab.jobs.title
     jobs.tabImage = symbolImage(CarPlayHomeTab.jobs.symbol)
     let voice = tab(.voice)
-    let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
+    // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
+    // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
+    voice.emptyViewTitleVariants = ["No computers or Bots"]
+    voice.emptyViewSubtitleVariants = ["Add a computer in Amble on your iPhone."]
+    let tabs =CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
       switch tab {
       case .talk: return talk
       case .chats: return chats

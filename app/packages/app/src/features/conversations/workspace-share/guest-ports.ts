@@ -8,10 +8,10 @@ import { createSavedChats } from "./saved-chats";
 import { savedChatsStorage } from "./saved-chats-storage";
 
 export const guestPorts: GuestPorts = {
-  open: async (route, secret) => {
+  open: async (route, secret, signal) => {
     // Only the local-network route has a kind, and only a browser or desktop window needs a proof.
-    if (!isWeb || !secret || !("kind" in route)) return openOwnerChannel(route);
-    return openOwnerChannel(route, undefined, await guestLanProof(secret, route.serverId));
+    if (!isWeb || !secret || !("kind" in route)) return openOwnerChannel(route, signal);
+    return openOwnerChannel(route, signal, await guestLanProof(secret, route.serverId));
   },
 };
 
