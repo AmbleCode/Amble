@@ -128,6 +128,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { capAssistantMessageForRender, getUtf8ByteLength } from "./assistant-message-render-limit";
 import { getTurnDurationLabel } from "./assistant-turn-footer-label";
 import { getCompactionMarkerLabel } from "./message-compaction-label";
+import { parseGuestEnvelope } from "@/features/conversations/workspace-share/guest-envelope";
 import { PlanCard } from "./plan-card";
 import { ToolCallDetailsContent } from "./tool-call-details";
 import { useToolCallSheet } from "./tool-call-sheet";
@@ -312,6 +313,13 @@ function shouldStopDetailWheelPropagation(detailRoot: HTMLElement, event: WheelE
 }
 
 const userMessageStylesheet = StyleSheet.create((theme) => ({
+  guestName: {
+    alignSelf: "flex-end",
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginBottom: theme.spacing[1],
+  },
   container: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -690,7 +698,10 @@ export const UserMessage = memo(function UserMessage({
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
-  const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
+  // A guest's message reaches the agent wrapped; the owner sees the guest's name and own words.
+  const guest = useMemo(() => parseGuestEnvelope(message), [message]);
+  const shownMessage = guest ? guest.text : message;
+  const taskPrompt = useMemo(() => parseTaskModePrompt(shownMessage), [shownMessage]);
   const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
   const bodyText = quoted ? quoted.message : taskPrompt.text;
   const hasText = taskPrompt.text.trim().length > 0;
@@ -709,7 +720,7 @@ export const UserMessage = memo(function UserMessage({
 
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
-  const getMessageContent = useCallback(() => message, [message]);
+  const getMessageContent = useCallback(() => shownMessage, [shownMessage]);
   const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
     (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
@@ -769,6 +780,11 @@ export const UserMessage = memo(function UserMessage({
     >
       <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
+        {guest ? (
+          <Text style={userMessageStylesheet.guestName} testID="user-message-guest-name">
+            {guest.sender}
+          </Text>
+        ) : null}
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
             <UserMessageImages
@@ -800,7 +816,7 @@ export const UserMessage = memo(function UserMessage({
             formattedTimestamp={formattedTimestamp}
             capabilities={capabilities}
             messageId={messageId}
-            message={message}
+            message={shownMessage}
             serverId={serverId}
             agentId={agentId}
             rewoundText={taskPrompt.text}
