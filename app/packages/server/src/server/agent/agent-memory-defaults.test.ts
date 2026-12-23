@@ -269,7 +269,7 @@ test("every Bot chat of the owner gets the shared facts, however it was started"
   expect(prompt()).not.toContain("Shared:");
 
   // Created by an agent: the chat carries the Bot label.
-  const descriptor = { version: 1, dotId: "scout", name: "S", instructions: "", createdAt: 1 };
+  const descriptor = { version: 1, dotId: "scout", name: "S", instructions: "Watch.", createdAt: 1 };
   await create({ [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) });
   expect(prompt()).toContain("Shared: likes metric.");
 
