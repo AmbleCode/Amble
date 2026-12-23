@@ -20,9 +20,14 @@ import type {
   StreamVirtualDisplayRemoveResult,
 } from "@getpaseo/protocol/whole-desktop";
 import {
-  isValidNativeClipboardText,
+  type NativeClipboardExtras,
   type NativeClipboardResult,
 } from "@getpaseo/protocol/whole-desktop";
+import {
+  clipboardRequestRejection,
+  clipboardResultAllowed,
+  needsClipboardSync,
+} from "./clipboard-policy.js";
 import { DesktopInstructionsSchema } from "@getpaseo/protocol/whole-desktop";
 import type {
   StreamDenialCode,
@@ -75,6 +80,8 @@ interface LiveSession {
   attached: boolean;
   nativeClipboard?: boolean;
   clipboardBusy?: boolean;
+  /** Start times of recent automatic-sync operations, for the per-session rate limit. */
+  autoClipboardTimes?: number[];
   pending: string[][];
   pendingBytes: number;
   unacknowledged: number;
@@ -174,6 +181,7 @@ export class WholeDesktopService {
           id: string,
           operation: "read" | "write",
           text?: string,
+          extras?: NativeClipboardExtras,
         ): Promise<NativeClipboardResult>;
         getCapabilities?(): StreamHostCapabilities;
         hasEngine?(): boolean;
@@ -322,8 +330,14 @@ export class WholeDesktopService {
   }
 
   /** Capability absence keeps the previous engine's capture policy. */
-  private nativeClipboardDescriptor(session: LiveSession): { nativeClipboard?: boolean } {
-    return session.nativeClipboard ? { nativeClipboard: true } : {};
+  private nativeClipboardDescriptor(session: LiveSession): {
+    nativeClipboard?: boolean;
+    nativeClipboardSync?: boolean;
+  } {
+    if (!session.nativeClipboard) return {};
+    return this.nativeCaptureCapabilities()?.nativeClipboardSync === true
+      ? { nativeClipboard: true, nativeClipboardSync: true }
+      : { nativeClipboard: true };
   }
 
   private nativeBitrateDescriptor(session: StreamSessionDescriptor): { liveBitrateUpdate?: true } {
@@ -339,6 +353,14 @@ export class WholeDesktopService {
 
   private nativeCaptureCapabilities(): StreamHostCapabilities | undefined {
     return this.dependencies.native?.getCapabilities?.();
+  }
+
+  private nativePointerModes(): Pick<StreamDesktopAvailability, "pointerModes"> {
+    const capabilities = this.nativeCaptureCapabilities();
+    const modes = capabilities?.pointerModes;
+    if (capabilities?.directInput !== true || !this.dependencies.native?.grantDirectInput)
+      return {};
+    return modes && modes.length > 0 ? { pointerModes: [...modes] } : {};
   }
 
   /** This host's own screens answer for it. Null means the gateway path owns the answer. */
@@ -364,12 +386,22 @@ export class WholeDesktopService {
       this.dependencies.native?.updateBitrate
         ? { liveBitrateUpdate: true as const }
         : {}),
-      ...(clipboardAllowed && this.ownerClipboardSupported(kind) ? { nativeClipboard: true } : {}),
+      ...(clipboardAllowed && this.ownerClipboardSupported(kind)
+        ? {
+            nativeClipboard: true,
+            ...(this.nativeCaptureCapabilities()?.nativeClipboardSync === true
+              ? { nativeClipboardSync: true }
+              : {}),
+          }
+        : {}),
       systemAudio: true,
       ...(this.nativeCaptureCapabilities()?.directInput === true &&
       this.dependencies.native?.grantDirectInput
         ? { directInput: true as const }
         : {}),
+      // COMPAT(pointerModes): only a host that also takes input over the media peer, because
+      // relative motion and pen strokes are too frequent for the daemon relay.
+      ...this.nativePointerModes(),
       quality: {
         maxBitrateKbps: 50_000,
         maxFrameRate: 120,
@@ -857,6 +889,7 @@ export class WholeDesktopService {
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): StreamDenialCode | undefined {
     if (
       authorized !== true ||
@@ -864,10 +897,15 @@ export class WholeDesktopService {
       session.caller.nativeClipboardAllowed?.() !== true
     )
       return "STREAM_ACCESS_DENIED";
-    if (operation !== "read" && operation !== "write") return "STREAM_INPUT_DENIED";
-    if (operation === "write" && session.grant !== "desktop-control") return "STREAM_INPUT_DENIED";
-    if (operation === "write" ? !isValidNativeClipboardText(text) : text !== undefined)
-      return "STREAM_INPUT_DENIED";
+    const shape = clipboardRequestRejection(session.grant, operation, text, extras);
+    if (shape) return shape;
+    if (
+      needsClipboardSync(extras) &&
+      this.nativeCaptureCapabilities()?.nativeClipboardSync !== true
+    )
+      return "STREAM_UNAVAILABLE";
+    if ((extras?.auto === true || extras?.sync === true) && !this.takeAutoClipboardSlot(session))
+      return "STREAM_UNAVAILABLE";
     if (
       !session.nativeClipboard ||
       this.nativeCaptureCapabilities()?.nativeClipboard !== true ||
@@ -878,12 +916,23 @@ export class WholeDesktopService {
     return undefined;
   }
 
+  /** At most 40 automatic-sync operations a minute per session, whatever the viewer sends. */
+  private takeAutoClipboardSlot(session: LiveSession): boolean {
+    const now = Date.now();
+    const times = (session.autoClipboardTimes ??= []).filter((at) => now - at < 60_000);
+    session.autoClipboardTimes = times;
+    if (times.length >= 40) return false;
+    times.push(now);
+    return true;
+  }
+
   async nativeClipboard(
     source: object,
     id: string,
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): Promise<NativeClipboardResult> {
     const session = this.sessions.get(id);
     const denied = (code: StreamDenialCode): NativeClipboardResult => ({ status: "denied", code });
@@ -899,19 +948,16 @@ export class WholeDesktopService {
       session.caller.nativeClipboardAllowed?.() === true &&
       Boolean(this.dependencies.native?.getSession(id));
     if (!fresh()) return denied("STREAM_REVOKED");
-    const rejection = this.nativeClipboardDenial(session, operation, authorized, text);
+    const rejection = this.nativeClipboardDenial(session, operation, authorized, text, extras);
     if (rejection) return denied(rejection);
     session.clipboardBusy = true;
     try {
-      const result = await this.dependencies.native!.clipboard!(id, operation, text);
+      const result = await (extras === undefined
+        ? this.dependencies.native!.clipboard!(id, operation, text)
+        : this.dependencies.native!.clipboard!(id, operation, text, extras));
       if (!fresh() || this.nativeCaptureCapabilities()?.nativeClipboard !== true)
         return denied("STREAM_REVOKED");
-      if (
-        result.status === "read" &&
-        (operation !== "read" || !isValidNativeClipboardText(result.text))
-      )
-        return denied("STREAM_UNAVAILABLE");
-      if (result.status === "written" && operation !== "write") return denied("STREAM_UNAVAILABLE");
+      if (!clipboardResultAllowed(result, operation, extras)) return denied("STREAM_UNAVAILABLE");
       return result;
     } catch {
       return denied("STREAM_UNAVAILABLE");

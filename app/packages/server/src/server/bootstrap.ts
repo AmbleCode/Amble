@@ -472,7 +472,8 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer } from "./agent/mcp-server.js";
+import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
+import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
   loadAgentProtections,
@@ -909,7 +910,7 @@ export interface PaseoDaemon {
 export interface PaseoDaemonDependencies {
   /**
    * Test hosts supply the per-run secret that agent MCP capabilities derive from, so a test can
-   * connect to /mcp/agents as one of its agents. Production leaves it unset and gets a random one.
+   * connect to /_internal/mcp/agents as one of its agents. Production leaves it unset and gets a random one.
    */
   agentMcpAuthToken?: string;
   /** Test hosts can move the plugin usage registry's clock without waiting for the throttle. */
@@ -1099,7 +1100,7 @@ export async function createPaseoDaemon(
   const recoveredAt = new Date().toISOString();
   const { database, quarantined } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
-    modules: [timelineSchema, agentMessageQueueSchema, chatArtifactsSchema],
+    modules: [timelineSchema, agentMessageQueueSchema, chatArtifactsSchema, mcpServerSchema],
     logger: rootLogger.child({ module: "database" }),
   });
   const timeline = createStoredAgentTimeline(database);
@@ -1270,6 +1271,9 @@ async function assemblePaseoDaemon({
       },
     },
   });
+  // Declared before the broker: a headless browser host registers during startup and announces
+  // itself on a timer, which can run long before the server below is created.
+  let wsServer: VoiceAssistantWebSocketServer | null = null;
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     resolveParentAgentId: (agentId) =>
@@ -1393,7 +1397,7 @@ async function assemblePaseoDaemon({
   });
 
   // Capability token authenticating the daemon's own agents to the loopback
-  // Agent MCP endpoint (/mcp/agents). Random per daemon run, injected only into
+  // Agent MCP endpoint (/_internal/mcp/agents). Random per daemon run, injected only into
   // local agent configs and the daemon's own MCP client — never sent to remote
   // clients — so it cannot be replayed off-box. This lets the injected MCP
   // authenticate even when the daemon password is set via the app (hash only,
@@ -1480,7 +1484,6 @@ async function assemblePaseoDaemon({
   daemonConfigStore.onFieldChange("app.baseUrl", (value) => {
     appBaseUrl = typeof value === "string" ? value : "https://app.amblecode.com";
   });
-  let wsServer: VoiceAssistantWebSocketServer | null = null;
   let previewRtcSessions: PreviewRtcSessions | null = null;
   // The installer reads its own activation back in the same tick, so it gets the synchronous patch.
   const providerInstallation = new HostProviderInstallation({
@@ -1561,6 +1564,19 @@ async function assemblePaseoDaemon({
   // daemon: route them before the daemon's CORS answers, web UI and bearer auth so a service
   // gets every request for its own address and a namespace miss is a proxy 404.
   app.use(serviceProxy.middleware());
+
+  // MCP Server routes (/mcp with its /mcp/agents alias, OAuth discovery, /oauth/*): mounted after
+  // the Host allowlist (DNS-rebinding check) and before global CORS, Web UI, and daemon bearer
+  // auth, so browser requests carrying Origin to /mcp are refused with 403 and the MCP Server uses
+  // its own auth independent of daemon credentials. Other paths fall through.
+  let mcpServerRoutes: express.RequestHandler | null = null;
+  app.use((req, res, next) => {
+    if (!mcpServerRoutes) {
+      next();
+      return;
+    }
+    mcpServerRoutes(req, res, next);
+  });
 
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
@@ -1883,7 +1899,7 @@ async function assemblePaseoDaemon({
     budget: httpResourceBudget,
     onError: (err) => logger.error({ err }, "Failed to authorize Agent MCP request"),
   });
-  app.use("/mcp/agents", authorizeAgentMcpRequest);
+  app.use("/_internal/mcp/agents", authorizeAgentMcpRequest);
 
   app.use(express.json());
 
@@ -2505,6 +2521,7 @@ async function assemblePaseoDaemon({
     workspaceGitService,
     workspaceRuntimeStore,
   });
+  const hasSkippedWorkspaceRecordsExternal = () => workspaceRegistry.hasSkippedRecords();
   const archiveWorkspaceRecordExternal = async (
     workspaceId: string,
     context?: WorkspaceArchiveContext,
@@ -2628,6 +2645,7 @@ async function assemblePaseoDaemon({
       assertWorkspaceAutomationAllowedForWorkspace(workspaceRegistry, guardedWorkspaceId),
     isCheckoutUntrusted: (checkoutPath) => isCheckoutUntrusted(workspaceRegistry, checkoutPath),
     listActiveWorkspaces: listActiveWorkspacesExternal,
+    hasSkippedWorkspaceRecords: hasSkippedWorkspaceRecordsExternal,
     getAutoArchivedChangeRequestUrl: async (workspaceId) =>
       (await workspaceRegistry.get(workspaceId))?.autoArchivedChangeRequestUrl ?? null,
     archiveWorkspaceRecord: archiveWorkspaceRecordExternal,
@@ -2711,6 +2729,7 @@ async function assemblePaseoDaemon({
         agentStorage,
         findWorkspaceIdForCwd: findWorkspaceIdForCwdExternal,
         listActiveWorkspaces: listActiveWorkspacesExternal,
+        hasSkippedWorkspaceRecords: hasSkippedWorkspaceRecordsExternal,
         getWorkspace: (workspaceIdToGet) => workspaceRegistry.get(workspaceIdToGet),
         archiveWorkspaceRecord: (workspaceIdToArchive, archivedAt) =>
           archiveWorkspaceRecordExternal(workspaceIdToArchive, undefined, archivedAt),
@@ -2746,6 +2765,7 @@ async function assemblePaseoDaemon({
       archiveAgentCommand({ agentManager, agentStorage, logger }, agentId),
     findWorkspaceIdForCwd: findWorkspaceIdForCwdExternal,
     listActiveWorkspaces: listActiveWorkspacesExternal,
+    hasSkippedWorkspaceRecords: hasSkippedWorkspaceRecordsExternal,
     archiveWorkspaceRecord: (workspaceId) => archiveWorkspaceRecordExternal(workspaceId),
     emit: emitExternalSessionMessage,
     emitAgentRemove: async () => undefined,
@@ -2850,6 +2870,7 @@ async function assemblePaseoDaemon({
         agentStorage,
         findWorkspaceIdForCwd: findWorkspaceIdForCwdExternal,
         listActiveWorkspaces: listActiveWorkspacesExternal,
+        hasSkippedWorkspaceRecords: hasSkippedWorkspaceRecordsExternal,
         getWorkspace: (workspaceIdToGet) => workspaceRegistry.get(workspaceIdToGet),
         archiveWorkspaceRecord: (workspaceIdToArchive, archivedAt) =>
           archiveWorkspaceRecordExternal(workspaceIdToArchive, undefined, archivedAt),
@@ -3123,7 +3144,7 @@ async function assemblePaseoDaemon({
       },
       hosts: () => {
         if (!wsServer) throw new Error("Daemon is not accepting host operations");
-        return wsServer.toolHosts();
+        return wsServer.toolHosts(OWNER_PERMISSIONS);
       },
     }),
   });
@@ -3394,6 +3415,7 @@ async function assemblePaseoDaemon({
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    ownerSharedPrompt,
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
@@ -3401,6 +3423,7 @@ async function assemblePaseoDaemon({
     config,
     logger,
     daemonConfigStore,
+    assertNewWork: () => assertCloudNewWork(),
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -3437,6 +3460,7 @@ async function assemblePaseoDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
@@ -4255,7 +4279,7 @@ async function assemblePaseoDaemon({
     serverId,
     hosts: () => {
       if (!wsServer) throw new Error("Daemon is not accepting host operations");
-      return wsServer.toolHosts();
+      return wsServer.toolHosts(OWNER_PERMISSIONS);
     },
     agentProtections: () => currentAgentProtections(config.paseoHome),
     agentManager,
@@ -4493,6 +4517,33 @@ async function assemblePaseoDaemon({
       runtime.callerAgentId,
     );
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
+  const mcpServer = new PaseoMcpServer({
+    database,
+    config: {
+      read: () => daemonConfigStore.readMcpServer(),
+      update: (change) => daemonConfigStore.updateMcpServer(change),
+    },
+    getDaemonAddress: () =>
+      boundListenTarget?.type === "tcp"
+        ? { host: boundListenTarget.host, port: boundListenTarget.port }
+        : null,
+    tunnels: tunnelManager,
+    createMcpServer: async (permissions) =>
+      createPaseoMcpServer(
+        await createPaseoToolCatalog({
+          ...createAgentToolHostDependencies({}),
+          toolsConfig: undefined,
+          allowedPermissions: new Set(permissions),
+          hosts: () => {
+            if (!wsServer) throw new Error("Daemon is not accepting host operations");
+            return wsServer.toolHosts(permissions);
+          },
+        }),
+        { name: "amble", version: daemonVersion },
+      ),
+    logger: logger.child({ module: "mcp-server" }),
+  });
+  mcpServerRoutes = mcpServer.routes;
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
     agentProviderRuntime.setPaseoToolCatalogFactory(
@@ -4550,7 +4601,7 @@ async function assemblePaseoDaemon({
   });
 
   {
-    const agentMcpRoute = "/mcp/agents";
+    const agentMcpRoute = "/_internal/mcp/agents";
 
     // Stateless serving: createMcpHandler builds a fresh server per request and
     // serves both protocol eras — modern 2026-07-28 (per-request envelope) and
@@ -5007,6 +5058,7 @@ async function assemblePaseoDaemon({
               agentMessageQueueStore,
               voipRing,
               workOnThisComputerBroker,
+              mcpServer,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
@@ -5220,6 +5272,9 @@ async function assemblePaseoDaemon({
             // after start sees the shipped catalogue complete.
             await finishSubscriptions.start();
             await changeRequestWatches.start();
+            await mcpServer.start().catch((error) => {
+              logger.error({ err: error }, "MCP Server failed to start");
+            });
             await listeners.apply(config.listen);
             wsServer.beginAcceptingConnections();
             await startPluginsInBackground({
@@ -5485,6 +5540,7 @@ async function assemblePaseoDaemon({
       hostFolderAccess.close();
       unsubscribePluginProviders();
       unsubscribeServiceTunnelStatus();
+      await mcpServer.stop().catch(() => undefined);
       await tunnelManager.closeAll().catch(() => undefined);
       unsubscribeObservedUsage();
       stopTrustedPluginUpdates();
@@ -5524,6 +5580,10 @@ async function assemblePaseoDaemon({
       unsubscribePluginProviders();
       unsubscribeObservedUsage();
       unsubscribeServiceTunnelStatus();
+      // Stop outside apps before agents close, so no tool call starts work mid-shutdown.
+      await mcpServer
+        .stop()
+        .catch((error) => logger.warn({ err: error }, "Failed to stop MCP Server"));
       await hubRelationships.stop();
       workOnThisComputerBroker.close();
       workspaceReconciliation.dispose();

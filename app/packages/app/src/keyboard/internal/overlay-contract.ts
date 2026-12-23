@@ -16,6 +16,12 @@ export interface OverlayRegistration {
    */
   restoreFocusRef?: RefObject<unknown>;
   manageFocus?: boolean;
+  /**
+   * Where focus lands when an overlay that manages focus opens. Defaults to `first-control`.
+   * Pass `container` for an overlay that opens without the user asking: keys typed for the screen
+   * beneath then reach the overlay itself, not a button in it, and Tab still enters it.
+   */
+  initialFocus?: "first-control" | "container";
   /** Read live DOM readiness before initial focus or an outside-focus redirect. Web only. */
   isFocusReady?: (scope: HTMLElement) => boolean;
 }

@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
+  DESKTOP_PERMISSION_CAPABILITIES,
   DESKTOP_PERMISSION_LEVELS,
+  capabilityChange,
+  effectiveCapabilities,
+  elevatedCapabilityAllowed,
   effectivePermissionLevel,
   elevatedServiceMayInject,
   permissionLevelChange,
@@ -47,5 +51,25 @@ describe("remote desktop permission levels", () => {
       ["credential-prompt", "administrator-window"],
       ["credential-prompt", "administrator-window", "administrator-approval"],
     ]);
+  });
+
+  test("secure attention is a capability, not a level, and never rides on standard", () => {
+    expect(DESKTOP_PERMISSION_CAPABILITIES).toEqual(["secure-attention"]);
+    expect(
+      elevatedCapabilityAllowed("security-prompts", ["secure-attention"], "secure-attention"),
+    ).toBe(true);
+    expect(elevatedCapabilityAllowed("security-prompts", [], "secure-attention")).toBe(false);
+    expect(elevatedCapabilityAllowed("standard", ["secure-attention"], "secure-attention")).toBe(
+      false,
+    );
+    expect(effectiveCapabilities("standard", ["secure-attention"])).toEqual([]);
+    // A level above standard does not grant it by itself.
+    expect(effectiveCapabilities("administrator-approval", [])).toEqual([]);
+  });
+
+  test("granting a capability needs approval at the computer; dropping it does not", () => {
+    expect(capabilityChange(false, true)).toBe("approve-at-computer");
+    expect(capabilityChange(true, false)).toBe("lower");
+    expect(capabilityChange(true, true)).toBe("none");
   });
 });

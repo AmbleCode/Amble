@@ -110,6 +110,7 @@ export const protocolValidationNativeFiles = [
   "manager.js",
   "mcp-apps.js",
   "mcp-registry.js",
+  "mcp-server.js",
   "media-relay.js",
   "message-reactions.js",
   "messages.js",

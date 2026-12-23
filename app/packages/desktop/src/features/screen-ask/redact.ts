@@ -49,3 +49,34 @@ export function toPictureRect(
     height: (rect.height + margin * 2) * scale,
   };
 }
+
+/** A copy of `area`, which must be inside the picture and in whole pixels. */
+export function crop(bitmap: Bitmap, area: Rect): Bitmap {
+  const data = Buffer.alloc(area.width * area.height * 4);
+  for (let y = 0; y < area.height; y += 1) {
+    const from = ((area.y + y) * bitmap.width + area.x) * 4;
+    bitmap.data.copy(data, y * area.width * 4, from, from + area.width * 4);
+  }
+  return { width: area.width, height: area.height, data };
+}
+
+/** Where to draw a picture: at `area`, shrunk and moved as needed to stay on the screen. */
+export function fitInside(
+  picture: { width: number; height: number },
+  area: Rect,
+  screen: { width: number; height: number },
+): Rect {
+  const scale = Math.min(
+    area.width / picture.width,
+    screen.width / picture.width,
+    screen.height / picture.height,
+  );
+  const width = picture.width * scale;
+  const height = picture.height * scale;
+  return {
+    x: Math.max(0, Math.min(area.x, screen.width - width)),
+    y: Math.max(0, Math.min(area.y, screen.height - height)),
+    width,
+    height,
+  };
+}

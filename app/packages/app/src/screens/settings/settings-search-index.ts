@@ -205,6 +205,10 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.host.agents.resumeOnStartup.title",
     "settings.host.agents.idleRuntimeCleanup.title",
     "agentLimit.title",
+    "worktreeRetention.title",
+    "worktreeRetention.autoCleanup.title",
+    "worktreeRetention.keepCount.title",
+    "worktreeRetention.list.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
     "agentProtections.title",
@@ -231,19 +235,15 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "botsSettings.defaults",
   ],
   skills: ["settings.host.skills.sectionTitle"],
-  // Tools & prompts, in page order: the agent configuration rows, the saved MCP tools, then
-  // Amble Tools. Usage limits (Auto Restart) is a hardcoded row with no indexed copy, so it is
+  // Tools & prompts, in page order: the agent configuration rows, then Amble Tools. The saved MCP
+  // tools moved to the MCP tab. Usage limits (Auto Restart) is a hardcoded row with no indexed copy, so it is
   // not findable from search; add it here once its copy moves into i18n.
   tools: [
     // Instructions, Agent tools and Orchestration skills.
     "settings.host.tools.instructionsTitle",
     "settings.host.tools.toolsTitle",
     "settings.host.skills.sectionTitle",
-    // The saved MCP tools.
-    "settings.aiAgents.tools.title",
-    "settings.aiAgents.tools.add",
-    "settings.aiAgents.tools.pasteAConfig",
-    // Amble Tools and sandboxed tools, composed below the saved tool list.
+    // Amble Tools and sandboxed tools, composed below the agent configuration rows.
     "settings.metadataGeneration.title",
     "settings.metadataGeneration.selection",
     "settings.ambleTools.browserAccess",
@@ -251,10 +251,26 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.ambleTools.computerUse.allowlistLabel",
     "sandboxTools.title",
   ],
+  // The MCP tab, in page order: the MCP Server, its URLs, access and setup guides, then the saved
+  // MCP tools.
+  mcp: [
+    "mcpServer.server.enable",
+    "mcpServer.urls.section",
+    "mcpServer.urls.tunnel",
+    "mcpServer.urls.customUrl",
+    "mcpServer.auth.section",
+    "mcpServer.auth.bearerTokens",
+    "mcpServer.auth.oauth",
+    "mcpServer.guides.connect",
+    "settings.aiAgents.tools.title",
+    "settings.aiAgents.tools.add",
+    "settings.aiAgents.tools.pasteAConfig",
+  ],
   providers: [
     "settings.providers.title",
     "settings.aiAgents.agentSoftware.yourAgents",
     "settings.aiAgents.agentSoftware.browseCatalog",
+    "settings.hostSections.providerUpdates.label",
   ],
   usage: ["settings.hostSections.usage"],
   terminals: ["settings.hostSections.terminals"],

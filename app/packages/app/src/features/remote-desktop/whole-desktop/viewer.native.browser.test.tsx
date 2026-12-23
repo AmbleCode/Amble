@@ -15,6 +15,12 @@ const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
 // The pane toolbar imports the dropdown menu back, so loading the original menu below would
 // wait on itself. Sheet headers draw their buttons with it, so those stay real buttons.
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/components/ui/pane-content-toolbar", async () => {
   const ReactModule = await import("react");
   return {
@@ -45,9 +51,9 @@ vi.mock("@/components/ui/pane-content-toolbar", async () => {
 });
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
-  const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
+  const { ArrowDown, ArrowUp, Maximize, MonitorX, MoreHorizontal, Minus, Plus, X } =
     await vi.importActual<typeof import("lucide-react")>("lucide-react");
-  return { ...original, Maximize, MonitorX, MoreHorizontal, Minus, Plus };
+  return { ...original, ArrowDown, ArrowUp, Maximize, MonitorX, MoreHorizontal, Minus, Plus, X };
 });
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

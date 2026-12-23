@@ -89,7 +89,9 @@ export function createSystemIosPreviewProcessOwner(
             signal,
             timeoutMs: waitOptions.timeoutMs,
             maxOutputBytes: MAX_OUTPUT,
-            ...(args.includes("build") ? { onOutput: options.onBuildOutput } : {}),
+            ...(args.includes("build")
+              ? { onOutput: options.onBuildOutput, discardExcessOutput: true }
+              : {}),
           };
           waitPromise = Promise.resolve()
             .then(() => {
