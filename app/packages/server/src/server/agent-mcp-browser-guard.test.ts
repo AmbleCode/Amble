@@ -5,9 +5,9 @@ import { requireNativeAgentMcpRequest } from "./agent-mcp-browser-guard.js";
 
 const app = express();
 let dispatched = 0;
-app.use("/mcp/agents", requireNativeAgentMcpRequest);
+app.use("/_internal/mcp/agents", requireNativeAgentMcpRequest);
 app.use(express.json());
-app.use("/mcp/agents", (_req, res) => {
+app.use("/_internal/mcp/agents", (_req, res) => {
   dispatched++;
   res.status(200).json({ accepted: true });
 });
@@ -17,7 +17,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Expected test listener");
-  url = `http://127.0.0.1:${address.port}/mcp/agents`;
+  url = `http://127.0.0.1:${address.port}/_internal/mcp/agents`;
 });
 afterAll(async () => {
   await new Promise<void>((resolve, reject) => {

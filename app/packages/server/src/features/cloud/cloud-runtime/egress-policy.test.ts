@@ -129,6 +129,19 @@ describe("open policy", () => {
     expect(rule).toContain("reject");
   });
 
+  it.each([23, 135, 137, 139, 445])("rejects the scan-prone port %i", (port) => {
+    const rule = rules.split("\n").find((item) => item.includes("tcp dport"));
+    expect(rule).toMatch(new RegExp(`[{ ]${port}[, ]`, "u"));
+  });
+
+  it("applies the rate ceilings before the established shortcut", () => {
+    for (const ceiling of ["mbytes/second", "dport 22 ct state new", "ct state new limit rate"]) {
+      expect(line(ceiling)).toBeGreaterThan(line('oifname "lo" accept'));
+      expect(line(ceiling)).toBeLessThan(line("ct state established"));
+    }
+    expect(rules).toContain("udp dport != { 53, 123, 443 } reject");
+  });
+
   it.each([
     "10.0.0.0/8",
     "172.16.0.0/12",
@@ -143,7 +156,7 @@ describe("open policy", () => {
   });
 
   it("does not block web ports and has no catch-all reject", () => {
-    expect(rules).not.toMatch(/dport[^\n]*\b(?:80|443)\b/u);
+    expect(rules).not.toMatch(/tcp dport[^\n]*\b(?:80|443)\b/u);
     expect(rules).not.toMatch(/skuid 1000 reject/u);
     expect(rules).toContain("policy accept");
     expect(rules).not.toContain("0.0.0.0/0");

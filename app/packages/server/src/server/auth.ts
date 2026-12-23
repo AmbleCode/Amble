@@ -312,7 +312,7 @@ export function createRequireBearerMiddleware(
   };
 }
 
-const SELF_AUTHENTICATING_ROUTES = new Set(["/api/files/download", "/mcp/agents"]);
+const SELF_AUTHENTICATING_ROUTES = new Set(["/api/files/download", "/_internal/mcp/agents"]);
 
 function isBearerFreeRoute(path: string): boolean {
   return path === "/api/health" || SELF_AUTHENTICATING_ROUTES.has(path);
@@ -326,7 +326,7 @@ export function shouldBypassBearerAuth(method: string, path: string): boolean {
 }
 
 /**
- * Authorizes a request to the Agent MCP endpoint (/mcp/agents), which is exempt
+ * Authorizes a request to the Agent MCP endpoint (/_internal/mcp/agents), which is exempt
  * from the global daemon-password middleware. A caller-scoped agent URL requires the
  * agent-bound injected capability, with no password or owner fallback. An unscoped URL
  * reaches every tool, so it needs an owner credential even when no daemon password is

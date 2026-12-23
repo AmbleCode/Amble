@@ -1,8 +1,8 @@
 // The page title and adjacent actions adapt PageCard and PageFull from
 // src/renderer/src/components/PagePreview.tsx at cc86cae54b124c5a0247ee65d67c8853e690e04e.
 // Copyright (c) 2026 Eric (MIT). See legal/third-party-notices.txt.
-import { useCallback, useMemo, type ReactNode } from "react";
-import { RefreshCw } from "lucide-react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { Download, RefreshCw } from "lucide-react-native";
 import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -10,8 +10,16 @@ import { StyleSheet } from "react-native-unistyles";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import type { ArtifactsPorts } from "./client";
-import { artifactKindLabel, artifactVersionLabel, latestVersion, selectVersion } from "./model";
+import { Dashboard, useDashboard } from "./dashboard";
+import {
+  artifactDownload,
+  artifactKindLabel,
+  artifactVersionLabel,
+  latestVersion,
+  selectVersion,
+} from "./model";
 import { LivePage } from "./page/live-page";
 
 export interface ArtifactViewerProps {
@@ -29,6 +37,8 @@ export interface ArtifactViewerProps {
   reading?: boolean;
   actions?: ReactNode;
   problem?: ReactNode;
+  /** Below the item. */
+  footer?: ReactNode;
 }
 
 export function ArtifactViewer({
@@ -42,6 +52,7 @@ export function ArtifactViewer({
   reading = false,
   actions,
   problem,
+  footer,
 }: ArtifactViewerProps) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
@@ -88,6 +99,7 @@ export function ArtifactViewer({
               ) : null}
             </View>
           </View>
+          {version ? <DownloadButton artifact={artifact} version={version} /> : null}
           {page && onReload ? (
             <Button
               variant="secondary"
@@ -125,7 +137,42 @@ export function ArtifactViewer({
           )}
         </ScrollView>
       )}
+      {footer}
     </View>
+  );
+}
+
+/** Saves the version on screen as a file on this device. */
+function DownloadButton({ artifact, version }: { artifact: Artifact; version: ArtifactVersion }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const file = artifactDownload(artifact, version);
+  const save = useCallback(() => {
+    if (!file) return;
+    setFailed(false);
+    void saveFileToDevice(new TextEncoder().encode(file.content), file.name, {
+      mimeType: file.mimeType,
+      isActive: () => true,
+    }).catch(() => setFailed(true));
+  }, [file]);
+  if (!file) return null;
+  return (
+    <>
+      {failed ? (
+        <Text accessibilityRole="alert" style={styles.message}>
+          {t("artifactsLibrary.downloadFailed")}
+        </Text>
+      ) : null}
+      <Button
+        variant="secondary"
+        size="sm"
+        leftIcon={Download}
+        onPress={save}
+        testID="artifact-download"
+      >
+        {t("artifactsLibrary.download")}
+      </Button>
+    </>
   );
 }
 
@@ -163,10 +210,12 @@ function VersionButton({
 }
 
 function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: ArtifactVersion }) {
+  const blocks = useDashboard(version.content);
   if (version.content.length === 0) {
     return <Text style={styles.message}>This version is empty.</Text>;
   }
-  if (kind === "markdown" || kind === "diagram") {
+  if (kind === "dashboard" && blocks) return <Dashboard blocks={blocks} />;
+  if (kind === "markdown" || kind === "diagram" || kind === "dashboard") {
     return <MarkdownRenderer text={version.content} selectable remoteImages="block" />;
   }
   return (

@@ -26,7 +26,6 @@ import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
 import { useBotsUnread } from "../use-bots-unread";
-import { BotDirectory } from "../bot-directory";
 import { ReportsInbox } from "../reports-inbox";
 
 const ThemedPlus = withUnistyles(Plus);
@@ -244,7 +243,6 @@ export function BotsOverview({
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />}
-      <BotDirectory data={data} />
       <ReportsInbox hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}

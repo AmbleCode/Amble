@@ -53,6 +53,7 @@ import type { CheckoutReadSession } from "./checkout-read-session.js";
 import { areEquivalentPaths, normalizePathForComparison } from "./path.js";
 import { parseGitRevParsePath, resolveGitRevParsePath } from "./git-rev-parse-path.js";
 import { runGitCommand, type RunGitCommand } from "./run-git-command.js";
+import { discardLinks } from "./worktree-links.js";
 import { resolveReviewComparisonBase } from "../features/review/review-base/index.js";
 import {
   renameBranchUnderAdmission,
@@ -2832,6 +2833,7 @@ async function getCheckoutCommitRecords({
   const args = [
     "log",
     revision,
+    "--root",
     "--diff-merges=first-parent",
     // Signature diagnostics would prefix the NUL-delimited commit header.
     "--no-show-signature",
@@ -4080,6 +4082,7 @@ export async function discardChanges(cwd: string, pathspecs: string[]): Promise<
   if (pathspecs.length === 0) {
     return;
   }
+  await discardLinks(worktreeRoot, pathspecs, runGitCommand);
   try {
     await runGitCommand(["--literal-pathspecs", "reset", "-q", "HEAD", "--", ...pathspecs], {
       cwd: worktreeRoot,
@@ -4100,7 +4103,16 @@ export async function discardChanges(cwd: string, pathspecs: string[]): Promise<
   // (clean). Classify from porcelain so each path gets the command that
   // actually applies to it.
   const status = await runGitCommand(
-    ["--literal-pathspecs", "status", "--porcelain=v1", "-z", "--", ...pathspecs],
+    [
+      "--literal-pathspecs",
+      "status",
+      "--porcelain=v1",
+      "-z",
+      // status.showUntrackedFiles=no would otherwise hide selected new files.
+      "--untracked-files=normal",
+      "--",
+      ...pathspecs,
+    ],
     {
       cwd: worktreeRoot,
       timeout: DISCARD_CHANGES_TIMEOUT_MS,
