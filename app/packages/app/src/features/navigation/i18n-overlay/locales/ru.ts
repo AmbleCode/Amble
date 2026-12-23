@@ -47,6 +47,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
@@ -83,6 +84,7 @@ export const ruDelta = {
   appBadge: appBadgeResources.ru,
   desktopBackground: desktopBackgroundResources.ru,
   desktopKeyBar: desktopKeyBarResources.ru,
+  remoteAudioQuality: remoteAudioQualityResources.ru,
   desktopCodec: desktopCodecResources.ru,
   remoteDesktopSession: remoteDesktopSessionResources.ru,
   appBackground: appBackgroundResources.ru,

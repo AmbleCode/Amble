@@ -50,6 +50,7 @@ import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
+import { remoteAudioQualityResources } from "./remote-audio-quality";
 import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
@@ -134,6 +135,7 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  remoteAudioQuality: remoteAudioQualityResources.uk,
   desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
