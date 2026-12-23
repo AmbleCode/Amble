@@ -31,8 +31,10 @@ import { PetLibraryHosts } from "../agent-session/bots/pets/host-pets-sync";
 import { botCallTarget } from "../agent-session/bots/phone-calls/model";
 import { useCarPlayBotPictures } from "./use-bot-pictures";
 import {
+  applyCarPlayInterruption,
   buildCarPlaySnapshot,
   decideCarPlayStart,
+  endsCallOnCarDisconnect,
   type CarPlayBotInput,
   type CarPlayChatInput,
   type CarPlaySetupIssue,
@@ -120,6 +122,10 @@ function ActiveCarPlayBridge() {
   const [interrupted, setInterrupted] = useState(false);
   const [connected, setConnected] = useState(() => isCarPlayConnected());
   const carPlayStartedCall = useRef(false);
+  const interruptedRef = useRef(interrupted);
+  interruptedRef.current = interrupted;
+  const voiceErrorRef = useRef(voiceError);
+  voiceErrorRef.current = voiceError;
 
   const pictures = useCarPlayBotPictures(dots.data.dots, dots.ready);
   const bots = useMemo(
@@ -230,6 +236,15 @@ function ActiveCarPlayBridge() {
   useEffect(() => {
     setCarPlaySnapshot(snapshotJson);
   }, [snapshotJson]);
+
+  // A call that ends (End, a blocked interruption, the computer going away) is no longer one
+  // the car started, and no longer interrupted: a later call from the phone or Siri must not
+  // inherit either, or it would show Error or be hung up when the car disconnects.
+  useEffect(() => {
+    if (voiceActive) return;
+    carPlayStartedCall.current = false;
+    setInterrupted(false);
+  }, [voiceActive]);
 
   // A conversation that starts (from the phone, Siri or the car's Listen) clears the older
   // car error. Only the transition into an active call clears it: a refusal while a call is
@@ -393,7 +408,12 @@ function ActiveCarPlayBridge() {
           setConnected(event.connected);
           if (event.connected) {
             setCarPlaySnapshot(snapshotJsonRef.current);
-          } else if (!event.phoneInForeground && carPlayStartedCall.current) {
+          } else if (
+            endsCallOnCarDisconnect({
+              startedFromCar: carPlayStartedCall.current,
+              phoneInForeground: event.phoneInForeground,
+            })
+          ) {
             carPlayStartedCall.current = false;
             void voice?.stopVoice().catch(() => undefined);
           }
@@ -402,10 +422,14 @@ function ActiveCarPlayBridge() {
           void performActionRef.current(event.action);
           return;
         case "audioInterruption":
-          if (event.phase === "began") {
-            if (voiceActive) setInterrupted(true);
-          } else {
-            setInterrupted(false);
+          {
+            const next = applyCarPlayInterruption(
+              { interrupted: interruptedRef.current, error: voiceErrorRef.current },
+              event.phase,
+              voiceActive,
+            );
+            setInterrupted(next.interrupted);
+            if (next.error !== voiceErrorRef.current) setVoiceError(next.error);
           }
           return;
         default:

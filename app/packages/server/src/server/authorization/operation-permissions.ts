@@ -1101,6 +1101,7 @@ const OUTBOUND_PERMISSION = {
   "screen_ask.ask.response": "daemon.manage",
   "provider.keys.response": "daemon.manage",
   "provider.pool.response": "daemon.manage",
+  "provider.auth.changed": "daemon.manage",
   "site_logins.list.response": "daemon.manage",
   "site_logins.forget.response": "daemon.manage",
   "checkout_vault.list.response": "daemon.manage",
