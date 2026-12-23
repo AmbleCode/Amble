@@ -138,12 +138,23 @@ import type { SentAttachmentArchive } from "./sent-attachment-archive.js";
 import {
   assertActorMayChangeFeature,
   assertActorMayChangeMode,
+  callerCeiling,
+  featureGrantsPermissions,
+  modeStateOfAgent,
+  requestedTier,
   type ModeChangeActor,
 } from "../../features/agent-session/agent-mode-guard/index.js";
 import {
   applyDangerousCommandFloor,
   clampResponse,
 } from "../../features/safety/dangerous-commands/index.js";
+import {
+  createPreapprovedChats,
+  refuseWhilePreapprovedOnly,
+  type PreapprovedChats,
+} from "../../features/safety/preapproved-chats/index.js";
+import type { PreapprovedReport } from "@getpaseo/protocol/preapproved-chats";
+import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
@@ -6542,6 +6553,7 @@ export class AgentManager {
   ): Promise<AgentProviderNotice | null> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     assertActorMayChangeMode(actor, this, agentId, modeId);
+    this.assertPreapprovedOnlyKept(agentId, { modeId });
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
         agentId,
@@ -6687,6 +6699,7 @@ export class AgentManager {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     for (const [key, value] of Object.entries(requested)) {
       assertActorMayChangeFeature(actor, this, agentId, key, value);
+      this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
     }
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
@@ -10397,6 +10410,7 @@ export class AgentManager {
     this.ambleRouting?.chats.leave(agentId);
     finishMultitaskTeam(this, agentId);
     this.invalidateTimelineSnapshot(agentId);
+    this.preapprovedChatsState?.forget(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.disposeClosedOrArchivedAgent(agentId);
     await this.agentStateDeletedListener?.(agentId);
@@ -12535,11 +12549,121 @@ export class AgentManager {
       }
     }
 
+    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
+
     if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
       void this.answerCloudBotPermission(agent, event.request);
       return;
     }
     this.showPendingPermission(agent, event.request);
+  }
+
+  private preapprovedChatsState: PreapprovedChats | undefined;
+
+  /** Chats that run only pre-approved actions (ADR-0452), kept in the host's Amble home. */
+  get preapprovedChats(): PreapprovedChats {
+    this.preapprovedChatsState ??= createPreapprovedChats({
+      home: resolveAmbleHome(),
+      onWriteError: (error) =>
+        this.logger.warn({ err: error }, "Could not save the pre-approved-only chats"),
+    });
+    return this.preapprovedChatsState;
+  }
+
+  /** The chat's pre-approved-only state and what it skipped, or null for an unknown chat. */
+  preapprovedReport(agentId: string): PreapprovedReport | null {
+    if (!this.agents.has(agentId)) return null;
+    return this.preapprovedChats.report(agentId);
+  }
+
+  /**
+   * Turns pre-approved-only on or off for one chat. On needs a permission mode that asks first: a
+   * mode that never asks has nothing to refuse, so the chat would only look protected. Off
+   * returns what it skipped and says so in the chat.
+   */
+  async setPreapprovedOnly(
+    agentId: string,
+    enabled: boolean,
+  ): Promise<{ report: PreapprovedReport; refused?: "mode_too_open" | "unknown_chat" }> {
+    const agent = this.agents.get(agentId);
+    if (!agent) {
+      return { report: this.preapprovedChats.report(agentId), refused: "unknown_chat" };
+    }
+    if (!enabled) {
+      if (!this.preapprovedChats.isActive(agentId)) {
+        return { report: this.preapprovedChats.report(agentId) };
+      }
+      const report = this.preapprovedChats.disable(agentId);
+      await this.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message:
+          report.total === 0
+            ? "Pre-approved-only mode is off. Nothing was skipped."
+            : `Pre-approved-only mode is off. ${report.total} action(s) were skipped while it was on.`,
+      }).catch(() => undefined);
+      return { report };
+    }
+    if (callerCeiling(modeStateOfAgent(agent)) <= 1) {
+      return { report: this.preapprovedChats.report(agentId), refused: "mode_too_open" };
+    }
+    if (this.preapprovedChats.enable(agentId)) {
+      await this.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message:
+          "This chat now runs only pre-approved actions. Anything that would need an answer is skipped and listed here.",
+      }).catch(() => undefined);
+    }
+    return { report: this.preapprovedChats.report(agentId) };
+  }
+
+  /** A looser mode, or auto-accept, cannot be switched back on while the chat is pre-approved only. */
+  private assertPreapprovedOnlyKept(
+    agentId: string,
+    change: { modeId?: string; featureId?: string; value?: unknown },
+  ): void {
+    if (!this.preapprovedChats.isActive(agentId)) return;
+    const agent = this.agents.get(agentId);
+    const loosens =
+      change.modeId !== undefined
+        ? requestedTier(change.modeId, agent?.availableModes) <= 1
+        : change.featureId === "auto_accept" &&
+          featureGrantsPermissions(change.featureId, change.value, agent?.provider);
+    if (loosens) {
+      throw new Error(
+        "PREAPPROVED_ONLY: This chat runs only pre-approved actions, so it cannot be switched to a mode that never asks. Turn pre-approved-only off first.",
+      );
+    }
+  }
+
+  /** In a pre-approved-only chat a request that needs an answer is refused, listed and reported. */
+  private async refuseInPreapprovedOnlyChat(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    const decision = refuseWhilePreapprovedOnly(this.preapprovedChats, agent.id, request);
+    if (decision.kind !== "refuse") return false;
+    try {
+      await this.respondToPermission(agent.id, request.id, decision.response);
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId: agent.id, requestId: request.id },
+        "Failed to refuse a request in a pre-approved-only chat",
+      );
+      // The request is shown instead: nothing here turns a refusal that failed into an approval.
+      return this.agents.get(agent.id) !== agent;
+    }
+    await this.appendTimelineItem(agent.id, {
+      type: "notification",
+      level: "warning",
+      message: decision.notice,
+    }).catch(() => undefined);
+    return true;
   }
 
   private showPendingPermission(agent: ActiveManagedAgent, request: AgentPermissionRequest): void {

@@ -2,6 +2,7 @@ import { Command } from "commander";
 import { runLsCommand } from "./ls.js";
 import { runAllowCommand } from "./allow.js";
 import { runDenyCommand } from "./deny.js";
+import { runPreapprovedCommand } from "./preapproved.js";
 import { withOutput } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 
@@ -32,6 +33,14 @@ export function createPermitCommand(): Command {
       .option("--message <msg>", "Denial reason message")
       .option("--interrupt", "Stop agent after denial"),
   ).action(withOutput(runDenyCommand));
+
+  addJsonAndDaemonHostOptions(
+    permit
+      .command("preapproved")
+      .description("Run a chat on pre-approved actions only: anything else is skipped and listed")
+      .argument("<agent>", "Agent ID")
+      .argument("[action]", "on, off or status (default status)"),
+  ).action(withOutput(runPreapprovedCommand));
 
   return permit;
 }
