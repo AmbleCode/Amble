@@ -46,6 +46,7 @@ import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
 import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
@@ -86,6 +87,7 @@ export const enDelta = {
   browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
   connectorOutcome: connectorOutcomeResources.en,
+  queueReceipt: queueReceiptResources.en,
   simulators: simulatorsResources.en,
   worktreeDirectory: worktreeDirectoryResources.en,
   worktreeRetention: worktreeRetentionResources.en,
