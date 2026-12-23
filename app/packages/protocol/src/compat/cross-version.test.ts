@@ -183,6 +183,27 @@ describe("current -> previous release", () => {
       "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
     "stream.session.input.request":
       "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
+    // COMPAT(toolPolicyEvaluation): `toolPolicy.preapproved` entries of kind "tool" (and `unmatched`
+    // / `denyMessage`) are new. The client refuses to send them to a host that does not advertise
+    // features.toolPolicyEvaluation, on every create, orchestrate, resume and workspace-create path.
+    "agent.create.request":
+      "COMPAT(toolPolicyEvaluation): client daemon-client-core.ts requireToolPolicyEvaluation refuses a tool-name policy unless features.toolPolicyEvaluation",
+    "agent.orchestrate.request":
+      "COMPAT(toolPolicyEvaluation): client daemon-client-core.ts requireToolPolicyEvaluation refuses a tool-name policy unless features.toolPolicyEvaluation",
+    create_agent_request:
+      "COMPAT(toolPolicyEvaluation): client daemon-client-core.ts requireToolPolicyEvaluation refuses a tool-name policy unless features.toolPolicyEvaluation",
+    resume_agent_request:
+      "COMPAT(toolPolicyEvaluation): client daemon-client-core.ts requireToolPolicyEvaluation refuses a tool-name policy unless features.toolPolicyEvaluation",
+    // COMPAT(projectlessWorkspaces): the `managed_directory` workspace source is refused by the
+    // client unless features.projectlessWorkspaces (assertWorkspaceCreateSupported); the policy
+    // entries above are gated as for agent creation.
+    "workspace.create.request":
+      "COMPAT(projectlessWorkspaces, toolPolicyEvaluation): client daemon-client-core.ts assertWorkspaceCreateSupported and requireToolPolicyEvaluation",
+    // COMPAT(toolPolicyEvaluation): no Amble client sends this request; it comes from a Hub, and the
+    // host answers `toolPolicyApplied: true` only when it enforced the policy
+    // (server hub/execution-controller.ts), so a caller can tell an older host ignored it.
+    "hub.execution.agent.create.request":
+      "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -285,6 +306,38 @@ describe("current -> previous release", () => {
     // COMPAT(pointerModes): the engine forwards these events only after the host advertised the mode.
     "stream.engine.input.request":
       "COMPAT(pointerModes): desktop engine.ts sendInput denies modes the host did not advertise",
+    // COMPAT(projectlessWorkspaces, workspaceWaitingStatus): workspaces without a project and the
+    // "waiting" status are new. session.ts adaptMessageForClient runs every outbound message through
+    // workspaceProjectlessForClient and workspaceStatusForClient: projectless entries are dropped
+    // (upserts become removes, creations lose their workspace and agent) and "waiting" is sent as
+    // "running" to a client that did not advertise the capability. create_paseo_worktree_response
+    // always carries a project's workspace with the record's initial status.
+    "agent.create.response":
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    "agent.create.update":
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    "workspace.create.response":
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    "workspace.create.update":
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    "creation.subscribe.response":
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    fetch_agents_response:
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    fetch_agent_history_response:
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    fetch_workspaces_response:
+      "COMPAT(projectlessWorkspaces, workspaceWaitingStatus): server workspace-projectless-compat.ts and workspace-waiting-status-compat.ts",
+    workspace_update:
+      "COMPAT(projectlessWorkspaces, workspaceWaitingStatus): server workspace-projectless-compat.ts turns a projectless upsert into a remove; workspace-waiting-status-compat.ts",
+    open_project_response:
+      "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
+    create_paseo_worktree_response:
+      "COMPAT(projectlessWorkspaces): a worktree always belongs to a project; its workspace carries the record's initial status",
+    // COMPAT(pluginNotificationOpenTargets): the schema reads an open target of an unknown type, but
+    // plugins/notifications.ts validateOpenTarget sends only agent, workspace and screen targets.
+    "plugin.notification":
+      "COMPAT(pluginNotificationOpenTargets): server plugins/notifications.ts validateOpenTarget drops unknown target types",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
@@ -380,6 +433,18 @@ describe("current -> previous release", () => {
     "mcp_server.credentials.revoke.request",
     "mcp_server.get_status.request",
     "mcp_server.tokens.create.request",
+    // COMPAT(unarchiveAgent): client unarchiveAgent throws unless features.unarchiveAgent.
+    "agent.unarchive.request",
+    // COMPAT(providerSubagentArchive): client throws unless features.providerSubagentArchive.
+    "agent.provider_subagents.archive.request",
+    // COMPAT(discoveryQuery): the only caller (host-operations inspectWorkspace) sends it only when
+    // the host advertises features.discoveryQuery; otherwise it pages fetch_workspaces_request.
+    "fetch_workspace_request",
+    // COMPAT(pluginRequired): client setPluginRequired throws unless features.pluginRequired.
+    "plugin.set_required.request",
+    // COMPAT(workspaceArchiveWarnings): client inspectWorkspaceArchive throws unless
+    // features.workspaceArchiveWarnings.
+    "workspace.archive.inspect.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
@@ -462,6 +527,12 @@ describe("current -> previous release", () => {
     "mcp_server.get_status.response",
     "mcp_server.status.changed",
     "mcp_server.tokens.create.response",
+    // Answers only the new requests above, which a 0.2.3 client cannot send.
+    "agent.unarchive.response",
+    "agent.provider_subagents.archive.response",
+    "fetch_workspace_response",
+    "plugin.set_required.response",
+    "workspace.archive.inspect.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
