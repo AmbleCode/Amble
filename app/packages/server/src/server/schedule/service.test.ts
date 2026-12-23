@@ -1578,6 +1578,7 @@ describe("ScheduleService", () => {
       reason: "finished",
       sources: [],
       attentionTimestamp: expect.any(Date),
+      finishedTurnId: expect.any(String),
     });
     expect(steer).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();

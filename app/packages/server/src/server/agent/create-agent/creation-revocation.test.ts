@@ -45,6 +45,7 @@ test.each(["invalid", "revoke", "source"])(
             agentManager: manager,
             agentStorage: storage,
             logger,
+            paseoHome: root,
             providerSnapshotManager: createProviderSnapshotManagerStub().manager,
           },
           {
