@@ -149,7 +149,10 @@ export function applyChordsBotAssignment(
   const projects = document.projects.map((project) => {
     if (add.includes(project.id)) return { ...project, dotIds: unique([...project.dotIds, dotId]) };
     if (remove.includes(project.id))
-      return { ...project, dotIds: project.dotIds.filter((value) => value !== dotId) };
+      return {
+        ...project,
+        dotIds: project.dotIds.filter((value) => value !== dotId),
+      };
     return project;
   });
   return parse({ ...document, bots, projects });
@@ -193,7 +196,10 @@ export function removeChordsBotFromDocument(document: BotDocument, dotId: string
     chats: document.chats.filter((chat) => chat.dotId !== dotId),
     projects: document.projects.map((project) =>
       project.dotIds.includes(dotId)
-        ? { ...project, dotIds: project.dotIds.filter((value) => value !== dotId) }
+        ? {
+            ...project,
+            dotIds: project.dotIds.filter((value) => value !== dotId),
+          }
         : project,
     ),
   });
@@ -243,6 +249,8 @@ export interface ChordsBotAssignmentRow {
   authorizedSpaceIds: string[];
   projectIds: string[];
   synced: boolean;
+  /** The Bot's saved icon choice (`mypet:<id>` for a library Pet), or null when it has none. */
+  mascot: string | null;
 }
 
 /** Read-only projection for one bot id; never grants access to the referenced rows. */
@@ -259,5 +267,6 @@ export function chordsBotAssignmentRow(
         .filter((project) => project.dotIds.includes(dotId))
         .map((project) => project.id) ?? [],
     synced: Boolean(bot),
+    mascot: bot?.mascot ?? null,
   };
 }
