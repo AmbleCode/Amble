@@ -126,4 +126,36 @@ describe("add-on web interfaces from an installed plugin", () => {
     );
     expect(await page()).toBe("installed");
   });
+
+  it("serves an isolated add-on with cross-origin isolation headers and eval, and no other add-on", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "addon-web-"));
+    roots.push(home);
+    const root = path.join(home, "addons", "amble-daw-1.0.0-0123abcd", "editor-web");
+    await mkdir(root, { recursive: true });
+    await writeFile(path.join(root, "index.html"), "<p>daw</p>");
+    await writeFile(
+      path.join(root, "manifest.json"),
+      JSON.stringify({ files: { "index.html": entry("<p>daw</p>") } }),
+    );
+    const server = createAddonWebServer({
+      addonsDirectory: path.join(home, "none"),
+      downloadsDirectory: path.join(home, "addons"),
+      ancestors: ["paseo:"],
+    });
+    const page = await get(server, "paseo://addon-amble-daw/index.html");
+    expect(await page!.text()).toBe("<p>daw</p>");
+    expect(page!.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(page!.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(page!.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    const policy = page!.headers.get("content-security-policy")!;
+    expect(policy).toContain("'unsafe-eval'");
+    expect(policy).toContain("connect-src 'self' data: blob:");
+    const status = await get(server, "paseo://app/addon-web-status/amble-daw");
+    expect(((await status!.json()) as { origin: string }).origin).toBe("paseo://addon-amble-daw");
+    // The video editor keeps the closed policy and no isolation headers.
+    const { server: other } = await installed({ "index.html": "x" });
+    const editor = await get(other, "paseo://addon-video-editor/index.html");
+    expect(editor!.headers.get("cross-origin-opener-policy")).toBeNull();
+    expect(editor!.headers.get("content-security-policy")).not.toContain("'unsafe-eval'");
+  });
 });
