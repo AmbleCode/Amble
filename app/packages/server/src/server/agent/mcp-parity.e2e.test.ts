@@ -62,7 +62,7 @@ function formatHostForHttpUrl(host: string): string {
 
 function buildExpectedAgentMcpUrl(params: { host: string; port: number; agentId: string }): string {
   const baseUrl = new URL(
-    "/mcp/agents",
+    "/_internal/mcp/agents",
     `http://${formatHostForHttpUrl(params.host)}:${params.port}`,
   );
   baseUrl.searchParams.set("callerAgentId", params.agentId);
@@ -183,7 +183,17 @@ function createRecordingAgentClients(): Record<AgentProvider, AgentClient> {
       },
       resumeSession: async (handle, overrides, launchContext) =>
         await client.resumeSession(handle, overrides, launchContext),
-      fetchCatalog: async (options) => await client.fetchCatalog(options),
+      fetchCatalog: async (options) => {
+        const catalog = await client.fetchCatalog(options);
+        if (provider !== "opencode") return catalog;
+        // opencode serves a different catalog per working directory so list_models can show
+        // which directory the daemon asked about.
+        const id =
+          options.scope === "workspace"
+            ? `model-for-${path.basename(options.cwd)}`
+            : "global-model";
+        return { ...catalog, models: [{ provider, id, label: id, isDefault: true }] };
+      },
       isAvailable: async () => await client.isAvailable(),
     };
     if (client.resolveCreateConfig) {
@@ -287,7 +297,7 @@ beforeAll(async () => {
     agentProfiles: [seededAgentProfile],
   });
   topLevelClient = await createMcpClient(
-    `http://127.0.0.1:${daemonHandle.port}/mcp/agents`,
+    `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`,
     `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`,
   );
 
@@ -302,7 +312,7 @@ beforeAll(async () => {
   parentAgentId = str(parentPayload.agentId);
 
   agentScopedClient = await createMcpClient(
-    `http://127.0.0.1:${daemonHandle.port}/mcp/agents?callerAgentId=${parentAgentId}`,
+    `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${parentAgentId}`,
     daemonHandle.mcpAuthorization(parentAgentId),
   );
 
@@ -1164,6 +1174,44 @@ describe("Suite D: Provider Tools", () => {
     expect(Array.isArray(payload.models)).toBe(true);
   });
 
+  test("list_models uses the caller's workspace and keeps top-level discovery global", async () => {
+    const cwdA = await makeCwd("list-models-a");
+    const cwdB = await makeCwd("list-models-b");
+    const agentA = await createTopLevelAgent({ cwd: cwdA });
+    const agentB = await createTopLevelAgent({ cwd: cwdB });
+    const localRequest = ownerRequest(daemonHandle.ownerEndpoint!);
+    const clientA = await createMcpClient(
+      `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentA}`,
+      localRequest,
+    );
+    const clientB = await createMcpClient(
+      `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentB}`,
+      localRequest,
+    );
+    try {
+      const modelIds = async (client: McpClient) =>
+        recordArr(
+          (await callToolStructured(client, "list_models", { provider: "opencode" })).models,
+        ).map((model) => model.id);
+      expect(await modelIds(clientA)).toEqual([`model-for-${path.basename(cwdA)}`]);
+      expect(await modelIds(clientB)).toEqual([`model-for-${path.basename(cwdB)}`]);
+      expect(await modelIds(topLevelClient)).toEqual(["global-model"]);
+    } finally {
+      await clientA.close();
+      await clientB.close();
+      for (const agentId of [agentA, agentB]) {
+        const status = await callToolStructured(topLevelClient, "get_agent_status", { agentId });
+        await archiveAgentIfPresent(agentId);
+        await topLevelClient
+          .callTool({
+            name: "archive_workspace",
+            args: { workspaceId: str((status.snapshot as StructuredContent).workspaceId) },
+          })
+          .catch(() => undefined);
+      }
+    }
+  });
+
   test("list_profiles returns configured agent profiles, including notes", async () => {
     const payload = await callToolStructured(topLevelClient, "list_profiles");
     const profiles = recordArr(payload.profiles);
@@ -1234,7 +1282,7 @@ describe("Suite E: Workspace Tools", () => {
       });
       const agentId = str(child.agentId);
       const workerClient = await createMcpClient(
-        `http://127.0.0.1:${daemonHandle.port}/mcp/agents?callerAgentId=${agentId}`,
+        `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentId}`,
         daemonHandle.mcpAuthorization(agentId),
       );
       let terminalId: string;
@@ -1287,7 +1335,7 @@ describe("Suite E: Workspace Tools", () => {
         initialPrompt: "Say done.",
       });
       scoped = await createMcpClient(
-        `http://127.0.0.1:${daemonHandle.port}/mcp/agents?callerAgentId=${str(parent.agentId)}`,
+        `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${str(parent.agentId)}`,
         daemonHandle.mcpAuthorization(str(parent.agentId)),
       );
       const inherited = await callToolStructured(scoped, "create_workspace", {
@@ -1379,7 +1427,7 @@ describe("Suite E: Workspace Tools", () => {
         initialPrompt: "Say done.",
       });
       scoped = await createMcpClient(
-        `http://127.0.0.1:${daemonHandle.port}/mcp/agents?callerAgentId=${str(child.agentId)}`,
+        `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${str(child.agentId)}`,
         daemonHandle.mcpAuthorization(str(child.agentId)),
       );
 
@@ -1458,7 +1506,7 @@ describe("Suite E: Workspace Tools", () => {
       daemonHandle.daemon.agentManager.getAgent(agentId)?.background;
     expect(background(callerId)).toBe(true);
     const scoped = await createMcpClient(
-      `http://127.0.0.1:${daemonHandle.port}/mcp/agents?callerAgentId=${callerId}`,
+      `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${callerId}`,
       daemonHandle.mcpAuthorization(callerId),
     );
     const ownedWorkspaces: string[] = [];

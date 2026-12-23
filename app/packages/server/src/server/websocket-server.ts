@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveDesktopUpdateBridgeClient } from "./session/daemon/desktop-update-bridge-client.js";
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import { LRUCache } from "lru-cache";
 import {
@@ -49,6 +50,7 @@ import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
+import type { PaseoMcpServer } from "./mcp-server/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
@@ -205,6 +207,7 @@ import type { PluginNotificationDelivery } from "./plugins/notifications.js";
 import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session-identity.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
+import { createWebPushSender } from "./push/web-push.js";
 import {
   ACTIVE_DEVICE_WINDOW_MS,
   createPushNotifications,
@@ -884,6 +887,7 @@ function initPushNotifications(
     createPushNotifications({
       logger: logger.child({ module: "push" }),
       filePath: join(paseoHome, "push-tokens.json"),
+      webPush: createWebPushSender({ filePath: join(paseoHome, "web-push-keys.json") }),
       countAppBadge,
       ...coordination,
     });
@@ -1006,8 +1010,8 @@ export class VoiceAssistantWebSocketServer {
   private readonly connectedHosts: ConnectedHosts;
   private readonly connectedClientsNotifier = createConnectedClientsNotifier();
 
-  toolHosts() {
-    return createToolHosts(this.connectedHosts);
+  toolHosts(permissions: readonly DaemonPermission[]) {
+    return createToolHosts(this.connectedHosts, permissions);
   }
   private readonly passwordStore: DaemonPasswordStore;
   private readonly credentialSource: DaemonAuthConfig | undefined;
@@ -1160,6 +1164,7 @@ export class VoiceAssistantWebSocketServer {
     workOnThisComputerBroker?:
       | import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
       | null,
+    private readonly mcpServer?: PaseoMcpServer,
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     // Amble: a tunnel never connects back to this daemon's own listener.
@@ -2181,6 +2186,7 @@ export class VoiceAssistantWebSocketServer {
       nativeProjectSetup: true,
       nativePreviewTabs: true,
       nativePreviewHostDevices: true,
+      nativeSimulators: true,
       ...this.nativeWatchFeatures(),
       ...(this.nativePreview?.supportsBuildDiagnostics === true
         ? { nativeBuildDiagnostics: true }
@@ -3191,6 +3197,7 @@ export class VoiceAssistantWebSocketServer {
     const session = new Session({
       connectedHosts: this.connectedHosts,
       tunnelManager: this.tunnelManager ?? undefined,
+      mcpServer: this.mcpServer,
       getSourceLocalEndpoint: (source) => this.socketLocalEndpoints.get(source),
       getConnectedHostBufferedAmount: () => {
         let total = 0;
@@ -3861,6 +3868,11 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** The key browsers subscribe with; absent where the host composes no web push. */
+  private webPushFeature(): { webPushPublicKey: string | undefined } {
+    return { webPushPublicKey: this.pushNotifications?.webPushPublicKey?.() };
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -3968,6 +3980,8 @@ export class VoiceAssistantWebSocketServer {
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
+        // COMPAT(webPush): added in Amble 0.2.8; browsers subscribe with this key.
+        ...this.webPushFeature(),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.
         hostWakeGrant: true,
@@ -4005,6 +4019,8 @@ export class VoiceAssistantWebSocketServer {
         usageSources: true,
         // COMPAT(usageHistory): added in Amble 0.2.7; local transcript history tab.
         usageHistory: true,
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8; usage history names the agent.
+        usageHistoryAgents: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
         daemonToolsConfig: true,
         providerInstallation: true,
@@ -4251,6 +4267,10 @@ export class VoiceAssistantWebSocketServer {
         ...(this.tunnelManager ? { tunnelProviders: true } : {}),
         // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
         ...(this.tunnelManager ? { workspaceScriptTunnels: true } : {}),
+        // COMPAT(mcpServer): added in v0.21.4, remove gate after 2027-06-14.
+        ...(this.mcpServer ? { mcpServer: true } : {}),
+        // COMPAT(mcpServerOAuth): added in v0.21.4, remove gate after 2027-06-14.
+        ...(this.mcpServer ? { mcpServerOAuth: true } : {}),
         // COMPAT(usageReportUpdates): added in v0.18.2, remove gate after 2027-05-27.
         usageReportUpdates: true,
         // COMPAT(sidebarStatsAndGitHistory): added in 0.2.7, remove gate after 2027-07-01.
@@ -4413,7 +4433,10 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(daemonDiagnostics): added in v0.1.100, remove gate after 2026-12-25 once daemon floor >= v0.1.100.
         daemonDiagnostics: true,
         // COMPAT(daemonSelfUpdate): added in v0.1.93, remove gate after 2026-12-13.
-        daemonSelfUpdate: this.daemonRuntimeConfig?.desktopManaged !== true,
+        // Desktop-managed hosts update through the Amble Desktop app that launched them.
+        daemonSelfUpdate:
+          this.daemonRuntimeConfig?.desktopManaged !== true ||
+          resolveDesktopUpdateBridgeClient() !== null,
         // COMPAT(terminalsSurviveRestart): added in v0.12.0, remove gate after 2027-04-21.
         terminalsSurviveRestart: true,
         // COMPAT(agentForkContext): added in v0.1.102, remove gate after 2026-12-28.

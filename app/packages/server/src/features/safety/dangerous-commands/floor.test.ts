@@ -227,6 +227,13 @@ describe("request annotation", () => {
     expect(annotated.actions).toHaveLength(3);
   });
 
+  it("removes the remember-this-answer options in place from a floored request", () => {
+    const request = bashRequest("rm -rf /");
+    applyDangerousCommandFloor(request);
+    expect(request.suggestions).toBeUndefined();
+    expect(request.actions?.map((action) => action.id)).toEqual(["allow", "deny"]);
+  });
+
   it("annotates in place through the manager seam and leaves clean requests alone", () => {
     const risky = bashRequest("echo hi; rm -rf /");
     applyDangerousCommandFloor(risky);

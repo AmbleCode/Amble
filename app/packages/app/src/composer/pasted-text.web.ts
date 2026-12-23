@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import TurndownService from "turndown";
 import { tables } from "turndown-plugin-gfm";
 import { createAssistantMarkdownParser } from "@/utils/assistant-markdown-parser";
@@ -36,22 +37,31 @@ function containsDestinations(plainText: string, destinations: string[]): boolea
   return destinations.every((url) => plainText.includes(url) || links.has(url));
 }
 
+/**
+ * The text this clipboard should put in the message: its plain text, or Markdown made from its HTML
+ * when the plain text would lose link destinations.
+ */
+export function clipboardMessageText(clipboard: Pick<DataTransfer, "getData"> | null): string {
+  const plainText = clipboard?.getData("text/plain") ?? "";
+  const html = clipboard?.getData("text/html");
+  if (!html) return plainText;
+
+  // Parse in a detached document. Clipboard markup is never mounted in the app.
+  const fragment = new DOMParser().parseFromString(html, "text/html");
+  // Copy actions already put complete Markdown on the clipboard. Keep that
+  // representation, including tables and formatting, whenever it carries the URLs.
+  if (containsDestinations(plainText, linkDestinations(fragment))) return plainText;
+  return markdown.turndown(fragment.body);
+}
+
 /** Paste linked HTML as Markdown through the browser's undoable editing command. */
 export function pasteLinkedClipboardText(
   input: HTMLElement,
   clipboard: Pick<DataTransfer, "getData"> | null,
 ): boolean {
-  const html = clipboard?.getData("text/html");
-  if (!html) return false;
-
-  // Parse in a detached document. Clipboard markup is never mounted in the app.
-  const fragment = new DOMParser().parseFromString(html, "text/html");
-  const destinations = linkDestinations(fragment);
-  const plainText = clipboard!.getData("text/plain");
-  // Copy actions already put complete Markdown on the clipboard. Keep that
-  // representation, including tables and formatting, whenever it carries the URLs.
-  if (containsDestinations(plainText, destinations)) return false;
-  const text = markdown.turndown(fragment.body);
+  if (!clipboard?.getData("text/html")) return false;
+  const text = clipboardMessageText(clipboard);
+  if (text === clipboard.getData("text/plain")) return false;
   input.focus();
   // Direct value assignment drops the textarea's undo history. This also emits
   // the normal input event so the editor publishes its new draft as for typing.

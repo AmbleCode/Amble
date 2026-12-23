@@ -199,7 +199,11 @@ export function ComposerQueueTrack({
       ) : null}
       {/* The frame sizes the list: a style on this ScrollView is dropped on web. */}
       <View style={[styles.rowsFrame, isCompact && styles.rowsFrameCompact]}>
-        <QueueScroll keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+        <QueueScroll
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.rows} role="list" aria-label={t("composer.queue.title")}>
             <QueueReorderList rows={view.rows} renderRow={renderRow} onMove={handleMove} nestable />
           </View>

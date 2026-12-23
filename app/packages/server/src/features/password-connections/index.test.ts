@@ -25,7 +25,7 @@ describe("direct network access", () => {
     expect(socket("192.168.1.20", false)).toBe(true);
     expect(socket("::ffff:100.64.0.2", false)).toBe(true);
     expect(http("192.168.1.20", "/api/status")).toBe(false);
-    expect(http("192.168.1.20", "/mcp/agents")).toBe(false);
+    expect(http("192.168.1.20", "/_internal/mcp/agents")).toBe(false);
   });
 
   it("is left to the password check once one is set", () => {

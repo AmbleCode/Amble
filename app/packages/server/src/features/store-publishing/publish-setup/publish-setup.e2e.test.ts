@@ -21,7 +21,7 @@ let releaseTurns: (() => void) | undefined;
 
 async function mcp(agentId: string) {
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`),
+    new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`),
     { requestInit: { headers: { Authorization: daemon.mcpAuthorization(agentId) } } },
   );
   const raw = await experimental_createMCPClient({ transport });
