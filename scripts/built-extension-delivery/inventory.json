@@ -456,7 +456,13 @@
     "app/plugin-examples/worktree-placement",
     "app/plugin-examples/worktrunk"
   ],
-  "withheldFromRelease": [],
+  "withheldFromRelease": [
+    {
+      "id": "vscodium-ide",
+      "releaseVersion": "0.2.8",
+      "reason": "Owner-reversible decision made by proxy 2026-12-23, after the independent review rejected it: the VSCodium tab needs the IDE download, but nothing in the app starts that install, so a person cannot use the add-on as shipped. It stays shown as held in the catalog and returns when an install control exists."
+    }
+  ],
   "nonShippedExamples": [],
   "preparedElsewhere": [],
   "withdrawn": [

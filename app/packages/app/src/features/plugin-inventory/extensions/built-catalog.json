@@ -148,9 +148,9 @@
     "credits": [
       "Built by Amble. VSCodium is a third-party MIT project with its own upstream license and notices."
     ],
-    "status": "source",
+    "status": "held",
     "manualSteps": 2,
-    "reason": "Activation plugin. The package download and release tag vscodium-ide-v0.1.0-preview.1 are published. Amble offers VSCodium when the plugin is enabled or the desktop IDE is already installed; enabling the plugin does not install the IDE.",
+    "reason": "Held for 0.2.8: the VSCodium tab needs the IDE download, but nothing in the app yet starts that install, so a person cannot use the add-on as shipped. Opening the IDE and routing a file into it worked in testing once the IDE was installed through the desktop bridge. The package stays published; the download is not offered with this release.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins.",
