@@ -17,6 +17,17 @@ uint32_t Session::nextLimit() const {
   return 1;
 }
 
+bool Session::lookup(Level& level, uint8_t& caps) const {
+  caps = 0;
+  if (env_.lookupGrantCaps) {
+    if (!env_.lookupGrantCaps(deviceKey_, level, caps)) return false;
+  } else if (!env_.lookupGrant || !env_.lookupGrant(deviceKey_, level)) {
+    return false;
+  }
+  caps = effectiveCaps(level, caps);
+  return true;
+}
+
 Session::Result Session::refuse(RefusalCode code) {
   Result r;
   r.replies.push_back(encodeFrame(kRefused, Bytes{static_cast<uint8_t>(code)}));
@@ -43,7 +54,8 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       if (!validPoint(deviceKey_) || !validPoint(deviceEph_)) return refuse(kMalformed);
       if (env_.noteRequest) env_.noteRequest(deviceKey_);
       Level level = Level::Standard;
-      if (!env_.lookupGrant || !env_.lookupGrant(deviceKey_, level)) {
+      uint8_t helloCaps = 0;
+      if (!lookup(level, helloCaps)) {
         // Recorded above. Reveal only the public identity key, so the device can show the
         // enrollment code; nothing is signed or derived and the connection ends.
         Result r;
@@ -80,7 +92,8 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       // The signature is checked against the granted key before any key is derived.
       if (transcript.empty() || !verify(deviceKey_, transcript, payload)) return refuse(kBadSignature);
       Level level = Level::Standard;
-      if (!env_.lookupGrant(deviceKey_, level) || level == Level::Standard) return refuse(kNotGranted);
+      uint8_t caps = 0;
+      if (!lookup(level, caps) || level == Level::Standard) return refuse(kNotGranted);
       if (!env_.claimSlot || !env_.claimSlot()) return refuse(kBusy);
       holdsSlot_ = true;
       if (!deriveSessionKey(serviceEphemeral_, deviceEph_, deviceEph_, serviceEph_, challenge_, sessionKey_))
@@ -89,8 +102,13 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       level_ = level;
       state_ = State::Ready;
       Result r;
-      r.replies.push_back(encodeFrame(kReady, Bytes{static_cast<uint8_t>(level)}));
+      // The capabilities byte is sent only when something is granted, so a device without
+      // any sees exactly the READY it always did.
+      Bytes ready{static_cast<uint8_t>(level)};
+      if (caps != 0) ready.push_back(caps);
+      r.replies.push_back(encodeFrame(kReady, ready));
       r.level = level;
+      r.caps = caps;
       return r;
     }
     case State::Ready: {
@@ -103,7 +121,8 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       if (counter == 0 || counter > kMaxCounter || counter <= lastCounter_) return closeSilently();
       // The saved level is read again for every frame: lowering takes effect at once.
       Level level = Level::Standard;
-      if (!env_.lookupGrant(deviceKey_, level) || level == Level::Standard) return refuse(kNotGranted);
+      uint8_t caps = 0;
+      if (!lookup(level, caps) || level == Level::Standard) return refuse(kNotGranted);
       Bytes plaintext;
       const Bytes sealed(payload.begin() + kSealedHeader, payload.end());
       if (!open(sessionKey_, Direction::ToService, counter, sealed, plaintext)) return closeSilently();
@@ -113,6 +132,7 @@ Session::Result Session::onFrame(uint8_t type, const Bytes& payload) {
       r.hasInput = true;
       r.input = plaintext;
       r.level = level;
+      r.caps = caps;
       return r;
     }
     case State::Closed:
