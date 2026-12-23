@@ -1009,6 +1009,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/client-state/connected-hosts.ts`
 - `packages/app/src/plugins/client-state/fixtures.ts`
 - `packages/app/src/plugins/client-state/snapshots.test.ts`
+- `packages/app/src/plugins/client-state/snapshots.ts`
 - `packages/app/src/plugins/client-state/source.browser.test.tsx`
 - `packages/app/src/plugins/command-center/contributions.test.ts`
 - `packages/app/src/plugins/command-center/registration.tsx`

@@ -371,6 +371,12 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
 6f15eba4c70563cba1d666406dd0455be4ac56eb4b0e67b4c68efbb828a9f8e5  app/packages/app/e2e/support/recovery-app.tsx
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js
+94170dc43f6bff621d94ded38cfaa4ec07e1e483157cb53dbde4066f8015da5a  app/packages/app/gpui/README.md
+e2d419718f23f3deec6aac4f2b481f2afd7d7e0c30f2e4fb5314a05e88b9f1c1  app/packages/app/gpui/adapters/unistyles.js
+7d29cc2700f80324f60409db096e29225e52719a6b6394e148dc9320d5ac4394  app/packages/app/gpui/babel-config.test.ts
+a1d27f8ce903dc906c7d9a9e2450e2d8d8b375911c7075d41f09d4f5f452af63  app/packages/app/gpui/index.js
+e9c443d210a5e289174daf0bc806b66b88ba087895aa2d7068780c1bf21ce15b  app/packages/app/gpui/native.test.ts
+c5fdf67142249d33ab590e12a80243339e5e11cab14b5fc3af19e7d5163809ac  app/packages/app/gpui/unistyles-components.test.ts
 cce31c538d8f48bf5d1c92bef5f0a1a5c3fd5264bbe7df37d601430f036f437a  app/packages/app/maestro/.gitignore
 b3a0f5ecd3788b4b66756355fac17e2b7632473306131f2e13a924afb6556893  app/packages/app/maestro/README.md
 8cbf2020590be40f1eb147feddd89df0bcea8a383585f276fd72b7455b581082  app/packages/app/maestro/command-autocomplete.yaml
@@ -818,6 +824,10 @@ b6548757074259fca08435dadf00d31eb536fd73343f38568cc9496877f9a21f  app/packages/a
 017547dc4b3a78a01a31bea338788538cca8f4f3870a37250ba60d668f2f8b48  app/packages/app/src/components/assistant-turn-footer-label.ts
 0ec9b9ed67d1fc937cd226f3c0ed6264095898e6c7b722cfcc3e8d35a91212a2  app/packages/app/src/components/attachment-lightbox.test.tsx
 0bcb13f2475cbbd3a6b02f23e12b255dca26c73e7d99752e398257d7361a3441  app/packages/app/src/components/code-insets.ts
+12dece87c6c7351b58f7d2f54d172c97624b5c5e9bc8cc0c9f40861c4523c9ce  app/packages/app/src/components/compact-attachments/chips.tsx
+1dd758082a9c0301e72802c390feb0796345eeed91c47a31e8078471eb14dc90  app/packages/app/src/components/compact-attachments/compact-attachments.browser.test.tsx
+5c22956e63f1ee1d09b0c34ec9a2ad2a0cad9c7026f9cf3b36ace4720b24ad81  app/packages/app/src/components/compact-attachments/index.tsx
+53c352d6c2bd81f1c43f9aaf4c38b72c38b0ffe99a6020e56d2823b7ffa7edee  app/packages/app/src/components/compact-attachments/summary.tsx
 5f85e16581988ffa9166858bdfcd565dbc4a2c60e5f47634b3fe2d48663558e1  app/packages/app/src/components/connection-failure-copy.test.ts
 c45049c05673f3d642bb1f6c3557bec3fb04929f26daa9a90b68b19f9cbf645e  app/packages/app/src/components/connection-failure-copy.ts
 035a7279d7e538d70f02305b8635299b6fdb7037f6fc26c229113ba39e0b746c  app/packages/app/src/components/context-window-meter.utils.test.ts
@@ -921,6 +931,8 @@ a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/a
 68c1bf49566e0192acb5b716462d4cd4fef9ad430b33dc2e267fcc2dd5b9cde7  app/packages/app/src/components/markdown/fence/mermaid/use-render-model.ts
 96a434a00ddb635a45ea7431a57e00721eed71369987277d7dd1f2997709a2e3  app/packages/app/src/components/markdown/image-decoding.ts
 5c9c5c7eb27e1282ac1148f081214960049cfe832e0446ee1be7e53f9806be42  app/packages/app/src/components/markdown/list-items.browser.test.tsx
+8dc5b47c646e286548587d71a989ae226493610bafcaf72a9c743b91e2fa3546  app/packages/app/src/components/markdown/math.test.ts
+28a21b1df84c18c2f4afe5f749e47039792e56a8267484ad14ac19cf2247d3c8  app/packages/app/src/components/markdown/math.ts
 1a746ec0e7181bec62e5f9642d1e92631387296368b8ee853fef44c4a2ec9188  app/packages/app/src/components/markdown/parser-ready.ts
 da69ed22600832d16de5ffe78c15697b30dd6d775b57621628a6bb2fdd666b73  app/packages/app/src/components/markdown/quote-block.web.tsx
 7e421c3f5eea3645f577d7323347702815ccb6f85e2216b5eb56483567c03e88  app/packages/app/src/components/markdown/renderers.tsx
@@ -977,6 +989,7 @@ be74d6be16668343e41a07863de37a8eb41c260295a57d04481fe2f4c960f5bf  app/packages/a
 1c3d868b14031da727a110ffa3f56fb24e78951f2edf905467b9d21fa406dd3e  app/packages/app/src/components/settings/row-children.tsx
 6728d5d6a5e12d2fc4cf04815124780d89ec7380e7e8e7c20479c6b54b8ea78e  app/packages/app/src/components/settings/row-density.tsx
 f764d8dd17ce7be6f00b43dd8ee1909a121ff93325780689c40c56dff3893d6c  app/packages/app/src/components/settings/row-label.tsx
+64ff4113ba7679e0adf2a879cff9bc274be13e7dc7d43b659c40d545413e36da  app/packages/app/src/components/settings/row-layout.browser.test.tsx
 6943c24765251a65db8754e275217aadc91c895398e3bd41a74c525403c0b8b8  app/packages/app/src/components/sidebar-agent-list-skeleton.tsx
 72d4060c9390df5e8f5bc302be5962b7df31a954906bf505d7f48223f833e030  app/packages/app/src/components/sidebar-callout-slot.d.ts
 3b51f5d895fa6696f17bcf14a107ef951c263c4217bb0b599731b5618ab7c43d  app/packages/app/src/components/sidebar-callout-slot.native.tsx
@@ -991,6 +1004,7 @@ f19eb3202e07f766dc1c91ab7bca35deac8f2448221bfcad8dd61f36b45be7cf  app/packages/a
 ca67b0fdb53d9d71632a5127d6e2843563f4c4e58ffa24cbdc14f7c49570d16d  app/packages/app/src/components/sidebar/display-preferences/checks-display.ts
 3705c6df34c312b3b3b29f84f5780b1bbb27c00fc51aed70bcacb34c30054b79  app/packages/app/src/components/sidebar/display-preferences/row-items.test.ts
 a4bd84d7f963e46f98bb29ea701f46f9e118fdb402c4a0e3dfa57e29bc170d88  app/packages/app/src/components/sidebar/display-preferences/row-items.ts
+68ad435c66e32db9ffe9615416a86fe55f63412554ab8d894462be6597dcfb3b  app/packages/app/src/components/sidebar/phone/index.browser.test.tsx
 06a0f68683f1430ccba310b01039cfad8889c03a3f7687d347a4c7accededf3e  app/packages/app/src/components/sidebar/sidebar-footer-icon-highlight.tsx
 72ca2d92ef2d9fd8a1c29197c1afc3f0564e5e20e18afed735a9257d8a73b210  app/packages/app/src/components/sidebar/sidebar-footer-menu-trigger.tsx
 b85c3c5eead9060780f94e019f76b644b84f5151027a970ccc70e27581420e57  app/packages/app/src/components/sidebar/sidebar-group-visibility.test.ts
@@ -1814,7 +1828,6 @@ ae8dcfb314749429159e60760258b4c06efaf2b9edd8ad8204da359f78c64456  app/packages/a
 452209f87b85a2721e11e8e2c986c3d7a9ec8a895e4f3685a96505ec631be643  app/packages/app/src/plugins/client-slash-commands/model.ts
 d5efe6fbef8ddb9ec45a216165a3fc29127c99f634853512b89aeeb729905936  app/packages/app/src/plugins/client-state/api.ts
 297fa82491b59e42b20160564bd5815a8a6216a61d4e6a2dcf8229ea82c5f96f  app/packages/app/src/plugins/client-state/refs.ts
-dc8ed7f8ed824bd15e0e19f380549c7b9b18e3bc9d54a1cdcc3b1d101646d05b  app/packages/app/src/plugins/client-state/snapshots.ts
 980b1cc5dddbe3a1d93828187aa04bfa6e46ee80069bb3cb980f9447bea7cd13  app/packages/app/src/plugins/client-state/source-retention.test.ts
 cb9e64f155f8df86deaf5beb1771d76c4e8ac429cbfcb5b6f76959b116e44b4a  app/packages/app/src/plugins/client-state/source.ts
 2a68b0ce7b3c46d70e1aa22a55a8564fbf0ccd1ca98a555ee105d6281eefd070  app/packages/app/src/plugins/client-state/terminals.ts
@@ -1853,6 +1866,7 @@ d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/a
 7b56f4bbe99520c41ba6a6b1d02844458da8337fe1b223921d80dfe4d172f376  app/packages/app/src/plugins/notification-open.ts
 a632f554ffaab8f4524a441d3b50b42dc736d1df032a7b2c1cee35f9f886b6b6  app/packages/app/src/plugins/plugin-list.ts
 30e639a16ab87a2da8ffa0cfcac4a45f739d18762ea43894b3f222fffbe16359  app/packages/app/src/plugins/popover.tsx
+cf7a156a166d542345f311905a2b93ea8802d2a54bbb2d6b948479117420dc01  app/packages/app/src/plugins/react-native/agent-chat.tsx
 26cc0bc4b5091a43673238420f29f7ef4b6cb3cdb380bac613a6c1f1578a1048  app/packages/app/src/plugins/react-native/clipboard.ts
 e852c935776a07ebb410aff51fb14de1699ff88c9c5635283222d7df382fd580  app/packages/app/src/plugins/react-native/clipboard.web.ts
 d19ddc9846c024991d76fa4b5203f2a64ce459b30ee4a0f1aea2df468140aa67  app/packages/app/src/plugins/react-native/composer-controls.browser.test.tsx
@@ -2942,6 +2956,7 @@ e4a8753562fd83209bac909490dc57ddf616bc85a0e1771d57ad264b32f5df55  app/packages/p
 edc341b9f0d1033790b6d171409f281098c30dc43c8de8b07af7a677d5a61508  app/packages/plugin/tsconfig.json
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/protocol/LICENSE
 250c845cd27acae23b04546e786bd02289e29f2e239f7bcddbb6b151c408b9a6  app/packages/protocol/codegen/README.md
+0634430babe370e9a592108e05105ab0b6a99e8be6510fdfb2fb839e197785a8  app/packages/protocol/scripts/compile-validation-aot.mjs
 568e5e6f852bdbf354e070588e30f5e8a2ad5def9b17d55cfc23e54ba589a245  app/packages/protocol/scripts/watch-validation-aot.mjs
 e641ef28f724978c1a81a6fe70952c369f052703862add0c15cc88fb8a74ec82  app/packages/protocol/src/addresses.ts
 79a11ac7b7d3f0ef9a1991bd570428d9ba89ad9eb2a62b30d73e5df3a6d1fb9f  app/packages/protocol/src/agent-feature-schemas.test.ts
@@ -3056,6 +3071,7 @@ a946986dbc20cb46f17b7e76fd4fde22d5098f9556a1aa7c69a31d95704b0671  app/packages/p
 844641bc1f1559d1e205831f733402e56370ed402bc379baadd9046e6831f60a  app/packages/protocol/src/websocket-message-limit.ts
 ec8d8fee223a7cfb8da77846b8a4c1537989037863cc7913f1b5050cfd562875  app/packages/protocol/src/workspace-labels.ts
 aed48f67c4a205421bd9c5c72f8be75036665fb2d60a9a2fde0fdae0e6d963a1  app/packages/protocol/tests/fixtures/plugin-overview.json
+3462b61e27b638b2cfd4263cf7a828b594b88603eddb6dd82262308ba0edcc85  app/packages/protocol/tests/published-declarations.test.ts
 9b5dfc9e317ebd89e77f951036916efc3fb195f87dc68357e9c54bce97be3d98  app/packages/react-native-enriched-markdown/.gitignore
 b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57  app/packages/react-native-enriched-markdown/COPY-ICON-LICENSE
 42430f8ede032f5a42494728ada2712e1f2794d1c8b2e4b3d24551a12b06badf  app/packages/react-native-enriched-markdown/LICENSE
@@ -4006,6 +4022,8 @@ f8dbe0fdb7839b1e8f619be0143e33e35fe86a6e9b8514b4aef26f988ffaad89  app/packages/s
 72170df3c79bc7a3bd00ae417a1ff29aae768e1d513cfe7b7c4df4535a4b06b2  app/packages/server/scripts/voice-roundtrip-debug.ts
 e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/server/src/executable-resolution/executable-resolution.probe.test.ts
 3fadf7653da5982d8490e3a55091f8c25bbbde4534c7a07bd0afe910235515b1  app/packages/server/src/executable-resolution/which.d.ts
+38bedd0247b5dd0177cc154bda64bffb5c8040a4bb3968f95afa08623f7c9021  app/packages/server/src/process-launcher/internal/worker-source.ts
+7c574c8a0801f3f76c840516c884181aa6ae9cad579168f94bdda3a728ab57a7  app/packages/server/src/process-launcher/process-launcher.test.ts
 68d8ddcf451ac2960ae72d69f8fced479e9d06a449fe315fe0acb79c4c15acd2  app/packages/server/src/server/agent-history-search.test.ts
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
@@ -4429,6 +4447,7 @@ d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/s
 e7615d6aba2b455f56e7692c1102650a04a5e5420889440adb287469ccbefd32  app/packages/server/src/server/daemon-e2e/creation-status.e2e.test.ts
 e21e964858e51fb9b6c800f917b746d5c76dd531e180802d34eb96cc3b27ceec  app/packages/server/src/server/daemon-e2e/daemon-shutdown.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
+b2ac3a0ba8d36e4c9d4a1595becec5eb40e4453d709918c4997821cfe1444e42  app/packages/server/src/server/daemon-e2e/frame-compression.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
 410edf7886b6a07eed131ae57b0b30584fd5dda827b0f5696b168d260d18dc0f  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
 f3e73c071879465e8e004b154024f7351dd2377ea93d3753c53d9ac30f7ee1a9  app/packages/server/src/server/daemon-e2e/hoplite-fixture.cjs
@@ -5069,6 +5088,11 @@ e3354675d761f2b27651dce3afda0fcf7351c174bc19ecffe6c907b7121165d5  app/plugins/ki
 0826f3f2437a5cf2f1f4dbd32e1bcc9ebc0f629b6815cbc57fadd1b2f4cec4f9  app/plugins/minimax-usage-source/server/usage.test.ts
 d78ebb178e1ee1167823499af0f068f3c556b7d31c10b1fa2d0a966c88a5615a  app/plugins/minimax-usage-source/server/usage.ts
 08f0a20e330d49bed4e5b38104ba52245fd01d8b81e08c08844b72676248da18  app/plugins/minimax-usage-source/shared/input.ts
+c5ece30cb60ea40dcf68cff41630cd3191c19d36ec0fb12c87c6cd6494522144  app/plugins/mistral-vibe-provider/index.server.ts
+f2c359948e2ebb3d31b43ad5d35bf91b1b2d44504097436734be326bef0abfdf  app/plugins/mistral-vibe-provider/server/credentials.ts
+516f8cd47ac20e78053388bafd8215f1185d1280f6a1dae073a5f2eabae84993  app/plugins/mistral-vibe-provider/server/usage.test.ts
+760f4411eb5e48c7e11fc37e4b3ea0ee934a5673cfedadf8bf5fe88288dd1bd2  app/plugins/mistral-vibe-provider/server/usage.ts
+a0cfa49ccf149b68101121ad269bc7bd2e36c6c00ae9f9fb4b8b3cc90e34705c  app/plugins/mistral-vibe-provider/shared/input.ts
 3af771d86c7701fa2b3148155f18dbad3cbde0e6b07eb5774b11df5ff907a4e9  app/plugins/muse-provider/icon.svg
 ab2dfc3943544487fc2e5222bec16d8f6e4796431f99c913954517d620545c43  app/plugins/muse-provider/index.server.ts
 c030a813f62785c4c50c69c184b4f59caed59a4d1be53065e374f470a66052f8  app/plugins/muse-provider/server/children.ts
@@ -5145,11 +5169,18 @@ dbc6693c6d6f98dadc7586351021da80b4f851141b047d4759df61538182df6e  app/scripts/de
 83532a6181c171ee86e262fb9819892b6822b029c9bd480529074afceca5312d  app/scripts/emit-release-env.mjs
 82b3d96e970cc50122126c32179769c82f2626dea15fbd1f7265a54cd7ef934a  app/scripts/fix-lockfile.mjs
 c5f07d4fa232a934ce13bdae1c47ee556ba167999b0189e830ba9f814c970a3b  app/scripts/github-release.mjs
+61288ed6d81a3f521d20298e4751659754fb87f7bb1d6c4c7a64c10251d8d5c6  app/scripts/gpui-nightly-publish.mjs
+8a5388fd735012b9d9dc63cd594e11584b36e82f8ea5605115919955edb0eef5  app/scripts/gpui-nightly-publish.test.mjs
 133cb66e4824087db3f2a3afc2d6bb22ae016bb0fe40d361d3d55474dd41fd1d  app/scripts/is-main-module.mjs
 68ca57ee9d4045f4ca5ca0080c4773ada8d5a69c7768baada26115f1dc476ffe  app/scripts/is-main-module.test.mjs
 c19c5b4c40d5abac38122d63cd72a5a11a9ea6a9fd0df60d404938a0b515332b  app/scripts/macos-xcrun-retry.sh
 1a9e0904b9ba8c0814e712e22d77aa04509589dd42a50ebe0c300c81da3147de  app/scripts/merge-mac-manifest.mjs
 99cb82f165e61491634265c3c807c4e7e533665902abcabceb4651998d97cd6e  app/scripts/merge-mac-manifest.test.mjs
+27405bd6962470b06a2208ebe2df18915434cf4b3d23d007b6c45be3ca88b297  app/scripts/nightly-cli-utils.mjs
+3403c54cc1645d24e9e9b7428a09417e9a334946aa7ede3e7fb0ae238afcf78b  app/scripts/nightly-publish.mjs
+901d52e3c36c594560088161320eefa91ff9cb208e7be743cdb4ab49e36888f4  app/scripts/nightly-publish.test.mjs
+f49ce95acfa7e8b97cffe546cd59100f62cfd020f4db3e75c494bbd9aaf37af9  app/scripts/nightly-release.mjs
+42ed2cfc1f329de912569b06dc23a0d707e25e1f17c9a5de121d9f65ce9c9d85  app/scripts/nightly-release.test.mjs
 fb62ce23b694383d99c57bd84925a100e2dfedc6d69f5132071f9fb3186dab03  app/scripts/npm-retry.mjs
 384eb3352a80e2c7c3756de15016fc8ac49e22c7a6158c13d727e3567d0aee14  app/scripts/oxlint/paseo-plugin.mjs
 38b900b2af4cdd86adfd097a9ef94df727b3b90d5c04eff7e9140f502002a150  app/scripts/oxlint/paseo-plugin.test.mjs
@@ -5163,6 +5194,7 @@ ad2b4d5540cc0ea94f1ee927375ffb8604135c8e9a218f18f0e9c1f1c7782f42  app/scripts/pu
 adfd7d5bccc19d8236c4df50c618fcbb4adffe346f91f41d25187e1745430cb2  app/scripts/push-current-release-tag.test.mjs
 982b544df046314b0ade9498275f0b22046b2856c1c46c4bacf60578df016140  app/scripts/reconcile-release.mjs
 9c2fda4536bbf8af1959730628bc295d9c41605c67eb1c223d259c7743043389  app/scripts/reconcile-release.test.mjs
+0925a8b8b457d04a52c4d4302e4b74d911fb319266f12a2e267d4f5a576ca566  app/scripts/release-triggers.test.mjs
 070d9e05ab6e05d048348a7b28be8e53142e81504e816e845519cf493d230f19  app/scripts/release-version-utils.mjs
 1f2bba97d9dc03410140211f2ab4bd302b07fdb7882ef5c88c9f624a234fb634  app/scripts/release-version-utils.test.mjs
 50998b0f4d0e7b0581c3b9f1b5c88ac93578ee24932a4cf3b9f4068f096b0ae5  app/scripts/seed-dev-home.mjs
