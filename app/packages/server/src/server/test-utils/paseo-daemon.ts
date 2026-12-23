@@ -77,9 +77,9 @@ interface TestPaseoDaemonOptions {
 }
 
 export interface TestPaseoDaemon {
-  /** The Authorization header value that lets a test connect to /mcp/agents as `agentId`. */
+  /** The Authorization header value that lets a test connect to /_internal/mcp/agents as `agentId`. */
   mcpAuthorization(agentId: string): string;
-  /** The Authorization header value for an unscoped /mcp/agents connection (no callerAgentId). */
+  /** The Authorization header value for an unscoped /_internal/mcp/agents connection (no callerAgentId). */
   ownerMcpAuthorization: string;
   config: PaseoDaemonConfig;
   daemon: Awaited<ReturnType<typeof createPaseoDaemon>>;

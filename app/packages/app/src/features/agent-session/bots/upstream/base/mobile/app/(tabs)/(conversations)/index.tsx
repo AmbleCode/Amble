@@ -2,6 +2,10 @@ import { router, Stack, useIsFocused } from "@/features/agent-session/bots/kit/c
 import { Button } from "@/features/agent-session/bots/kit/compat/heroui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useWindowDimensions, View } from "@/features/agent-session/bots/kit/compat/react-native";
+import {
+  searchConversationContent,
+  useDebouncedValue,
+} from "@/features/agent-session/bots/seams/bindings/conversations";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCSSVariable, withUniwind } from "@/features/agent-session/bots/kit/compat/uniwind";
 import { type ConversationSummary, ORGANIZATION_ID } from "../../../src/api";
@@ -190,6 +194,17 @@ export default function Conversations() {
     () => new Map((bots.data ?? []).map((bot) => [bot.id, bot])),
     [bots.data],
   );
+  // What was said in the chats, asked of the computer once the typing pauses.
+  const searched = useDebouncedValue(query.trim(), 300);
+  const content = useLoad(
+    {
+      queryKey: ["bots", "conversation-content", searched],
+      queryFn: () => searchConversationContent(searched),
+      staleTime: 0,
+    },
+    searched.length >= 2,
+  );
+  const said = searched === query.trim() ? content.data : undefined;
   const listed = useMemo(() => {
     const all = Array.from(
       new Map(
@@ -201,13 +216,20 @@ export default function Conversations() {
     );
     const words = query.trim().toLowerCase();
     if (!words) return all;
-    return all.filter((item) =>
+    const named = all.filter((item) =>
       [item.name, item.lastMessage ?? "", item.summary ?? ""]
         .join(" ")
         .toLowerCase()
         .includes(words),
     );
-  }, [conversations.data, older, query]);
+    const found = new Set(named.map((item) => item.id));
+    const when = (item: ConversationSummary) =>
+      item.lastMessageAt ?? item.createdAt;
+    return [
+      ...named,
+      ...(said ?? []).filter((item) => !found.has(item.id)),
+    ].sort((a, b) => when(b).localeCompare(when(a)));
+  }, [conversations.data, older, query, said]);
 
   if (view === "held-out" || view === "in-no-organization") {
     return (
@@ -346,7 +368,8 @@ export default function Conversations() {
         );
       }}
       ListEmptyComponent={
-        conversations.data ? (
+        // Not "no matches" while the computer is still looking.
+        conversations.data && !content.pending ? (
           <EmptyState
             icon={IconMessages}
             title={query ? "No matches" : "No chats yet"}

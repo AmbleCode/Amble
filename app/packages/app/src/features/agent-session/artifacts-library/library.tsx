@@ -114,6 +114,7 @@ const PUBLISHED_FILE_NAMES = {
   html: "published.html",
   image: "published.png",
   diagram: "published.mmd",
+  dashboard: "published.csv",
 } as const;
 
 /** A published item. Its content is read only when it opens, so the card shows its type. */

@@ -25,6 +25,8 @@ import { useNativeDesktopSessions } from "./native-session-store";
 import { DesktopChooserToolbar } from "./chooser-toolbar";
 import { desktopComputerName } from "./computer-name";
 import { useVirtualDisplay } from "./use-virtual-display";
+import { DesktopSessionPrompts } from "./session-experience/session-prompts";
+import { resumeIntents } from "./session-experience/use-resume-intent";
 import { HostIdlePreview } from "@/features/preview-lifecycle/preview-idle";
 import { captureDesktopAgentReturnState, canReturnToDesktopAgent } from "./agent-return-state";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
@@ -34,12 +36,15 @@ export function RemoteDesktopScreen({
   embedded = false,
   autoOpen,
   watchAgentId,
+  linkedScreenId,
 }: {
   serverId: string;
   embedded?: boolean;
   autoOpen?: AutoOpenTarget;
   panelInstanceId?: string;
   watchAgentId?: string;
+  /** A deep link named this screen: offered with one tap, never opened by itself. */
+  linkedScreenId?: string;
 }) {
   const [embeddedRunning, setEmbeddedRunning] = useState(false);
   const [setup, setSetup] = useState(false);
@@ -98,6 +103,7 @@ export function RemoteDesktopScreen({
   }, [embedded, serverId, stopNativeSession]);
   const start = useCallback(
     (next: DesktopSource) => {
+      resumeIntents.remember(serverId, next.id);
       setSource(next);
       if (embedded) setEmbeddedRunning(true);
       else startNativeSession(serverId, title, next, returnTarget, watchAgentId);
@@ -210,6 +216,7 @@ export function RemoteDesktopScreen({
             switchScopeKey={JSON.stringify([serverId, returnTarget])}
             onStop={stop}
             watch={watch}
+            returnTarget={returnTarget}
           />
         )}
         {appSource && (
@@ -235,6 +242,13 @@ export function RemoteDesktopScreen({
           </View>
         )}
         <ScrollView style={running || appSource ? styles.hidden : undefined}>
+          <DesktopSessionPrompts
+            serverId={serverId}
+            connected={connected}
+            availability={availability}
+            linkedScreenId={linkedScreenId}
+            onOpen={start}
+          />
           {autoError ? (
             <Text style={styles.feedback} accessibilityRole="alert">
               {autoError}

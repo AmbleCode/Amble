@@ -8,12 +8,14 @@ import {
   DEFAULT_WINDOW_WIDTH,
   getMainWindowChromeOptions,
   isAllowedMainWindowNavigation,
+  setupFrameNavigationPrevention,
   readBadgeCount,
   readWindowChromeUpdate,
   readWindowTheme,
   resolveWindowBounds,
   setupDragDropPrevention,
 } from "./window-manager";
+import { addonWebFrameSources } from "../features/plugin-inventory/addon-web/index.js";
 
 function hasOpenLinkAction(items: ReturnType<typeof buildStandardContextMenuItems>): boolean {
   return items.some((item) => item.label?.startsWith("Open Link"));
@@ -35,6 +37,38 @@ function navigate(url: string, expectedUrl = "paseo://app") {
 }
 
 describe("window-manager", () => {
+  it("lets a frame load an add-on interface and no other app or file address", () => {
+    const on = vi.fn();
+    const win = { webContents: { on } } as unknown as Electron.BrowserWindow;
+    setupFrameNavigationPrevention(
+      win,
+      "paseo",
+      addonWebFrameSources("paseo").map((source) => `${source}/`),
+    );
+    const blocked = (url: string, isMainFrame = false) => {
+      const preventDefault = vi.fn();
+      on.mock.calls[0]?.[1]({ url, isMainFrame, preventDefault });
+      return preventDefault.mock.calls.length > 0;
+    };
+
+    expect(on).toHaveBeenCalledWith("will-frame-navigate", expect.any(Function));
+    expect(blocked("paseo://addon-video-editor/")).toBe(false);
+    for (const url of [
+      "paseo://app/",
+      "paseo://addon-video-editor/other.html",
+      "paseo://addon-video-editor.example/",
+      "paseo://addon-other/",
+      "file:///tmp/page.html",
+      "not an address",
+    ]) {
+      expect(blocked(url), url).toBe(true);
+    }
+    expect(blocked("https://example.com/")).toBe(false);
+    expect(blocked("about:srcdoc")).toBe(false);
+    // The main frame has its own rule.
+    expect(blocked("file:///tmp/page.html", true)).toBe(false);
+  });
+
   it("keeps top-frame navigation on the app origin", () => {
     expect(isAllowedMainWindowNavigation("paseo://app/workspace/1", "paseo://app")).toBe(true);
     expect(isAllowedMainWindowNavigation("paseo://other/", "paseo://app")).toBe(false);

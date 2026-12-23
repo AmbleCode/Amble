@@ -97,7 +97,9 @@ export function QueueMessageText({ text }: { text: string }): ReactElement {
 
 const styles = StyleSheet.create((theme) => ({
   pressed: { backgroundColor: theme.colors.surface2 },
-  container: { minWidth: 0 },
+  // The hidden measuring copy is as tall as the whole message. Clip it so it cannot stretch the
+  // queue's scroll area past the rows.
+  container: { minWidth: 0, overflow: "hidden" },
   collapse: { color: theme.colors.accent, fontSize: theme.fontSize.sm },
   measure: { position: "absolute", top: 0, left: 0, right: 0, opacity: 0 },
   scroll: { flexGrow: 0, flexShrink: 1 },

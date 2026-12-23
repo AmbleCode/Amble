@@ -9,6 +9,7 @@ import type {
   BotConnectionsResult,
 } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
+import { actionDetails } from "./action-details";
 import { ApprovalAnswerGroup } from "./answer-group";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { approvalArrivalGuard, useApprovalArmed } from "@/features/safety/approval-arrival";
@@ -23,6 +24,7 @@ import {
   type ConnectionCardState,
   type HeldConnectionAction,
 } from "./connection-action-card-model";
+import { connectionWhyKey } from "./why-asked";
 
 const ThemedShield = withUnistyles(ShieldCheck);
 const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -100,6 +102,52 @@ function describeState(state: ConnectionCardState, t: Translate): string {
         ? `${t("botsApprovalCard.state.settled")} ${t("botsApprovalCard.state.unknown")}`
         : t("botsApprovalCard.state.settled");
   }
+}
+
+/** The command, recipients, subject and text, then the exact arguments the Owner is allowing. */
+function ActionArguments({ args }: { args: Record<string, unknown> }): ReactElement {
+  const { t } = useTranslation();
+  const details = useMemo(() => actionDetails(args), [args]);
+  const preview = useMemo(() => previewArguments(args), [args]);
+  return (
+    <>
+      {details.command || details.lines.length || details.message ? (
+        <View style={styles.details} testID="connection-action-card-rows">
+          {details.lines.map((line) => (
+            <View key={line.label} style={styles.line}>
+              <Text style={styles.lineLabel}>{line.label}</Text>
+              <Text selectable style={styles.lineValue}>
+                {line.value}
+              </Text>
+            </View>
+          ))}
+          {details.command ? (
+            <>
+              <Text style={styles.muted}>{t("botsApprovalCard.command")}</Text>
+              <Text selectable style={styles.code}>
+                {details.command}
+              </Text>
+            </>
+          ) : null}
+          {details.message ? (
+            <ScrollView style={styles.codeScroll} nestedScrollEnabled>
+              <Text selectable style={styles.lineValue}>
+                {details.message}
+              </Text>
+            </ScrollView>
+          ) : null}
+        </View>
+      ) : null}
+      <View style={styles.details}>
+        <Text style={styles.muted}>{t("botsApprovalCard.details")}</Text>
+        <ScrollView style={styles.codeScroll} nestedScrollEnabled>
+          <Text selectable style={styles.code}>
+            {preview}
+          </Text>
+        </ScrollView>
+      </View>
+    </>
+  );
 }
 
 /**
@@ -226,12 +274,10 @@ export function ConnectionActionCard({
   const askAgain = useCallback(() => void askAgainNow(), [askAgainNow]);
 
   const shown = state.kind === "pending" ? state.action : action;
-  const preview = useMemo(
-    () => (state.kind === "pending" ? previewArguments(state.action.arguments) : null),
-    [state],
-  );
   const kindLabel =
     shown?.kind && shown.kind !== "other" ? t(`botsApprovalCard.kind.${shown.kind}`) : null;
+  // While it waits, say why it asks; afterwards, what kind of action it was.
+  const reason = state.kind === "pending" ? t(connectionWhyKey(state.action.kind)) : kindLabel;
   const tool = shown?.toolName ?? "";
   const server = shown?.serverName ?? "";
 
@@ -254,21 +300,12 @@ export function ConnectionActionCard({
             {t("botsApprovalCard.title", { tool, server })}
           </Text>
         ) : null}
-        {kindLabel ? (
+        {reason ? (
           <Text style={styles.kind} testID="connection-action-card-kind">
-            {kindLabel}
+            {reason}
           </Text>
         ) : null}
-        {preview ? (
-          <View style={styles.details}>
-            <Text style={styles.muted}>{t("botsApprovalCard.details")}</Text>
-            <ScrollView style={styles.codeScroll} nestedScrollEnabled>
-              <Text selectable style={styles.code}>
-                {preview}
-              </Text>
-            </ScrollView>
-          </View>
-        ) : null}
+        {state.kind === "pending" ? <ActionArguments args={state.action.arguments} /> : null}
         <Text
           style={styles.muted}
           testID="connection-action-card-state"
@@ -327,6 +364,9 @@ const styles = StyleSheet.create((theme) => ({
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   details: { gap: theme.spacing[1], paddingVertical: theme.spacing[1] },
   codeScroll: { maxHeight: 180 },
+  line: { flexDirection: "row", gap: theme.spacing[2] },
+  lineLabel: { width: 88, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  lineValue: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   code: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,

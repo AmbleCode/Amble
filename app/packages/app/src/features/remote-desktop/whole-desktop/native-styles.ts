@@ -40,7 +40,7 @@ export const nativeStyles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     gap: theme.spacing[1],
   },
-  zoomControls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  zoomControls: { flexDirection: "row", alignItems: "center" },
   optionsTrigger: {
     width: 44,
     height: 44,
@@ -53,6 +53,34 @@ export const nativeStyles = StyleSheet.create((theme) => ({
     flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[2],
+    padding: theme.spacing[3],
+  },
+  screenRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+  },
+  textRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[1],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+  },
+  liveStatus: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
+    paddingTop: theme.spacing[1],
+  },
+  // The stage is black in both themes, so its text cannot follow the theme.
+  stageText: {
+    color: "#d4d4d8",
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
     padding: theme.spacing[3],
   },
   stage: {
@@ -102,7 +130,7 @@ export const nativeStyles = StyleSheet.create((theme) => ({
   },
   input: {
     flex: 1,
-    minWidth: 140,
+    minWidth: 100,
     color: theme.colors.foreground,
     borderColor: theme.colors.border,
     borderWidth: 1,
