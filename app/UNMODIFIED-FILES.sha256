@@ -5059,8 +5059,8 @@ cd82969f175b969af4c70f4315258ccd09b8442a416fde87a8f7cf6d3e22b2ec  app/plugins/co
 3da90ba5a4b10dbe6a5bce039f5083f6f82dba1a92fd2273e9a378d8c0aba093  app/plugins/copilot-usage-source/icon.svg
 ec97602e740c816985a08c1ed77d45d08c7a02c0a7e5b5952876c8d8c46c07dd  app/plugins/copilot-usage-source/index.server.ts
 6198befe3f2f2da8a7b62315be742b8ef96b25e6bc05fd8f49e4240e9b07f061  app/plugins/copilot-usage-source/server/hosts-yml.ts
-8871ede7f2b73da585384474ed4e6d1ce05903ff6c0f5349a1fe0381ed3ff249  app/plugins/copilot-usage-source/server/usage.test.ts
-e18a2a796ad753ca1cfbdeb0f5efe4958ee7623b5d6da83c4cca013e7ae0bb0a  app/plugins/copilot-usage-source/server/usage.ts
+477821f0bb21c3230149a04b4cd6bad3d4649857083d54ff606f506301c3c456  app/plugins/copilot-usage-source/server/usage.test.ts
+2cfff82e01d331586cdc4652e4a58edf6e232bae6cef2b1cd28065535040e5f2  app/plugins/copilot-usage-source/server/usage.ts
 6cb78455e1c55761fe052ef0df9a327a14dc21998a933ce66c704731ba96e595  app/plugins/copilot-usage-source/shared/input.ts
 a77e8aafedef55dd0b4b9ad17b921f31bdf46996f109ec67e8d93a21ab52437f  app/plugins/cursor-usage-source/icon.svg
 a0e3916186be9ab706b4098541f3065b7ce9b5c5bae2938dbc1123cc53efff7d  app/plugins/cursor-usage-source/index.server.ts
