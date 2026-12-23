@@ -9,11 +9,11 @@ fallback; this helper is not wired into the host, the relay or the viewer yet.
 
 Only operating-system APIs, reached through the `windows` crate (Microsoft, MIT or Apache-2.0):
 
-| Used for | API |
-| --- | --- |
-| Display capture | DXGI Desktop Duplication (`IDXGIOutputDuplication`) |
-| RGB to P010 and colour space | Direct3D 11 video processor (`ID3D11VideoContext1`) |
-| Hardware encode | Media Foundation hardware encoder MFTs (`AMDh265Encoder`, `AMDav1Encoder` on AMD; the same interface for NVIDIA and Intel) |
+| Used for                     | API                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Display capture              | DXGI Desktop Duplication (`IDXGIOutputDuplication`)                                                                        |
+| RGB to P010 and colour space | Direct3D 11 video processor (`ID3D11VideoContext1`)                                                                        |
+| Hardware encode              | Media Foundation hardware encoder MFTs (`AMDh265Encoder`, `AMDav1Encoder` on AMD; the same interface for NVIDIA and Intel) |
 
 No vendor SDK is bundled or linked, and no code or strings come from Moonlight or Sunshine (GPLv3,
 behaviour reference only). The helper itself is Apache-2.0.
@@ -43,6 +43,7 @@ format and the colour tags; the PQ ramp decodes within 0.7 code values (mean) of
 more than 256 distinct luma levels (true 10-bit). Electron WebCodecs hardware-decodes all of them.
 
 Known findings, not yet resolved:
+
 - The driver applies a transfer conversion to the SDR path (G22 desktop to the BT.709 curve), so a
   gray ramp is not code-for-code. Whether to pass codes through instead is a design decision.
 - The AMD AV1 encoder reports 1920x1082 for a 1080-line input (no crop/render size set).
