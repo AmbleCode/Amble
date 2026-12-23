@@ -1888,6 +1888,18 @@ function DesktopViewerForHost({
   );
   // A tap on the bar moves focus off the video; give it back so a hardware keyboard keeps working.
   const returnFocusToVideo = useCallback(() => nativeVideo.current?.focus(), []);
+  // Ctrl+Alt+Del exists as a button only while the computer says this device holds it.
+  const secureAttentionGranted =
+    elevatedStatus?.capabilities?.includes("secure-attention") === true;
+  const secureAttention = useMemo(
+    () =>
+      secureAttentionGranted ? () => elevatedRef.current?.secureAttention() === true : undefined,
+    [secureAttentionGranted],
+  );
+  // Learns the capability for an enrolled device once the desktop is live and controlled.
+  useEffect(() => {
+    if (live && control) void elevatedRef.current?.probe();
+  }, [live, control]);
   const renderKeyBar = useCallback(
     ({ open, expanded }: KeyboardToolsLauncherState) => (
       <DesktopKeyBar
@@ -1898,9 +1910,17 @@ function DesktopViewerForHost({
         onOpenTools={open}
         onKeySent={returnFocusToVideo}
         hostPlatform={hostPlatform}
+        onSecureAttention={secureAttention}
       />
     ),
-    [keyboardAdmission, getKeyboardAdmission, sendKeyboardKey, returnFocusToVideo, hostPlatform],
+    [
+      keyboardAdmission,
+      getKeyboardAdmission,
+      sendKeyboardKey,
+      returnFocusToVideo,
+      hostPlatform,
+      secureAttention,
+    ],
   );
   const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
   const toggleKeyboardTools = useCallback(() => {

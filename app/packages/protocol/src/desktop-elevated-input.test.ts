@@ -4,6 +4,7 @@ import {
   elevatedEligible,
   elevatedInputCommand,
   elevatedInputPlaintext,
+  elevatedSecureAttentionPlaintext,
 } from "./desktop-elevated-input.js";
 
 describe("elevated input plaintext", () => {
@@ -54,5 +55,16 @@ describe("elevated input plaintext", () => {
     const bytes = elevatedInputPlaintext({ kind: "text", text: "x".repeat(256) })!;
     expect(bytes.length).toBeLessThan(4096);
     expect(JSON.parse(new TextDecoder().decode(bytes))).toMatchObject({ kind: "text" });
+  });
+
+  test("secure attention is its own exact event, never a key combination", () => {
+    expect(new TextDecoder().decode(elevatedSecureAttentionPlaintext())).toBe('{"kind":"sas"}');
+    // No key, chord or text event the viewer can produce yields the sas kind.
+    for (const event of [
+      { kind: "key", key: "Delete", code: "Delete", down: true },
+      { kind: "key", key: "Control", code: "ControlLeft", down: true },
+      { kind: "text", text: "sas" },
+    ] as const)
+      expect(elevatedInputCommand(event)).not.toMatchObject({ kind: "sas" });
   });
 });
