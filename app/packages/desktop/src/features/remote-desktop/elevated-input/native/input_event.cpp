@@ -275,6 +275,12 @@ bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out) {
   auto units = fields.find("units");
   if (units != fields.end() && units->second.type != Type::NumberArray) return false;
 
+  if (kind->text == "sas") {
+    // Exactly {"kind":"sas"}: any other field, even an ignored one, is rejected.
+    if (fields.size() != 1) return false;
+    out.kind = EventKind::Sas;
+    return true;
+  }
   if (kind->text == "key") {
     if (x || y || action || button || normalized || dx || dy || text) return false;
     out.kind = EventKind::Key;
@@ -351,6 +357,7 @@ int32_t get32(const uint8_t* p) {
 }  // namespace
 
 std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
+  if (e.kind == EventKind::Sas) return {};  // the worker is never told about it
   std::vector<uint8_t> body;
   body.push_back(level);
   body.push_back(static_cast<uint8_t>(e.kind));

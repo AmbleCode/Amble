@@ -8622,6 +8622,7 @@ export class Session {
       case "checkout.history.write.request":
         return handleSidebarAndHistoryRequest(msg, {
           paseoHome: this.paseoHome,
+          listAgents: () => this.agentStorage.listAll(),
           emit: (message) => this.emit(message),
           workspaceDirectories: async () =>
             (await this.workspaceRegistry.listAll())

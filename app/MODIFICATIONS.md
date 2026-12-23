@@ -48,6 +48,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/plugins.md`
 - `docs/product.md`
 - `docs/protocol-compatibility.md`
+- `docs/protocol-validation.md`
 - `docs/providers.md`
 - `docs/qa.md`
 - `docs/relay-endpoint-security.md`
@@ -1895,6 +1896,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
+- `packages/server/src/server/agent/providers/claude/agent.context-window.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.env.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.error-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.history-load.test.ts`

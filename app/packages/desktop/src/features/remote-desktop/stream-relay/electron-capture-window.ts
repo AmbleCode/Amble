@@ -1308,7 +1308,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               code: "STREAM_UNAVAILABLE",
               reason: "invalid",
             });
-          if (!selectedRawSourceId?.startsWith("screen:") || portalFrames)
+          if (!portalFrames && !selectedRawSourceId?.startsWith("screen:"))
             return Promise.resolve({
               status: "denied",
               code: "STREAM_UNAVAILABLE",
@@ -1364,7 +1364,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               useCursorOverlay,
               secureDesktop !== null,
               cursorImage,
-              !portalFrames && selectedRawSourceId?.startsWith("screen:") === true,
+              Boolean(portalFrames) || selectedRawSourceId?.startsWith("screen:") === true,
               directInput,
             ).replace('"lyre:capture.audio-start"', JSON.stringify(audioStartChannel)),
             "utf8",

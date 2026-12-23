@@ -74,7 +74,10 @@ export interface DesktopStreamHost {
   close(): Promise<void>;
 }
 
-/** Linux has no session-bound EIS input path yet; never select SendInput there. */
+/**
+ * Linux has no host-wide input sink: its only input is the session-bound EIS sink that a consented
+ * portal screen brings with it (virtual-display/linux-portal-input.ts). Never select SendInput there.
+ */
 export function createHostInputSink(platform: NodeJS.Platform): CaptureInputSink {
   if (platform === "darwin") return createMacInputSink();
   if (platform === "win32") return createWindowsInputSink();
@@ -109,6 +112,10 @@ function hostCapabilities(
   }
   capabilities.appDocumentLaunch = true;
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
+  // Linux advertises it only when a portal screen pipeline exists; each source still has to prove
+  // support, so a host with no consented portal screen never offers a live change.
+  if (platform === "linux" && options.portalPipeline?.supportsLiveBitrate)
+    capabilities.liveBitrateUpdate = true;
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
     capabilities.directInput = true;
   // COMPAT(pointerModes): advertised only with native input and the direct channel that carries it.
@@ -152,7 +159,10 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     screenTopology: options.registry,
   });
   const pipeline: StreamCapturePipeline = {
-    supportsLiveBitrate: (sourceId) => electronPipeline.supportsLiveBitrate(sourceId),
+    supportsLiveBitrate: (sourceId) =>
+      options.registry.resolveTarget(sourceId)?.portalLeaseId
+        ? options.portalPipeline?.supportsLiveBitrate?.(sourceId) === true
+        : electronPipeline.supportsLiveBitrate(sourceId),
     start: (request) => {
       const target = options.registry.resolveTarget(request.sourceId);
       if (!target) throw new Error("STREAM_SIBLING_DENIED");

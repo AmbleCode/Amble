@@ -62,3 +62,13 @@ export function elevatedInputPlaintext(event: StreamInputEvent): Uint8Array | nu
   const command = elevatedInputCommand(event);
   return command === null ? null : new TextEncoder().encode(JSON.stringify(command));
 }
+
+/**
+ * The secure attention sequence (Ctrl+Alt+Del) as its own sealed event. It is
+ * never a key combination: the service reads this exact shape, allows it only
+ * for a device holding the secure-attention capability, and ignores anything
+ * else. Keys sent as input can never become it.
+ */
+export function elevatedSecureAttentionPlaintext(): Uint8Array {
+  return new TextEncoder().encode('{"kind":"sas"}');
+}

@@ -1,6 +1,7 @@
 import type { Writable } from "node:stream";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "../capture-window.js";
+import { linuxPhysicalKey } from "./linux-portal-keys.js";
 
 /** Linux evdev codes, scoped to the portal EIS FD rather than /dev/uinput. */
 const KEYS: Readonly<Record<string, number>> = {
@@ -110,8 +111,15 @@ function pointerButtonIndex(button: string | undefined): number {
   return 0;
 }
 
-/** Fixed 12-byte local LEI1 command; unknown keys and unbound pointers deny. */
-export function encodePortalInput(event: StreamInputEvent): Buffer | null {
+/**
+ * Fixed 12-byte local LEI1 command; unknown keys and unbound pointers deny.
+ * `pressed` maps a key name to the evdev code its key-down used, so a key-up
+ * that omits the physical code still releases the key that was pressed.
+ */
+export function encodePortalInput(
+  event: StreamInputEvent,
+  pressed?: ReadonlyMap<string, number>,
+): Buffer | null {
   if (event.kind === "text") return null;
   const bytes = Buffer.alloc(12);
   bytes.write("LEI1", 0, "ascii");
@@ -131,7 +139,11 @@ export function encodePortalInput(event: StreamInputEvent): Buffer | null {
   }
   // Relative motion, pen and touch are not part of the portal pipe's command set.
   if (event.kind !== "key") return null;
-  const code = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  // A placed physical code wins; an unplaced one falls back to the key name and is never guessed.
+  const code =
+    (event.down === false && event.code === undefined ? pressed?.get(event.key) : undefined) ??
+    linuxPhysicalKey(event.code) ??
+    KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (code === undefined) return null;
   bytes[4] = event.down === false ? 5 : 4;
   bytes.writeUInt16LE(code, 6);
@@ -147,8 +159,11 @@ export function createPortalInputSink(input: {
 }): CaptureInputSink {
   let bound: string | null = null;
   let unavailable: (() => void) | null = null;
+  /** Key name to the evdev code its key-down used; cleared with the binding. */
+  const pressed = new Map<string, number>();
   const fail = () => {
     bound = null;
+    pressed.clear();
     unavailable?.();
     unavailable = null;
   };
@@ -158,19 +173,21 @@ export function createPortalInputSink(input: {
     startSession: (sessionId, target) => {
       if (bound || !input.isReady() || target.portalLeaseId !== input.leaseId) return false;
       bound = sessionId;
+      pressed.clear();
       unavailable = target.onUnavailable ?? null;
       return true;
     },
     endSession: (sessionId) => {
       if (bound === sessionId) {
         bound = null;
+        pressed.clear();
         unavailable = null;
       }
     },
     applyInput: (sessionId, event) => {
       if (bound !== sessionId || !input.isReady())
         return { status: "denied", code: "STREAM_UNAVAILABLE" };
-      const command = encodePortalInput(event);
+      const command = encodePortalInput(event, pressed);
       if (!command) return { status: "denied", code: "STREAM_INPUT_DENIED" };
       if (event.kind === "scroll" && !input.scrollReady)
         return { status: "denied", code: "STREAM_INPUT_DENIED" };
@@ -178,6 +195,10 @@ export function createPortalInputSink(input: {
         return { status: "denied", code: "STREAM_UNAVAILABLE" };
       try {
         input.pipe.write(command);
+        if (event.kind === "key") {
+          if (event.down === false) pressed.delete(event.key);
+          else pressed.set(event.key, command.readUInt16LE(6));
+        }
         return { status: "accepted" };
       } catch {
         fail();
@@ -188,6 +209,7 @@ export function createPortalInputSink(input: {
       input.pipe.off("error", fail);
       input.pipe.off("close", fail);
       bound = null;
+      pressed.clear();
       unavailable = null;
     },
   };

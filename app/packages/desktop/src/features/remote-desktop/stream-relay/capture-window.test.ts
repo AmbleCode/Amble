@@ -883,3 +883,88 @@ describe("screen topology revalidation", () => {
     expect(startSession).toHaveBeenCalledTimes(binds);
   });
 });
+
+describe("portal screen live bitrate", () => {
+  const PORTAL_TARGET: CaptureTarget = { rawSourceId: "portal:lease-1", portalLeaseId: "lease-1" };
+
+  async function portalRig(options: { liveBitrateUpdate: boolean }) {
+    let authorized = true;
+    let target: CaptureTarget | null = PORTAL_TARGET;
+    const created = fakeWindow();
+    const updateBitrate = vi.fn(async (maxBitrateKbps: number | null) => ({
+      status: "applied" as const,
+      maxBitrateKbps,
+      effectiveMaxBitrateKbps: maxBitrateKbps ?? 50_000,
+    }));
+    const pipeline = new WindowCapturePipeline({
+      windows: {
+        ...(options.liveBitrateUpdate ? { liveBitrateUpdate: true as const } : {}),
+        create: async () => ({ ...created.window, updateBitrate }),
+      },
+      input: { applyInput: () => ({ status: "accepted" as const }) },
+      resolveSource: () => target,
+      authorizePortalLease: () => authorized,
+    });
+    const started = pipeline.start({
+      sessionId: "session-1",
+      sourceId: "portal-screen",
+      encoder: "software",
+      grant: "view",
+      onEnded: () => undefined,
+      onSignal: () => undefined,
+    });
+    await flush();
+    created.emit("capture.ready");
+    const handle = await started;
+    return {
+      pipeline,
+      handle,
+      updateBitrate,
+      revoke: () => {
+        authorized = false;
+      },
+      retarget: (next: CaptureTarget | null) => {
+        target = next;
+      },
+    };
+  }
+
+  test("a live, authorized portal lease changes the sender ceiling", async () => {
+    const harness = await portalRig({ liveBitrateUpdate: true });
+    expect(harness.pipeline.supportsLiveBitrate("portal-screen")).toBe(true);
+    expect(await harness.handle.updateBitrate?.(8000)).toMatchObject({ status: "applied" });
+    expect(harness.updateBitrate).toHaveBeenCalledExactlyOnceWith(8000);
+    await harness.handle.stop();
+  });
+
+  test("a factory without the live-bitrate seam stays unsupported", async () => {
+    const harness = await portalRig({ liveBitrateUpdate: false });
+    expect(harness.pipeline.supportsLiveBitrate("portal-screen")).toBe(false);
+    expect(await harness.handle.updateBitrate?.(8000)).toMatchObject({
+      status: "denied",
+      reason: "unsupported",
+    });
+    expect(harness.updateBitrate).not.toHaveBeenCalled();
+    await harness.handle.stop();
+  });
+
+  test("a revoked or replaced lease is rechecked on every change and never reaches the sender", async () => {
+    const harness = await portalRig({ liveBitrateUpdate: true });
+    harness.revoke();
+    expect(harness.pipeline.supportsLiveBitrate("portal-screen")).toBe(false);
+    expect(await harness.handle.updateBitrate?.(8000)).toEqual({
+      status: "denied",
+      code: "STREAM_REVOKED",
+    });
+    expect(harness.updateBitrate).not.toHaveBeenCalled();
+    await harness.handle.stop();
+    const other = await portalRig({ liveBitrateUpdate: true });
+    other.retarget({ rawSourceId: "portal:lease-2", portalLeaseId: "lease-2" });
+    expect(await other.handle.updateBitrate?.(8000)).toEqual({
+      status: "denied",
+      code: "STREAM_REVOKED",
+    });
+    expect(other.updateBitrate).not.toHaveBeenCalled();
+    await other.handle.stop();
+  });
+});
