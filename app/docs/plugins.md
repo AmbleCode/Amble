@@ -157,6 +157,22 @@ add-on already installed by this installer is an update: it is accepted only whe
 strictly newer, and the person confirms it. An add-on installed any other way is left alone
 (ADR-0408). Older hosts omit the capability and keep the manual download.
 
+## Ship a whole web interface
+
+A plugin that needs more than a panel, such as a full audio workstation with workers, WebAssembly and
+its own storage, can ship the built interface in an `editor-web/` folder and declare what it needs in
+`amble-plugin.json`:
+
+```json
+{ "id": "my-studio", "webApp": { "isolated": true, "scriptEval": false, "midi": true } }
+```
+
+- `editor-web/manifest.json` lists every file with its size and SHA-256 (`{ "files": { "index.html": { "bytes": 1, "sha256": "..." } } }`). Only listed files that still match are served.
+- The page loads from its own origin, `paseo://addon-<id>/index.html`, in a `<webview>` whose partition is `persist:amble-addon-<id>`. It has no Node, no popups, no network and no access to the app window.
+- `isolated` serves the page cross-origin isolated (`SharedArrayBuffer`). `scriptEval` allows `eval` for scripts the plugin generates. `midi` allows MIDI devices. Each is off unless declared.
+- Nothing is granted by the declaration. The desktop asks the person once, in a native dialog, and stores the approval. An update that asks for more asks again; a declined plugin stays closed until the app restarts.
+- A misspelled capability makes the declaration invalid, so the page is not served.
+
 ## Install from a registry
 
 Amble's own add-ons install by their listed ID, for example `amble plugin add amble/video-editor`; the list is under **Settings > Plugins**. The default registry is Amble's reviewed plugin registry at `https://raw.githubusercontent.com/AmbleCode/amble-plugins/main` (a plugin repository's own release archive is the install artifact). A registry you or your organisation run (below) replaces that default when set, and its listings are read alongside the bundled fallback.

@@ -121,6 +121,10 @@ describe("current -> previous release", () => {
     // input to the Amble Cloud desktop broker with it.
     "bot.bot-desktop.request":
       "COMPAT(botDesktopAct): server bot-isolation/desktop-broker-client.ts is the only sender",
+    // COMPAT(providerAuthHealth): the app subscribes to `provider.auth.changed` only when the host
+    // advertises features.credentialPool (session-context.tsx useProviderAuthHealthToasts).
+    "session.events.set_subscription.request":
+      "COMPAT(providerAuthHealth): app session-context.tsx subscribes only when the host advertises credentialPool",
     // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
     // host that does not advertise the feature.
     "schedule/create":
@@ -394,6 +398,8 @@ describe("current -> previous release", () => {
   const NEW_OUTBOUND = [
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
+    // Pushed only to a session subscribed to provider.auth.changed, which needs credentialPool.
+    "provider.auth.changed",
     // Answers external-bots.request, which 0.2.3 cannot send.
     "external-bots.response",
     // COMPAT(crossHostComputer): sent only to a connection that registered to do the work.

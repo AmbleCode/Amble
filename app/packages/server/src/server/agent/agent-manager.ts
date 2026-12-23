@@ -155,6 +155,13 @@ import {
 } from "../../features/safety/preapproved-chats/index.js";
 import type { PreapprovedReport } from "@getpaseo/protocol/preapproved-chats";
 import {
+  annotateApprovalFacts,
+  AnsweredRequests,
+  changedApprovedTarget,
+  clampSharedChatResponse,
+  PERMISSION_ALREADY_ANSWERED,
+} from "../../features/safety/approval-card-facts/index.js";
+import {
   applyToolApprovalRules,
   clampToolRuleResponse,
   recordExpiredPrompt,
@@ -2619,8 +2626,10 @@ export class AgentManager {
     );
     const agent = this.agents.get(agentId);
     if (!agent || agent.pendingPermissions.size === 0) return;
-    for (const request of agent.pendingPermissions.values())
+    for (const request of agent.pendingPermissions.values()) {
       request.metadata = { ...request.metadata, workspaceShare: true };
+      annotateApprovalFacts(request, { home: resolveAmbleHome() });
+    }
     this.emitState(agent);
   }
 
@@ -9367,6 +9376,8 @@ export class AgentManager {
     });
   }
 
+  private readonly answeredPermissions = new AnsweredRequests();
+
   async respondToPermission(
     agentId: string,
     requestId: string,
@@ -9385,14 +9396,28 @@ export class AgentManager {
     if (agent.inFlightPermissionResponses.has(requestId)) {
       throw new Error("A response to this permission request is already being submitted");
     }
+    // An answer is used once: a second one to the same request is refused, never forwarded.
+    if (this.answeredPermissions.was(agentId, requestId)) {
+      throw new Error(
+        `${PERMISSION_ALREADY_ANSWERED}: This permission request was already answered. Ask the agent to make a new request.`,
+      );
+    }
     agent.inFlightPermissionResponses.add(requestId);
 
     try {
       const pendingRequest = agent.pendingPermissions.get(requestId);
+      if (pendingRequest) {
+        const changed = changedApprovedTarget(pendingRequest, response);
+        if (changed) throw new Error(changed);
+      }
       const floored = pendingRequest
-        ? clampToolRuleResponse(pendingRequest, clampResponse(pendingRequest, response))
+        ? clampSharedChatResponse(
+            pendingRequest,
+            clampToolRuleResponse(pendingRequest, clampResponse(pendingRequest, response)),
+          )
         : response;
       const result = await agent.session.respondToPermission(requestId, floored);
+      this.answeredPermissions.mark(agentId, requestId);
       agent.pendingPermissions.delete(requestId);
 
       try {
@@ -10449,6 +10474,7 @@ export class AgentManager {
   async deleteAgentState(agentId: string): Promise<void> {
     this.ambleRouting?.chats.leave(agentId);
     finishMultitaskTeam(this, agentId);
+    this.answeredPermissions.forget(agentId);
     this.invalidateTimelineSnapshot(agentId);
     this.preapprovedChatsState?.forget(agentId);
     await this.discardRetainedAgentState(agentId);
@@ -12751,6 +12777,8 @@ export class AgentManager {
     // Tells the Owner's apps not to let an agent on another computer answer this one.
     if (this.workspaceShare?.isShared(agent.id))
       request.metadata = { ...request.metadata, workspaceShare: true };
+    // What the card says: where it runs, who it sends to, who can answer (ADR-0452).
+    annotateApprovalFacts(request, { home: resolveAmbleHome() });
     agent.pendingPermissions.set(request.id, request);
     this.refreshSessionPersistence(agent);
     if (!hadPendingPermissions && raisesAttention(agent)) {
