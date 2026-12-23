@@ -170,6 +170,7 @@ vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
 
 vi.mock("@getpaseo/server/daemon-files", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  resolvePaseoHome: () => mocks.paseoHome,
   readDaemonInstance: mocks.readDaemonInstance,
   isSameDaemonInstance: mocks.isSameDaemonInstance,
 }));
@@ -229,6 +230,13 @@ vi.mock("./local-status.js", () => ({
   readLocalDaemonStatus: (home: string) =>
     mocks.runExternalCliJsonCommand(["daemon", "status", "--home", home, "--json"]),
 }));
+
+/** The real lock reader. The daemon-control entry re-exports the mocked one, so ask the files module. */
+function realDaemonFiles() {
+  return vi.importActual<typeof import("@getpaseo/server/daemon-files")>(
+    "@getpaseo/server/daemon-files",
+  );
+}
 
 /** A published daemon lock; the identity every memoized status is revalidated against. */
 function liveLock(overrides: Record<string, unknown> = {}) {
@@ -844,9 +852,10 @@ describe("daemon-manager commands", () => {
   it("treats a retained lock whose owner is dead as no daemon at all", async () => {
     // The memo's crash detection rests on this: the lock file survives the owner,
     // and only the owner's liveness decides whether the lock still names a daemon.
-    const actual = await vi.importActual<typeof import("@getpaseo/server/daemon-control")>(
-      "@getpaseo/server/daemon-control",
-    );
+    const actual = await realDaemonFiles();
+    const { resolveDaemonInstancePath } = await vi.importActual<
+      typeof import("@getpaseo/server/daemon-control")
+    >("@getpaseo/server/daemon-control");
     const home = path.join(fixtureRoot, "real-home");
     mkdirSync(home);
     const exited = spawnSync(process.execPath, ["-e", ""]);
@@ -861,7 +870,7 @@ describe("daemon-manager commands", () => {
       serverId: "host-a",
       desktopManaged: true,
     };
-    const lockPath = actual.resolveDaemonInstancePath(home);
+    const lockPath = resolveDaemonInstancePath(home);
     writeFileSync(lockPath, JSON.stringify(lock));
     expect(await actual.readDaemonInstance(home)).toBeNull();
 
@@ -1262,15 +1271,19 @@ describe("daemon-manager commands", () => {
       ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
     };
     writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(instance));
+    mocks.readDaemonInstance.mockImplementation((await realDaemonFiles()).readDaemonInstance);
     mocks.runExternalCliJsonCommand.mockResolvedValue({ ...instance, localDaemon: "running" });
     const status = await createDaemonCommandHandlers().desktop_daemon_status();
     expect(status.listen).toBe(instance.listen);
     expect(status.ownerEndpoint).toBe(instance.ownerEndpoint);
-    mocks.runExternalCliJsonCommand.mockResolvedValue({
+    // An older daemon takes the home over: a new lock that names no owner endpoint.
+    const olderInstance = {
       ...instance,
+      startedAt: new Date(Date.parse(instance.startedAt) + 1_000).toISOString(),
       ownerEndpoint: undefined,
-      localDaemon: "running",
-    });
+    };
+    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(olderInstance));
+    mocks.runExternalCliJsonCommand.mockResolvedValue({ ...olderInstance, localDaemon: "running" });
     const older = await createDaemonCommandHandlers().desktop_daemon_status();
     expect(older.ownerEndpoint).toBeUndefined();
     expect(older.listen).toBe(instance.listen);
@@ -1278,9 +1291,7 @@ describe("daemon-manager commands", () => {
   it("reports an errored daemon when the local daemon state cannot be read", async () => {
     mkdirSync(mocks.paseoHome);
     writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), "garbage");
-    const actual = await vi.importActual<typeof import("@getpaseo/server/daemon-control")>(
-      "@getpaseo/server/daemon-control",
-    );
+    const actual = await realDaemonFiles();
     mocks.readDaemonInstance.mockImplementation(actual.readDaemonInstance);
     mocks.runExternalCliJsonCommand.mockRejectedValue(new Error("DAEMON_STATE_READ_FAILED"));
 
@@ -1304,9 +1315,7 @@ describe("daemon-manager commands", () => {
     };
     const lockPath = path.join(mocks.paseoHome, "paseo.pid");
     writeFileSync(lockPath, JSON.stringify(lock));
-    const actual = await vi.importActual<typeof import("@getpaseo/server/daemon-control")>(
-      "@getpaseo/server/daemon-control",
-    );
+    const actual = await realDaemonFiles();
     mocks.readDaemonInstance.mockImplementation(actual.readDaemonInstance);
     const handler = createDaemonCommandHandlers().desktop_local_credential;
     expect(await handler({ listen: "localhost:6799" })).toBe(token);
