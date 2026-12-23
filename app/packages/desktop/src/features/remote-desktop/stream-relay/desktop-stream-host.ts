@@ -91,6 +91,8 @@ function hostCapabilities(
 ): StreamHostCapabilities {
   const capabilities: StreamHostCapabilities = {
     ...(options.capabilities ?? {
+      // The list of encoders a viewer may request, not a claim about the GPU: Chromium
+      // picks its own encoder, which `measuredEncoder` reports once a stream has run.
       encoders: ["software"],
       softwareFallback: true,
       maxFrameRate: 120,
@@ -156,6 +158,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
   const windowSizes = createWindowsWindowSizeController({ isHostLocked });
   const electronPipeline = new WindowCapturePipeline({
     windows: createElectronCaptureWindowFactory({
+      onEncoderMeasured: (kind) => engine.noteMeasuredEncoder(kind),
       onSecureDesktopSession: (id, session) => {
         if (session) ownerDesktops.set(id, session);
         else ownerDesktops.delete(id);

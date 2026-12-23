@@ -14,6 +14,7 @@ export const DesktopViewingPreferenceSchema = z.strictObject({
   capturedMouse: z.boolean().default(false),
   /** Send a pen as a pen and, in direct touch mode, fingers as touch. Off until chosen. */
   sendPenTouch: z.boolean().default(false),
+  preferModernCodecs: z.boolean().default(false),
   sendGamepad: z.boolean().default(false),
   showStats: z.boolean(),
   showCompactStats: z.boolean().default(false),
@@ -34,6 +35,7 @@ export const DEFAULT_DESKTOP_VIEWING: DesktopViewingPreference = {
   reverseScrolling: false,
   capturedMouse: false,
   sendPenTouch: false,
+  preferModernCodecs: false,
   sendGamepad: false,
   showStats: false,
   showCompactStats: false,

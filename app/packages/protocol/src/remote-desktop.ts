@@ -157,6 +157,13 @@ export const StreamHostCapabilitiesSchema = z.object({
   encoders: z.array(StreamEncoderSchema).min(1).max(16),
   videoPreferences: z.array(StreamVideoPreferenceSchema).min(1).max(2).optional(),
   softwareFallback: z.boolean().optional(),
+  /**
+   * COMPAT(measuredEncoder): what Chromium last reported for this host's own video
+   * encoder, read from WebRTC sender statistics. Absent until a stream has run and
+   * the engine named its implementation. `encoders` stays the list a viewer may
+   * request and a measurement never changes it.
+   */
+  measuredEncoder: z.enum(["hardware", "software"]).optional(),
   /** COMPAT(textInput): absent means committed text is unsupported. */
   textInput: z.boolean().optional(),
   nativeClipboard: z.boolean().optional(),

@@ -214,8 +214,18 @@ export class DesktopStreamEngine implements StreamEngineHost {
   private readonly revokedDevices = new Set<string>();
   private nextSession = 1;
   private closed = false;
+  private measuredEncoder: "hardware" | "software" | undefined;
 
   constructor(private readonly options: DesktopStreamEngineOptions) {}
+
+  /**
+   * Records what Chromium reported for a running stream's encoder. It appears in
+   * the capabilities from the next registration on and never alters `encoders`,
+   * the list a viewer may request.
+   */
+  noteMeasuredEncoder(kind: "hardware" | "software"): void {
+    this.measuredEncoder = kind;
+  }
 
   /**
    * Host-side per-session caps: a viewer can ask for less than the advertised
@@ -327,6 +337,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
       ...(this.options.capabilities.pointerModes
         ? { pointerModes: [...this.options.capabilities.pointerModes] }
         : {}),
+      ...(this.measuredEncoder ? { measuredEncoder: this.measuredEncoder } : {}),
       ...(this.options.capabilities.videoPreferences
         ? { videoPreferences: [...this.options.capabilities.videoPreferences] }
         : {}),

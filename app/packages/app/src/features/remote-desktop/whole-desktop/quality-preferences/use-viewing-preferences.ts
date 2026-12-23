@@ -63,6 +63,7 @@ export function useDesktopViewerViewingPreferences(hostId: string) {
       setReverseScrolling: setter("reverseScrolling"),
       setCapturedMouse: setter("capturedMouse"),
       setSendPenTouch: setter("sendPenTouch"),
+      setPreferModernCodecs: setter("preferModernCodecs"),
       setSendGamepad: setter("sendGamepad"),
       setShowStats: setter("showStats"),
       setShowCompactStats: setter("showCompactStats"),

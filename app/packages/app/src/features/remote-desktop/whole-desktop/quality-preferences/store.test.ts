@@ -81,6 +81,7 @@ test("all viewing choices survive a device restart and stay isolated by host", a
     reverseScrolling: true,
     capturedMouse: true,
     sendPenTouch: true,
+    preferModernCodecs: true,
     sendGamepad: false,
     showStats: true,
     showCompactStats: false,
@@ -130,6 +131,7 @@ test("existing viewing records retain choices and default new input options off"
     reverseScrolling,
     capturedMouse,
     sendPenTouch,
+    preferModernCodecs,
     ...old
   } = DEFAULT_DESKTOP_VIEWING;
   storage.data.set(
@@ -147,6 +149,12 @@ test("existing viewing records retain choices and default new input options off"
     pointerMode: "trackpad",
   });
   expect(
-    captureSystemShortcuts || swapMouseButtons || reverseScrolling || capturedMouse || sendPenTouch,
+    captureSystemShortcuts ||
+      swapMouseButtons ||
+      reverseScrolling ||
+      capturedMouse ||
+      sendPenTouch ||
+      preferModernCodecs,
   ).toBe(false);
+  expect(DEFAULT_DESKTOP_VIEWING.preferModernCodecs).toBe(false);
 });
