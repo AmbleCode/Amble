@@ -2621,9 +2621,9 @@ f2df37a248a3ca05db24fde595ff64384ab1744b5dc37940cec9da7abae1b76b  app/packages/c
 b19662aa712080602e7a7cebf177197c51983bdab08f48b0d9041ffb2d96f114  app/packages/cli/src/commands/script/start.ts
 f281253328d0485b177db2e4f0c5ad9820b4e79c441adae1d76a1c299a6f803b  app/packages/cli/src/commands/script/stop.ts
 23c9544f852ebceacd5c5dc7268f6babaca316f595ee5ce494e7aa45244d84b6  app/packages/cli/src/commands/speech/index.ts
-c4eea8291be7c7cbe4753514acc906d57776bd0b880e87a68826f3565f6a07f2  app/packages/cli/src/commands/terminal/create.ts
+6b92d6bb70834ca65f7259ba9d224d55702467a733bb40e4e58a91670ad29654  app/packages/cli/src/commands/terminal/create.ts
 c3b62a7678e90f4c804b6481ea138f57475d2147966e383feac1f0ec7b2a4b83  app/packages/cli/src/commands/terminal/index.ts
-4978812f24efea8da33b8542ce524ecb150dd6a2754193cbb78940c5477f76d7  app/packages/cli/src/commands/terminal/ls.ts
+70393f2e462bfb07c32d615ed985ec5588f2c33482d7386cf44d623283fbf55a  app/packages/cli/src/commands/terminal/ls.ts
 362c6c8af044c4da80f9492c269ae52fb8bae3740781f7386cce2ca88a9b148e  app/packages/cli/src/commands/terminal/schema.ts
 babb58dcd7b8ab3b94043f3140d4db03c4e719760ac621afd5b3eecd42179ad4  app/packages/cli/src/commands/usage/presentation.ts
 5b242565f79477487792dc38c72f0af731fef5b8d7063d74718726bf39030777  app/packages/cli/src/commands/workspace/create.test.ts
@@ -2681,7 +2681,7 @@ cd4b936a7babc4061eb081e8e2cc5b806faa7df9b4886a1ab975dca6e0854ea5  app/packages/c
 802778a31dd2196d598ecfc52b8d49d6015e2db23ba94ac276aab8fc67130039  app/packages/cli/tests/35-daemon-worker-supervisor-disconnect.test.ts
 d34c51d5c40c96fc51ec50ef77df04a957cd3e94ab67386e634525c85071622c  app/packages/cli/tests/36-daemon-status-windows-process-lookup.test.ts
 20ace7b92f426aa592ab306e67f9fdaecc091064caa855cab5b055f76e989ebc  app/packages/cli/tests/37-hub-deploy.test.ts
-e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/cli/tests/39-terminal-workspace.test.ts
+98a2c8e3d1fddc75e65b430ea1df46e0332026553a326995aec1ab568d08ae70  app/packages/cli/tests/39-terminal-workspace.test.ts
 2e7c074a8f798076c0470acce7db3180f6834f944cec9a61de2c121376126d03  app/packages/cli/tests/40-daemon-stale-boot-lock.test.ts
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
