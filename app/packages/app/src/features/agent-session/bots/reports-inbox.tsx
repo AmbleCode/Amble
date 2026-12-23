@@ -55,6 +55,7 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
     void load(feedId);
   }, [feedId, hostId, supported]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const closeReport = useCallback(() => setOpen(null), []);
   const pickFeed = useCallback((id: string | null) => {
     setFeedId(id);
     setOpen(null);
@@ -122,40 +123,51 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
   }, [hostId, name, supported, t]);
 
   if (!hostId || !supported) return null;
+  const severityLabel = (severity: BotReport["severity"]) =>
+    t(severity === "critical" ? "Critical" : severity === "warning" ? "Warning" : "Info");
   return (
     <View style={styles.card} testID="reports-inbox">
       <View style={styles.header}>
-        <View style={styles.heading}>
-          <View style={styles.titleRow}>
-            <Text style={styles.title} accessibilityRole="header">
-              {t("Reports inbox")}
-            </Text>
-            <SettingsInfoTip
-              title={t("Reports inbox")}
-              info={t(
-                "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.",
-              )}
-              testID="reports-inbox-info"
-            />
-          </View>
-          <Text style={styles.hint}>
-            {t("Reports filed by schedules and Bots on this computer. Unread: {{count}}", {
-              count: unread,
-            })}
+        <View style={styles.titleRow}>
+          <Text style={styles.title} accessibilityRole="header">
+            {t("Reports inbox")}
           </Text>
+          <SettingsInfoTip
+            title={t("Reports inbox")}
+            info={t(
+              "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.",
+            )}
+            testID="reports-inbox-info"
+          />
+          {unread > 0 ? (
+            <View style={styles.badge} testID="reports-unread">
+              <Text style={styles.badgeText}>{t("{{count}} unread", { count: unread })}</Text>
+            </View>
+          ) : null}
         </View>
-        <Button
-          size="sm"
-          variant="ghost"
-          leftIcon={RefreshCw}
-          disabled={busy}
-          onPress={() => void load()}
-          accessibilityLabel={t("Refresh reports")}
-          testID="reports-refresh"
-        >
-          {t("Refresh")}
-        </Button>
+        <View style={styles.titleRow}>
+          {feedId && unread > 0 ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onPress={() => void markAll()}
+              testID="reports-mark-all"
+            >
+              {t("Mark all read")}
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={RefreshCw}
+            disabled={busy}
+            onPress={() => void load()}
+            accessibilityLabel={t("Refresh reports")}
+            testID="reports-refresh"
+          />
+        </View>
       </View>
+      <Text style={styles.hint}>{t("Reports filed by schedules and Bots on this computer.")}</Text>
       <View style={styles.row}>
         <Button
           size="sm"
@@ -178,16 +190,18 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
           </Button>
         ))}
       </View>
-      <View style={styles.row}>
-        <FormTextInput
-          size="sm"
-          initialValue={name}
-          onChangeText={setName}
-          maxLength={60}
-          placeholder={t("New feed name")}
-          accessibilityLabel={t("New feed name")}
-          testID="reports-new-feed-name"
-        />
+      <View style={styles.newFeed}>
+        <View style={styles.newFeedInput}>
+          <FormTextInput
+            size="sm"
+            initialValue={name}
+            onChangeText={setName}
+            maxLength={60}
+            placeholder={t("New feed name")}
+            accessibilityLabel={t("New feed name")}
+            testID="reports-new-feed-name"
+          />
+        </View>
         <Button
           size="sm"
           variant="outline"
@@ -197,16 +211,6 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
         >
           {t("New feed")}
         </Button>
-        {feedId ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            onPress={() => void markAll()}
-            testID="reports-mark-all"
-          >
-            {t("Mark all read")}
-          </Button>
-        ) : null}
       </View>
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -214,47 +218,52 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
         </Text>
       ) : null}
       {reports.length === 0 ? (
-        <Text style={styles.hint}>{t("No reports yet.")}</Text>
+        <View style={styles.empty} testID="reports-empty">
+          <Text style={styles.emptyTitle}>{t("No reports yet.")}</Text>
+          <Text style={styles.hint}>
+            {feeds.length === 0
+              ? t("Make a feed, then ask a Bot to post its reports to it.")
+              : t("Reports your Bots post to a feed appear here.")}
+          </Text>
+        </View>
       ) : (
-        reports.map((report) => {
-          const expanded = open?.id === report.id;
-          return (
-            <View key={report.id} style={styles.report} testID={`report-${report.id}`}>
-              <View style={styles.row}>
-                <View style={[styles.dot, !report.read && styles.dotUnread]} />
-                <Text style={styles.reportTitle} numberOfLines={2}>
-                  {report.title}
-                </Text>
-                <Text style={styles.hint}>
-                  {t(
-                    report.severity === "critical"
-                      ? "Critical"
-                      : report.severity === "warning"
-                        ? "Warning"
-                        : "Info",
-                  )}
-                </Text>
+        <View style={styles.list}>
+          {reports.map((report) => {
+            const expanded = open?.id === report.id;
+            return (
+              <View key={report.id} style={styles.report} testID={`report-${report.id}`}>
+                <View style={styles.reportHead}>
+                  <View style={[styles.dot, !report.read && styles.dotUnread]} />
+                  <View style={styles.reportText}>
+                    <Text
+                      style={[styles.reportTitle, report.read && styles.reportTitleRead]}
+                      numberOfLines={expanded ? undefined : 2}
+                    >
+                      {report.title}
+                    </Text>
+                    <Text style={styles.hint}>
+                      {report.feedName} · {new Date(report.createdAt).toLocaleString()} ·{" "}
+                      {severityLabel(report.severity)}
+                    </Text>
+                  </View>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={expanded ? closeReport : () => void openReport(report)}
+                    testID={`report-open-${report.id}`}
+                  >
+                    {expanded ? t("Close") : t("Open")}
+                  </Button>
+                </View>
+                {expanded ? (
+                  <Text selectable style={styles.body} testID={`report-body-${report.id}`}>
+                    {report.body}
+                  </Text>
+                ) : null}
               </View>
-              <Text style={styles.hint}>
-                {report.feedName} · {new Date(report.createdAt).toLocaleString()}
-              </Text>
-              {expanded ? (
-                <Text selectable style={styles.body} testID={`report-body-${report.id}`}>
-                  {report.body}
-                </Text>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => void openReport(report)}
-                  testID={`report-open-${report.id}`}
-                >
-                  {t("Open")}
-                </Button>
-              )}
-            </View>
-          );
-        })
+            );
+          })}
+        </View>
       )}
     </View>
   );
@@ -262,42 +271,68 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
 
 const styles = StyleSheet.create((theme) => ({
   card: {
-    gap: theme.spacing[2],
-    padding: theme.spacing[3],
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
     borderRadius: theme.borderRadius.lg,
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface1,
   },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[2] },
-  heading: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+  },
   title: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
   titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  badge: {
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: 2,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.surface2,
+  },
+  badgeText: { color: theme.colors.foreground, fontSize: theme.fontSize.xs },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
-  report: {
-    gap: theme.spacing[1],
-    paddingTop: theme.spacing[2],
-    borderTopWidth: theme.borderWidth[1],
-    borderTopColor: theme.colors.border,
-  },
-  reportTitle: {
-    flex: 1,
+  newFeed: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  newFeedInput: { flex: 1, minWidth: 0, maxWidth: 320 },
+  empty: { gap: theme.spacing[1], paddingVertical: theme.spacing[2] },
+  emptyTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
-  body: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  list: { gap: 0 },
+  report: {
+    gap: theme.spacing[2],
+    paddingVertical: theme.spacing[2],
+    borderTopWidth: theme.borderWidth[1],
+    borderTopColor: theme.colors.border,
+  },
+  reportHead: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  reportText: { flex: 1, minWidth: 0, gap: 2 },
+  reportTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  reportTitleRead: { fontWeight: theme.fontWeight.normal },
+  body: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    paddingLeft: theme.spacing[4],
+  },
   dot: {
     width: 8,
     height: 8,
     borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.border,
+    backgroundColor: "transparent",
   },
-  dotUnread: { backgroundColor: "#e5b53b" },
+  dotUnread: { backgroundColor: theme.colors.statusWarning },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
 }));
