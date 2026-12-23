@@ -410,3 +410,17 @@ describe("DesktopStreamEngine input and teardown", () => {
     expect(retired).toEqual([{ sessionId: outcome.session.sessionId, reason: "stopped" }]);
   });
 });
+
+describe("measured encoder", () => {
+  test("is absent until Chromium names one, then reported without changing the request list", () => {
+    const { engine } = rig({ encoders: ["software"], softwareFallback: true });
+    expect(engine.getCapabilities().measuredEncoder).toBeUndefined();
+    engine.noteMeasuredEncoder("hardware");
+    expect(engine.getCapabilities()).toMatchObject({
+      encoders: ["software"],
+      measuredEncoder: "hardware",
+    });
+    engine.noteMeasuredEncoder("software");
+    expect(engine.getCapabilities().measuredEncoder).toBe("software");
+  });
+});

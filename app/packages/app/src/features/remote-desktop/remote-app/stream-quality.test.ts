@@ -25,6 +25,50 @@ const video = (overrides: Record<string, unknown> = {}) => ({
 
 afterEach(() => vi.useRealTimers());
 
+describe("host encoder report", () => {
+  it("reads what the host says about its encoder, bounded", () => {
+    const result = readStreamQuality(
+      [video({ encoder: "hardware", hostEncodeMs: 4.26, hostFps: 59.94, hostLimited: "none" })],
+      1_000,
+      null,
+    );
+    expect(result?.metrics).toMatchObject({
+      encoder: "hardware",
+      hostEncodeMs: 4.3,
+      hostFps: 59.9,
+      hostLimited: "none",
+    });
+  });
+
+  it("drops out-of-range or unknown host values", () => {
+    const result = readStreamQuality(
+      [video({ hostEncodeMs: 9_999, hostFps: -1, hostLimited: "secrets", encoder: "gpu" })],
+      1_000,
+      null,
+    );
+    expect(result?.metrics.hostEncodeMs).toBeUndefined();
+    expect(result?.metrics.hostFps).toBeUndefined();
+    expect(result?.metrics.hostLimited).toBeUndefined();
+    expect(result?.metrics.encoder).toBeUndefined();
+  });
+
+  it("warns the computer is busy only after three samples saying its encoder is CPU limited", async () => {
+    vi.useFakeTimers();
+    let at = 0;
+    const updates: StreamQualityUpdate[] = [];
+    const stop = startStreamQualityMonitor({
+      readStats: async () => [video({ hostLimited: "cpu" })],
+      nowMs: () => (at += 2_000),
+      onUpdate: (update) => updates.push(update),
+    });
+    await vi.waitFor(() => expect(updates).toHaveLength(1));
+    for (let index = 0; index < 3; index++) await vi.advanceTimersByTimeAsync(2_000);
+    expect(updates.at(-1)?.warning).toBe("host-busy");
+    expect(updates[1]?.warning).toBeUndefined();
+    stop();
+  });
+});
+
 describe("stream quality", () => {
   it("measures only video inbound counters and never exposes candidate addresses", () => {
     const first = readStreamQuality(
