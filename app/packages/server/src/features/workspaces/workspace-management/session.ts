@@ -1,4 +1,5 @@
 import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
+import type { ArtifactsResult } from "@getpaseo/protocol/artifacts";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { WorkspaceBoardLocalTask } from "@getpaseo/protocol/workspace-board";
 import type { WorkspaceManagementHost } from "./host.js";
@@ -74,6 +75,19 @@ export interface WorkspaceManagementAuthority {
   subscribeScopes(listener: (change: WorkspaceScopeChange) => void): () => void;
 }
 
+/** What an older client is told: dashboards are not there. */
+export function withoutDashboards(result: ArtifactsResult): ArtifactsResult {
+  if (result.kind === "list")
+    return { ...result, artifacts: result.artifacts.filter((entry) => entry.kind !== "dashboard") };
+  if ("artifact" in result && result.artifact.kind === "dashboard")
+    return {
+      kind: "error",
+      code: "ARTIFACTS_NOT_FOUND",
+      message: "Update Amble to open this dashboard.",
+    };
+  return result;
+}
+
 /** No runtime or workspace manager construction; all effects stay in injected feature owners. */
 export function createWorkspaceManagementSession(options: {
   host: WorkspaceManagementHost;
@@ -89,6 +103,8 @@ export function createWorkspaceManagementSession(options: {
     assertScopeCurrent(scope: EnvironmentScope): void;
   }): WorkspaceCleanupFeature;
   emit(message: SessionOutboundMessage): void;
+  /** COMPAT(artifactDashboards): false for a client that would reject the kind. */
+  supportsDashboards?: () => boolean;
   onDisposalFailure?(): void;
 }) {
   const { authority } = options;
@@ -269,9 +285,10 @@ export function createWorkspaceManagementSession(options: {
               signal: lifetime.signal,
             },
           )
-          .then((result) => {
+          .then((raw) => {
             if (disposed || lifetime.signal.aborted || requestGeneration !== generation)
               return undefined;
+            const result = options.supportsDashboards?.() ? raw : withoutDashboards(raw);
             // Outgoing recheck: data never leaves after authority is lost. A bare error carries none.
             if (result.kind !== "error" && !allowed()) return undefined;
             options.emit({ type: "artifacts.response", payload: { requestId, result } });
