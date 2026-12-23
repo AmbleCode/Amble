@@ -4007,7 +4007,6 @@ c080038c14328f600f623ae5c02441b9eda7d4a722802e78a29f19dc10a6b653  app/plugin-exa
 680b3d3a11cb808a257da7845f2c810be3d356b8261bd7c831198577496af8c8  app/plugin-examples/markdown-panel/client/web.ts
 5e91de68ed0304e9623a68551c8109b83fdc4ad872f800ec29ce36131e690be9  app/plugin-examples/markdown-panel/index.client.tsx
 4a67179c29d2f40bbe918cb42c2e50ee7e32838f149bf8b866c6a7532a0218a3  app/plugin-examples/markdown-panel/index.server.ts
-6b611dfe5d4accdad2047689d5f7c2d04f2cdab698cad3d31a75b8c0dce44b68  app/plugin-examples/markdown-panel/package-lock.json
 52b39aec33d945d7994980d154b72fdcc8afd67d798fb656e97f562e9f6afcc3  app/plugin-examples/markdown-panel/paseo-plugin.json
 e585e54f3647589cdf4ae632c4e6d26f497e7f1391078d681545d931444f57c4  app/plugin-examples/media-stream/OVERVIEW.md
 dc99730092c01e62c0f32a5956d2da9162a65f2f02da6fabc6daea720cf086d1  app/plugin-examples/media-stream/client/media-panel.tsx

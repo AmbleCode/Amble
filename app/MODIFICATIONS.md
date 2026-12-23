@@ -3342,6 +3342,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/linear/server/issues.ts`
 - `plugin-examples/linear/server/linear.ts`
 - `plugin-examples/markdown-panel/README.md`
+- `plugin-examples/markdown-panel/package-lock.json`
 - `plugin-examples/markdown-panel/package.json`
 - `plugin-examples/media-stream/README.md`
 - `plugin-examples/modal-ui/README.md`
