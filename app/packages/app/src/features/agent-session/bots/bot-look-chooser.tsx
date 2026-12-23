@@ -8,7 +8,7 @@ import { ChoiceCard } from "@/components/ui/choice-card";
 import { useBotLook, useLookPreference } from "@/features/agent-session/bots/pets";
 
 /**
- * The global look: how every Bot is drawn for this computer (Each Bot, or Ball). It lives in Bots
+ * The global look: how every Bot is drawn for this computer (Each Bot, or Orb). It lives in Bots
  * settings because it is one choice for all Bots, unlike each Bot's own look, which belongs to that
  * Bot. The computer stores it, so every device paired with that computer shows the same look.
  * Choosing writes through the `LookPreference` only; a saved id this build does not draw is shown
@@ -19,30 +19,30 @@ export function BotLookChooser() {
   const look = useBotLook();
   const preference = useLookPreference();
   const chooseEach = useCallback(() => preference.set("pet"), [preference]);
-  const chooseBall = useCallback(() => preference.set("orb"), [preference]);
+  const chooseOrb = useCallback(() => preference.set("orb"), [preference]);
   return (
     <View style={styles.root} testID="bot-look-chooser">
       <Text accessibilityRole="header" style={styles.title}>
         {t("How Bots look")}
       </Text>
       <Text style={styles.hint}>
-        {t("One setting for every Bot on this device. Each Bot keeps its own ball or pet.")}
+        {t("One setting for every Bot on this device. Each Bot keeps its own orb or pet.")}
       </Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
         <ChoiceCard
           title={t("Each Bot")}
-          description={t("Each Bot shows its own ball or pet.")}
+          description={t("Each Bot shows its own orb or pet.")}
           Icon={Bot}
           selected={look.id === "pet"}
           onPress={chooseEach}
           testID="bot-look-pet"
         />
         <ChoiceCard
-          title={t("Ball")}
-          description={t("Every Bot shows its ball.")}
+          title={t("Orb")}
+          description={t("Every Bot shows its orb.")}
           Icon={Circle}
           selected={look.id === "orb"}
-          onPress={chooseBall}
+          onPress={chooseOrb}
           testID="bot-look-orb"
         />
       </View>

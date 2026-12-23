@@ -21,7 +21,7 @@ export {
   useLookPreference,
 } from "./look/bot-look-context";
 export { useHostLookPreference, type LookPreference } from "./look/look-preference";
-export { GradientBall } from "./look/gradient-ball";
+export { LookOrb } from "./look/look-orb";
 export {
   BALL_CHOICE_PREFIX,
   BOT_LOOK_IDS,
