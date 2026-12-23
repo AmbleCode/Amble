@@ -7,7 +7,8 @@ import {
   normalizeLoopbackToLocalhost,
   parseConnectionUri,
 } from "@getpaseo/protocol/daemon-endpoints";
-import { resolvePidFilePath } from "./pid-lock.js";
+import { resolvePidFilePath, type PidLockInfo } from "./pid-lock.js";
+import { withWorkerOwnerEndpointSync } from "./worker-owner-endpoint.js";
 
 const FILE_NAME = "local-credential";
 
@@ -68,11 +69,37 @@ function normalizeTarget(target: string): string | null {
 }
 
 export function readLocalCredentialForTarget(home: string, target: string): string | null {
+  return readLocalCredentialForLock(home, target, false);
+}
+
+/**
+ * The credential for a network address, for daemons that predate the owner socket. A daemon that
+ * publishes an owner endpoint, itself or through its worker, is reached over that socket, so its
+ * address never gets the credential.
+ */
+export function readLegacyLocalCredentialForTarget(home: string, target: string): string | null {
+  return readLocalCredentialForLock(home, target, true);
+}
+
+function readLocalCredentialForLock(
+  home: string,
+  target: string,
+  refuseOwnerEndpoint: boolean,
+): string | null {
   try {
     const lock = JSON.parse(readFileSync(resolvePidFilePath(home), "utf8")) as {
       listen?: unknown;
+      ownerEndpoint?: unknown;
     };
     if (typeof lock.listen !== "string") return null;
+    // A supervisor that predates the owner socket drops the endpoint its worker reports; the
+    // worker's own record completes the lock.
+    if (
+      refuseOwnerEndpoint &&
+      typeof withWorkerOwnerEndpointSync(home, lock as PidLockInfo).ownerEndpoint === "string"
+    ) {
+      return null;
+    }
     const selected = normalizeTarget(target);
     const listening = normalizeTarget(lock.listen);
     if (!selected || !listening || selected !== listening) return null;
