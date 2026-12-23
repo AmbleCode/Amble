@@ -430,15 +430,35 @@ public static class AmbleInput {
     SendAll(inputs.ToArray());
   }
   /** Moves the pointer. */
-  public static void MouseMove(int x, int y) { SetCursorPos(x, y); }
+  public static void MouseMove(int x, int y) { HoverTo(x, y); }
   /** Sends one button event without moving the pointer. */
   public static void MouseButton(int flags) {
     var input = new INPUT { type = 0 };
     input.u.mi = new MOUSEINPUT { dx = 0, dy = 0, dwFlags = flags };
     Send1(input);
   }
-  public static void Mouse(int flags, int x, int y) {
+  [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+  /**
+   * Moves with a real injected mouse-move, then pins the exact pixel. SetCursorPos
+   * alone moves the pointer without a move message, so menus, popups and web
+   * content that wait for a hover before a click can ignore that click.
+   */
+  static void HoverTo(int x, int y) {
+    int left = GetSystemMetrics(76), top = GetSystemMetrics(77);
+    int width = GetSystemMetrics(78), height = GetSystemMetrics(79);
+    if (width > 1 && height > 1) {
+      var input = new INPUT { type = 0 };
+      input.u.mi = new MOUSEINPUT {
+        dx = (int)Math.Round((x - left) * 65535.0 / (width - 1)),
+        dy = (int)Math.Round((y - top) * 65535.0 / (height - 1)),
+        dwFlags = 0x0001 | 0x8000 | 0x4000,
+      };
+      SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT)));
+    }
     SetCursorPos(x, y);
+  }
+  public static void Mouse(int flags, int x, int y) {
+    HoverTo(x, y);
     if (flags == 0x0001) return;
     MouseButton(flags);
   }
@@ -461,8 +481,10 @@ public static class AmbleInput {
     if (!Int64.TryParse(windowId, out id) || id == 0) return false;
     var hwnd = new IntPtr(id);
     if (!IsWindow(hwnd)) return false;
-    SetForegroundWindow(hwnd);
-    if (GetForegroundWindow() != hwnd) return false;
+    if (!OwnsForeground(hwnd)) {
+      SetForegroundWindow(hwnd);
+      if (!OwnsForeground(hwnd)) return false;
+    }
     RECT rect;
     if (!GetClientRect(hwnd, out rect)) return false;
     var origin = new POINT { X = 0, Y = 0 };
@@ -479,7 +501,21 @@ public static class AmbleInput {
     long id;
     if (!Int64.TryParse(windowId, out id) || id == 0) return false;
     var hwnd = new IntPtr(id);
-    return IsWindow(hwnd) && GetForegroundWindow() == hwnd;
+    return IsWindow(hwnd) && OwnsForeground(hwnd);
+  }
+  /**
+   * True when the window, or another window of the same program such as its open
+   * menu or popup, is in front. Forcing the main window forward would close that
+   * popup before the click reached it.
+   */
+  static bool OwnsForeground(IntPtr hwnd) {
+    var front = GetForegroundWindow();
+    if (front == hwnd) return true;
+    if (front == IntPtr.Zero) return false;
+    uint frontProcess, ownProcess;
+    GetWindowThreadProcessId(front, out frontProcess);
+    GetWindowThreadProcessId(hwnd, out ownProcess);
+    return frontProcess != 0 && frontProcess == ownProcess;
   }
   public static bool ScreenMouse(int flags, int left, int top, int width, int height, int x, int y) {
     if (width <= 0 || height <= 0 || x < 0 || x > 16384 || y < 0 || y > 16384) return false;

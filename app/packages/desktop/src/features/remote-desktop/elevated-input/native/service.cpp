@@ -1,0 +1,1009 @@
+// Amble elevated input service (stage 1: security prompts). A LocalSystem Windows service
+// that relays device-authenticated input into the active console session. It trusts
+// neither the Amble daemon nor anything running as the signed-in user: the daemon only
+// carries bytes, every event is authenticated and sealed by a granted device key, and the
+// worker re-checks the window under the pointer or the foreground window before each send.
+//
+// This file contains no installer. Nothing here registers, starts or signs the service.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <aclapi.h>
+#include <sddl.h>
+#include <shlobj.h>
+#include <userenv.h>
+#include <wtsapi32.h>
+#include <atomic>
+#include <cwchar>
+#include <iostream>
+#include <mutex>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+#include "crypto.h"
+#include "grants.h"
+#include "input_event.h"
+#include "session.h"
+#include "target_policy.h"
+#include "wire.h"
+#pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "user32.lib")
+#pragma comment(lib, "wtsapi32.lib")
+#pragma comment(lib, "userenv.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "ole32.lib")
+
+using namespace amble::elevated;
+
+namespace {
+
+constexpr wchar_t kServiceName[] = L"AmbleElevatedInput";
+constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\amble-elevated-input";
+constexpr DWORD kHandshakeMs = 5000;           // whole handshake, from connect to READY
+constexpr DWORD kIdleMs = 15 * 60 * 1000;      // a connected device that sends nothing
+constexpr DWORD kWriteMs = 5000;
+constexpr LONG kMaxConnections = 4;
+
+std::atomic<bool> g_stopping{false};
+HANDLE g_stopEvent = nullptr;
+SERVICE_STATUS_HANDLE g_status = nullptr;
+SERVICE_STATUS g_state = {};
+
+void debug(const std::wstring& line) { OutputDebugStringW((L"amble-elevated-input: " + line + L"\n").c_str()); }
+
+struct Handle {
+  HANDLE h = nullptr;
+  Handle() = default;
+  explicit Handle(HANDLE v) : h(v == INVALID_HANDLE_VALUE ? nullptr : v) {}
+  ~Handle() { if (h) CloseHandle(h); }
+  Handle(const Handle&) = delete;
+  Handle& operator=(const Handle&) = delete;
+  Handle(Handle&& other) noexcept : h(other.release()) {}
+  Handle& operator=(Handle&& other) noexcept {
+    if (this != &other) { if (h) CloseHandle(h); h = other.release(); }
+    return *this;
+  }
+  HANDLE release() { HANDLE v = h; h = nullptr; return v; }
+};
+
+struct LocalMem {
+  void* p = nullptr;
+  ~LocalMem() { if (p) LocalFree(p); }
+};
+
+std::wstring selfPath() {
+  wchar_t file[32768] = {};
+  const DWORD n = GetModuleFileNameW(nullptr, file, 32768);
+  return n && n < 32768 ? std::wstring(file, n) : L"";
+}
+
+std::wstring knownFolder(const KNOWNFOLDERID& id) {
+  PWSTR raw = nullptr;
+  std::wstring out;
+  if (SUCCEEDED(SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, nullptr, &raw)) && raw) out = raw;
+  CoTaskMemFree(raw);
+  return out;
+}
+
+bool startsWithNoCase(const std::wstring& text, const std::wstring& prefix) {
+  return !prefix.empty() && text.size() > prefix.size() &&
+         _wcsnicmp(text.c_str(), prefix.c_str(), prefix.size()) == 0 &&
+         (text[prefix.size()] == L'\\');
+}
+
+// The binary runs as SYSTEM, so it must live where only administrators can replace it.
+bool installedUnderProgramFiles() {
+  const std::wstring path = selfPath();
+  return startsWithNoCase(path, knownFolder(FOLDERID_ProgramFiles));
+}
+
+// ---- protected storage --------------------------------------------------------------------
+
+struct Storage {
+  std::wstring dir, key, grants, pending;
+};
+
+bool pathIsReparse(const std::wstring& path) {
+  const DWORD a = GetFileAttributesW(path.c_str());
+  return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
+bool ownerIsTrusted(const std::wstring& path) {
+  PSID owner = nullptr;
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (GetNamedSecurityInfoW(path.c_str(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &owner, nullptr,
+                            nullptr, nullptr, &sd) != ERROR_SUCCESS) return false;
+  LocalMem free{sd};
+  return owner && (IsWellKnownSid(owner, WinLocalSystemSid) || IsWellKnownSid(owner, WinBuiltinAdministratorsSid));
+}
+
+// Creates the directory with a protected DACL (SYSTEM and Administrators only) when it is
+// missing; when it exists it must be a real directory owned by SYSTEM or Administrators.
+// Its DACL is then reasserted, so a weakened one cannot persist.
+bool secureDirectory(const std::wstring& path, bool applyDacl) {
+  const DWORD attributes = GetFileAttributesW(path.c_str());
+  if (attributes == INVALID_FILE_ATTRIBUTES) {
+    PSECURITY_DESCRIPTOR sd = nullptr;
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+                                                              SDDL_REVISION_1, &sd, nullptr)) return false;
+    LocalMem free{sd};
+    SECURITY_ATTRIBUTES sa = {sizeof(sa), sd, FALSE};
+    if (!CreateDirectoryW(path.c_str(), &sa) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+  }
+  const DWORD now = GetFileAttributesW(path.c_str());
+  if (now == INVALID_FILE_ATTRIBUTES || !(now & FILE_ATTRIBUTE_DIRECTORY) || (now & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+  if (!ownerIsTrusted(path)) return false;
+  if (!applyDacl) return true;
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+                                                            SDDL_REVISION_1, &sd, nullptr)) return false;
+  LocalMem free{sd};
+  PACL dacl = nullptr;
+  BOOL present = FALSE, defaulted = FALSE;
+  if (!GetSecurityDescriptorDacl(sd, &present, &dacl, &defaulted) || !present) return false;
+  return SetNamedSecurityInfoW(const_cast<wchar_t*>(path.c_str()), SE_FILE_OBJECT,
+                               DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, nullptr,
+                               nullptr, dacl, nullptr) == ERROR_SUCCESS;
+}
+
+bool prepareStorage(Storage& s) {
+  const std::wstring data = knownFolder(FOLDERID_ProgramData);
+  if (data.empty()) return false;
+  const std::wstring parent = data + L"\\AmbleCode";
+  s.dir = parent + L"\\ElevatedInput";
+  s.key = s.dir + L"\\service-key.txt";
+  s.grants = s.dir + L"\\grants.txt";
+  s.pending = s.dir + L"\\pending.txt";
+  return secureDirectory(parent, false) && secureDirectory(s.dir, true);
+}
+
+bool readBounded(const std::wstring& path, size_t limit, std::string& out, bool& exists) {
+  out.clear();
+  exists = false;
+  if (pathIsReparse(path)) return false;
+  Handle file(CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+  if (!file.h) return GetLastError() == ERROR_FILE_NOT_FOUND;
+  exists = true;
+  LARGE_INTEGER size = {};
+  if (!GetFileSizeEx(file.h, &size) || size.QuadPart < 0 || static_cast<size_t>(size.QuadPart) > limit) return false;
+  out.resize(static_cast<size_t>(size.QuadPart));
+  DWORD done = 0;
+  if (!out.empty() && (!ReadFile(file.h, &out[0], static_cast<DWORD>(out.size()), &done, nullptr) || done != out.size())) return false;
+  return true;
+}
+
+// Writes a new file with the protected DACL and swaps it in. A reader sees the old or new
+// file, never a partial one.
+bool writeProtected(const std::wstring& path, const std::string& content, bool replace) {
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:PAI(A;;FA;;;SY)(A;;FA;;;BA)", SDDL_REVISION_1, &sd, nullptr))
+    return false;
+  LocalMem free{sd};
+  SECURITY_ATTRIBUTES sa = {sizeof(sa), sd, FALSE};
+  Bytes random(8);
+  if (!randomBytes(random.data(), random.size())) return false;
+  const std::string suffix = toHex(random);
+  const std::wstring temp = path + L".tmp" + std::wstring(suffix.begin(), suffix.end());
+  bool wrote = false;
+  {
+    Handle file(CreateFileW(temp.c_str(), GENERIC_WRITE, 0, &sa, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr));
+    if (!file.h) return false;
+    DWORD done = 0;
+    wrote = (content.empty() || WriteFile(file.h, content.data(), static_cast<DWORD>(content.size()), &done, nullptr)) &&
+            done == content.size() && FlushFileBuffers(file.h);
+  }
+  if (!wrote) { DeleteFileW(temp.c_str()); return false; }
+  const DWORD flags = MOVEFILE_WRITE_THROUGH | (replace ? MOVEFILE_REPLACE_EXISTING : 0);
+  if (!MoveFileExW(temp.c_str(), path.c_str(), flags)) { DeleteFileW(temp.c_str()); return false; }
+  return true;
+}
+
+// ---- identity -----------------------------------------------------------------------------
+
+// The service identity key: a P-256 scalar kept in a file only SYSTEM and Administrators can
+// read (hex text). It is generated on first use, never replaced silently, and never logged.
+bool loadOrCreateIdentity(const Storage& s, KeyPair& out, bool allowCreate) {
+  std::string text;
+  bool exists = false;
+  if (!readBounded(s.key, 256, text, exists)) return false;
+  if (exists) {
+    while (!text.empty() && (text.back() == '\n' || text.back() == '\r' || text.back() == ' ')) text.pop_back();
+    Bytes scalar;
+    if (!fromHex(text, scalar) || scalar.size() != kScalar) return false;
+    Bytes pub;
+    if (!publicFromScalar(scalar, pub)) return false;
+    out.priv = scalar;
+    out.pub = pub;
+    wipe(scalar);
+    return true;
+  }
+  if (!allowCreate) return false;
+  KeyPair fresh;
+  if (!generateKeyPair(fresh)) return false;
+  const std::string hex = toHex(fresh.priv) + "\n";
+  if (!writeProtected(s.key, hex, false)) return false;
+  out = fresh;
+  return true;
+}
+
+// ---- grants and pending requests --------------------------------------------------------
+
+class GrantStore {
+ public:
+  explicit GrantStore(const Storage& s) : storage_(s) {}
+  // Re-reads the file whenever it changed, so lowering or removal takes effect at once.
+  bool lookup(const Bytes& deviceKey, Level& level) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    reloadIfChanged();
+    const Grant* g = list_.find(deviceKey);
+    if (!g) return false;
+    level = g->level;
+    return true;
+  }
+  void notePending(const Bytes& deviceKey) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const ULONGLONG tick = GetTickCount64();
+    if (tick - lastPending_ < 1000) return;  // at most one write a second
+    lastPending_ = tick;
+    FILETIME ft; GetSystemTimeAsFileTime(&ft);
+    ULARGE_INTEGER u; u.LowPart = ft.dwLowDateTime; u.HighPart = ft.dwHighDateTime;
+    const uint64_t now = (u.QuadPart - 116444736000000000ULL) / 10000000ULL;
+    std::string text; bool exists = false;
+    std::vector<PendingDevice> pending;
+    if (!readBounded(storage_.pending, kMaxGrantFile, text, exists) || !parsePending(text, pending)) pending.clear();
+    if (!amble::elevated::notePending(pending, deviceKey, now)) return;
+    writeProtected(storage_.pending, formatPending(pending), true);
+  }
+
+ private:
+  void reloadIfChanged() {
+    WIN32_FILE_ATTRIBUTE_DATA data = {};
+    if (!GetFileAttributesExW(storage_.grants.c_str(), GetFileExInfoStandard, &data)) { list_.entries.clear(); stamp_ = {}; return; }
+    ULARGE_INTEGER t; t.LowPart = data.ftLastWriteTime.dwLowDateTime; t.HighPart = data.ftLastWriteTime.dwHighDateTime;
+    ULARGE_INTEGER sz; sz.LowPart = data.nFileSizeLow; sz.HighPart = data.nFileSizeHigh;
+    if (t.QuadPart == stamp_.QuadPart && sz.QuadPart == size_.QuadPart && loaded_) return;
+    std::string text; bool exists = false;
+    GrantList next;
+    if (!readBounded(storage_.grants, kMaxGrantFile, text, exists) || !parseGrants(text, next)) next.entries.clear();  // fail closed
+    list_ = next; stamp_ = t; size_ = sz; loaded_ = true;
+  }
+  Storage storage_;
+  std::mutex mutex_;
+  GrantList list_;
+  ULARGE_INTEGER stamp_ = {}, size_ = {};
+  bool loaded_ = false;
+  ULONGLONG lastPending_ = 0;
+};
+
+// ---- worker (in the console session) --------------------------------------------------------
+
+struct WorkerLink {
+  Handle process, job, write;
+  bool alive() const { return process.h && WaitForSingleObject(process.h, 0) == WAIT_TIMEOUT; }
+  bool send(const std::vector<uint8_t>& message) {
+    DWORD done = 0;
+    return write.h && WriteFile(write.h, message.data(), static_cast<DWORD>(message.size()), &done, nullptr) && done == message.size();
+  }
+  void end() {
+    write = Handle();  // EOF: the worker releases anything held, then exits
+    if (process.h && WaitForSingleObject(process.h, 2500) == WAIT_TIMEOUT) TerminateProcess(process.h, 1);
+    process = Handle();
+    job = Handle();  // kill-on-close job: nothing outlives the session
+  }
+};
+
+bool launchWorker(DWORD sessionId, WorkerLink& link) {
+  const std::wstring exe = selfPath();
+  if (exe.empty()) return false;
+  SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
+  HANDLE readEnd = nullptr, writeEnd = nullptr;
+  if (!CreatePipe(&readEnd, &writeEnd, &inherit, 64 * 1024)) return false;
+  Handle childRead(readEnd), parentWrite(writeEnd);
+  SetHandleInformation(parentWrite.h, HANDLE_FLAG_INHERIT, 0);
+
+  Handle self, token;
+  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &self.h)) return false;
+  if (!DuplicateTokenEx(self.h, MAXIMUM_ALLOWED, nullptr, SecurityImpersonation, TokenPrimary, &token.h)) return false;
+  if (!SetTokenInformation(token.h, TokenSessionId, &sessionId, sizeof(sessionId))) return false;
+  // The worker needs the SYSTEM identity for the integrity level, not its privileges.
+  Handle restricted;
+  if (!CreateRestrictedToken(token.h, DISABLE_MAX_PRIVILEGE, 0, nullptr, 0, nullptr, 0, nullptr, &restricted.h)) return false;
+  token = std::move(restricted);
+
+  Handle job(CreateJobObjectW(nullptr, nullptr));
+  if (!job.h) return false;
+  JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {};
+  limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
+  limits.BasicLimitInformation.ActiveProcessLimit = 1;
+  if (!SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) return false;
+
+  SIZE_T attributeSize = 0;
+  InitializeProcThreadAttributeList(nullptr, 1, 0, &attributeSize);
+  std::vector<uint8_t> attributeStorage(attributeSize);
+  auto* attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributeStorage.data());
+  if (!InitializeProcThreadAttributeList(attributes, 1, 0, &attributeSize)) return false;
+  HANDLE inheritList[1] = {childRead.h};
+  const bool listed = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inheritList, sizeof(inheritList), nullptr, nullptr);
+
+  wchar_t desktop[] = L"winsta0\\default";
+  STARTUPINFOEXW startup = {};
+  startup.StartupInfo.cb = sizeof(startup);
+  startup.StartupInfo.lpDesktop = desktop;
+  startup.lpAttributeList = attributes;
+  std::wstring command = L"\"" + exe + L"\" --worker " + std::to_wstring(reinterpret_cast<uintptr_t>(childRead.h));
+  std::vector<wchar_t> mutableCommand(command.begin(), command.end());
+  mutableCommand.push_back(0);
+  PROCESS_INFORMATION info = {};
+  const BOOL created = listed && CreateProcessAsUserW(token.h, exe.c_str(), mutableCommand.data(), nullptr, nullptr, TRUE,
+                                                      CREATE_SUSPENDED | CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT,
+                                                      nullptr, nullptr, &startup.StartupInfo, &info);
+  DeleteProcThreadAttributeList(attributes);
+  if (!created) return false;
+  Handle thread(info.hThread), process(info.hProcess);
+  if (!AssignProcessToJobObject(job.h, process.h)) { TerminateProcess(process.h, 1); return false; }
+  if (ResumeThread(thread.h) == static_cast<DWORD>(-1)) { TerminateProcess(process.h, 1); return false; }
+  link.process = Handle(process.release());
+  link.job = Handle(job.release());
+  link.write = Handle(parentWrite.release());
+  return true;
+}
+
+// ---- pipe I/O with deadlines -----------------------------------------------------------------
+
+struct Io {
+  HANDLE pipe;
+  HANDLE event;
+};
+
+// Waits for an overlapped operation, the stop event or the deadline.
+bool finish(Io& io, OVERLAPPED& ov, ULONGLONG deadline, DWORD& bytes) {
+  const ULONGLONG now = GetTickCount64();
+  const DWORD wait = deadline > now ? static_cast<DWORD>(std::min<ULONGLONG>(deadline - now, 0x7fffffff)) : 0;
+  HANDLE handles[2] = {io.event, g_stopEvent};
+  const DWORD r = WaitForMultipleObjects(2, handles, FALSE, wait);
+  if (r != WAIT_OBJECT_0) {
+    CancelIoEx(io.pipe, &ov);
+    GetOverlappedResult(io.pipe, &ov, &bytes, TRUE);
+    return false;
+  }
+  return GetOverlappedResult(io.pipe, &ov, &bytes, FALSE) != 0;
+}
+
+bool readExact(Io& io, uint8_t* buffer, size_t size, ULONGLONG deadline) {
+  size_t got = 0;
+  while (got < size) {
+    OVERLAPPED ov = {};
+    ov.hEvent = io.event;
+    ResetEvent(io.event);
+    DWORD bytes = 0;
+    if (!ReadFile(io.pipe, buffer + got, static_cast<DWORD>(size - got), nullptr, &ov) && GetLastError() != ERROR_IO_PENDING) return false;
+    if (!finish(io, ov, deadline, bytes) || bytes == 0) return false;
+    got += bytes;
+  }
+  return true;
+}
+
+bool writeAll(Io& io, const Bytes& data) {
+  size_t sent = 0;
+  const ULONGLONG deadline = GetTickCount64() + kWriteMs;
+  while (sent < data.size()) {
+    OVERLAPPED ov = {};
+    ov.hEvent = io.event;
+    ResetEvent(io.event);
+    DWORD bytes = 0;
+    if (!WriteFile(io.pipe, data.data() + sent, static_cast<DWORD>(data.size() - sent), nullptr, &ov) && GetLastError() != ERROR_IO_PENDING) return false;
+    if (!finish(io, ov, deadline, bytes) || bytes == 0) return false;
+    sent += bytes;
+  }
+  return true;
+}
+
+std::atomic<LONG> g_connections{0};
+std::atomic<bool> g_slot{false};
+
+struct Context {
+  Storage storage;
+  KeyPair identity;
+  GrantStore* grants = nullptr;
+};
+
+void serveConnection(HANDLE pipeHandle, Context* context) {
+  Handle pipe(pipeHandle);
+  struct Count { Count() { ++g_connections; } ~Count() { --g_connections; } } count;
+  // Only a client in the interactive console session is served.
+  ULONG clientSession = 0;
+  if (!GetNamedPipeClientSessionId(pipe.h, &clientSession) || clientSession == 0 ||
+      clientSession != WTSGetActiveConsoleSessionId()) {
+    DisconnectNamedPipe(pipe.h);
+    return;
+  }
+  Handle event(CreateEventW(nullptr, TRUE, FALSE, nullptr));
+  if (!event.h) return;
+  Io io{pipe.h, event.h};
+
+  SessionEnv env;
+  env.serviceKey = context->identity.pub;
+  env.signAsService = [context](const Bytes& t, Bytes& s) { return sign(context->identity, t, s); };
+  env.lookupGrant = [context](const Bytes& key, Level& level) { return context->grants->lookup(key, level); };
+  env.noteRequest = [context](const Bytes& key) { context->grants->notePending(key); };
+  env.makeEphemeral = [](KeyPair& k) { return generateKeyPair(k); };
+  env.makeChallenge = [](Bytes& c) { c.resize(kChallenge); return randomBytes(c.data(), c.size()); };
+  env.claimSlot = []() { bool expected = false; return g_slot.compare_exchange_strong(expected, true); };
+  env.releaseSlot = []() { g_slot = false; };
+  Session session(std::move(env));
+  WorkerLink worker;
+  const ULONGLONG handshakeEnd = GetTickCount64() + kHandshakeMs;
+
+  while (!g_stopping) {
+    uint8_t header[4];
+    const ULONGLONG deadline = session.ready() ? GetTickCount64() + kIdleMs : handshakeEnd;
+    if (!readExact(io, header, 4, deadline)) break;
+    uint32_t length = 0;
+    // The length is judged against what this state can accept before any buffer exists.
+    if (!parseLength(header, session.nextLimit(), length)) {
+      writeAll(io, encodeFrame(kRefused, Bytes{kMalformed}));
+      break;
+    }
+    Bytes body(length);
+    if (!readExact(io, body.data(), body.size(), session.ready() ? GetTickCount64() + kIdleMs : handshakeEnd)) break;
+    const Bytes payload(body.begin() + 1, body.end());
+    Session::Result result = session.onFrame(body[0], payload);
+    bool failed = false;
+    for (const Bytes& reply : result.replies) failed = failed || !writeAll(io, reply);
+    if (failed) break;
+    if (session.ready() && !worker.process.h) {
+      // The saved level is enforced by the worker; the service only places it in this session.
+      if (!launchWorker(clientSession, worker)) { debug(L"worker launch failed"); break; }
+    }
+    if (result.hasInput) {
+      InputEvent parsed;
+      if (WTSGetActiveConsoleSessionId() != clientSession || !worker.alive()) break;
+      if (!parseInputEvent(result.input.data(), result.input.size(), parsed)) {
+        writeAll(io, encodeFrame(kRefused, Bytes{kMalformed}));
+        break;
+      }
+      if (!worker.send(encodeWorkerMessage(static_cast<uint8_t>(result.level), parsed))) break;
+    }
+    if (result.close) break;
+  }
+  worker.end();  // releases held keys and buttons in the worker before anything else
+  FlushFileBuffers(pipe.h);
+  DisconnectNamedPipe(pipe.h);
+}
+
+SECURITY_ATTRIBUTES* pipeSecurity(SECURITY_ATTRIBUTES& sa, LocalMem& holder) {
+  // SYSTEM and Administrators full; network logons denied; the interactive user may read and
+  // write (FILE_GENERIC_READ | FILE_GENERIC_WRITE). Anything else gets no access.
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:(D;;GA;;;NU)(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)",
+                                                            SDDL_REVISION_1, &sd, nullptr)) return nullptr;
+  holder.p = sd;
+  sa = {sizeof(sa), sd, FALSE};
+  return &sa;
+}
+
+void pipeServer(Context* context) {
+  bool first = true;
+  while (!g_stopping) {
+    SECURITY_ATTRIBUTES sa;
+    LocalMem holder;
+    SECURITY_ATTRIBUTES* security = pipeSecurity(sa, holder);
+    if (!security) { debug(L"pipe security failed"); return; }
+    Handle pipe(CreateNamedPipeW(kPipeName,
+                                 PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | (first ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0),
+                                 PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                                 static_cast<DWORD>(kMaxConnections + 1), 8192, 8192, 0, security));
+    if (!pipe.h) {
+      // A squatted first instance means the pipe cannot be trusted: stop rather than serve.
+      debug(L"cannot create pipe instance");
+      if (first) return;
+      Sleep(250);
+      continue;
+    }
+    first = false;
+    Handle event(CreateEventW(nullptr, TRUE, FALSE, nullptr));
+    OVERLAPPED ov = {};
+    ov.hEvent = event.h;
+    BOOL connected = ConnectNamedPipe(pipe.h, &ov);
+    if (!connected) {
+      const DWORD error = GetLastError();
+      if (error == ERROR_IO_PENDING) {
+        HANDLE handles[2] = {event.h, g_stopEvent};
+        if (WaitForMultipleObjects(2, handles, FALSE, INFINITE) != WAIT_OBJECT_0) { CancelIoEx(pipe.h, &ov); return; }
+      } else if (error != ERROR_PIPE_CONNECTED) {
+        continue;
+      }
+    }
+    if (g_connections.load() >= kMaxConnections) { DisconnectNamedPipe(pipe.h); continue; }
+    HANDLE raw = pipe.release();
+    std::thread(serveConnection, raw, context).detach();
+  }
+}
+
+// ---- worker process ----------------------------------------------------------------------------
+
+struct Injector {
+  std::set<std::pair<uint16_t, bool>> keys;
+  bool buttons[3] = {false, false, false};
+  HDESK desktop = nullptr;
+  std::wstring desktopName;
+  std::wstring systemDirectory;
+
+  Injector() {
+    wchar_t dir[MAX_PATH] = {};
+    const UINT n = GetSystemDirectoryW(dir, MAX_PATH);
+    if (n && n < MAX_PATH) systemDirectory.assign(dir, n);
+  }
+
+  // Joins the desktop that currently receives input. It runs again on every event and again
+  // before the one retry, because the input desktop can change between events.
+  bool attachInputDesktop() {
+    HDESK next = OpenInputDesktop(0, FALSE, GENERIC_ALL);
+    if (!next) return false;
+    if (!SetThreadDesktop(next)) { CloseDesktop(next); return false; }
+    if (desktop) CloseDesktop(desktop);
+    desktop = next;
+    wchar_t name[128] = {};
+    DWORD needed = 0;
+    desktopName = GetUserObjectInformationW(desktop, UOI_NAME, name, sizeof(name), &needed) ? name : L"";
+    return true;
+  }
+
+  static bool sessionUnlocked() {
+    LPWSTR buffer = nullptr;
+    DWORD bytes = 0;
+    bool unlocked = false;
+    if (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, WTS_CURRENT_SESSION, WTSSessionInfoEx, &buffer, &bytes) &&
+        buffer && bytes >= sizeof(WTSINFOEXW)) {
+      const auto* info = reinterpret_cast<WTSINFOEXW*>(buffer);
+      unlocked = info->Level == 1 && info->Data.WTSInfoExLevel1.SessionFlags == WTS_SESSIONSTATE_UNLOCK;
+    }
+    if (buffer) WTSFreeMemory(buffer);
+    return unlocked;  // anything unclear counts as locked
+  }
+
+  Target classifyProcessOf(HWND window, bool unlocked) {
+    WindowFacts facts;
+    facts.inputDesktopIsDefault = _wcsicmp(desktopName.c_str(), L"Default") == 0;
+    facts.sessionLocked = !unlocked;
+    DWORD pid = 0;
+    if (!window || !GetWindowThreadProcessId(window, &pid) || pid == 0) return Target::Unknown;
+    Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+    if (process.h) {
+      wchar_t image[32768] = {};
+      DWORD size = 32768;
+      if (QueryFullProcessImageNameW(process.h, 0, image, &size) && size > 0 && size < 32768) {
+        facts.imageKnown = true;
+        facts.imagePath.assign(image, size);
+      }
+      Handle token;
+      if (OpenProcessToken(process.h, TOKEN_QUERY, &token.h)) {
+        BYTE buffer[128] = {};
+        DWORD needed = 0;
+        if (GetTokenInformation(token.h, TokenIntegrityLevel, buffer, sizeof(buffer), &needed)) {
+          auto* label = reinterpret_cast<TOKEN_MANDATORY_LABEL*>(buffer);
+          const DWORD count = *GetSidSubAuthorityCount(label->Label.Sid);
+          if (count > 0) {
+            facts.integrityKnown = true;
+            facts.integrityRid = *GetSidSubAuthority(label->Label.Sid, count - 1);
+          }
+        }
+      }
+    }
+    return classifyWindow(facts, systemDirectory);
+  }
+
+  // The window must be visible, and its own process and its root owner's must agree.
+  Target targetOf(HWND window, bool unlocked) {
+    if (!window) return Target::Unknown;
+    const HWND root = GetAncestor(window, GA_ROOTOWNER);
+    if (!root || !IsWindowVisible(root)) return Target::Unknown;
+    const Target leaf = classifyProcessOf(window, unlocked);
+    const Target top = classifyProcessOf(root, unlocked);
+    return leaf == top ? leaf : Target::Unknown;
+  }
+
+  bool allowedAt(Level level, HWND window, bool unlocked) {
+    return mayInject(level, targetOf(window, unlocked));
+  }
+
+  static void screenPoint(const InputEvent& e, LONG& x, LONG& y) {
+    const int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    const int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    if (e.normalized) {
+      x = vx + static_cast<LONG>((static_cast<long long>(e.x) * (vw - 1)) / kNormalizedRange);
+      y = vy + static_cast<LONG>((static_cast<long long>(e.y) * (vh - 1)) / kNormalizedRange);
+    } else {
+      x = e.x;
+      y = e.y;
+    }
+  }
+  static void absolute(LONG px, LONG py, LONG& ax, LONG& ay) {
+    const int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    const int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    ax = static_cast<LONG>((static_cast<long long>(px - vx) * 65535) / (vw > 1 ? vw - 1 : 1));
+    ay = static_cast<LONG>((static_cast<long long>(py - vy) * 65535) / (vh > 1 ? vh - 1 : 1));
+  }
+
+  static INPUT keyInput(uint16_t vk, bool extended, bool down) {
+    INPUT in = {};
+    in.type = INPUT_KEYBOARD;
+    in.ki.wVk = vk;
+    in.ki.wScan = static_cast<WORD>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC));
+    in.ki.dwFlags = (extended ? KEYEVENTF_EXTENDEDKEY : 0) | (down ? 0 : KEYEVENTF_KEYUP);
+    return in;
+  }
+  static INPUT mouseInput(DWORD flags, LONG dx = 0, LONG dy = 0, DWORD data = 0) {
+    INPUT in = {};
+    in.type = INPUT_MOUSE;
+    in.mi.dx = dx;
+    in.mi.dy = dy;
+    in.mi.mouseData = data;
+    in.mi.dwFlags = flags;
+    return in;
+  }
+  static DWORD buttonFlag(uint8_t button, bool down) {
+    switch (button) {
+      case 1: return down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP;
+      case 2: return down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP;
+      default: return down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP;
+    }
+  }
+
+  // Builds the input for one event, or nothing when the target is not allowed. A release of
+  // something this worker pressed is always allowed: letting go is never an escalation.
+  bool plan(Level level, const InputEvent& e, std::vector<INPUT>& out) {
+    out.clear();
+    const bool unlocked = sessionUnlocked();
+    switch (e.kind) {
+      case EventKind::Key: {
+        const auto id = std::make_pair(e.vk, e.extended);
+        if (!e.down) {
+          if (!keys.count(id)) return false;
+          out.push_back(keyInput(e.vk, e.extended, false));
+          return true;
+        }
+        if (!allowedAt(level, GetForegroundWindow(), unlocked)) return false;
+        out.push_back(keyInput(e.vk, e.extended, true));
+        return true;
+      }
+      case EventKind::Text: {
+        if (!allowedAt(level, GetForegroundWindow(), unlocked)) return false;
+        for (uint16_t unit : e.text) {
+          const bool special = unit == 0x0a || unit == 0x09;
+          for (bool down : {true, false}) {
+            INPUT in = {};
+            in.type = INPUT_KEYBOARD;
+            if (special) {
+              in.ki.wVk = unit == 0x0a ? VK_RETURN : VK_TAB;
+              in.ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
+            } else {
+              in.ki.wScan = unit;
+              in.ki.dwFlags = KEYEVENTF_UNICODE | (down ? 0 : KEYEVENTF_KEYUP);
+            }
+            out.push_back(in);
+          }
+        }
+        return !out.empty();
+      }
+      case EventKind::Wheel: {
+        POINT cursor;
+        if (!GetCursorPos(&cursor) || !allowedAt(level, WindowFromPoint(cursor), unlocked)) return false;
+        if (e.dy) out.push_back(mouseInput(MOUSEEVENTF_WHEEL, 0, 0, static_cast<DWORD>(static_cast<int>(e.dy) * WHEEL_DELTA)));
+        if (e.dx) out.push_back(mouseInput(MOUSEEVENTF_HWHEEL, 0, 0, static_cast<DWORD>(static_cast<int>(-e.dx) * WHEEL_DELTA)));
+        return !out.empty();
+      }
+      default: break;
+    }
+    // Pointer events.
+    LONG px = 0, py = 0, ax = 0, ay = 0;
+    screenPoint(e, px, py);
+    absolute(px, py, ax, ay);
+    const DWORD move = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
+    const bool onAllowed = allowedAt(level, WindowFromPoint(POINT{px, py}), unlocked);
+    if (e.kind == EventKind::MouseMove) {
+      if (!onAllowed) return false;
+      out.push_back(mouseInput(move, ax, ay));
+      return true;
+    }
+    if (e.kind == EventKind::MouseDown) {
+      if (!onAllowed) return false;
+      out.push_back(mouseInput(move | buttonFlag(e.button, true), ax, ay));
+      return true;
+    }
+    // MouseUp: only a button this worker pressed. Over an allowed target it lands where the
+    // viewer pointed; elsewhere it lifts where the pointer already is, without moving it.
+    if (!buttons[e.button % 3]) return false;
+    out.push_back(onAllowed ? mouseInput(move | buttonFlag(e.button, false), ax, ay)
+                            : mouseInput(buttonFlag(e.button, false)));
+    return true;
+  }
+
+  void record(const InputEvent& e) {
+    if (e.kind == EventKind::Key) {
+      const auto id = std::make_pair(e.vk, e.extended);
+      if (e.down) keys.insert(id); else keys.erase(id);
+    } else if (e.kind == EventKind::MouseDown) {
+      buttons[e.button % 3] = true;
+    } else if (e.kind == EventKind::MouseUp) {
+      buttons[e.button % 3] = false;
+    }
+  }
+
+  // Decide and send, re-attaching to the input desktop and retrying once after a refusal.
+  bool handle(Level level, const InputEvent& e) {
+    for (int attempt = 0; attempt < 2; ++attempt) {
+      if (!attachInputDesktop()) return false;
+      std::vector<INPUT> inputs;
+      if (!plan(level, e, inputs)) return false;
+      const UINT sent = SendInput(static_cast<UINT>(inputs.size()), inputs.data(), sizeof(INPUT));
+      if (sent == inputs.size()) { record(e); return true; }
+      if (sent != 0) return false;  // a partial batch is never retried
+    }
+    return false;
+  }
+
+  void releaseAll() {
+    attachInputDesktop();
+    for (const auto& k : keys) {
+      INPUT in = keyInput(k.first, k.second, false);
+      SendInput(1, &in, sizeof(INPUT));
+    }
+    keys.clear();
+    for (uint8_t b = 0; b < 3; ++b) {
+      if (!buttons[b]) continue;
+      INPUT in = mouseInput(buttonFlag(b, false));
+      SendInput(1, &in, sizeof(INPUT));
+      buttons[b] = false;
+    }
+  }
+};
+
+bool readFully(HANDLE pipe, uint8_t* buffer, size_t size) {
+  size_t got = 0;
+  while (got < size) {
+    DWORD n = 0;
+    if (!ReadFile(pipe, buffer + got, static_cast<DWORD>(size - got), &n, nullptr) || n == 0) return false;
+    got += n;
+  }
+  return true;
+}
+
+bool runningAsSystem() {
+  Handle token;
+  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token.h)) return false;
+  BYTE buffer[256] = {};
+  DWORD needed = 0;
+  return GetTokenInformation(token.h, TokenUser, buffer, sizeof(buffer), &needed) &&
+         IsWellKnownSid(reinterpret_cast<TOKEN_USER*>(buffer)->User.Sid, WinLocalSystemSid);
+}
+
+int runWorker(const wchar_t* handleText) {
+  if (!runningAsSystem()) return 3;  // only the service starts this, as SYSTEM
+  using SetAwareness = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
+  if (auto set = reinterpret_cast<SetAwareness>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext")))
+    set(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+  wchar_t* end = nullptr;
+  const unsigned long long value = std::wcstoull(handleText, &end, 10);
+  if (!end || *end || value == 0) return 2;
+  HANDLE pipe = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(value));
+  if (GetFileType(pipe) != FILE_TYPE_PIPE) return 2;
+  Injector injector;
+  while (true) {
+    uint8_t header[2];
+    if (!readFully(pipe, header, 2)) break;  // EOF: the session ended
+    const size_t length = static_cast<size_t>(header[0] | header[1] << 8);
+    if (length < 26 || length > kMaxWorkerBody) break;
+    std::vector<uint8_t> body(length);
+    if (!readFully(pipe, body.data(), body.size())) break;
+    uint8_t level = 0;
+    InputEvent event;
+    if (!decodeWorkerBody(body.data(), body.size(), level, event)) break;
+    injector.handle(levelFromByte(level), event);
+  }
+  injector.releaseAll();
+  return 0;
+}
+
+// ---- service control ---------------------------------------------------------------------------
+
+void setState(DWORD state, DWORD exitCode = NO_ERROR) {
+  g_state.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
+  g_state.dwCurrentState = state;
+  g_state.dwControlsAccepted = state == SERVICE_RUNNING ? SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN : 0;
+  g_state.dwWin32ExitCode = exitCode;
+  g_state.dwWaitHint = state == SERVICE_START_PENDING || state == SERVICE_STOP_PENDING ? 10000 : 0;
+  if (g_status) SetServiceStatus(g_status, &g_state);
+}
+
+DWORD WINAPI control(DWORD code, DWORD, LPVOID, LPVOID) {
+  if (code == SERVICE_CONTROL_STOP || code == SERVICE_CONTROL_SHUTDOWN) {
+    setState(SERVICE_STOP_PENDING);
+    g_stopping = true;
+    SetEvent(g_stopEvent);
+    return NO_ERROR;
+  }
+  return code == SERVICE_CONTROL_INTERROGATE ? NO_ERROR : ERROR_CALL_NOT_IMPLEMENTED;
+}
+
+void WINAPI serviceMain(DWORD, LPWSTR*) {
+  g_status = RegisterServiceCtrlHandlerExW(kServiceName, control, nullptr);
+  if (!g_status) return;
+  setState(SERVICE_START_PENDING);
+  g_stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  Context context;
+  GrantStore* store = nullptr;
+  if (!g_stopEvent || !installedUnderProgramFiles() || !prepareStorage(context.storage) ||
+      !loadOrCreateIdentity(context.storage, context.identity, true)) {
+    debug(L"startup refused: install location, storage or identity is not trustworthy");
+    setState(SERVICE_STOPPED, ERROR_ACCESS_DENIED);
+    return;
+  }
+  store = new GrantStore(context.storage);
+  context.grants = store;
+  setState(SERVICE_RUNNING);
+  pipeServer(&context);
+  g_stopping = true;
+  SetEvent(g_stopEvent);
+  for (int i = 0; i < 100 && g_connections.load() > 0; ++i) Sleep(50);
+  setState(SERVICE_STOPPED);
+  // Connection threads that did not finish are ended with the process.
+}
+
+// ---- elevated command line -------------------------------------------------------------------
+
+bool isElevated() {
+  Handle token;
+  TOKEN_ELEVATION elevation = {};
+  DWORD size = 0;
+  return OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token.h) &&
+         GetTokenInformation(token.h, TokenElevation, &elevation, sizeof(elevation), &size) && elevation.TokenIsElevated;
+}
+
+std::string asciiOnly(const std::wstring& wide) {
+  std::string out;
+  for (wchar_t c : wide) out += c < 0x80 ? static_cast<char>(c) : '?';
+  return out;
+}
+
+std::string normalizeCode(std::string text) {
+  std::string out;
+  for (char c : text) {
+    if (c == '-' || c == ' ' || c == '\t' || c == '\r') continue;
+    out += static_cast<char>(c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c);
+  }
+  return out;
+}
+std::string undashed(const std::string& code) { return normalizeCode(code); }
+
+bool loadGrants(const Storage& s, GrantList& list) {
+  std::string text; bool exists = false;
+  if (!readBounded(s.grants, kMaxGrantFile, text, exists)) return false;
+  return parseGrants(text, list);
+}
+
+int commandLine(int argc, wchar_t** argv) {
+  const std::wstring verb = argv[1];
+  if (!isElevated()) {
+    std::wcerr << L"Run this from an elevated (administrator) command prompt.\n";
+    return 1;
+  }
+  Storage storage;
+  KeyPair identity;
+  if (!prepareStorage(storage) || !loadOrCreateIdentity(storage, identity, true)) {
+    std::wcerr << L"The Amble elevated input store is not trustworthy or could not be opened.\n";
+    return 1;
+  }
+  GrantList grants;
+  if (!loadGrants(storage, grants)) {
+    std::wcerr << L"The grant list is unreadable. Fix or remove it before continuing.\n";
+    return 1;
+  }
+  auto save = [&]() { return writeProtected(storage.grants, formatGrants(grants), true); };
+
+  if (verb == L"--list") {
+    for (size_t i = 0; i < grants.entries.size(); ++i)
+      std::cout << (i + 1) << "  " << enrollmentCode(grants.entries[i].deviceKey, identity.pub) << "  "
+                << levelName(grants.entries[i].level) << "\n";
+    return 0;
+  }
+  if ((verb == L"--lower" && argc == 4) || (verb == L"--remove" && argc == 3)) {
+    const int index = _wtoi(argv[2]);
+    if (index < 1 || static_cast<size_t>(index) > grants.entries.size()) { std::wcerr << L"No such entry.\n"; return 1; }
+    Grant& grant = grants.entries[static_cast<size_t>(index - 1)];
+    if (verb == L"--remove") {
+      grants.entries.erase(grants.entries.begin() + (index - 1));
+    } else {
+      std::wstring wide = argv[3];
+      Level target;
+      if (!parseLevel(asciiOnly(wide), target) || static_cast<int>(target) >= static_cast<int>(grant.level)) {
+        std::wcerr << L"Lowering needs a level below the current one. Raising only works through --enroll.\n";
+        return 1;
+      }
+      grant.level = target;
+    }
+    if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
+    return 0;
+  }
+  if (verb != L"--enroll") {
+    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] | --list | --lower N LEVEL | --remove N\n";
+    return 2;
+  }
+
+  Level level = Level::SecurityPrompts;
+  for (int i = 2; i < argc; ++i) {
+    if (std::wstring(argv[i]) == L"--level" && i + 1 < argc) {
+      std::wstring wide = argv[++i];
+      if (!parseLevel(asciiOnly(wide), level)) { std::wcerr << L"Unknown level.\n"; return 2; }
+    } else {
+      std::wcerr << L"Unknown option.\n";
+      return 2;
+    }
+  }
+  if (level == Level::Standard || !levelOffered(level)) {
+    std::wcerr << L"That level is not offered by this version of Amble.\n";
+    return 2;
+  }
+
+  std::string text; bool exists = false;
+  std::vector<PendingDevice> pending;
+  if (!readBounded(storage.pending, kMaxGrantFile, text, exists) || !parsePending(text, pending) || pending.empty()) {
+    std::wcerr << L"No device has asked to connect. Start the request on the viewing device first.\n";
+    return 1;
+  }
+  FILETIME ft; GetSystemTimeAsFileTime(&ft);
+  ULARGE_INTEGER u; u.LowPart = ft.dwLowDateTime; u.HighPart = ft.dwHighDateTime;
+  const uint64_t now = (u.QuadPart - 116444736000000000ULL) / 10000000ULL;
+  std::vector<PendingDevice> live;
+  for (const PendingDevice& p : pending) if (now >= p.seen && now - p.seen <= kPendingLifetimeSeconds) live.push_back(p);
+  if (live.empty()) { std::wcerr << L"The requests have expired. Start the request on the viewing device again.\n"; return 1; }
+
+  std::cout << "Devices that asked to connect (code, last seen):\n";
+  for (const PendingDevice& p : live) {
+    const Grant* current = grants.find(p.deviceKey);
+    std::cout << "  " << enrollmentCode(p.deviceKey, identity.pub) << "   " << (now - p.seen) << "s ago   now: "
+              << (current ? levelName(current->level) : "not granted") << "\n";
+  }
+  std::cout << "\nType the code shown on the viewing device (Enter alone cancels): ";
+  std::string typed;
+  std::getline(std::cin, typed);
+  const std::string wanted = normalizeCode(typed);
+  if (wanted.empty()) { std::cout << "Cancelled.\n"; return 1; }
+  const PendingDevice* match = nullptr;
+  for (const PendingDevice& p : live) {
+    if (undashed(enrollmentCode(p.deviceKey, identity.pub)) == wanted) { match = &p; break; }
+  }
+  if (!match) { std::cout << "No request has that code. Nothing was changed.\n"; return 1; }
+  const std::string code = enrollmentCode(match->deviceKey, identity.pub);
+  std::cout << "\nThis lets the device with code " << code << " answer Windows security prompts on this computer\n"
+            << "(" << levelName(level) << "). It stays until you lower or remove it.\n"
+            << "Press Enter to grant it, or Ctrl+C to cancel: ";
+  std::getline(std::cin, typed);
+  Grant* existing = nullptr;
+  for (Grant& g : grants.entries) if (g.deviceKey == match->deviceKey) existing = &g;
+  if (existing) {
+    existing->level = level;
+  } else {
+    if (grants.entries.size() >= kMaxGrants) { std::cout << "The grant list is full.\n"; return 1; }
+    grants.entries.push_back({match->deviceKey, level});
+  }
+  if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
+  std::cout << "Granted " << levelName(level) << " to " << code << ".\n";
+  return 0;
+}
+
+}  // namespace
+
+int wmain(int argc, wchar_t** argv) {
+  if (argc == 3 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2]);
+  if (argc >= 2) return commandLine(argc, argv);
+  SERVICE_TABLE_ENTRYW table[] = {{const_cast<LPWSTR>(kServiceName), serviceMain}, {nullptr, nullptr}};
+  if (!StartServiceCtrlDispatcherW(table)) {
+    std::wcerr << L"This program is the Amble elevated input service. It is started by Windows, not run by hand.\n"
+                  L"Administrator commands: --enroll, --list, --lower N LEVEL, --remove N\n";
+    return 1;
+  }
+  return 0;
+}

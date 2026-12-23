@@ -107,8 +107,12 @@ disconnected-PC acceptance remain separate validation.
 ## Outbound policy `open`
 
 `LYRE_CLOUD_EGRESS={"level":"open"}` lets the computer user reach any public address, and rejects
-mail submission ports (25, 465, 587, 2465, 2525, 2587), private and carrier-grade NAT ranges,
-link-local addresses including cloud metadata, and the provider's private network. Provider-internal
+mail submission ports (25, 465, 587, 2465, 2525, 2587), telnet and Windows file-sharing ports
+(23, 135, 137, 139, 445), private and carrier-grade NAT ranges, link-local addresses including cloud
+metadata, and the provider's private network. It also caps what the computer user sends: 4 MB per
+second, 100 new connections per second, 30 new SSH connections per minute, 10 ICMP packets per
+second (each with a burst), and UDP only to ports 53, 123 and 443. `OPEN_RATE_LIMITS` holds the
+numbers. Provider-internal
 DNS zones answer NXDOMAIN. It is enforced like the other levels: nftables rules for uid 1000, loaded
 as root before the daemon starts, and a failed step stops the boot.
 

@@ -1959,7 +1959,6 @@ d29105b468339f51f1571e1b55df70b2088fb0b6ed1f53051244b8c779605002  app/packages/a
 e18f2d35fa5f86711917373863c89dfe7771ea5f7a32cfb3d387ec7c99578d0e  app/packages/app/src/provider-settings/internal/use-shown-models.tsx
 859480f514c1a4c92bbf4e55e393032490fa3b8456848dc12e39489d7571c0d7  app/packages/app/src/push-notifications/index.native.ts
 815ac2e7d6f326c8ff2aa0cc78fbf8fd49c4ae288cfbe6cace2ac2048d360ff5  app/packages/app/src/push-notifications/index.ts
-815ac2e7d6f326c8ff2aa0cc78fbf8fd49c4ae288cfbe6cace2ac2048d360ff5  app/packages/app/src/push-notifications/index.web.ts
 c569afdfe8212b33ac95339645c74d6614a948d53f008f290433f15dcda68213  app/packages/app/src/push-notifications/internal/expo-token.ts
 d634ed012a4b8f8abc53bd22da131b17c3d891dff076997f6f8e36707be3886a  app/packages/app/src/push-notifications/internal/types.ts
 1a0fdf357b1d148b6788a2868383fdecc74e6179e2d3e22bf3737fdd44e4ccef  app/packages/app/src/review/editor/index.test.ts
@@ -4079,9 +4078,6 @@ ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/s
 934756b2a77f89ee687fa6cabd57ca09020e2c8996312892160f102d8a54fa7c  app/packages/server/src/server/agent/providers/claude/feature-definitions.ts
 26745cc36078552c8afa8b6ada88174f5ba4ceb0a4aec52141240b14fa1ac0e5  app/packages/server/src/server/agent/providers/claude/import-descriptor-scheduler.ts
 32f44a7fe7a4a21e67a723993869fdf91ecef9acb46e0fe50093785caf9442ed  app/packages/server/src/server/agent/providers/claude/interrupt-placeholder.ts
-beddfc51e69e39dfa9269fcf773c8439fa9b874d1a53062ecd01b32fd4f77493  app/packages/server/src/server/agent/providers/claude/model-discovery.test.ts
-f778fbc73210241d1df15c907858abea46f1cf6ed6c27ca0f9cc7b04536a519d  app/packages/server/src/server/agent/providers/claude/model-discovery.ts
-c9231a04a37651f7ad65a68c7d8de871907762d2166aba28f00beafa9b6a9fba  app/packages/server/src/server/agent/providers/claude/models.ts
 dc0abe77f2bcfff35fb12adc438a40ce463df41f664e90036961727832ba82c5  app/packages/server/src/server/agent/providers/claude/partial-json.test.ts
 1f9464e9940d0836e3deef790f5ef15eb76d18374a53624cd605e50abc750db4  app/packages/server/src/server/agent/providers/claude/partial-json.ts
 d0f0ccb36a9198e3c31a11819351ff50c2ffba77517abe81a72299f221e8ce9d  app/packages/server/src/server/agent/providers/claude/project-dir.test.ts
