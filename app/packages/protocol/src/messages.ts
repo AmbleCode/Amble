@@ -1155,7 +1155,7 @@ import {
   FileGitStatusUpdateSchema,
   FileGitStatusEndedSchema,
 } from "./file-git-status.js";
-import { AgentGoalModeChangeSchema } from "./agent-goal.js";
+import { AgentGoalEditSchema, AgentGoalModeChangeSchema } from "./agent-goal.js";
 import { ManagerRequestSchema, ManagerResponseSchema, ManagerSupportSchema } from "./manager.js";
 import {
   ManagerPeerManagementRequestSchema,
@@ -2582,6 +2582,7 @@ export const UpdateAgentRequestMessageSchema = z.object({
   name: z.string().optional(),
   labels: z.record(z.string(), z.string()).optional(),
   goalModeChange: AgentGoalModeChangeSchema.optional(),
+  goalEdit: AgentGoalEditSchema.optional(),
   requestId: z.string(),
 });
 

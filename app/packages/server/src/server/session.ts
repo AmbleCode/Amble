@@ -8063,6 +8063,7 @@ export class Session {
           msg.labels,
           msg.requestId,
           msg.goalModeChange,
+          msg.goalEdit,
         );
       case "project.rename.request":
         return this.handleProjectRenameRequest(msg.projectId, msg.customName, msg.requestId);
@@ -9196,6 +9197,7 @@ export class Session {
     labels: Record<string, string> | undefined,
     requestId: string,
     goalModeChange?: import("@getpaseo/protocol/agent-goal").AgentGoalModeChange,
+    goalEdit?: import("@getpaseo/protocol/agent-goal").AgentGoalEdit,
   ): Promise<void> {
     const requestSignal = this.delivery.requestSignal;
     this.sessionLogger.info(
@@ -9216,16 +9218,18 @@ export class Session {
           name,
           labels,
           goalModeChange,
-          assertCanChangeGoalMode: goalModeChange
-            ? async () => {
-                if (
-                  !this.authorization.allowsPermission("workspace.write") ||
-                  requestSignal.aborted ||
-                  this.isCleanedUp
-                )
-                  throw new Error("AGENT_GOAL_UNAVAILABLE");
-              }
-            : undefined,
+          goalEdit,
+          assertCanChangeGoalMode:
+            goalModeChange || goalEdit
+              ? async () => {
+                  if (
+                    !this.authorization.allowsPermission("workspace.write") ||
+                    requestSignal.aborted ||
+                    this.isCleanedUp
+                  )
+                    throw new Error("AGENT_GOAL_UNAVAILABLE");
+                }
+              : undefined,
         },
       );
 
@@ -9247,16 +9251,21 @@ export class Session {
         payload: { requestId, agentId, accepted: true, error: null },
       });
     } catch (error) {
-      if (goalModeChange) {
+      if (goalModeChange || goalEdit) {
         const message = error instanceof Error ? error.message : "";
         const code = [
           "AGENT_GOAL_CHANGED",
           "AGENT_GOAL_UNAVAILABLE",
           "AGENT_GOAL_MODE_UNSUPPORTED",
           "AGENT_GOAL_MODE_BUSY",
+          "AGENT_GOAL_EDIT_UNSUPPORTED",
+          "AGENT_GOAL_INVALID_OBJECTIVE",
+          "AGENT_GOAL_ALREADY_COMPLETE",
         ].includes(message)
           ? message
-          : "AGENT_GOAL_MODE_FAILED";
+          : goalEdit
+            ? "AGENT_GOAL_EDIT_FAILED"
+            : "AGENT_GOAL_MODE_FAILED";
         this.emit({
           type: "update_agent_response",
           payload: { requestId, agentId, accepted: false, error: code },
