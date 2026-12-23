@@ -761,6 +761,7 @@ import {
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
+import { disabledFeatureForRequest } from "../features/operator-policy/index.js";
 
 type ProviderSubagentManagerEvent = Extract<
   AgentManagerEvent,
@@ -4699,6 +4700,23 @@ export class Session {
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
     if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
+    if (disabledFeatureForRequest(msg.type)) {
+      const requestId = sessionRequestId(msg);
+      if (requestId)
+        this.emitForSource(
+          {
+            type: "rpc_error",
+            payload: {
+              requestId,
+              requestType: msg.type,
+              code: "FEATURE_DISABLED",
+              error: "FEATURE_DISABLED",
+            },
+          },
+          source,
+        );
+      return;
+    }
     let release: (() => void) | undefined;
     if (this.cloudRuntimeAdmission && !CLOUD_COMPLETES_EXISTING_WORK(msg)) {
       try {
