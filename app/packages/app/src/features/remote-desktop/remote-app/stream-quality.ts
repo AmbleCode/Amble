@@ -33,6 +33,12 @@ export interface StreamQualityMetrics {
   decoder?: RemoteVideoEngineKind;
   /** Only present when the peer actually reports its own encoder. */
   encoder?: RemoteVideoEngineKind;
+  /** Mean encode time per frame, as the host reports it. Not a delay the viewer measured. */
+  hostEncodeMs?: number;
+  /** Frames per second the host encoder produced, as the host reports it. */
+  hostFps?: number;
+  /** Why the host encoder is holding quality back, when it says. */
+  hostLimited?: "none" | "cpu" | "bandwidth" | "other";
 }
 
 /**
@@ -40,7 +46,12 @@ export interface StreamQualityMetrics {
  * its own is not one: a still screen legitimately decodes almost no frames, and
  * moving bytes do not prove the source is animating.
  */
-export type StreamQualityWarning = "packet-loss" | "high-jitter" | "high-latency" | "slow-decode";
+export type StreamQualityWarning =
+  | "packet-loss"
+  | "high-jitter"
+  | "high-latency"
+  | "slow-decode"
+  | "host-busy";
 
 export interface StreamQualityUpdate {
   availability: "measured" | "unavailable";
@@ -269,6 +280,12 @@ function addMeasuredKinds(metrics: StreamQualityMetrics, stat: RemoteInboundVide
   if (["vp8", "vp9", "av1", "h264", "h265"].includes(stat.codec ?? "")) metrics.codec = stat.codec;
   if (stat.decoder === "hardware" || stat.decoder === "software") metrics.decoder = stat.decoder;
   if (stat.encoder === "hardware" || stat.encoder === "software") metrics.encoder = stat.encoder;
+  const encodeMs = finiteNonnegative(stat.hostEncodeMs);
+  if (encodeMs !== undefined && encodeMs <= 1_000) metrics.hostEncodeMs = optionalRounded(encodeMs);
+  const hostFps = finiteNonnegative(stat.hostFps);
+  if (hostFps !== undefined && hostFps <= 240) metrics.hostFps = optionalRounded(hostFps);
+  if (["none", "cpu", "bandwidth", "other"].includes(stat.hostLimited ?? ""))
+    metrics.hostLimited = stat.hostLimited;
 }
 
 function qualityWarning(metrics: StreamQualityMetrics): StreamQualityWarning | undefined {
@@ -282,6 +299,8 @@ function qualityWarning(metrics: StreamQualityMetrics): StreamQualityWarning | u
     return "high-latency";
   if (metrics.meanDecodeMs !== undefined && metrics.meanDecodeMs >= DECODE_WARN_MS)
     return "slow-decode";
+  // The host says its own encoder is held back by CPU: evidence from the sender, not a guess.
+  if (metrics.hostLimited === "cpu") return "host-busy";
   return undefined;
 }
 

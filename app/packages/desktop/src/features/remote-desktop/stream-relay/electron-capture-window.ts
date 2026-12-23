@@ -35,6 +35,7 @@ import type {
 import { createSystemAudioCapture, type SystemAudioCapture } from "./system-audio.js";
 import { SYSTEM_AUDIO_WORKLET } from "./system-audio-worklet.js";
 import { captureBitrateScript } from "./capture-bitrate.js";
+import { hostStatsScript } from "./host-stats-script.js";
 import {
   desktopCursorOverlay,
   readWindowsCursorImage,
@@ -182,7 +183,7 @@ function captureDiagnosticChoices(fields: Record<string, unknown>): Record<strin
   const result: Record<string, string> = {};
   for (const [name, allowed] of [
     ["codec", ["H264", "VP8", "VP9", "AV1"]],
-    ["encoderImplementation", ["external", "libvpx", "openh264", "unknown"]],
+    ["encoderImplementation", ["external", "libvpx", "libaom", "openh264", "unknown"]],
     ["qualityLimitationReason", ["none", "cpu", "bandwidth", "other"]],
   ] as const) {
     const metric = fields[name];
@@ -576,6 +577,7 @@ function refreshIdleCursor() {
   cursorRefreshTimer = setTimeout(refreshIdleCursor, 1000);
 }
 ${captureBitrateScript()}
+${hostStatsScript()}
 async function updateRouteBitrate() {
   if (captureDisposed || !pc || pc.connectionState !== "connected" || !videoSender) {
     routeCheckStarted = false;
@@ -607,7 +609,9 @@ async function sampleOutbound() {
       const implementation = item.encoderImplementation;
       const encoderImplementation = implementation === "ExternalEncoder" ? "external"
         : implementation === "libvpx" ? "libvpx"
+        : implementation === "libaom" ? "libaom"
         : implementation === "OpenH264" ? "openh264" : "unknown";
+      const encoder = classifyEncoderImplementation(implementation, item.powerEfficientEncoder);
       const frames = previousEncoded && previousEncoded.id === item.id
         ? item.framesEncoded - previousEncoded.frames : 0;
       const encodeMs = frames > 0
@@ -618,7 +622,12 @@ async function sampleOutbound() {
         width: item.frameWidth, height: item.frameHeight,
         framesPerSecond: item.framesPerSecond, codec, encoderImplementation,
         powerEfficientEncoder: item.powerEfficientEncoder,
-        qualityLimitationReason: item.qualityLimitationReason, encodeMs,
+        qualityLimitationReason: item.qualityLimitationReason, encodeMs, encoder,
+      });
+      sendHostStats({
+        implementation, powerEfficient: item.powerEfficientEncoder, codec, encodeMs,
+        fps: item.framesPerSecond, width: item.frameWidth, height: item.frameHeight,
+        limited: item.qualityLimitationReason,
       });
       break;
     }
@@ -813,6 +822,7 @@ async function start() {
     if (directInput) {
       // Input skips the daemon on this channel; the main process admits each event.
       const input = pc.createDataChannel(${JSON.stringify(DIRECT_INPUT_CHANNEL)}, { ordered: true });
+      hostStatsChannel = input;
       input.onopen = () => ipcRenderer.send("lyre:capture.diagnostic", "input-channel-open");
       ipcRenderer.on("lyre:capture.input-protected", (_event, value) => {
         if (input.readyState === "open")
@@ -913,6 +923,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
   readCursorImage?: typeof readWindowsCursorImage;
   openSecureDesktop?: typeof openWindowsSecureDesktop;
   onSecureDesktopSession?: (sessionId: string, session: WindowsSecureDesktopSession | null) => void;
+  /** The kind of encoder Chromium reported for a running stream, when it named one. */
+  onEncoderMeasured?: (kind: "hardware" | "software") => void;
 }): CaptureWindowFactory {
   const platform = dependencies?.platform ?? process.platform;
   const createAudio = dependencies?.createAudio ?? createSystemAudioCapture;
@@ -1205,6 +1217,11 @@ export function createElectronCaptureWindowFactory(dependencies?: {
             captureWindowId: captureWindow.id,
             ...diagnostic,
           });
+        if (
+          diagnostic?.stage === "outbound-sample" &&
+          (diagnostic.encoder === "hardware" || diagnostic.encoder === "software")
+        )
+          dependencies?.onEncoderMeasured?.(diagnostic.encoder);
       };
       ipcMain.on("lyre:capture.diagnostic", diagnosticLogger);
       cleanups.push(() => ipcMain.removeListener("lyre:capture.diagnostic", diagnosticLogger));
