@@ -4308,11 +4308,11 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
     mimeType: "image/png",
   });
   // A person's queued message travels alone, so the rows that batch are agent messages.
-  const peer = { kind: "agent-message", agentId: "peer" } as const;
+  const batchPeer = { kind: "agent-message", agentId: "peer" } as const;
   const first = await delivery.enqueue({
     recipientId: "parent",
     messageId: "with-image",
-    source: peer,
+    source: batchPeer,
     text: "Look at this screenshot",
     attachments: [uploaded],
     activeTurnBehavior: "queue",
@@ -4320,7 +4320,7 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
   const second = await delivery.enqueue({
     recipientId: "parent",
     messageId: "text-only",
-    source: peer,
+    source: batchPeer,
     text: "And also check the logs",
     activeTurnBehavior: "queue",
   });

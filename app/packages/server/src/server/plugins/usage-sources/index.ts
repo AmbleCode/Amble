@@ -763,6 +763,13 @@ export class UsageSourceRegistry {
     return newest && newest.generation > generation ? newest : null;
   }
 
+  private supersededListing(
+    generation: number,
+    reports: UsageReportEntry[][],
+  ): Promise<UsageReportEntry[]> | UsageReportEntry[] {
+    return this.overtakingForcedListing(generation)?.reports ?? reports.flat();
+  }
+
   private listHostReports(
     options: ListUsageReportsOptions,
     checkProvider: ((provider: string) => Promise<boolean>) | undefined,
@@ -916,9 +923,7 @@ export class UsageSourceRegistry {
       }),
     );
 
-    if (generation !== this.hostGeneration) {
-      return this.overtakingForcedListing(generation)?.reports ?? perSource.flat();
-    }
+    if (generation !== this.hostGeneration) return this.supersededListing(generation, perSource);
     for (const key of previousScopes.keys()) {
       if (!activeScopeKeys.has(key)) this.defaultsByScope.delete(key);
     }
