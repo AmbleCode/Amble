@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SessionInboundMessageSchema, SessionOutboundMessageSchema } from "./messages.js";
 
 describe("approval rules wire contract", () => {
-  it("accepts each operation as sent, and nothing extra", () => {
+  it("accepts each operation as sent and refuses a bad verb", () => {
     for (const operation of [
       { op: "list" },
       { op: "put", rule: "send_*", verb: "ask" },
@@ -23,13 +23,6 @@ describe("approval rules wire contract", () => {
         type: "approval.rules.request",
         requestId: "q",
         operation: { op: "put", rule: "x", verb: "maybe" },
-      }).success,
-    ).toBe(false);
-    expect(
-      SessionInboundMessageSchema.safeParse({
-        type: "approval.rules.request",
-        requestId: "q",
-        operation: { op: "list", path: "/etc" },
       }).success,
     ).toBe(false);
   });

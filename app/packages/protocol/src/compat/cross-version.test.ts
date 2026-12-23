@@ -295,6 +295,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
     // (client rpc-settings-bot-tools.ts botHandoffRecovery).
     "bot.handoff-recovery.request",
+    // Approval rules: an older host answers unknown_schema, so only a current client sends it.
+    "approval.rules.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
     "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
@@ -364,6 +366,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
     // which an older client never sends.
     "bot.handoff-recovery.response",
+    // Answers approval.rules.request, which an older client never sends.
+    "approval.rules.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",
