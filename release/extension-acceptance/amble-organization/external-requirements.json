@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+  "version": "0.1.0-preview.3",
+  "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-23",
   "ownerStatement": null,
   "notLookedAt": [
-    "Real Bots using the organization tools",
-    "Usage and budget warnings",
+    "Real Bots using the organization tools in a chat",
+    "Usage reporting and over-budget warnings from real provider usage",
+    "Cost (dollar) budgets (the screen has no field for them)",
     "Mac, Linux, phone app"
   ]
 }

@@ -1,34 +1,42 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.1",
-  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
-  "observedAt": "2026-12-22T03:37:56.801Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "version": "0.1.2",
+  "archiveSha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
+  "observedAt": "2026-12-23T19:02:59.057Z",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
   "steps": [
     {
       "name": "package tests (vitest)",
       "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/craft-anything --maxWorkers=1",
       "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 1,
-      "output": "\n RUN  v4.1.12 <repo>/app/extensions/craft-anything\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  21:37:58\n   Duration  611ms (transform 97ms, setup 0ms, import 197ms, tests 42ms, environment 0ms)\n\n"
+      "exit": 1,
+      "seconds": 2,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/craft-anything\n\n ❯ tests/packaged-files.test.ts (1 test | 1 failed) 38ms\n     × ships exactly the runnable add-on and its licence and notice files 37ms\n\n Test Files  1 failed | 4 passed (5)\n      Tests  1 failed | 15 passed (16)\n   Start at  13:03:01\n   Duration  1.36s (transform 205ms, setup 0ms, import 464ms, tests 209ms, environment 0ms)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/packaged-files.test.ts > release packaging > ships exactly the runnable add-on and its licence and notice files\nAssertionError: expected [ 'LICENSE', 'README.md', …(15) ] to deeply equal [ 'LICENSE', 'README.md', …(20) ]\n\n- Expected\n+ Received\n\n@@ -2,23 +2,18 @@\n    \"LICENSE\",\n    \"README.md\",\n    \"THIRD_PARTY_NOTICES.md\",\n    \"assets/ICONS-LICENSE.txt\",\n    \"assets/icon.png\",\n-   \"client/inspector.tsx\",\n    \"client/panel.tsx\",\n-   \"client/parts.tsx\",\n    \"index.client.tsx\",\n    \"index.server.ts\",\n    \"package.json\",\n    \"paseo-plugin.json\",\n    \"server/cli.ts\",\n    \"server/inspect.ts\",\n    \"server/install.ts\",\n-   \"server/mcp.ts\",\n+   \"server/panel.ts\",\n    \"server/paths.ts\",\n    \"shared/actions.ts\",\n-   \"shared/agents.ts\",\n-   \"shared/prompt.ts\",\n    \"shared/release.ts\",\n-   \"shared/settings.ts\",\n  ]\n\n ❯ tests/packaged-files.test.ts:33:29\n     31| describe(\"release packaging\", () => {\n     32|   it(\"ships exactly the runnable add-on and its licence and notice fil…\n     33|     expect(packagedFiles()).toEqual(EXPECTED);\n       |                             ^\n     34|   });\n     35| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n",
+      "note": "This run failed only because the add-on's own packaged-files test lists files with git ls-files in the host worktree, which tracks the 0.1.1 files there; the next step repeats it with the 0.1.2 files in a scratch git index."
     },
     {
       "name": "TypeScript check (tsc --noEmit)",
       "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/craft-anything/tsconfig.json",
       "cwd": "<repo>/app",
       "exit": 0,
-      "seconds": 5,
+      "seconds": 3,
       "output": ""
+    },
+    {
+      "name": "package tests (vitest), file list read from a scratch git index",
+      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/craft-anything --maxWorkers=1",
+      "cwd": "<repo>/app",
+      "exit": 0,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/craft-anything\n\n\n Test Files  5 passed (5)\n      Tests  16 passed (16)\n   Start at  13:03:35\n   Duration  4.80s (transform 691ms, setup 0ms, import 1.49s, tests 823ms, environment 3ms)\n\n"
     }
   ],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-craft-anything",
-    "commit": "b54fcff6609eee4df55d5409427c6284bf5f98f3",
+    "commit": "9f4c77fdab2fc29bb067b4943ebd2274e4a95215",
     "matchesPin": true,
-    "zipMembers": 21,
-    "identicalToCommit": 21,
+    "zipMembers": 22,
+    "identicalToCommit": 22,
     "differFromCommit": [],
     "builtMembersNotInCommit": 0
   }

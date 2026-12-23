@@ -3,8 +3,8 @@
   "product": "vscodium-ide",
   "version": "0.1.0-preview.1",
   "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
-  "observedAt": "2026-12-22T03:37:00.753Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "observedAt": "2026-12-23T19:02:50.623Z",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
   "steps": [
     {
       "name": "package tests (vitest)",

@@ -1,23 +1,58 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.1",
-  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
-  "result": "fail (starting a project)",
+  "version": "0.1.2",
+  "archiveSha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
+  "recordedOn": "2026-12-23",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
+  "client": "Amble web app (addons-028 worktree at 612c13dfb; server, CLI and app builds from 2026-12-21, not rebuilt for this run) in headless Chromium against an isolated test daemon (new home, loopback, relay off)",
+  "result": "pass with findings (Start crafting works with an offline stand-in agent and attaches the craft_anything tool server; one tool call over it succeeded; the offline mock provider is no longer offered)",
   "steps": [
-    "Opened the panel and installed the pinned tools 0.6.1 (download and checksum) into the test home",
-    "Filled in a project request and pressed \"Start crafting\": it failed with 'Expected config.provider in \"provider/model\" format'"
+    "Allowed the plugin on this device (Settings > Plugins) and opened the Craft Anything panel from the new-tab menu",
+    "Pressed \"Download and install\": the panel downloaded and checksum-verified the pinned tools and showed \"Installed 0.6.1\"",
+    "Dark theme: the intro paragraph computed colour is rgb(176, 176, 172) at opacity 0.7 on a rgb(20, 22, 24) background (about 4.7:1 by calculation) and is readable in the screenshot",
+    "With only the built-in offline mock provider, the Agent box is empty with the hint \"No ready agent can use these tools (it needs a model and MCP support). Check Settings.\" and Start crafting stays disabled (the provider snapshot reports the mock provider as not MCP capable)",
+    "Registered a local offline stand-in agent as a custom provider in the test home (the ACP example agent shipped in the host dependencies, declared MCP capable in config, one model); the Agent box then showed \"Offline ACP stand-in · Stand-in model\"",
+    "Typed a project request and pressed \"Start crafting\": no error; the panel said \"Started. Open the new agent to follow along and answer its questions.\" and a new agent tab opened",
+    "MCP follow-up: replaced the stand-in with a copy of the example agent that logs the mcpServers list it receives in session/new to a file in the test home, restarted the daemon, and pressed Start crafting again from the Craft Anything panel in the desktop app",
+    "Observed log line (newSession, paths redacted): mcpServers = [ {name: \"amble\", type: \"http\", url: \"http://127.0.0.1:6827/_internal/mcp/agents?callerAgentId=<agent id>\"}, {name: \"craft_anything\", command: \"<home>/plugin-data/craft-anything/0.6.1/craft-anything-0.6.1-windows-x64-portable/craft-anything-cli.exe\", args: [\"mcp\",\"--clean-room\",\"--project\",\"<repo>/<test>/demo/northwind-site/craft-anything.cany\"], env names: none} ]. So the new agent does receive the craft_anything stdio tool server",
+    "Observed log line (tools/list over that stdio server, run by the stand-in agent): serverInfo {name: \"craft-anything\", title: \"Craft Anything\", version: \"0.6.1\"}, 30 tools including core_investigation_show, core_brief_write, core_plan_update, core_finding_record, core_evidence_show, rebuild_check, list_toolsets, enable_toolset",
+    "Observed log line (tools/call core_investigation_show): isError false, result brief null, findings [], hypotheses [], plan [], revision 0, stored_in \"<repo>/<test>/demo/northwind-site/craft-anything.cany/investigation\" (an empty investigation for the new project, as expected before any work)",
+    "The daemon listed the new agent as offline-acp/stand-in, status running, carrying the Study/Build/Check/Ready prompt with the request quoted; the stand-in then waited on an edit permission. Reopening the panel listed the project under \"Your projects\" as \"Waiting for you\". The agent was then stopped"
   ],
   "findings": [
-    "\"Start crafting\" fails for every agent: the panel sends a provider without a model (client/panel.tsx)",
-    "Dark theme: the intro paragraph is unreadable"
+    "0.1.1 failure fixed: \"Start crafting\" now creates an agent (provider offline-acp, model stand-in) instead of failing with the provider/model format error",
+    "The offline mock provider used in the earlier round can no longer be used with this panel: it reports no MCP support, so no agent is offered. Only an MCP-capable provider can start a project; none was available offline, so a stand-in agent had to be configured",
+    "Right after pressing Start crafting, \"Your projects\" still showed \"No projects yet\" (looked for about 10 seconds); the project appeared after the panel was reopened",
+    "Verified in the MCP follow-up: the craft_anything tool server (stdio, craft-anything-cli mcp --clean-room --project <workspace>/craft-anything.cany) is attached to the agent that Start crafting creates, next to the built-in amble server, and a real tool call (core_investigation_show) over it returned a valid empty investigation. The stand-in agent made that call itself; no model reasoned about the tools",
+    "In the follow-up run, \"Your projects\" still read \"No projects yet\" 25 seconds after pressing Start crafting (the earlier run showed the project only after reopening the panel)",
+    "The earlier phone-size screenshots of this panel were withdrawn from the evidence: their file sizes were identical and the three states were not shown distinctly, so no claim is made about the panel at phone width"
   ],
   "screenshot": {
-    "file": "craft-anything--new-project--desktop-1440x900--dark.png",
-    "sha256": "5f371ba4ac95bc0c23ed0271a7dfba60fcf350251adff7976aab6988e294b8b2",
+    "file": "craft-anything--project-started--desktop-1440x900--dark.png",
+    "sha256": "7a59e6fbf4367f2aa8a7c55674a201de060ca24ba626d2fdcc4d49c2fd9da1f7",
     "committed": false
-  }
+  },
+  "moreScreenshots": [
+    {
+      "file": "craft-anything--welcome--desktop-1440x900--dark.png",
+      "sha256": "caa1b2e06ecb74c0c679fed6bbfd3a3d78116c04fc74fae514206b4931460ae5",
+      "committed": false
+    },
+    {
+      "file": "craft-anything--new-project--desktop-1440x900--dark.png",
+      "sha256": "3fb785c726b96136563723986e02758bbabe24bd1fac23b08f1bbd51d4b64a14",
+      "committed": false
+    },
+    {
+      "file": "craft-anything--project-started--desktop-1440x900--light.png",
+      "sha256": "4f76c1d27bf7971ff2d531ba594e23f3e87d14512aaabafa4f7b858ef3ee082f",
+      "committed": false
+    },
+    {
+      "file": "craft-anything--start-crafting-mcp--desktop-1440x900--light.png",
+      "sha256": "7995ad2183cfa998b261dede683a5ceded53a13e4118884171f0eb86d8f797e0",
+      "committed": false
+    }
+  ]
 }

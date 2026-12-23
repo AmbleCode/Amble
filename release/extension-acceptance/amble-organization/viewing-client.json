@@ -1,22 +1,56 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
-  "result": "fail (saving a budget)",
+  "version": "0.1.0-preview.3",
+  "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
+  "recordedOn": "2026-12-23",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
+  "client": "Amble web app (addons-028 worktree at 612c13dfb; server, CLI and app builds from 2026-12-21, not rebuilt for this run) in headless Chromium against an isolated test daemon (new home, loopback, relay off)",
+  "result": "pass with findings (saving, persisting and clearing a budget works)",
   "steps": [
-    "Created an organization, added two coordinators and a worker, added goals, moved a goal to in progress",
-    "Saved a monthly token budget: the server refused it and nothing was stored"
+    "Allowed the plugin on this device, opened Amble Organization from the command center and created the organization \"Northwind Coffee\" with a CEO (fictional bot id)",
+    "Added a coordinator (Marketing) under the CEO and a worker (Copywriter) under Marketing; the reporting lines showed all three",
+    "Added a goal for Marketing and moved it to in-progress",
+    "Selected Budget for Marketing, typed 2000000 and pressed \"Save budget\": the set_budget request was accepted (no error reply), the snapshot refreshed, organizations.json in the plugin data folder held a monthly 2,000,000 token advisory budget",
+    "Reloaded the page: the Marketing row read \"Budget: 0 of 2,000,000 tokens (month, advisory)\"",
+    "Saved 750000, then 1500000 (row text and stored value followed each time); saved an empty field: the budget line disappeared and the stored budgets list became empty",
+    "Saved 0: the server refused it; saved 999999999999: accepted and shown as 999,999,999,999",
+    "Typed letters: the field strips them to empty, and saving then removed the existing budget",
+    "Added a worker with a bot id that already holds a role: refused, nothing stored; the add button stays disabled while the role title is empty"
   ],
   "findings": [
-    "\"Save budget\" always fails: set_budget stores the request including orgId, which the strict budget schema rejects (server/service.ts setBudget)"
+    "0.1.0-preview.2 failure fixed: \"Save budget\" now saves, persists across a page reload, can be changed and cleared",
+    "A successful save shows no confirmation; the only sign is the \"Budget:\" line under the role. The token field is not filled with the saved value after reload",
+    "Saving 0 shows the raw validation JSON ([ { \"origin\": \"number\", \"code\": \"too_small\", \"minimum\": 0, ... \"message\": \"Too small: expected number to be >0\" } ]) followed by \"requestType=plugin.rpc.invoke.request code=handler_error\"",
+    "A duplicate bot id shows \"ORG_INVALID_TREE: Bot bot-copy already holds a role in Northwind Coffee. requestType=plugin.rpc.invoke.request code=handler_error\" (readable, with the technical suffix)",
+    "The error notice is rendered at the top of the page; with the page scrolled to the budget form it is out of view, so the budget-0 screenshot shows no error (it was read from the page text)",
+    "Typing non-digit text and pressing Save silently clears an existing budget"
   ],
   "screenshot": {
-    "file": "amble-organization--org-chart--desktop-1440x900--dark.png",
-    "sha256": "fa79f4929176f5da6af9ab25ab6031cec800fc31c06b354c10a729c704f4c56f",
+    "file": "amble-organization--goals-budget--desktop-1440x900--dark.png",
+    "sha256": "0d5be1ffbe299290e1aeba4af8ca6e99eb482c2db43dddebbd89c4668b7b0805",
     "committed": false
-  }
+  },
+  "moreScreenshots": [
+    {
+      "file": "amble-organization--goals-budget--desktop-1440x900--light.png",
+      "sha256": "f8634137e3afe0f82b81bdc71c2ddaa8278793a3023b923dab0d72ba553c4a0b",
+      "committed": false
+    },
+    {
+      "file": "amble-organization--org-chart--desktop-1440x900--dark.png",
+      "sha256": "6051c8774f2383ea82ed7ac30b53fb47644e5b07e654e8b93c569ebeb514d321",
+      "committed": false
+    },
+    {
+      "file": "amble-organization--org-chart--mobile-390x844--dark.png",
+      "sha256": "e35c80a961229d8dc4e3369405d2daf1e223f0b77a670e53682d54edbc742297",
+      "committed": false
+    },
+    {
+      "file": "amble-organization--budget-zero-rejected--desktop-1440x900--dark.png",
+      "sha256": "baa7eaa0571840807f475ac9d57d89b546a462d95e4421c3c9e712cb5e1922c8",
+      "committed": false
+    }
+  ]
 }

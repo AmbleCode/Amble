@@ -5,11 +5,13 @@
   "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-23",
   "ownerStatement": null,
   "notLookedAt": [
-    "Installing VSCodium and opening the IDE",
+    "Installing the embedded IDE from a user-facing control (none exists in this build); the install was run through the bridge with the consent answered by a harness patch",
+    "Remote viewing of the embedded IDE from the phone app or another computer",
+    "A VSCodium installed with an installer (only the portable zip was used for the editor route)",
     "A packaged desktop build",
-    "Mac, Linux"
+    "Mac, Linux, phone app"
   ]
 }

@@ -1,25 +1,29 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
+  "version": "0.1.0-preview.3",
+  "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
   "kind": "agent-review",
-  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewer": "Sonnet 5.5 independent reviewer agent, own context; did not build, package or test these add-ons. Read-only: no builds, daemons, browsers or test runs.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
-  "verdict": "reject",
-  "reviewerStatement": "'Save budget' can never succeed, and monthly token budgets are a listed function. It also undermines the 'Autonomous within budget' mode, which tells Bots to work until a budget is over when no budget can be stored.",
+  "recordedOn": "2026-12-23",
+  "verdict": "accept",
+  "reviewerStatement": "The preview.2 defect is fixed in the code: service.setBudget now copies only roleId, period, tokens, costUsd and advisory, so the strict stored schema no longer receives orgId. The tester observed the budget saving, persisting in organizations.json, surviving a reload, changing and clearing. The remaining problems are poor error presentation and a missing save confirmation, none of which lose data the person wanted kept, so they are recorded findings rather than blockers.",
   "findings": [
-    "Confirmed in source: index.server.ts passes the whole RPC input to service.setBudget, which pushes {...input, advisory:true} including orgId into the strict budgetSchema; documentSchema.parse in store.write rejects it. Nothing is stored; existing data is not damaged.",
-    "No test calls setBudget, which is why 26/26 pass.",
-    "Consequence not stated by the tester: org_get_chart and budget warnings can never show any budget, so within-budget autonomy has no limit to reach.",
-    "The fix is small (destructure the four budget fields)."
+    "Refusals (budget 0, duplicate bot id) show at the top of the page, out of view when the person is at the budget form, with a technical 'requestType=... code=handler_error' suffix; the budget 0 case shows raw validation JSON. The zero-budget screenshot shows no error text at all.",
+    "No confirmation after a successful save; the token field is empty after reload, so the value is visible only in the role row.",
+    "Typing letters, which the field strips, then pressing Save removes an existing budget without a warning. This is silent loss of an advisory budget, but the placeholder says 'empty clears it', the field visibly shows empty, and the budget is advisory and cheap to re-enter; judged recorded, not blocking. A confirm or disabled Save on non-numeric input would be a worthwhile follow-up.",
+    "Not exercised: real Bots receiving the org tools in a chat, usage recording and over-budget warnings from real provider usage, dollar-cost budgets (no screen field). The package's 84 unit tests cover the tools and service, but only as unit tests.",
+    "README is stale: says it installs from amble-organization-v0.1.0-preview.1 and links to ADR and design paths in the private repository that do not resolve for a user. Manifest and tools still use internal identifiers (paseo/lyre requirement keys, the lyre.song.agent.v1 label); these are identifiers, not visible text.",
+    "Storage is one file in the host-provided data directory, atomic writes, symlink checks, damaged file kept rather than replaced; no network, exec or undisclosed file access. Apache licence and NOTICE present."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read server/service.ts, store.ts, usage.ts, shared/model.ts, shared/actions.ts, index.server.ts, part of tools.ts.",
-    "Checked the Bot label lyre.song.agent.v1 is still the one the host uses.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed goals-budget screenshot (shows the form only, not the failure)."
+    "sha256 of amble-organization-0.1.0-preview.3.zip equals the release plan and every evidence file's archiveSha256 (512118ac...dd60).",
+    "Extracted the zip into my own empty folder with Windows tar.exe and read server/service.ts, store.ts, index.server.ts, shared/actions.ts, client/screen.tsx (error handling and budget form), the manifest, README, NOTICE and licence.",
+    "setBudget in service.ts builds the stored budget from named fields with advisory: true; index.server.ts passes the whole RPC input but the service no longer stores it. The client sends tokens as a Number or null and costUsd null, matching the strict RPC schema.",
+    "Client error text is the server message after the first ': ', otherwise a generic fallback, shown in a single notice at the page top; this matches the tester's findings.",
+    "Opened the goals-budget dark screenshot (chart with Marketing 'Budget: 0 of 2,000,000 tokens (month, advisory)', goals, budget form) and the budget-zero screenshot (shows 0 in the field and no error, as the tester disclosed). Their sha256 values match viewing-client.json; also hash-matched light, org-chart desktop and mobile files.",
+    "Read retest-20261223.md against the JSON files: stored file contents, refusals and silent clear are each recorded as observed; source checks (84 tests, tsc 0) and the zip-to-tag identity check (28 of 28 members identical) are recorded.",
+    "Compared with the recorded reject and accept review files for format and bar."
   ]
 }

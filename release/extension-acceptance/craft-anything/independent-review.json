@@ -1,26 +1,31 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.1",
-  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "version": "0.1.2",
+  "archiveSha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
   "kind": "agent-review",
-  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewer": "Sonnet 5.5 independent reviewer agent, own context; did not build, package or test these add-ons. Read-only: no builds, daemons, browsers or test runs.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
-  "verdict": "reject",
-  "reviewerStatement": "The panel's main action, 'Start crafting', fails every time. The tools download and checksum install works, but users cannot start a project from the add-on.",
+  "recordedOn": "2026-12-23",
+  "verdict": "accept",
+  "reviewerStatement": "Both rejected defects are fixed in the 0.1.2 source, and the retest now shows the core flow end to end for the add-on's own part: Start crafting creates an agent, the craft_anything stdio tool server is attached to that agent's session, and a real tool call over it succeeded. The evidence uses an offline stand-in agent rather than a real model, so how well a real agent builds with these tools is not shown; that is recorded, not hidden. I accept it for 0.2.8 with the findings below.",
   "findings": [
-    "Confirmed in source: client/panel.tsx creates the agent with config:{provider} where provider is a bare id; app/packages/client/src/index.ts parseProviderModel requires provider/model and throws.",
-    "Only workaround is the advanced 'Offer to every agent' switch and writing the request by hand.",
-    "Intro paragraph is unreadable in dark theme (confirmed in screenshot).",
-    "README itself says the end-to-end agent flow has never been exercised.",
-    "Minor: data goes to PASEO_HOME or ~/.paseo rather than the host-provided data directory (not tested without PASEO_HOME)."
+    "No real model has driven the tools: the only agent was an offline ACP stand-in (declared MCP-capable by config) that made one core_investigation_show call itself. Whether a real agent completes a Study, Build, Check project, deep mode and the tools against a real target are not exercised (external-requirements.json says so).",
+    "The raw session/new and MCP log file is not preserved in the evidence tree (the test home was removed); only the tester's redacted quotes in viewing-client.json and the narrative remain. I could not re-read the original log, so that observation rests on the tester's record, checked for consistency with the package code.",
+    "The offline mock provider is no longer offered (reports no MCP support), so with only built-in offline providers nobody can start a project; a real MCP-capable provider is required.",
+    "Your projects still read 'No projects yet' 25 seconds after pressing Start crafting (confirmed in the new screenshot, which also shows 'Started. Open the new agent...'); the project only appears after reopening the panel. A visible UX defect, not data loss.",
+    "README says the end-to-end agent flow has not been exercised and cites tests/craft.test.ts, which is not in the package; both are now out of date or wrong. Data goes to PASEO_HOME or ~/.paseo rather than a host-provided directory.",
+    "The standard source check failed one packaged-files test because the host worktree tracks the 0.1.1 file list; the 16-pass result comes from a re-run with the 0.1.2 files in a scratch git index. The note is honest and consistent (see checked), but that re-run is not independently reproducible from the evidence alone.",
+    "Phone-width screenshots were withdrawn; no claim is made about the panel at phone width. Mac, Linux and phone are not tested."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.server.ts, server/*, shared/*, client/panel.tsx, SDK parseProviderModel.",
-    "All six pinned artifact hashes are 64 hex characters.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed new-project screenshot."
+    "sha256 of craft-anything-0.1.2.zip equals the release plan and archiveSha256 in all four evidence files (24e07d0f...8145); extracted it into my own empty folder with Windows tar.exe and read the whole add-on source.",
+    "client/panel.tsx sends agents.create config.provider as provider/model built by agentChoices from the default model, offering only ready, enabled, MCP-capable agents with a model: fixes the 0.1.1 format failure. The intro text uses theme.colors.foregroundMuted (visible in the dark screenshot).",
+    "Recomputed sha256 of five desktop screenshots (project-started dark, welcome dark, new-project dark, project-started light, start-crafting-mcp light); all equal viewing-client.json. The phone screenshots are no longer listed and sit in a _withdrawn-mobile folder.",
+    "Opened the new start-crafting-mcp screenshot: panel shows 'Started. Open the new agent to follow along and answer its questions.', the stand-in agent selected, a new agent tab, Installed 0.6.1, and 'No projects yet' after the start, matching the tester's findings.",
+    "Compared the logged mcpServers line with the code: index.server.ts attaches name craft_anything, type stdio, command = the resolved CLI, args mcp --clean-room --project <cwd>/craft-anything.cany, no env (mcp.ts mcpArguments/mcpServerFor); the install path <home>/plugin-data/craft-anything/0.6.1/craft-anything-0.6.1-windows-x64-portable/craft-anything-cli.exe matches paths.ts and release.ts; the amble http server is the host's own. A non-craft agent would only get it via the label or the allAgents setting, and the label is set by the panel. Fully consistent; I could not view the original log, since the test home no longer exists.",
+    "Checked the 30-tool list and tool names (core_investigation_show, core_brief_write, rebuild_check, enable_toolset) against the prompt, README ('essentials' versus roughly 320 tools with Offer every tool) and the pinned 0.6.1 release: plausible; the empty-investigation result fits a new project (revision 0, no brief).",
+    "source-checks.json: the failing packaged-files test output lists the expected files exactly as in the 0.1.2 zip (inspector, parts, mcp, agents, prompt, settings) and the received list as the older 0.1.1 files (panel.ts and no inspector), which supports the note's explanation; tsc exit 0; the zip members are 22 of 22 identical to the pinned release commit.",
+    "Read the updated retest narrative against the JSON: the MCP follow-up, the withdrawn screenshots and the slow Your projects list appear in both; external-requirements.json now lists the real-model and real-target gaps. Safety review unchanged: pinned github.com download with SHA-256 check, clean room passed explicitly, tools that run code off by default, no secrets, licence and third-party notices present, no old product names in visible text."
   ]
 }

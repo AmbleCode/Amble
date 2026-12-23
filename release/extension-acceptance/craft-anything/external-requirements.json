@@ -1,14 +1,17 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.1",
-  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
+  "version": "0.1.2",
+  "archiveSha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-23",
   "ownerStatement": null,
   "notLookedAt": [
-    "A project running to completion with a real model",
-    "Mac, Linux"
+    "A project running to completion with a real model provider",
+    "The craft_anything tools driven by a real model against a real target (only the stand-in agent called one tool)",
+    "The panel at phone width (earlier phone screenshots withdrawn)",
+    "Deep mode",
+    "Mac, Linux, phone app"
   ]
 }

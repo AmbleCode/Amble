@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "product": "craft-anything",
-  "version": "0.1.1",
-  "archive": "craft-anything-0.1.1.zip",
-  "archiveSha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
-  "observedAt": "2026-12-22T03:53:19.717Z",
+  "version": "0.1.2",
+  "archive": "craft-anything-0.1.2.zip",
+  "archiveSha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
+  "observedAt": "2026-12-23T18:28:42.774Z",
   "cliVersion": "0.19.0-beta.1",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,35 +27,35 @@
       "name": "plugin logs",
       "args": "plugin logs craft-anything",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:53:20.672Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:53:23.802Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-23T18:28:43.653Z  stdout    [amble] Loading plugin                                                          \n2026-12-23T18:28:46.747Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
       "name": "reload",
       "args": "plugin reload craft-anything",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                             REVISION          DIRECTORY                                                                                          ERROR                                   \ncraft-anything        running     yes       <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \ncraft-anything        running     yes       <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
       "stderr": ""
     },
     {
       "name": "disable",
       "args": "plugin disable craft-anything",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                             REVISION          DIRECTORY                                                                                          ERROR                                   \ncraft-anything        disabled    no        <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \ncraft-anything        disabled    no        <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
       "stderr": ""
     },
     {
       "name": "enable",
       "args": "plugin enable craft-anything",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                             REVISION          DIRECTORY                                                                                          ERROR                                   \ncraft-anything        running     yes       <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \ncraft-anything        running     yes       <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
       "stderr": ""
     },
     {
       "name": "remove",
       "args": "plugin remove craft-anything",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                             REVISION          DIRECTORY                                                                                          ERROR                                   \ncraft-anything        disabled    no        <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \ncraft-anything        disabled    no        <test>\\install-craft-anything\\craft-anything  -                 <test>\\install-craft-anything\\craft-anything                                          \n",
       "stderr": ""
     },
     {
@@ -64,6 +64,93 @@
       "exit": 0,
       "stdout": "[]\n",
       "stderr": ""
+    },
+    {
+      "followUp": true,
+      "name": "MCP follow-up: stand-in agent log line 1 (newSession)",
+      "source": "<test home>/mcp-servers.log, written by the logging stand-in agent",
+      "line": {
+        "t": "2026-12-23T19:41:06.595Z",
+        "event": "newSession",
+        "cwd": "<test>\\demo\\northwind-site",
+        "mcpServers": [
+          {
+            "name": "amble",
+            "type": "http",
+            "envNames": [],
+            "url": "http://127.0.0.1:6827/_internal/mcp/agents?callerAgentId=60df7966-08c9-4671-a18d-0df4603ac4d5"
+          },
+          {
+            "name": "craft_anything",
+            "command": "<test>\\home\\plugin-data\\craft-anything\\0.6.1\\craft-anything-0.6.1-windows-x64-portable\\craft-anything-cli.exe",
+            "args": [
+              "mcp",
+              "--clean-room",
+              "--project",
+              "<test>\\demo\\northwind-site\\craft-anything.cany"
+            ],
+            "envNames": []
+          }
+        ]
+      }
+    },
+    {
+      "followUp": true,
+      "name": "MCP follow-up: stand-in agent log line 2 (tools/list)",
+      "source": "<test home>/mcp-servers.log, written by the logging stand-in agent",
+      "line": {
+        "t": "2026-12-23T19:41:06.660Z",
+        "event": "tools/list",
+        "serverInfo": {
+          "name": "craft-anything",
+          "title": "Craft Anything",
+          "version": "0.6.1"
+        },
+        "tools": [
+          "core_target_close",
+          "core_session_show",
+          "core_targets_list",
+          "core_target_select",
+          "core_evidence_show",
+          "core_evidence_export",
+          "core_evidence_import",
+          "core_unknowns_show",
+          "core_unknown_add",
+          "core_unknown_edit",
+          "core_unknown_verify",
+          "core_person_ask",
+          "core_action_approve",
+          "assets_image_generate",
+          "assets_model_generate",
+          "core_investigation_show",
+          "core_brief_write",
+          "core_plan_update",
+          "core_hypothesis_record",
+          "core_hypothesis_update",
+          "core_finding_record",
+          "core_finding_edit",
+          "core_handoff_write",
+          "core_journal_read",
+          "core_report_save",
+          "core_report_write",
+          "core_evidence_browse",
+          "rebuild_check",
+          "list_toolsets",
+          "enable_toolset"
+        ]
+      }
+    },
+    {
+      "followUp": true,
+      "name": "MCP follow-up: stand-in agent log line 3 (toolCall)",
+      "source": "<test home>/mcp-servers.log, written by the logging stand-in agent",
+      "line": {
+        "t": "2026-12-23T19:41:06.663Z",
+        "event": "toolCall",
+        "server": "craft_anything",
+        "tool": "core_investigation_show",
+        "response": "{\"id\":3,\"jsonrpc\":\"2.0\",\"result\":{\"content\":[{\"text\":\"{\\\"result\\\":{\\\"brief\\\":null,\\\"findings\\\":[],\\\"handoff\\\":null,\\\"hypotheses\\\":[],\\\"plan\\\":[],\\\"revision\\\":0,\\\"stored_in\\\":\\\"<test>\\\\\\\\demo\\\\\\\\northwind-site\\\\\\\\craft-anything.cany\\\\\\\\investigation\\\",\\\"updated\\\":null}}\",\"type\":\"text\"}],\"isError\":false,\"structuredContent\":{\"result\":{\"brief\":null,\"findings\":[],\"handoff\":null,\"hypotheses\":[],\"plan\":[],\"revision\":0,\"stored_in\":\"<test>\\\\demo\\\\northwind-"
+      }
     }
   ]
 }

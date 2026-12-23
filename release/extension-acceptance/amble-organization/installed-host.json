@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.2",
-  "archive": "amble-organization-0.1.0-preview.2.zip",
-  "archiveSha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
-  "observedAt": "2026-12-22T03:52:55.034Z",
+  "version": "0.1.0-preview.3",
+  "archive": "amble-organization-0.1.0-preview.3.zip",
+  "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
+  "observedAt": "2026-12-23T18:28:18.516Z",
   "cliVersion": "0.19.0-beta.1",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,35 +27,35 @@
       "name": "plugin logs",
       "args": "plugin logs amble-organization",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:52:55.939Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:52:59.084Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-23T18:28:19.336Z  stdout    [amble] Loading plugin                                                          \n2026-12-23T18:28:22.066Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
       "name": "reload",
       "args": "plugin reload amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                            REVISION          DIRECTORY                                                                                                         ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "disable",
       "args": "plugin disable amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                            REVISION          DIRECTORY                                                                                                         ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "enable",
       "args": "plugin enable amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                            REVISION          DIRECTORY                                                                                                         ERROR                                   \namble-organization    running     yes       <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
       "name": "remove",
       "args": "plugin remove amble-organization",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                     REVISION          DIRECTORY                                                                                                  ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                            REVISION          DIRECTORY                                                                                                         ERROR                                   \namble-organization    disabled    no        <test>\\install-amble-organization\\amble-organization  -                 <test>\\install-amble-organization\\amble-organization                                          \n",
       "stderr": ""
     },
     {
