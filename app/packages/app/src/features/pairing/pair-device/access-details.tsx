@@ -126,11 +126,14 @@ function AccessGrid({ items, editing }: { items: readonly AccessItem[]; editing?
 
 export function AccessDetails({
   access,
+  picker,
   facts,
   editing,
   actions,
 }: {
   access?: readonly AccessItem[];
+  /** Replaces the plain grid with the grouped permission picker. */
+  picker?: ReactNode;
   /** Present while the cells can be ticked and unticked. */
   editing?: CellEditing;
   /** Buttons drawn under the grid. */
@@ -140,7 +143,12 @@ export function AccessDetails({
   const { t } = useTranslation();
   return (
     <View style={styles.block}>
-      {access ? (
+      {picker ? (
+        <View style={styles.section}>
+          {picker}
+          {actions}
+        </View>
+      ) : access ? (
         <View style={styles.section}>
           <Text style={styles.heading}>{t("deviceList.access")}</Text>
           <AccessGrid items={access} editing={editing} />
