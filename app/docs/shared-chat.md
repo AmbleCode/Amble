@@ -5,7 +5,19 @@ Each rule has a name (`SL-4`, `SC-U1`). The tests carry the rule name in their t
 test says which promise broke. Search the repository for a rule name to find its tests.
 
 Code: `app/packages/server/src/features/conversations/workspace-share/`. Design notes: that
-folder's `README.md`. The app's dialog is `features/conversations/workspace-share/invite-sheet.tsx`.
+folder's `README.md`. The app's panel is `features/conversations/workspace-share/share-panel.tsx`.
+It is the body of the Share popover in the workspace header and of the bottom sheet on a phone
+(`invite-sheet.tsx` wraps it, and the chat's "Share this chat" menu row opens it).
+
+## The Share popover
+
+Share is the one place a chat's sharing is managed. From the top: the lifetime choice (before a
+link exists) or the link with a Copy button (after), **Who has access** (the link's level, the
+owner, and each connected computer or name with the link's level, then Renew and Stop sharing),
+the notice about what the link allows, two rows to reach apps and exports and the chats shared
+with you, and a footer with the sharing settings and **Create link** / **Copy link**. Amble
+invites by link only; there is no email invite. The link is shown once, so after a reload Copy
+link stays disabled until sharing is stopped and a new link is made.
 
 ## One Share button, two kinds of link
 

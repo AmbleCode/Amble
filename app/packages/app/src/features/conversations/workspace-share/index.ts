@@ -7,3 +7,5 @@ export { guestPorts, savedChats } from "./guest-ports";
 export { joinSharedChat } from "./guest-controller";
 export { useOpenJoinedChat } from "./intake";
 export type { GuestChannel, GuestPorts } from "./guest-client";
+export { SharePanel } from "./share-panel";
+export { useHeaderShare } from "./use-header-share";

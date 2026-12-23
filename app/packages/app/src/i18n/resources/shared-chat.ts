@@ -6,7 +6,7 @@ import { es, fr, ptBR, ru, uk } from "./shared-chat-translations-europe";
 // by native speakers.
 const en = {
   menu: "Share this chat",
-  title: "Share this chat",
+  title: "Share",
   can: "Anyone with the link can join in the Amble app, read this chat's whole history and send messages to this agent. The history includes thinking, commands, their output and file contents.",
   cannot:
     "In the app they can't answer permission requests, change the model, mode or settings, or open other chats. Through the agent they may reach whatever its tools allow.",
@@ -154,6 +154,21 @@ const en = {
   copyDraft: "Copy message",
   draftCopied: "Message copied",
   endedToast: "“{{title}}” is no longer shared.",
+  panelSubtitle: "Shares this chat's history now and its new messages live",
+  whoHasAccess: "Who has access",
+  accessLink: "Only people with the link",
+  youSuffix: "(you)",
+  panelNotice:
+    "Don't share personal information or secrets. Anyone with the link can read this chat, including commands, their output and file contents.",
+  panelNoticeLink: "What they can do",
+  linkOnce:
+    "The link is shown once, when you create it. To get a new one, stop sharing and create another.",
+  settings: "Sharing settings",
+  contentRow: "Apps and exports",
+  contentRowHint: "Live apps, builds and videos",
+  joinedRow: "Chats shared with you",
+  joinedRowHint: "Join or reopen a shared chat",
+  endsAt: "Ends {{time}}",
 };
 
 export type SharedChatCopy = typeof en;

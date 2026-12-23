@@ -20,7 +20,10 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuSubTrigger,
+  useDropdownMenuClose,
 } from "@/components/ui/dropdown-menu";
+import { SharePanel } from "@/features/conversations/workspace-share";
+import { useHostFeature } from "@/runtime/host-features";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { FormTextInput } from "@/components/ui/form-field";
 import { getDesktopHost } from "@/desktop/host";
@@ -74,6 +77,8 @@ interface ShareAppProps {
   hostName?: string;
   /** Workspace sharing includes all the workspace's content. A target-specific entry keeps its form. */
   sharedContent?: boolean;
+  /** The chat in view. When set, the Share popover leads with sharing that chat. */
+  chatAgentId?: string;
 }
 
 type LoadState =
@@ -1491,6 +1496,34 @@ function ShareInvitationResult({
   );
 }
 
+/** The popover's content. It sits inside the menu, so it can close the menu on its own. */
+function SharePopoverBody({
+  serverId,
+  agentId,
+  hostName,
+  onOpenContent,
+}: {
+  serverId: string;
+  agentId: string;
+  hostName?: string;
+  onOpenContent?: () => void;
+}) {
+  const close = useDropdownMenuClose();
+  const openContent = useCallback(() => {
+    close();
+    onOpenContent?.();
+  }, [close, onOpenContent]);
+  return (
+    <SharePanel
+      serverId={serverId}
+      agentId={agentId}
+      hostName={hostName}
+      onClose={close}
+      onOpenContent={onOpenContent ? openContent : undefined}
+    />
+  );
+}
+
 export function ShareAppButton({
   serverId,
   workspaceId,
@@ -1500,10 +1533,13 @@ export function ShareAppButton({
   accessibilityLabel,
   hostName,
   sharedContent = false,
+  chatAgentId,
 }: ShareAppProps) {
   const { t } = useTranslation();
   const compactForm = useIsCompactFormFactor();
   const share = useShareAppSheet({ serverId, workspaceId, scriptName, hostName, sharedContent });
+  const chatShared = useHostFeature(serverId, "workspaceShare");
+  const chatOffered = chatAgentId !== undefined && chatShared;
   const triggerStyle = useCallback(
     ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
       compact ? styles.rowTrigger : styles.trigger,
@@ -1511,12 +1547,13 @@ export function ShareAppButton({
     ],
     [compact],
   );
-  if (!share.canShare) {
+  if (!share.canShare && !chatOffered) {
     return null;
   }
   // A caller naming a script took it from the host's own app list; a workspace-wide button
-  // appears only when that workspace has an app. The sheet stays mounted either way.
-  const offered = scriptName !== undefined || share.hasApp;
+  // appears only when that workspace has an app or a chat that can be shared. The sheet stays
+  // mounted either way.
+  const offered = scriptName !== undefined || share.hasApp || chatOffered;
   return (
     <>
       {offered ? (
@@ -1532,17 +1569,26 @@ export function ShareAppButton({
             {compact ? null : <ThemedChevronDown size={14} uniProps={mutedIconMapping} />}
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            width={320}
+            width={chatOffered ? 380 : 320}
             fullWidth={compactForm}
             scrollable
             sheetTitle={t(sharedContent ? "sharedContent.title" : "phoneAudit.share.titleApp")}
           >
-            <ViewerAppMenu
-              serverId={serverId}
-              workspaceId={workspaceId}
-              sharedContent={sharedContent}
-              onInvite={share.canShare ? share.openSheet : undefined}
-            />
+            {chatOffered ? (
+              <SharePopoverBody
+                serverId={serverId}
+                agentId={chatAgentId}
+                hostName={hostName}
+                onOpenContent={share.canShare && share.hasApp ? share.openSheet : undefined}
+              />
+            ) : (
+              <ViewerAppMenu
+                serverId={serverId}
+                workspaceId={workspaceId}
+                sharedContent={sharedContent}
+                onInvite={share.canShare ? share.openSheet : undefined}
+              />
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
