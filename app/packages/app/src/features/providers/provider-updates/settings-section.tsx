@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -8,8 +8,6 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-
-type RenderRows = (rows: ReactNode) => ReactNode;
 
 const PROVIDER_LABELS: Record<string, string> = {
   codex: "Codex",
@@ -65,26 +63,16 @@ function statusHintLines(status: AutomaticProviderUpdateStatus, t: TFunction): s
   return lines;
 }
 
-export function ProviderUpdatesSettingsSection({
-  serverId,
-  renderRows,
-}: {
-  serverId: string;
-  renderRows?: RenderRows;
-}) {
+export function ProviderUpdatesSettingsSection({ serverId }: { serverId: string }) {
   const supported = useHostFeature(serverId, "providerInstallation");
   const canManage = useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
   );
-  return supported && canManage ? (
-    <HostSetting key={serverId} serverId={serverId} renderRows={renderRows} />
-  ) : (
-    (renderRows?.(null) ?? null)
-  );
+  return supported && canManage ? <HostSetting key={serverId} serverId={serverId} /> : null;
 }
 
-function HostSetting({ serverId, renderRows }: { serverId: string; renderRows?: RenderRows }) {
+function HostSetting({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const connected = useHostRuntimeIsConnected(serverId);
   const { config, isLoading, patchConfig } = useDaemonConfig(serverId);
@@ -120,8 +108,7 @@ function HostSetting({ serverId, renderRows }: { serverId: string; renderRows?: 
   );
 
   // Older peers omit this optional field; never offer a setting they cannot save.
-  if (config && config.autoUpdateProviderClis === undefined)
-    return renderRows ? renderRows(null) : null;
+  if (config && config.autoUpdateProviderClis === undefined) return null;
   let hint: "hint" | "offline" | "saving" | "loading" | "unavailable" = "hint";
   if (!connected) hint = "offline";
   else if (pending) hint = "saving";
@@ -134,22 +121,20 @@ function HostSetting({ serverId, renderRows }: { serverId: string; renderRows?: 
       ? statusHintLines(status, t)
       : []),
   ];
-  const rows = (
-    <View testID="provider-updates-settings">
-      <SettingsSwitch
-        label={t("settings.hostSections.providerUpdates.label")}
-        hint={hintLines.join("\n")}
-        error={failed ? t("settings.hostSections.providerUpdates.failed") : undefined}
-        value={config?.autoUpdateProviderClis === true}
-        disabled={!connected || !config || isLoading || pending}
-        onValueChange={change}
-      />
-    </View>
-  );
-  if (renderRows) return renderRows(rows);
   return (
     <SettingsSection title={t("settings.hostSections.providerUpdates.title")} heading={false}>
-      <SettingsCard>{rows}</SettingsCard>
+      <SettingsCard>
+        <View testID="provider-updates-settings">
+          <SettingsSwitch
+            label={t("settings.hostSections.providerUpdates.label")}
+            hint={hintLines.join("\n")}
+            error={failed ? t("settings.hostSections.providerUpdates.failed") : undefined}
+            value={config?.autoUpdateProviderClis === true}
+            disabled={!connected || !config || isLoading || pending}
+            onValueChange={change}
+          />
+        </View>
+      </SettingsCard>
     </SettingsSection>
   );
 }

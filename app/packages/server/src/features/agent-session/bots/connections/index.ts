@@ -13,6 +13,7 @@ export {
   type BotsAccessPolicyPersistence,
 } from "./access-policy.js";
 export { BotsStandingAnswers, FileBotsStandingPersistence } from "./standing.js";
+export { withBotsHostActions, type BotsHostActions } from "./host-actions.js";
 export { registerBotsConnectionToolsInScope, type BotsConnectionToolPort } from "./tools.js";
 export {
   BotsConnectionsError,

@@ -10,6 +10,7 @@ import {
   downgradeHostBrowserSources,
   downgradeMascots,
 } from "@getpaseo/protocol/bots";
+import { ConnectorEventRequestSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
@@ -333,12 +334,9 @@ const isReportRequest = (
   request: BotKnowledgeAnyRequest,
 ): request is import("@getpaseo/protocol/bot-knowledge").BotReportRequest =>
   REPORT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
-const CONNECTOR_ACTIONS = new Set([
-  "connector_list",
-  "connector_save",
-  "connector_remove",
-  "connector_recent",
-]);
+const CONNECTOR_ACTIONS = new Set<string>(
+  ConnectorEventRequestSchema.options.map((option) => option.shape.action.value),
+);
 const isConnectorEventRequest = (
   request: BotKnowledgeAnyRequest,
 ): request is import("@getpaseo/protocol/bot-knowledge").ConnectorEventRequest =>

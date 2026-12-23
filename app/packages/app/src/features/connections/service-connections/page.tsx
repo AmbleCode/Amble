@@ -37,7 +37,6 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
-import { AccessOverview } from "./access-overview";
 import { ConnectedList } from "./connected-list";
 import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
 import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
@@ -525,7 +524,10 @@ function AccountSignInCard({
         installed || waiting
           ? null
           : {
-              label: continueWith,
+              label:
+                connection.status === "needs_reauth"
+                  ? t("serviceConnections.actions.reconnect")
+                  : continueWith,
               onPress: onConnect,
               disabled: !canStartOAuthOnThisDevice || starting,
               loading: starting,
@@ -1846,13 +1848,6 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
 
   return (
     <View testID="service-connections-page">
-      <AllOnly view={view}>
-        <AccessOverview
-          serverId={serverId}
-          connections={supported && !isLoading && !isError && isConnected ? all : null}
-          agentApps={agentApps}
-        />
-      </AllOnly>
       {accountNotice ? accountState : null}
       <AppDirectory
         view={view}

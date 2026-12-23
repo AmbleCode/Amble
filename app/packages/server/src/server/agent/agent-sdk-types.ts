@@ -1142,6 +1142,12 @@ export interface AgentSession {
    * host-owned turns, permissions, child agents and concurrent lifecycle activity.
    */
   getIdleRuntimeReleaseSafety?(): Promise<"safe" | "busy" | "unknown">;
+  /**
+   * Whether the turn itself is still winding down, ignoring background tasks, wakeups, tools and
+   * goals. After an account limit those belong to the exhausted account and can never finish, so
+   * an automatic account switch must not wait on them. Falls back to the release safety.
+   */
+  getAccountFailoverTurnSafety?(): Promise<"safe" | "busy" | "unknown">;
   /** Inspect an already running native runtime only; must not connect/resume/start one. */
   inspectNativeReview?(): Promise<{ sessionId: string; runtimeKey: string } | null>;
   listCommands?(): Promise<AgentSlashCommand[]>;

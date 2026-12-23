@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,13 @@ import { pluginSettings } from "./plugin-settings";
 
 export const ar: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ar"],
+  mcpServer: mcpServer["ar"],
+  tunnels: {
+    unavailable: "غير متاح",
+    loadingProviders: "جارٍ التحقق من مزوّدي الأنفاق...",
+    noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
+    retry: "إعادة المحاولة",
+  },
   publicLinks: publicLinkResources["ar"],
   heldQueue: heldQueueResources.ar,
   pluginCombobox: {
@@ -209,6 +217,7 @@ export const ar: TranslationResources = {
     attachments: {
       addImage: "أضف صورة",
       pasteImage: "لصق صورة",
+      showPastedText: "عرض في مربع النص",
       addFile: "Upload file",
       addIssueOrPr: "أضف مشكلة أو PR",
       addIssueOrPr_mr: "أضف مشكلة أو MR",
@@ -1336,8 +1345,12 @@ export const ar: TranslationResources = {
       save: "حفظ",
       delete: "حذف",
       deleteTitle: "حذف {{name}}؟",
+      deleteMessage_zero: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحة عمل على هذا المضيف.",
       deleteMessage_one: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحة عمل على هذا المضيف.",
-      deleteMessage_other: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحات عمل على هذا المضيف.",
+      deleteMessage_two: "سيؤدي هذا إلى إزالة التسمية من مساحتي عمل ({{count}}) على هذا المضيف.",
+      deleteMessage_few: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحات عمل على هذا المضيف.",
+      deleteMessage_many: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحة عمل على هذا المضيف.",
+      deleteMessage_other: "سيؤدي هذا إلى إزالة التسمية من {{count}} مساحة عمل على هذا المضيف.",
       offline: "هذا المضيف غير متصل.",
       updateHost: "حدّث هذا المضيف لإدارة التسميات.",
     },
@@ -1952,8 +1965,12 @@ export const ar: TranslationResources = {
             loading: "جارٍ البحث عن المجلدات التي عملت فيها",
             empty: "لم يتم العثور على مشاريع حديثة",
             lastUsed: "آخر استخدام {{time}}",
+            addSelected_zero: "إضافة {{count}} مشروع",
             addSelected_one: "إضافة مشروع واحد ({{count}})",
-            addSelected_other: "إضافة {{count}} مشاريع",
+            addSelected_two: "إضافة مشروعين ({{count}})",
+            addSelected_few: "إضافة {{count}} مشاريع",
+            addSelected_many: "إضافة {{count}} مشروعًا",
+            addSelected_other: "إضافة {{count}} مشروع",
             adding: "جارٍ الإضافة…",
             addFailed: "تعذّرت إضافة هذا المجلد",
           },

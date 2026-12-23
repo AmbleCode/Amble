@@ -583,6 +583,7 @@ export const HOST_SECTION_SLUGS = [
   "performance",
   "remote-desktop",
   "devices",
+  "simulators",
   "daemon",
 ] as const;
 
@@ -595,6 +596,8 @@ const LEGACY_HOST_SECTION_SLUGS: Record<string, HostSectionSlug> = {
   metadata: "tools",
   host: "daemon",
   connections: "daemon",
+  // The slug Paseo gives its MCP Server tab; Amble's MCP tab is `mcp`.
+  "mcp-server": "mcp",
 };
 
 export function isHostSectionSlug(value: string): value is HostSectionSlug {

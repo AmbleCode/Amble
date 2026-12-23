@@ -1005,6 +1005,81 @@
             }
           },
           "additionalProperties": false
+        },
+        "mcpServer": {
+          "description": "MCP Server: Amble's tools over HTTP at /mcp for clients outside Amble.",
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Serve Amble tools to outside MCP clients at /mcp. Defaults to false.",
+              "type": "boolean"
+            },
+            "tunnelProviderId": {
+              "description": "Tunnel provider that adds a public HTTPS URL for the MCP Server. Requires auth.bearerTokens or auth.oauth to stay true. null means none.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "publicUrl": {
+              "description": "Your own URL for a reverse proxy or domain in front of the daemon. null means none.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "auth": {
+              "description": "Authentication settings for the MCP Server.",
+              "type": "object",
+              "properties": {
+                "bearerTokens": {
+                  "description": "Accept Bearer tokens created in Amble. Defaults to true. When this and oauth are both false, /mcp accepts requests without a token and grants them defaultPermissions.",
+                  "type": "boolean"
+                },
+                "oauth": {
+                  "description": "Accept OAuth 2.1 sign-ins, each approved by the owner from a connected device. Defaults to false.",
+                  "type": "boolean"
+                },
+                "defaultPermissions": {
+                  "description": "Permissions granted to every request while bearerTokens and oauth are both false.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "daemon.read",
+                      "daemon.manage",
+                      "tunnel.manage",
+                      "access.manage",
+                      "app.share",
+                      "workspace.read",
+                      "workspace.write",
+                      "workspace.manage",
+                      "desktop.use",
+                      "automation.manage",
+                      "hub.execute",
+                      "publish.manage",
+                      "peer.manage",
+                      "deploy.manage",
+                      "deploy.admin",
+                      "permissions.manage"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": {},
@@ -1061,7 +1136,8 @@
               "maxRunningAgents",
               "worktreeDirectory",
               "whenUsageRunsOut",
-              "auth"
+              "auth",
+              "mcpServer"
             ]
           },
           {

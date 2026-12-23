@@ -16,7 +16,8 @@ const messages = {
 export function FileGitStatusState({ phase, count }: { phase: FileGitStatusPhase; count: number }) {
   const { t } = useTranslation();
   // App-only/retired sources show no source metadata, even if this tree is retained.
-  if (phase === "denied" || phase === "inactive") return null;
+  // A folder that is not a Git repository has no Git status to show, so show no label.
+  if (phase === "denied" || phase === "inactive" || phase === "not-git") return null;
   let text: string;
   if (phase !== "ready") {
     text = t(`workspaceChrome.workspace.fileExplorer.gitStatus.states.${phase}`, {

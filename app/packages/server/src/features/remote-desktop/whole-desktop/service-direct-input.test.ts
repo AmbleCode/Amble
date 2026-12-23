@@ -14,6 +14,8 @@ interface RigOptions {
   permission?: boolean;
   /** False builds a caller with no permission question at all. */
   answersPermission?: boolean;
+  /** What the engine advertises beyond absolute pointer input. */
+  pointerModes?: Array<"relative" | "pen" | "touch">;
 }
 
 /** The real service over the real engine registry; only the engine wire is recorded. */
@@ -31,6 +33,7 @@ async function rig(options: RigOptions = {}) {
         encoders: ["software"],
         pointerSpace: "normalized",
         ...(options.engineSupports === false ? {} : { directInput: true as const }),
+        ...(options.pointerModes ? { pointerModes: options.pointerModes } : {}),
       },
     },
     { send: (message) => void sent.push(message) },
@@ -179,5 +182,24 @@ describe("direct desktop input authority", () => {
       expect(status.directInput).toBe(supports ? true : undefined);
       f.service.close();
     }
+  });
+
+  test("status advertises pointer modes only with direct input, and only what the engine lists", async () => {
+    const listed = await rig({ pointerModes: ["relative", "touch"] });
+    expect((await listed.service.status("owner", () => true)).pointerModes).toEqual([
+      "relative",
+      "touch",
+    ]);
+    listed.service.close();
+    // An engine that lists none, and an older engine that does not know the field, offer none.
+    for (const options of [{}, { pointerModes: [] }] as const) {
+      const none = await rig(options);
+      expect(await none.service.status("owner", () => true)).not.toHaveProperty("pointerModes");
+      none.service.close();
+    }
+    // Without the direct channel the relay would carry every motion event, so nothing is offered.
+    const relayed = await rig({ engineSupports: false, pointerModes: ["relative"] });
+    expect(await relayed.service.status("owner", () => true)).not.toHaveProperty("pointerModes");
+    relayed.service.close();
   });
 });

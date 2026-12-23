@@ -208,13 +208,16 @@ export interface NewWorkspaceConversationDestination {
 
 /** Applies one owner-requested text replacement and reports the key it consumed. */
 export function applyComposerTextRequest(input: {
-  request: { key: string; text: string } | undefined;
+  /** `append` keeps what is already typed and adds the text below it. */
+  request: { key: string; text: string; append?: boolean } | undefined;
   appliedKey: string | null;
+  currentText?(): string;
   replaceText(text: string): void;
   onApplied?(key: string): void;
 }): string | null {
   if (!input.request || input.appliedKey === input.request.key) return input.appliedKey;
-  input.replaceText(input.request.text);
+  const typed = input.request.append ? (input.currentText?.() ?? "") : "";
+  input.replaceText(typed.trim() ? `${typed}\n\n${input.request.text}` : input.request.text);
   input.onApplied?.(input.request.key);
   return input.request.key;
 }
@@ -1920,10 +1923,17 @@ export function NewWorkspaceScreen({
     appliedComposerTextRequest.current = applyComposerTextRequest({
       request: composerTextRequest,
       appliedKey: appliedComposerTextRequest.current,
+      currentText: chatDraft.textSource.getSnapshot,
       replaceText: replaceChatText,
       onApplied: onComposerTextRequestApplied,
     });
-  }, [composerDraftHydrated, composerTextRequest, onComposerTextRequestApplied, replaceChatText]);
+  }, [
+    chatDraft.textSource,
+    composerDraftHydrated,
+    composerTextRequest,
+    onComposerTextRequestApplied,
+    replaceChatText,
+  ]);
   const composer = isTerminalLaunch ? (
     <Composer
       key="terminal"

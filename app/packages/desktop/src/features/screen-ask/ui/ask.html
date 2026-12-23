@@ -11,16 +11,26 @@
     <link rel="stylesheet" href="ask.css" />
   </head>
   <body>
-    <main>
+    <img id="frozen" alt="" draggable="false" hidden />
+    <div id="surface">
+      <div id="hover" hidden><span id="hover-label"></span></div>
+      <div id="selection" hidden>
+        <canvas id="canvas" aria-label="Picture that will be sent"></canvas>
+      </div>
+      <div id="marquee" hidden></div>
+    </div>
+    <div id="bar">
       <nav aria-label="What to ask about">
+        <button type="button" id="region">Region</button>
+        <button type="button" id="window">Window</button>
         <button type="button" id="use-text">Highlighted text</button>
-        <button type="button" id="region">Draw a region</button>
-        <button type="button" id="windows">Pick a window</button>
+        <button type="button" id="close" aria-label="Close">✕</button>
       </nav>
       <p id="notice" role="status" hidden></p>
       <div id="permissions" hidden></div>
-      <ul id="window-list" hidden></ul>
-      <section id="preview" hidden>
+    </div>
+    <main id="card" hidden>
+      <section id="preview">
         <header>
           <span id="source"></span>
           <button type="button" id="remove">Remove</button>
@@ -31,18 +41,14 @@
           aria-label="Text that will be sent"
           hidden
         ></textarea>
-        <div id="picture" hidden>
-          <canvas id="canvas" aria-label="Picture that will be sent"></canvas>
-        </div>
         <p id="hint" class="hint"></p>
       </section>
-      <p id="empty">Nothing is selected yet</p>
       <form id="form">
-        <label for="question">Question</label>
         <textarea
           id="question"
           rows="2"
           maxlength="4000"
+          aria-label="Question"
           placeholder="What do you want to know?"
         ></textarea>
         <div class="row">

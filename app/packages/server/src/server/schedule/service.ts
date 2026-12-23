@@ -28,6 +28,7 @@ import {
   type ScheduleResponsibilityLease,
   type SkippedScheduleWindow,
 } from "../../features/agent-session/bots/schedule-guard/index.js";
+import { PersonPresence } from "../../features/agent-session/bots/morning-brief/presence.js";
 import {
   BOT_RUN_TARGET_DELEGATED,
   BOT_RUN_TARGET_SKIPPED,
@@ -100,6 +101,7 @@ import type {
   UpdateScheduleInput,
   UpdateScheduleNewAgentConfig,
 } from "@getpaseo/protocol/schedule/types";
+import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/schedule/check-in";
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
@@ -192,6 +194,14 @@ function buildScheduleFireBody(schedule: StoredSchedule, runId: string): string 
     ? `Schedule "${schedule.name}" fired (id=${schedule.id}, run=${runId}).`
     : `Schedule fired (id=${schedule.id}, run=${runId}).`;
   return `${heading}\n${schedule.prompt}`;
+}
+
+function withCheckInAnswer(
+  schedule: StoredSchedule,
+  answered: boolean | undefined,
+  now: Date,
+): StoredSchedule {
+  return answered ? { ...schedule, checkInAnsweredAt: now.toISOString() } : schedule;
 }
 
 function normalizePrompt(prompt: string, taskMode?: PromptTaskMode): string {
@@ -440,6 +450,19 @@ function buildRunOutput(params: {
   return null;
 }
 
+/** What a run is given besides its prompt: another result to read, and the morning brief's choice. */
+function runInputPatch(input: UpdateScheduleInput): Partial<StoredSchedule> {
+  return {
+    ...(input.contextFrom !== undefined ? { contextFrom: input.contextFrom ?? undefined } : {}),
+    ...(input.briefOutsideText !== undefined
+      ? { briefOutsideText: input.briefOutsideText || undefined }
+      : {}),
+    ...(input.briefLeftOut !== undefined
+      ? { briefLeftOut: input.briefLeftOut.length ? input.briefLeftOut : undefined }
+      : {}),
+  };
+}
+
 type ScheduleAgentManager = Pick<
   AgentRunController,
   | "getAgent"
@@ -457,6 +480,7 @@ type ScheduleAgentManager = Pick<
     | "createAgent"
     | "createAgentFromRecord"
     | "getRegisteredProviderIds"
+    | "listAgents"
     | "resumeAgentFromPersistence"
     | "runAgent"
     | "waitForAgentEvent"
@@ -652,6 +676,11 @@ export class ScheduleService {
     this.botsCoordinator.setBotAdmission(admission);
   }
 
+  /** Trusted host composition: whether the Owner has switched this agent's Bots off. */
+  setBotsSwitchedOff(read: (agentId: string) => Promise<boolean>): void {
+    this.botsSwitchedOff = read;
+  }
+
   /**
    * COMPAT(chordsScheduleGuard): trusted host composition. Cadence floor, enabled cap, missed-window
    * skip and failure fatigue apply to Chords agent schedules only, and are checked on
@@ -672,6 +701,7 @@ export class ScheduleService {
   }
 
   private readonly logger: Logger;
+  private readonly presence: PersonPresence;
   private readonly agentManager: ScheduleAgentManager;
   private readonly agentStorage: AgentStorage;
   private readonly createAgent: BoundCreateAgentCommand;
@@ -694,6 +724,7 @@ export class ScheduleService {
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
+  private botsSwitchedOff?: (agentId: string) => Promise<boolean>;
   private readonly continuationAttachment: ScheduleServiceOptions["continuationAttachment"];
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
@@ -710,6 +741,10 @@ export class ScheduleService {
       join(options.paseoHome, "schedules"),
       this.logger,
       (schedule, change) => this.syncHeartbeat(schedule, change),
+    );
+    this.presence = new PersonPresence(
+      join(options.paseoHome, "bot", "bots", "person-presence.json"),
+      () => this.now(),
     );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
@@ -728,6 +763,14 @@ export class ScheduleService {
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
       listSchedules: () => this.store.list(),
+      personAway: () => this.presence.away(),
+      listAgents: () =>
+        this.agentManager.listAgents().map((agent) => ({
+          agentId: agent.id,
+          name: agent.config.title ?? "",
+          waiting: [...agent.pendingPermissions.values()].map((request) => request.kind),
+          working: agent.lifecycle === "running",
+        })),
       createReservedSchedule: (id, requestDigest, record, assertCurrent) =>
         this.store.createReserved(id, requestDigest, record, assertCurrent),
       buildScheduleRecord: (input, fields) => this.buildScheduleRecord(input, fields),
@@ -1081,6 +1124,10 @@ export class ScheduleService {
         pausedAt: null,
         nextRunAt: computeNextRunAt(schedule.cadence, now).toISOString(),
         updatedAt: now.toISOString(),
+        // Turning a check-in back on starts its 14 day answer window again.
+        ...(schedule.name?.startsWith(CHECK_IN_NAME_PREFIX)
+          ? { checkInAnsweredAt: now.toISOString() }
+          : {}),
       };
     });
     const result = requireSchedule(resumed, id);
@@ -1147,9 +1194,7 @@ export class ScheduleService {
         updated = { ...updated, runOn: input.runOn };
       }
 
-      if (input.contextFrom !== undefined) {
-        updated = { ...updated, contextFrom: input.contextFrom ?? undefined };
-      }
+      updated = { ...updated, ...runInputPatch(input) };
 
       if (input.maxRuns !== undefined) {
         updated = { ...updated, maxRuns: normalizeMaxRuns(input.maxRuns) };
@@ -1158,6 +1203,8 @@ export class ScheduleService {
       if (input.expiresAt !== undefined) {
         updated = { ...updated, expiresAt: input.expiresAt };
       }
+
+      updated = withCheckInAnswer(updated, input.checkInAnswered, now);
 
       return { ...updated, updatedAt: now.toISOString() };
     });
@@ -1355,6 +1402,7 @@ export class ScheduleService {
       if (new Date(schedule.nextRunAt).getTime() > now.getTime()) {
         continue;
       }
+      if (await this.pauseUnansweredCheckIn(schedule, now)) continue;
       if (this.admitDueRun && !(await this.admitDueRun(schedule))) {
         await this.store.delete(schedule.id);
         continue;
@@ -1366,6 +1414,25 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+  }
+
+  /**
+   * While Bots are switched off nobody is expected to answer, so the unanswered clock starts over
+   * instead. The due check-in then stays queued like any other Bot run and fires after the switch
+   * is turned back on.
+   */
+  private async pauseUnansweredCheckIn(schedule: StoredSchedule, now: Date): Promise<boolean> {
+    if (!isCheckInUnanswered(schedule, now.getTime())) return false;
+    const { target } = schedule;
+    if (target.type === "agent" && (await this.botsSwitchedOff?.(target.agentId))) {
+      await this.store.update(schedule.id, (current) => ({
+        ...current,
+        checkInAnsweredAt: now.toISOString(),
+      }));
+      return false;
+    }
+    await this.pause(schedule.id);
+    return true;
   }
 
   /**
@@ -1797,17 +1864,18 @@ ${options.eventContext}`,
             this.lookupSchedule,
             options,
           );
-          const executing = chained.schedule;
-          const result = this.runner
-            ? await this.runner(executing, runId)
-            : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
+          const input = await this.botsCoordinator.withMorningBrief(chained, now, manual);
+          const executing = input.schedule;
+          const result = input.skipped
+            ? { agentId: null, output: input.skipped, outsideContent: false }
+            : await this.perform(executing, runId, manual, cancellationActivity, trigger);
           await this.finishRun({
             scheduleId: schedule.id,
             runId,
             status: "succeeded",
             agentId: result.agentId,
             output: result.output,
-            outsideContent: runOutsideContent(trigger, chained, result),
+            outsideContent: runOutsideContent(trigger, input, result),
             error: null,
             targetGone: false,
             manual,
@@ -1907,6 +1975,19 @@ ${options.eventContext}`,
       return { ...schedule, updatedAt: runningRun.startedAt, runs: [...schedule.runs, runningRun] };
     });
     return requireSchedule(updated, scheduleId);
+  }
+
+  private perform(
+    ...run: Parameters<ScheduleService["executeSchedule"]>
+  ): ReturnType<ScheduleService["executeSchedule"]> {
+    return this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run);
+  }
+
+  /** A person sent, approved or scheduled something: an away break ends. */
+  notePersonAction(): void {
+    void this.presence.note().catch((error: unknown) => {
+      this.logger.warn({ err: error }, "Could not record the person's last action");
+    });
   }
 
   private async finishRun(params: {

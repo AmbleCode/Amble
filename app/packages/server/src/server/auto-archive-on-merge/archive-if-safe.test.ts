@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -103,6 +104,7 @@ function createHarness(overrides?: {
     agentStorage: {} as AutoArchiveArchiveOptions["agentStorage"],
     terminalManager: {} as AutoArchiveArchiveOptions["terminalManager"],
     findWorkspaceIdForCwd: vi.fn(async () => "ws-auto-archive"),
+    hasSkippedWorkspaceRecords: async () => false,
     listActiveWorkspaces: vi.fn(async () => []),
     getAutoArchivedChangeRequestUrl: vi.fn(
       async () => overrides?.autoArchivedChangeRequestUrl ?? null,
@@ -314,6 +316,7 @@ function createRealOutcomeHarness(input: {
       const match = active.find((workspace) => workspace.cwd === cwd);
       return match?.workspaceId ?? null;
     },
+    hasSkippedWorkspaceRecords: async () => false,
     listActiveWorkspaces: async () =>
       active.filter((workspace) => !input.archivedWorkspaceIds.has(workspace.workspaceId)),
     getAutoArchivedChangeRequestUrl: async (workspaceId: string) =>
