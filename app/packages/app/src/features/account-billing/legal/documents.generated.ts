@@ -79,7 +79,7 @@ export const legalManifest = {
     {
       file: "third-party-notices.generated.txt",
       source: "legal/third-party-notices.generated.txt",
-      sha256: "f958f3d9951a4be3ad39f06e82e6dc3e45a0bd52d870321f49f4ace892b6ad9e",
+      sha256: "a9c1b2161431f1ad2bd869c826a24744da9f57a705552ac3601ef765f29ab8c0",
       bytes: 2306132,
     },
   ],
@@ -653,7 +653,7 @@ export const legalManifest = {
     },
     {
       source: "legal/third-party-notices.generated.txt",
-      sha256: "f958f3d9951a4be3ad39f06e82e6dc3e45a0bd52d870321f49f4ace892b6ad9e",
+      sha256: "a9c1b2161431f1ad2bd869c826a24744da9f57a705552ac3601ef765f29ab8c0",
       bytes: 2306132,
     },
     {

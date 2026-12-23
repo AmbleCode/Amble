@@ -20,10 +20,10 @@
     }
   ],
   "totals": {
-    "packages": 2433,
+    "packages": 2434,
     "licenseTexts": 647,
     "packageNotices": 7,
-    "noticeRequired": 2021,
+    "noticeRequired": 2022,
     "review": 374
   },
   "licenses": [
@@ -20432,7 +20432,7 @@
     },
     {
       "name": "acorn",
-      "version": "8.16.0",
+      "version": "8.19.2",
       "tree": "bundled",
       "license": "MIT",
       "licenseSource": "declared",
@@ -45357,6 +45357,22 @@
       "name": "ws",
       "version": "8.21.3",
       "tree": "root",
+      "license": "MIT",
+      "licenseSource": "declared",
+      "noticeRequired": true,
+      "copyleft": false,
+      "unknown": false,
+      "reason": "attribution required",
+      "disposition": null,
+      "licenseTextId": "L636",
+      "noticeTextId": null,
+      "truncated": false,
+      "copyright": "Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> | Copyright (c) 2013 Arnout Kazemier and contributors | Copyright (c) 2016 Luigi Pinca and contributors | COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+    },
+    {
+      "name": "ws",
+      "version": "8.23.2",
+      "tree": "bundled",
       "license": "MIT",
       "licenseSource": "declared",
       "noticeRequired": true,

@@ -39885,7 +39885,7 @@ accepts@2.0.0 [bundled] — MIT — notice required — license text [L117]
   Copyright: Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> | Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 accepts@2.0.0 [root] — MIT — notice required — license text [L117]
   Copyright: Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> | Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
-acorn@8.16.0 [bundled] — MIT — notice required — license text [L118]
+acorn@8.19.2 [bundled] — MIT — notice required — license text [L118]
   Copyright: Copyright (C) 2012-2022 by various contributors (see AUTHORS)
 acorn@8.18.0 [root] — MIT — notice required — license text [L118]
   Copyright: Copyright (C) 2012-2022 by various contributors (see AUTHORS)
@@ -42843,6 +42843,8 @@ ws@7.5.14 [bundled] — MIT — notice required — license text [L635]
 ws@8.21.3 [root] — MIT — notice required — license text [L636]
   Copyright: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> | Copyright (c) 2013 Arnout Kazemier and contributors | Copyright (c) 2016 Luigi Pinca and contributors | COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 ws@8.23.0 [bundled] — MIT — notice required — license text [L636]
+  Copyright: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> | Copyright (c) 2013 Arnout Kazemier and contributors | Copyright (c) 2016 Luigi Pinca and contributors | COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ws@8.23.2 [bundled] — MIT — notice required — license text [L636]
   Copyright: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> | Copyright (c) 2013 Arnout Kazemier and contributors | Copyright (c) 2016 Luigi Pinca and contributors | COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 xcode@3.0.1 [bundled] — Apache-2.0 — notice required — license text [L16], notice [N7]
   Copyright: copyright notice that is included in or attached to the work | copyright license to reproduce, prepare Derivative Works of, | (c) You must retain, in the Source form of any Derivative Works | Copyright [yyyy] [name of copyright owner]

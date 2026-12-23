@@ -198,6 +198,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.remoteModelLimitReached]: true,
   [CLIENT_CAPS.ambleProviderIds]: true,
   [CLIENT_CAPS.workspaceWaitingStatus]: true,
+  [CLIENT_CAPS.artifactDashboards]: true,
   // COMPAT(projectlessWorkspaces): opt-in per consumer, since a workspace may then have no project.
   // The app and CLI opt in; other SDK consumers keep receiving project-owned workspaces only.
   // COMPAT(workspaceArchiveWarnings): opt-in per consumer, since warned archives block with warnings.
@@ -205,7 +206,6 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   // DaemonClient keeps legacy non-blocking behavior until it opts in.
   // COMPAT(providerSubagentArchive): opt-in per consumer until packages/app reconciler and
   // selectors filter archivedAt; un-opted clients keep receiving remove broadcasts.
-  [CLIENT_CAPS.artifactDashboards]: true,
 } satisfies Record<
   Exclude<
     ClientCapability,
