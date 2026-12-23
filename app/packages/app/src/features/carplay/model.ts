@@ -332,6 +332,14 @@ function chatsPlaceholder(
   return null;
 }
 
+function activeBotFields(
+  bots: readonly CarPlayBotRow[],
+  activeBotId: string | null | undefined,
+): { name: string | null; picture: string | null } {
+  const bot = bots.find((row) => row.id === activeBotId);
+  return { name: bot?.name ?? null, picture: bot?.picture ?? null };
+}
+
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
   const bots = botRows(input.bots);
@@ -361,7 +369,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
   const errorTitleVariants =
     voice.state === "error" ? setupIssueTitleVariants(errorIssue ?? "generic") : [];
   const placeholder = chatsPlaceholder(input, hosts);
-  const activeBotName = bots.find((bot) => bot.id === input.voice.activeBotId)?.name ?? null;
+  const active = activeBotFields(bots, input.voice.activeBotId);
   const chatTitle = input.voice.chatTitle ? cleanText(input.voice.chatTitle, 80) : null;
   return {
     hosts,
@@ -377,8 +385,8 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
       starting: input.voice.active === true && input.voice.phase === "starting",
-      activeBotName,
-      activePicture: bots.find((bot) => bot.id === input.voice.activeBotId)?.picture ?? null,
+      activeBotName: active.name,
+      activePicture: active.picture,
       chatTitle,
       errorTitleVariants,
     },
