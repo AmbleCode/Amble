@@ -143,17 +143,22 @@ import { mergeResources } from "./merge";
 // No other string changed.
 // Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
 // the choice moved under AI & agents (#692). No other string changed.
+// Re-pinned 2026-12-23 for all ten locales after the Paseo 0.22.3 port (#687). Reviewed changes: the
+// upstream catalogs' reworded and added strings now show; the zh-CN and ko overlay kept 445 copies
+// of the old upstream wording that hid the improved upstream translation (removed, so the upstream
+// text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
+// labels. No Amble product naming was removed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "c50a52f87deb3050560f72ee37e86d98539f3856651a7907ae851d1c72e503c9",
-  en: "3d4e831f4c8527a64e0f91faa5d4c6c7bedd08474adc758ec6dc4d7c1c002a9e",
-  es: "288799455b35e7a72d7eaf8654173eb111d3d130c4dfd5e1e25cfde4b84f2cc1",
-  fr: "4f368e4e734e31e121b82a02fb313377452f781264263430d285c5ad61e44c04",
-  ja: "b242df63c492a783dbfe8298e0666d64a7fb55eff1308be34ec5224724533d37",
-  ko: "786073e2fadcc0f75e6c5e77a4b46b5e91621b798a9f01ecaff62a5efc1c14e5",
-  "pt-BR": "251f9411c046edda9be585aa8915ab9a29df57abe7568f3a9d57dd88fea04e69",
-  ru: "5b9331c0ed03e401df0f387dc3f3e1bf662094fba9f8771c104effb6515c85a6",
-  "zh-CN": "267462fda85b3c67c1cbf103447a4b7b72a8349639db6edcad25b9feffc1f953",
-  uk: "bd08f3ef1f4ecfd74698b4944a7ef0ec0491f3db3efb51f4c544c255bfd72bfc",
+  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
+  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
+  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
+  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
+  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
+  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
+  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
+  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
+  "zh-CN": "473677f8023cc335d6bc68b7b1b327cdba6fd75fbb8c4f1afe3c021523b76117",
+  uk: "5f369e6a84544a12708679eea215c78b92839f20b8f16933e51d5f644f85344c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
