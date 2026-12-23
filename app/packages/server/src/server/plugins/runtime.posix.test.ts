@@ -1191,7 +1191,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   });
 
   it("waits for asynchronous plugin cleanup before stopping", async () => {
-    const cleanupFile = path.join(tmpdir(), `paseo-plugin-cleanup-${Date.now()}`);
+    const cleanupFile = path.join(await createTempDir("paseo-plugin-cleanup-"), "cleanup");
     const directory = await createPlugin(
       "async-cleanup",
       `import { writeFile } from "node:fs/promises";
@@ -1276,8 +1276,9 @@ export default function contribute(server: { registerProvider(provider: Provider
 
   it("closes a provider connection that resolves during plugin shutdown", async () => {
     const suffix = `${process.pid}-${Date.now()}`;
-    const startedFile = path.join(tmpdir(), `paseo-provider-connect-started-${suffix}`);
-    const closedFile = path.join(tmpdir(), `paseo-provider-connect-closed-${suffix}`);
+    const markerDirectory = await createTempDir("paseo-provider-connect-");
+    const startedFile = path.join(markerDirectory, `started-${suffix}`);
+    const closedFile = path.join(markerDirectory, `closed-${suffix}`);
     const directory = await createPlugin(
       "shutdown-connect",
       `import { writeFile } from "node:fs/promises";

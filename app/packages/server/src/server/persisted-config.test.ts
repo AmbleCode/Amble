@@ -1218,7 +1218,7 @@ describe("a new Amble Cloud computer", () => {
         if (saved[index] === undefined) delete process.env[name];
         else process.env[name] = saved[index];
       });
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   }
 
