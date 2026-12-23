@@ -2178,6 +2178,8 @@ interface ExpandableBadgeProps {
   renderDetails?: () => ReactNode;
   isLoading?: boolean;
   isError?: boolean;
+  /** Amber, not red: the call failed but may already have happened. */
+  isWarning?: boolean;
   isLastInSequence?: boolean;
   disableOuterSpacing?: boolean;
   borderlessWhenExpanded?: boolean;
@@ -2273,17 +2275,23 @@ const LUCIDE_CHEVRON_NUDGE_LEFT: ViewStyle = { marginLeft: -4 };
 
 function renderExpandableBadgeIcon({
   isError,
+  isWarning,
   isActive,
   ThemedIcon,
 }: {
   isError: boolean;
+  isWarning: boolean | undefined;
   isActive: boolean;
   ThemedIcon: ComponentType<{ size?: number; uniProps?: typeof foregroundColorMapping }> | null;
 }): ReactNode {
   if (isError) {
     return (
       <View style={LUCIDE_TOOL_ICON_NUDGE_LEFT}>
-        <ThemedTriangleAlertIcon size={12} opacity={0.8} uniProps={destructiveColorMapping} />
+        <ThemedTriangleAlertIcon
+          size={12}
+          opacity={0.8}
+          uniProps={isWarning ? warningColorMapping : destructiveColorMapping}
+        />
       </View>
     );
   }
@@ -2356,6 +2364,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   renderDetails,
   isLoading = false,
   isError = false,
+  isWarning,
   isLastInSequence = false,
   disableOuterSpacing,
   borderlessWhenExpanded = false,
@@ -2465,7 +2474,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   );
 
   const ThemedIcon = useMemo(() => (icon ? withUnistyles(icon) : null), [icon]);
-  const iconNode = renderExpandableBadgeIcon({ isError, isActive, ThemedIcon });
+  const iconNode = renderExpandableBadgeIcon({ isError, isWarning, isActive, ThemedIcon });
   const iconSlotNode = renderExpandableBadgeIconSlot({
     showChevron: isInteractive && (isHovered || isExpanded),
     chevronStyle,
@@ -2539,6 +2548,7 @@ function areExpandableBadgePropsEqual(previous: ExpandableBadgeProps, next: Expa
   if (previous.style !== next.style) return false;
   if (previous.isLoading !== next.isLoading) return false;
   if (previous.isError !== next.isError) return false;
+  if (previous.isWarning !== next.isWarning) return false;
   if (previous.isLastInSequence !== next.isLastInSequence) return false;
   if (previous.disableOuterSpacing !== next.disableOuterSpacing) return false;
   if (previous.borderlessWhenExpanded !== next.borderlessWhenExpanded) return false;
@@ -2735,7 +2745,9 @@ export const ToolCall = memo(function ToolCall({
     <ExpandableBadge
       testID="tool-call-badge"
       label={presentation.displayName}
-      secondaryLabel={presentation.summary}
+      secondaryLabel={
+        [presentation.outcomeLabel, presentation.summary].filter(Boolean).join(" · ") || undefined
+      }
       icon={presentation.icon}
       isExpanded={shouldRenderInline && isExpanded}
       onToggle={presentation.canOpenDetails ? handleToggle : undefined}
@@ -2743,6 +2755,7 @@ export const ToolCall = memo(function ToolCall({
       renderDetails={presentation.canOpenDetails && shouldRenderInline ? renderDetails : undefined}
       isLoading={status === "running" || status === "executing"}
       isError={status === "failed"}
+      isWarning={presentation.outcomeLabel !== undefined}
       isLastInSequence={isLastInSequence}
       disableOuterSpacing={disableOuterSpacing}
     />
