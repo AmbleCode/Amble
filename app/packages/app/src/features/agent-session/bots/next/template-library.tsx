@@ -1,7 +1,8 @@
 // New Bot's templates: a searchable list, and each template's page with what the Bot does, what it
 // still needs and what to ask it. Adapted from OpenBot's template library and details
 // (CopilotKit, MIT).
-import { Check, ChevronRight } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
