@@ -5710,6 +5710,7 @@ export class Session {
       workspaces: this.workspaceRegistry,
     });
     return (this.workspaceManagementSession = createWorkspaceManagementSession({
+      supportsDashboards: () => this.supports(CLIENT_CAPS.artifactDashboards),
       host: this.workspaceManagementHost,
       authority,
       boardAuthority: () => boardAuthority,

@@ -456,6 +456,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "failedReply.continueAction",
   "failedReply.continueMessage",
   "importSession.handoff.sources.grok",
+  "artifactsLibrary.publishedKind.dashboard",
   "botCostHistory.thisWeekEstimate",
   "botCostHistory.tokensAllBots",
   "botCostHistory.tokensCache",

@@ -1362,6 +1362,7 @@ test("advertises client capabilities in hello", async () => {
       bot_call_rules_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
+      artifact_dashboards_v1: true,
       bot_pets_changed_v1: true,
       workspace_cleanup_origin_reasons_v1: true,
       schedule_at_v1: true,

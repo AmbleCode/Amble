@@ -7263,6 +7263,7 @@ const ukBase = {
       html: "HTML",
       image: "Зображення",
       diagram: "Діаграма",
+      dashboard: "Дашборд",
     },
     showArchived: "Показувати архівні публікації",
     publishedLoadFailed: "Не вдалося завантажити опубліковані матеріали на {{computer}}.",
