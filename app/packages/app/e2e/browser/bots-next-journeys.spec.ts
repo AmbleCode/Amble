@@ -35,7 +35,6 @@ const botList = (page: Page, width: number) =>
   page.getByTestId(width < 900 ? "bots-next-home-page" : "bots-next-column");
 
 async function showBot(page: Page, width: number, name: string) {
-  // The Bot directory under the list names each Bot again; the list comes first.
   await botList(page, width).getByText(name, { exact: true }).first().click();
   await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }
