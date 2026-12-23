@@ -171,6 +171,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // A connected-app call that failed but may have run.
+  "connectorOutcome",
   "voicePreview",
   "appBadge",
   "desktopBackground",
