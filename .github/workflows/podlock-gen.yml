@@ -1,0 +1,74 @@
+name: Podlock gen (throwaway)
+on:
+  push:
+    branches: [tmp/podlock-gen-028]
+permissions:
+  contents: read
+jobs:
+  gen:
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW: '1'
+      EXPO_NO_TELEMETRY: '1'
+      COCOAPODS_DISABLE_STATS: 'true'
+      LYRE_WATCH_COMPANION: '1'
+      LYRE_WIDGETS: '1'
+      LYRE_BOT_CALLS: '1'
+      LYRE_SHARE_IN: '1'
+      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      BUNDLE_GEMFILE: ${{ github.workspace }}/config/apple/Gemfile
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.4.5'
+          bundler: '2.6.9'
+      - name: Install
+        run: |
+          set -euo pipefail
+          echo "DEVELOPER_DIR=$AMBLE_IOS_DEVELOPER_DIR" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$RUNNER_TEMP/amble-ruby-gems" >> "$GITHUB_ENV"
+          export BUNDLE_PATH="$RUNNER_TEMP/amble-ruby-gems"
+          bundle install --jobs 4 --retry 0
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          cd app
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE"
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')")
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps
+      - name: Regenerate Podfile.lock
+        working-directory: app/packages/app
+        run: |
+          set -euo pipefail
+          npx --no-install expo prebuild --platform ios --clean --no-install
+          cp "$GITHUB_WORKSPACE/config/apple/Podfile.lock" ios/Podfile.lock
+          cd ios
+          export BUNDLE_FROZEN=true
+          bundle exec pod install
+          cp Podfile.lock "$RUNNER_TEMP/Podfile.lock.new"
+          diff "$GITHUB_WORKSPACE/config/apple/Podfile.lock" Podfile.lock || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: podfile-lock
+          path: ${{ runner.temp }}/Podfile.lock.new
