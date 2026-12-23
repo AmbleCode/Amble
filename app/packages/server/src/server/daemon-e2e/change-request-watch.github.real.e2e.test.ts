@@ -100,7 +100,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
     connections.add(mcp);
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${port}/mcp/agents?callerAgentId=${agentId}`),
+        new URL(`http://127.0.0.1:${port}/_internal/mcp/agents?callerAgentId=${agentId}`),
         { requestInit: { headers: { Authorization: context!.daemon.mcpAuthorization(agentId) } } },
       ),
     );

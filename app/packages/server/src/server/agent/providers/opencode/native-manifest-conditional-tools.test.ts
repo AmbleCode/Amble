@@ -304,7 +304,7 @@ describe("conditional tools in the OpenCode process manifest", () => {
     )) as {
       default(
         input: unknown,
-        options: { baseUrl: string; token: string; compactTools?: boolean },
+        options: { baseUrl: string; token: string; compactTools?: boolean; fullToolList?: boolean },
       ): Promise<{
         tool: Record<
           string,
@@ -319,7 +319,7 @@ describe("conditional tools in the OpenCode process manifest", () => {
         }),
       },
     };
-    const options = { baseUrl: "http://inert.invalid", token: "inert-token" };
+    const options = { baseUrl: "http://inert.invalid", token: "inert-token", fullToolList: true };
     const native = await plugin({ client }, options);
     expect(Object.keys(native.tool).sort()).toEqual(
       expectedNames.map((name) => `amble_${name}`).sort(),
@@ -388,7 +388,7 @@ describe("conditional tools in the OpenCode process manifest", () => {
     )) as {
       default(
         input: unknown,
-        options: { baseUrl: string; token: string; compactTools?: boolean },
+        options: { baseUrl: string; token: string; compactTools?: boolean; fullToolList?: boolean },
       ): Promise<{ tool: Record<string, unknown> }>;
     };
     const register = async (count: number) => {
@@ -404,7 +404,7 @@ describe("conditional tools in the OpenCode process manifest", () => {
       );
       const result = await plugin(
         { client: {} },
-        { baseUrl: "http://inert.invalid", token: "inert-token" },
+        { baseUrl: "http://inert.invalid", token: "inert-token", fullToolList: true },
       );
       return Object.keys(result.tool).sort();
     };
@@ -501,7 +501,10 @@ async function setupSharedPlugin(location: string) {
     registered,
     hooks,
     dispose,
-    bind: (sessionID: string, presentation: { compactTools?: boolean } = {}) =>
+    bind: (
+      sessionID: string,
+      presentation: { compactTools?: boolean; fullToolList?: boolean } = { fullToolList: true },
+    ) =>
       bindSession({
         sessionID,
         baseUrl: "http://inert.invalid",

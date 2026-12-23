@@ -15,6 +15,7 @@ import {
   FileX,
   Hourglass,
   KeyRound,
+  Play,
   RotateCw,
   TriangleAlert,
 } from "lucide-react-native";
@@ -51,6 +52,7 @@ const ThemedFileX = withUnistyles(FileX);
 const ThemedHourglass = withUnistyles(Hourglass);
 const ThemedKey = withUnistyles(KeyRound);
 const ThemedRotate = withUnistyles(RotateCw);
+const ThemedPlay = withUnistyles(Play);
 const ThemedTriangle = withUnistyles(TriangleAlert);
 
 const SYMBOLS: Record<FailedReplyKind, typeof ThemedTriangle> = {
@@ -150,10 +152,36 @@ function useRetry(chat: ChatTarget, kind: FailedReplyKind) {
   const press = useCallback(() => {
     void retry().catch((error: unknown) => console.error("[failed-reply] Retry failed", error));
   }, [retry]);
-  return { shown: target !== null, disabled: !client || running || sending, press };
+  // A reply cut off after steps ran can carry on instead of running them again.
+  const carryOn = useCallback(async () => {
+    if (!client) return;
+    setSending(true);
+    try {
+      await client.sendAgentMessage(agentId, t("failedReply.continueMessage"), {
+        messageId: crypto.randomUUID(),
+        images: [],
+        attachments: [],
+      });
+    } finally {
+      setSending(false);
+    }
+  }, [client, agentId, t]);
+  const pressContinue = useCallback(() => {
+    void carryOn().catch((error: unknown) =>
+      console.error("[failed-reply] Continue failed", error),
+    );
+  }, [carryOn]);
+  return {
+    shown: target !== null,
+    canContinue: target?.ranTools === true,
+    disabled: !client || running || sending,
+    press,
+    pressContinue,
+  };
 }
 
 const retryIcon = <ThemedRotate size={14} uniProps={textColor} />;
+const continueIcon = <ThemedPlay size={14} uniProps={textColor} />;
 const switchIcon = <ThemedCpu size={14} uniProps={textColor} />;
 const copyIcon = <ThemedCopy size={14} uniProps={mutedColor} />;
 const copiedIcon = <ThemedCheck size={14} uniProps={mutedColor} />;
@@ -239,6 +267,18 @@ export function FailedReplyCard({ failure, ...chat }: { failure: FailedReply } &
         </View>
       ) : null}
       <View style={styles.actions}>
+        {retry.canContinue ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={retry.pressContinue}
+            disabled={retry.disabled}
+            leftIcon={continueIcon}
+            testID="failed-reply-continue"
+          >
+            {t("failedReply.continueAction")}
+          </Button>
+        ) : null}
         {retry.shown ? (
           <Button
             variant="outline"

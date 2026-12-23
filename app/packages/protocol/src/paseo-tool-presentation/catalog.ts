@@ -547,6 +547,7 @@ export const PASEO_TOOL_CATALOG = {
   preview_start: browser("Start app preview", "Started app preview", field("targetId")),
   preview_stop: browser("Stop app preview", "Stopped app preview", field("preview")),
   preview_screenshot: browser("Screenshot app preview", "Screenshotted app preview"),
+  preview_elements: browser("List app preview elements", "Listed app preview elements"),
   preview_tap: browser("Tap app preview", "Tapped app preview"),
   preview_swipe: browser("Swipe app preview", "Swiped app preview"),
   preview_type: browser("Type into app preview", "Typed into app preview", field("text")),

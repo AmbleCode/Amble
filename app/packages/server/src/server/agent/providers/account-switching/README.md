@@ -54,9 +54,13 @@ resume. It grants no runtime or inference authority and publishes no success.
 The original callbacks run again at replacement dispatch. Partial text and tool
 results remain in history; the recovery prompt instructs the agent to inspect
 results, avoid completed side effects and request unresolved approvals normally.
-Known pending permissions or provider-reported busy background work prevent
-replacement. Provider children still marked running do not: replacement only follows an
-account failure, so they sit on the exhausted account, and the switch marks them canceled. This is not an exactly-once guarantee for
+Known pending permissions or a turn that is still running prevent replacement (for up to
+3 seconds the failed turn may still be winding down). Background work does not: provider
+children still marked running, and, for Claude, background tasks, wakeups, open tool calls and
+goals (`getAccountFailoverTurnSafety()`, which looks at the turn only). Replacement only follows
+an account failure, so that work sits on the exhausted account and the switch cancels it. A
+provider without `getAccountFailoverTurnSafety()` still uses its release safety. When the chat
+stays busy, a warning notice says no switch happened. This is not an exactly-once guarantee for
 external tool side effects.
 
 The original image bytes and options enter the existing validation, staging and
