@@ -7,12 +7,14 @@ function payloadFor(getHostTier: (() => string | null) | undefined): { hostTier?
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as {
     getHostTier?: () => string | null;
     daemonConfigStore: { get: () => unknown };
+    pushNotifications: Record<string, never>;
     passwordStore: DaemonPasswordStore;
     sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
     providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
     buildServerInfoStatusPayload(connection: unknown): { hostTier?: string };
   };
   server.getHostTier = getHostTier;
+  server.pushNotifications = {};
   server.daemonConfigStore = { get: () => ({}) };
   server.passwordStore = new DaemonPasswordStore();
   server.sharedQueueStaging = { available: false, imagesAvailable: false };

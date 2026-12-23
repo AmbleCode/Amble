@@ -74,7 +74,7 @@ test("a chat started from a paired computer can use extension tools and build st
   const mcp = new Client({ name: "addon-tools-access", version: "1" });
   await mcp.connect(
     new StreamableHTTPClientTransport(
-      new URL(`http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agent.id}`),
+      new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agent.id}`),
       { requestInit: { headers: { Authorization: daemon.mcpAuthorization(agent.id) } } },
     ),
   );

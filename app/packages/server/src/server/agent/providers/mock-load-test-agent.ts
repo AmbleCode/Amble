@@ -501,7 +501,9 @@ function parseLargeAgentStreamPayloadPrompt(
  * anywhere, so this is the deterministic version of a closing fence that is
  * still being typed when a frame paints.
  */
-const SPLIT_CLOSING_FENCE_PAUSE_MS = 800;
+// Long enough for the browser spec to paint a frame inside each pause on a busy CI runner, where
+// the page has been seen to go more than 800ms without one.
+const SPLIT_CLOSING_FENCE_PAUSE_MS = 3_000;
 const SPLIT_CLOSING_FENCE_CHUNKS: ReadonlyArray<{ text: string; pauseMs?: number }> = [
   { text: "Here is the first snippet:\n\n```ts\nconst answer = 42;\nconsole.log(answer);\n" },
   { text: "`", pauseMs: SPLIT_CLOSING_FENCE_PAUSE_MS },

@@ -2902,6 +2902,68 @@ describe("PiRpcAgentSession", () => {
     }
   });
 
+  test.each([false, true])(
+    "closing Pi releases an active turn without publishing a terminal outcome (autonomous=%s)",
+    async (autonomous) => {
+      const { pi, session, events } = await createSession();
+      if (autonomous) {
+        pi.latestSession().emit({ type: "agent_start" });
+        pi.latestSession().emit({ type: "turn_start" });
+      } else {
+        await session.startTurn("keep working");
+      }
+      const before = events.turnLifecycleEvents();
+
+      await session.close();
+
+      expect(pi.latestSession().closeCalls).toBe(1);
+      expect(events.turnLifecycleEvents()).toEqual(before);
+    },
+  );
+
+  test("Pi reports cancellation when shutdown joins a timed-out Stop", async () => {
+    const { pi, session, events } = await createSession();
+    const { turnId } = await session.startTurn("stop working");
+    pi.latestSession().closeOutcome = "stopped";
+
+    await session.close();
+
+    expect(events.turnLifecycleEvents().at(-1)).toEqual({ type: "turn_canceled", turnId });
+  });
+
+  test("Pi reports a turn that finishes during shutdown", async () => {
+    const { pi, session, events } = await createSession();
+    const { turnId } = await session.startTurn("finish working");
+    pi.latestSession().closeOutcome = "completed";
+
+    await session.close();
+
+    expect(events.turnLifecycleEvents().at(-1)).toEqual({ type: "turn_completed", turnId });
+  });
+
+  test("closing Pi before prompt acknowledgement preserves the unfinished turn", async () => {
+    const { pi, session, events } = await createSession();
+    pi.latestSession().holdNextPrompt();
+    await session.startTurn("keep working");
+    expect(pi.latestSession().prompts).toHaveLength(1);
+    const before = events.turnLifecycleEvents();
+
+    await session.close();
+
+    expect(events.turnLifecycleEvents()).toEqual(before);
+  });
+
+  test("a rejected prompt still fails an open Pi session", async () => {
+    const { pi, session, events } = await createSession();
+    pi.latestSession().holdNextPrompt();
+    await session.startTurn("keep working");
+
+    await pi.latestSession().failHeldPrompt(new Error("Prompt rejected"));
+
+    await expect(events.nextTurnFailure()).resolves.toMatchObject({ error: "Prompt rejected" });
+    await session.close();
+  });
+
   test("fails the active turn when the Pi process exits mid-turn", async () => {
     const { pi, session, events } = await createSession();
 
@@ -4284,7 +4346,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
           },
           localSecret: {
             type: "stdio",
@@ -4328,7 +4390,7 @@ describe("PiRpcAgentClient", () => {
           directTools: ["brave_llm_context"],
         },
         paseo: {
-          url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+          url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
           auth: false,
           oauth: false,
         },
@@ -4357,7 +4419,7 @@ describe("PiRpcAgentClient", () => {
       client.createSession(
         createConfig({
           mcpServers: {
-            paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+            paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
           },
         }),
         { env: { PI_CODING_AGENT_DIR: agentDir } },
@@ -4379,7 +4441,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer token" },
           },
           local: { type: "stdio", command: "node", args: ["server.js"], env: { KEY: "`${x}`" } },
@@ -4393,7 +4455,7 @@ describe("PiRpcAgentClient", () => {
     const extensionPath = actualLaunch.extensionPaths[0]!;
     expect(await readRegisteredMcpServers(extensionPath)).toEqual({
       paseo: {
-        url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+        url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
         headers: { Authorization: "Bearer token" },
         // Pi keeps MCP tools out of the model's tool list by default, but the voice prompt tells
         // the agent to call `speak` directly.
@@ -4416,7 +4478,10 @@ describe("PiRpcAgentClient", () => {
     pi.queueCommands([{ name: "mcp", source: "extension", sourceInfo: { path: "builtin:mcp" } }]);
     const session = await client.resumeSession(persistence, {
       mcpServers: {
-        paseo: { type: "http", url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2" },
+        paseo: {
+          type: "http",
+          url: "http://127.0.0.1:7777/_internal/mcp/agents?callerAgentId=agent-2",
+        },
       },
     });
     onTestFinished(() => session.close());
@@ -4427,7 +4492,7 @@ describe("PiRpcAgentClient", () => {
     expect(actualLaunch.argv).not.toContain("--mcp-config");
     expect(await readRegisteredMcpServers(actualLaunch.extensionPaths[0]!)).toEqual({
       paseo: {
-        url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2",
+        url: "http://127.0.0.1:7777/_internal/mcp/agents?callerAgentId=agent-2",
         toolExposure: { speak: "direct" },
       },
     });
@@ -4443,7 +4508,7 @@ describe("PiRpcAgentClient", () => {
     ]);
     const session = await createClient(pi).createSession(
       createConfig({
-        mcpServers: { paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" } },
+        mcpServers: { paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" } },
       }),
       { env: { PI_CODING_AGENT_DIR: agentDir } },
     );
@@ -4477,7 +4542,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
           },
         },
       }),
@@ -4506,7 +4571,7 @@ describe("PiRpcAgentClient history resume", () => {
     sourceInfo: { path: "builtin:mcp" },
   } as const;
   const PASEO_MCP_SERVERS = {
-    paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+    paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
   } as const;
 
   interface ArchivedPiSession {

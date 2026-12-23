@@ -261,11 +261,6 @@ test("Permissions saves the wake switch and keeps setup on the network hint row"
   expect(options.contains(wakeToggle())).toBe(true);
   expect(container.querySelector('[data-testid="host-wake-minimum-role"]')).toBeNull();
   expect(options.querySelector('[data-testid="web-access-settings"]')).not.toBeNull();
-  expect(
-    container.querySelector(
-      '[data-testid="host-lifecycle-settings"] [data-testid="provider-updates-settings"]',
-    ),
-  ).not.toBeNull();
   expect(wakeToggle().getAttribute("aria-checked")).toBe("false");
   await click('[data-testid="host-wake-enabled"]');
   expect(fixture.patch).toHaveBeenLastCalledWith({

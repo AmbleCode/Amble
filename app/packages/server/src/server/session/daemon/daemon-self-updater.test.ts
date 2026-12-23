@@ -61,6 +61,7 @@ function createRuntime(input: {
   currentServerPackageRoot?: string | null;
   installResult?: CommandResult;
   calls?: RuntimeCall[];
+  desktop?: DaemonSelfUpdateRuntime["desktop"];
 }): DaemonSelfUpdateRuntime {
   const calls = input.calls ?? [];
   return {
@@ -86,6 +87,7 @@ function createRuntime(input: {
         return input.currentServerPackageRoot ?? npmServerPackageRoot;
       },
     },
+    desktop: input.desktop ?? (() => null),
   };
 }
 
@@ -161,6 +163,32 @@ describe("DaemonSelfUpdater", () => {
       newVersion: null,
     });
     expect(phases).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+
+  test("hands a Desktop-managed update to Amble Desktop and leaves the restart to it", async () => {
+    const calls: RuntimeCall[] = [];
+    const runtime = createRuntime({
+      calls,
+      inspections: [],
+      desktop: () => ({
+        async update(onProgress) {
+          onProgress("starting");
+          onProgress("installing");
+          return { success: true, error: null, newVersion: "2.0.0", restarting: true };
+        },
+      }),
+    });
+
+    const { result, phases } = await runUpdate({ runtime, desktopManaged: true });
+
+    expect(result).toEqual({
+      success: true,
+      error: null,
+      newVersion: "2.0.0",
+      restartHandledByDesktop: true,
+    });
+    expect(phases).toEqual(["starting", "installing"]);
     expect(calls).toEqual([]);
   });
 
