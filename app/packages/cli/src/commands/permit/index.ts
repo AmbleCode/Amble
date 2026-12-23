@@ -4,6 +4,7 @@ import { runLsCommand } from "./ls.js";
 import { runAllowCommand } from "./allow.js";
 import { runDenyCommand } from "./deny.js";
 import { runPreapprovedCommand } from "./preapproved.js";
+import { permitRules } from "./rules.js";
 import { withOutput } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 
@@ -42,6 +43,38 @@ export function createPermitCommand(): Command {
       .argument("<agent>", "Agent ID")
       .argument("[action]", "on, off or status (default status)"),
   ).action(withOutput(runPreapprovedCommand));
+  const rules = permit.command("rules").description("Per-tool approval rules (allow, ask, deny)");
+  addJsonAndDaemonHostOptions(
+    rules
+      .command("ls", { isDefault: true })
+      .description("List the rules and prompts that can be saved"),
+  ).action(withOutput(permitRules.list));
+  addJsonAndDaemonHostOptions(
+    rules
+      .command("set")
+      .description("Add or change a rule, e.g. permit rules set 'send_email(to=*@x.example)' deny")
+      .argument("<rule>", "Tool name or glob, optionally tool(argument=glob)")
+      .argument("<verb>", "allow, ask or deny"),
+  ).action(withOutput(permitRules.set));
+  addJsonAndDaemonHostOptions(
+    rules.command("rm").description("Remove a rule").argument("<rule>", "The rule as written"),
+  ).action(withOutput(permitRules.remove));
+
+  addJsonAndDaemonHostOptions(
+    permit
+      .command("test")
+      .description("Preview what the rules would do for one call. Runs and saves nothing")
+      .argument("<tool>", "Tool name as the agent calls it")
+      .option("--args <json>", "The call's arguments as a JSON object"),
+  ).action(withOutput(permitRules.test));
+
+  addJsonAndDaemonHostOptions(
+    permit
+      .command("save-rule")
+      .description("Save an allow rule from a prompt that already ended, for next time")
+      .argument("<agent>", "Agent ID")
+      .argument("<req_id>", "The ended permission request ID"),
+  ).action(withOutput(permitRules.saveExpired));
 
   return permit;
 }

@@ -154,6 +154,11 @@ import {
   type PreapprovedChats,
 } from "../../features/safety/preapproved-chats/index.js";
 import type { PreapprovedReport } from "@getpaseo/protocol/preapproved-chats";
+import {
+  applyToolApprovalRules,
+  clampToolRuleResponse,
+  recordExpiredPrompt,
+} from "../../features/safety/tool-approval-rules/index.js";
 import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
@@ -9384,7 +9389,9 @@ export class AgentManager {
 
     try {
       const pendingRequest = agent.pendingPermissions.get(requestId);
-      const floored = pendingRequest ? clampResponse(pendingRequest, response) : response;
+      const floored = pendingRequest
+        ? clampToolRuleResponse(pendingRequest, clampResponse(pendingRequest, response))
+        : response;
       const result = await agent.session.respondToPermission(requestId, floored);
       agent.pendingPermissions.delete(requestId);
 
@@ -12527,6 +12534,7 @@ export class AgentManager {
       ))
     ) {
       const denyResponse = buildUnattendedHubPermissionDenyResponse();
+      recordExpiredPrompt(agent.id, event.request);
       try {
         await this.respondToPermission(agent.id, event.request.id, denyResponse);
         flags.shouldDispatchEvent = false;
@@ -12583,6 +12591,12 @@ export class AgentManager {
     }
 
     if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
+
+    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
@@ -12699,6 +12713,39 @@ export class AgentManager {
     return true;
   }
 
+  /**
+   * The owner's per-tool rules (ADR-0452). A deny rule or an unreadable rules file answers deny, an
+   * allow rule answers allow (never in a shared chat or a Cloud Bot run, and never for a command
+   * the dangerous-command floor flagged), and an ask rule annotates the request in place so the
+   * person sees it and cannot remember the answer. Returns true when the request was answered.
+   */
+  private async answerFromToolApprovalRules(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    const decision = applyToolApprovalRules(request, {
+      home: resolveAmbleHome(),
+      mayAutoAllow: !this.workspaceShare?.isShared(agent.id) && !this.cloudBotPermissionPolicy,
+    });
+    if (decision.kind !== "respond") return false;
+    try {
+      await this.respondToPermission(agent.id, request.id, decision.response);
+      this.logger.info(
+        { agentId: agent.id, requestId: request.id, name: request.name, verdict: decision.verdict },
+        "Answered a permission request from the owner's approval rules",
+      );
+      return true;
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId: agent.id, requestId: request.id, verdict: decision.verdict },
+        "Failed to answer a permission request from the owner's approval rules",
+      );
+      // The request is shown instead: the person can still answer it, and a deny that could not be
+      // delivered is not turned into an allow by anything here.
+      return this.agents.get(agent.id) !== agent;
+    }
+  }
+
   private showPendingPermission(agent: ActiveManagedAgent, request: AgentPermissionRequest): void {
     const hadPendingPermissions = agent.pendingPermissions.size > 0;
     // Tells the Owner's apps not to let an agent on another computer answer this one.
@@ -12734,6 +12781,7 @@ export class AgentManager {
       return;
     }
     const message = `Cloud run refused a native permission request: ${request.name}. The run did not wait for an answer.`;
+    recordExpiredPrompt(agent.id, request);
     try {
       await this.respondToPermission(agent.id, request.id, {
         behavior: "deny",
@@ -12779,9 +12827,11 @@ export class AgentManager {
     options: { fromHistory?: boolean } | undefined,
     message: string,
   ): void {
-    for (const [requestId] of agent.pendingPermissions) {
+    for (const [requestId, request] of agent.pendingPermissions) {
       agent.pendingPermissions.delete(requestId);
       if (!options?.fromHistory) {
+        // The prompt ended unanswered; its card may stay on screen long enough to save a rule.
+        recordExpiredPrompt(agent.id, request);
         this.dispatchStream(agent.id, {
           type: "permission_resolved",
           provider,

@@ -9,6 +9,7 @@ import type {
 import { createConnectedBuildClient } from "../../connected-build.js";
 import type { DangerousCommandMode } from "@getpaseo/protocol/dangerous-commands";
 import type { PreapprovedOperation } from "@getpaseo/protocol/preapproved-chats";
+import type { ToolApprovalRulesOperation } from "@getpaseo/protocol/tool-approval-rules";
 import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
 import { createNativeArtifactExportClient } from "../../native-artifact-export.js";
 import { createNativeBuildReadinessClient } from "../../native-build-readiness.js";
@@ -919,6 +920,17 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     run: (operation: PreapprovedOperation) =>
       this.sendNamespacedCorrelatedSessionRequest<"approval.preapproved.response">({
         message: { type: "approval.preapproved.request", operation },
+      }),
+  };
+
+  /**
+   * The owner's per-tool approval rules (ADR-0452): list, add, remove, dry-run a call, or save a
+   * rule from a prompt that already ended. The host reads and writes its own rules file.
+   */
+  readonly approvalRules = {
+    run: (operation: ToolApprovalRulesOperation) =>
+      this.sendNamespacedCorrelatedSessionRequest<"approval.rules.response">({
+        message: { type: "approval.rules.request", operation },
       }),
   };
 

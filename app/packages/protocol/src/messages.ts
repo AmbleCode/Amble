@@ -1121,6 +1121,10 @@ import {
   PreapprovedChatResponseSchema,
 } from "./preapproved-chats.js";
 import {
+  ToolApprovalRulesRequestSchema,
+  ToolApprovalRulesResponseSchema,
+} from "./tool-approval-rules.js";
+import {
   SandboxToolsGetRequestSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetRequestSchema,
@@ -6247,6 +6251,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
   PreapprovedChatRequestSchema,
+  ToolApprovalRulesRequestSchema,
   SandboxToolsGetRequestSchema,
   SandboxToolsSetRequestSchema,
   AgentProtectionsGetRequestSchema,
@@ -12229,6 +12234,7 @@ type SessionOutboundMessageOptions = [
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
   typeof PreapprovedChatResponseSchema,
+  typeof ToolApprovalRulesResponseSchema,
   typeof SandboxToolsGetResponseSchema,
   typeof SandboxToolsSetResponseSchema,
   typeof AgentProtectionsGetResponseSchema,
@@ -12927,6 +12933,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
   PreapprovedChatResponseSchema,
+  ToolApprovalRulesResponseSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetResponseSchema,
   AgentProtectionsGetResponseSchema,
