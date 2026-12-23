@@ -6,7 +6,7 @@ import XCTest
 
 final class DeflateRawCodecTests: XCTestCase {
   func testRoundTripsUtf8AndMultiChunkPayloads() throws {
-    let text = String(repeating: "Paseo cross-runtime deflate-raw vector 🌍 ", count: 50)
+    let text = String(repeating: "Amble cross-runtime deflate-raw vector 🌍 ", count: 50)
     let raw = Data(text.utf8)
     let compressed = try DeflateRawCodec.deflate(raw)
     XCTAssertLessThan(compressed.count, raw.count / 4)
@@ -29,7 +29,7 @@ final class DeflateRawCodecTests: XCTestCase {
 
   func testDecodesNodeZlibDeflateRawVector() throws {
     let expected = Data(
-      String(repeating: "Paseo cross-runtime deflate-raw vector 🌍 ", count: 50).utf8
+      String(repeating: "Amble cross-runtime deflate-raw vector 🌍 ", count: 50).utf8
     )
     let nodeCompressed = try XCTUnwrap(
       Data(

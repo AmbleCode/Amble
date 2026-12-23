@@ -504,7 +504,7 @@ export default function contribute(client: PluginClientContext) {
 
 ### Add a chat footer item
 
-`addChatFooterItem` mounts a component at the bottom of each interactive scrolling chat on the plugin's host, before Paseo's turn status row and permission cards. It hands your component a raw bounded canvas at the chat column width with no imposed horizontal padding or card chrome. Return `null` when there is nothing to show.
+`addChatFooterItem` mounts a component at the bottom of each interactive scrolling chat on the plugin's host, before Amble's turn status row and permission cards. It hands your component a raw bounded canvas at the chat column width with no imposed horizontal padding or card chrome. Return `null` when there is nothing to show.
 
 ```tsx
 // index.client.tsx
@@ -711,7 +711,7 @@ export default function contribute(server: PluginServerContext) {
 - In `agent.open.before`, do not await a write to the agent that is opening, such as `setMetadata`. The write waits for the open, so the hook times out. Start the write without `await`.
 - Put configuration that must be saved with the agent in `agent.create.before`. Changes from `agent.open.before` apply to one launch only.
 - `tools` and `mcpServers` start empty for each plugin. Define tools with `defineAgentTool`; `execute` receives `{ agent, paseo, notifications, signal }`.
-- `request.capabilities` on `agent.open.before` is read-only (`{ tools, disabledTools, appendSystemPrompt, mcpServers }`) and reflects whether Paseo will deliver attached tools, which tool names are blocked by policy, and whether the provider applies `appendSystemPrompt` or accepts `mcpServers`. Omitting `capabilities` on return preserves it.
+- `request.capabilities` on `agent.open.before` is read-only (`{ tools, disabledTools, appendSystemPrompt, mcpServers }`) and reflects whether Amble will deliver attached tools, which tool names are blocked by policy, and whether the provider applies `appendSystemPrompt` or accepts `mcpServers`. Omitting `capabilities` on return preserves it.
 - When a plugin with an `agent.open.before` hook starts, stops, or reloads, each open agent reopens before its next prompt. A running turn is not interrupted.
 
 ## Hosts and trust
