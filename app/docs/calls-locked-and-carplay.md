@@ -54,7 +54,8 @@ first` opens on Chats first;
     offers an approval or destructive action. Picking a chat opens it on the phone and starts the
     ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
     and CallKit call when one is active; an audio interruption shows Error and returns to the
-    live voice state when audio comes back with `shouldResume`. The phone's Siri “Call a Bot”
+    live voice state when audio comes back with `shouldResume`; one that ends without it stops the
+    call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
     intent still starts the same call path and the car follows it. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
 
