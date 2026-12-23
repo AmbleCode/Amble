@@ -56,6 +56,7 @@ import {
 } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
+import { handlePreapprovedChatRequest } from "../features/safety/preapproved-chats/index.js";
 import { SharedQueueSession, sharedQueuePromptTarget } from "./session/shared-queue-session.js";
 import { ScreenAskSession } from "../features/screen-ask/index.js";
 import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
@@ -8471,6 +8472,7 @@ export class Session {
           msg.labels,
           msg.requestId,
           msg.goalModeChange,
+          msg.goalEdit,
         );
       case "project.rename.request":
         return this.handleProjectRenameRequest(msg.projectId, msg.customName, msg.requestId);
@@ -8639,6 +8641,12 @@ export class Session {
     source?: object,
   ): Promise<void> | undefined {
     switch (msg.type) {
+      case "approval.preapproved.request":
+        return handlePreapprovedChatRequest(msg, {
+          report: (agentId) => this.agentManager.preapprovedReport(agentId),
+          set: (agentId, enabled) => this.agentManager.setPreapprovedOnly(agentId, enabled),
+          emit: (message) => this.emit(message),
+        });
       case "set_agent_mode_request":
         return this.agentConfigSession.handleSetAgentModeRequest(msg);
       case "set_agent_model_request":
@@ -9725,6 +9733,7 @@ export class Session {
     labels: Record<string, string> | undefined,
     requestId: string,
     goalModeChange?: import("@getpaseo/protocol/agent-goal").AgentGoalModeChange,
+    goalEdit?: import("@getpaseo/protocol/agent-goal").AgentGoalEdit,
   ): Promise<void> {
     const requestSignal = this.delivery.requestSignal;
     this.sessionLogger.info(
@@ -9745,16 +9754,18 @@ export class Session {
           name,
           labels,
           goalModeChange,
-          assertCanChangeGoalMode: goalModeChange
-            ? async () => {
-                if (
-                  !this.authorization.allowsPermission("workspace.write") ||
-                  requestSignal.aborted ||
-                  this.isCleanedUp
-                )
-                  throw new Error("AGENT_GOAL_UNAVAILABLE");
-              }
-            : undefined,
+          goalEdit,
+          assertCanChangeGoalMode:
+            goalModeChange || goalEdit
+              ? async () => {
+                  if (
+                    !this.authorization.allowsPermission("workspace.write") ||
+                    requestSignal.aborted ||
+                    this.isCleanedUp
+                  )
+                    throw new Error("AGENT_GOAL_UNAVAILABLE");
+                }
+              : undefined,
         },
       );
 
@@ -9776,16 +9787,21 @@ export class Session {
         payload: { requestId, agentId, accepted: true, error: null },
       });
     } catch (error) {
-      if (goalModeChange) {
+      if (goalModeChange || goalEdit) {
         const message = error instanceof Error ? error.message : "";
         const code = [
           "AGENT_GOAL_CHANGED",
           "AGENT_GOAL_UNAVAILABLE",
           "AGENT_GOAL_MODE_UNSUPPORTED",
           "AGENT_GOAL_MODE_BUSY",
+          "AGENT_GOAL_EDIT_UNSUPPORTED",
+          "AGENT_GOAL_INVALID_OBJECTIVE",
+          "AGENT_GOAL_ALREADY_COMPLETE",
         ].includes(message)
           ? message
-          : "AGENT_GOAL_MODE_FAILED";
+          : goalEdit
+            ? "AGENT_GOAL_EDIT_FAILED"
+            : "AGENT_GOAL_MODE_FAILED";
         this.emit({
           type: "update_agent_response",
           payload: { requestId, agentId, accepted: false, error: code },

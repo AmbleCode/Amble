@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
+import { toolApprovalRulesResources } from "@/i18n/resources/tool-approval-rules";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -29,6 +30,7 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
@@ -69,6 +71,7 @@ export const koDelta = {
   botCostHistory: botCostHistoryResources["ko"],
   browserPush: browserPushResources["ko"],
   agentLimit: agentLimitResources.ko,
+  connectorOutcome: connectorOutcomeResources.ko,
   queueReceipt: queueReceiptResources.ko,
   simulators: simulatorsResources.ko,
   worktreeDirectory: worktreeDirectoryResources.ko,
@@ -97,6 +100,7 @@ export const koDelta = {
   sharedChat: sharedChatResources["ko"],
   dangerousCommands: dangerousCommandsResources["ko"],
   sandboxTools: sandboxToolsResources["ko"],
+  toolApprovalRules: toolApprovalRulesResources["ko"],
   agentProtections: agentProtectionsResources["ko"],
   agentMemory: agentMemoryResources["ko"],
   credentialPool: credentialPoolResources["ko"],

@@ -276,7 +276,7 @@ import type {
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 // Kept out of the static graph: the CLI's thin commands and the lean host client must start
 // without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
@@ -4686,16 +4686,22 @@ export class DaemonClientCore extends AmbleClientHost {
       name?: string;
       labels?: Record<string, string>;
       goalModeChange?: AgentGoalModeChange;
+      goalEdit?: AgentGoalEdit;
     },
   ): Promise<void> {
-    if (updates.goalModeChange && (updates.name !== undefined || updates.labels !== undefined))
+    if (
+      (updates.goalModeChange || updates.goalEdit) &&
+      (updates.name !== undefined || updates.labels !== undefined)
+    )
       throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
+    if (updates.goalModeChange && updates.goalEdit) throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "update_agent_request",
       agentId,
       ...(updates.name !== undefined ? { name: updates.name } : {}),
       ...(updates.goalModeChange ? { goalModeChange: updates.goalModeChange } : {}),
+      ...(updates.goalEdit ? { goalEdit: updates.goalEdit } : {}),
       ...(updates.labels && Object.keys(updates.labels).length > 0
         ? { labels: updates.labels }
         : {}),

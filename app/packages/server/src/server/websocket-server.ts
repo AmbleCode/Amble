@@ -4282,6 +4282,8 @@ export class VoiceAssistantWebSocketServer {
         dangerousCommandPolicy: true,
         // COMPAT(sandboxTools): the owner can read and change sandboxed agent tools from Settings.
         sandboxTools: true,
+        // COMPAT(toolApprovalRules): the owner can list, add and remove per-tool approval rules.
+        toolApprovalRules: true,
         // COMPAT(agentProtections): the owner can read and switch what agents may do.
         agentProtections: true,
         // COMPAT(containerInventory): the host can list the machine's running Docker/Podman containers.

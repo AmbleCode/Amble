@@ -63,6 +63,7 @@ import {
 import { HostOptionsCard } from "./host-options-card";
 import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
 import { HostPermissionOptionsCard } from "./host-permission-options";
+import { ToolApprovalRulesSettingsSection } from "@/features/safety/tool-approval-rules";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
@@ -548,6 +549,8 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostOptionsCard serverId={serverId} />
 
       <HostPermissionOptionsCard serverId={serverId} />
+
+      <ToolApprovalRulesSettingsSection serverId={serverId} />
 
       <AgentProtectionsSettingsSection serverId={serverId} />
 

@@ -1122,6 +1122,10 @@ import {
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
 import {
+  PreapprovedChatRequestSchema,
+  PreapprovedChatResponseSchema,
+} from "./preapproved-chats.js";
+import {
   ToolApprovalRulesRequestSchema,
   ToolApprovalRulesResponseSchema,
 } from "./tool-approval-rules.js";
@@ -1151,7 +1155,7 @@ import {
   FileGitStatusUpdateSchema,
   FileGitStatusEndedSchema,
 } from "./file-git-status.js";
-import { AgentGoalModeChangeSchema } from "./agent-goal.js";
+import { AgentGoalEditSchema, AgentGoalModeChangeSchema } from "./agent-goal.js";
 import { ManagerRequestSchema, ManagerResponseSchema, ManagerSupportSchema } from "./manager.js";
 import {
   ManagerPeerManagementRequestSchema,
@@ -2616,6 +2620,7 @@ export const UpdateAgentRequestMessageSchema = z.object({
   name: z.string().optional(),
   labels: z.record(z.string(), z.string()).optional(),
   goalModeChange: AgentGoalModeChangeSchema.optional(),
+  goalEdit: AgentGoalEditSchema.optional(),
   requestId: z.string(),
 });
 
@@ -6370,6 +6375,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  PreapprovedChatRequestSchema,
   ToolApprovalRulesRequestSchema,
   SandboxToolsGetRequestSchema,
   SandboxToolsSetRequestSchema,
@@ -7365,6 +7371,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(sandboxTools): added 2026-12-15; remove the gate after 2027-06-15. Older hosts
         // have no read/write RPC, so clients show no sandbox section there.
         sandboxTools: z.boolean().optional(),
+        // COMPAT(toolApprovalRules): added 2026-12-22; remove the gate after 2027-06-22. Older
+        // hosts have no approval.rules RPC, so clients show no rules editor there.
+        toolApprovalRules: z.boolean().optional(),
         // COMPAT(agentProtections): added 2026-12-07; remove the gate after 2027-06-07. Older
         // hosts have no read/write RPC, so clients show no switches there.
         agentProtections: z.boolean().optional(),
@@ -12485,6 +12494,7 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof PreapprovedChatResponseSchema,
   typeof ToolApprovalRulesResponseSchema,
   typeof SandboxToolsGetResponseSchema,
   typeof SandboxToolsSetResponseSchema,
@@ -13190,6 +13200,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  PreapprovedChatResponseSchema,
   ToolApprovalRulesResponseSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetResponseSchema,

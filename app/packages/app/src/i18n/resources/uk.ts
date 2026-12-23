@@ -33,6 +33,7 @@ import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
+import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
 import { worktreeRetentionResources } from "./worktree-retention";
@@ -109,6 +110,7 @@ import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
 import { sandboxToolsResources } from "./sandbox-tools";
+import { toolApprovalRulesResources } from "./tool-approval-rules";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -187,6 +189,7 @@ const ukBase = {
   botCostHistory: botCostHistoryResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  connectorOutcome: connectorOutcomeResources.uk,
   queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
   worktreeRetention: worktreeRetentionResources.uk,
@@ -277,6 +280,7 @@ const ukBase = {
   sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   sandboxTools: sandboxToolsResources["uk"],
+  toolApprovalRules: toolApprovalRulesResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
