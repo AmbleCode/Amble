@@ -46,7 +46,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   test.setTimeout(120_000);
   await withWorkspace({ prefix: "Harbor-kitchen-" });
   await withWorkspace({ prefix: "A-very-long-project-name-that-should-truncate-gracefully-" });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 900 });
   await gotoAppShell(page);
   await expect(visible(page, "sidebar-library")).toHaveAttribute("aria-current", "page");
   await expect(visible(page, "sidebar-search")).toBeVisible();

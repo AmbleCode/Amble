@@ -486,19 +486,22 @@ interface AppContainerProps {
 
 const WINDOW_SIDEBAR_TOGGLE_HORIZONTAL_PADDING = 12;
 
-/** The Quick Access Bar on the far left of wide layouts. */
+/** The Quick Access Bar on the far left of wide layouts, until the sidebar lists its destinations. */
 function QuickAccessRegion({
   compact,
   chromeEnabled,
   focusMode,
   sidebarDocked,
+  merged,
 }: {
   compact: boolean;
   chromeEnabled: boolean;
   focusMode: boolean;
   sidebarDocked: boolean;
+  /** The docked sidebar lists the bar's destinations itself. */
+  merged: boolean;
 }) {
-  if (compact || !chromeEnabled || focusMode) return null;
+  if (compact || !chromeEnabled || focusMode || merged) return null;
   return (
     <WindowChromeRegion corners="top-left">
       <AppearanceStyleBoundary>
@@ -638,6 +641,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         chromeEnabled={chromeEnabled}
         focusMode={isWorkspaceFocusModeEnabled}
         sidebarDocked={desktopSidebarVisible}
+        merged={layout.leading.mergesQuickAccess}
       />
       <RegionSlot geometry={layout.leading} testID="leading-region-slot">
         <WindowChromeRegion corners={sidebarCorners}>{themedSidebarChrome}</WindowChromeRegion>
