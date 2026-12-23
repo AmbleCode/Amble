@@ -107,6 +107,14 @@ export function createRestartRecovery(deps: Dependencies) {
 // Amble restart-recovery contracts, authorization and composition.
 export { describeCutOffStep, withCutOffStep } from "./cut-off.js";
 export {
+  createEffectFencePreToolUseHook,
+  currentEffectFences,
+  EffectFenceStore,
+  reconcileUncertain,
+  setEffectFences,
+  withFenceNote,
+} from "./effect-fence.js";
+export {
   RestartRecoverySchema,
   storedRestartRecovery,
   RESTART_RECOVERY_FAILED,

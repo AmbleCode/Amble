@@ -374,7 +374,11 @@ import {
   ScreenAskTargetsRequestSchema,
   ScreenAskTargetsResponseSchema,
 } from "./screen-ask.js";
-import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
+import {
+  ProviderAuthChangedMessageSchema,
+  ProviderPoolRequestSchema,
+  ProviderPoolResponseSchema,
+} from "./credential-pool.js";
 import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
 import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
@@ -5583,6 +5587,8 @@ export const SessionEventSubscriptionSchema = z.enum([
   "agent.background_work.update",
   "terminal_attention_required",
   "plugin.notification",
+  // Computer managers only: a signed-in account stopped working or works again.
+  "provider.auth.changed",
   "status.server_info",
   "status.daemon_config_changed",
   "status.plugin_catalog_changed",
@@ -11847,6 +11853,7 @@ type SessionOutboundMessageOptions = [
   typeof ScreenAskResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
+  typeof ProviderAuthChangedMessageSchema,
   typeof BotPagesSessionResponseSchema,
   typeof BotsSessionResponseSchema,
   typeof BotPetsSessionResponseSchema,
@@ -12544,6 +12551,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ScreenAskResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
+  ProviderAuthChangedMessageSchema,
   BotPagesSessionResponseSchema,
   BotsSessionResponseSchema,
   BotPetsSessionResponseSchema,
