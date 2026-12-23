@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useOperatorFeatureDisabled } from "@/runtime/operator-features";
 import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,12 @@ const plusIcon = <ThemedPlus uniProps={iconProps} />;
 type PairStep = "ways" | "relay" | "password";
 
 export function PairDeviceHeaderAction({ serverId }: { serverId: string }) {
+  const disabled = useOperatorFeatureDisabled(serverId, "devices.pair");
+  if (disabled) return null;
+  return <PairDeviceHeaderActionEnabled serverId={serverId} />;
+}
+
+function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState<PairStep>("ways");
