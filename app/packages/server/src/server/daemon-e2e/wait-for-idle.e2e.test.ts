@@ -1,14 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
-import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { DaemonClient } from "../test-utils/index.js";
 import { getFullAccessConfig } from "./agent-configs.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "wait-for-idle-e2e-"));
+  return createTempDirSync("wait-for-idle-e2e-", { cleanup: "manual" });
 }
 
 /**
@@ -43,7 +41,7 @@ test("waitForFinish immediately after sendMessage", async () => {
   expect(state.status).toBe("idle");
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 45000);
 
 test("rapid fire messages then single wait", async () => {
@@ -76,7 +74,7 @@ test("rapid fire messages then single wait", async () => {
   expect(userMessages.length).toBe(3);
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 45000);
 
 test("two agents: waitForFinish filters by agent", async () => {
@@ -114,8 +112,8 @@ test("two agents: waitForFinish filters by agent", async () => {
 
   await ctx.client.deleteAgent(agent1.id);
   await ctx.client.deleteAgent(agent2.id);
-  rmSync(cwd1, { recursive: true, force: true });
-  rmSync(cwd2, { recursive: true, force: true });
+  removeTempDirSync(cwd1);
+  removeTempDirSync(cwd2);
 }, 60000);
 
 test("waitForFinish resolves first idle edge even if a new run starts immediately after", async () => {
@@ -169,7 +167,7 @@ test("waitForFinish resolves first idle edge even if a new run starts immediatel
     await secondRunDrain;
     await secondary.close();
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60000);
 
@@ -214,6 +212,6 @@ test("waitForFinish stays blocked when sendMessage transactionally replaces a ru
   } finally {
     await secondary.close();
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);

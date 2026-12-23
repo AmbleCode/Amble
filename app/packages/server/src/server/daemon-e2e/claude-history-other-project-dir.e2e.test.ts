@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Claude Code resumes a session by id from any working directory and keeps writing to the
 // transcript under the project folder it started in. The agent's cwd can name a different
@@ -38,7 +39,7 @@ describe("daemon E2E - Claude history stored under another project folder", () =
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
-    tempRoot = mkdtempSync(path.join(tmpdir(), "claude-history-other-project-"));
+    tempRoot = createTempDirSync("claude-history-other-project-", { cleanup: "manual" });
     paseoHomeRoot = path.join(tempRoot, "paseo-home");
     configDir = path.join(tempRoot, "claude-config");
     transcriptCwd = path.join(tempRoot, "where-claude-started");
@@ -80,7 +81,7 @@ describe("daemon E2E - Claude history stored under another project folder", () =
     await daemon?.close().catch(() => undefined);
     client = undefined;
     daemon = undefined;
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }, 60_000);
 
   async function startDaemon(): Promise<DaemonClient> {

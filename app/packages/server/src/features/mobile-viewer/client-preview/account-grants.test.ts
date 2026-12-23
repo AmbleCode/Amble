@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   closeTestSnapshots,
@@ -11,6 +8,7 @@ import {
 import { createSigningIdentity } from "@getpaseo/relay/e2ee";
 import { TIER_LIMITS } from "../../account-billing/entitlements/tier-limits.js";
 import { PreviewAccess } from "./access.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const TARGET = { workspaceId: "workspace-a", scriptName: "web" };
 const OTHER_TARGET = { workspaceId: "workspace-b", scriptName: "web" };
@@ -23,14 +21,14 @@ const homes: string[] = [];
 
 afterEach(async () => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 async function fixture(options?: {
   pairedDevices?: number;
   live?: (accountId: string, appId: string) => boolean;
 }) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-account-grants-"));
+  const home = await createTempDir("amble-account-grants-", { cleanup: "manual" });
   homes.push(home);
   const onRevoke = vi.fn();
   let live = options?.live ?? (() => true);
@@ -157,7 +155,7 @@ test("the same client key restoring another account retires the previous account
 });
 
 test("revoking the original grant retires the account grants derived from it", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-account-cascade-"));
+  const home = await createTempDir("amble-account-cascade-", { cleanup: "manual" });
   homes.push(home);
   const onRevoke = vi.fn();
   const state = { originalId: "" };

@@ -1,25 +1,15 @@
-import {
-  link,
-  mkdtemp,
-  mkdir,
-  readFile,
-  readdir,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import os from "node:os";
+import { link, mkdir, readFile, readdir, realpath, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createSetupImportService, type SetupImportRequest } from "./setup-import.js";
 import { resolveExplorerFilePath } from "../file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture(aliasRoot = false) {
-  const container = await mkdtemp(path.join(os.tmpdir(), "amble-reviewed-import-"));
+  const container = await createTempDir("amble-reviewed-import-", { cleanup: "manual" });
   roots.push(container);
   const rootPath = aliasRoot ? path.join(container, "approved-root") : container;
   const canonicalRoot = aliasRoot ? path.join(container, "actual-project") : container;
@@ -106,7 +96,7 @@ test.each(["outside-junction", "inside-junction", "hardlink"] as const)(
       const target =
         kind === "inside-junction"
           ? path.join(canonicalRoot, "redirect")
-          : await mkdtemp(path.join(os.tmpdir(), "amble-import-other-"));
+          : await createTempDir("amble-import-other-", { cleanup: "manual" });
       if (kind === "outside-junction") roots.push(target);
       await mkdir(target, { recursive: true });
       preserved = path.join(target, "owner.md");
@@ -134,9 +124,9 @@ test("approved root alias preserves changed destination bytes after stale review
 test("retargeting an approved root alias invalidates its reviewed destination before writes", async () => {
   const { rootPath, canonicalRoot, service, request } = await fixture(true);
   const preview = await service.preview(request);
-  const replacement = await mkdtemp(path.join(os.tmpdir(), "amble-import-retarget-"));
+  const replacement = await createTempDir("amble-import-retarget-", { cleanup: "manual" });
   roots.push(replacement);
-  await rm(rootPath, { recursive: true, force: true });
+  await removeTempDir(rootPath);
   await symlink(replacement, rootPath, process.platform === "win32" ? "junction" : "dir");
   expect(await realpath(rootPath)).toBe(await realpath(replacement));
   expect(await service.apply(request, preview.revision)).toMatchObject({
@@ -314,7 +304,7 @@ test("rejects case-folded duplicate files and package namespace escape", async (
 });
 test("rejects symlinked destination ancestors", async () => {
   const { rootPath, service, request } = await fixture();
-  const elsewhere = await mkdtemp(path.join(os.tmpdir(), "amble-import-other-"));
+  const elsewhere = await createTempDir("amble-import-other-", { cleanup: "manual" });
   roots.push(elsewhere);
   await symlink(
     elsewhere,

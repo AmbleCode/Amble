@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { createServer, type Socket } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { runGitCommand } from "./run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
@@ -13,14 +14,14 @@ function allowConnectionReset(error: NodeJS.ErrnoException): void {
 }
 
 function makeTempRepo(): string {
-  const repo = mkdtempSync(path.join(tmpdir(), "paseo-git-shell-"));
+  const repo = createTempDirSync("paseo-git-shell-", { cleanup: "manual" });
   tempDirs.push(repo);
   return repo;
 }
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(dir);
   }
 });
 

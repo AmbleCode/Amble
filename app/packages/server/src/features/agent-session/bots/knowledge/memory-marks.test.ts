@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
@@ -10,6 +9,7 @@ import {
   type BotsKnowledgeAccess,
   type BotsKnowledgePorts,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 function result<T extends BotKnowledgeResult["type"]>(
   value: BotKnowledgeResult,
@@ -181,7 +181,7 @@ describe("Bot memory pins and archive", () => {
   });
 
   it("keeps marks in its own file and never lets an unreadable one hide the memories", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-memory-marks-"));
+    const directory = await createTempDir("amble-memory-marks-", { cleanup: "manual" });
     try {
       const f = await fixture(new FileBotsMemoryMarksPersistence(directory));
       await f.save("a");
@@ -193,7 +193,7 @@ describe("Bot memory pins and archive", () => {
       await expect(f.marked()).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
       await expect(f.mark("a", 1, { pinned: false })).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 });

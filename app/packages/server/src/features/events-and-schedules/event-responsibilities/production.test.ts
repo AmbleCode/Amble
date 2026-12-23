@@ -1,11 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test("real Session and compiled SDK observe a registered local script failure without an agent", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "amble-event-production-"));
+  const directory = createTempDirSync("amble-event-production-", { cleanup: "manual" });
   writeFileSync(
     join(directory, "paseo.json"),
     JSON.stringify({ scripts: { failing: { type: "script", command: "exit 7" } } }),
@@ -81,6 +81,6 @@ test("real Session and compiled SDK observe a registered local script failure wi
     expect(ctx.daemon.daemon.agentManager.listAgents()).toHaveLength(0);
   } finally {
     await ctx.cleanup();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });

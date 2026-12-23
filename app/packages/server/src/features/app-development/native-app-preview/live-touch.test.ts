@@ -1,19 +1,19 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, test, vi } from "vitest";
 import { createLiveTouchRouter, legacyInputShadowed } from "./live-touch.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const UDID = "11111111-2222-3333-4444-555555555555";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 async function rig(flag: string) {
-  const cacheRoot = await mkdtemp(path.join(os.tmpdir(), "live-touch-"));
+  const cacheRoot = await createTempDir("live-touch-", { cleanup: "manual" });
   roots.push(cacheRoot);
   const run = vi.fn(async (_exe: string, args: readonly string[]) => {
     if (args[0] === "swiftc") {

@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import pino, { type Logger } from "pino";
@@ -34,6 +31,7 @@ import type {
   AgentTimelineItem,
   ProviderCatalog,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 /**
  * Contract for AgentManager pre-record stream coalescing.
@@ -265,7 +263,7 @@ function createHarness(options?: {
   timeline?: AgentTimeline;
   logger?: Logger;
 }): Harness {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stream-coalescing-"));
+  const workdir = createTempDirSync("agent-manager-stream-coalescing-", { cleanup: "manual" });
   const client = new TestAgentClient(options?.provider ?? "codex");
   const manager = new AgentManager({
     clients: { [client.provider]: client },
@@ -281,7 +279,7 @@ function createHarness(options?: {
     client,
     events,
     workdir,
-    cleanup: () => rmSync(workdir, { recursive: true, force: true }),
+    cleanup: () => removeTempDirSync(workdir),
   };
 }
 
@@ -463,7 +461,7 @@ describe("live notification turns", () => {
         },
         logger,
       });
-      const workdir = mkdtempSync(join(tmpdir(), "omp-live-turns-"));
+      const workdir = createTempDirSync("omp-live-turns-", { cleanup: "manual" });
       const events: AgentManagerEvent[] = [];
       manager.subscribe((event) => events.push(event), { replayState: false });
       const { id } = await manager.createAgent({ provider, cwd: workdir }, undefined, {
@@ -529,7 +527,7 @@ describe("live notification turns", () => {
         ).toEqual([wake, wake, wake]);
       } finally {
         await manager.closeAgent(id);
-        rmSync(workdir, { recursive: true, force: true });
+        removeTempDirSync(workdir);
       }
     },
   );
@@ -597,7 +595,7 @@ describe("live notification turns", () => {
       },
       logger,
     });
-    const workdir = mkdtempSync(join(tmpdir(), "omp-foreground-notice-"));
+    const workdir = createTempDirSync("omp-foreground-notice-", { cleanup: "manual" });
     const agent = await manager.createAgent({ provider: "omp", cwd: workdir }, undefined, {
       workspaceId: undefined,
     });
@@ -624,7 +622,7 @@ describe("live notification turns", () => {
       );
     } finally {
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   });
 
@@ -641,7 +639,7 @@ describe("live notification turns", () => {
       },
       logger,
     });
-    const workdir = mkdtempSync(join(tmpdir(), "pi-idle-notice-"));
+    const workdir = createTempDirSync("pi-idle-notice-", { cleanup: "manual" });
     const events: AgentManagerEvent[] = [];
     manager.subscribe((event) => events.push(event), { replayState: false });
     const { id } = await manager.createAgent({ provider: "pi", cwd: workdir }, undefined, {
@@ -666,7 +664,7 @@ describe("live notification turns", () => {
       expect(manager.getAgent(id)?.lifecycle).toBe("idle");
     } finally {
       await manager.closeAgent(id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   });
 });
@@ -1121,7 +1119,9 @@ describe("target coalesced behavior", () => {
         agentId: AGENT_IDS[0],
         workdir: harness.workdir,
       });
-      const secondWorkdir = mkdtempSync(join(tmpdir(), "agent-manager-stream-coalescing-"));
+      const secondWorkdir = createTempDirSync("agent-manager-stream-coalescing-", {
+        cleanup: "manual",
+      });
       const second = await createManagedSession(harness, {
         agentId: AGENT_IDS[1],
         workdir: secondWorkdir,
@@ -1153,7 +1153,7 @@ describe("target coalesced behavior", () => {
       expect(getProjectedTimelineItems(secondRows)).toEqual([
         { type: "assistant_message", text: "bb" },
       ]);
-      rmSync(secondWorkdir, { recursive: true, force: true });
+      removeTempDirSync(secondWorkdir);
     } finally {
       harness.cleanup();
     }
@@ -1469,7 +1469,9 @@ describe("target coalesced behavior", () => {
       await waitForSessionEventQueue(reuseHarness.manager);
       await reuseHarness.manager.closeAgent(first.agentId);
 
-      const nextWorkdir = mkdtempSync(join(tmpdir(), "agent-manager-stream-coalescing-"));
+      const nextWorkdir = createTempDirSync("agent-manager-stream-coalescing-", {
+        cleanup: "manual",
+      });
       const second = await createManagedSession(reuseHarness, {
         agentId: AGENT_IDS[0],
         workdir: nextWorkdir,
@@ -1492,7 +1494,7 @@ describe("target coalesced behavior", () => {
         { type: "assistant_message", text: "old" },
         { type: "assistant_message", text: "new" },
       ]);
-      rmSync(nextWorkdir, { recursive: true, force: true });
+      removeTempDirSync(nextWorkdir);
     } finally {
       reuseHarness.cleanup();
     }

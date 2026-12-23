@@ -1,18 +1,16 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { PasswordManagers } from "./source.js";
 import { PasswordManagerService, type Exec } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const yes = async () => true;
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-pm-"));
+  const home = createTempDirSync("amble-pm-", { cleanup: "manual" });
   homes.push(home);
   const exec: Exec = async (file, args) => {
     if (args[0] === "--version") return { stdout: "1.0.0\n", exitCode: 0 };

@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, expect, onTestFinished, test } from "vitest";
 
@@ -18,6 +16,7 @@ import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { getCheckoutShortstat } from "../utils/checkout-git.js";
 import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { readLocalCredential } from "./local-credential.js";
+import { createTempDirSync, removeTempDir, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // The reshaped workspace.create.request forwards its worktree `source`
 // (action/refName/branchName/githubPrNumber/worktreeSlug) into createWorktreeCore.
@@ -31,7 +30,9 @@ let templateRepoDir: string | null = null;
 
 function getTemplateGitRepoWithBranch(): string {
   if (templateRepoDir) return templateRepoDir;
-  templateRepoRoot = mkdtempSync(path.join(tmpdir(), "workspace-create-worktree-source-template-"));
+  templateRepoRoot = createTempDirSync("workspace-create-worktree-source-template-", {
+    cleanup: "manual",
+  });
   templateRepoDir = path.join(templateRepoRoot, "repo");
   execFileSync("git", ["init", "-b", "main", templateRepoDir], { stdio: "pipe" });
   execFileSync("git", ["config", "core.autocrlf", "false"], {
@@ -68,14 +69,14 @@ function getTemplateGitRepoWithBranch(): string {
 
 afterAll(() => {
   if (templateRepoRoot) {
-    rmSync(templateRepoRoot, { recursive: true, force: true });
+    removeTempDirSync(templateRepoRoot);
     templateRepoRoot = null;
     templateRepoDir = null;
   }
 });
 
 function createGitRepoWithBranch(): { repoDir: string; tempRoot: string } {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-create-worktree-source-"));
+  const tempRoot = createTempDirSync("workspace-create-worktree-source-", { cleanup: "manual" });
   const repoDir = path.join(tempRoot, "repo");
   cpSync(getTemplateGitRepoWithBranch(), repoDir, { recursive: true });
   return { repoDir, tempRoot };
@@ -109,7 +110,7 @@ test("workspace.create worktree source forwards action=checkout + refName into t
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -146,7 +147,7 @@ test("checkout.worktrees.list returns git worktrees Paseo did not create", async
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -268,7 +269,7 @@ if (process.argv[2] === "serve") {
       }
       await client.close().catch(() => undefined);
       await daemon.close();
-      await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(tempRoot);
     }
   },
   180000,
@@ -284,7 +285,7 @@ test("existing branch changes remain visible after archive and restore", async (
   onTestFinished(async () => {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   });
   runGit(repoDir, "switch", "feature/existing-branch");
   commitFile(repoDir, "feature.txt", "feature change\n");
@@ -362,7 +363,7 @@ test("workspace.create keeps a branch-off name separate from its worktree slug",
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -396,7 +397,7 @@ test("workspace.create accepts a Git-valid branch-off name outside Paseo slug sy
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -438,7 +439,7 @@ test("workspace.create always creates a new worktree when the slug is already oc
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -483,7 +484,7 @@ test("workspace.create suffixes past an occupied detached worktree", async () =>
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -525,7 +526,7 @@ test("workspace.create suffixes an occupied checkout branch", async () => {
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -568,7 +569,7 @@ async function createRestorableWorkspace(baseRef: string) {
   onTestFinished(async () => {
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   });
   createDivergentBases(repoDir, tempRoot);
   await client.connect();
@@ -1003,7 +1004,7 @@ const timer = setInterval(() => {
     await mcp.close();
     for (const client of clients) await client.close();
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);
 
@@ -1030,7 +1031,7 @@ test("agent creation rejects legacy worktree intent without provisioning or exec
   } finally {
     await client.close();
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true });
+    await removeTempDir(tempRoot);
   }
 });
 
@@ -1143,6 +1144,6 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     await mcp.close().catch(() => undefined);
     await client.close().catch(() => undefined);
     await daemon.close();
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 }, 180000);

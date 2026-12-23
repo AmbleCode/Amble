@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { stat } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, describe, expect, test, vi } from "vitest";
 import type {
@@ -37,6 +37,7 @@ import {
 } from "../../features/models/local-model/catalog.js";
 import type { LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
 import { getClaudeModels } from "./providers/claude/models.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const TEST_CAPABILITIES = {
   supportsStreaming: false,
@@ -77,12 +78,12 @@ const TEST_REFRESH_TIMEOUT_MS = 120_000;
 const workspaceRoots: string[] = [];
 
 afterAll(() => {
-  for (const root of workspaceRoots) rmSync(root, { recursive: true, force: true });
+  for (const root of workspaceRoots) removeTempDirSync(root);
 });
 
 /** Background refreshes skip workspace targets whose directory is gone, so targets need a real one. */
 function createWorkspaceDirectories(count: number, name: string): string[] {
-  const root = mkdtempSync(join(tmpdir(), `paseo-${name}-`));
+  const root = createTempDirSync(`paseo-${name}-`, { cleanup: "manual" });
   workspaceRoots.push(root);
   return Array.from({ length: count }, (_, index) => {
     const cwd = join(root, `workspace-${index}`);
@@ -670,7 +671,7 @@ describe("ProviderSnapshotManager public surface", () => {
   test.skipIf(isPlatform("win32"))(
     "reports a workspace-cached plugin provider as unavailable after its executable is removed",
     async () => {
-      const directory = mkdtempSync(join(tmpdir(), "paseo-removed-plugin-"));
+      const directory = createTempDirSync("paseo-removed-plugin-", { cleanup: "manual" });
       const executable = join(directory, "removed-plugin");
       writeFileSync(executable, "#!/bin/sh\necho 1.0.0\n");
       chmodSync(executable, 0o755);
@@ -716,12 +717,12 @@ describe("ProviderSnapshotManager public surface", () => {
           manager.getProvider({ provider: "removed-plugin", cwd: "/tmp/project", wait: true });
         expect(await read()).toMatchObject({ status: "ready" });
 
-        rmSync(directory, { recursive: true, force: true });
+        removeTempDirSync(directory);
 
         expect(await read()).toMatchObject({ status: "unavailable" });
       } finally {
         manager.destroy();
-        rmSync(directory, { recursive: true, force: true });
+        removeTempDirSync(directory);
       }
     },
   );
@@ -5097,7 +5098,7 @@ test("listProviderEnvironments returns enabled env-configured providers with bas
 });
 
 test("listProviderEnvironments resolves registration.command asynchronously for plugin providers without override.command", async () => {
-  const probeDir = mkdtempSync(join(tmpdir(), "paseo-usage-no-probe-"));
+  const probeDir = createTempDirSync("paseo-usage-no-probe-", { cleanup: "manual" });
   const probeMarker = join(probeDir, "probed.marker");
   const unprobedCli = join(probeDir, isPlatform("win32") ? "plugin-cli.cmd" : "plugin-cli");
   writeFileSync(
@@ -5165,7 +5166,7 @@ test("listProviderEnvironments resolves registration.command asynchronously for 
   } finally {
     await manager.shutdown();
     manager.destroy();
-    rmSync(probeDir, { recursive: true, force: true });
+    removeTempDirSync(probeDir);
   }
 });
 

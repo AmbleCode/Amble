@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createServer, type Socket } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -12,6 +10,7 @@ import {
   resolveRepositoryDefaultBaseRef,
 } from "./worktree-base-ref.js";
 import type { RunGitCommand } from "./run-git-command.js";
+import { createTempDirSync, removeTempDir } from "../test-utils/temp-dir.js";
 
 function allowConnectionReset(error: NodeJS.ErrnoException): void {
   if (error.code !== "ECONNRESET") throw error;
@@ -23,7 +22,7 @@ describe("worktree base refs", () => {
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "base-ref-"));
+    dir = createTempDirSync("base-ref-", { cleanup: "manual" });
     repo = join(dir, "repo");
     mkdirSync(repo);
     git(repo, "init", "-b", "main");
@@ -34,7 +33,7 @@ describe("worktree base refs", () => {
     git(repo, "-c", "commit.gpgsign=false", "commit", "-m", "initial");
   });
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(dir);
   });
 
   it("uses local refs without a remote and rejects invalid inputs", async () => {

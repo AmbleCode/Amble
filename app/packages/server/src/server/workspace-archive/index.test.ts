@@ -2,14 +2,11 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -24,17 +21,20 @@ import {
   resolveWorkspaceBackingDirectoryPath,
   resolveWorkspaceBackingKey,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function createGitRepo(): { tempDir: string; repoDir: string; paseoHome: string } {
-  const tempDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "paseo-archive-safety-")));
+  const tempDir = realpathSync.native(
+    createTempDirSync("paseo-archive-safety-", { cleanup: "manual" }),
+  );
   tempDirs.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   const paseoHome = path.join(tempDir, ".paseo");
@@ -700,7 +700,7 @@ describe("WorkspaceArchive safety engine", () => {
         seenSignal = options?.signal;
         // Simulate an Undo aborting the archive signal while plugin removal is already underway.
         controller.abort();
-        rmSync(worktree.worktreePath, { recursive: true, force: true });
+        removeTempDirSync(worktree.worktreePath);
         return { pluginId: "plugin.worktree" };
       }),
     };

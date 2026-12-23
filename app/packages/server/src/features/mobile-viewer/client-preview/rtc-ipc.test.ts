@@ -1,7 +1,5 @@
 import { createServer } from "node:http";
 import { connect } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
@@ -9,9 +7,10 @@ import { expect, test, vi } from "vitest";
 import { mountRtcPreview, RTC_PREVIEW_PATH } from "./rtc-ipc.js";
 import { PreviewRtcSessions } from "./rtc-sessions.js";
 import type { PrivatePreviewHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("RTC data sockets require OS IPC, engine identity, and an exact live binding", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "preview-rtc-ipc-"));
+  const directory = await createTempDir("preview-rtc-ipc-", { cleanup: "manual" });
   const socketPath =
     process.platform === "win32"
       ? `\\\\.\\pipe\\amble-preview-rtc-${randomUUID()}`
@@ -104,6 +103,6 @@ test("RTC data sockets require OS IPC, engine identity, and an exact live bindin
         (listener) => new Promise<void>((resolve) => listener.close(() => resolve())),
       ),
     );
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });

@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 
 import type { AgentSession, AgentStreamEvent, AgentTimelineItem } from "../../agent-sdk-types.js";
 import { ClaudeAgentClient } from "./agent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 // Reproduces #6199 through the real Claude provider. Claude Opus 5.5 writes the
 // text it means for the user between tool calls as a "progress update": a
@@ -18,7 +19,7 @@ const handles: Array<{ cwd: string; session: AgentSession }> = [];
 afterEach(async () => {
   for (const handle of handles.splice(0)) {
     await handle.session.close().catch(() => undefined);
-    rmSync(handle.cwd, { recursive: true, force: true });
+    removeTempDirSync(handle.cwd);
   }
 });
 
@@ -41,7 +42,7 @@ async function runPlanComparison(): Promise<{
   items: AgentTimelineItem[];
   narration: string[];
 }> {
-  const cwd = mkdtempSync(path.join(tmpdir(), "claude-progress-updates-"));
+  const cwd = createTempDirSync("claude-progress-updates-", { cleanup: "manual" });
   writePlans(cwd);
   const narration: string[] = [];
   const logger = pino(

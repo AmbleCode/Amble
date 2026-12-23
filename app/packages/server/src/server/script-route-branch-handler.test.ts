@@ -1,16 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ScriptRouteStore, ServiceProxyRouteCollisionError } from "./script-proxy.js";
 import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
   paseoConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-branch-handler-")));
+  const tempDir = realpathSync(createTempDirSync("script-branch-handler-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", options?.branchName ?? "main"], {
@@ -36,7 +36,7 @@ function createWorkspaceRepo(options?: {
     tempDir,
     repoDir,
     cleanup: () => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     },
   };
 }

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { EventEmitter } from "node:events";
@@ -13,6 +12,7 @@ import type {
   SpeechToTextProvider,
   StreamingTranscriptionSession,
 } from "../speech/speech-provider.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 class FakeRealtimeSession extends EventEmitter implements StreamingTranscriptionSession {
   connected = false;
@@ -146,7 +146,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     env?: NodeJS.ProcessEnv;
     persisted?: unknown;
   }): string | undefined {
-    const home = mkdtempSync(path.join(tmpdir(), "stt-language-"));
+    const home = createTempDirSync("stt-language-", { cleanup: "manual" });
     try {
       writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
@@ -156,7 +156,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       });
       return result.speech.sttLanguages.dictation;
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   }
 

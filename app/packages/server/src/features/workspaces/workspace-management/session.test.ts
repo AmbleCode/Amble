@@ -1,6 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
 import { createArtifactsService } from "../../agent-session/artifacts/index.js";
 import { createWorktreeRelationshipsService } from "../worktree-relationships/index.js";
@@ -17,6 +16,7 @@ import { createWorkspaceManagementSession, type WorkspaceManagementAuthority } f
 import { recipeProcessEnvironment, type WorkspaceManagementHost } from "./host.js";
 import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
 import { waitForProcessExit } from "../../../test-utils/process-probe.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const disposers: Array<() => Promise<void>> = [];
@@ -24,11 +24,11 @@ afterEach(async () => {
   try {
     for (const dispose of disposers.splice(0)) await dispose();
   } finally {
-    for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+    for (const home of homes.splice(0)) await removeTempDir(home);
   }
 });
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-workspace-management-"));
+  const home = await createTempDir("amble-workspace-management-", { cleanup: "manual" });
   homes.push(home);
   let allowed = true;
   let notifyScope: Parameters<WorkspaceManagementAuthority["subscribeScopes"]>[0] = () => undefined;
@@ -81,7 +81,7 @@ type ScopeChange = Parameters<Parameters<WorkspaceManagementAuthority["subscribe
 
 /** Registry notifications enter the production Session boundary, not a disposal spy. */
 async function environmentFixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-workspace-management-"));
+  const home = await createTempDir("amble-workspace-management-", { cleanup: "manual" });
   homes.push(home);
   const projects = new Set(["project-a", "project-b"]);
   const workspaces = new Map(
@@ -438,7 +438,7 @@ async function managementFixture(options: {
   relationships?: boolean;
   allowed: () => boolean;
 }) {
-  const home = await mkdtemp(join(tmpdir(), "amble-management-route-"));
+  const home = await createTempDir("amble-management-route-", { cleanup: "manual" });
   homes.push(home);
   const emit = vi.fn<(message: SessionOutboundMessage) => void>();
   const workspaces = [

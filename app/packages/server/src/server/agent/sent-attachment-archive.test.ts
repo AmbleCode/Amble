@@ -1,16 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { ARCHIVED_ATTACHMENT_RETENTION_MS } from "./attachment-retention.js";
 import { SentAttachmentArchive } from "./sent-attachment-archive.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 function archive() {
-  const root = mkdtempSync(join(tmpdir(), "amble-sent-archive-"));
+  const root = createTempDirSync("amble-sent-archive-", { cleanup: "manual" });
   roots.push(root);
   return new SentAttachmentArchive(root);
 }

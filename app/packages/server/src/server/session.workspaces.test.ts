@@ -17,10 +17,8 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -117,6 +115,7 @@ import {
   type PersistedWorkspaceRecord,
   type WorkspaceMutation,
 } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const REPO_CWD = path.resolve("/tmp/repo");
 const UNREGISTERED_CWD = path.resolve("/tmp/unregistered");
@@ -1054,7 +1053,7 @@ test("client heartbeat clears attention for the focused terminal", async () => {
 });
 
 test("create_agent_request keeps requested child cwd when grouped under an existing parent workspace", async () => {
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-create-agent-cwd-"));
+  const workdir = createTempDirSync("paseo-create-agent-cwd-", { cleanup: "manual" });
   try {
     const parent = path.join(workdir, "parent");
     const child = path.join(parent, "child");
@@ -1199,12 +1198,12 @@ test("create_agent_request keeps requested child cwd when grouped under an exist
       agent: { cwd: child },
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("create_agent_request launches from an exact subdirectory in a created worktree", async () => {
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-create-agent-worktree-cwd-"));
+  const workdir = createTempDirSync("paseo-create-agent-worktree-cwd-", { cleanup: "manual" });
   try {
     const parent = path.join(workdir, "parent");
     const child = path.join(parent, "packages", "app");
@@ -1361,13 +1360,13 @@ test("create_agent_request launches from an exact subdirectory in a created work
       agent: { cwd: createdAgent?.cwd },
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("create_agent_request does not title an existing workspace from the agent prompt", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-create-agent-existing-title-"));
+  const workdir = createTempDirSync("paseo-create-agent-existing-title-", { cleanup: "manual" });
   const errors: string[] = [];
   const logger = pino({ level: "error" }, { write: (entry) => errors.push(entry) });
   const agentStorage = new AgentStorage(path.join(workdir, "agents"), asSessionLogger(logger));
@@ -1489,7 +1488,7 @@ test("create_agent_request does not title an existing workspace from the agent p
     // Fake timers do not drain filesystem writes started by the initial prompt.
     await agentManager.flush();
     vi.useRealTimers();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
   // Also catch writes that teardown would otherwise abandon after deleting their directory.
   await agentManager.flush();
@@ -1498,7 +1497,7 @@ test("create_agent_request does not title an existing workspace from the agent p
 
 test("create_agent_request does not publish the pre-prompt snapshot after the prompt starts", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-create-agent-live-state-"));
+  const workdir = createTempDirSync("paseo-create-agent-live-state-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentStorage = new AgentStorage(path.join(workdir, "agents"), asSessionLogger(logger));
   // The test session's turn starts and then reports nothing, like a provider
@@ -1624,7 +1623,7 @@ test("create_agent_request does not publish the pre-prompt snapshot after the pr
     // Drain snapshot writes before removing their storage directory.
     await agentManager.flush();
     vi.useRealTimers();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2151,7 +2150,7 @@ test("workspace mark unread selects a finished cross-workspace child with scoped
     id === workspace.workspaceId ? workspace : null;
   session.projectRegistry.list = async () => [project];
   session.projectRegistry.get = async (id: string) => (id === project.projectId ? project : null);
-  const home = mkdtempSync(path.join(tmpdir(), "mark-unread-parent-"));
+  const home = createTempDirSync("mark-unread-parent-", { cleanup: "manual" });
   const storage = new AgentStorage(path.join(home, "agents"), pino({ level: "silent" }));
   for (const record of storedRecords.values()) await storage.upsert(record);
   const directory = new AgentDirectory({
@@ -2184,7 +2183,7 @@ test("workspace mark unread selects a finished cross-workspace child with scoped
       error: null,
     });
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -5329,7 +5328,7 @@ test("project.remove.request leaves the project intact when a workspace becomes 
 
 test("project.remove.request keeps the project when disposal leaves a directory behind", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "project-remove-left-behind-"));
+  const tempRoot = createTempDirSync("project-remove-left-behind-", { cleanup: "manual" });
   const leftBehindPath = path.join(tempRoot, "wt-stuck");
   mkdirSync(leftBehindPath, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: leftBehindPath, stdio: "pipe" });
@@ -5420,7 +5419,7 @@ test("project.remove.request keeps the project when disposal leaves a directory 
     expect(response?.error).toContain("td-stuck");
     expect(response?.error).toContain("The project was kept.");
   } finally {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }
 });
 
@@ -5428,7 +5427,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
   const emitted: SessionOutboundMessage[] = [];
   const createdAt = "2026-05-12T12:00:00.000Z";
   vi.setSystemTime(new Date(createdAt));
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-worktree-test-")));
+  const tempDir = realpathSync(createTempDirSync("session-worktree-test-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   const paseoHome = path.join(tempDir, "paseo-home");
   mkdirSync(repoDir, { recursive: true });
@@ -5542,7 +5541,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
     });
   } finally {
     vi.useRealTimers();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 
   const response = findByType(emitted, "create_paseo_worktree_response");
@@ -5576,7 +5575,7 @@ test("workspace updates stay scoped to the matching cwd", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const archivedWorkspaceIds: string[] = [];
   const missingRoot = path.join(tmpdir(), `paseo-scoped-workspace-${Date.now()}`);
-  rmSync(missingRoot, { recursive: true, force: true });
+  removeTempDirSync(missingRoot);
   const mainCwd = path.join(missingRoot, "main");
   const featureCwd = path.join(missingRoot, "feature");
   const session = createSessionForWorkspaceTests();
@@ -5666,8 +5665,8 @@ async function runBehindCheckoutRemoval(message: SessionInboundMessage) {
   const operations = new ObservedArchiveOperations();
   const removal = operations.withBacking(normalizePathForIdentity(REPO_CWD), () => release.promise);
   const emitted: SessionOutboundMessage[] = [];
-  const root = mkdtempSync(path.join(tmpdir(), "checkout-queue-"));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+  const root = createTempDirSync("checkout-queue-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(root));
   const workspaceRegistry = new FileBackedWorkspaceRegistry(
     path.join(root, "workspaces.json"),
     pino({ level: "silent" }),
@@ -7321,7 +7320,9 @@ test("refresh_agent_request does not inspect an archived worktree branch", async
 });
 
 function createRecreateWorktreeRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-recreate-worktree-")));
+  const tempDir = realpathSync(
+    createTempDirSync("paseo-recreate-worktree-", { cleanup: "manual" }),
+  );
   const repoDir = path.join(tempDir, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
   execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
@@ -7353,7 +7354,7 @@ test("legacy refresh_agent_request restores a real deleted worktree", async () =
   });
   const worktreePath = realpathSync(created.worktreePath);
   // Simulate archive: drop the worktree dir but keep the branch.
-  rmSync(worktreePath, { recursive: true, force: true });
+  removeTempDirSync(worktreePath);
   execFileSync("git", ["worktree", "prune"], { cwd: repoDir, stdio: "pipe" });
   expect(existsSync(worktreePath)).toBe(false);
 
@@ -7453,7 +7454,7 @@ test("legacy refresh_agent_request restores a real deleted worktree", async () =
   expect(workspaces.get(workspaceId)?.cwd).toBe(worktreePath);
   expect(workspaces.get(workspaceId)?.archivedAt).toBeNull();
 
-  rmSync(tempDir, { recursive: true, force: true });
+  removeTempDirSync(tempDir);
 });
 
 test.skip("open_project_request collapses a git subdirectory onto the repo root workspace", async () => {
@@ -7577,7 +7578,7 @@ test("archive_workspace_request hides non-destructive workspace records", async 
 });
 
 test("archive_workspace_request archives a worktree-kind workspace and removes the directory on last reference", async () => {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "session-worktree-kind-archive-"));
+  const tempDir = createTempDirSync("session-worktree-kind-archive-", { cleanup: "manual" });
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
@@ -7682,12 +7683,12 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
       | undefined;
     expect(response?.payload.error).toBeNull();
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
 test("archive_workspace_request returns the dirty-worktree refusal and accepts its fingerprint", async () => {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "session-worktree-dirty-archive-"));
+  const tempDir = createTempDirSync("session-worktree-dirty-archive-", { cleanup: "manual" });
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
@@ -7815,7 +7816,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
     expect(confirmed?.payload.error).toBeNull();
     expect(confirmed?.payload.archiveRefusal).toBeUndefined();
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -7825,7 +7826,9 @@ test.skip("opening a new worktree reconciles older local workspaces into the rem
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-workspace-reconcile-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-workspace-reconcile-", { cleanup: "manual" }),
+  );
   const mainWorkspaceId = path.join(tempDir, "inkwell");
   const worktreeWorkspaceId = path.join(mainWorkspaceId, ".paseo", "worktrees", "feature-a");
   const localProjectId = mainWorkspaceId;
@@ -7926,7 +7929,7 @@ test.skip("opening a new worktree reconciles older local workspaces into the rem
       firstUpdate?.payload.kind === "upsert" ? firstUpdate.payload.workspace.projectId : null,
     ).toBe(remoteProjectId);
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -7935,7 +7938,9 @@ test.skip("fetch_workspaces_request reconciles remote URL changes for existing w
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-workspace-fetch-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-workspace-fetch-", { cleanup: "manual" }),
+  );
   const mainWorkspaceId = path.join(tempDir, "inkwell");
   const worktreeWorkspaceId = path.join(mainWorkspaceId, ".paseo", "worktrees", "feature-a");
   const oldProjectId = "remote:github.com/old-owner/inkwell";
@@ -8023,7 +8028,7 @@ test.skip("fetch_workspaces_request reconciles remote URL changes for existing w
     expect(workspaces.get(worktreeWorkspaceId)?.projectId).toBe(newProjectId);
     expect(projects.get(oldProjectId)?.archivedAt).toBeTruthy();
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -8032,7 +8037,9 @@ test.skip("reconcile archives stale subdirectory workspace records when collapsi
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-workspace-collapse-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-workspace-collapse-", { cleanup: "manual" }),
+  );
   const repoRoot = path.join(tempDir, "repo");
   const subdirWorkspaceId = path.join(repoRoot, "packages", "app");
   const projectId = "remote:github.com/acme/repo";
@@ -8120,7 +8127,7 @@ test.skip("reconcile archives stale subdirectory workspace records when collapsi
     expect(workspaces.get(repoRoot)?.archivedAt).toBeNull();
     expect(workspaces.get(subdirWorkspaceId)?.archivedAt).toBeTruthy();
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -9971,7 +9978,9 @@ const ICON_PNG_1X1 = Buffer.from([
 
 test("project.icon.set.request publishes a custom icon that project.icon.get serves back", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-project-icon-test-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-project-icon-test-", { cleanup: "manual" }),
+  );
   const session = asTestSession(
     createSessionForWorkspaceTests({
       paseoHome: path.join(tempDir, "paseo-home"),
@@ -10055,12 +10064,14 @@ test("project.icon.set.request publishes a custom icon that project.icon.get ser
     error: null,
   });
 
-  rmSync(tempDir, { recursive: true, force: true });
+  removeTempDirSync(tempDir);
 });
 
 test("project.icon.get.request drops cached daemon-state icons after setPermissions revokes access", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-project-icon-perm-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-project-icon-perm-", { cleanup: "manual" }),
+  );
   const paseoHome = path.join(tempDir, "paseo-home");
   const daemonAssetDir = path.join(paseoHome, "non-secret-dir");
   mkdirSync(daemonAssetDir, { recursive: true });
@@ -10110,11 +10121,13 @@ test("project.icon.get.request drops cached daemon-state icons after setPermissi
     error: null,
   });
 
-  rmSync(tempDir, { recursive: true, force: true });
+  removeTempDirSync(tempDir);
 });
 
 test("project.list.request shares daemon ProjectIconStore across sessions with 0 repeat disk scans on warm reads", async () => {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "session-project-icon-store-")));
+  const tempDir = realpathSync(
+    createTempDirSync("session-project-icon-store-", { cleanup: "manual" }),
+  );
   try {
     const paseoHome = path.join(tempDir, "paseo-home");
     const autoIconRoot = path.join(tempDir, "project-with-icon");
@@ -10227,7 +10240,7 @@ test("project.list.request shares daemon ProjectIconStore across sessions with 0
       requestId: "get-custom-b",
     });
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -10772,7 +10785,7 @@ test("overlapping workspace rebuilds publish the newest provider subagent status
 
 test("title-only terminal change does not build workspace descriptors or emit workspace_update", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-session-title-"));
+  const cwd = createTempDirSync("paseo-session-title-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-title",
     projectId: "proj-title",
@@ -10816,7 +10829,7 @@ test("title-only terminal change does not build workspace descriptors or emit wo
 
 test("terminal activity contribution change updates the correct workspace", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-session-activity-"));
+  const cwd = createTempDirSync("paseo-session-activity-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-activity",
     projectId: "proj-activity",
@@ -10865,7 +10878,7 @@ test("terminal activity contribution change updates the correct workspace", asyn
 
 async function createWorkspaceWithTerminals(name: string) {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), `paseo-session-${name}-`));
+  const cwd = createTempDirSync(`paseo-session-${name}-`, { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: `ws-${name}`,
     projectId: `proj-${name}`,
@@ -10947,7 +10960,7 @@ test("workspace clear attention keeps a terminal that needs input", async () => 
 
 test("same-cwd terminal activity updates only the workspace that owns the terminal", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-session-same-cwd-"));
+  const cwd = createTempDirSync("paseo-session-same-cwd-", { cleanup: "manual" });
   const workspaceA = createPersistedWorkspaceRecord({
     workspaceId: "ws-same-a",
     projectId: "proj-same",
@@ -11008,7 +11021,7 @@ test("same-cwd terminal activity updates only the workspace that owns the termin
 
 test("a worktree terminal updates only the workspace that owns it", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const rootCwd = mkdtempSync(path.join(tmpdir(), "paseo-session-nested-"));
+  const rootCwd = createTempDirSync("paseo-session-nested-", { cleanup: "manual" });
   const worktreeCwd = path.join(rootCwd, "worktree");
   const terminalCwd = path.join(worktreeCwd, "subdir");
   mkdirSync(terminalCwd, { recursive: true });
@@ -11073,7 +11086,7 @@ test("a worktree terminal updates only the workspace that owns it", async () => 
 
 test("removing an idle terminal does not update workspace status", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-session-remove-idle-"));
+  const cwd = createTempDirSync("paseo-session-remove-idle-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-remove-idle",
     projectId: "proj-remove-idle",
@@ -11112,7 +11125,7 @@ test("removing an idle terminal does not update workspace status", async () => {
 
 test("removing a contributing terminal clears workspace status", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-session-remove-contrib-"));
+  const cwd = createTempDirSync("paseo-session-remove-contrib-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-remove-contrib",
     projectId: "proj-remove-contrib",
@@ -11180,7 +11193,7 @@ interface WorkspaceCreatePrRepoFixture {
 }
 
 function createWorkspaceCreatePrRepo(): WorkspaceCreatePrRepoFixture {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "workspace-create-pr-")));
+  const tempDir = realpathSync(createTempDirSync("workspace-create-pr-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   const remoteDir = path.join(tempDir, "origin.git");
   const paseoHome = path.join(tempDir, ".paseo");
@@ -11375,7 +11388,7 @@ test("workspace.create worktree source checks out a GitHub PR from githubPrNumbe
     expect(existsSync(path.join(workspaceDirectory, fixture.prFileName))).toBe(true);
   } finally {
     await flushTerminalContributionWork();
-    rmSync(fixture.tempDir, { recursive: true, force: true });
+    removeTempDirSync(fixture.tempDir);
   }
 });
 
@@ -11524,7 +11537,9 @@ test("workspace auto-name replaces the unchanged prompt title", async () => {
 
 test("workspace auto-name uses the backing root for a nested worktree", async () => {
   vi.useFakeTimers();
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "workspace-auto-name-rejected-")));
+  const tempDir = realpathSync(
+    createTempDirSync("workspace-auto-name-rejected-", { cleanup: "manual" }),
+  );
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir);
   execFileSync("git", ["init", repoDir], { stdio: "pipe" });
@@ -11622,7 +11637,7 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
     expect(emittedCwds).toEqual([workspaceCwd]);
   } finally {
     vi.useRealTimers();
-    rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(tempDir);
   }
 });
 
@@ -12280,7 +12295,7 @@ test("workspace PR status survives session cleanup and reconnect", async () => {
 
 test("path archive of an archived exact child leaves its active parent untouched", async () => {
   const now = "2026-03-30T15:00:00.000Z";
-  const root = mkdtempSync(path.join(tmpdir(), "archive-exact-child-"));
+  const root = createTempDirSync("archive-exact-child-", { cleanup: "manual" });
   const childPath = path.join(root, "sub");
   mkdirSync(childPath);
   const parent = createPersistedWorkspaceRecord({
@@ -12348,7 +12363,7 @@ test("path archive of an archived exact child leaves its active parent untouched
     expect(parent.archivedAt).toBeNull();
     expect(existsSync(root)).toBe(true);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -13044,7 +13059,7 @@ test("newer workspace update supersedes an older pending update during multi-wor
 });
 
 test("fetch_workspaces_request pre-filters without building unrelated descriptors and still matches live git branch names", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-prefilter-"));
+  const root = createTempDirSync("paseo-prefilter-", { cleanup: "manual" });
   const targetDir = path.join(root, "target");
   const unrelatedDir = path.join(root, "unrelated");
   mkdirSync(targetDir, { recursive: true });
@@ -13154,7 +13169,7 @@ test("fetch_workspaces_request pre-filters without building unrelated descriptor
     expect(warnings).toEqual([]);
   } finally {
     await session.cleanup();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -13343,7 +13358,7 @@ test("reconcileWorkspaceGitObservers live-watches only active workspaces and one
 });
 
 test("fetch_workspaces_request ranks, counts totalCount, and slices before hydrating descriptors", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-slice-hydr-"));
+  const root = createTempDirSync("paseo-slice-hydr-", { cleanup: "manual" });
   const dirA = path.join(root, "alpha", "one");
   const dirB = path.join(root, "alpha", "two");
   const dirC = path.join(root, "alpha", "three");
@@ -13448,7 +13463,7 @@ test("fetch_workspaces_request ranks, counts totalCount, and slices before hydra
     expect(warnings).toEqual([]);
   } finally {
     await session.cleanup();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -13685,7 +13700,7 @@ test("fetch_agents_request supports query, workspaceId, cwd, and accurate totalC
 });
 
 function setupProjectlessSessionHarness() {
-  const tempHome = realpathSync(mkdtempSync(path.join(tmpdir(), "session-managed-dir-")));
+  const tempHome = realpathSync(createTempDirSync("session-managed-dir-", { cleanup: "manual" }));
   const ownedRepo = path.join(tempHome, "owned-repo");
   mkdirSync(ownedRepo, { recursive: true });
   const projects = new Map([
@@ -13922,7 +13937,7 @@ test("managed_directory creation allocates $PASEO_HOME/workspaces/<id>, launches
     ).toEqual([]);
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 
@@ -14113,7 +14128,7 @@ test("legacy clients do not receive open_project descriptors, subscribed agent e
     });
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 
@@ -14159,7 +14174,7 @@ test("legacy clients still receive fetch_agent_response when an agent's project 
     });
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 
@@ -14275,7 +14290,7 @@ test("legacy clients exclude projectless rows before pagination limits and count
     });
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 
@@ -14329,7 +14344,7 @@ test("searching agent history finds an agent by the name of its workspace withou
     ]);
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 
@@ -14386,7 +14401,7 @@ test("the archived-workspace head lists a projectless workspace only for clients
     expect(await headFor(legacySource, "req-head-legacy")).toEqual([ownedWorkspace.workspaceId]);
   } finally {
     await session.cleanup();
-    rmSync(tempHome, { recursive: true, force: true });
+    removeTempDirSync(tempHome);
   }
 });
 

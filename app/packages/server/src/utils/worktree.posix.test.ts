@@ -42,7 +42,6 @@ import {
 import { execFileSync } from "child_process";
 import { isPlatform } from "../test-utils/platform.js";
 import {
-  mkdtempSync,
   mkdirSync,
   rmSync,
   existsSync,
@@ -56,8 +55,8 @@ import {
   watch,
 } from "fs";
 import { delimiter, dirname, join } from "path";
-import { tmpdir } from "os";
 import net from "node:net";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 async function loadConfigForTest(repoRoot: string): Promise<PaseoConfig | null> {
   const result = await createTestProjectConfigStore().read(repoRoot);
@@ -144,7 +143,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
 
     beforeEach(() => {
       // Use realpathSync to resolve symlinks (e.g., /var -> /private/var on macOS)
-      tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-test-")));
+      tempDir = realpathSync(createTempDirSync("worktree-test-", { cleanup: "manual" }));
       repoDir = join(tempDir, "test-repo");
       paseoHome = join(tempDir, "paseo-home");
 
@@ -161,7 +160,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
     });
 
     afterEach(() => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     });
 
     it("branches from the fresh remote tip for a bare base name", async () => {
@@ -279,7 +278,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
 
     it("detects paseo-owned worktrees across realpath differences (macOS /var vs /private/var)", async () => {
       // Intentionally create repo using the non-realpath tmpdir() variant (often /var/... on macOS).
-      const varTempDir = mkdtempSync(join(tmpdir(), "worktree-realpath-test-"));
+      const varTempDir = createTempDirSync("worktree-realpath-test-", { cleanup: "manual" });
       const privateTempDir = realpathSync(varTempDir);
       const varRepoDir = join(varTempDir, "test-repo");
       const varPaseoHome = join(varTempDir, "paseo-home");
@@ -316,7 +315,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       });
       expect(ownership.allowed).toBe(true);
 
-      rmSync(varTempDir, { recursive: true, force: true });
+      removeTempDirSync(varTempDir);
     });
 
     it("reports repoRoot as the repository root for paseo-owned worktrees", async () => {
@@ -1584,7 +1583,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
     let paseoHome: string;
 
     beforeEach(() => {
-      tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-explicit-test-")));
+      tempDir = realpathSync(createTempDirSync("worktree-explicit-test-", { cleanup: "manual" }));
       repoDir = join(tempDir, "test-repo");
       paseoHome = join(tempDir, "paseo-home");
 
@@ -1600,7 +1599,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
     });
 
     afterEach(() => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     });
 
     it("keeps an otherwise unreachable detached commit after deleting the worktree", async () => {
@@ -1841,7 +1840,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
     let paseoHome: string;
 
     beforeEach(() => {
-      tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-manager-test-")));
+      tempDir = realpathSync(createTempDirSync("worktree-manager-test-", { cleanup: "manual" }));
       repoDir = join(tempDir, "test-repo");
       paseoHome = join(tempDir, "paseo-home");
 
@@ -1857,7 +1856,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
     });
 
     afterEach(() => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     });
 
     it("isolates worktree roots for repositories that share the same directory name", async () => {
@@ -1947,7 +1946,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       execFileSync("git", ["worktree", "add", "-b", "feature/removed", removedPath], {
         cwd: repoDir,
       });
-      rmSync(removedPath, { recursive: true, force: true });
+      removeTempDirSync(removedPath);
       // Git reports a locked worktree as neither prunable nor gone after its directory is deleted.
       const lockedRemovedPath = join(tempDir, "locked-removed");
       execFileSync(
@@ -1957,7 +1956,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
           cwd: repoDir,
         },
       );
-      rmSync(lockedRemovedPath, { recursive: true, force: true });
+      removeTempDirSync(lockedRemovedPath);
 
       const fromProject = await listGitWorktrees({ cwd: repoDir });
       const fromPaseoWorktree = await listGitWorktrees({ cwd: paseoWorktree.worktreePath });
@@ -2134,7 +2133,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
 
 describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
   it("serializes metadata mutations per worktree while another worktree progresses", async () => {
-    const root = mkdtempSync(join(tmpdir(), "worktree-metadata-order-"));
+    const root = createTempDirSync("worktree-metadata-order-", { cleanup: "manual" });
     const first = join(root, "first");
     const second = join(root, "second");
     mkdirSync(join(first, ".git"), { recursive: true });
@@ -2178,12 +2177,12 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
         firstAgentBranchAutoName: { placeholderBranchName: "renamed" },
       });
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 
   it("a queued metadata mutation cannot recreate an archived Git directory", async () => {
-    const root = mkdtempSync(join(tmpdir(), "worktree-metadata-archive-"));
+    const root = createTempDirSync("worktree-metadata-archive-", { cleanup: "manual" });
     mkdirSync(join(root, ".git"));
     try {
       await writePaseoWorktreeMetadata(root, { baseRefName: "main" });
@@ -2193,12 +2192,12 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
       await expect(pending).rejects.toThrow("Not a git repository");
       expect(existsSync(join(root, ".git"))).toBe(false);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 
   it("recognizes a removed worktree under a symlinked ownership root", async () => {
-    const root = mkdtempSync(join(tmpdir(), "worktree-ownership-alias-"));
+    const root = createTempDirSync("worktree-ownership-alias-", { cleanup: "manual" });
     const actual = join(root, "actual");
     const alias = join(root, "worktrees");
     mkdirSync(actual);
@@ -2209,12 +2208,12 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
         await isPaseoOwnedWorktreeCwd(cwd, { worktreesRoot: alias, knownGitCommonDir: null }),
       ).toMatchObject({ allowed: true, worktreePath: cwd });
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 
   it("rejects oversized metadata and named pipes without reading them whole", async () => {
-    const root = mkdtempSync(join(tmpdir(), "worktree-metadata-admission-"));
+    const root = createTempDirSync("worktree-metadata-admission-", { cleanup: "manual" });
     mkdirSync(join(root, ".git", "paseo"), { recursive: true });
     try {
       const path = await getPaseoWorktreeMetadataPath(root);
@@ -2228,7 +2227,7 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
         "Invalid Amble worktree metadata file",
       );
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 });

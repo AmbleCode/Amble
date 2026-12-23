@@ -1,15 +1,14 @@
-import { mkdtemp, readFile, rm, writeFile, readdir, symlink } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile, readdir, symlink } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { FileBotsComputerPersistence } from "./persistence.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-computer-"));
+  const directory = await createTempDir("amble-bot-computer-", { cleanup: "manual" });
   directories.push(directory);
   return { directory, store: new FileBotsComputerPersistence(directory) };
 }

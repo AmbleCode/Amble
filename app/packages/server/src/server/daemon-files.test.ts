@@ -1,16 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { daemonLogPath, readDaemonConfigSummary, readDaemonInstance } from "./daemon-files.js";
 import { currentBootId } from "./pid-lock.js";
 import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempHomes: string[] = [];
 
 function createTempHome(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-daemon-files-"));
+  const dir = createTempDirSync("paseo-daemon-files-", { cleanup: "manual" });
   tempHomes.push(dir);
   return dir;
 }
@@ -19,7 +19,7 @@ afterEach(() => {
   while (tempHomes.length > 0) {
     const dir = tempHomes.pop();
     if (dir === undefined) break;
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 

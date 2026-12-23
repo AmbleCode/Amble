@@ -1,6 +1,5 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { SkillEffectivenessService } from "../skill-effectiveness/index.js";
 import { createAgentEngineeringLearning } from "./index.js";
@@ -11,6 +10,7 @@ import type {
   ProjectSkillEffectivenessRequest,
   SkillComparisonPreview,
 } from "@getpaseo/protocol/skill-effectiveness";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const request: ProjectSkillEffectivenessRequest = {
   type: "project.skill_effectiveness.request",
   requestId: "request",
@@ -67,7 +67,7 @@ function runSource(): LearningRunSource {
   };
 }
 async function gatewaySession(stage?: "resolve" | "save") {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-ecc-skill-session-"));
+  const directory = await createTempDir("amble-ecc-skill-session-", { cleanup: "manual" });
   const original = path.join(directory, "original"),
     replacement = path.join(directory, "replacement");
   await fs.mkdir(original);
@@ -121,7 +121,7 @@ async function gatewaySession(stage?: "resolve" | "save") {
   });
   onTestFinished(async () => {
     session.dispose();
-    await fs.rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   return {
     session,

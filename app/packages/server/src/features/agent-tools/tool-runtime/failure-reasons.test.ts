@@ -1,14 +1,14 @@
-import { mkdtemp, mkdir, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { downloadVerified } from "./source.js";
 import { runInstallCommand } from "./runtime.js";
 import { installFailureReason, npmFailureReason } from "./errors.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 test.each([401, 403, 404, 407, 429, 500, 503])(
@@ -61,7 +61,7 @@ test("only known machine codes are recognized", () => {
 test.each(["ENOSPC", "EACCES", "ENOTFOUND", "EINTEGRITY"])(
   "a real child exit preserves npm %s across stderr chunks",
   async (code) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-install-error-"));
+    const root = await createTempDir("amble-install-error-", { cleanup: "manual" });
     roots.push(root);
     await mkdir(path.join(root, ".amble"));
     await expect(

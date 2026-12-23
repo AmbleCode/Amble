@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -12,6 +9,7 @@ import {
   MOCK_LOAD_TEST_HANDLED_COMMAND,
   MockLoadTestAgentClient,
 } from "./mock-load-test-agent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 type PermissionRequestedEvent = Extract<AgentStreamEvent, { type: "permission_requested" }>;
 
@@ -629,7 +627,7 @@ describe("MockLoadTestAgentClient", () => {
 
   test("agent manager coalesces adjacent assistant tokens into fewer messages", async () => {
     vi.useFakeTimers();
-    const workdir = mkdtempSync(join(tmpdir(), "paseo-mock-load-test-"));
+    const workdir = createTempDirSync("paseo-mock-load-test-", { cleanup: "manual" });
     try {
       const client = new MockLoadTestAgentClient();
       const manager = new AgentManager({
@@ -689,7 +687,7 @@ describe("MockLoadTestAgentClient", () => {
         .map((item) => (item.type === "tool_call" ? item.name : ""));
       expect(runningTools).toEqual(expect.arrayContaining(["read", "grep", "edit", "bash"]));
     } finally {
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   });
 });

@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { renameWithWindowsRetry, writeFileAtomic, writeJsonFileAtomic } from "./atomic-file.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 let directory: string;
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-atomic-file-"));
+  directory = await createTempDir("paseo-atomic-file-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await fs.rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 it.each(["EPERM", "EACCES", "EBUSY"])(

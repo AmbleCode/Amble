@@ -8,18 +8,17 @@ import {
   validateAndroidManagedExtraction,
 } from "./android-managed-setup.js";
 import {
-  mkdtemp,
   mkdir,
   open,
   readFile,
   readdir,
-  rm,
   symlink,
   writeFile,
   type FileHandle,
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const manifest = androidCommandLineToolsManifest({ platform: "win32", architecture: "x64" })!;
 function makeSetup(
@@ -71,7 +70,7 @@ test.each([
 });
 
 test("system setup exposes reviewed JDK and all selected SDK offers on supported hosts", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-managed-production-offers-"));
+  const root = await createTempDir("amble-managed-production-offers-", { cleanup: "manual" });
   try {
     for (const host of [
       { platform: "win32" as const, architecture: "x64" as const },
@@ -94,7 +93,7 @@ test("system setup exposes reviewed JDK and all selected SDK offers on supported
       expect(packages?.every((item) => item.state === "missing" && !!item.offer)).toBe(true);
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -150,7 +149,7 @@ test("rejects an unmanaged storage root before downloading", async () => {
 });
 
 test("rejects symlink entries in an extracted archive tree", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-managed-tools-"));
+  const root = await createTempDir("amble-managed-tools-", { cleanup: "manual" });
   try {
     await mkdir(path.join(root, "cmdline-tools"), { recursive: true });
     await writeFile(path.join(root, "cmdline-tools", "source.properties"), "Pkg.Revision=15");
@@ -159,7 +158,7 @@ test("rejects symlink entries in an extracted archive tree", async () => {
       code: "ANDROID_SETUP_PATH_DENIED",
     });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -201,7 +200,7 @@ function zipWithName(name: string, externalAttributes = 0, flags = 0): Buffer {
 }
 
 test("rejects traversal and symlink ZIP entries before extraction", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-managed-zip-"));
+  const root = await createTempDir("amble-managed-zip-", { cleanup: "manual" });
   try {
     const traversal = path.join(root, "traversal.zip");
     await writeFile(traversal, zipWithName("../../escape.txt"));
@@ -219,13 +218,13 @@ test("rejects traversal and symlink ZIP entries before extraction", async () => 
       "cmdline-tools/bin/sdkmanager",
     ]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("rejects a consent directory symlink outside the managed root", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-managed-consent-"));
-  const outside = await mkdtemp(path.join(os.tmpdir(), "amble-managed-outside-"));
+  const root = await createTempDir("amble-managed-consent-", { cleanup: "manual" });
+  const outside = await createTempDir("amble-managed-outside-", { cleanup: "manual" });
   try {
     await symlink(outside, path.join(root, "consent"), "junction");
     const setup = createSystemAndroidManagedSetup({
@@ -244,13 +243,13 @@ test("rejects a consent directory symlink outside the managed root", async () =>
       }),
     ).rejects.toMatchObject({ code: "ANDROID_SETUP_PATH_DENIED" });
   } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(outside, { recursive: true, force: true });
+    await removeTempDir(root);
+    await removeTempDir(outside);
   }
 });
 
 test("extracts a valid bounded archive and rejects corrupt local headers and CRC before file creation", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-zip-extraction-"));
+  const root = await createTempDir("amble-zip-extraction-", { cleanup: "manual" });
   try {
     const zip = path.join(root, "archive.zip");
     const output = path.join(root, "output");
@@ -271,13 +270,13 @@ test("extracts a valid bounded archive and rejects corrupt local headers and CRC
       expect(await readdir(destination)).toEqual([]);
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 // A file read may return fewer bytes than asked for before the end of the file.
 test("reads a whole archive when each file read returns only a few bytes", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-zip-short-"));
+  const root = await createTempDir("amble-zip-short-", { cleanup: "manual" });
   try {
     const zip = path.join(root, "archive.zip");
     const output = path.join(root, "output");
@@ -307,12 +306,12 @@ test("reads a whole archive when each file read returns only a few bytes", async
     }
     expect(await readFile(path.join(output, "cmdline-tools/bin/sdkmanager"), "utf8")).toBe("x");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("rejects existing extraction symlink parents before creating outside directories", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-zip-parent-"));
+  const root = await createTempDir("amble-zip-parent-", { cleanup: "manual" });
   try {
     const outside = path.join(root, "outside");
     const output = path.join(root, "output");
@@ -326,7 +325,7 @@ test("rejects existing extraction symlink parents before creating outside direct
     ).rejects.toMatchObject({ code: "ANDROID_SETUP_PATH_DENIED" });
     expect(await readdir(outside)).toEqual([]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -337,7 +336,7 @@ test.each([
   "cmdline-tools/./same",
   "cmdline-tools/trailing.",
 ])("rejects ambiguous archive path %s", async (name) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-zip-name-"));
+  const root = await createTempDir("amble-zip-name-", { cleanup: "manual" });
   try {
     const zip = path.join(root, "archive.zip");
     await writeFile(zip, zipWithName(name));
@@ -345,12 +344,12 @@ test.each([
       code: "ANDROID_SETUP_PATH_DENIED",
     });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a linked consent file is not read as license acceptance", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-consent-file-"));
+  const root = await createTempDir("amble-consent-file-", { cleanup: "manual" });
   try {
     const owned = path.join(root, "owned");
     await mkdir(path.join(owned, "consent"), { recursive: true });
@@ -381,12 +380,12 @@ test("a linked consent file is not read as license acceptance", async () => {
     });
     expect(download).not.toHaveBeenCalled();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("rejects malformed consent instead of treating it as missing acceptance", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-malformed-consent-"));
+  const root = await createTempDir("amble-malformed-consent-", { cleanup: "manual" });
   try {
     await mkdir(path.join(root, "consent"), { recursive: true });
     await writeFile(path.join(root, "consent", `${manifest.id}.json`), "{not-json");
@@ -404,12 +403,12 @@ test("rejects malformed consent instead of treating it as missing acceptance", a
     });
     expect(download).not.toHaveBeenCalled();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("system download rejects a hash/size mismatch and cleans its owned staging file", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-download-rejection-"));
+  const root = await createTempDir("amble-download-rejection-", { cleanup: "manual" });
   try {
     const download = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
     const setup = createSystemAndroidManagedSetup({
@@ -435,6 +434,6 @@ test("system download rejects a hash/size mismatch and cleans its owned staging 
     expect(await readdir(path.join(root, ".staging"))).toEqual([]);
     expect((await setup.inspect()).status).toBe("available");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

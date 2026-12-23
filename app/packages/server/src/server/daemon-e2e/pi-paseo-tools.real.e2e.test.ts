@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import net from "node:net";
-import os, { homedir } from "node:os";
+import { homedir } from "node:os";
 import path from "node:path";
-import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
 
@@ -15,6 +15,7 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "./real-provider-test-config.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 process.env.PASEO_SUPERVISED = "0";
 
@@ -109,9 +110,9 @@ async function runRealPiScenario(
   }>;
   codemodeOutputs: string[];
 }> {
-  const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-pi-tools-home-"));
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-pi-tools-cwd-"));
-  const piAgentDir = await mkdtemp(path.join(os.tmpdir(), "paseo-pi-tools-agent-"));
+  const paseoHome = await createTempDir("paseo-pi-tools-home-", { cleanup: "manual" });
+  const agentCwd = await createTempDir("paseo-pi-tools-cwd-", { cleanup: "manual" });
+  const piAgentDir = await createTempDir("paseo-pi-tools-agent-", { cleanup: "manual" });
   const storedAuthPath = path.join(homedir(), ".pi", "agent", "auth.json");
   if (existsSync(storedAuthPath)) {
     await copyFile(storedAuthPath, path.join(piAgentDir, "auth.json"));
@@ -198,9 +199,9 @@ async function runRealPiScenario(
   } finally {
     await client.close().catch(() => undefined);
     await daemon.stop();
-    await rm(paseoHome, { recursive: true, force: true });
-    await rm(agentCwd, { recursive: true, force: true });
-    await rm(piAgentDir, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
+    await removeTempDir(agentCwd);
+    await removeTempDir(piAgentDir);
   }
 }
 

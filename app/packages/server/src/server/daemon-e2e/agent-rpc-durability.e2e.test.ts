@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -13,6 +11,7 @@ import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-06-29T11:12:42.000Z";
 const HEALTHY_UPDATED_AT = "2026-06-29T11:40:00.000Z";
@@ -224,8 +223,8 @@ test(
   { timeout: 30_000 },
   async () => {
     const localFixture = seedDiscoveryFixture();
-    const remoteRepoRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-remote-scale-"));
-    const remoteHomeRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-remote-home-"));
+    const remoteRepoRoot = createTempDirSync("paseo-remote-scale-", { cleanup: "manual" });
+    const remoteHomeRoot = createTempDirSync("paseo-remote-home-", { cleanup: "manual" });
     const remotePaseoHome = path.join(remoteHomeRoot, ".paseo");
     const remoteProjectsDir = path.join(remotePaseoHome, "projects");
     const remoteAgentsDir = path.join(remotePaseoHome, "agents");
@@ -477,9 +476,9 @@ test(
 );
 
 function seedStaleAgentFixture(): StaleAgentFixture {
-  const healthyCwd = mkdtempSync(path.join(os.tmpdir(), "paseo-healthy-agent-"));
-  const orphanCwd = mkdtempSync(path.join(os.tmpdir(), "paseo-orphan-agent-"));
-  const paseoHomeRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-orphan-agent-home-"));
+  const healthyCwd = createTempDirSync("paseo-healthy-agent-", { cleanup: "manual" });
+  const orphanCwd = createTempDirSync("paseo-orphan-agent-", { cleanup: "manual" });
+  const paseoHomeRoot = createTempDirSync("paseo-orphan-agent-home-", { cleanup: "manual" });
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   const projectsDir = path.join(paseoHome, "projects");
   const agentsDir = path.join(paseoHome, "agents");
@@ -582,11 +581,7 @@ function writeJson(filePath: string, value: unknown): void {
 }
 
 async function removeTempPaths(paths: readonly string[]): Promise<void> {
-  await Promise.all(
-    paths.map((target) =>
-      rm(target, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
-    ),
-  );
+  await Promise.all(paths.map((target) => removeTempDir(target)));
 }
 
 interface AgentDirectoryEntrySummaryInput {
@@ -694,16 +689,16 @@ function seedDiscoveryFixture(): {
   paseoHomeRoot: string;
   cleanupPaths: string[];
 } {
-  const repoRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-ws-discovery-"));
+  const repoRoot = createTempDirSync("paseo-ws-discovery-", { cleanup: "manual" });
   const wsWordDir = path.join(repoRoot, "w1");
   const wsInsideDir = path.join(repoRoot, "w2");
   const wsAlphaDir = path.join(repoRoot, "alpha");
-  const wsOtherDir = mkdtempSync(path.join(os.tmpdir(), "paseo-ws-other-"));
+  const wsOtherDir = createTempDirSync("paseo-ws-other-", { cleanup: "manual" });
   mkdirSync(wsWordDir, { recursive: true });
   mkdirSync(wsInsideDir, { recursive: true });
   mkdirSync(wsAlphaDir, { recursive: true });
 
-  const paseoHomeRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-ws-discovery-home-"));
+  const paseoHomeRoot = createTempDirSync("paseo-ws-discovery-home-", { cleanup: "manual" });
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   const projectsDir = path.join(paseoHome, "projects");
   const agentsDir = path.join(paseoHome, "agents");

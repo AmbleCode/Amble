@@ -1,15 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, realpathSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "@server/utils/run-git-command.js";
 
 import { getCheckoutDiff } from "./checkout-git.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function initRepoWithTrackedChanges(fileCount: number): { tempDir: string; repoDir: string } {
-  const tempDir = realpathSync(mkdtempSync(join(tmpdir(), "checkout-git-batch-test-")));
+  const tempDir = realpathSync(
+    createTempDirSync("checkout-git-batch-test-", { cleanup: "manual" }),
+  );
   const repoDir = join(tempDir, "repo");
 
   mkdirSync(repoDir, { recursive: true });
@@ -43,7 +45,7 @@ describe("checkout git diff batching", () => {
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   it("collects ordinary tracked patches with one bounded Git command", async () => {

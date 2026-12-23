@@ -1,7 +1,4 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { Socket } from "node:net";
 import { WebSocket } from "ws";
 import { expect, test, vi } from "vitest";
@@ -22,6 +19,7 @@ import { RemoteOwnerAdmission } from "./index.js";
 import { startOwnerLanListener } from "./owner-lan-listener.js";
 import { DirectPairingRequests } from "./direct-requests.js";
 import { OWNER_SESSION_MAX_WIRE_BYTES } from "./owner-lan-limits.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Exercise real encryption, framing and admission on an isolated loopback listener.
 vi.mock("./owner-lan-network.js", () => ({
@@ -30,7 +28,7 @@ vi.mock("./owner-lan-network.js", () => ({
 }));
 
 async function fixture(developer = false) {
-  const home = await mkdtemp(join(tmpdir(), "amble-owner-messages-"));
+  const home = await createTempDir("amble-owner-messages-", { cleanup: "manual" });
   const store = new PairingSnapshot(home);
   const owner = new RemoteOwnerAdmission(store, "host");
   // `developer` seeds a stored Developer record, which is admitted as a Viewer (ADR-0146).
@@ -158,7 +156,7 @@ async function fixture(developer = false) {
       for (const peer of peers) peer.terminate();
       await listener.close();
       closeTestSnapshots();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     },
   };
 }

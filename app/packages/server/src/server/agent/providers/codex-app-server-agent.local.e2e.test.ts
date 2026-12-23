@@ -1,9 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, vi } from "vitest";
 import { execFileSync } from "node:child_process";
-import os from "node:os";
 import path from "node:path";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { once } from "node:events";
 
 import { AgentManager } from "../agent-manager.js";
@@ -12,6 +12,7 @@ import { AgentStorage } from "../agent-storage.js";
 import { CodexAppServerAgentClient } from "./codex-app-server-agent.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function isCodexInstalled(): boolean {
   try {
@@ -305,8 +306,8 @@ describe("Codex app-server provider (local e2e)", () => {
         expect(server.requestBodies.at(-1)?.match(/paseo_instruction_snapshot/g)).toHaveLength(4);
       } finally {
         await server.close();
-        rmSync(cwd, { recursive: true, force: true });
-        rmSync(codexHome, { recursive: true, force: true });
+        removeTempDirSync(cwd);
+        removeTempDirSync(codexHome);
       }
     },
     60_000,
@@ -333,7 +334,7 @@ describe("Codex app-server provider (local e2e)", () => {
           );
         }
       } finally {
-        rmSync(root, { recursive: true, force: true });
+        removeTempDirSync(root);
       }
     },
     60_000,
@@ -342,8 +343,8 @@ describe("Codex app-server provider (local e2e)", () => {
   test.runIf(isCodexInstalled())(
     "reloads a persisted idle thread repeatedly without overlapping writers",
     async () => {
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-reload-cwd-"));
-      const codexHome = mkdtempSync(path.join(os.tmpdir(), "codex-reload-home-"));
+      const cwd = createTempDirSync("codex-reload-cwd-", { cleanup: "manual" });
+      const codexHome = createTempDirSync("codex-reload-home-", { cleanup: "manual" });
       const mockServer = await startMockResponsesServer([assistantMessageSse("saved")]);
       const logger = createTestLogger();
       const storage = new AgentStorage(path.join(cwd, "agents"), logger);
@@ -378,8 +379,8 @@ describe("Codex app-server provider (local e2e)", () => {
         await storage.flush();
         vi.unstubAllEnvs();
         await mockServer.close();
-        rmSync(cwd, { recursive: true, force: true });
-        rmSync(codexHome, { recursive: true, force: true });
+        removeTempDirSync(cwd);
+        removeTempDirSync(codexHome);
       }
     },
     30_000,
@@ -388,7 +389,7 @@ describe("Codex app-server provider (local e2e)", () => {
   test.runIf(isCodexInstalled())(
     "reopens a promptless agent repeatedly before its first model request",
     async () => {
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-promptless-cwd-"));
+      const cwd = createTempDirSync("codex-promptless-cwd-", { cleanup: "manual" });
       const logger = createTestLogger();
       const storage = new AgentStorage(path.join(cwd, "agents"), logger);
       const manager = new AgentManager({
@@ -416,7 +417,7 @@ describe("Codex app-server provider (local e2e)", () => {
       } finally {
         if (agentId && manager.getAgent(agentId)) await manager.closeAgent(agentId);
         await storage.flush();
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
     30_000,
@@ -425,8 +426,8 @@ describe("Codex app-server provider (local e2e)", () => {
   test.runIf(isCodexInstalled())(
     "reopens an agent that was never prompted without resuming its unsaved thread",
     async () => {
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-unprompted-cwd-"));
-      const codexHome = mkdtempSync(path.join(os.tmpdir(), "codex-unprompted-home-"));
+      const cwd = createTempDirSync("codex-unprompted-cwd-", { cleanup: "manual" });
+      const codexHome = createTempDirSync("codex-unprompted-home-", { cleanup: "manual" });
       const mockServer = await startMockResponsesServer([
         assistantMessageSse("first"),
         assistantMessageSse("second"),
@@ -470,8 +471,8 @@ describe("Codex app-server provider (local e2e)", () => {
         await storage.flush();
         vi.unstubAllEnvs();
         await mockServer.close();
-        rmSync(cwd, { recursive: true, force: true });
-        rmSync(codexHome, { recursive: true, force: true });
+        removeTempDirSync(cwd);
+        removeTempDirSync(codexHome);
       }
     },
     30_000,
@@ -480,8 +481,8 @@ describe("Codex app-server provider (local e2e)", () => {
   test.runIf(isCodexInstalled())(
     "surfaces request_user_input from the app-server as question permissions and timeline tool calls",
     async () => {
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-app-server-question-cwd-"));
-      const codexHome = mkdtempSync(path.join(os.tmpdir(), "codex-app-server-question-home-"));
+      const cwd = createTempDirSync("codex-app-server-question-cwd-", { cleanup: "manual" });
+      const codexHome = createTempDirSync("codex-app-server-question-home-", { cleanup: "manual" });
       const mockServer = await startMockResponsesServer([
         requestUserInputSse("call1"),
         assistantMessageSse("done"),
@@ -634,8 +635,8 @@ describe("Codex app-server provider (local e2e)", () => {
         }
       } finally {
         await mockServer.close();
-        rmSync(cwd, { recursive: true, force: true });
-        rmSync(codexHome, { recursive: true, force: true });
+        removeTempDirSync(cwd);
+        removeTempDirSync(codexHome);
       }
     },
     30_000,
@@ -644,8 +645,8 @@ describe("Codex app-server provider (local e2e)", () => {
   test.runIf(isCodexInstalled())(
     "shows Codex reconnecting a dropped model stream until the reply arrives",
     async () => {
-      const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-reconnect-cwd-"));
-      const codexHome = mkdtempSync(path.join(os.tmpdir(), "codex-reconnect-home-"));
+      const cwd = createTempDirSync("codex-reconnect-cwd-", { cleanup: "manual" });
+      const codexHome = createTempDirSync("codex-reconnect-home-", { cleanup: "manual" });
       // A stream that ends before `response.completed` makes Codex reconnect.
       const droppedStream = sse([responseCreated("resp-dropped")]);
       const mockServer = await startMockResponsesServer([
@@ -708,8 +709,8 @@ describe("Codex app-server provider (local e2e)", () => {
         }
       } finally {
         await mockServer.close();
-        rmSync(cwd, { recursive: true, force: true });
-        rmSync(codexHome, { recursive: true, force: true });
+        removeTempDirSync(cwd);
+        removeTempDirSync(codexHome);
       }
     },
     30_000,

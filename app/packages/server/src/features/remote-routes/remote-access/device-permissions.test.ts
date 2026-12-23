@@ -1,7 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
 import { EventEmitter } from "node:events";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +12,7 @@ import { PairingSnapshot } from "../../pairing/client-identity/index.js";
 import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { RemoteAccess } from "./access.js";
 import { createRemoteOwnerRoutes, RemoteOwnerAdmission } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -22,11 +20,11 @@ afterEach(() => {
 });
 
 function store() {
-  const home = mkdtempSync(path.join(tmpdir(), "device-permissions-"));
+  const home = createTempDirSync("device-permissions-", { cleanup: "manual" });
   const snapshot = new PairingSnapshot(home);
   cleanups.push(() => {
     (snapshot as unknown as { close?: () => void }).close?.();
-    rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+    removeTempDirSync(home);
   });
   return snapshot;
 }

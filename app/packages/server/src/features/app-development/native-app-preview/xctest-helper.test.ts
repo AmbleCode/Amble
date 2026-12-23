@@ -1,11 +1,11 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createNativeInteractionSession } from "./interaction.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const simulatorId = "123e4567-e89b-12d3-a456-426614174000";
 function target(signal = new AbortController().signal) {
@@ -42,7 +42,7 @@ async function fixture(
     distinctBridges?: boolean;
   } = {},
 ) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-helper-"));
+  const root = await createTempDir("amble-xctest-helper-", { cleanup: "manual" });
   const ipcRoot = path.join(root, "ipc");
   const buildRoot = path.join(root, "build");
   await import("node:fs/promises").then(({ mkdir }) => mkdir(ipcRoot));
@@ -131,7 +131,7 @@ test("denies unsupported host and invalid target before prepare", async () => {
   await expect(
     f.factory.start({ ...target({ aborted: true } as unknown as AbortSignal), session: session() }),
   ).rejects.toThrow("NATIVE_TARGET_DENIED");
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("prepares one persistent helper, binds start to exact target, and releases bridge separately", async () => {
@@ -142,7 +142,7 @@ test("prepares one persistent helper, binds start to exact target, and releases 
   await started.stop();
   await prepared.stop();
   expect(f.spawned[0]!.stop).toHaveBeenCalledTimes(1);
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("takes no helper frame while an input action occupies the helper", async () => {
@@ -159,7 +159,7 @@ test("takes no helper frame while an input action occupies the helper", async ()
   await typing;
   await started.stop();
   await prepared.stop();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("replaces a previous viewer's bridge without stopping the helper", async () => {
@@ -178,7 +178,7 @@ test("replaces a previous viewer's bridge without stopping the helper", async ()
   await second.stop();
   await prepared.stop();
   expect(f.factory.isPrepared?.(target())).toBe(false);
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("helper exit revokes its runtime lease immediately", async () => {
@@ -191,7 +191,7 @@ test("helper exit revokes its runtime lease immediately", async () => {
   await expect(f.factory.start({ ...target(), session: session() })).rejects.toThrow(
     "NATIVE_TARGET_DENIED",
   );
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("waits for the public XCTest readiness record before publishing", async () => {
@@ -201,7 +201,7 @@ test("waits for the public XCTest readiness record before publishing", async () 
   const prepared = await pending;
   expect(f.getReads()).toBeGreaterThan(2);
   await prepared.stop();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("cleans the private preparation directory when plutil rejects the build", async () => {
@@ -212,14 +212,14 @@ test("cleans the private preparation directory when plutil rejects the build", a
     readdir(path.join(f.root, "ipc")),
   );
   expect(entries).toEqual([]);
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("surfaces failed preparation cleanup instead of discarding the retryable owner", async () => {
   const f = await fixture({ failCleanup: true, failReady: true });
   await expect(f.factory.prepare!(target())).rejects.toThrow("cleanup failed");
   expect(f.spawned[0]!.stop).toHaveBeenCalledOnce();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("exposes a disposer to retry cleanup after failed preparation", async () => {
@@ -231,7 +231,7 @@ test("exposes a disposer to retry cleanup after failed preparation", async () =>
     bundleId: "com.example.app",
   });
   expect(f.spawned[0]!.stop).toHaveBeenCalledTimes(2);
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("disposer only releases the exact target identity", async () => {
@@ -244,7 +244,7 @@ test("disposer only releases the exact target identity", async () => {
   expect(f.spawned[1]!.stop).not.toHaveBeenCalled();
   await second.stop();
   await first.stop();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("counts a preparation reservation while another target is still preparing", async () => {
@@ -254,7 +254,7 @@ test("counts a preparation reservation while another target is still preparing",
   await expect(f.factory.prepare!(target())).rejects.toThrow("NATIVE_PREVIEW_BUSY");
   controller.abort();
   await expect(first).rejects.toThrow();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });
 
 test("revocation stops the owned XCTest process", async () => {
@@ -265,5 +265,5 @@ test("revocation stops the owned XCTest process", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(f.spawned[0]!.stop).toHaveBeenCalledTimes(1);
   await prepared.stop();
-  await rm(f.root, { recursive: true, force: true });
+  await removeTempDir(f.root);
 });

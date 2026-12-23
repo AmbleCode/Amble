@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { readPaseoWorktreeMetadata } from "../../utils/worktree-metadata.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
 const WORKTRUNK_EXAMPLE = path.join(REPO_ROOT, "plugin-examples", "worktrunk");
@@ -147,7 +147,7 @@ process.exit(1);
 }
 
 test("plugin-examples/worktrunk manages create, before-hook chaining, archive with kept-commits, and restore across daemon restarts", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktrunk-example-"));
+  const root = await createTempDir("paseo-worktrunk-example-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   git(repository, ["branch", "release"]);
   const wtLog = path.join(root, "wt-log.jsonl");
@@ -371,12 +371,12 @@ export default function contribute(server) {
     else process.env.WORKTRUNK_BIN = previousBin;
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 90_000);
 
 test("worktree manager supports decline fallback, rollback delegation, and disabled-plugin fallback on archive and restore", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-manager-fallback-"));
+  const root = await createTempDir("paseo-worktree-manager-fallback-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const eventsFile = path.join(root, "events.jsonl");
 
@@ -502,12 +502,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("worktree manager rejects pre-existing worktrees, detached HEAD, wrong repos, and non-worktree paths without modifying them", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-manager-guards-"));
+  const root = await createTempDir("paseo-worktree-manager-guards-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const otherRepo = await createRepo(path.join(root, "other-repo"));
 
@@ -642,12 +642,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("worktree manager rejects duplicate registration and fails removal when the directory remains on disk", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-manager-edge-"));
+  const root = await createTempDir("paseo-worktree-manager-edge-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
 
   const dupPluginDir = path.join(root, "dup-manager");
@@ -722,14 +722,14 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 // Two daemon starts, four archives, and two restores. On Windows CI this takes 18 to 46 seconds
 // and went over 60 on a slow runner, so it gets the same budget as the worktrunk journey above.
 test("untrusted workspaces pass untrusted=true to worktree manager remove and restore, and worktrunk skips hooks", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktrunk-untrusted-"));
+  const root = await createTempDir("paseo-worktrunk-untrusted-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const wtLog = path.join(root, "wt-log.jsonl");
   const fakeWt = await createFakeWorktrunkCli(root, wtLog);
@@ -882,12 +882,12 @@ test("untrusted workspaces pass untrusted=true to worktree manager remove and re
     else process.env.WORKTRUNK_BIN = previousBin;
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 90_000);
 
 test("concurrent restores across two daemon clients wait for the in-flight manager restore and share its failure", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-restore-race-"));
+  const root = await createTempDir("paseo-worktree-restore-race-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const dirCreatedMarker = path.join(root, "restore-dir-created");
   const releaseMarker = path.join(root, "release-restore");
@@ -1013,7 +1013,7 @@ export default function contribute(server) {
     await client1.close();
     await client2.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -1025,7 +1025,7 @@ interface PausedCliArchiveFixture {
 }
 
 async function withPausedCliArchive(check: (fixture: PausedCliArchiveFixture) => Promise<void>) {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-cli-archive-race-"));
+  const root = await createTempDir("paseo-worktree-cli-archive-race-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const removeStartedMarker = path.join(root, "remove-started");
   const releaseRemoveMarker = path.join(root, "release-remove");
@@ -1115,7 +1115,7 @@ export default function contribute(server) {
     await client1.close();
     await client2.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 
@@ -1140,7 +1140,7 @@ test("restore recreates the branch after CLI worktree removal", async () => {
 }, 60_000);
 
 test("git fallback restore clears manager ownership across sibling workspaces sharing a checkout", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-sibling-owner-"));
+  const root = await createTempDir("paseo-worktree-sibling-owner-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   await mkdir(path.join(repository, "packages", "sub"), { recursive: true });
   await writeFile(path.join(repository, "packages", "sub", "README.md"), "sub");
@@ -1224,12 +1224,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("undo after a restore queued behind a running archive still cancels before checkout removal", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-restore-undo-race-"));
+  const root = await createTempDir("paseo-worktree-restore-undo-race-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const teardownStartedMarker = path.join(root, "teardown-started");
   const releaseTeardownMarker = path.join(root, "release-teardown");
@@ -1307,12 +1307,12 @@ while (!existsSync(${JSON.stringify(releaseTeardownMarker)})) {
     await client1.close();
     await client2.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("worktree manager rejects nested and enclosing secondary worktrees without deleting existing work", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-nested-reject-"));
+  const root = await createTempDir("paseo-worktree-nested-reject-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const worktreesBase = path.join(root, "wt-layout");
 
@@ -1411,7 +1411,7 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -1433,7 +1433,7 @@ async function addNestedGitContent(checkout: string, dependency: string, middle:
 }
 
 test("built-in archive removes the worktree with dependency clones and recursive submodules", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-built-in-archive-"));
+  const root = await createTempDir("paseo-built-in-archive-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -1462,12 +1462,12 @@ test("built-in archive removes the worktree with dependency clones and recursive
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("archive and rollback refuse to delete a worktree containing a live nested Git worktree", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-worktree-nested-delete-guard-"));
+  const root = await createTempDir("paseo-worktree-nested-delete-guard-", { cleanup: "manual" });
   const repository = await createRepo(path.join(root, "repo"));
   const detachedCreatedMarker = path.join(root, "detached-created");
   const releaseDetachedMarker = path.join(root, "release-detached");
@@ -1609,6 +1609,6 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);

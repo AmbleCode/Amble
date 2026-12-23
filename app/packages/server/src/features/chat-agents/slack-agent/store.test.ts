@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import {
@@ -9,6 +9,7 @@ import {
   type SlackState,
 } from "./store.js";
 import type { SlackInboundJob } from "./types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const job: SlackInboundJob = {
   id: "job-1",
   installationId: "install-1",
@@ -36,14 +37,14 @@ function receipt(expiresAt = job.expiresAt): SlackState["receipts"][string] {
 describe("bounded private Slack state", () => {
   let directory: string, store: SlackStateStore;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "amble-slack-store-fixture-"));
+    directory = await createTempDir("amble-slack-store-fixture-", { cleanup: "manual" });
     store = new SlackStateStore(directory);
   });
   afterEach(async () => {
     const target = path.resolve(directory);
     expect(path.dirname(target)).toBe(path.resolve(os.tmpdir()));
     expect(path.basename(target).startsWith("amble-slack-store-fixture-")).toBe(true);
-    await rm(target, { recursive: true, force: true });
+    await removeTempDir(target);
   });
   it("uses atomic private storage and retains validation after reload", async () => {
     await store.update((state) => {

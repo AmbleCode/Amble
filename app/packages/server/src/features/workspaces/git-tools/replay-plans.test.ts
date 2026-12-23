@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { createHash } from "node:crypto";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
@@ -10,6 +9,7 @@ import {
   type ReplayEligibleCommit,
   type ReplayPlanPorts,
 } from "./replay-plans.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const eligible: ReplayEligibleCommit[] = ["a", "b", "c"].map((value, index) => ({
   commitId: value.repeat(64),
   oid: value.repeat(40),
@@ -114,11 +114,11 @@ const fixtures: { cwd: string; plans: ReplayPlans }[] = [];
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     f.plans.dispose();
-    await rm(f.cwd, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(f.cwd);
   }
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-replay-preview-"));
+  const cwd = await createTempDir("amble-replay-preview-", { cleanup: "manual" });
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "-b", "main");
   await git("config", "user.name", "Test");

@@ -11,8 +11,6 @@ import {
 // Run to see which invariants the current code already satisfies (green) and which
 // it violates (red).
 
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 
@@ -30,6 +28,7 @@ import {
   type PersistedWorkspaceRecord,
 } from "./workspace-registry.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
+import { createTempDirSync } from "../test-utils/temp-dir.js";
 
 interface Harness {
   session: Session;
@@ -95,7 +94,7 @@ function createHarness(input: {
     error: vi.fn(),
   };
 
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-invariant-test-"));
+  const paseoHome = createTempDirSync("paseo-invariant-test-", { cleanup: "manual" });
   const session = new Session({
     workspaceRuntimeStore: createWorkspaceRuntimeStore(),
     messageReceipts: createMessageReceiptsStub(),

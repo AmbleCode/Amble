@@ -1,12 +1,12 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createHostManagerLifecycle } from "./host.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 const instance = { hostId: "host", pid: 1234, startedAt: "2026-10-13T12:00:00.000Z" };
@@ -18,7 +18,7 @@ const request = {
 };
 
 function lifecycle(lock: object | undefined) {
-  const home = mkdtempSync(path.join(tmpdir(), "manager-lifecycle-"));
+  const home = createTempDirSync("manager-lifecycle-", { cleanup: "manual" });
   homes.push(home);
   if (lock) writeFileSync(path.join(home, "paseo.pid"), JSON.stringify(lock));
   const shutdown = vi.fn();

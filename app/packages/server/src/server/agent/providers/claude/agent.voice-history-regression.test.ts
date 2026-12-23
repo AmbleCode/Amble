@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -9,6 +8,7 @@ import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
 import type { AgentPersistenceHandle, AgentStreamEvent } from "../../agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const queryFactory = vi.fn();
 let lastQuery: ReturnType<typeof buildSdkQueryMock> | null = null;
@@ -98,7 +98,7 @@ describe("ClaudeAgentSession history replay regression", () => {
       return mock;
     });
 
-    tempRoot = mkdtempSync(path.join(os.tmpdir(), "claude-history-regression-"));
+    tempRoot = createTempDirSync("claude-history-regression-", { cleanup: "manual" });
     cwd = path.join(tempRoot, "Michael Depies", "repo");
     configDir = path.join(tempRoot, "claude-config");
     mkdirSync(cwd, { recursive: true });
@@ -194,7 +194,7 @@ describe("ClaudeAgentSession history replay regression", () => {
     } else {
       process.env.CLAUDE_CONFIG_DIR = previousClaudeConfigDir;
     }
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   });
 
   test("does not replay persisted history during the first live stream turn", async () => {

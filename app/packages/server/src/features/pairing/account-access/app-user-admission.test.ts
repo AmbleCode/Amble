@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { closeTestSnapshots, enrollTest, PairingSnapshot } from "../client-identity/testing.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
@@ -10,6 +7,7 @@ import {
   type AccountAccessPolicy,
   type AppUserAdmission,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const TOKEN = "account-token-abcdefghijklmnopqrstuvwxyz";
 const OWNER_ID = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
@@ -22,11 +20,11 @@ const homes: string[] = [];
 
 afterEach(() => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function fixture() {
-  const home = mkdtempSync(join(tmpdir(), "amble-app-user-"));
+  const home = createTempDirSync("amble-app-user-", { cleanup: "manual" });
   homes.push(home);
   const store = new AccountAccessStore(home, "host-a");
   const preview = new PreviewAccess(new PairingSnapshot(home), () => {});

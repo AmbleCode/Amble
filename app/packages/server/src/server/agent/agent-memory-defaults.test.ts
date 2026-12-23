@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve as resolvePath } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -24,6 +24,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -104,7 +105,7 @@ class RecordingClient implements AgentClient {
 }
 
 function setup() {
-  const workdir = mkdtempSync(join(tmpdir(), "amble-memory-defaults-"));
+  const workdir = createTempDirSync("amble-memory-defaults-", { cleanup: "manual" });
   const memoryDir = join(workdir, "memory");
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const hostMemory = new HostMemory(memoryDir);
@@ -142,7 +143,7 @@ function setup() {
     await manager.flushForShutdown();
     if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "amble-memory-defaults-")))
       throw new Error("Refusing cleanup outside temporary root");
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   return { workdir, memoryDir, hostMemory, client, manager, toolDeps };
 }

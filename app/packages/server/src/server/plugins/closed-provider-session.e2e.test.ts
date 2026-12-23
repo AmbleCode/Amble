@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const PROVIDER_ID = "closing-provider";
 const PLUGIN_ID = "closing-provider-plugin";
@@ -138,10 +138,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 test.each<CloseMode>(["after-turn", "after-failed-turn", "on-next-prompt"])(
   "an agent whose provider session closed (%s) runs its next prompt",
   async (mode) => {
-    const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-closed-session-"));
-    onTestFinished(() =>
-      rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
-    );
+    const root = await createTempDir("plugin-provider-closed-session-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(root));
     const pluginDirectory = await createClosingProviderPlugin(root, mode);
     const workspace = path.join(root, "workspace");
     await mkdir(workspace, { recursive: true });
@@ -311,8 +309,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 }
 
 async function startFlakyCloseAgent() {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-provider-flaky-close-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const root = await createTempDir("plugin-provider-flaky-close-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const control = path.join(root, "close-behavior");
   await writeFile(control, "ok");
   await writeFile(path.join(root, "calls.log"), "");

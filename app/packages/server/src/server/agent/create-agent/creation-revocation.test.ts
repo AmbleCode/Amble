@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { test, expect, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -12,11 +10,12 @@ import {
   HostImageValidator,
   ImageInputError,
 } from "../../../features/file-previews/image-input/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each(["invalid", "revoke", "source"])(
   "image validation prevents provider creation after %s",
   async (failure) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-image-create-"));
+    const root = await createTempDir("amble-image-create-", { cleanup: "manual" });
     const logger = createTestLogger();
     const storage = new AgentStorage(path.join(root, "agents"), logger);
     const source = new AbortController();
@@ -77,13 +76,13 @@ test.each(["invalid", "revoke", "source"])(
       manager.prepareForShutdown();
       await manager.flushForShutdown();
       await storage.flush();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
 
 test("revocation during creation persists device ownership but prevents the late initial turn", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-revoke-"));
+  const root = await createTempDir("amble-revoke-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
   const started = vi.fn();
@@ -146,6 +145,6 @@ test("revocation during creation persists device ownership but prevents the late
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
     await storage.flush();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

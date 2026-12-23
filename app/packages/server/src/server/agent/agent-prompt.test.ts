@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -21,6 +19,7 @@ import type {
   AgentSession,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Independent of the production constant so shortening the budget breaks this test.
 const EXPECTED_RUN_START_BUDGET_MS = 120_000;
@@ -159,7 +158,7 @@ async function createRunStartScenario(startDelayMs: number | null): Promise<{
   startRun: () => Promise<{ started: Promise<void> }>;
   cleanup: () => Promise<void>;
 }> {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-run-start-budget-"));
+  const workdir = createTempDirSync("agent-run-start-budget-", { cleanup: "manual" });
   const client = new SlowStartAgentClient(startDelayMs);
   const agentManager = new AgentManager({
     clients: { codex: client },
@@ -193,7 +192,7 @@ async function createRunStartScenario(startDelayMs: number | null): Promise<{
       }
       await agentManager.closeAgent(snapshot.id).catch(() => undefined);
       void drained;
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     },
   };
 }
@@ -281,7 +280,7 @@ class StrictModeClient extends SlowStartAgentClient {
 }
 
 test("a provider's refusal of an unlisted session mode reaches delivery as AgentModeUnavailableError", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-mode-"));
+  const workdir = createTempDirSync("agent-prompt-mode-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentManager = new AgentManager({
     clients: { codex: new StrictModeClient() },
@@ -304,6 +303,6 @@ test("a provider's refusal of an unlisted session mode reaches delivery as Agent
     ).rejects.toBeInstanceOf(AgentModeUnavailableError);
   } finally {
     await agentManager.closeAgent(snapshot.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });

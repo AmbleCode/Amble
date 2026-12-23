@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
@@ -14,19 +12,20 @@ import type {
 import { createPaseoDaemon, type PaseoDaemonConfig } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 let tempRoot: string | null = null;
 
 afterEach(async () => {
   if (tempRoot) {
-    await rm(tempRoot, { recursive: true, force: true });
+    await removeTempDir(tempRoot);
   }
   tempRoot = null;
 });
 
 describe("daemon managed process bootstrap", () => {
   test("reaps stale helper process records during daemon bootstrap", async () => {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-managed-bootstrap-"));
+    tempRoot = await createTempDir("paseo-managed-bootstrap-", { cleanup: "manual" });
     const paseoHome = path.join(tempRoot, ".paseo");
     const managedProcesses = new FakeManagedProcesses();
     const daemon = await createPaseoDaemon(

@@ -1,7 +1,6 @@
 // The real agent manager, Claude adapter, storage, share service and host adapter together. Only
 // the Claude program itself is replaced.
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { CanUseTool, Options, Query } from "@anthropic-ai/claude-agent-sdk";
 import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
@@ -18,6 +17,7 @@ import { guestPort, settled } from "./fixtures.js";
 import { createWorkspaceShareHost } from "./host-adapter.js";
 import { createWorkspaceShareService } from "./service.js";
 import { createShareStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const AGENT = "00000000-0000-4000-8000-000000000901";
 const WORKSPACE = "workspace-shared";
@@ -79,7 +79,7 @@ let script: unknown[];
 const open: Array<() => Promise<void>> = [];
 
 beforeEach(async () => {
-  base = await realpath(await mkdtemp(path.join(tmpdir(), "share-host-")));
+  base = await realpath(await createTempDir("share-host-", { cleanup: "manual" }));
   root = path.join(base, "workspace");
   await mkdir(root);
   storage = new AgentStorage(path.join(base, "agents"), createTestLogger());
@@ -90,7 +90,7 @@ beforeEach(async () => {
 afterEach(async () => {
   while (open.length > 0) await open.pop()!();
   await storage.flush().catch(() => undefined);
-  await rm(base, { recursive: true, force: true });
+  await removeTempDir(base);
 });
 
 async function boot(modeId = "default") {

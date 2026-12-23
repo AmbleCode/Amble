@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -7,6 +6,7 @@ import {
   createProjectCodeConsentStore,
   projectCodeConfigHash,
 } from "./project-code-consent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function environment(files: Record<string, string>) {
   return {
@@ -20,11 +20,11 @@ describe("project code consent", () => {
   let home: string;
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "project-code-consent-"));
+    home = createTempDirSync("project-code-consent-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   function consent(

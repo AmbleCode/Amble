@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { build } from "esbuild";
 import sharp from "sharp";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { NativeImageWorker } from "./worker-process.js";
 import { pngCrc, preflightImages } from "./preflight.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Explicitly scheduled native resource window; ordinary unit runs never launch it.
 const native = test.runIf(
@@ -162,7 +163,7 @@ afterAll(async () => {
   const relative = path.relative(feature, scratch);
   if (!relative.startsWith(".native-test-") || relative.includes(path.sep))
     throw new Error("TEST_CLEANUP_SCOPE");
-  await rm(scratch, { recursive: true, force: true });
+  await removeTempDir(scratch);
 });
 
 native(

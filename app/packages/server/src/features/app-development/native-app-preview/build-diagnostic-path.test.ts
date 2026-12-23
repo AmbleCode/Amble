@@ -1,12 +1,12 @@
-import { mkdtemp, mkdir, writeFile, symlink, rm, rename } from "node:fs/promises";
+import { mkdir, writeFile, symlink, rename } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { createNativeBuildDiagnosticPathAdmission } from "./build-diagnostic-path.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("gateway admits project-relative regular source and refuses private, external and linked paths", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-build-diagnostics-"));
+  const temporary = await createTempDir("amble-build-diagnostics-", { cleanup: "manual" });
   const root = path.join(temporary, "project");
   const outside = path.join(temporary, "outside");
   const controller = new AbortController();
@@ -61,6 +61,6 @@ test("gateway admits project-relative regular source and refuses private, extern
     await writeFile(path.join(root, "App.ts"), "replacement source");
     expect(await pinned("App.ts")).toBeNull();
   } finally {
-    await rm(temporary, { recursive: true, force: true });
+    await removeTempDir(temporary);
   }
 });

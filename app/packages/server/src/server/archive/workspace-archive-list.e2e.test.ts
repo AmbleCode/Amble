@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 
@@ -10,6 +7,7 @@ import {
   DaemonClient,
   type DaemonTestContext,
 } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // The archived workspaces a daemon lists, end to end through a real daemon and its client.
 
@@ -24,12 +22,12 @@ afterEach(async () => {
   vi.useRealTimers();
   await ctx.cleanup();
   for (const tempRoot of tempRoots.splice(0)) {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }
 });
 
 async function createWorkspace(title: string, options: { background?: boolean } = {}) {
-  const directory = mkdtempSync(path.join(tmpdir(), "workspace-archive-list-"));
+  const directory = createTempDirSync("workspace-archive-list-", { cleanup: "manual" });
   tempRoots.push(directory);
   const result = await ctx.client.createWorkspace({
     source: { kind: "directory", path: directory },

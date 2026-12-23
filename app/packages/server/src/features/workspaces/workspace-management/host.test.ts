@@ -1,17 +1,16 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { initializeWorkspaceManagementHost } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 async function fixture() {
-  const hostHome = await mkdtemp(join(tmpdir(), "amble-workspace-tools-host-"));
+  const hostHome = await createTempDir("amble-workspace-tools-host-", { cleanup: "manual" });
   directories.push(hostHome);
   return {
     hostHome,

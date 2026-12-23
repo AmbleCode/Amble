@@ -2,8 +2,7 @@
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -20,7 +19,7 @@ import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import type { PersistenceHandle } from "@getpaseo/protocol/messages";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-restart-resume-"));
+  return createTempDirSync("daemon-restart-resume-", { cleanup: "manual" });
 }
 
 describe("daemon restart resume", () => {
@@ -73,7 +72,7 @@ describe("daemon restart resume", () => {
 
       await ctx.client.deleteAgent(resumed.id);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 });
@@ -81,11 +80,17 @@ describe("daemon restart resume", () => {
 // These run in separate OS processes so SIGKILL cannot invoke daemon shutdown hooks.
 import { fork, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import {
+  createTempDir,
+  createTempDirSync,
+  removeTempDir,
+  removeTempDirSync,
+} from "../../test-utils/temp-dir.js";
 
 async function restartFixture(
   root: string,
@@ -142,7 +147,7 @@ async function readPrompts(root: string): Promise<string[]> {
 test.each([false, true])(
   "durable finish subscriptions recover a running child after restart (abrupt=%s)",
   async (abrupt) => {
-    const root = await mkdtemp(path.join(tmpdir(), "durable-finish-process-"));
+    const root = await createTempDir("durable-finish-process-", { cleanup: "manual" });
     const processes: ChildProcess[] = [];
     let client: DaemonClient | undefined;
     let mcp: Client | undefined;
@@ -249,7 +254,7 @@ test.each([false, true])(
       await mcp?.close();
       await client?.close();
       for (const child of processes.toReversed()) await stopFixture(child, true);
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   60000,
@@ -258,7 +263,7 @@ test.each([false, true])(
 test.each([undefined, false, true])(
   "host restart recovery settings (enabled=%s)",
   async (enabled) => {
-    const root = await mkdtemp(path.join(tmpdir(), "resume-settings-process-"));
+    const root = await createTempDir("resume-settings-process-", { cleanup: "manual" });
     const processes: ChildProcess[] = [];
     let client: DaemonClient | undefined;
     const settings = { resumeOnStartup: enabled, resumePrompt: "Continue exactly.\n" };
@@ -327,14 +332,14 @@ test.each([undefined, false, true])(
     } finally {
       await client?.close();
       for (const child of processes.toReversed()) await stopFixture(child, true);
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   60000,
 );
 
 test("a provider that is slow to reopen does not hold daemon startup", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "resume-background-process-"));
+  const root = await createTempDir("resume-background-process-", { cleanup: "manual" });
   const processes: ChildProcess[] = [];
   let client: DaemonClient | undefined;
   try {
@@ -380,7 +385,7 @@ test("a provider that is slow to reopen does not hold daemon startup", async () 
   } finally {
     await client?.close();
     for (const child of processes.toReversed()) await stopFixture(child, true);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30000);
 
@@ -453,7 +458,7 @@ async function withDaemons(
     connect(port: number): Promise<DaemonClient>;
   }) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(path.join(tmpdir(), "durable-queue-process-"));
+  const root = await createTempDir("durable-queue-process-", { cleanup: "manual" });
   const processes: ChildProcess[] = [];
   const clients: DaemonClient[] = [];
   try {
@@ -478,7 +483,7 @@ async function withDaemons(
   } finally {
     for (const client of clients) await client.close();
     for (const child of processes.toReversed()) await stopFixture(child, true);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }
 

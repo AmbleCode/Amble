@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import photon from "@silvia-odwyer/photon-node";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,6 +12,7 @@ import {
   renderPromptAttachmentAsText,
   resolveAgentPrompt,
 } from "./prompt-attachments.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("prompt attachments", () => {
   it("places fork history before the new user prompt", () => {
@@ -209,12 +209,12 @@ describe("resolveAgentPrompt uploaded images", () => {
 
   afterEach(async () => {
     for (const dir of tempDirs.splice(0)) {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
   async function makeHome() {
-    const home = await realpath(await mkdtemp(join(tmpdir(), "paseo-prompt-img-")));
+    const home = await realpath(await createTempDir("paseo-prompt-img-", { cleanup: "manual" }));
     tempDirs.push(home);
     await mkdir(join(home, "uploads", "upload_1"), { recursive: true });
     return home;

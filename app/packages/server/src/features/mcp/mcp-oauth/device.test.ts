@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deviceSignInFromEnv } from "../../connections/connectors/device-sign-in.js";
@@ -8,10 +6,11 @@ import { ConnectorAccountStore } from "../../connections/connectors/store.js";
 import type { GuardedFetch, GuardedResponse } from "./network.js";
 import { McpOauthService } from "./service.js";
 import { McpOauthStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 const NAME = "amble-connector-github";
@@ -41,7 +40,7 @@ const tokens = (access: string, refresh: string) =>
 type Answer = GuardedResponse | Error;
 
 function setup(answers: Answer[]) {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-device-"));
+  const home = createTempDirSync("amble-device-", { cleanup: "manual" });
   homes.push(home);
   const store = new McpOauthStore(path.join(home, "tokens.json"));
   let now = 1_700_000_000_000;

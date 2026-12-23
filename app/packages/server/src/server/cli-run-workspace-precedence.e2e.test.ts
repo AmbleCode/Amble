@@ -1,13 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { DaemonClient } from "./test-utils/index.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // The daemon-level workspace contract that `paseo run` depends on: each
 // local-backed createWorkspace for a cwd mints a fresh, distinct workspace,
@@ -32,8 +31,8 @@ async function mintLocalWorkspace(client: DaemonClient, cwd: string): Promise<st
 
 test("daemon resolves human and managed CLI workspace ownership", async () => {
   const daemon = await createTestPaseoDaemon();
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-cli-run-cwd-"));
-  const otherCwd = mkdtempSync(path.join(tmpdir(), "paseo-cli-run-other-cwd-"));
+  const cwd = createTempDirSync("paseo-cli-run-cwd-", { cleanup: "manual" });
+  const otherCwd = createTempDirSync("paseo-cli-run-other-cwd-", { cleanup: "manual" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -130,7 +129,7 @@ test("daemon resolves human and managed CLI workspace ownership", async () => {
   } finally {
     await client.close().catch(() => undefined);
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
-    rmSync(otherCwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
+    removeTempDirSync(otherCwd);
   }
 }, 180000);

@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { SLACK_INTERRUPTED_TEXT, createSlackAgentService } from "./service.js";
 import { createSlackHostTransport } from "../../../integrations/slack/host-transport.js";
 import type { SlackAgentConnectionConfig, SlackExecution, SlackInboundJob } from "./types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 /**
  * A broker that predates the `only: "stop"` poll option ignores it and leases whatever is queued.
@@ -53,7 +51,7 @@ describe("a drain against a broker that ignores `only`", () => {
     cancel: vi.fn(async () => {}),
   };
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "amble-slack-drain-"));
+    directory = await createTempDir("amble-slack-drain-", { cleanup: "manual" });
     bodies.length = 0;
     queue.length = 0;
     vi.mocked(execution.run).mockReset();
@@ -76,7 +74,7 @@ describe("a drain against a broker that ignores `only`", () => {
   });
   afterEach(async () => {
     await service.dispose();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("cancels the running turn on the stop and refuses the leased message unrun", async () => {

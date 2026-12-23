@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
@@ -39,6 +37,7 @@ import {
   type LocalManagerPorts,
 } from "../features/manager-suite/manager-host/index.js";
 import { createManagerToolCatalog } from "../features/manager-suite/manager/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 type SendAgentMessageRequest = Extract<
   SessionInboundMessage,
@@ -52,7 +51,7 @@ afterEach(async () => {
   promptMocks.sendPromptToAgent.mockClear();
   promptMocks.createAgentCommand.mockClear();
   for (const dir of tempDirs.splice(0)) {
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 });
 
@@ -490,7 +489,7 @@ describe("Session Manager prompt admission", () => {
   });
 
   test("end-to-end Manager request admits host anchor turn so Manager tools succeed", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "amble-manager-e2e-"));
+    const dir = await createTempDir("amble-manager-e2e-", { cleanup: "manual" });
     tempDirs.push(dir);
     const logger = createTestLogger();
     const storage = new AgentStorage(join(dir, "agents"), logger);

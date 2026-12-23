@@ -20,6 +20,7 @@ import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { ScheduleService } from "./schedule/service.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const observed = vi.hoisted(() => ({
   projected: undefined as
@@ -61,8 +62,7 @@ afterEach(async () => {
   await daemon?.close();
   daemon = undefined;
   observed.folderAccess.length = 0;
-  for (const root of roots.splice(0))
-    fs.rmSync(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function createRoot(): string {

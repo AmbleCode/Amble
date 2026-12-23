@@ -1,10 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 test.each(["agent", "workspace"] as const)(
   "%s creation recognizes an unopened persisted caller after restart",
@@ -59,7 +60,7 @@ test.each(["agent", "workspace"] as const)(
       expect(ctx.daemon.daemon.agentManager.getAgent(parent.id)).toBeNull();
     } finally {
       await ctx?.cleanup();
-      await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   60_000,
@@ -88,6 +89,6 @@ test("creation still rejects a caller removed by workspace archive", async () =>
     ).rejects.toThrow(`Caller agent ${parent.id} not found`);
   } finally {
     await ctx.cleanup();
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 60_000);

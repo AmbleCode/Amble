@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComputerPolicy } from "../computer-policy/evaluator.js";
@@ -14,6 +13,7 @@ import {
   ACT_SIGNOFF_FILE,
   type ActDecisionInput,
 } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
@@ -45,7 +45,7 @@ const input = (over: Partial<ActDecisionInput> = {}): ActDecisionInput => ({
 const dirs: string[] = [];
 afterEach(async () => {
   vi.useRealTimers();
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 interface World {
@@ -62,7 +62,7 @@ interface World {
 async function world(
   options: { startAgo?: number; observed?: number; signed?: boolean; enable?: boolean } = {},
 ): Promise<World> {
-  const dir = await mkdtemp(path.join(tmpdir(), "act-"));
+  const dir = await createTempDir("act-", { cleanup: "manual" });
   dirs.push(dir);
   const clock = { now: T0 };
   const shadow = createBotsAutoReviewShadow({
@@ -221,7 +221,7 @@ describe(
       await noDecision(w);
     });
     it("the shadow flag being off: no log at all", async () => {
-      const dir = await mkdtemp(path.join(tmpdir(), "act-"));
+      const dir = await createTempDir("act-", { cleanup: "manual" });
       dirs.push(dir);
       const off = createBotsAutoReviewShadow({ enabled: false, directory: dir });
       expect(off.log).toBeUndefined();

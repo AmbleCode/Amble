@@ -1,6 +1,5 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import pino from "pino";
@@ -9,11 +8,12 @@ import { DaemonConfigStore } from "../daemon-config-store.js";
 import { runGitCommand } from "../../utils/run-git-command.js";
 import { PluginService } from "./index.js";
 import { ManagedPluginSources } from "./managed-source.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const services: PluginService[] = [];
 async function directory() {
-  const root = await mkdtemp(path.join(tmpdir(), "plugin-requirements-"));
+  const root = await createTempDir("plugin-requirements-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
@@ -55,7 +55,7 @@ async function host(version = "0.8.0", pluginPath?: string) {
 }
 afterEach(async () => {
   await Promise.all(services.splice(0).map((service) => service.stopAllPlugins()));
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 it("rejects incompatible installs without persisting them, then accepts the corrected manifest", async () => {

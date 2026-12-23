@@ -4,8 +4,7 @@ import {
   closeTestSnapshots,
   seedLegacyDeveloper,
 } from "../../pairing/client-identity/testing.js";
-import { mkdtempSync, rmSync as originalrmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync as originalrmSync } from "node:fs";
 import path from "node:path";
 import express from "express";
 import { request as httpRequest } from "node:http";
@@ -20,6 +19,7 @@ import {
   createDirectPairingRoutes,
   requireDirectOwner,
 } from "./direct.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
@@ -27,7 +27,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
 });
 async function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-direct-"));
+  const home = createTempDirSync("amble-direct-", { cleanup: "manual" });
   const directStore = new PairingSnapshot(home);
   const access = new RemoteAccess(directStore, () => {});
   const app = express();

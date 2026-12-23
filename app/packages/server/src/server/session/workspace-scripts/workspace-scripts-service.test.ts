@@ -2,9 +2,8 @@
 import { DaemonConfigStore } from "../../daemon-config-store.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
 import { buildServiceTunnelExposureId } from "../../tunnels/index.js";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import net from "node:net";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pino } from "pino";
 import { afterEach, describe, expect, test } from "vitest";
@@ -30,6 +29,7 @@ import type {
 import type { WorkspaceRuntimeStore } from "../../workspace-runtime-store/index.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { createWorkspaceScriptsService } from "./workspace-scripts-service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const logger = pino({ level: "silent" });
 
@@ -133,13 +133,13 @@ afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   }
 });
 
 test("reads external service-port edits at the next launch without construction IO", async () => {
-  const home = mkdtempSync(join(tmpdir(), "workspace-service-ports-"));
+  const home = createTempDirSync("workspace-service-ports-", { cleanup: "manual" });
   tempDirs.push(home);
   const store = new DaemonConfigStore(home, {
     providers: {},
@@ -168,7 +168,7 @@ describe("buildSnapshot", () => {
   });
 
   test("returns no scripts for a workspace without a paseo.json", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "workspace-scripts-"));
+    const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     const { service } = buildService();
     expect(
@@ -177,7 +177,7 @@ describe("buildSnapshot", () => {
   });
 
   test("projects service scripts without a Git snapshot and falls back to workspace branch", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "workspace-scripts-"));
+    const directory = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(directory);
     writeFileSync(
       join(directory, "paseo.json"),
@@ -231,7 +231,7 @@ describe("emitStatusUpdate", () => {
 
 describe("stop", () => {
   test("closes any active service tunnel, kills the supervised terminal, and returns stopped metadata", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "workspace-scripts-"));
+    const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     writeFileSync(
       join(dir, "paseo.json"),
@@ -358,7 +358,7 @@ describe("tunnels", () => {
   }
 
   function writeServiceConfig(port: number): string {
-    const dir = mkdtempSync(join(tmpdir(), "workspace-scripts-"));
+    const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     writeFileSync(
       join(dir, "paseo.json"),

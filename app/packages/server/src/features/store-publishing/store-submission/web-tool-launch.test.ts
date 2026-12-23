@@ -1,8 +1,9 @@
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, basename, join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import { resolveWebToolLaunch } from "./web-tool-launch.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test.skipIf(process.platform === "win32")(
   "provider tool paths exclude project-relative executable lookup",
@@ -18,7 +19,7 @@ test.skipIf(process.platform === "win32")(
 test.skipIf(process.platform !== "win32")(
   "Windows lookup ignores a project-local provider executable",
   () => {
-    const root = mkdtempSync(join(tmpdir(), "amble-web-tool-test-"));
+    const root = createTempDirSync("amble-web-tool-test-", { cleanup: "manual" });
     const originalCwd = process.cwd();
     try {
       const official = join(root, "official");
@@ -35,7 +36,7 @@ test.skipIf(process.platform !== "win32")(
       process.chdir(originalCwd);
       expect(dirname(resolve(root))).toBe(resolve(tmpdir()));
       expect(basename(root).startsWith("amble-web-tool-test-")).toBe(true);
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   },
 );

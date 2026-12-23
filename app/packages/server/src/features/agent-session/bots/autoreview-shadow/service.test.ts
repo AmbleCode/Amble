@@ -1,5 +1,4 @@
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -16,6 +15,7 @@ import {
   type BotsAutoReviewShadowAccess,
   type ShadowComputerObservation,
 } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const policy = (extra: Partial<ComputerPolicy> = {}): ComputerPolicy => ({
   revision: 3,
@@ -47,10 +47,10 @@ const codeOf = async (promise: Promise<unknown>) =>
 
 let dir: string;
 beforeEach(async () => {
-  dir = path.join(await mkdtemp(path.join(tmpdir(), "shadow-svc-")), "state");
+  dir = path.join(await createTempDir("shadow-svc-", { cleanup: "manual" }), "state");
 });
 afterEach(async () => {
-  await rm(path.dirname(dir), { recursive: true, force: true });
+  await removeTempDir(path.dirname(dir));
 });
 const exists = (p: string) =>
   access(p).then(

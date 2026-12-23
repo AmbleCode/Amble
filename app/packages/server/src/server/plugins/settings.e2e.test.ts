@@ -1,17 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { z } from "zod";
 import { defineRpc, settingsRpc } from "@getpaseo/plugin";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("server reads saved settings after daemon restart before any client connects", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "settings-restart-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("settings-restart-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(root));
   const directory = path.join(root, "plugin");
   const startupReport = path.join(root, "startup.json");
   await mkdir(path.join(directory, "server"), { recursive: true });
@@ -83,7 +83,7 @@ export default function(server) {
 }, 60_000);
 
 test("two clients share settings, observe changes, and preserve values through plugin lifecycle", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "settings-plugin-"));
+  const directory = await createTempDir("settings-plugin-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon();
   const first = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.7.2" });
   const second = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.7.2" });
@@ -186,6 +186,6 @@ export default function(server) {
     await first.close();
     await second.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

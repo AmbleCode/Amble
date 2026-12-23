@@ -23,6 +23,7 @@ import {
   normalizeClaudeRuntimeModelId,
   resolveConfiguredClaudeModel,
 } from "./models.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 describe("getClaudeContextWindowMaxTokens", () => {
   it.each([
@@ -43,21 +44,19 @@ const createdClaudeConfigDirs: string[] = [];
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  await Promise.all(
-    createdClaudeConfigDirs.map((dir) => fs.rm(dir, { recursive: true, force: true })),
-  );
+  await Promise.all(createdClaudeConfigDirs.map((dir) => removeTempDir(dir)));
   createdClaudeConfigDirs.length = 0;
 });
 
 async function createClaudeConfigDir(settings: unknown): Promise<string> {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+  const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), JSON.stringify(settings, null, 2));
   return configDir;
 }
 
 async function createClaudeConfigDirWithRawSettings(settings: string): Promise<string> {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+  const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), settings);
   return configDir;
@@ -560,7 +559,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   it("falls back to hardcoded models when settings.json is missing", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+    const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
     createdClaudeConfigDirs.push(configDir);
     vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
     const client = createCatalogClient();
@@ -666,7 +665,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
 
   it("keeps version-gated models when the probe command cannot identify Claude Code", async () => {
     const configDir = await createClaudeConfigDir({});
-    const wrapperDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-wrapper-"));
+    const wrapperDir = await createTempDir("paseo-claude-wrapper-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("cux 0.4.1");\n');
     try {
@@ -687,7 +686,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
 
       expect(models.map((model) => model.id)).toContain("claude-opus-5-5");
     } finally {
-      await fs.rm(wrapperDir, { recursive: true, force: true });
+      await removeTempDir(wrapperDir);
     }
   });
 });

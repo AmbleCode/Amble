@@ -1,10 +1,10 @@
-import { mkdtemp, readFile, rm, stat, writeFile, appendFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, stat, writeFile, appendFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FileShadowLog } from "./log.js";
 import { SHADOW_GENESIS, hashRecord, verifyChain } from "./chain.js";
 import { SHADOW_MAX_ENTRIES, type ShadowRecord } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const draft = (n: number, extra: Partial<ShadowRecord> = {}): Omit<ShadowRecord, "seq"> => ({
   at: 1_000 + n,
@@ -21,10 +21,10 @@ const draft = (n: number, extra: Partial<ShadowRecord> = {}): Omit<ShadowRecord,
 
 let dir: string;
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "shadow-log-"));
+  dir = await createTempDir("shadow-log-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
+  await removeTempDir(dir);
 });
 
 async function fill(count: number) {

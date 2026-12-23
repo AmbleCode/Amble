@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BotConnectionAction, BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
 import {
@@ -20,6 +17,7 @@ import {
   removeIntegrationConnection,
   saveIntegrationConnection,
 } from "../../../connections/integration-context/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const target = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const TOKEN = "github_pat_HOST_ONLY_TOKEN";
@@ -33,7 +31,7 @@ const reply = (status: number, body: unknown = {}) =>
   new Response(JSON.stringify(body), { status });
 
 async function fixture(options: { connected?: boolean } = {}) {
-  const home = mkdtempSync(path.join(tmpdir(), "bot-service-writes-"));
+  const home = createTempDirSync("bot-service-writes-", { cleanup: "manual" });
   if (options.connected !== false)
     saveIntegrationConnection({ paseoHome: home, provider: "github", token: TOKEN });
   const fetchImpl = vi.fn<typeof fetch>(async () =>
@@ -73,7 +71,7 @@ async function fixture(options: { connected?: boolean } = {}) {
   );
   cleanups.push(() => {
     service.dispose();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
   const owner: BotsConnectionsAccess = {
     ownerId: "owner",

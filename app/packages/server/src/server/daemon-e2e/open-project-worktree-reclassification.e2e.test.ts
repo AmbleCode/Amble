@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execSync } from "node:child_process";
-import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { realpathSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
@@ -14,6 +13,7 @@ import {
   type PersistedProjectRecord,
   type PersistedWorkspaceRecord,
 } from "../workspace-registry.js";
+import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
 const cleanupDaemons = new Set<TestPaseoDaemon>();
@@ -24,9 +24,7 @@ afterEach(async () => {
   cleanupClients.clear();
   await Promise.all(Array.from(cleanupDaemons, (daemon) => daemon.close().catch(() => undefined)));
   cleanupDaemons.clear();
-  await Promise.all(
-    Array.from(cleanupPaths, (target) => rm(target, { recursive: true, force: true })),
-  );
+  await Promise.all(Array.from(cleanupPaths, (target) => removeTempDir(target)));
   cleanupPaths.clear();
 });
 
@@ -34,12 +32,14 @@ test("openProject preserves a worktree's exact-root project without rehoming it"
   const previousSupervised = process.env.PASEO_SUPERVISED;
   process.env.PASEO_SUPERVISED = "0";
   try {
-    const repoRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "paseo-open-project-repo-")));
+    const repoRoot = realpathSync(
+      createTempDirSync("paseo-open-project-repo-", { cleanup: "manual" }),
+    );
     const worktreeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "paseo-open-project-worktree-")),
+      createTempDirSync("paseo-open-project-worktree-", { cleanup: "manual" }),
     );
     const paseoHomeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "paseo-open-project-home-")),
+      createTempDirSync("paseo-open-project-home-", { cleanup: "manual" }),
     );
     cleanupPaths.add(repoRoot);
     cleanupPaths.add(worktreeRoot);

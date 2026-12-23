@@ -1,16 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
 import { WebAccessService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test.each([true, false])(
   "explicit local enable persists and reloads relay configuration (mutable=%s)",
   (mutable) => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-web-enable-"));
+    const home = createTempDirSync("amble-web-enable-", { cleanup: "manual" });
     try {
       const persisted = loadPersistedConfig(home, undefined, { desktopManaged: true });
       expect(persisted.daemon?.relay?.enabled).toBe(false);
@@ -58,7 +56,7 @@ test.each([true, false])(
       expect(transport).toHaveBeenLastCalledWith(false);
       expect(() => service.requireInvitationRelay()).toThrow("WEB_ACCESS_UNAVAILABLE");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   },
 );

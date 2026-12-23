@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +9,7 @@ import {
   type ManagerServicePorts,
 } from "./index.js";
 import { fixtureTime, placement, team } from "./test-fixtures.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -38,7 +38,7 @@ describe("Manager resolution and metadata authority", () => {
     assertScope: () => {},
   });
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(tmpdir(), "amble-manager-service-"));
+    directory = await createTempDir("amble-manager-service-", { cleanup: "manual" });
     store = new ManagerStore(path.join(directory, "manager.sqlite"), "host", () => fixtureTime);
     revoked = false;
     ports = {
@@ -76,7 +76,7 @@ describe("Manager resolution and metadata authority", () => {
       !path.basename(directory).startsWith("amble-manager-service-")
     )
       throw new Error("Invalid temporary cleanup target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("shares one in-flight allocation between two clients", async () => {

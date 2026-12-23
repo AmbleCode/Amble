@@ -1,7 +1,5 @@
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import { request } from "node:http";
 import { createHash, createHmac } from "node:crypto";
 import { WebSocket } from "ws";
@@ -29,7 +27,7 @@ vi.mock("./owner-lan-network.js", () => ({
 test.each([false, true])(
   "owner-only listener enrolls through pinned encryption and revokes owner sessions (native marker: %s)",
   async (nativeMarker) => {
-    const home = await mkdtemp(path.join(tmpdir(), "amble-owner-lan-"));
+    const home = await createTempDir("amble-owner-lan-", { cleanup: "manual" });
     const owner = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const key = generateKeyPair();
     const relayOffer = {
@@ -206,9 +204,10 @@ test("owner LAN rejects Android default and browser origins, partial markers, wr
   }
 });
 import { enrollTest, identityWireRequest } from "../../pairing/client-identity/testing.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test("paired browser may upgrade on LAN; missing, wrong, and revoked proofs are refused", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-owner-browser-lan-"));
+  const home = await createTempDir("amble-owner-browser-lan-", { cleanup: "manual" });
   const owner = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const key = generateKeyPair();
   let admitted = 0;
@@ -301,7 +300,7 @@ const rm: typeof originalrm = (...args) => {
 test.each([false, true])(
   "withdrawal closes the listener and retires its shared invitation (discard failure: %s)",
   async (discardFailure) => {
-    const home = await mkdtemp(path.join(tmpdir(), "amble-nearby-withdrawal-"));
+    const home = await createTempDir("amble-nearby-withdrawal-", { cleanup: "manual" });
     const owner = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const onClose = vi.fn();
     const selection = { interfaceName: "fixture", address: "127.0.0.1", port: 0 };
@@ -350,7 +349,7 @@ test.each([false, true])(
 );
 
 test("Nearby HTTP excludes browser origins, wrong hosts, forms and oversized bodies before SRP", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-nearby-http-"));
+  const home = await createTempDir("amble-nearby-http-", { cleanup: "manual" });
   const owner = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   const reserve = vi.spyOn(owner.access, "reserveCodeAttempt");
   const listener = await startOwnerLanListener({

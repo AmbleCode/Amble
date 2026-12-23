@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 vi.mock("./opencode/catalog-revision.js", () => ({
   openCodeCatalogRevision: async () => "fixture-revision",
 }));
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -33,6 +33,7 @@ import type {
   AssistantMessageTimelineItem,
   AgentTimelineItem,
 } from "../agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Deliberately an independent literal rather than the production constant these tests
 // guard: deriving the boundary from OPENCODE_SERVER_STARTUP_TIMEOUT_MS would keep the
@@ -51,7 +52,7 @@ function turnIdAt(events: AgentStreamEvent[], ordinal: number): string {
 }
 
 function tmpCwd(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "opencode-agent-test-"));
+  const dir = createTempDirSync("opencode-agent-test-", { cleanup: "manual" });
   try {
     return realpathSync(dir);
   } catch {
@@ -416,7 +417,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
         expect((await session.getRuntimeInfo()).model).toBe("test/target");
       } finally {
         await session.close();
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -439,7 +440,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     await session.close();
     expect(openCode.calls.sessionAbort).toEqual([{ sessionID: "session-1", directory: cwd }]);
     expect(openCode.calls.sessionUpdate).toEqual([]);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60_000);
 
   test("creates a session when session.create needs more than ten seconds", async () => {
@@ -479,7 +480,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     } finally {
       vi.useRealTimers();
       slowCreate.resolve();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -513,7 +514,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       expect(runtime.acquisitions.at(-1)?.releaseCount).toBe(1);
     } finally {
       vi.useRealTimers();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -552,7 +553,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       },
     ]);
     expect(runtime.acquisitions.every((acquisition) => acquisition.releaseCount === 1)).toBe(true);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   });
 
   test("single turn completes with streaming deltas", async () => {
@@ -591,7 +592,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     expect(openCodeClient.calls.sessionPromptAsync[0]).not.toHaveProperty("agent");
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 120_000);
 
   test("completed and structured assistant messages preserve OpenCode message IDs", async () => {
@@ -659,7 +660,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     ]);
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   });
 
   test("manual compact hides the generated summary text", async () => {
@@ -697,7 +698,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     ]);
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 120_000);
 
   test.each([
@@ -771,7 +772,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -818,7 +819,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -863,7 +864,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       ]);
       expect(runtime.acquisitions.every(({ releaseCount }) => releaseCount === 1)).toBe(true);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -908,7 +909,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
         "new",
       ]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -951,7 +952,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
         "new",
       ]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -974,7 +975,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       }
       expect(runtime.acquisitions.map(({ kind }) => kind)).toEqual(["new", "new"]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -1054,7 +1055,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       },
     });
     expect(openCodeClient.calls.providerList).toEqual([{ directory: opencodeHome }]);
-    rmSync(paseoHome, { recursive: true, force: true });
+    removeTempDirSync(paseoHome);
   }, 60_000);
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be created", async () => {
@@ -1072,7 +1073,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     expect(runtime.acquisitions).toEqual([{ kind: "current", releaseCount: 1 }]);
     expect(runtime.clientCreations).toEqual([]);
-    rmSync(paseoHome, { recursive: true, force: true });
+    removeTempDirSync(paseoHome);
   });
 
   test("fetchCatalog fails before acquiring a server when opencode-home cannot be resolved", async () => {
@@ -1167,7 +1168,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     expect(modes.some((mode) => mode.id === "plan")).toBe(true);
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60_000);
 
   test("available modes are empty when OpenCode discovers no agents", async () => {
@@ -1188,7 +1189,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     expect(modes).toEqual([]);
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60_000);
 
   test("custom agents defined in opencode.json appear in available modes", async () => {
@@ -1230,7 +1231,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     expect(modes.some((mode) => mode.id === "title")).toBe(false);
 
     await session.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60_000);
 
   test("plan and build modes are sent to OpenCode as distinct runtime agents", async () => {
@@ -1338,7 +1339,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     expect(buildResponse.length).toBeGreaterThan(0);
 
     await buildSession.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 180_000);
 });
 
@@ -1820,7 +1821,7 @@ describe("OpenCode adapter startTurn error handling", () => {
 
       await session.close();
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -1860,7 +1861,7 @@ describe("OpenCode adapter startTurn error handling", () => {
 
       await session.close();
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -2762,7 +2763,7 @@ describe("OpenCode adapter startTurn error handling", () => {
   });
 
   test("leaves agent unregistered with no paseo.db row when session.messages fails, then imports on retry", async () => {
-    const cwd = mkdtempSync(path.join(os.tmpdir(), "opencode-history-retry-"));
+    const cwd = createTempDirSync("opencode-history-retry-", { cleanup: "manual" });
     const database = openTestTimelineDatabase();
     const timeline = createStoredAgentTimeline(database);
     let failMessages = true;
@@ -2866,7 +2867,7 @@ describe("OpenCode adapter startTurn error handling", () => {
       ]);
     } finally {
       await manager.closeAgent(agentId).catch(() => undefined);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -3154,7 +3155,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -3211,7 +3212,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -3265,7 +3266,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         await resumed.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -3296,7 +3297,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -4878,7 +4879,7 @@ describe("OpenCodeAgentClient env", () => {
         },
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 });
@@ -7830,7 +7831,7 @@ describe("OpenCode session permission rules", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -7859,7 +7860,7 @@ describe("OpenCode session permission rules", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -7888,7 +7889,7 @@ describe("OpenCode session permission rules", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -7926,7 +7927,7 @@ describe("OpenCode session permission rules", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -7950,7 +7951,7 @@ describe("OpenCode session permission rules", () => {
         ),
       ).rejects.toThrow("Failed to apply OpenCode session permission rules");
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -7980,7 +7981,7 @@ describe("OpenCode session permission rules", () => {
         expect(session.usageSession?.()).toBeNull();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 });

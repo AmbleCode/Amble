@@ -1,7 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, request as httpRequest, type Server } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import express from "express";
 import { McpServer } from "@modelcontextprotocol/server";
@@ -15,6 +13,7 @@ import { openDaemonDatabase, type DaemonDatabase } from "../database/index.js";
 import type { DaemonMcpServerConfig } from "../persisted-config.js";
 import { TunnelManager, type RegisteredTunnelProvider } from "../tunnels/manager.js";
 import { mcpServerSchema, PaseoMcpServer, type McpServerDaemonAddress } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const OWNER = new Set<DaemonPermission>(OWNER_PERMISSIONS);
 
@@ -90,7 +89,7 @@ describe("PaseoMcpServer", () => {
   }
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-server-"));
+    home = await createTempDir("paseo-mcp-server-", { cleanup: "manual" });
     database = openDatabase();
     config = {};
     tunnels = new TunnelManager();
@@ -104,7 +103,7 @@ describe("PaseoMcpServer", () => {
     await mcpServer.stop();
     await closeTestDaemonServer();
     database.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   function daemonMcpUrl(): string {

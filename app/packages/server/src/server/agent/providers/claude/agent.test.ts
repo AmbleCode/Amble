@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
 import { promisify } from "node:util";
 import pino from "pino";
@@ -46,6 +45,7 @@ import { buildAgentPrompt, renderPromptAttachmentAsText } from "../../prompt-att
 import { withRuntimePaseoMcpServer } from "../../runtime-mcp-config.js";
 import { applyProviderOptionsPatch } from "../../option-controls.js";
 import { mergeProviderOptions } from "../../provider-options.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 interface TestClaudeSession {
   translateMessageToEvents(message: SDKMessage): Promise<AgentStreamEvent[]>;
@@ -573,7 +573,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   const logger = createTestLogger();
 
   test("returns hardcoded claude models", async () => {
-    const emptyConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-empty-"));
+    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -623,12 +623,12 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
       const defaultModel = models.find((m) => m.isDefault);
       expect(defaultModel?.id).toBe("claude-opus-5");
     } finally {
-      await fs.rm(emptyConfigDir, { recursive: true, force: true });
+      await removeTempDir(emptyConfigDir);
     }
   });
 
   test("preserves the catalog when Claude Code version detection fails", async () => {
-    const emptyConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-empty-"));
+    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -654,12 +654,12 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
       expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-6");
       expect(models.map((model) => model.id)).toContain("claude-fable-5");
     } finally {
-      await fs.rm(emptyConfigDir, { recursive: true, force: true });
+      await removeTempDir(emptyConfigDir);
     }
   });
 
   test("exposes Ultra Code on xhigh-capable Claude models", async () => {
-    const emptyConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-empty-"));
+    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -712,7 +712,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
       expect(getThinkingIds("claude-opus-4-7")).not.toContain("ultracode");
       expect(getThinkingIds("claude-sonnet-4-6")).not.toContain("ultracode");
     } finally {
-      await fs.rm(emptyConfigDir, { recursive: true, force: true });
+      await removeTempDir(emptyConfigDir);
     }
   });
 });
@@ -721,7 +721,7 @@ describe("ClaudeAgentClient binary resolution", () => {
   const logger = createTestLogger();
 
   test("resolves and parses Claude Code version output from a configured executable", async () => {
-    const fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), "amble-claude-version-"));
+    const fixtureDir = await createTempDir("amble-claude-version-", { cleanup: "manual" });
     try {
       const executable = path.join(fixtureDir, "version.cjs");
       await fs.writeFile(
@@ -734,12 +734,12 @@ describe("ClaudeAgentClient binary resolution", () => {
         }),
       ).resolves.toBe("2.1.284");
     } finally {
-      await fs.rm(fixtureDir, { recursive: true, force: true });
+      await removeTempDir(fixtureDir);
     }
   });
 
   test("rejects a wrapper command's own version output instead of reading it as Claude Code's", async () => {
-    const wrapperDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-version-"));
+    const wrapperDir = await createTempDir("paseo-claude-version-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("cux 0.4.1");\n');
     try {
@@ -749,12 +749,12 @@ describe("ClaudeAgentClient binary resolution", () => {
         }),
       ).rejects.toThrow("Unable to parse Claude Code version from --version output");
     } finally {
-      await fs.rm(wrapperDir, { recursive: true, force: true });
+      await removeTempDir(wrapperDir);
     }
   });
 
   test("resolves the version when the command forwards the Claude Code banner", async () => {
-    const wrapperDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-version-"));
+    const wrapperDir = await createTempDir("paseo-claude-version-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("2.1.302 (Claude Code)");\n');
     try {
@@ -764,7 +764,7 @@ describe("ClaudeAgentClient binary resolution", () => {
         }),
       ).resolves.toBe("2.1.302");
     } finally {
-      await fs.rm(wrapperDir, { recursive: true, force: true });
+      await removeTempDir(wrapperDir);
     }
   });
 
@@ -1359,7 +1359,7 @@ describe("ClaudeAgentSession features", () => {
 
   test("Amble launches preserve legacy tool denies and exact preapproval", async () => {
     const { queryFactory } = createQueryMock();
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "amble-prefix-agent-"));
+    const dir = await createTempDir("amble-prefix-agent-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -1396,7 +1396,7 @@ describe("ClaudeAgentSession features", () => {
         await session.close();
       }
     } finally {
-      await fs.rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 
@@ -1440,7 +1440,7 @@ describe("ClaudeAgentSession features", () => {
 
   test("probes the configured Claude command in the workspace with the session environment", async () => {
     const { queryFactory, launches } = createQueryMock();
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "claude-mcp-workspace-"));
+    const cwd = await createTempDir("claude-mcp-workspace-", { cleanup: "manual" });
     const versionProbe = `
       const workspace = process.cwd().endsWith(${JSON.stringify(path.basename(cwd))});
       const selected = workspace && process.env.TEST_CLAUDE_WORKSPACE_VERSION;
@@ -1482,7 +1482,7 @@ describe("ClaudeAgentSession features", () => {
         await session.close();
       }
     } finally {
-      await fs.rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   });
 
@@ -1979,7 +1979,7 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("keeps an extraArgs settings file when Paseo sets Claude flag settings", async () => {
-    const settingsDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-settings-"));
+    const settingsDir = await createTempDir("paseo-claude-settings-", { cleanup: "manual" });
     const settingsPath = path.join(settingsDir, "settings.json");
     await fs.writeFile(
       settingsPath,
@@ -2010,7 +2010,7 @@ describe("ClaudeAgentSession features", () => {
       fastMode: false,
     });
     await session.close();
-    await fs.rm(settingsDir, { recursive: true, force: true });
+    await removeTempDir(settingsDir);
   });
 
   test("keeps inline extraArgs settings JSON for internal agents", async () => {
@@ -2928,7 +2928,7 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("fast mode survives a daemon restart through the stored providerOptions", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "claude-fast-restart-"));
+    const root = await createTempDir("claude-fast-restart-", { cleanup: "manual" });
     const storagePath = path.join(root, "agents");
     const makeClient = () => {
       const mock = createQueryMock();
@@ -2982,7 +2982,7 @@ describe("ClaudeAgentSession features", () => {
       });
       await restarted.closeAgent(agentId);
     } finally {
-      await fs.rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 });
@@ -3293,7 +3293,7 @@ describe("normalizeClaudeAskUserQuestionUpdatedInput", () => {
 
 describe("ClaudeAgentClient.listImportableSessions", () => {
   async function descriptorFixture(count: number) {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-errors-"));
+    const configDir = await createTempDir("paseo-claude-import-errors-", { cleanup: "manual" });
     const projectDir = path.join(configDir, "projects", "errors");
     await fs.mkdir(projectDir, { recursive: true });
     const files: string[] = [];
@@ -3331,7 +3331,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       descriptors,
       logs,
       options,
-      cleanup: () => fs.rm(configDir, { recursive: true, force: true }),
+      cleanup: () => removeTempDir(configDir),
     };
   }
 
@@ -3479,7 +3479,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("refreshes descriptors after append, rewrite, replacement, and deletion", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-cache-"));
+    const configDir = await createTempDir("paseo-claude-import-cache-", { cleanup: "manual" });
     try {
       const projectDir = path.join(configDir, "projects", "changing-transcript");
       await fs.mkdir(projectDir, { recursive: true });
@@ -3547,7 +3547,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       await fs.unlink(sessionFile);
       await expect(client.listImportableSessions({ limit: 1 })).resolves.toEqual([]);
     } finally {
-      await fs.rm(configDir, { recursive: true, force: true });
+      await removeTempDir(configDir);
     }
   });
 
@@ -3557,7 +3557,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   ])(
     "discovers large histories with $providers providers and $requestsPerProvider requests each",
     async ({ providers, requestsPerProvider }) => {
-      const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-heap-"));
+      const configDir = await createTempDir("paseo-claude-import-heap-", { cleanup: "manual" });
       try {
         const projectDir = path.join(configDir, "projects", "large-transcript");
         await fs.mkdir(projectDir, { recursive: true });
@@ -3654,13 +3654,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           },
         ]);
       } finally {
-        await fs.rm(configDir, { recursive: true, force: true });
+        await removeTempDir(configDir);
       }
     },
   );
 
   test("keeps metadata and UTF-8 across read chunk boundaries", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-limit-"));
+    const configDir = await createTempDir("paseo-claude-import-limit-", { cleanup: "manual" });
     try {
       const projectDir = path.join(configDir, "projects", "boundary");
       await fs.mkdir(projectDir, { recursive: true });
@@ -3696,7 +3696,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         },
       ]);
     } finally {
-      await fs.rm(configDir, { recursive: true, force: true });
+      await removeTempDir(configDir);
     }
   });
 
@@ -3742,7 +3742,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("uses the latest native custom title and leaves fixture mtimes unchanged", async () => {
-    const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-"));
+    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -3793,12 +3793,12 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      await fs.rm(tmpConfigDir, { recursive: true, force: true });
+      await removeTempDir(tmpConfigDir);
     }
   });
 
   test("scopes candidates to the requested cwd before applying the limit", async () => {
-    const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-"));
+    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -3862,12 +3862,12 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      await fs.rm(tmpConfigDir, { recursive: true, force: true });
+      await removeTempDir(tmpConfigDir);
     }
   });
 
   test("shows Claude slash command prompts without transcript tags", async () => {
-    const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-import-"));
+    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -3952,13 +3952,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      await fs.rm(tmpConfigDir, { recursive: true, force: true });
+      await removeTempDir(tmpConfigDir);
     }
   });
 
   test("lists and imports a forked Claude session when its parent is already imported", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-active-"));
-    const storageRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-storage-"));
+    const configDir = await createTempDir("paseo-claude-fork-active-", { cleanup: "manual" });
+    const storageRoot = await createTempDir("paseo-claude-fork-storage-", { cleanup: "manual" });
     try {
       const cwd = "/tmp/paseo-claude-fork-project";
       const parentId = "11111111-2222-4333-8444-555555555555";
@@ -4087,13 +4087,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         }),
       ]);
     } finally {
-      await fs.rm(configDir, { recursive: true, force: true });
-      await fs.rm(storageRoot, { recursive: true, force: true });
+      await removeTempDir(configDir);
+      await removeTempDir(storageRoot);
     }
   });
 
   test("imports a forked Claude session's own transcript rather than its unimported parent", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-import-"));
+    const configDir = await createTempDir("paseo-claude-fork-import-", { cleanup: "manual" });
     try {
       const cwd = "/tmp/paseo-claude-fork-import";
       const parentId = "22222222-3333-4444-8555-666666666666";
@@ -4202,12 +4202,12 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       expect(importedTexts).toContain("Fork-specific prompt");
       expect(importedTexts).not.toContain("Parent-only later turn");
     } finally {
-      await fs.rm(configDir, { recursive: true, force: true });
+      await removeTempDir(configDir);
     }
   });
 
   test("derives providerHandleId from UUID filename even when all transcript entries carry parent sessionId, and falls back on non-UUID filenames", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-fork-edge-"));
+    const configDir = await createTempDir("paseo-claude-fork-edge-", { cleanup: "manual" });
     try {
       const cwd = "/tmp/paseo-claude-fork-edge";
       const parentId = "33333333-4444-4555-8666-777777777777";
@@ -4281,7 +4281,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         "custom-fork-id",
       ]);
     } finally {
-      await fs.rm(configDir, { recursive: true, force: true });
+      await removeTempDir(configDir);
     }
   });
 });
@@ -4817,7 +4817,7 @@ describe("ClaudeAgentSession context window usage", () => {
   });
 
   test("deletes the persisted session jsonl on close when persistSession=false", async () => {
-    const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-persist-"));
+    const tmpConfigDir = await createTempDir("paseo-claude-persist-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -4878,12 +4878,12 @@ describe("ClaudeAgentSession context window usage", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      await fs.rm(tmpConfigDir, { recursive: true, force: true });
+      await removeTempDir(tmpConfigDir);
     }
   });
 
   test("preserves the persisted session jsonl on close when persistSession is undefined", async () => {
-    const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-persist-"));
+    const tmpConfigDir = await createTempDir("paseo-claude-persist-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -4939,7 +4939,7 @@ describe("ClaudeAgentSession context window usage", () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
       }
-      await fs.rm(tmpConfigDir, { recursive: true, force: true });
+      await removeTempDir(tmpConfigDir);
     }
   });
 

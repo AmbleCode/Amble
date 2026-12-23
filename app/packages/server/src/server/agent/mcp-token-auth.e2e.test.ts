@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -13,6 +12,7 @@ import { readLocalCredential } from "../local-credential.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const MCP_INIT_BODY = JSON.stringify({
   jsonrpc: "2.0",
@@ -55,12 +55,12 @@ describe("Agent MCP per-agent capability token authentication", () => {
       await daemons.pop()!.close();
     }
     while (tempDirs.length > 0) {
-      await rm(tempDirs.pop()!, { recursive: true, force: true });
+      await removeTempDir(tempDirs.pop()!);
     }
   });
 
   async function makeWorkdir(): Promise<string> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-auth-"));
+    const dir = await createTempDir("paseo-mcp-auth-", { cleanup: "manual" });
     tempDirs.push(dir);
     return dir;
   }

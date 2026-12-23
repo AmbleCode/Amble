@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import type { FormInfo } from "@opencode/client";
 import { expect, test } from "vitest";
@@ -11,6 +11,7 @@ import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js"
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function createQuestionHarness() {
   const artifacts = path.resolve(".artifacts");
@@ -92,14 +93,14 @@ async function createQuestionHarness() {
         await client.close();
         await daemon.close();
         await bridge.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       },
     };
   } catch (error) {
     await client.close();
     await daemon.close();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
     throw error;
   }
 }

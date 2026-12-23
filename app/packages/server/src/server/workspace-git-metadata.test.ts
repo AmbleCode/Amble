@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -10,6 +10,7 @@ import {
   deriveProjectSlug,
   parseGitHubRepoNameFromRemote,
 } from "./workspace-git-metadata.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function runGit(cwd: string, args: string[]): void {
   execFileSync("git", args, {
@@ -20,7 +21,7 @@ function runGit(cwd: string, args: string[]): void {
 }
 
 function createWorkspace(directoryName: string): string {
-  return mkdtempSync(path.join(os.tmpdir(), `${directoryName}-`));
+  return createTempDirSync(`${directoryName}-`, { cleanup: "manual" });
 }
 
 function createGitWorkspace(directoryName: string, remoteUrl?: string): string {
@@ -67,7 +68,7 @@ describe("deriveProjectSlug", () => {
 
   afterEach(() => {
     for (const tmpDir of tmpDirs) {
-      rmSync(tmpDir, { recursive: true, force: true });
+      removeTempDirSync(tmpDir);
     }
   });
 
@@ -102,7 +103,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("falls through to the cwd basename for non-GitHub remotes", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "non-github-parent-")));
+    const parentDir = track(createTempDirSync("non-github-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "My Local Repo");
     mkdirSync(cwd);
     runGit(cwd, ["init"]);
@@ -112,7 +113,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("falls through to the cwd basename for embedded GitHub paths in non-GitHub remotes", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "embedded-github-parent-")));
+    const parentDir = track(createTempDirSync("embedded-github-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "Embedded GitHub Path");
     mkdirSync(cwd);
     runGit(cwd, ["init"]);
@@ -128,7 +129,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("falls through to the cwd basename for an empty remote", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "empty-remote-parent-")));
+    const parentDir = track(createTempDirSync("empty-remote-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "Empty Remote Repo");
     mkdirSync(cwd);
     runGit(cwd, ["init"]);
@@ -138,7 +139,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("falls through to the cwd basename when the remote is missing", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "missing-remote-parent-")));
+    const parentDir = track(createTempDirSync("missing-remote-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "Missing Remote Repo");
     mkdirSync(cwd);
     runGit(cwd, ["init"]);
@@ -147,7 +148,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("uses the cwd basename for a non-git directory", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "plain-parent-")));
+    const parentDir = track(createTempDirSync("plain-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "Plain Directory");
     mkdirSync(cwd);
 
@@ -155,7 +156,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("uses the cwd basename when no directory name is provided", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "basename-project-parent-")));
+    const parentDir = track(createTempDirSync("basename-project-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "Basename Project!");
     mkdirSync(cwd);
 
@@ -163,7 +164,7 @@ describe("deriveProjectSlug", () => {
   });
 
   test("uses untitled when the project source collapses to an empty hostname label", () => {
-    const parentDir = track(mkdtempSync(path.join(os.tmpdir(), "empty-project-parent-")));
+    const parentDir = track(createTempDirSync("empty-project-parent-", { cleanup: "manual" }));
     const cwd = path.join(parentDir, "日本語");
     mkdirSync(cwd);
 

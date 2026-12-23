@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync, symlinkSync, realpathSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, symlinkSync, realpathSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -12,11 +11,12 @@ import {
   protectPiAccountRuntime,
   piAccountLogger,
 } from "./continuation.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 describe("pi checked native account continuation", () => {
   let root: string, home: string, project: string, file: string;
   beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "amble-pi-account-fixture-"));
+    root = createTempDirSync("amble-pi-account-fixture-", { cleanup: "manual" });
     home = path.join(root, "account");
     project = path.join(root, "project");
     mkdirSync(path.join(home, "sessions", "project"), { recursive: true });
@@ -27,7 +27,7 @@ describe("pi checked native account continuation", () => {
       JSON.stringify({ type: "session", id: "native-session", cwd: project }) + "\n",
     );
   });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => removeTempDirSync(root));
   test("keeps original native file and requires exact session/project/known origin", async () => {
     const resolver = createPiContinuationResolver(() => [home]);
     const input = {

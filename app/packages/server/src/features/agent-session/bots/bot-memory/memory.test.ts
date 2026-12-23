@@ -1,7 +1,5 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
+import { readdir } from "node:fs/promises";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   MemoryDocSchema,
@@ -16,12 +14,13 @@ import {
   type MemoryFact,
   type MemoryScope,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 
 afterEach(async () => {
   for (const directory of directories.splice(0)) {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
@@ -53,7 +52,7 @@ function memoryDoc(input: Partial<MemoryDoc> = {}): MemoryDoc {
 }
 
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-memory-"));
+  const directory = await createTempDir("amble-bot-memory-", { cleanup: "manual" });
   directories.push(directory);
   let tick = 1000;
   let nextId = 1;

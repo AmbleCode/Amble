@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -17,6 +16,7 @@ import {
   type ProjectIconStoreOptions,
 } from "./project-custom-icon.js";
 import { getProjectIcon } from "./project-icon.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const PNG_1X1 = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
@@ -39,8 +39,8 @@ afterEach(async () => {
 });
 
 async function tempDir(prefix: string): Promise<string> {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), prefix)));
-  cleanup.push(() => rm(directory, { recursive: true, force: true }));
+  const directory = await realpath(await createTempDir(prefix, { cleanup: "manual" }));
+  cleanup.push(() => removeTempDir(directory));
   return directory;
 }
 

@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcess } from "node:child_process";
 import { chmodSync, existsSync, realpathSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir, uptime } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
+import { uptime } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -14,6 +14,7 @@ import {
 } from "./daemon-instance.js";
 import { acquirePidLock, getPidLockInfo, isLocked, type PidLockInfo } from "./pid-lock.js";
 import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 // A process cannot have started before the machine booted, so a lock stamped
 // before this boot names a PID that some unrelated process now holds.
@@ -42,13 +43,13 @@ describe("daemon instance identity across a reboot", () => {
   let bystander: ChildProcess | undefined;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     bystander?.kill("SIGKILL");
     bystander = undefined;
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("a lock stamped before this boot has no running owner", async () => {
@@ -108,13 +109,13 @@ describe("stopping a worker whose supervisor does not publish ownerEndpoint", ()
   let supervisor: ChildProcess | undefined;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     supervisor?.kill("SIGKILL");
     supervisor = undefined;
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("asks for shutdown over the owner endpoint the worker published", async () => {
@@ -169,12 +170,12 @@ describe.runIf(process.platform === "linux")("daemon instance identity on Linux"
   let paseoHome: string;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-linux-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-linux-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("a supervisor still holds the lock after its paused VM resumes", async () => {
@@ -205,13 +206,13 @@ describe("wait-only daemon exit confirmation", () => {
   let home: string;
   let child: ChildProcess | undefined;
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), "amble-daemon-wait-"));
+    home = await createTempDir("amble-daemon-wait-", { cleanup: "manual" });
   });
   afterEach(async () => {
     vi.restoreAllMocks();
     child?.kill("SIGKILL");
     child = undefined;
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   function capturedChild() {
     child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], { stdio: "ignore" });
@@ -263,14 +264,14 @@ describe("background daemon working directory", () => {
   const originalCwd = process.cwd();
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-cwd-"));
-    callerCwd = await mkdtemp(join(tmpdir(), "paseo-daemon-caller-"));
+    paseoHome = await createTempDir("paseo-daemon-cwd-", { cleanup: "manual" });
+    callerCwd = await createTempDir("paseo-daemon-caller-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     process.chdir(originalCwd);
-    await rm(paseoHome, { recursive: true, force: true });
-    await rm(callerCwd, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
+    await removeTempDir(callerCwd);
   });
 
   test("a background daemon starts in the Amble home, not in the directory it was launched from", async () => {

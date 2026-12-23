@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttentionEvent } from "./agent/agent-manager.js";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -58,6 +56,7 @@ vi.mock("./session.js", () => ({
 
 import { createTestProjectConfigResources } from "./test-utils/session-stubs.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface WebSocketServerInternals {
   sessions: Map<unknown, unknown>;
@@ -435,7 +434,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
   });
 
   it("filters agent finished, permission, and error pushes per token preferences", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-ws-agent-prefs-"));
+    const home = createTempDirSync("paseo-ws-agent-prefs-", { cleanup: "manual" });
     try {
       const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
       const realPush = createPushNotifications({
@@ -485,7 +484,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
         { tokens: ["ExponentPushToken[phone-default]"], reason: "error" },
       ]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
   it("sends no notification for a finish that wrote nothing, but does for other reasons", async () => {

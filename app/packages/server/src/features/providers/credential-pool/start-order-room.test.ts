@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProviderPoolRequestSchema } from "@getpaseo/protocol/credential-pool";
@@ -8,12 +6,13 @@ import { rankConnections, type RankedConnection } from "./ranking.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
 import type { PoolStrategy, PooledCredential } from "./types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-start-room-"));
+  dir = createTempDirSync("pool-start-room-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function connection(id: string, priority: number): RankedConnection {
   return {

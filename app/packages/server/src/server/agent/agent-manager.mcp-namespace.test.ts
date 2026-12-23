@@ -2,7 +2,6 @@
 // Minimal local doubles stand in for the
 // provider client and session.
 import { expect, onTestFinished, test, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
 import { join, resolve as resolvePath } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -25,6 +24,7 @@ import type {
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
 import type { PaseoToolCatalog } from "./tools/types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -193,7 +193,7 @@ class McpCapableTestAgentClient extends TestAgentClient {
 }
 
 function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatalog) {
-  const workdir = mkdtempSync(join(tmpdir(), "lyre-namespace-collision-"));
+  const workdir = createTempDirSync("lyre-namespace-collision-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { [client.provider]: client },
@@ -209,7 +209,7 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatal
     await manager.flushForShutdown();
     if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "lyre-namespace-collision-")))
       throw new Error("Refusing fixture cleanup outside its temporary root");
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   return { manager, storage, workdir };
 }

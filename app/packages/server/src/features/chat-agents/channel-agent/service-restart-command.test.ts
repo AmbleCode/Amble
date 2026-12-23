@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -19,6 +18,7 @@ import type {
   ChannelNotifyTarget,
   ChannelTransportFactory,
 } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const config: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",
@@ -92,7 +92,7 @@ const settle = async (service: ReturnType<typeof createChannelAgentService>) => 
   }
 };
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-restart-cmd-"));
+  directory = createTempDirSync("amble-restart-cmd-", { cleanup: "manual" });
   notes.length = 0;
   execution = {
     authorize: vi.fn(async () => true),
@@ -103,7 +103,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   for (const service of services.splice(0)) await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 
 describe("chat /restart", () => {

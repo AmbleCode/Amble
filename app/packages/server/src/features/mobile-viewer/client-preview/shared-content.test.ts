@@ -1,7 +1,6 @@
 import { once } from "node:events";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
@@ -19,6 +18,7 @@ import {
 } from "./shared-content.js";
 import type { PreviewSocket } from "./channel.js";
 import type { PreviewTarget } from "./sessions.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void> | void> = [];
 const homes: string[] = [];
@@ -26,7 +26,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).toReversed()) await cleanup();
   // Pairing stores hold their files open until this.
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 const VIDEO = Buffer.from("0123456789-the-chosen-video");
@@ -81,7 +81,7 @@ function addon(home: string) {
   };
 }
 
-function setup(home = mkdtempSync(path.join(tmpdir(), "amble-shared-content-"))) {
+function setup(home = createTempDirSync("amble-shared-content-", { cleanup: "manual" })) {
   if (!homes.includes(home)) homes.push(home);
   const fake = addon(home);
   const live = { workspace: true };

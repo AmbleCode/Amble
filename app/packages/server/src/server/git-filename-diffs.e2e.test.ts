@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, vi } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   createDaemonTestContext,
   createTestPaseoDaemon,
   DaemonClient,
 } from "./test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 test("inherited literal pathspecs preserve checkout, streamed and commit patches", async () => {
   const { daemon, client, cleanup } = await createDaemonTestContext({ agentClients: {} });
@@ -67,7 +67,7 @@ test("inherited literal pathspecs preserve checkout, streamed and commit patches
 });
 
 test("a rename-only commit returns zero added or deleted lines through the client", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "commit-rename-diff-"));
+  const cwd = createTempDirSync("commit-rename-diff-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const daemon = await createTestPaseoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -102,14 +102,14 @@ test("a rename-only commit returns zero added or deleted lines through the clien
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(cwd);
   }
 });
 
 test.skipIf(process.platform === "win32")(
   "checkout and commit diffs preserve filenames that Git quotes",
   async () => {
-    const cwd = mkdtempSync(join(tmpdir(), "git-filename-diffs-"));
+    const cwd = createTempDirSync("git-filename-diffs-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
     const names = [
       'report "draft".txt',
@@ -157,13 +157,13 @@ test.skipIf(process.platform === "win32")(
     } finally {
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
 );
 
 test("streamed Changes preserves BOM-prefixed paths and highlighted content", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "stream-bom-diff-"));
+  const cwd = createTempDirSync("stream-bom-diff-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -200,12 +200,12 @@ test("streamed Changes preserves BOM-prefixed paths and highlighted content", as
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(cwd);
   }
 });
 
 test("checkout refresh from a subdirectory updates a pinned streamed comparison", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "stream-subdirectory-refresh-"));
+  const cwd = createTempDirSync("stream-subdirectory-refresh-", { cleanup: "manual" });
   const { mkdirSync } = await import("node:fs");
   const workspace = join(cwd, "workspace");
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -258,13 +258,13 @@ test("checkout refresh from a subdirectory updates a pinned streamed comparison"
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(cwd);
   }
 });
 
 test("refreshing a non-Git workspace succeeds while a Git comparison is open", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "stream-refresh-git-"));
-  const plain = mkdtempSync(join(tmpdir(), "stream-refresh-plain-"));
+  const cwd = createTempDirSync("stream-refresh-git-", { cleanup: "manual" });
+  const plain = createTempDirSync("stream-refresh-plain-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const daemon = await createTestPaseoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -298,7 +298,7 @@ test("refreshing a non-Git workspace succeeds while a Git comparison is open", a
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-    rmSync(plain, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(cwd);
+    removeTempDirSync(plain);
   }
 });

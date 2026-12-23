@@ -11,16 +11,7 @@ import {
   createTestProjectConfigResources,
 } from "./test-utils/session-stubs.js";
 import { execSync } from "child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join, parse, resolve as resolvePath } from "path";
 import pino from "pino";
@@ -111,6 +102,7 @@ import {
 } from "../services/github-service.js";
 import type { CheckDetails, ForgeService } from "../services/forge-service.js";
 import type { GitHubPullRequestStatusFacts } from "../services/github-facts.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface SessionHandlerInternals {
   interruptAgentIfRunning(agentId: string): Promise<void>;
@@ -549,7 +541,7 @@ test.each([
   { connection: "this computer", isRemote: false, opened: 1 },
   { connection: "a connected device", isRemote: true, opened: 0 },
 ])("service tunnel requests follow the tunnel owner rule: $connection", async (scenario) => {
-  const directory = mkdtempSync(join(tmpdir(), "service-tunnel-session-"));
+  const directory = createTempDirSync("service-tunnel-session-", { cleanup: "manual" });
   const listener = createServer((socket) => socket.destroy());
   await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
   const { port } = listener.address() as { port: number };
@@ -614,7 +606,7 @@ test.each([
   } finally {
     await tunnelManager.closeAll();
     await new Promise((resolve) => listener.close(resolve));
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
@@ -1351,7 +1343,9 @@ describe("project command-center RPCs", () => {
   });
 
   test("creates a directory and returns its normalized Project descriptor", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(
+      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+    );
     const directoryPath = join(parentDirectory, "new-project");
     const messages: SessionOutboundMessage[] = [];
     const projectAllocation = vi.fn(async (input) =>
@@ -1424,12 +1418,14 @@ describe("project command-center RPCs", () => {
         },
       ]);
     } finally {
-      rmSync(parentDirectory, { recursive: true, force: true });
+      removeTempDirSync(parentDirectory);
     }
   });
 
   test("rolls back the directory when Project registration fails", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(
+      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+    );
     const directoryPath = join(parentDirectory, "unregistered");
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
@@ -1472,7 +1468,7 @@ describe("project command-center RPCs", () => {
         },
       ]);
     } finally {
-      rmSync(parentDirectory, { recursive: true, force: true });
+      removeTempDirSync(parentDirectory);
     }
   });
 });
@@ -1482,12 +1478,14 @@ describe("file explorer binary responses", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "file-explorer-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("file-explorer-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -1580,12 +1578,12 @@ describe("workspace file access (behavior preservation)", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeDir(prefix: string): string {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+    const dir = realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
     tempDirs.push(dir);
     return dir;
   }
@@ -2087,12 +2085,14 @@ describe("project config RPC authorization", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "project-config-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("project-config-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -2546,12 +2546,12 @@ describe("daemon status + pairing RPC", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeHome(): string {
-    const home = realpathSync(mkdtempSync(join(tmpdir(), "daemon-session-test-")));
+    const home = realpathSync(createTempDirSync("daemon-session-test-", { cleanup: "manual" }));
     tempDirs.push(home);
     return home;
   }
@@ -3184,12 +3184,14 @@ diff --git a/file.txt b/file.txt
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "commit-metadata-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("commit-metadata-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -3484,12 +3486,14 @@ diff --git a/file.txt b/file.txt
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function makeRoot(): string {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "pr-metadata-session-test-")));
+    const root = realpathSync(
+      createTempDirSync("pr-metadata-session-test-", { cleanup: "manual" }),
+    );
     tempDirs.push(root);
     return root;
   }
@@ -4944,7 +4948,7 @@ describe("session branch validation", () => {
   });
 
   test("does not validate tags as branches", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "paseo-session-branch-validation-"));
+    const tempDir = createTempDirSync("paseo-session-branch-validation-", { cleanup: "manual" });
     const repoDir = join(tempDir, "repo");
 
     try {
@@ -4987,7 +4991,7 @@ describe("session branch validation", () => {
         },
       });
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });
@@ -6647,7 +6651,7 @@ test("provider snapshots preserve versionless visibility while capabilities upda
 });
 
 test("a failing direct source observes fire-and-forget file replies without unhandled rejections", async () => {
-  const root = mkdtempSync(join(tmpdir(), "session-send-failure-"));
+  const root = createTempDirSync("session-send-failure-", { cleanup: "manual" });
   writeFileSync(join(root, "readme.txt"), "source reply");
   let attempts = 0;
   const unhandled: unknown[] = [];
@@ -6679,7 +6683,7 @@ test("a failing direct source observes fire-and-forget file replies without unha
   } finally {
     process.off("unhandledRejection", collect);
     await session.cleanup();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -7208,7 +7212,7 @@ test("does not publish internal agents' background work to subscribed clients", 
 
 // A policy signed with a key made for this test. No real invitation or credential is involved.
 test("a Reviewer session cannot reach a project outside its list", async () => {
-  const home = mkdtempSync(join(tmpdir(), "amble-reviewer-scope-"));
+  const home = createTempDirSync("amble-reviewer-scope-", { cleanup: "manual" });
   try {
     const authority = generateKeyPairSync("ed25519");
     const host = {
@@ -7276,7 +7280,7 @@ test("a Reviewer session cannot reach a project outside its list", async () => {
     expect(refusal).toBe("OWNER_CREDENTIAL_DENIED");
   } finally {
     closeTestSnapshots();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
@@ -7410,7 +7414,7 @@ describe("daemon settings never carry saved credentials", () => {
   });
 
   function realStore() {
-    const paseoHome = mkdtempSync(join(tmpdir(), "amble-config-secrets-"));
+    const paseoHome = createTempDirSync("amble-config-secrets-", { cleanup: "manual" });
     const persisted = {
       version: 1,
       daemon: { mcp: { servers: servers() } },
@@ -7476,7 +7480,7 @@ describe("daemon settings never carry saved credentials", () => {
         );
       }
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7499,7 +7503,7 @@ describe("daemon settings never carry saved credentials", () => {
         PATH: "/managed/bin",
       });
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7514,7 +7518,7 @@ describe("daemon settings never carry saved credentials", () => {
         "plain-secret-value",
       );
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7526,7 +7530,7 @@ describe("daemon settings never carry saved credentials", () => {
       for (const providersHeld of [host.store.get().providers, host.saved().agents.providers])
         expect(JSON.stringify(providersHeld.zai)).not.toContain("zai-secret-value");
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7543,7 +7547,7 @@ describe("daemon settings never carry saved credentials", () => {
           },
         });
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 
@@ -7553,7 +7557,7 @@ describe("daemon settings never carry saved credentials", () => {
       await host.save({ providers: { plain: { env: { ANTHROPIC_API_KEY: "" } } } });
       expect(host.saved().agents.providers.plain.env.ANTHROPIC_API_KEY).toBe("");
     } finally {
-      rmSync(host.paseoHome, { recursive: true, force: true });
+      removeTempDirSync(host.paseoHome);
     }
   });
 });
@@ -7768,7 +7772,7 @@ test("resumes an unloaded unarchived stored agent to list commands instead of us
 
 describe("non-agent activeTurnBehavior queue in Session", () => {
   test("queues behind a running turn, preserves title/mode/attachments/dedup, and dispatches unwrapped", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-session-queue-"));
+    const receiptDir = createTempDirSync("paseo-session-queue-", { cleanup: "manual" });
     let running = true;
     const listeners = new Set<(id: string) => void>();
     const dispatched: Array<{
@@ -7892,14 +7896,14 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
       expect(dispatched).toHaveLength(1);
     } finally {
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 });
 
 describe("agent.queue RPCs and live updates in Session", () => {
   test("lists queued items with mapped senders and attachments, and rejects unknown or archived agents", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-list-"));
+    const receiptDir = createTempDirSync("paseo-queue-list-", { cleanup: "manual" });
     const listeners = new Set<(id: string) => void>();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
@@ -8076,12 +8080,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
     } finally {
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("withdraws queued messages cleanly, distinguishes not_found and already_dispatching, and suppresses AbortError logs", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-withdraw-"));
+    const receiptDir = createTempDirSync("paseo-queue-withdraw-", { cleanup: "manual" });
     let running = true;
     const inFlight = deferred<"turn_started">();
     const agentMessages = createAgentMessageDelivery({
@@ -8199,12 +8203,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
       inFlight.resolve("turn_started");
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("promotes queued messages and distinguishes not_found and already_dispatching", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-promote-"));
+    const receiptDir = createTempDirSync("paseo-queue-promote-", { cleanup: "manual" });
     const inFlight = deferred<"turn_started">();
     const dispatchedBehaviors: string[] = [];
     const agentMessages = createAgentMessageDelivery({
@@ -8306,12 +8310,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
       inFlight.resolve("turn_started");
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
   test("pushes agent.queue.update only to owned subscribers, never for internal agents, and catches reconnects up with changes", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-push-"));
+    const receiptDir = createTempDirSync("paseo-queue-push-", { cleanup: "manual" });
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
       paseoHome: receiptDir,
@@ -8507,7 +8511,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       await subscribedSession.cleanup();
       agentQueue.close();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 });
@@ -8681,7 +8685,7 @@ describe("session agent_update and agent_stream ordering", () => {
   });
 
   test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-agent-default-steer-"));
+    const receiptDir = createTempDirSync("paseo-agent-default-steer-", { cleanup: "manual" });
     const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
@@ -8762,7 +8766,7 @@ describe("session agent_update and agent_stream ordering", () => {
     } finally {
       await session.cleanup();
       await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      removeTempDirSync(receiptDir);
     }
   });
 
@@ -9474,7 +9478,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
 describe("agent follow-up modes in Session", () => {
   async function followupSession(startRunning: boolean) {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-session-followup-mode-"));
+    const receiptDir = createTempDirSync("paseo-session-followup-mode-", { cleanup: "manual" });
     const running = startRunning;
     const dispatched: Array<{ prompt: unknown; sessionMode?: string }> = [];
     const agentMessages = createAgentMessageDelivery({
@@ -9518,7 +9522,7 @@ describe("agent follow-up modes in Session", () => {
       dispatched,
       async cleanup() {
         await agentMessages.close();
-        rmSync(receiptDir, { recursive: true, force: true });
+        removeTempDirSync(receiptDir);
       },
     };
   }

@@ -1,16 +1,17 @@
 import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
+import { rm as originalrm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { TIER_LIMITS } from "../../account-billing/entitlements/tier-limits.js";
 import { PreviewClientCapacity } from "./client-capacity.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test("host keeps a delivered lease after control close but rolls back a failed delivery", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-capacity-test-"));
+  const home = await createTempDir("amble-capacity-test-", { cleanup: "manual" });
   const relative = path.relative(path.resolve(tmpdir()), path.resolve(home));
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw new Error("Unsafe fixture path");
@@ -70,7 +71,7 @@ test("host keeps a delivered lease after control close but rolls back a failed d
 });
 
 test("Free local preview opens without consuming its remote preview capacity", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-free-local-"));
+  const home = await createTempDir("amble-free-local-", { cleanup: "manual" });
   const capacity = new PreviewClientCapacity(() => TIER_LIMITS.free);
   const host = new PrivatePreviewHost({
     pairings: new PairingSnapshot(home),

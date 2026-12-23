@@ -1,11 +1,11 @@
-import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import { codexHomeKey } from "./codex/continuation.js";
 import { createFakeCodexAppServer } from "./codex/test-utils/fake-app-server.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const sourceId = "12345678-1234-1234-1234-123456789abc";
 
@@ -42,7 +42,7 @@ const retainedHistory = () => ({
 test.each(["different-account", "resume-rejected", "archived-resume-rejected"])(
   "%s forks native history into the selected account before sending, then reopens that fork",
   async (scenario) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-account-fork-"));
+    const root = await createTempDir("amble-account-fork-", { cleanup: "manual" });
     const originHome = path.join(root, "a");
     const targetHome = path.join(root, "b");
     const rollout = path.join(root, "rollout.jsonl");
@@ -161,7 +161,7 @@ test.each(["different-account", "resume-rejected", "archived-resume-rejected"])(
       source.assertNoErrors();
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
@@ -198,7 +198,7 @@ test("an unapproved origin cannot reach resume, fork or history transfer", async
 });
 
 test("failed resume, fork and source history keep the original handle with a redacted error", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-account-fork-denied-"));
+  const root = await createTempDir("amble-account-fork-denied-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   const rollout = path.join(root, "rollout.jsonl");
   await writeFile(rollout, JSON.stringify({ type: "session_meta", payload: { id: sourceId } }));
@@ -237,14 +237,14 @@ test("failed resume, fork and source history keep the original handle with a red
     }
   } finally {
     await session.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.each([false, true])(
   "unarchive refreshes the rollout for fork and history recovery (fork rejected: %s)",
   async (forkRejected) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-account-moved-"));
+    const root = await createTempDir("amble-account-moved-", { cleanup: "manual" });
     const originHome = path.join(root, "a");
     const archived = path.join(root, "archived.jsonl");
     const moved = path.join(root, "active.jsonl");
@@ -320,13 +320,13 @@ test.each([false, true])(
       for (const runtime of [target, ...sources]) runtime.assertNoErrors();
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
 
 test("fork hydration keeps the original handle until successful and redacts failure", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-fork-hydration-"));
+  const root = await createTempDir("amble-fork-hydration-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   const rollout = path.join(root, "rollout.jsonl");
   await writeFile(rollout, JSON.stringify({ type: "session_meta", payload: { id: sourceId } }));
@@ -378,12 +378,12 @@ test("fork hydration keeps the original handle until successful and redacts fail
     for (const runtime of [target, source]) runtime.assertNoErrors();
   } finally {
     await session.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("fork and a stalled history fallback share one recovery startup deadline", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-fork-deadline-"));
+  const root = await createTempDir("amble-fork-deadline-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   const rollout = path.join(root, "rollout.jsonl");
   await writeFile(rollout, JSON.stringify({ type: "session_meta", payload: { id: sourceId } }));
@@ -446,12 +446,12 @@ test("fork and a stalled history fallback share one recovery startup deadline", 
   } finally {
     await session.close();
     vi.useRealTimers();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("failed origin revalidation after unarchive denies all recovery on the old rollout", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-fork-revalidation-"));
+  const root = await createTempDir("amble-fork-revalidation-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   const rollout = path.join(root, "rollout.jsonl");
   await writeFile(rollout, JSON.stringify({ type: "session_meta", payload: { id: sourceId } }));
@@ -515,14 +515,14 @@ test("failed origin revalidation after unarchive denies all recovery on the old 
     for (const runtime of [target, source]) runtime.assertNoErrors();
   } finally {
     await session.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.each(["interrupt", "close", "new-turn", "steer"] as const)(
   "%s cancels a stalled source-resume recovery without waiting for its deadline",
   async (action) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-fork-canceled-"));
+    const root = await createTempDir("amble-fork-canceled-", { cleanup: "manual" });
     const originHome = path.join(root, "a");
     const rollout = path.join(root, "rollout.jsonl");
     await writeFile(rollout, JSON.stringify({ type: "session_meta", payload: { id: sourceId } }));
@@ -593,7 +593,7 @@ test.each(["interrupt", "close", "new-turn", "steer"] as const)(
     } finally {
       await session.close();
       vi.useRealTimers();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
@@ -601,7 +601,7 @@ test.each(["interrupt", "close", "new-turn", "steer"] as const)(
 test.each([false, true])(
   "fork explicitly uses selected account authority and instructions (named profile: %s)",
   async (namedProfile) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-fork-authority-"));
+    const root = await createTempDir("amble-fork-authority-", { cleanup: "manual" });
     const originHome = path.join(root, "a");
     const selectedPermissions = { "selected-profile": { filesystem: { writable_roots: [root] } } };
     const target = createFakeCodexAppServer({
@@ -682,7 +682,7 @@ test.each([false, true])(
       target.assertNoErrors();
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
@@ -690,7 +690,7 @@ test.each([false, true])(
 test.each(["rejected", "missing"] as const)(
   "%s selected-account configuration denies recovery instead of falling back to workspace-write",
   async (failure) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-fork-config-denied-"));
+    const root = await createTempDir("amble-fork-config-denied-", { cleanup: "manual" });
     const originHome = path.join(root, "a");
     const selectedConfig = { sandbox_mode: "read-only" };
     const logger = createTestLogger();
@@ -745,13 +745,13 @@ test.each(["rejected", "missing"] as const)(
       target.assertNoErrors();
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
 
 test("initial resume and a stalled fork share one connection budget including cleanup", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-resume-fork-budget-"));
+  const root = await createTempDir("amble-resume-fork-budget-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   let finishResume!: (value: unknown) => void;
   const resume = new Promise((resolve) => {
@@ -816,12 +816,12 @@ test("initial resume and a stalled fork share one connection budget including cl
   } finally {
     await session.close();
     vi.useRealTimers();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("fork defers an inherited native goal until adoption and an admitted explicit turn", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-fork-goal-deferred-"));
+  const root = await createTempDir("amble-fork-goal-deferred-", { cleanup: "manual" });
   const originHome = path.join(root, "a");
   let finishHydration!: (value: ReturnType<typeof retainedHistory>) => void;
   const hydration = new Promise<ReturnType<typeof retainedHistory>>((resolve) => {
@@ -889,6 +889,6 @@ test("fork defers an inherited native goal until adoption and an admitted explic
   } finally {
     target.child.stdin.off("data", observeNativeGoal);
     await session.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

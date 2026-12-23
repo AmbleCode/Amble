@@ -4,10 +4,8 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   utimesSync,
   writeFileSync,
@@ -16,7 +14,6 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { writeFile, truncate, rename, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { build } from "esbuild";
@@ -37,6 +34,7 @@ import {
   type ProjectConfigFileObserver,
   statPaseoConfigPath,
 } from "./paseo-config-file.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 let probeDirectory: string;
 let probePath: string;
@@ -51,7 +49,7 @@ function writeConfigFile(path: string, content: string): void {
 }
 
 beforeAll(async () => {
-  probeDirectory = mkdtempSync(join(tmpdir(), "paseo-config-probe-"));
+  probeDirectory = createTempDirSync("paseo-config-probe-", { cleanup: "manual" });
   probePath = join(probeDirectory, "config-responsiveness.mjs");
   // Compile before starting the measured process. A runtime TypeScript loader
   // owns MessagePorts that the responsiveness probe otherwise charges as work.
@@ -67,7 +65,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  rmSync(probeDirectory, { recursive: true, force: true });
+  removeTempDirSync(probeDirectory);
 });
 
 async function measureConfigRead(directory: string) {
@@ -89,13 +87,13 @@ describe("paseo config file substrate", () => {
   let store: ProjectConfigStore;
 
   beforeEach(() => {
-    tempDir = realpathSync(mkdtempSync(join(tmpdir(), "paseo-config-file-test-")));
+    tempDir = realpathSync(createTempDirSync("paseo-config-file-test-", { cleanup: "manual" }));
     store = createTestProjectConfigStore();
   });
 
   afterEach(() => {
     store.dispose();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   it("rejects an oversized config before parsing its otherwise valid JSON", async () => {
@@ -581,7 +579,7 @@ describe("ProjectConfigStore observation and projection", () => {
   const stores: ProjectConfigStore[] = [];
 
   function makeRoot(prefix = "project-config-store-"): string {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+    const dir = realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
     dirs.push(dir);
     return dir;
   }
@@ -597,7 +595,7 @@ describe("ProjectConfigStore observation and projection", () => {
       store.dispose();
     }
     for (const dir of dirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 

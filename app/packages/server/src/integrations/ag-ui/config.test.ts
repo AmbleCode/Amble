@@ -1,17 +1,9 @@
-import {
-  writeFileSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  existsSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createAgUiConfigService, createAgUiConfigStore } from "./config.js";
 import { createAgUiCredentialStore } from "./credential-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const TOKEN = "sk-test-SECRET-token-123";
 let home: string;
@@ -25,13 +17,13 @@ function everyFile(dir: string): string[] {
 }
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "agui-config-"));
+  home = createTempDirSync("agui-config-", { cleanup: "manual" });
   service = createAgUiConfigService({
     store: createAgUiConfigStore(home),
     credentials: createAgUiCredentialStore(home),
   });
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 const input = { id: "ag-ui-demo", label: "Demo", url: "https://agents.example.com/run" };
 

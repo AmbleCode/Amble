@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import {
   FileUserMemoryStorage,
   type UserProfileState,
 } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory, MAX_PERSON_FACTS_BYTES, renderPersonFactsText } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const OWNER = { authorize: async () => true };
 const NOT_OWNER = { authorize: async () => false };
@@ -127,7 +126,7 @@ describe("person-level facts (Owner only)", () => {
   });
 
   test("the real file store round-trips", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "person-facts-"));
+    const dir = await createTempDir("person-facts-", { cleanup: "manual" });
     try {
       const people = createPersonMemory({
         persistence: new FileUserMemoryStorage(path.join(dir, "person")).profile,
@@ -140,7 +139,7 @@ describe("person-level facts (Owner only)", () => {
         "Stored on disk.",
       );
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 });

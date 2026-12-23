@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import http from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
 import express from "express";
@@ -9,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import pino from "pino";
 
 import { createWebUiMiddleware } from "./web-ui.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const logger = pino({ level: "silent" });
 
@@ -95,7 +95,7 @@ describe("daemon web UI route module", () => {
   let distDir: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-web-ui-"));
+    tempRoot = await createTempDir("paseo-web-ui-", { cleanup: "manual" });
     distDir = path.join(tempRoot, "dist");
     await mkdir(path.join(distDir, "_expo", "static", "js", "web"), { recursive: true });
 
@@ -119,7 +119,7 @@ describe("daemon web UI route module", () => {
   });
 
   afterEach(async () => {
-    await rm(tempRoot, { recursive: true, force: true });
+    await removeTempDir(tempRoot);
   });
 
   test("returns 404 when web UI is disabled", async () => {
