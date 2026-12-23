@@ -1738,6 +1738,7 @@ export class VoiceAssistantWebSocketServer {
     this.pushNotifications = push.pushNotifications;
     this.pushNotificationSender = push.pushNotificationSender;
     this.voipRing = voipRing;
+    this.credentialSource = auth;
 
     this.agentManager.setAgentAttentionCallback((params) => {
       void this.broadcastAgentAttention(params).catch((err) => {
