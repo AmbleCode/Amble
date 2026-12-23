@@ -1,7 +1,7 @@
 // The manager's permission seam annotates cards, narrows shared-chat answers, refuses a reused
 // answer and keeps an allow to the recipients the card showed (ADR-0452). Amble-written.
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -11,11 +11,17 @@ import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 
-async function harness(options: { shared?: boolean } = {}) {
+async function harness(options: { shared?: boolean; sharedChatAlways?: boolean } = {}) {
   const root = await mkdtemp(join(tmpdir(), "amble-card-facts-"));
   const previousHome = process.env.AMBLE_HOME;
   process.env.AMBLE_HOME = join(root, "home");
   await mkdir(process.env.AMBLE_HOME, { recursive: true });
+  if (options.sharedChatAlways !== undefined) {
+    await writeFile(
+      join(process.env.AMBLE_HOME, "approval-cards.json"),
+      JSON.stringify({ sharedChatAlways: options.sharedChatAlways }),
+    );
+  }
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
   const subscribers = new Set<(event: AgentStreamEvent) => void>();
@@ -155,8 +161,8 @@ test("an allow cannot change the recipient the card showed", async () => {
   expect(h.respond).toHaveBeenCalledTimes(1);
 });
 
-test("a shared chat's card says who can answer and offers no Always", async () => {
-  const h = await harness({ shared: true });
+test("a shared chat's card says who can answer and offers no Always when the owner turned it off", async () => {
+  const h = await harness({ shared: true, sharedChatAlways: false });
   h.emit({ id: "s1", name: "Bash", input: { command: "ls" } });
   await vi.waitFor(() => expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(1));
   const [card] = h.manager.getPendingPermissions(h.agent.id);
@@ -170,4 +176,13 @@ test("a shared chat's card says who can answer and offers no Always", async () =
     { ownerDecision: true },
   );
   expect(h.respond).toHaveBeenCalledWith("s1", { behavior: "allow", selectedActionId: "accept" });
+});
+
+test("a shared chat's card keeps Always by default", async () => {
+  const h = await harness({ shared: true });
+  h.emit({ id: "s2", name: "Bash", input: { command: "ls" } });
+  await vi.waitFor(() => expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(1));
+  const [card] = h.manager.getPendingPermissions(h.agent.id);
+  expect(approvalFactsOf(card?.metadata)?.sharedChat).toEqual({ answerBy: "owner", always: true });
+  expect(card?.actions?.map((a) => a.id)).toEqual(["reject", "accept", "always"]);
 });

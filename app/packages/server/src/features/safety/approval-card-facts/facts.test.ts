@@ -141,9 +141,22 @@ describe("annotateApprovalFacts", () => {
     expect(subject.metadata).toBeUndefined();
   });
 
-  it("in a shared chat says who can answer and removes the answers that are remembered", () => {
+  it("in a shared chat says who can answer and keeps Always unless the owner turned it off", () => {
     const subject = request({ metadata: { workspaceShare: true } });
     annotateApprovalFacts(subject, { home: home() });
+    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({
+      answerBy: "owner",
+      always: true,
+    });
+    expect(subject.actions?.map((a) => a.id)).toContain("always");
+    expect(subject.suggestions).toBeDefined();
+  });
+
+  it("removes the remembered answers in a shared chat when the owner turned Always off", () => {
+    const subject = request({ metadata: { workspaceShare: true } });
+    annotateApprovalFacts(subject, {
+      home: home({ "approval-cards.json": { sharedChatAlways: false } }),
+    });
     expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({
       answerBy: "owner",
       always: false,
@@ -157,19 +170,6 @@ describe("annotateApprovalFacts", () => {
         updatedPermissions: [{ type: "addRules" }],
       }),
     ).toEqual({ behavior: "allow", selectedActionId: "accept" });
-  });
-
-  it("keeps Always in a shared chat when the owner opted in", () => {
-    const subject = request({ metadata: { workspaceShare: true } });
-    annotateApprovalFacts(subject, {
-      home: home({ "approval-cards.json": { sharedChatAlways: true } }),
-    });
-    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({
-      answerBy: "owner",
-      always: true,
-    });
-    expect(subject.actions?.map((a) => a.id)).toContain("always");
-    expect(subject.suggestions).toBeDefined();
   });
 
   it("is safe to run twice and does not touch a chat that is not shared", () => {

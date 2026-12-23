@@ -36,17 +36,18 @@ export interface CardFactsContext {
 }
 
 /**
- * `sharedChatAlways` in `approval-cards.json`: when true a shared chat keeps the "Always" answers
- * for the owner. Absent or unreadable means the card offers none.
+ * `sharedChatAlways` in `approval-cards.json`: a shared chat keeps the "Always" answers for the
+ * owner unless this is set to false (Hermes `approvals.shared_chat_always`, default true, `67ed59291`).
+ * Absent or unreadable means the card keeps them.
  */
 export function sharedChatAlways(home: string): boolean {
   try {
     const parsed: unknown = JSON.parse(
       readFileSync(path.join(home, APPROVAL_CARD_SETTINGS_FILE), "utf8"),
     );
-    return (parsed as { sharedChatAlways?: unknown } | null)?.sharedChatAlways === true;
+    return (parsed as { sharedChatAlways?: unknown } | null)?.sharedChatAlways !== false;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -118,7 +119,7 @@ function isConnectorLike(request: AgentPermissionRequest): boolean {
 
 /**
  * Computes the card's facts and writes them to `request.metadata.approvalFacts`. In a shared chat it
- * also removes the answers that are remembered, unless the owner kept them. Never throws, never
+ * also removes the answers that are remembered, when the owner turned them off. Never throws, never
  * changes whether the request is shown, and is safe to run twice.
  */
 export function annotateApprovalFacts(
