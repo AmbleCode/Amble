@@ -21,6 +21,7 @@ export interface HeaderItem {
   label: string;
   icon?: KitIcon | { type?: string; name?: string };
   onPress?: () => void;
+  testID?: string;
 }
 
 /** What a screen sets through `Stack.Screen options`. Unknown native options are ignored. */
@@ -78,7 +79,7 @@ function HeaderButton({ item }: { item: HeaderItem }) {
   const press = useCallback(() => item.onPress?.(), [item]);
   if (item.type === "spacing") return null;
   if (isKitIcon(item.icon))
-    return <IconButton icon={item.icon} label={item.label} onPress={press} />;
+    return <IconButton icon={item.icon} label={item.label} onPress={press} testID={item.testID} />;
   return (
     <Button variant="ghost" size="sm" onPress={press}>
       {item.label}
@@ -89,7 +90,14 @@ function HeaderButton({ item }: { item: HeaderItem }) {
 const BACK = buttonGlyph(ArrowLeft);
 
 /** The header a screen's options describe: back, title, the screen's buttons and its search. */
-export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
+export function SharedScreenHeader({
+  options,
+  actions,
+}: {
+  options: ScreenOptions;
+  /** The frame's own buttons, drawn before the screen's. */
+  actions?: readonly HeaderItem[];
+}) {
   const { t } = useBotsStrings();
   const [query, setQuery] = useState("");
   const search = options.headerSearchBarOptions;
@@ -135,6 +143,9 @@ export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
         <Text variant="label" accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
+        {actions?.map((item) => (
+          <HeaderButton key={item.label} item={item} />
+        ))}
         {options.unstable_headerRightItems?.().map((item) => (
           <HeaderButton key={item.label} item={item} />
         ))}
@@ -160,10 +171,12 @@ export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
 export function SharedScreen({
   location,
   focused = true,
+  actions,
   children,
 }: {
   location: SharedLocation;
   focused?: boolean;
+  actions?: readonly HeaderItem[];
   children: ReactNode;
 }) {
   const [options, setOptions] = useState<ScreenOptions>({});
@@ -172,7 +185,7 @@ export function SharedScreen({
   return (
     <ScreenContext.Provider value={state}>
       <View style={fitted ? undefined : styles.screen}>
-        <SharedScreenHeader options={options} />
+        <SharedScreenHeader options={options} actions={actions} />
         <View style={fitted ? undefined : styles.body}>{children}</View>
       </View>
     </ScreenContext.Provider>

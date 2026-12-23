@@ -9,8 +9,13 @@ import type {
   SessionDelivery,
   OwnedSubscription,
 } from "../../../server/session/owned-subscriptions/index.js";
+import { createSimulatorControl, type NativeSimulatorControl } from "./simulators.js";
 
 type Result = NativePreviewControlResponse["payload"]["result"];
+type SimulatorAction = Extract<
+  NativePreviewControlRequest["action"],
+  { kind: "simulators" | "simulator-power" | "simulator-setting" }
+>;
 
 /**
  * The narrow log surface this feature needs. The daemon logger satisfies it; a test can pass a
@@ -110,6 +115,7 @@ export interface NativePreviewControlSessionOptions {
   delivery: SessionDelivery;
   factory?: NativePreviewControlFactory;
   authorized(workspaceId: string): Promise<boolean>;
+  simulators?: NativeSimulatorControl;
   authorizedSetup?(): boolean;
   inactivityRoute?(source: object): "local" | "relay" | "unknown";
   emit(message: SessionOutboundMessage): void;
@@ -128,6 +134,7 @@ export class NativePreviewControlSession {
     }
   >();
   private running = 0;
+  private simulatorControl?: NativeSimulatorControl;
   private revision = 0;
   constructor(private readonly options: NativePreviewControlSessionOptions) {}
 
@@ -228,12 +235,20 @@ export class NativePreviewControlSession {
     this.options.emit(parsed.data);
   }
 
+  /** Refuses what this caller may not do, and answers computer-wide simulator requests itself. */
+  private async admit(request: NativePreviewControlRequest): Promise<Result | undefined> {
+    if (!this.setupAllowed(request) || !(await this.authorized(request.workspaceId)))
+      return { ok: false, code: "NATIVE_TARGET_DENIED" };
+    return request.action.kind.startsWith("simulator")
+      ? this.simulatorRequest(request.action as SimulatorAction)
+      : undefined;
+  }
+
   private async execute(request: NativePreviewControlRequest): Promise<Result> {
     const { factory, delivery } = this.options;
-    if (!this.setupAllowed(request)) return { ok: false, code: "NATIVE_TARGET_DENIED" };
+    const early = await this.admit(request);
+    if (early) return early;
     const authorized = (workspaceId: string) => this.authorized(workspaceId);
-    if (!(await authorized(request.workspaceId)))
-      return { ok: false, code: "NATIVE_TARGET_DENIED" };
     if (!factory) return { ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" };
     const key = controlKey(request);
     let current = this.controls.get(key);
@@ -341,6 +356,20 @@ export class NativePreviewControlSession {
       }
     }
     return result;
+  }
+
+  /** These reach every device on the computer, so they need its management authority. */
+  private async simulatorRequest(action: SimulatorAction): Promise<Result> {
+    if (this.options.authorizedSetup?.() !== true)
+      return { ok: false, code: "NATIVE_TARGET_DENIED" };
+    this.simulatorControl ??= this.options.simulators ?? createSimulatorControl();
+    if (action.kind === "simulator-power")
+      await this.simulatorControl.power(action.deviceId, action.power);
+    const applied =
+      action.kind === "simulator-setting"
+        ? await this.simulatorControl.apply(action.deviceId, action.change)
+        : undefined;
+    return { ok: true, simulators: await this.simulatorControl.list(), applied };
   }
 
   private setupAllowed(request: NativePreviewControlRequest): boolean {
