@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
@@ -1689,6 +1690,7 @@ async function assemblePaseoDaemon({
       downloadTokenStore.revokeForPrincipal(principalId);
       streamRelayHost?.revokeDevice(principalId);
       directPreviewHost?.revokeDirectOwnerSessions(principalId);
+      watchGrantRegistryFor(agentManager).revokeAll(principalId);
     }
     wsServer?.updatePrincipalPermissions(principalId, permissions);
   });
