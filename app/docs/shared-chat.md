@@ -116,6 +116,11 @@ When it ends:
   once a computer is connected or a shared chat is already saved. A pasted shared-chat link still
   works from "Paste pairing link", so a person who was sent a link can always join.
 
+- **SC-G0 There is no separate Shared chat page.** Joining and the list of joined chats are in
+  Settings > Shared chats; each joined chat is a row in the sidebar's Shared group. The old
+  `/shared-chat` address with no chat redirects to Settings > Shared chats, and a pasted
+  shared-chat link opens the join dialog there with the link filled in. `/shared-chat?chat=<id>`
+  still shows that one chat.
 - **SC-G1 A joined chat is listed under Shared.** It has a row in the sidebar's Shared group and
   opens on the standard chat screen. It is a view in the guest's app: no workspace, folder or
   daemon session is made on either computer, so SL-5 is unchanged.
@@ -140,6 +145,7 @@ rules in more depth.
 | SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
 | SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/paseo-tools-registration.test.ts` for the tool refusal                                             |
 | SC-G1, SC-G2, SC-G3          | `packages/app/src/features/conversations/workspace-share/live-chats.test.ts`                                                                |
+| SC-G0                        | `packages/app/src/features/conversations/workspace-share/guest-screen.test.tsx`                                                             |
 | SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 
 ## Compatibility
