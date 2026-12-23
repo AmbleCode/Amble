@@ -29,6 +29,7 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
@@ -69,6 +70,7 @@ export const koDelta = {
   botCostHistory: botCostHistoryResources["ko"],
   browserPush: browserPushResources["ko"],
   agentLimit: agentLimitResources.ko,
+  connectorOutcome: connectorOutcomeResources.ko,
   queueReceipt: queueReceiptResources.ko,
   simulators: simulatorsResources.ko,
   worktreeDirectory: worktreeDirectoryResources.ko,

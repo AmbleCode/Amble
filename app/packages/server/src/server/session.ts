@@ -754,6 +754,10 @@ import {
   FormDraftsSession,
   formDraftStoreFor,
 } from "../features/agent-session/form-drafts/index.js";
+import {
+  WatchCallsSession,
+  watchGrantRegistryFor,
+} from "../features/mobile-viewer/watch-calls/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
@@ -2238,6 +2242,7 @@ export class Session {
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
+  private readonly watchCallsSession: WatchCallsSession;
   private readonly chatShellSession: ChatShellSession;
   private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
@@ -2627,6 +2632,13 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
         !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.watchCallsSession = new WatchCallsSession({
+      registry: watchGrantRegistryFor(agentManager),
+      principal: () => this.principalId ?? "local",
+      allowed: () =>
+        !this.isCleanedUp && this.authorization.allowsInbound({ type: "watch.call.request" }),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.chatShellSession = new ChatShellSession({
@@ -5458,6 +5470,7 @@ export class Session {
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
       this.formDraftsSession.dispatch(msg, source) ??
+      this.watchCallsSession.dispatch(msg, source) ??
       this.chatShellSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
