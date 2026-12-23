@@ -228,7 +228,6 @@ test("the only change-sounding or private requests a Viewer template passes are 
       // The gate lets these through, and the handler behind it asks for more: daemon.manage for
       // the desktop and Bot requests (the desktop one is proved in sharing-devices.e2e.test.ts),
       // a registered engine or computer for the two replies.
-      "stream.desktop.input.request",
       "bot.specialists.request",
       "stream.engine.open.response",
       "cross.host.computer.reply",
@@ -306,8 +305,16 @@ describe("toggles and crafted input cannot widen anything", () => {
     expect(view.allowsInbound(inbound("stream.session.open.request", { grant: "control" }))).toBe(
       false,
     );
+    // Watching a screen never opens a control session; that is the separate desktop.control grant.
     expect(
       view.allowsInbound(inbound("stream.desktop.open.request", { grant: "desktop-control" })),
+    ).toBe(false);
+    expect(
+      view.allowsInbound(inbound("stream.desktop.open.request", { grant: "desktop-view" })),
+    ).toBe(true);
+    const controller = new SessionAuthorization(["workspace.read", "desktop.use", "desktop.control"]);
+    expect(
+      controller.allowsInbound(inbound("stream.desktop.open.request", { grant: "desktop-control" })),
     ).toBe(true);
     const readOnly = new SessionAuthorization(TEMPLATE);
     expect(
