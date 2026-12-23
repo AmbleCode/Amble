@@ -8,8 +8,7 @@ import {
 
 function pictureDirectory(): Directory {
   const directory = new Directory(Paths.cache, "amble-carplay-pets");
-  if (!directory.exists)
-    directory.create({ intermediates: true, idempotent: true });
+  if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
   return directory;
 }
 
@@ -24,8 +23,7 @@ export async function renderCarPlayPictureFile(
   key: string,
 ): Promise<string | null> {
   let context: ReturnType<typeof ImageManipulator.manipulate> | undefined;
-  let image:
-    Awaited<ReturnType<NonNullable<typeof context>["renderAsync"]>> | undefined;
+  let image: Awaited<ReturnType<NonNullable<typeof context>["renderAsync"]>> | undefined;
   try {
     const directory = pictureDirectory();
     const name = carPlayPictureFileName(botId, key);
@@ -40,11 +38,7 @@ export async function renderCarPlayPictureFile(
     }
     const prefix = carPlayPictureFilePrefix(botId);
     for (const entry of directory.list()) {
-      if (
-        entry instanceof File &&
-        entry.name.startsWith(prefix) &&
-        entry.name !== name
-      ) {
+      if (entry instanceof File && entry.name.startsWith(prefix) && entry.name !== name) {
         try {
           entry.delete();
         } catch {

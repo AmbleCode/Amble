@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { router, type Href } from "expo-router";
 import { useToast } from "@/contexts/toast-context";
 import { useVoiceOptional } from "@/contexts/voice-context";
@@ -80,9 +73,7 @@ function carPlayBots(
   });
 }
 
-function carPlayChats(
-  data: DotsData,
-): (CarPlayChatInput & { workspaceId: string | null })[] {
+function carPlayChats(data: DotsData): (CarPlayChatInput & { workspaceId: string | null })[] {
   const names = new Map(data.dots.map((dot) => [dot.id, dot.name.trim()]));
   return data.chats.flatMap((chat: DotChat) => {
     if (!chat.serverId || !chat.agentId) return [];
@@ -107,10 +98,7 @@ function ActiveCarPlayBridge() {
   const admitted = useAgeAssuranceAccess();
   const blocked = useAgeAssuranceBlocked();
   const accountState = useAccountServiceState();
-  const dots = useSyncExternalStore(
-    dotsRepository.subscribe,
-    dotsRepository.getSnapshot,
-  );
+  const dots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
   const hosts = useHosts();
   const hostsLoaded = useHostRegistryLoaded();
   const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
@@ -119,9 +107,7 @@ function ActiveCarPlayBridge() {
     () => new Map(hosts.map((host) => [host.serverId, hostDisplayName(host)])),
     [hosts],
   );
-  const pinnedByWorkspace = useWorkspaceLayoutStore(
-    (state) => state.pinnedAgentIdsByWorkspace,
-  );
+  const pinnedByWorkspace = useWorkspaceLayoutStore((state) => state.pinnedAgentIdsByWorkspace);
   const toast = useToast();
 
   const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
@@ -140,10 +126,7 @@ function ActiveCarPlayBridge() {
     () => (dots.ready ? carPlayBots(dots.data, hostNames, pictures) : []),
     [dots.data, dots.ready, hostNames, pictures],
   );
-  const chats = useMemo(
-    () => (dots.ready ? carPlayChats(dots.data) : []),
-    [dots.data, dots.ready],
-  );
+  const chats = useMemo(() => (dots.ready ? carPlayChats(dots.data) : []), [dots.data, dots.ready]);
   const pinnedChatIds = useMemo(
     () =>
       chats
@@ -162,15 +145,13 @@ function ActiveCarPlayBridge() {
       voiceActive && voice?.activeServerId && voice.activeAgentId
         ? chats.find(
             (chat) =>
-              chat.serverId === voice.activeServerId &&
-              chat.agentId === voice.activeAgentId,
+              chat.serverId === voice.activeServerId && chat.agentId === voice.activeAgentId,
           )
         : undefined,
     [chats, voice, voiceActive],
   );
   const effectiveActiveChatId = useMemo(() => {
-    if (activeChatId && chats.some((chat) => chat.id === activeChatId))
-      return activeChatId;
+    if (activeChatId && chats.some((chat) => chat.id === activeChatId)) return activeChatId;
     return voiceChat?.id ?? null;
   }, [activeChatId, chats, voiceChat]);
   const activeChat = useMemo(
@@ -182,28 +163,16 @@ function ActiveCarPlayBridge() {
     if (voiceChat) return voiceChat.botId;
     return (
       bots.find(
-        (bot) =>
-          bot.serverId === voice?.activeServerId &&
-          bot.agentId === voice?.activeAgentId,
+        (bot) => bot.serverId === voice?.activeServerId && bot.agentId === voice?.activeAgentId,
       )?.id ?? null
     );
-  }, [
-    bots,
-    voice?.activeAgentId,
-    voice?.activeServerId,
-    voiceActive,
-    voiceChat,
-  ]);
+  }, [bots, voice?.activeAgentId, voice?.activeServerId, voiceActive, voiceChat]);
 
   const snapshot = useMemo(
     () =>
       buildCarPlaySnapshot({
         signedIn:
-          accountState === "signed-in"
-            ? true
-            : accountState === "signed-out"
-              ? false
-              : "unknown",
+          accountState === "signed-in" ? true : accountState === "signed-out" ? false : "unknown",
         accessBlocked: blocked,
         admitted,
         hostsLoaded,
@@ -267,16 +236,12 @@ function ActiveCarPlayBridge() {
   // already live still needs to reach the car's Error state.
   const wasVoiceActive = useRef(false);
   useEffect(() => {
-    if (voiceActive && !wasVoiceActive.current && voiceError)
-      setVoiceError(null);
+    if (voiceActive && !wasVoiceActive.current && voiceError) setVoiceError(null);
     wasVoiceActive.current = voiceActive;
   }, [voiceActive, voiceError]);
 
   const resolveTarget = useCallback(
-    (
-      kind: "listen" | "newCall" | "openChat",
-      chatId?: string,
-    ): CarPlayStartTarget | null => {
+    (kind: "listen" | "newCall" | "openChat", chatId?: string): CarPlayStartTarget | null => {
       if (kind === "openChat") {
         const chat = chats.find((row) => row.id === chatId);
         if (!chat) return null;
@@ -319,9 +284,7 @@ function ActiveCarPlayBridge() {
         hostOnline: target ? statuses.get(target.serverId) === "online" : false,
         voiceReadiness: target
           ? resolveVoiceUnavailableMessage({
-              serverInfo:
-                useSessionStore.getState().sessions[target.serverId]
-                  ?.serverInfo,
+              serverInfo: useSessionStore.getState().sessions[target.serverId]?.serverInfo,
               mode: "voice",
             })
           : null,
@@ -353,13 +316,11 @@ function ActiveCarPlayBridge() {
       const saved = liveCallVoiceFor(dot?.voice);
       carPlayStartedCall.current = true;
       try {
-        if (saved.voice)
-          await voice.startVoice(serverId, agentId, { voice: saved.voice });
+        if (saved.voice) await voice.startVoice(serverId, agentId, { voice: saved.voice });
         else await voice.startVoice(serverId, agentId);
         setVoiceError(null);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Could not start the call.";
+        const message = error instanceof Error ? error.message : "Could not start the call.";
         const issue = /microphone|permission|allow microphone/i.test(message)
           ? "microphoneDenied"
           : "voiceUnavailable";
@@ -368,16 +329,7 @@ function ActiveCarPlayBridge() {
         carPlayStartedCall.current = false;
       }
     },
-    [
-      admitted,
-      blocked,
-      dots.data.dots,
-      dots.ready,
-      statuses,
-      toast,
-      voice,
-      voiceActive,
-    ],
+    [admitted, blocked, dots.data.dots, dots.ready, statuses, toast, voice, voiceActive],
   );
 
   const performAction = useCallback(
@@ -407,9 +359,7 @@ function ActiveCarPlayBridge() {
           const host = hosts.find((row) => row.serverId === action.hostId);
           if (!host) return;
           setSelectedHostId(host.serverId);
-          const chosen = selectedBotId
-            ? bots.find((row) => row.id === selectedBotId)
-            : undefined;
+          const chosen = selectedBotId ? bots.find((row) => row.id === selectedBotId) : undefined;
           if (!chosen || chosen.serverId !== host.serverId) {
             const first = bots.find((row) => row.serverId === host.serverId);
             setSelectedBotId(first?.id ?? null);

@@ -49,9 +49,7 @@ export function useCarPlayBotPictures(
         const known = rendered.get(row.botId);
         let uri = known?.key === row.key ? known.uri : undefined;
         if (!uri) {
-          uri =
-            (await renderCarPlayPictureFile(row.botId, row.uri, row.key)) ??
-            undefined;
+          uri = (await renderCarPlayPictureFile(row.botId, row.uri, row.key)) ?? undefined;
           if (uri) rendered.set(row.botId, { key: row.key, uri });
         }
         if (uri) next.set(row.botId, uri);

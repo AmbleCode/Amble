@@ -10,9 +10,7 @@ import {
   type CarPlayVoiceInput,
 } from "./model";
 
-const voice = (
-  overrides: Partial<CarPlayVoiceInput> = {},
-): CarPlayVoiceInput => ({
+const voice = (overrides: Partial<CarPlayVoiceInput> = {}): CarPlayVoiceInput => ({
   phase: "disabled",
   active: false,
   muted: false,
@@ -23,9 +21,7 @@ const voice = (
   ...overrides,
 });
 
-const input = (
-  overrides: Partial<CarPlayBuildInput> = {},
-): CarPlayBuildInput => ({
+const input = (overrides: Partial<CarPlayBuildInput> = {}): CarPlayBuildInput => ({
   signedIn: true,
   accessBlocked: false,
   admitted: true,
@@ -128,27 +124,25 @@ describe("CarPlay snapshot rows", () => {
   });
 
   it("names signed out, no computer, offline and loading states in Amble's wording", () => {
-    expect(
-      buildCarPlaySnapshot(input({ hosts: [], signedIn: false })).placeholder,
-    ).toBe("Sign in to Amble on your iPhone");
+    expect(buildCarPlaySnapshot(input({ hosts: [], signedIn: false })).placeholder).toBe(
+      "Sign in to Amble on your iPhone",
+    );
     expect(buildCarPlaySnapshot(input({ hosts: [] })).placeholder).toBe(
       "Add a computer in Amble on your iPhone",
     );
     expect(
-      buildCarPlaySnapshot(
-        input({ hosts: [{ id: "host-a", name: "Mac", online: false }] }),
-      ).placeholder,
-    ).toBe("Can't reach your computer");
-    expect(
-      buildCarPlaySnapshot(input({ hostsLoaded: false })).placeholder,
-    ).toBe("Loading computers…");
-    expect(
-      buildCarPlaySnapshot(input({ chats: [], chatsLoading: true }))
+      buildCarPlaySnapshot(input({ hosts: [{ id: "host-a", name: "Mac", online: false }] }))
         .placeholder,
-    ).toBe("Loading chats…");
-    expect(
-      buildCarPlaySnapshot(input({ accessBlocked: true })).placeholder,
-    ).toBe("Access is limited on your iPhone");
+    ).toBe("Can't reach your computer");
+    expect(buildCarPlaySnapshot(input({ hostsLoaded: false })).placeholder).toBe(
+      "Loading computers…",
+    );
+    expect(buildCarPlaySnapshot(input({ chats: [], chatsLoading: true })).placeholder).toBe(
+      "Loading chats…",
+    );
+    expect(buildCarPlaySnapshot(input({ accessBlocked: true })).placeholder).toBe(
+      "Access is limited on your iPhone",
+    );
   });
 });
 
@@ -164,9 +158,7 @@ describe("CarPlay voice states", () => {
       issue: null,
     });
     for (const phase of ["submitting", "waiting", "stopping"] as const) {
-      expect(voiceStateFor(voice({ active: true, phase })).state).toBe(
-        "processing",
-      );
+      expect(voiceStateFor(voice({ active: true, phase })).state).toBe("processing");
     }
     expect(voiceStateFor(voice({ active: true, phase: "playing" }))).toEqual({
       state: "responding",
@@ -184,11 +176,7 @@ describe("CarPlay voice states", () => {
   });
 
   it("reports an interrupted call as Error until audio returns", () => {
-    expect(
-      voiceStateFor(
-        voice({ active: true, phase: "listening", interrupted: true }),
-      ),
-    ).toEqual({
+    expect(voiceStateFor(voice({ active: true, phase: "listening", interrupted: true }))).toEqual({
       state: "error",
       issue: "audioInterrupted",
     });
@@ -198,10 +186,7 @@ describe("CarPlay voice states", () => {
       }),
     );
     expect(snapshot.voice.state).toBe("error");
-    expect(snapshot.voice.errorTitleVariants).toEqual([
-      "Audio interrupted",
-      "Audio interrupted",
-    ]);
+    expect(snapshot.voice.errorTitleVariants).toEqual(["Audio interrupted", "Audio interrupted"]);
   });
 
   it("gives every setup issue a short driver-safe title and drops raw details", () => {
@@ -298,8 +283,7 @@ describe("CarPlay Bot pictures", () => {
     });
 
   it("carries a Bot's Pet picture on its row and on the voice screen while it is called", () => {
-    const url =
-      "file:///var/mobile/Caches/amble-carplay-pets/scout.1a2b3c4d.png";
+    const url = "file:///var/mobile/Caches/amble-carplay-pets/scout.1a2b3c4d.png";
     const idle = buildCarPlaySnapshot(withPictures(url));
     expect(idle.bots[0]?.picture).toBe(url);
     expect(idle.voice.activePicture).toBeNull();
@@ -328,9 +312,7 @@ describe("CarPlay Bot pictures", () => {
       `file:///${"a".repeat(600)}.png`,
       "",
     ]) {
-      expect(
-        buildCarPlaySnapshot(withPictures(bad)).bots[0]?.picture,
-      ).toBeNull();
+      expect(buildCarPlaySnapshot(withPictures(bad)).bots[0]?.picture).toBeNull();
     }
   });
 });
@@ -341,9 +323,7 @@ describe("CarPlay start decisions", () => {
     serverId: "host-a",
     agentId: "agent-1",
   };
-  const facts = (
-    overrides: Partial<Parameters<typeof decideCarPlayStart>[0]> = {},
-  ) => ({
+  const facts = (overrides: Partial<Parameters<typeof decideCarPlayStart>[0]> = {}) => ({
     target,
     admitted: true,
     accessBlocked: false,
@@ -381,20 +361,16 @@ describe("CarPlay start decisions", () => {
       issue: "hostOffline",
     });
     expect(
-      decideCarPlayStart(
-        facts({ voiceReadiness: "Voice is not set up here." }),
-      ),
+      decideCarPlayStart(facts({ voiceReadiness: "Voice is not set up here." })),
     ).toMatchObject({
       kind: "refuse",
       issue: "hostNotReady",
       message: "Voice is not set up here.",
     });
-    expect(decideCarPlayStart(facts({ microphoneDenied: true }))).toMatchObject(
-      {
-        kind: "refuse",
-        issue: "microphoneDenied",
-      },
-    );
+    expect(decideCarPlayStart(facts({ microphoneDenied: true }))).toMatchObject({
+      kind: "refuse",
+      issue: "microphoneDenied",
+    });
   });
 
   it("refuses a second call but lets Listen continue the active one", () => {

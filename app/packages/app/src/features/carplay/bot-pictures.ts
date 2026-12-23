@@ -38,9 +38,7 @@ export function carPlayPetSource(
   const customId = customIdOfChoice(choice);
   if (customId) {
     const sheet = sheets[customId];
-    return sheet
-      ? { key: `mypet:${customId}:${sheet.revision}`, uri: sheet.url }
-      : null;
+    return sheet ? { key: `mypet:${customId}:${sheet.revision}`, uri: sheet.url } : null;
   }
   const pet = petForChoice(choice);
   return pet ? { key: `pet:${pet.slug}`, uri: pet.spritesheetUrl } : null;

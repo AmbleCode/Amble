@@ -14,17 +14,14 @@ const MAX_ID = 200;
 const MAX_PICTURE_URL = 500;
 
 /** Only a local PNG the phone itself wrote may reach the car; anything else is dropped. */
-export function cleanPictureUrl(
-  value: string | null | undefined,
-): string | null {
+export function cleanPictureUrl(value: string | null | undefined): string | null {
   if (typeof value !== "string") return null;
   const url = value.trim();
   if (!url || url.length > MAX_PICTURE_URL) return null;
   return /^file:\/\/\/[^?#]+\.png$/i.test(url) ? url : null;
 }
 
-export type CarPlayVoiceState =
-  "ready" | "listening" | "processing" | "responding" | "error";
+export type CarPlayVoiceState = "ready" | "listening" | "processing" | "responding" | "error";
 
 export type CarPlaySetupIssue =
   | "accessBlocked"
@@ -92,14 +89,7 @@ export interface CarPlayChatRow {
 }
 
 export interface CarPlayVoiceInput {
-  phase:
-    | "disabled"
-    | "starting"
-    | "listening"
-    | "submitting"
-    | "waiting"
-    | "playing"
-    | "stopping";
+  phase: "disabled" | "starting" | "listening" | "submitting" | "waiting" | "playing" | "stopping";
   active: boolean;
   muted: boolean;
   activeBotId: string | null;
@@ -150,9 +140,7 @@ export interface CarPlaySnapshot {
 
 function cleanText(value: string, limit = MAX_TEXT): string {
   const trimmed = value.trim().replace(/\s+/g, " ");
-  return trimmed.length > limit
-    ? `${trimmed.slice(0, limit - 1).trimEnd()}…`
-    : trimmed;
+  return trimmed.length > limit ? `${trimmed.slice(0, limit - 1).trimEnd()}…` : trimmed;
 }
 
 function cleanId(value: string | null | undefined): string | null {
@@ -171,32 +159,17 @@ export function setupIssueTitleVariants(issue: CarPlaySetupIssue): string[] {
     case "noHost":
       return ["Add a computer in Amble on your iPhone", "No computer paired"];
     case "hostOffline":
-      return [
-        "Can't reach your computer. Check your iPhone.",
-        "Can't reach your computer",
-      ];
+      return ["Can't reach your computer. Check your iPhone.", "Can't reach your computer"];
     case "voiceUnavailable":
       return ["Voice is unavailable. See your iPhone.", "Voice unavailable"];
     case "hostNotReady":
-      return [
-        "Voice isn't set up on your computer. Check your iPhone.",
-        "Voice not set up",
-      ];
+      return ["Voice isn't set up on your computer. Check your iPhone.", "Voice not set up"];
     case "microphoneDenied":
-      return [
-        "Allow the microphone in iPhone Settings",
-        "Microphone not allowed",
-      ];
+      return ["Allow the microphone in iPhone Settings", "Microphone not allowed"];
     case "noBots":
-      return [
-        "No Bots to call yet. Add one on your iPhone.",
-        "No Bots to call yet",
-      ];
+      return ["No Bots to call yet. Add one on your iPhone.", "No Bots to call yet"];
     case "callRefused":
-      return [
-        "Couldn't start the call. See your iPhone.",
-        "Couldn't start the call",
-      ];
+      return ["Couldn't start the call. See your iPhone.", "Couldn't start the call"];
     case "audioInterrupted":
       return ["Audio interrupted", "Audio interrupted"];
     case "generic":
@@ -283,8 +256,7 @@ function chatList(input: CarPlayBuildInput): {
   );
   const newest = (rows: readonly CarPlayChatInput[]) =>
     [...rows].sort(
-      (left, right) =>
-        right.updatedAt - left.updatedAt || left.id.localeCompare(right.id),
+      (left, right) => right.updatedAt - left.updatedAt || left.id.localeCompare(right.id),
     );
   const pinned = newest(active.filter((chat) => pinnedOrder.has(chat.id))).sort(
     (left, right) => pinnedOrder.get(left.id)! - pinnedOrder.get(right.id)!,
@@ -299,10 +271,7 @@ function chatList(input: CarPlayBuildInput): {
     rows.push(row);
     if (rows.length === CARPLAY_MAX_CHATS) break;
   }
-  const pinnedCount = Math.min(
-    pinned.filter((chat) => seen.has(chat.id)).length,
-    rows.length,
-  );
+  const pinnedCount = Math.min(pinned.filter((chat) => seen.has(chat.id)).length, rows.length);
   return {
     pinned: rows.slice(0, pinnedCount),
     recent: rows.slice(pinnedCount),
@@ -350,8 +319,7 @@ function chatsPlaceholder(
   input: CarPlayBuildInput,
   hosts: readonly CarPlayHostRow[],
 ): string | null {
-  if (input.accessBlocked || !input.admitted)
-    return "Access is limited on your iPhone";
+  if (input.accessBlocked || !input.admitted) return "Access is limited on your iPhone";
   if (!input.hostsLoaded) return "Loading computers…";
   if (hosts.length === 0) {
     return input.signedIn === false
@@ -359,15 +327,12 @@ function chatsPlaceholder(
       : "Add a computer in Amble on your iPhone";
   }
   if (!hosts.some((host) => host.online)) return "Can't reach your computer";
-  const hasChats =
-    input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
+  const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
   if (input.chatsLoading && !hasChats) return "Loading chats…";
   return null;
 }
 
-export function buildCarPlaySnapshot(
-  input: CarPlayBuildInput,
-): CarPlaySnapshot {
+export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
   const bots = botRows(input.bots);
   const selectedHostId =
@@ -394,15 +359,10 @@ export function buildCarPlaySnapshot(
   });
   const errorIssue = voice.issue ?? issueFromSetup;
   const errorTitleVariants =
-    voice.state === "error"
-      ? setupIssueTitleVariants(errorIssue ?? "generic")
-      : [];
+    voice.state === "error" ? setupIssueTitleVariants(errorIssue ?? "generic") : [];
   const placeholder = chatsPlaceholder(input, hosts);
-  const activeBotName =
-    bots.find((bot) => bot.id === input.voice.activeBotId)?.name ?? null;
-  const chatTitle = input.voice.chatTitle
-    ? cleanText(input.voice.chatTitle, 80)
-    : null;
+  const activeBotName = bots.find((bot) => bot.id === input.voice.activeBotId)?.name ?? null;
+  const chatTitle = input.voice.chatTitle ? cleanText(input.voice.chatTitle, 80) : null;
   return {
     hosts,
     bots,
@@ -418,8 +378,7 @@ export function buildCarPlaySnapshot(
       canStopReply: input.voice.phase === "playing",
       starting: input.voice.active === true && input.voice.phase === "starting",
       activeBotName,
-      activePicture:
-        bots.find((bot) => bot.id === input.voice.activeBotId)?.picture ?? null,
+      activePicture: bots.find((bot) => bot.id === input.voice.activeBotId)?.picture ?? null,
       chatTitle,
       errorTitleVariants,
     },

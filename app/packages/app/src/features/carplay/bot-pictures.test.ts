@@ -42,12 +42,7 @@ describe("CarPlay Bot picture source", () => {
   });
 
   it("has no picture for a ball, a built-in character, an unknown Pet or no choice", () => {
-    for (const choice of [
-      "ball:#112233,#445566",
-      "creature-ram",
-      "pet:not-offered",
-      undefined,
-    ]) {
+    for (const choice of ["ball:#112233,#445566", "creature-ram", "pet:not-offered", undefined]) {
       expect(carPlayPetSource(choice, {})).toBeNull();
     }
   });
