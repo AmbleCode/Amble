@@ -26,7 +26,10 @@ protocol connection is added.
 
 The workspace VSCodium IDE tab offers the download while the IDE is missing. Downloading does
 not launch an IDE. Open IDE uses a native local folder chooser. Close warns to save
-work and stops only this IDE; removal preserves projects and user IDE data. This
+work and stops only this IDE; removal preserves projects and user IDE data.
+Remove IDE is on the plugin's page in Settings > Plugins. It is refused while the separate IDE
+window or the embedded engine is running; no engine is stopped to delete it, so quit and reopen
+Amble first. This
 is trusted local software, not sandboxed workspace execution or remote client access.
 Once installed, opening a code file from a workspace Files view or the command-center
 file search reveals the embedded page instead of a Amble editor tab; rendered previews
