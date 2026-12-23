@@ -86,7 +86,10 @@ export function sandboxMountTargets(
     if (config.workspaceAccess === "ro") targets.push("/agent (this workspace, read-only)");
   }
   for (const folder of config.extraFolders) {
-    const target = (folder.containerPath ?? defaultFolderTarget(folder.hostPath)).replace(/\/+$/, "");
+    const target = (folder.containerPath ?? defaultFolderTarget(folder.hostPath)).replace(
+      /\/+$/,
+      "",
+    );
     targets.push(folder.readOnly ? `${target} (read-only)` : target);
   }
   return targets;

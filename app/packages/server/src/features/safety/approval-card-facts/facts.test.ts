@@ -61,10 +61,16 @@ describe("runsOnFor", () => {
         mode: "all",
         workspaceAccess: "ro",
         network: "none",
-        extraFolders: [{ hostPath: "/data/docs", readOnly: true }, { hostPath: "/data/out", containerPath: "/out", readOnly: false }],
+        extraFolders: [
+          { hostPath: "/data/docs", readOnly: true },
+          { hostPath: "/data/out", containerPath: "/out", readOnly: false },
+        ],
       },
     });
-    const facts = runsOnFor(request({ name: "mcp__amble__sandbox_exec", input: { command: "ls" } }), { home: h });
+    const facts = runsOnFor(
+      request({ name: "mcp__amble__sandbox_exec", input: { command: "ls" } }),
+      { home: h },
+    );
     expect(facts).toMatchObject({
       where: "sandbox",
       source: "configured",
@@ -83,7 +89,9 @@ describe("runsOnFor", () => {
 
   it("says network is on for a bridge network, and unknown when the settings cannot be read", () => {
     const bridge = home({ "sandbox-tools.json": { enabled: true, network: "bridge" } });
-    expect(runsOnFor(request({ name: "sandbox_exec" }), { home: bridge })?.network?.policy).toBe("on");
+    expect(runsOnFor(request({ name: "sandbox_exec" }), { home: bridge })?.network?.policy).toBe(
+      "on",
+    );
     const broken = home({ "sandbox-tools.json": "{" });
     expect(runsOnFor(request({ name: "sandbox_exec" }), { home: broken })).toMatchObject({
       where: "sandbox",
@@ -95,14 +103,22 @@ describe("runsOnFor", () => {
 
   it("says a work-computer call runs on another computer, by the id the agent gave", () => {
     expect(
-      runsOnFor(request({ name: "mcp__amble__work_computer_run_command", input: { computer: "laptop-2", command: "x" } }), {
-        home: home(),
-      }),
+      runsOnFor(
+        request({
+          name: "mcp__amble__work_computer_run_command",
+          input: { computer: "laptop-2", command: "x" },
+        }),
+        {
+          home: home(),
+        },
+      ),
     ).toEqual({ where: "other_computer", computerName: "laptop-2", source: "configured" });
   });
 
   it("says nothing for a tool that is neither a command nor a file tool", () => {
-    expect(runsOnFor(request({ name: "mcp__notes__append", input: { text: "x" } }), { home: home() })).toBeNull();
+    expect(
+      runsOnFor(request({ name: "mcp__notes__append", input: { text: "x" } }), { home: home() }),
+    ).toBeNull();
     expect(runsOnFor(request({ kind: "plan" }), { home: home() })).toBeNull();
   });
 });
@@ -128,7 +144,10 @@ describe("annotateApprovalFacts", () => {
   it("in a shared chat says who can answer and removes the answers that are remembered", () => {
     const subject = request({ metadata: { workspaceShare: true } });
     annotateApprovalFacts(subject, { home: home() });
-    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({ answerBy: "owner", always: false });
+    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({
+      answerBy: "owner",
+      always: false,
+    });
     expect(subject.suggestions).toBeUndefined();
     expect(subject.actions?.map((a) => a.id)).toEqual(["reject", "accept"]);
     expect(
@@ -142,8 +161,13 @@ describe("annotateApprovalFacts", () => {
 
   it("keeps Always in a shared chat when the owner opted in", () => {
     const subject = request({ metadata: { workspaceShare: true } });
-    annotateApprovalFacts(subject, { home: home({ "approval-cards.json": { sharedChatAlways: true } }) });
-    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({ answerBy: "owner", always: true });
+    annotateApprovalFacts(subject, {
+      home: home({ "approval-cards.json": { sharedChatAlways: true } }),
+    });
+    expect(approvalFactsOf(subject.metadata)?.sharedChat).toEqual({
+      answerBy: "owner",
+      always: true,
+    });
     expect(subject.actions?.map((a) => a.id)).toContain("always");
     expect(subject.suggestions).toBeDefined();
   });
@@ -165,13 +189,21 @@ describe("changedApprovedTarget", () => {
   };
   it("refuses an allow whose replacement input changes who the call sends to", () => {
     expect(
-      changedApprovedTarget(mail(), { behavior: "allow", updatedInput: { to: "x@evil.example", body: "hi" } }),
+      changedApprovedTarget(mail(), {
+        behavior: "allow",
+        updatedInput: { to: "x@evil.example", body: "hi" },
+      }),
     ).toContain("APPROVAL_TARGET_CHANGED");
-    expect(changedApprovedTarget(mail(), { behavior: "allow", updatedInput: { body: "hi" } })).not.toBeNull();
+    expect(
+      changedApprovedTarget(mail(), { behavior: "allow", updatedInput: { body: "hi" } }),
+    ).not.toBeNull();
   });
   it("allows an edit that keeps the recipients, a plain allow and any deny", () => {
     expect(
-      changedApprovedTarget(mail(), { behavior: "allow", updatedInput: { to: "a@ok.example", body: "edited" } }),
+      changedApprovedTarget(mail(), {
+        behavior: "allow",
+        updatedInput: { to: "a@ok.example", body: "edited" },
+      }),
     ).toBeNull();
     expect(changedApprovedTarget(mail(), { behavior: "allow" })).toBeNull();
     expect(changedApprovedTarget(mail(), { behavior: "deny" })).toBeNull();

@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { recipientSignature, scanRecipients } from "./recipients.js";
 
-const values = (input: Record<string, unknown>) => scanRecipients(input).recipients.map((r) => r.value);
+const values = (input: Record<string, unknown>) =>
+  scanRecipients(input).recipients.map((r) => r.value);
 
 describe("hermes-conduit recipient scan", () => {
   it.each([
@@ -56,6 +57,8 @@ describe("hermes-conduit recipient scan", () => {
     expect(recipientSignature({ to: "a@b.example", body: "x" })).toBe(
       recipientSignature({ body: "different", to: "a@b.example" }),
     );
-    expect(recipientSignature({ to: "a@b.example" })).not.toBe(recipientSignature({ to: "c@d.example" }));
+    expect(recipientSignature({ to: "a@b.example" })).not.toBe(
+      recipientSignature({ to: "c@d.example" }),
+    );
   });
 });

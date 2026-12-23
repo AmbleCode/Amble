@@ -41,7 +41,9 @@ export interface CardFactsContext {
  */
 export function sharedChatAlways(home: string): boolean {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path.join(home, APPROVAL_CARD_SETTINGS_FILE), "utf8"));
+    const parsed: unknown = JSON.parse(
+      readFileSync(path.join(home, APPROVAL_CARD_SETTINGS_FILE), "utf8"),
+    );
     return (parsed as { sharedChatAlways?: unknown } | null)?.sharedChatAlways === true;
   } catch {
     return false;
@@ -94,7 +96,10 @@ export function runsOnFor(
         paths: sandboxMountTargets(read.config).slice(0, 20),
         source: "configured",
       },
-      network: { policy: read.config.network.trim().toLowerCase() === "none" ? "off" : "on", source: "configured" },
+      network: {
+        policy: read.config.network.trim().toLowerCase() === "none" ? "off" : "on",
+        source: "configured",
+      },
     };
   }
   if (shellCommandOf(request) !== null) {

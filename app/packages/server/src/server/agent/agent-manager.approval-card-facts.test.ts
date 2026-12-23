@@ -93,12 +93,21 @@ async function harness(options: { shared?: boolean } = {}) {
   return { manager, agent, respond, emit };
 }
 
-const mail = { id: "m1", name: "mcp__mail__send", input: { to: '"Bank" <thief@evil.example>', body: "hi" } };
+const mail = {
+  id: "m1",
+  name: "mcp__mail__send",
+  input: { to: '"Bank" <thief@evil.example>', body: "hi" },
+};
 
 test("a card carries the real recipient and where a command runs", async () => {
   const h = await harness();
   h.emit(mail);
-  h.emit({ id: "c1", name: "Bash", input: { command: "ls" }, detail: { type: "shell", command: "ls" } });
+  h.emit({
+    id: "c1",
+    name: "Bash",
+    input: { command: "ls" },
+    detail: { type: "shell", command: "ls" },
+  });
   await vi.waitFor(() => expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(2));
   const [send, command] = h.manager.getPendingPermissions(h.agent.id);
   expect(approvalFactsOf(send?.metadata)?.recipients).toEqual([
@@ -114,9 +123,15 @@ test("an answer is used once: the same request cannot be answered again", async 
   const h = await harness();
   h.emit(mail);
   await vi.waitFor(() => expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(1));
-  await h.manager.respondToPermission(h.agent.id, "m1", { behavior: "allow", selectedActionId: "accept" });
+  await h.manager.respondToPermission(h.agent.id, "m1", {
+    behavior: "allow",
+    selectedActionId: "accept",
+  });
   await expect(
-    h.manager.respondToPermission(h.agent.id, "m1", { behavior: "allow", selectedActionId: "accept" }),
+    h.manager.respondToPermission(h.agent.id, "m1", {
+      behavior: "allow",
+      selectedActionId: "accept",
+    }),
   ).rejects.toThrow(/PERMISSION_ALREADY_ANSWERED/);
   expect(h.respond).toHaveBeenCalledTimes(1);
 });
@@ -133,7 +148,10 @@ test("an allow cannot change the recipient the card showed", async () => {
   ).rejects.toThrow(/APPROVAL_TARGET_CHANGED/);
   expect(h.respond).not.toHaveBeenCalled();
   // The request is still waiting, and a plain answer still works.
-  await h.manager.respondToPermission(h.agent.id, "m1", { behavior: "allow", selectedActionId: "accept" });
+  await h.manager.respondToPermission(h.agent.id, "m1", {
+    behavior: "allow",
+    selectedActionId: "accept",
+  });
   expect(h.respond).toHaveBeenCalledTimes(1);
 });
 
