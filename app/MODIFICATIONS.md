@@ -1340,6 +1340,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-tabs/open-beside.ts`
 - `packages/app/src/workspace-tabs/open-supporting-view.test.ts`
 - `packages/app/src/workspace/desktop-open-targets.ts`
+- `packages/app/src/workspace/file-actions/internal/commands.test.ts`
 - `packages/app/src/workspace/file-open/index.ts`
 - `packages/app/src/workspace/open-in-file-manager/menu-item.tsx`
 - `packages/app/src/workspace/use-workspace-archive.ts`

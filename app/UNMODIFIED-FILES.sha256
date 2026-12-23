@@ -2354,7 +2354,7 @@ be8ecadbc46a1d4ab9d3a2f86ee33744fe876b2e1b276701ef500b517daf3eaa  app/packages/a
 87f6550c8e6d7c767b802320f56fd3a69b1713bb87adb06298bcd4f08066af8d  app/packages/app/src/utils/error-messages.ts
 a5f512ccf30fa266313190d8bc972ced0fffd32141bc2a3837b5032a86ede725  app/packages/app/src/utils/exhaustive.ts
 fde6d1f7a1154b656aa391900cd98f3b21b0a084a9ff925a35008b6750785c63  app/packages/app/src/utils/explorer-paths.test.ts
-be15cc60c00e0598b18da215041605f755988feefdb46e8d9ec24c93c9319faa  app/packages/app/src/utils/explorer-paths.ts
+6d9ed8c183947b3691a7f1ecddab20c560e1617247b24c465da1765983075695  app/packages/app/src/utils/explorer-paths.ts
 85f23d719c22af3a0152872e32dcc806b8a47f49cd8c2f973c95ce6b30ee77e6  app/packages/app/src/utils/extract-agent-model.test.ts
 8e0534f591fd25d8570315d0a156867aabf247fb3b0dcc2b4a39f36c03a42831  app/packages/app/src/utils/extract-agent-model.ts
 8ed013bc8cfcf511fb8eee244b633d8919ac66468f01d7be48991442d567cbd3  app/packages/app/src/utils/extract-tool-call-file-path.test.ts
@@ -2527,7 +2527,6 @@ d8046902ae2964a37e6cb855ffa440afdef1b380e1b0e39e22481f1af9579f49  app/packages/a
 e6fad8543259bab180f9b712700d0269c4bb2a155ab6e406c5211d8db7877f16  app/packages/app/src/workspace/archive-undo/internal/workspace-archived-toast.tsx
 f9bcca867e10b888c5dab1de960aac8d70e47e3e8fd1bd3ca74d5d695e475650  app/packages/app/src/workspace/desktop-open-targets.test.ts
 d4c4efce33c1a026a1bdfd0e5312866d93cde327d03b6ceedd81fdc05d1568f8  app/packages/app/src/workspace/file-actions/index.ts
-f74272764435d71aa3921f5e0a3cd35e6b09c8faa6f3676dc8350c0a0b1c1bf0  app/packages/app/src/workspace/file-actions/internal/commands.test.ts
 bba7a3eb0eec1f752ff869d8a7fa7d65328345be45f48880f9923e7b6f7e50a0  app/packages/app/src/workspace/file-actions/internal/commands.ts
 95d79334b4cf6e401c3e30b7e086341158c4071496faa67ed746098ceacff2cb  app/packages/app/src/workspace/file-actions/menu-items.tsx
 be50de1ae40be831bc945da833e126970f46d13a02a04123ebaf567f4819a29d  app/packages/app/src/workspace/file-actions/use-workspace-file-actions.ts

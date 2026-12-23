@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createWorkspaceFileCommands, type WorkspaceFileCommandsHost } from "./commands";
 
@@ -110,6 +111,16 @@ describe("workspace file actions", () => {
       "~/Downloads/report.csv",
     ]);
     expect(host.copied).toEqual(["path", "relativePath", "path"]);
+  });
+
+  it("preserves leading and trailing spaces in filenames when copying paths", async () => {
+    const host = new FakeHost();
+    const commands = createWorkspaceFileCommands(host);
+
+    await commands.copyPath(" report.txt ");
+    await commands.copyRelativePath("/repo/ report.txt ");
+
+    expect(host.clipboard).toEqual(["/repo/ report.txt ", " report.txt "]);
   });
 
   it("keeps Windows separators in a copied absolute path", async () => {
