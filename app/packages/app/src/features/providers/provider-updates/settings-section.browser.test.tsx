@@ -28,7 +28,10 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
 }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  useHostFeature: () => fixture.supported,
+}));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({
     config: fixture.config,
