@@ -27,6 +27,7 @@ import type {
   NativePreviewLease,
 } from "../../mobile-viewer/client-preview/index.js";
 import type { AndroidVideoAccessUnit } from "./android-video.js";
+import type { NativeScreenSnapshot } from "./screen-elements.js";
 
 export interface NativeEncodedVideoSource {
   stop(): void;
@@ -69,6 +70,8 @@ export interface NativePreviewResolvedTarget {
       height: number;
     };
   }): Promise<NativeInteractionFrame>;
+  /** The screen's accessibility elements; absent where the platform cannot read them. */
+  describe?(input: { session: NativeInteractionSession }): Promise<NativeScreenSnapshot>;
   input?(input: {
     session: NativeInteractionSession;
     envelope: {
@@ -114,6 +117,8 @@ export interface NativePreviewVideoChannelAdapter extends NativePreviewChannelAd
     width: number;
     height: number;
   }): Promise<NativeInteractionFrame>;
+  /** Null when this preview cannot list its screen's elements. */
+  describeScreen(input: { lease: NativePreviewLease }): Promise<NativeScreenSnapshot | null>;
 }
 /** A refusal is part of the answer; any other failure still ends the channel. */
 async function refusalOf(
@@ -494,6 +499,16 @@ export function createNativePreviewChannelAdapter(
       if (frame.bytes.byteLength < 1 || frame.bytes.byteLength > NATIVE_PREVIEW_MAX_FRAME_BYTES)
         throw new NativePreviewChannelDenied("NATIVE_FRAME_TOO_LARGE");
       return frame;
+    },
+    async describeScreen({ lease }) {
+      const attached = leases.get(lease);
+      if (!attached || attached.session.signal.aborted)
+        throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
+      attached.session.assertAuthorized("frame");
+      if (!attached.target.describe) return null;
+      const snapshot = await attached.target.describe({ session: attached.session });
+      attached.session.assertAuthorized("frame");
+      return snapshot;
     },
     async open(input) {
       input = { ...input, target: Object.freeze({ ...input.target }) };

@@ -140,6 +140,7 @@ export function registerVscodiumIpc(
         throw new Error("TOOL_RUNTIME_SOURCE");
       await rm(target, { recursive: true, force: true });
     },
+    holdViewEngine: () => viewRuntime.holdIdle(),
     runtime: {
       open: (...args) => runtime.open(...args),
       stop: () => runtime.stop(),
