@@ -17,6 +17,7 @@ import {
   levelOf,
   requiredRows,
   rowsIn,
+  unknownPermissions,
   withLevel,
   type PermissionRow,
 } from "@/devices/permission-model";
@@ -59,16 +60,26 @@ export interface PermissionPickerProps {
   /** Undefined for a computer that does not report the setting. */
   accounts?: boolean;
   onAccountsChange?: (value: boolean) => void;
+  /** What the computer can grant. Levels it cannot grant are shown off, and never saved. */
+  available?: readonly string[];
 }
 
 export function PermissionPicker({
   held,
-  onChange,
+  onChange: onChangeProp,
+  available,
   disabled = false,
   accounts,
   onAccountsChange,
 }: PermissionPickerProps) {
   const { t } = useTranslation();
+  const onChange = useMemo(
+    () =>
+      onChangeProp && available
+        ? (next: string[]) => onChangeProp(next.filter((p) => available.includes(p)))
+        : onChangeProp,
+    [onChangeProp, available],
+  );
   const editing = onChange !== undefined;
   const preset = presetOf(held);
   const presetOptions = useMemo(
@@ -125,6 +136,7 @@ export function PermissionPicker({
                 key={row.id}
                 row={row}
                 held={held}
+                available={available}
                 first={index === 0}
                 disabled={disabled}
                 onChange={onChange}
@@ -133,6 +145,11 @@ export function PermissionPicker({
           </View>
         </View>
       ))}
+      {unknownPermissions(held).length ? (
+        <Text style={styles.hint} testID="permission-unknown">
+          {t("deviceAccess.unknown", { list: unknownPermissions(held).join(", ") })}
+        </Text>
+      ) : null}
       {accounts !== undefined ? (
         <View style={styles.group}>
           <Text style={styles.groupTitle}>{t("deviceAccess.group.agents")}</Text>
@@ -204,12 +221,14 @@ function Summary({ held }: { held: readonly string[] }) {
 function PickerRow({
   row,
   held,
+  available,
   first,
   disabled,
   onChange,
 }: {
   row: PermissionRow;
   held: readonly string[];
+  available?: readonly string[];
   first: boolean;
   disabled: boolean;
   onChange?: (permissions: string[]) => void;
@@ -231,8 +250,9 @@ function PickerRow({
         value: item.id,
         label: levelName(item.id, t),
         testID: `permission-${row.id}-${item.id}`,
+        disabled: !item.permissions.every((p) => !available || available.includes(p)),
       })),
-    [row.levels, row.id, t],
+    [row.levels, row.id, t, available],
   );
   const needs = requiredRows(row.id, level.id)
     .filter(() => level.id !== "none")
@@ -263,7 +283,10 @@ function PickerRow({
           <Switch
             value={level.id === "on"}
             onValueChange={toggle}
-            disabled={disabled}
+            disabled={
+              disabled ||
+              !row.levels[1]!.permissions.every((p) => !available || available.includes(p))
+            }
             accessibilityLabel={title}
             testID={`permission-${row.id}-switch`}
           />

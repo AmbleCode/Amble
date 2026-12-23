@@ -52,7 +52,10 @@ describe("permission model", () => {
     expect(activeLevels([]).length).toBe(0);
   });
 
-  it("ignores names it does not know", () => {
-    expect(withLevel(["something.new"], "workspace", "view")).toEqual(["workspace.read"]);
+  it("keeps names it does not know", () => {
+    expect(withLevel(["something.new"], "workspace", "view")).toEqual([
+      "workspace.read",
+      "something.new",
+    ]);
   });
 });

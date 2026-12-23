@@ -1,11 +1,9 @@
 // Choosing what a new device may do before its invitation is created. The host
 // checks and enforces every choice; this only lists its permissions in plain words.
-import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import { permissionChoices } from "@/devices/permission-names";
-import { AccessDetails } from "./access-details";
+import { PermissionPicker } from "./permission-picker";
 
 export function PairingPermissions({
   available,
@@ -21,21 +19,15 @@ export function PairingPermissions({
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation();
-  const items = useMemo(() => permissionChoices(available, selected, t), [available, selected, t]);
-  const onToggle = useCallback(
-    (raw: string) => {
-      const chosen = new Set(selected);
-      if (chosen.has(raw)) chosen.delete(raw);
-      else chosen.add(raw);
-      onChange([...new Set(available)].filter((permission) => chosen.has(permission)));
-    },
-    [available, selected, onChange],
-  );
-  const editing = useMemo(() => ({ disabled, onToggle }), [disabled, onToggle]);
   return (
     <View style={styles.stack}>
       <Text style={styles.hint}>{t("deviceList.pairingPermissions.hint")}</Text>
-      <AccessDetails access={items} editing={editing} facts={[]} />
+      <PermissionPicker
+        held={selected}
+        available={available}
+        onChange={onChange}
+        disabled={disabled}
+      />
       {!selected.length ? (
         <Text style={styles.hint} accessibilityLiveRegion="polite">
           {t("deviceList.pairingPermissions.none")}

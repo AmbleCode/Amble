@@ -113,6 +113,7 @@ export const deviceAccessResources = {
         on: "Agents this device starts can use your sign-ins and keys.",
       },
     },
+    unknown: "Also includes from a newer version of Amble: {{list}}",
     saveBlocked: "Choose at least one thing before saving.",
   },
   ar: {
@@ -225,6 +226,7 @@ export const deviceAccessResources = {
         on: "الوكلاء الذين يبدأهم هذا الجهاز يستخدمون تسجيلات دخولك ومفاتيحك.",
       },
     },
+    unknown: "يتضمن أيضًا من إصدار أحدث من Amble: {{list}}",
     saveBlocked: "اختر شيئًا واحدًا على الأقل قبل الحفظ.",
   },
   es: {
@@ -337,6 +339,7 @@ export const deviceAccessResources = {
         on: "Los agentes que inicie este dispositivo pueden usar tus inicios de sesión y claves.",
       },
     },
+    unknown: "También incluye de una versión más reciente de Amble: {{list}}",
     saveBlocked: "Elige al menos una cosa antes de guardar.",
   },
   fr: {
@@ -449,6 +452,7 @@ export const deviceAccessResources = {
         on: "Les agents lancés par cet appareil peuvent utiliser vos connexions et vos clés.",
       },
     },
+    unknown: "Inclut aussi, d’une version plus récente d’Amble : {{list}}",
     saveBlocked: "Choisissez au moins une chose avant d'enregistrer.",
   },
   ja: {
@@ -561,6 +565,7 @@ export const deviceAccessResources = {
         on: "このデバイスが起動するエージェントは、あなたのサインインやキーを使えます。",
       },
     },
+    unknown: "より新しいAmbleの項目も含まれます: {{list}}",
     saveBlocked: "保存する前に、少なくとも1つ選んでください。",
   },
   ko: {
@@ -673,6 +678,7 @@ export const deviceAccessResources = {
         on: "이 기기가 시작한 에이전트는 내 로그인과 키를 사용할 수 있습니다.",
       },
     },
+    unknown: "더 새로운 Amble 버전의 항목도 포함: {{list}}",
     saveBlocked: "저장하기 전에 하나 이상 선택하세요.",
   },
   "pt-BR": {
@@ -785,6 +791,7 @@ export const deviceAccessResources = {
         on: "Agentes iniciados por este dispositivo podem usar seus logins e chaves.",
       },
     },
+    unknown: "Também inclui de uma versão mais nova do Amble: {{list}}",
     saveBlocked: "Escolha pelo menos uma coisa antes de salvar.",
   },
   ru: {
@@ -897,6 +904,7 @@ export const deviceAccessResources = {
         on: "Агенты, запущенные этим устройством, могут использовать ваши входы и ключи.",
       },
     },
+    unknown: "Также включает из более новой версии Amble: {{list}}",
     saveBlocked: "Перед сохранением выберите хотя бы одно действие.",
   },
   uk: {
@@ -1009,6 +1017,7 @@ export const deviceAccessResources = {
         on: "Агенти, запущені цим пристроєм, можуть використовувати ваші входи й ключі.",
       },
     },
+    unknown: "Також містить із новішої версії Amble: {{list}}",
     saveBlocked: "Перед збереженням виберіть хоча б одну дію.",
   },
   "zh-CN": {
@@ -1121,6 +1130,7 @@ export const deviceAccessResources = {
         on: "此设备启动的智能体可以使用你的登录和密钥。",
       },
     },
+    unknown: "还包含来自较新版 Amble 的项目：{{list}}",
     saveBlocked: "保存前请至少选择一项。",
   },
 } as const;

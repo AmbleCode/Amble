@@ -4,6 +4,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { PERMISSION_ROWS } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
@@ -518,14 +519,9 @@ it("lets the owner choose a new device's permissions, starting from all of them"
   act(() => requestAddDevice());
   fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   // Every permission the computer offers is listed and ticked; a newer name stays too.
-  for (const permission of offered)
-    expect(view.getByTestId(`access-cell-${permission}`)).toBeTruthy();
-  expect(
-    view
-      .getByRole("checkbox", { name: "Something newer than this app" })
-      .getAttribute("aria-checked"),
-  ).toBe("true");
-  fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+  for (const row of PERMISSION_ROWS) expect(view.getByTestId(`permission-row-${row.id}`)).toBeTruthy();
+  expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
+  fireEvent.click(view.getByRole("switch", { name: "Publishing" }));
   fireEvent.change(view.getByLabelText("Full Access device name"), {
     target: { value: "Studio MacBook" },
   });
@@ -542,7 +538,9 @@ it("needs at least one permission before creating a pairing link", async () => {
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
   fireEvent.click(view.getByRole("button", { name: "Full Access" }));
-  for (const box of view.getAllByRole("checkbox")) fireEvent.click(box);
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  fireEvent.click(view.getByTestId("permission-workspace-none"));
+  fireEvent.click(view.getByTestId("permission-settings-none"));
   expect(
     (view.getByRole("button", { name: "Create pairing link" }) as HTMLButtonElement).disabled,
   ).toBe(true);

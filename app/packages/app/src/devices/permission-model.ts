@@ -1,6 +1,6 @@
 // What a paired device may do, grouped the way people think about it. Each row is one capability
 // with ordered levels (None, then more); the host still checks every request on its own.
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 
 export type PermissionGroupId = "projects" | "screen" | "computer" | "people" | "publishing";
@@ -125,7 +125,7 @@ export function withLevel(
   rowId: string,
   levelId: string,
 ): DaemonPermission[] {
-  const next = new Set(held.filter((p): p is DaemonPermission => isKnown(p)));
+  const next = new Set<string>(held);
   const apply = (id: string, target: string) => {
     const row = rowById(id);
     for (const level of row.levels) for (const p of level.permissions) next.delete(p);
@@ -155,11 +155,17 @@ export function withLevel(
         apply(other.id, "none");
     }
   }
-  return FULL_ACCESS_PERMISSIONS.filter((p) => next.has(p));
+  // Names this app does not place in a row (a newer computer's) are kept as they were.
+  const placed = new Set<string>(PERMISSION_ROWS.flatMap((r) => r.levels.flatMap((l) => l.permissions)));
+  return [
+    ...FULL_ACCESS_PERMISSIONS.filter((p) => next.has(p)),
+    ...[...next].filter((p) => !placed.has(p)),
+  ] as DaemonPermission[];
 }
 
-function isKnown(permission: string): permission is DaemonPermission {
-  return (FULL_ACCESS_PERMISSIONS as readonly string[]).includes(permission);
+/** Names the computer holds or offers that this app does not know, in the order given. */
+export function unknownPermissions(held: readonly string[]): string[] {
+  return [...new Set(held)].filter((p) => !(DAEMON_PERMISSIONS as readonly string[]).includes(p));
 }
 
 /** Rows that sit above None, with the level they sit at. */
