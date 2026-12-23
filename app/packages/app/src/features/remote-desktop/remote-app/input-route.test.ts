@@ -79,3 +79,34 @@ describe("desktop input route", () => {
     expect(f.path).toEqual(["direct:button-down", "relay:button-up"]);
   });
 });
+
+describe("elevated input in the route", () => {
+  test("an event the elevated hook takes goes no further; otherwise routing is unchanged", () => {
+    const path: string[] = [];
+    const taken: string[] = [];
+    const send = createDesktopInputRoute({
+      elevated: (event) => {
+        const take = event.kind === "key" && event.key === "taken";
+        if (take) taken.push(event.key);
+        return take;
+      },
+      direct: () => false,
+      relay: (event) => void path.push(event.kind === "key" ? event.key : event.kind),
+    });
+    send(key("taken"));
+    send(key("a"));
+    send(move(1));
+    expect(taken).toEqual(["taken"]);
+    expect(path).toEqual(["a", "pointer"]);
+  });
+
+  test("without the hook the route is exactly as before", () => {
+    const path: string[] = [];
+    const send = createDesktopInputRoute({
+      direct: () => false,
+      relay: (event) => void path.push(event.kind),
+    });
+    send(key("a"));
+    expect(path).toEqual(["key"]);
+  });
+});
