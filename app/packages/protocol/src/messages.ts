@@ -7252,6 +7252,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(sandboxTools): added 2026-12-15; remove the gate after 2027-06-15. Older hosts
         // have no read/write RPC, so clients show no sandbox section there.
         sandboxTools: z.boolean().optional(),
+        // COMPAT(toolApprovalRules): added 2026-12-22; remove the gate after 2027-06-22. Older
+        // hosts have no approval.rules RPC, so clients show no rules editor there.
+        toolApprovalRules: z.boolean().optional(),
         // COMPAT(agentProtections): added 2026-12-07; remove the gate after 2027-06-07. Older
         // hosts have no read/write RPC, so clients show no switches there.
         agentProtections: z.boolean().optional(),
