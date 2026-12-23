@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CSSProperties } from 'react';
 import type {
   BlockTextAlign,

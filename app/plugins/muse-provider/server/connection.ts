@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readLines } from "./read-lines.js";
 import type { ProviderLaunch } from "@getpaseo/plugin/server/provider";
 import { spawnProcess, terminateProcess } from "@getpaseo/plugin/server";

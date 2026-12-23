@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { injectStyleOnce } from './injectStyle';
 
 export const ENRM_TEXT_CLASS = 'enrm-text';

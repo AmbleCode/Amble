@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /// <reference lib="dom" />
 /**
  * Encrypted channel that wraps a WebSocket-like transport.

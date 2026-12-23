@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync, existsSync } from "node:fs";
 import { createInterface } from "node:readline";

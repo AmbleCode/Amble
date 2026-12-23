@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
 import type { SingleResult } from "../../output/index.js";
 import { resolveCallerPath } from "../../utils/paths.js";
