@@ -6,22 +6,23 @@ const { app } = require("electron");
 const fs = require("fs"),
   path = require("path");
 app.setPath("userData", path.join(require("os").tmpdir(), "amble-native-encode-loopback"));
-const [stream, indexFile, codec, kind, outFile] = process.argv.slice(-5);
+const [streamFile, indexFile, codecName, kindName, outFile] = process.argv.slice(-5);
 const ACCEL = process.env.ACCEL || "prefer-hardware";
 app.whenReady().then(async () => {
   const { BrowserWindow } = require("electron");
   const w = new BrowserWindow({ show: false });
   await w.loadFile(path.join(__dirname, "page.html"));
-  const bytes = fs.readFileSync(stream).toString("base64");
+  const bytes = fs.readFileSync(streamFile).toString("base64");
   const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
   const res = await w.webContents
     .executeJavaScript(
-      `(async () => { ${run2.toString()}; try { return await run2(${JSON.stringify({ bytes, index, codec, kind, accel: ACCEL })}); } catch (e) { return { thrown: String((e && (e.name + ': ' + e.message)) || JSON.stringify(e)) }; } })()`,
+      `(async () => { ${run2.toString()}; try { return await run2(${JSON.stringify({ bytes, index, codec: codecName, kind: kindName, accel: ACCEL })}); } catch (e) { return { thrown: String((e && (e.name + ': ' + e.message)) || JSON.stringify(e)) }; } })()`,
     )
     .catch((e) => ({ scriptError: String(e) }));
   fs.writeFileSync(outFile, JSON.stringify(res, null, 1));
   console.log(JSON.stringify(res));
   app.quit();
+  return res;
 });
 async function run2({ bytes, index, codec, kind, accel }) {
   const data = Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0));
