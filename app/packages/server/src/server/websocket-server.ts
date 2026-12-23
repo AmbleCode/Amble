@@ -3868,6 +3868,11 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** The key browsers subscribe with; absent where the host composes no web push. */
+  private webPushFeature(): { webPushPublicKey: string | undefined } {
+    return { webPushPublicKey: this.pushNotifications?.webPushPublicKey?.() };
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -3976,7 +3981,7 @@ export class VoiceAssistantWebSocketServer {
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
         // COMPAT(webPush): added in Amble 0.2.8; browsers subscribe with this key.
-        webPushPublicKey: this.pushNotifications.webPushPublicKey?.(),
+        ...this.webPushFeature(),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.
         hostWakeGrant: true,

@@ -496,6 +496,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "browserPush.off",
   "browserPush.on",
   "browserPush.title",
+  // Remote desktop gamepad passthrough (#694).
+  "gamepad.toggle",
 ];
 
 interface Node {
