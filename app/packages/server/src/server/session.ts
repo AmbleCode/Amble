@@ -17177,6 +17177,7 @@ export class Session {
       setWorktreeRetentionTrigger(null);
     }
     this.botSession.dispose();
+    this.credentialPoolPort.dispose();
     this.imageValidation.abort();
     this.disposeRewindScope();
     this.reconcileAppIdleActors();
@@ -17344,6 +17345,7 @@ function sessionEventCategory(message: SessionOutboundMessage): SessionEventSubs
     case "agent.background_work.update":
     case "terminal_attention_required":
     case "plugin.notification":
+    case "provider.auth.changed":
     case "activity_log":
     case "hub.execution.agent.update":
     case "hub.execution.agent.stream":
@@ -17373,6 +17375,7 @@ function legacyWantsEvent(
     // Old apps parse outbound messages strictly and do not know this type.
     case "agent.background_work.update":
     case "plugin.notification":
+    case "provider.auth.changed":
     // Older apps poll usage instead; this event only reaches sources that ask for it.
     case "status.usage_report_changed":
       return false;

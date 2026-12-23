@@ -216,6 +216,11 @@ import {
   createAddonWebServer,
 } from "./features/plugin-inventory/addon-web/index.js";
 import {
+  createAddonWebProfiles,
+  type AddonWebProfiles,
+} from "./features/plugin-inventory/addon-web/capabilities.js";
+import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
+import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
   getLegacyPaseoBrowserProfileSession,
@@ -1027,6 +1032,24 @@ const isolatedFrames = setupIsolatedFrames({
 });
 // The WebRTC policy of a preview frame's web view must be in force before it first navigates.
 app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGuest(contents));
+// Isolated add-on interfaces (Amble DAW) run in their own web views; see plugin-inventory/addon-web.
+// The server that answers their pages is created with the app protocol, further down.
+let addonWebResponder: (url: URL) => Promise<Response> | null = () => null;
+let addonWebProfiles: AddonWebProfiles | null = null;
+const addonWebGuests = setupAddonWebGuests({
+  scheme: APP_SCHEME,
+  respond: (url) => addonWebResponder(url),
+  profiles: () => addonWebProfiles,
+  warn: (message) => log.warn(message),
+  guestPreloadPath: path.join(
+    __dirname,
+    "features",
+    "plugin-inventory",
+    "addon-web",
+    "guest-preload.js",
+  ),
+});
+app.on("web-contents-created", (_event, contents) => addonWebGuests.configureGuest(contents));
 
 // ---------------------------------------------------------------------------
 // Window creation
@@ -1164,8 +1187,17 @@ function applyMainWindowWebviewAttachPolicy(input: {
     allow(params: Record<string, string>): boolean;
     configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
   };
+  /** An isolated add-on's own page (Amble DAW), in a session of its own. */
+  addonWeb: {
+    allow(params: Record<string, string>): boolean;
+    configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
+  };
 }): void {
   const { event, webPreferences, params } = input;
+  if (input.addonWeb.allow(params)) {
+    input.addonWeb.configure(webPreferences, params);
+    return;
+  }
   if (input.isolatedFrame.allow(params)) {
     input.isolatedFrame.configure(webPreferences, params);
     return;
@@ -1388,10 +1420,14 @@ async function createWindow(
         allow: (candidate) => isolatedFrames.allowAttach(mainWindow.webContents.id, candidate),
         configure: (prefs, candidate) => isolatedFrames.configureAttach(prefs, candidate),
       },
+      addonWeb: {
+        allow: (candidate) => addonWebGuests.allowAttach(candidate),
+        configure: (prefs, candidate) => addonWebGuests.configureAttach(prefs, candidate),
+      },
     });
   });
   mainWindow.webContents.on("did-attach-webview", (_event, contents) => {
-    if (isolatedFrames.isGuest(contents)) return;
+    if (isolatedFrames.isGuest(contents) || addonWebGuests.isGuest(contents)) return;
     if (isIdeViewGuest(contents)) {
       configureIdeViewGuest(contents);
       return;
@@ -1752,7 +1788,33 @@ async function bootstrap(): Promise<void> {
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
     pluginFolder,
   });
+  addonWebProfiles = createAddonWebProfiles({
+    pluginFolder,
+    grantsFile: path.join(resolvePaseoHome(process.env), "addon-web-grants.json"),
+    warn: (message) => log.warn(message),
+    consent: async (_id, name, wanted) => {
+      const lines = [
+        wanted.isolated
+          ? "• Run its own page with shared memory (needed for real-time audio)."
+          : "",
+        wanted.scriptEval ? "• Run scripts that the plugin or its agents generate." : "",
+        wanted.midi ? "• Use your MIDI devices." : "",
+        "It cannot use the network or read your files, and it keeps its own storage.",
+      ].filter(Boolean);
+      const { response } = await dialog.showMessageBox({
+        type: "question",
+        buttons: ["Allow", "Don't allow"],
+        defaultId: 1,
+        cancelId: 1,
+        title: "Plugin permissions",
+        message: `Allow ${name} to open its own interface?`,
+        detail: lines.join("\n"),
+      });
+      return response === 0;
+    },
+  });
   const addonWeb = createAddonWebServer({
+    profiles: addonWebProfiles,
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
@@ -1762,6 +1824,8 @@ async function bootstrap(): Promise<void> {
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
+  addonWebResponder = (url) => addonWeb.respond(url);
+  addonWebGuests.prepareSessions((partition) => session.fromPartition(partition));
   await isolatedFrames.prepareSessions((partition) => session.fromPartition(partition));
   protocol.handle(APP_SCHEME, (request) => {
     const url = new URL(request.url);

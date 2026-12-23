@@ -2587,7 +2587,6 @@ d02fbddef42d78d506c955b8fe0ca5e309783ae7c0c0f76fcadc5ec4e3ae44a5  app/packages/c
 697ae30f49b4feb1a97b110097ea78a4438a8d93cc16f5f128691b195618128f  app/packages/cli/src/commands/project/ls.ts
 e5d2ac36fa020dae0cb7d7b33750b0915084e7c638bc58d8944495a5a261938d  app/packages/cli/src/commands/project/shared.ts
 f6a8ad230fc6beae63b6c2358027f0fd029a1df1e37e9526c27797952eb2d369  app/packages/cli/src/commands/provider/diagnostic.ts
-05ce9f25397094ad50779f146be0a029aa0590f8e5471422dfb924dc1530025e  app/packages/cli/src/commands/provider/index.ts
 e9bd94b16c9c1809391ffeb4af31b1d08ed7ba944c4b5b8f18e1a04b5221b81b  app/packages/cli/src/commands/provider/ls.ts
 12cba1115a7add5b25f72d7ed95183cbcd40a6ad3fce7783fc5516b3eb12cd86  app/packages/cli/src/commands/provider/models.ts
 f6b0ccf082261eb8f57c19b09f8833d51300db10762e8eea654db0c33f56d1f6  app/packages/cli/src/commands/schedule/create.ts
