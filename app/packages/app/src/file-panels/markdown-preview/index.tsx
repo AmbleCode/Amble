@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-context";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { resolveMarkdownFileDirectory } from "@/components/markdown/image-source";
 import {
@@ -9,6 +10,7 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { parseMarkdownPreviewDocument } from "./document";
 
 export function FileMarkdownPreview({
@@ -24,12 +26,22 @@ export function FileMarkdownPreview({
   client?: DaemonClient | null;
   serverId?: string;
 }) {
+  const isCompact = useIsCompactFormFactor();
   const document = useMemo(() => parseMarkdownPreviewDocument(source), [source]);
   const environment = useAssistantFileLinkEnvironment();
   const relativePathBase = resolveMarkdownFileDirectory({ markdownPath: filePath, workspaceRoot });
+  const occurrenceContext = useMemo(
+    () => ({
+      occurrenceKey: `file-preview:${serverId ?? "local"}:${workspaceRoot ?? ""}:${filePath}`,
+      ephemeral: true,
+    }),
+    [filePath, serverId, workspaceRoot],
+  );
 
   return (
-    <View style={styles.outerGutter}>
+    <View
+      style={[styles.outerGutter, isCompact ? styles.outerGutterCompact : styles.outerGutterWide]}
+    >
       <View style={styles.readingFrame} testID="markdown-preview-frame">
         {document.frontMatter.length > 0 ? (
           <View style={styles.frontMatterTable} testID="markdown-front-matter">
@@ -56,14 +68,16 @@ export function FileMarkdownPreview({
           {...environment}
           relativePathBase={relativePathBase ?? undefined}
         >
-          <MarkdownRenderer
-            text={document.body}
-            filePath={filePath}
-            workspaceRoot={workspaceRoot}
-            client={client}
-            serverId={serverId}
-            remoteImages="block"
-          />
+          <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
+            <MarkdownRenderer
+              text={document.body}
+              filePath={filePath}
+              workspaceRoot={workspaceRoot}
+              client={client}
+              serverId={serverId}
+              remoteImages="block"
+            />
+          </MarkdownOccurrenceContext.Provider>
         </AssistantFileLinkResolverProvider>
       </View>
     </View>
@@ -73,11 +87,13 @@ export function FileMarkdownPreview({
 const styles = StyleSheet.create((theme) => ({
   outerGutter: {
     width: "100%",
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[4],
-    },
     paddingVertical: theme.spacing[4],
+  },
+  outerGutterCompact: {
+    paddingHorizontal: theme.spacing[3],
+  },
+  outerGutterWide: {
+    paddingHorizontal: theme.spacing[4],
   },
   readingFrame: {
     width: "100%",

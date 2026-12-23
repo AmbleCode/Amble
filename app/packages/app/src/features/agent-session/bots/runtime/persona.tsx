@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { CircleHelp } from "lucide-react-native";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
 import { useTranslation } from "react-i18next";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";

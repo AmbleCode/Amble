@@ -1,7 +1,6 @@
 // Amble-written tests for the permission seam, the dry run and the Claude hook. The rules file is a
 // real file in a temporary Amble home.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -15,10 +14,11 @@ import {
   toolRuleMetadataOf,
 } from "./seam.js";
 import { putToolRule, readToolRules, removeToolRule, TOOL_RULES_FILE } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 function home(file?: unknown): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "tool-rules-"));
+  const dir = createTempDirSync("tool-rules-");
   dirs.push(dir);
   if (file !== undefined) {
     writeFileSync(
@@ -29,7 +29,7 @@ function home(file?: unknown): string {
   return dir;
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function request(overrides: Partial<AgentPermissionRequest> = {}): AgentPermissionRequest {

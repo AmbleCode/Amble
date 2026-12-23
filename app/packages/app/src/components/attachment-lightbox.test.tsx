@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -5,6 +6,7 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { AttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { AttachmentLightbox, type ImageLightboxSource } from "./attachment-lightbox";
 
 const { theme, imageMetadata, useAttachmentPreviewUrlMock } = vi.hoisted(() => {
@@ -86,14 +88,6 @@ vi.mock("react-native-gesture-handler", () => ({
     React.createElement("div", { "data-testid": "gesture-handler-root" }, children),
 }));
 
-vi.mock("lucide-react-native", () => {
-  const createIcon = (name: string) => (props: Record<string, unknown>) =>
-    React.createElement("span", { ...props, "data-icon": name });
-  return {
-    X: createIcon("X"),
-  };
-});
-
 vi.mock("@/components/zoomable-viewport/image", () => ({
   ZoomableImage: (props: Record<string, unknown>) => {
     const actions = props.actions as Array<{
@@ -171,7 +165,7 @@ afterEach(() => {
 
 function render(element: React.ReactElement) {
   act(() => {
-    root?.render(element);
+    root?.render(<CoreRegistriesProvider>{element}</CoreRegistriesProvider>);
   });
 }
 

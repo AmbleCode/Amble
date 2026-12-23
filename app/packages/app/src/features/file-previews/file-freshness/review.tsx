@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ScrollableCodeSurface, SurfaceCard } from "@/components/ui/scrollable-code-surface";
 import { DiffViewer } from "@/components/diff-viewer";
-import { buildLineDiff } from "@/utils/tool-call-parsers";
-import { highlightDiffLines } from "@/utils/diff-highlight";
+import { buildLineDiff, type DiffLine } from "@/utils/tool-call-parsers";
+import { useHighlightedDiffLines } from "@/utils/diff-highlight";
+
+const NO_DIFF_LINES: DiffLine[] = [];
 
 /**
  * buildLineDiff allocates a full line LCS table, then a word LCS table for every adjacent
@@ -81,10 +83,12 @@ export function FreshnessReview({
   onRefresh,
 }: Props) {
   const { t } = useTranslation();
-  const summary = useMemo(() => {
-    const result = summarizeLineChanges(captured, latest);
-    return result ? { ...result, diff: highlightDiffLines(result.diff, path) } : null;
-  }, [captured, latest, path]);
+  const plainSummary = useMemo(() => summarizeLineChanges(captured, latest), [captured, latest]);
+  const highlightedDiff = useHighlightedDiffLines(plainSummary?.diff ?? NO_DIFF_LINES, path);
+  const summary = useMemo(
+    () => (plainSummary ? { ...plainSummary, diff: highlightedDiff } : null),
+    [plainSummary, highlightedDiff],
+  );
   const [view, setView] = useState<ReviewView>(summary ? "changes" : "captured");
   // A recheck can make the comparison too large; fall back to the exact versions.
   const shown: ReviewView = view === "changes" && !summary ? "captured" : view;

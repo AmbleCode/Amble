@@ -5,7 +5,7 @@ import path from "node:path";
 import { AgentManager } from "../../agent-manager.js";
 import { FileCheckpoints } from "../../../file-explorer/checkpoints.js";
 import type { AgentClient } from "../../agent-sdk-types.js";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, test, vi } from "vitest";
@@ -20,6 +20,7 @@ import {
   type AgentSession,
   type ConversationRewindCut,
 } from "../../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const SESSION_ID = "session-1";
 
@@ -380,7 +381,7 @@ describe("Claude rewind to a message steered into a running turn", () => {
 });
 
 test("native Claude preview uses only dryRun metadata and host-observed bytes without starting inspection transport", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-native-rewind-"));
+  const root = await createTempDir("amble-native-rewind-");
   execFileSync("git", ["init", "-q", root]);
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root });
   git("config", "core.autocrlf", "false");
@@ -412,7 +413,7 @@ test("native Claude preview uses only dryRun metadata and host-observed bytes wi
     },
   );
   const session = await createSession(conversation, new FakeClaudeSdk(), root);
-  const checkpointHome = await mkdtemp(path.join(tmpdir(), "amble-rewind-store-"));
+  const checkpointHome = await createTempDir("amble-rewind-store-");
   try {
     await expect(session.previewRewindFiles?.({ messageId: "retained" })).rejects.toThrow(
       "REWIND_PREVIEW_UNAVAILABLE",
@@ -485,7 +486,7 @@ test("native Claude preview uses only dryRun metadata and host-observed bytes wi
     expect(conversation.queryFactory).toHaveBeenCalledTimes(count);
   } finally {
     await session.close();
-    await rm(root, { recursive: true, force: true });
-    await rm(checkpointHome, { recursive: true, force: true });
+    await removeTempDir(root);
+    await removeTempDir(checkpointHome);
   }
 });

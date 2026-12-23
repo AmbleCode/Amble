@@ -62,7 +62,7 @@ test("choosing a pet adopts it for the selected bot and turns the floating pet o
   mount(createElement(PetCommandCenter, { dot: { id: "bot-1" }, setMascot }));
   const pet = OFFERED_PETS[3];
   act(() => {
-    void find(petChoiceId(pet.slug))!.run();
+    void find(petChoiceId(pet.slug))!.run!();
   });
   expect(setMascot).toHaveBeenCalledWith("bot-1", petChoiceId(pet.slug));
   expect(usePetPrefsStore.getState().floating).toBe(true);
@@ -79,11 +79,11 @@ test("the built-in choice clears the pet and the toggle reflects and flips the f
   expect(find(petChoiceId(OFFERED_PETS[0].slug))?.presentation).toMatchObject({ selected: true });
   expect(find("pets-builtin")?.presentation).toMatchObject({ selected: false });
   act(() => {
-    void find("pets-builtin")!.run();
+    void find("pets-builtin")!.run!();
   });
   expect(setMascot).toHaveBeenCalledWith("bot-1", undefined);
   act(() => {
-    void find("pets-toggle")!.run();
+    void find("pets-toggle")!.run!();
   });
   expect(usePetPrefsStore.getState().floating).toBe(true);
   expect(find("pets-toggle")?.presentation).toMatchObject({ title: "Hide pet" });

@@ -46,7 +46,10 @@ export function findSchedulesUsingProjects(
       .filter((project) => scope.removedProjectIds.has(project.projectId))
       .map((project) => project.projectRootPath),
     ...scope.workspaces
-      .filter((workspace) => scope.removedProjectIds.has(workspace.projectId))
+      .filter(
+        (workspace) =>
+          workspace.projectId !== null && scope.removedProjectIds.has(workspace.projectId),
+      )
       .map((workspace) => workspace.workspaceDirectory),
   ];
   const remaining = scope.projects

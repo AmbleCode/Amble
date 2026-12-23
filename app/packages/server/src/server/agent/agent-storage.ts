@@ -41,8 +41,13 @@ const SERIALIZABLE_CONFIG_SCHEMA = z
     toolPolicy: z
       .object({
         preapproved: z.array(
-          z.object({ kind: z.literal("mcp"), server: z.string(), tool: z.string() }).strict(),
+          z.discriminatedUnion("kind", [
+            z.object({ kind: z.literal("mcp"), server: z.string(), tool: z.string() }).strict(),
+            z.object({ kind: z.literal("tool"), name: z.string() }).strict(),
+          ]),
         ),
+        unmatched: z.enum(["ask", "deny"]).optional(),
+        denyMessage: z.string().optional(),
       })
       .strict()
       .nullable()
@@ -112,6 +117,7 @@ const RAW_STORED_AGENT_SCHEMA = z.object({
   previousSessions: z.array(PERSISTENCE_HANDLE_OBJECT_SCHEMA).optional(),
   sessionMetrics: z.array(AgentMetricSchema).optional(),
   lastError: z.string().nullable().optional(),
+  lastSettledTurnId: z.string().nullable().optional(),
   requiresAttention: z.boolean().optional(),
   attentionReason: z.enum(["finished", "error", "permission"]).nullable().optional(),
   attentionTimestamp: z.string().nullable().optional(),
@@ -150,9 +156,21 @@ export type StoredAgentRecord = Omit<RawStoredAgentRecord, "config" | "features"
   config?: Omit<RawStoredAgentConfig, "featureValues"> | null;
 };
 
+// COMPAT(daemonOwnedToolPolicy): added in v0.21.0, remove after 2027-06-08.
+// A daemon-owned agent stored without `unmatched` was refused everything it had not been granted.
+function foldDaemonOwnedToolPolicy(record: RawStoredAgentRecord): RawStoredAgentRecord["config"] {
+  const { config, owner } = record;
+  if (owner?.kind !== "daemon" || config?.toolPolicy?.unmatched) return config;
+  return {
+    ...config,
+    toolPolicy: { preapproved: [], ...config?.toolPolicy, unmatched: "deny" },
+  };
+}
+
 // COMPAT(featureValues): added in v0.15.0, remove after 2027-05-01.
 function foldLegacyRecordFields(record: RawStoredAgentRecord): StoredAgentRecord {
-  const { features, config, controls, ...rest } = record;
+  const { features, config: _config, controls, ...rest } = record;
+  const config = foldDaemonOwnedToolPolicy(record);
   // COMPAT(lyreWireNames): records written by v0.1.11 carry `lyre-ai` / `lyre-routing`. Read
   // them as the current ids; the file is only rewritten (lazily) when the agent next saves.
   // Remove after 2027-05-16.
@@ -245,6 +263,58 @@ export function appendUniquePreviousSession(
   return existing;
 }
 
+function resolveSnapshotFields(
+  agent: ManagedAgent,
+  existing: StoredAgentRecord | null | undefined,
+  overrides: {
+    hasTitleOverride: boolean;
+    hasInternalOverride: boolean;
+    options?: { title?: string | null; internal?: boolean };
+  },
+) {
+  const title = overrides.hasTitleOverride
+    ? (overrides.options?.title ?? null)
+    : (existing?.title ?? null);
+  const internal = overrides.hasInternalOverride
+    ? overrides.options?.internal
+    : (agent.internal ?? existing?.internal);
+  return { title, createdAt: existing?.createdAt, internal };
+}
+
+function mergeStoredAgentSnapshot(
+  agent: ManagedAgent,
+  existing: StoredAgentRecord | null | undefined,
+  overrides: {
+    hasTitleOverride: boolean;
+    hasInternalOverride: boolean;
+    hasPreviousSessionsOverride: boolean;
+    options?: AgentSnapshotOptions;
+  },
+): StoredAgentRecord {
+  const record = toStoredAgentRecord(agent, resolveSnapshotFields(agent, existing, overrides));
+  if (existing && existing.archivedAt !== undefined) {
+    record.archivedAt = existing.archivedAt;
+  }
+  if (existing?.archivedQueueIds?.length) {
+    record.archivedQueueIds = [...existing.archivedQueueIds];
+  }
+  if (existing?.background) {
+    record.background = true;
+  }
+  if (!record.lastSettledTurnId && existing?.lastSettledTurnId) {
+    record.lastSettledTurnId = existing.lastSettledTurnId;
+  }
+  const previousSessions = overrides.hasPreviousSessionsOverride
+    ? overrides.options?.previousSessions
+    : existing?.previousSessions;
+  if (previousSessions && previousSessions.length > 0) {
+    record.previousSessions = previousSessions;
+  }
+  record.resumeOnStartup =
+    Boolean(existing?.resumeOnStartup) && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
+  return record;
+}
+
 export interface AgentRecordChange {
   /** Null when the record is new. */
   previous: StoredAgentRecord | null;
@@ -253,6 +323,16 @@ export interface AgentRecordChange {
 }
 
 export type AgentRecordChangeListener = (change: AgentRecordChange) => void;
+
+export interface AgentStorageOptions {
+  /**
+   * Persists one record to disk. Defaults to the atomic JSON writer; tests
+   * inject a writer that signals when a write starts and can reject on
+   * demand, so queue-timing regressions are controlled deterministically
+   * instead of through private promise maps.
+   */
+  writeRecord?: (filePath: string, record: StoredAgentRecord) => Promise<void>;
+}
 
 export class AgentStorage {
   readonly multitaskAssignments: TeamAssignmentStore;
@@ -273,11 +353,17 @@ export class AgentStorage {
   private baseDir: string;
   private loadPromise: Promise<void> | null = null;
   private logger: Logger;
+  private readonly writeRecordToDisk: (
+    filePath: string,
+    record: StoredAgentRecord,
+    options?: AtomicWriteOptions,
+  ) => Promise<void>;
 
-  constructor(baseDir: string, logger: Logger) {
+  constructor(baseDir: string, logger: Logger, options?: AgentStorageOptions) {
     this.multitaskAssignments = new TeamAssignmentStore(path.join(baseDir, ".multitask", "teams"));
     this.baseDir = baseDir;
     this.logger = logger.child({ module: "agent", component: "agent-storage" });
+    this.writeRecordToDisk = options?.writeRecord ?? writeJsonFileAtomic;
   }
 
   async initialize(): Promise<void> {
@@ -367,7 +453,7 @@ export class AgentStorage {
 
   private indexWorkspace(record: StoredAgentRecord): void {
     const previous = this.workspaceById.get(record.id);
-    if (previous) this.idsByWorkspace.get(previous)?.delete(record.id);
+    if (previous) this.unindexWorkspaceMember(previous, record.id);
     this.workspaceById.delete(record.id);
     this.activeIds.delete(record.id);
     if (!record.archivedAt) this.activeIds.add(record.id);
@@ -378,6 +464,13 @@ export class AgentStorage {
       this.workspaceById.set(record.id, record.workspaceId);
     }
     this.indexPromptTime(record, previous);
+  }
+
+  private unindexWorkspaceMember(workspaceId: string, agentId: string): void {
+    const ids = this.idsByWorkspace.get(workspaceId);
+    if (!ids) return;
+    ids.delete(agentId);
+    if (ids.size === 0) this.idsByWorkspace.delete(workspaceId);
   }
 
   private indexPromptTime(record: StoredAgentRecord, previous: string | undefined): void {
@@ -469,8 +562,8 @@ export class AgentStorage {
     mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
   ): Promise<void> {
-    const prev = this.pendingWrites.get(agentId) ?? Promise.resolve();
-    const next = prev.then(async () => {
+    const previous = this.waitForPendingWrite(agentId);
+    const next = previous.then(async () => {
       if (this.deleting.has(agentId)) {
         if (guarded) throw new Error("AGENT_STORAGE_WRITE_DENIED");
         return undefined;
@@ -504,7 +597,7 @@ export class AgentStorage {
     const nextPath = this.buildRecordPath(record);
     const previousPath = this.pathById.get(agentId);
 
-    await writeJsonFileAtomic(nextPath, recordForDisk(record), options);
+    await this.writeRecordToDisk(nextPath, recordForDisk(record), options);
     this.addIndexedPath(agentId, nextPath);
 
     if (previousPath && previousPath !== nextPath) {
@@ -543,7 +636,7 @@ export class AgentStorage {
   async remove(agentId: string): Promise<void> {
     await this.load();
     this.beginDelete(agentId);
-    await (this.pendingWrites.get(agentId) ?? Promise.resolve());
+    await this.waitForPendingWrite(agentId);
     const paths = Array.from(this.pathsById.get(agentId) ?? []);
     await Promise.all(
       paths.map(async (filePath) => {
@@ -566,7 +659,7 @@ export class AgentStorage {
     this.promptTimeByAgent.delete(agentId);
     this.activeIds.delete(agentId);
     if (workspaceId) {
-      this.idsByWorkspace.get(workspaceId)?.delete(agentId);
+      this.unindexWorkspaceMember(workspaceId, agentId);
       this.refreshPromptTime(workspaceId);
     }
     const removed = this.cache.get(agentId) ?? null;
@@ -605,65 +698,6 @@ export class AgentStorage {
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "internal");
     const hasPreviousSessionsOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "previousSessions");
-    await this.queueRecordMutation(
-      agent.id,
-      (existing) =>
-        this.projectRecordMutation(
-          {
-            agent,
-            overlay,
-            options,
-            hasTitleOverride,
-            hasInternalOverride,
-            hasPreviousSessionsOverride,
-          },
-          existing,
-        ),
-      guarded,
-    );
-  }
-
-  /** Applies one snapshot to its stored record, preserving archive and creation-only fields. */
-  private projectRecordMutation(
-    input: {
-      agent: ManagedAgent;
-      overlay:
-        | {
-            labelKey: string;
-            labelValue: string;
-            attention: ManagedAgent["attention"];
-          }
-        | undefined;
-      options: AgentSnapshotOptions | undefined;
-      hasTitleOverride: boolean;
-      hasInternalOverride: boolean;
-      hasPreviousSessionsOverride: boolean;
-    },
-    existing: StoredAgentRecord | null | undefined,
-  ): StoredAgentRecord {
-    const record = this.buildStoredRecord(input, existing);
-    this.applyRetainedRecordFields(record, input, existing);
-    return record;
-  }
-
-  private buildStoredRecord(
-    input: {
-      agent: ManagedAgent;
-      overlay:
-        | {
-            labelKey: string;
-            labelValue: string;
-            attention: ManagedAgent["attention"];
-          }
-        | undefined;
-      options: AgentSnapshotOptions | undefined;
-      hasTitleOverride: boolean;
-      hasInternalOverride: boolean;
-      hasPreviousSessionsOverride: boolean;
-    },
-    existing: StoredAgentRecord | null | undefined,
-  ): StoredAgentRecord {
-    const { agent, overlay, options, hasTitleOverride, hasInternalOverride } = input;
     const projected = overlay
       ? {
           ...agent,
@@ -671,42 +705,17 @@ export class AgentStorage {
           attention: overlay.attention,
         }
       : agent;
-    return toStoredAgentRecord(projected, {
-      title: hasTitleOverride ? (options?.title ?? null) : (existing?.title ?? null),
-      createdAt: existing?.createdAt,
-      internal: hasInternalOverride ? options?.internal : (agent.internal ?? existing?.internal),
-    });
-  }
-
-  private applyRetainedRecordFields(
-    record: StoredAgentRecord,
-    input: {
-      agent: ManagedAgent;
-      options: AgentSnapshotOptions | undefined;
-      hasPreviousSessionsOverride: boolean;
-    },
-    existing: StoredAgentRecord | null | undefined,
-  ): void {
-    const { agent, options } = input;
-    // Preserve soft-delete/archive status across snapshot flushes. The
-    // projection runs inside the per-agent write queue so it cannot commit a
-    // stale pre-archive record after the archive mutation.
-    if (existing && existing.archivedAt !== undefined) {
-      record.archivedAt = existing.archivedAt;
-    }
-    if (existing?.archivedQueueIds?.length) {
-      record.archivedQueueIds = [...existing.archivedQueueIds];
-    }
-    // Background is fixed at creation; a runtime opened without it cannot clear it.
-    if (existing?.background) record.background = true;
-    const previousSessions = input.hasPreviousSessionsOverride
-      ? options?.previousSessions
-      : existing?.previousSessions;
-    if (previousSessions && previousSessions.length > 0) {
-      record.previousSessions = previousSessions;
-    }
-    record.resumeOnStartup =
-      existing?.resumeOnStartup && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
+    await this.queueRecordMutation(
+      agent.id,
+      (existing) =>
+        mergeStoredAgentSnapshot(projected, existing, {
+          hasTitleOverride,
+          hasInternalOverride,
+          hasPreviousSessionsOverride,
+          options,
+        }),
+      guarded,
+    );
   }
 
   async setArchivedQueueIds(
@@ -958,8 +967,14 @@ export class AgentStorage {
     this.daemonExecutionKeysByAgentId.delete(agentId);
   }
 
-  private async waitForPendingWrite(agentId: string): Promise<void> {
-    await (this.pendingWrites.get(agentId) ?? Promise.resolve()).catch(() => undefined);
+  /**
+   * The caught tail of the agent's write queue: resolves once every write
+   * queued so far has settled, absorbing any rejection so waiting never
+   * fails just because an earlier write did. Callers that must observe their
+   * own write's outcome await the promise queueRecordMutation returns.
+   */
+  private waitForPendingWrite(agentId: string): Promise<void> {
+    return (this.pendingWrites.get(agentId) ?? Promise.resolve()).catch(() => undefined);
   }
 }
 

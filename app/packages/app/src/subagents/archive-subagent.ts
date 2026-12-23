@@ -1,4 +1,5 @@
-import { isAgentRunning } from "@getpaseo/protocol/agent-state-bucket";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isAgentBusy } from "@getpaseo/protocol/agent-state-bucket";
 import type { Agent } from "@/stores/session-store";
 import type { ConfirmDialogInput } from "@/utils/confirm-dialog";
 
@@ -26,7 +27,7 @@ export function resolveArchiveSubagentDialog(
   input: ResolveArchiveSubagentDialogInput,
 ): ConfirmDialogInput {
   const subagentLabel = resolveSubagentLabel(input.title) ?? "this subagent";
-  const isRunning = isAgentRunning(input);
+  const isRunning = isAgentBusy(input);
 
   let message = `Remove ${subagentLabel} from the track. The subagent will be archived.`;
   if (isRunning) {

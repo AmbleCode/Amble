@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
-import { settingsStyles } from "@/styles/settings";
 import {
   requestBotAccess,
   requestBotsComputerPolicy,
@@ -151,15 +150,11 @@ export function BotApprovalsSheet({
                 onRevoke={onRevoke}
               />
             ))}
+            {list?.incomplete ? <SettingsRow hint={t("botsSettings.approvalsIncomplete")} /> : null}
+            {error ? (
+              <SettingsRow error={t("botsSettings.approvalsFailed", { code: error })} />
+            ) : null}
           </SettingsCard>
-          {list?.incomplete ? (
-            <Text style={settingsStyles.rowHint}>{t("botsSettings.approvalsIncomplete")}</Text>
-          ) : null}
-          {error ? (
-            <Text style={settingsStyles.rowHint} accessibilityRole="alert">
-              {t("botsSettings.approvalsFailed", { code: error })}
-            </Text>
-          ) : null}
         </SettingsSection>
         <SettingsSection title={t("botsSettings.approvalsDefaults")}>
           <SettingsCard>

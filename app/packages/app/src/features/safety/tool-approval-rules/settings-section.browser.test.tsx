@@ -41,8 +41,31 @@ vi.mock("react-i18next", () => ({
       values ? `${key}:${Object.values(values).join(",")}` : key,
   }),
 }));
-vi.mock("@/components/settings/headings/settings-section", () => ({
+vi.mock("@/components/settings", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsCard: ({ children, testID }: { children: React.ReactNode; testID?: string }) => (
+    <div data-testid={testID}>{children}</div>
+  ),
+  SettingsRow: ({
+    label,
+    hint,
+    error,
+    children,
+    testID,
+  }: {
+    label?: string;
+    hint?: React.ReactNode;
+    error?: string | null;
+    children?: React.ReactNode;
+    testID?: string;
+  }) => (
+    <div data-testid={testID}>
+      {label ? <span>{label}</span> : null}
+      {hint}
+      {error}
+      {children}
+    </div>
+  ),
 }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({

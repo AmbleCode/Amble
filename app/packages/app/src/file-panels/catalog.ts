@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { filePanelExtension, type FilePanelCandidate } from "./resolve";
+import type { PluginFilePanelContribution, InstalledPlugin } from "@/plugins/types";
 
 const renderingPanels = [
   {
@@ -86,6 +87,29 @@ export function filePanelCatalog<Plugin extends FilePanelCandidate>(
   pluginPanels: readonly Plugin[],
 ): readonly (RenderingFilePanel | Plugin | SourceFilePanel)[] {
   return [...renderingPanels, ...pluginPanels, sourceFilePanel];
+}
+
+export interface PluginFilePanel {
+  id: string;
+  builtin: false;
+  files: PluginFilePanelContribution["files"];
+  plugin: InstalledPlugin;
+  contribution: PluginFilePanelContribution;
+}
+export type FilePanel = RenderingFilePanel | PluginFilePanel | SourceFilePanel;
+
+export function hostFilePanels(plugins: readonly InstalledPlugin[]): readonly FilePanel[] {
+  return filePanelCatalog<PluginFilePanel>(
+    plugins.flatMap((plugin) =>
+      plugin.filePanels.map((contribution) => ({
+        id: `plugin:${plugin.id}/${contribution.id}`,
+        builtin: false,
+        files: contribution.files,
+        plugin,
+        contribution,
+      })),
+    ),
+  );
 }
 
 // Amble: classification for consumers that do not mount a panel (see ./classification).

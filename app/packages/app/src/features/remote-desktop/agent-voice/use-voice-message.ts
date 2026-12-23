@@ -158,7 +158,7 @@ export function useVoiceMessage({
     clear();
   }, [clear, discardFailedDictation]);
   const retry = useCallback(() => {
-    if (status === "failed") void retryFailedDictation();
+    if (status.kind === "failed") void retryFailedDictation();
     else if (delivery.state === "failed")
       void deliver(delivery.to, delivery.text, delivery.messageId);
   }, [delivery, deliver, retryFailedDictation, status]);
@@ -178,8 +178,8 @@ export function useVoiceMessage({
     unavailable: target ? resolveVoiceUnavailableMessage({ serverInfo, mode: "dictation" }) : null,
     delivery,
     recording: isRecording && !isProcessing,
-    transcribing: isProcessing && status !== "failed",
-    transcriptionFailed: status === "failed",
+    transcribing: isProcessing && status.kind !== "failed",
+    transcriptionFailed: status.kind === "failed",
     startError: dictation.startError,
     error: dictation.error,
     volume: dictation.volume,

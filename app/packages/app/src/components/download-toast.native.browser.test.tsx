@@ -45,23 +45,6 @@ vi.mock("react-native-unistyles", async () => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const icons = await Promise.all(
-    Object.entries({
-      Check: "check",
-      X: "x",
-      XCircle: "circle-x",
-      ArrowDownToLine: "arrow-down-to-line",
-    }).map(async ([name, path]) => {
-      const icon = await vi.importActual<{ default: ElementType }>(
-        `lucide-react-native/icons/${path}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-svg", () => ({
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),

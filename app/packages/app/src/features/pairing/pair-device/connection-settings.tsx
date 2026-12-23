@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { restartDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { settingsStyles } from "@/styles/settings";
 import { usePreviewLanSettings } from "./lan-settings";
@@ -610,7 +610,7 @@ function PortInput({ model, label, busy }: { model: LanModel; label: string; bus
         {" "}
         {label === "Full Access LAN port" ? "Host access" : "App viewing"}
       </Text>
-      <TextInput
+      <FormTextInput
         ref={model.portInput}
         accessibilityLabel={label}
         initialValue={model.port}

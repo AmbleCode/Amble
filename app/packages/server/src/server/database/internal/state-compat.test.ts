@@ -1,8 +1,7 @@
 // Cases adapted from Hermes Agent tests/hermes_cli/test_update_state_compat.py (MIT, Copyright
 // (c) 2025 Nous Research) at 52640ec0e: read-only, fails closed to "unverified", reports a
 // downgrade. Rewritten for Amble's schema table. Test label: hermes-conduit.
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -10,14 +9,15 @@ import {
   parseStateRelease,
   readSavedStateFacts,
 } from "./state-compat.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function database(rows: [string, number, number][]): string {
-  const dir = mkdtempSync(join(tmpdir(), "amble-state-compat-"));
+  const dir = createTempDirSync("amble-state-compat-");
   dirs.push(dir);
   const path = join(dir, "paseo.db");
   const sqlite = process.getBuiltinModule("node:sqlite")!;
@@ -46,7 +46,7 @@ describe("saved-state compatibility (hermes-conduit)", () => {
   });
 
   it("never creates a database that is not there", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "amble-state-compat-"));
+    const dir = createTempDirSync("amble-state-compat-");
     dirs.push(dir);
     expect(await readSavedStateFacts(join(dir, "paseo.db"))).toEqual({ state: "absent" });
     expect(statSync(dir).isDirectory()).toBe(true);
@@ -54,7 +54,7 @@ describe("saved-state compatibility (hermes-conduit)", () => {
   });
 
   it("reports an unreadable file as unverified, never as a block", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "amble-state-compat-"));
+    const dir = createTempDirSync("amble-state-compat-");
     dirs.push(dir);
     const path = join(dir, "paseo.db");
     writeFileSync(path, "not a database at all, just text".repeat(20));

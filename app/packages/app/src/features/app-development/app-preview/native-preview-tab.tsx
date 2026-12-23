@@ -1,4 +1,4 @@
-import { MonitorPlay } from "lucide-react-native";
+import MonitorPlay from "lucide-react-native/icons/monitor-play";
 import { useCallback } from "react";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import {
@@ -42,7 +42,8 @@ const SCRIPT_PREVIEW_VIEWPORT = () => createFixedBrowserViewport(390, 844);
  * mounted and keeps running behind the switch.
  */
 function NativePreviewTab() {
-  const { serverId, workspaceId, target, state, openFileInWorkspace } = usePaneContext();
+  const { workspace: ref, target, state, openFileInWorkspace } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const openSource = useCallback(
     (location: WorkspaceFileLocation) =>
       openFileInWorkspace({ location, disposition: "preferred" }),

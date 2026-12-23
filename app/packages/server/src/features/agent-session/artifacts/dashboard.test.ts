@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { dashboardContent, parseDashboardJson } from "@getpaseo/protocol/artifact-dashboard";
 import type { ArtifactsAction } from "@getpaseo/protocol/artifacts";
 import { withoutDashboards } from "../../workspaces/workspace-management/session.js";
 import { createArtifactsService } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 const JSON_BLOCKS = JSON.stringify({
@@ -26,7 +26,7 @@ const JSON_BLOCKS = JSON.stringify({
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-dashboard-"));
+  const home = createTempDirSync("amble-dashboard-");
   homes.push(home);
   const service = createArtifactsService({ hostHome: home });
   let sequence = 0;

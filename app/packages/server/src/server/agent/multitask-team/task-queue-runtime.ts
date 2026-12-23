@@ -22,7 +22,7 @@ import type { AgentOwner } from "../agent-owner.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../workspace-registry.js";
 import { ensureUnarchivedAgentLoaded } from "../agent-loading.js";
 import { toStoredAgentRecord } from "../agent-projections.js";
-import type { FinishSubscriptions } from "../finish-subscriptions/index.js";
+import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
 import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
 import {
   authorizeRestartRecovery,
@@ -48,7 +48,7 @@ interface TaskQueueRuntimeOptions {
   projects: ProjectRegistry;
   authority: RestartRecoveryAuthority;
   /** Finish-notification registry; without it queued workers do not notify their parent. */
-  finishSubscriptions?: FinishSubscriptions;
+  agentSubscriptions?: AgentSubscriptions;
   orchestration(): { maxWorkers?: number; maxConcurrentWorkers?: number | null } | undefined;
   logger: Logger;
 }
@@ -700,12 +700,14 @@ export function createTaskQueueRuntime(
                   });
                 }
                 releaseReservation();
-                if (task.notifyOnFinish && options.finishSubscriptions)
-                  void options.finishSubscriptions
-                    .register({
-                      childAgentId: worker.id,
-                      callerAgentId: batch.parentId,
-                      requireParentOwnership: true,
+                if (task.notifyOnFinish && options.agentSubscriptions)
+                  void options.agentSubscriptions
+                    .subscribe({
+                      targetAgentId: worker.id,
+                      subscriberAgentId: batch.parentId,
+                      boundToParent: true,
+                      initiallyActive: true,
+                      awaitingInitialRun: true,
                     })
                     .catch((error) =>
                       logger.error(

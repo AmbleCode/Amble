@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
@@ -20,7 +20,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { EditingTextInput } from "@/components/ui/text-input";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useIntegrationConnections } from "@/desktop/hooks/use-integration-connections";
 import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
@@ -83,7 +82,7 @@ import { useServiceConnections, type ServiceConnectionAttempt } from "./use-serv
 const MIN_CARD_WIDTH = 340;
 
 /** Same catalog search treatment as the Extensions list beside it. */
-const ConnectionSearchInput = withUnistyles(EditingTextInput, (theme) => ({
+const ConnectionSearchInput = withUnistyles(FormTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
   selectionColor: theme.colors.accent,
 }));

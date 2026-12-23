@@ -1,7 +1,7 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import { useBotsStrings, type BotsT } from "../kit/strings";
 import { BotTileDetails } from "../kit/components/bot-tile";
 import { Button } from "@/components/ui/button";

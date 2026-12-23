@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useSessionStore } from "@/stores/session-store";
 import { StyleSheet } from "react-native-unistyles";
@@ -80,7 +80,7 @@ export function MonthlySpendLimitRow({ serverId }: { serverId: string }) {
       testID="host-page-monthly-api-limit"
     >
       <View style={styles.controls}>
-        <EditingTextInput
+        <FormTextInput
           key={`limit-${limit ?? "none"}`}
           initialValue={limit === null ? "" : String(limit)}
           accessibilityLabel={t("builtInTools.replyCosts.limitTitle", {

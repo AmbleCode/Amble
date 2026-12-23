@@ -83,11 +83,14 @@ export function useQuoteAndAsk(input: {
           initialPrompt: buildQuoteAndAskPrompt({ path, quote }),
           confirmRemoteAgent: true,
         });
-        openWorkspaceTargetAtLocation({
-          workspaceKey: buildWorkspaceTabPersistenceKey({ serverId, workspaceId }),
-          target: { kind: "agent", agentId: agent.id },
-          location: "side",
-        });
+        const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
+        if (workspaceKey) {
+          openWorkspaceTargetAtLocation({
+            workspaceKey,
+            target: { kind: "agent", agentId: agent.id },
+            location: "side",
+          });
+        }
         return true;
       } catch {
         setFailure("failed");

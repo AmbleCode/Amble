@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 
 export async function waitForPermissionPrompt(page: Page, timeout = 30_000): Promise<void> {
@@ -16,15 +17,19 @@ export async function denyPermission(page: Page): Promise<void> {
   await denyButton.click();
 }
 
+export function permissionCard(page: Page) {
+  return page.getByTestId("permission-request-question").first().locator("..");
+}
+
 export async function expectPermissionActions(page: Page, labels: string[]): Promise<void> {
   await waitForPermissionPrompt(page, 120_000);
-  const card = page.getByTestId("permission-request-question").first().locator("..");
+  const card = permissionCard(page);
   for (const label of labels) {
     await expect(card.getByRole("button", { name: label })).toBeVisible();
   }
 }
 
 export async function choosePermissionAction(page: Page, label: string): Promise<void> {
-  const card = page.getByTestId("permission-request-question").first().locator("..");
+  const card = permissionCard(page);
   await card.getByRole("button", { name: label }).click();
 }

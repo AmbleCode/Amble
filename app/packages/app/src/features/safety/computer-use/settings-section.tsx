@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -29,7 +29,7 @@ type OwnerRequest = (input?: {
   appAllowlist?: string[];
 }) => Promise<ComputerUseState>;
 
-const AllowlistInput = withUnistyles(EditingTextInput, (theme) => ({
+const AllowlistInput = withUnistyles(FormTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
 }));
 

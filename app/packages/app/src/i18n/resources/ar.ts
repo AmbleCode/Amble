@@ -2,22 +2,79 @@
 import { heldQueueResources } from "./held-queue";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
+import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
-import { pluginSettings } from "./plugin-settings";
 
 export const ar: TranslationResources = {
-  dependencyAlerts: dependencyAlertsResources["ar"],
-  mcpServer: mcpServer["ar"],
-  tunnels: {
-    unavailable: "غير متاح",
-    loadingProviders: "جارٍ التحقق من مزوّدي الأنفاق...",
-    noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
+  schedules: {
+    title: "الجداول",
+    active: "نشطة",
+    ended: "منتهية",
+    empty: "لا توجد جداول نشطة",
+    emptyHint: "شغّل الوكلاء على فترات منتظمة.",
+    noEnded: "لا توجد جداول منتهية",
+    loadFailed: "تعذّر تحميل الجداول",
+    connecting: "جارٍ الاتصال",
+    docs: "عرض الوثائق",
+    new: "جدول جديد",
+    edit: "تعديل الجدول",
+    editHeartbeat: "تعديل النبض",
+    create: "إنشاء جدول",
+    save: "حفظ التغييرات",
+    name: "الاسم",
+    nameLabel: "اسم الجدول",
+    optional: "اختياري",
+    prompt: "التوجيه",
+    promptHint: "ما الذي يجب أن يفعله الوكيل في كل مرة؟",
+    maxRuns: "الحد الأقصى لمرات التشغيل",
+    unlimited: "بلا حدود",
+    archive: "أرشفة عند الانتهاء",
+    cadence: "التكرار",
+    selectCadence: "اختر التكرار",
+    cron: "تعبير cron",
+    custom: "تعبير cron مخصص",
+    minute: "كل دقيقة",
+    hour: "كل ساعة",
+    hourAt: "كل ساعة عند الدقيقة {{minute}}",
+    dailyAtNine: "يوميًا الساعة 9:00",
+    weekdaysAtNine: "من الاثنين إلى الجمعة الساعة 9:00",
+    mondaysAtNine: "كل اثنين الساعة 9:00",
+    at: "{{day}} الساعة {{time}} ({{timezone}})",
+    daily: "يوميًا",
+    weekdays: "من الاثنين إلى الجمعة",
+    weekends: "السبت والأحد",
+    sunday: "كل أحد",
+    monday: "كل اثنين",
+    tuesday: "كل ثلاثاء",
+    wednesday: "كل أربعاء",
+    thursday: "كل خميس",
+    friday: "كل جمعة",
+    saturday: "كل سبت",
+    selectHost: "اختر مضيفًا",
+    selectProject: "اختر مشروعًا",
+    hostFirst: "اختر مضيفًا أولًا.",
+    searchProjects: "البحث عن مشاريع...",
+    thinking: "التفكير",
+    selectThinking: "اختر مستوى التفكير",
+    mode: "الوضع",
+    selectMode: "اختر الوضع",
+    defaultMode: "الوضع الافتراضي",
+    noModes: "لا تتوفر أوضاع لهذا النموذج.",
+    selectIsolation: "اختر العزل",
+    target: "الهدف",
+    agentUnavailable: "الوكيل غير متاح",
+    untitledAgent: "وكيل بلا اسم",
+    noHosts: "لم يتم العثور على مضيفين",
+    noProjects: "لم يتم العثور على مشاريع",
+    noThinking: "لا توجد خيارات للتفكير",
+    noModeOptions: "لم يتم العثور على أوضاع",
+    noIsolation: "لا توجد خيارات للعزل",
+    noCadences: "لم يتم العثور على خيارات للتكرار",
     retry: "إعادة المحاولة",
+    hostLoadFailed: "تعذّر تحميل الجداول",
   },
-  publicLinks: publicLinkResources["ar"],
-  heldQueue: heldQueueResources.ar,
   pluginCombobox: {
     searching: "جارٍ البحث…",
     empty: "لا توجد نتائج",
@@ -107,24 +164,43 @@ export const ar: TranslationResources = {
       close: "إغلاق القائمة",
     },
     commandCenter: {
-      placeholder: "البحث في مساحات العمل والملفات والإجراءات...",
-      placeholderWithoutFiles: "البحث في مساحات العمل والإجراءات...",
+      placeholder: "البحث في مساحات العمل والإجراءات...",
       filePlaceholder: "البحث في الملفات...",
+      modelPlaceholder: "البحث في النماذج...",
+      profilePlaceholder: "البحث في الملفات الشخصية...",
+      themePlaceholder: "البحث في السمات...",
       workspacePlaceholder: "البحث في مساحات العمل...",
       actionPlaceholder: "البحث في الإجراءات...",
       searchingFiles: "جارٍ البحث في الملفات...",
+      searchingArchived: "جارٍ البحث في المؤرشفة…",
+      clearSearch: "مسح البحث",
       noMatches: "لا توجد مباريات",
       actions: "الإجراءات",
+      agent: "الوكيل",
       files: "الملفات",
       workspaces: "مساحات العمل",
       recentWorkspaces: "مساحات العمل الأخيرة",
+      archivedWorkspaces: "مساحات العمل المؤرشفة",
+      moreArchivedAgents: "المزيد من الوكلاء المؤرشفين",
+      moreArchivedWorkspaces: "المزيد من مساحات العمل المؤرشفة",
+      recentlyArchived: "المؤرشفة مؤخرًا",
+      showAllArchived: "عرض كل المؤرشفة",
+      showAllArchivedAgents: "عرض كل الوكلاء المؤرشفين",
+      archivedPlaceholder: "ابحث في المؤرشفة...",
+      noArchivedWorkspaces: "لا توجد مساحات عمل مؤرشفة",
       tabs: {
         all: "الكل",
         workspaces: "مساحات العمل",
-        files: "الملفات",
+        archived: "المؤرشفة",
         actions: "الإجراءات",
+
+        files: "الملفات",
       },
       newAgent: "وكيل جديد",
+      searchFiles: "البحث في الملفات",
+      switchModel: "تبديل النموذج",
+      applyProfile: "تطبيق ملف شخصي",
+      changeTheme: "تغيير السمة",
       open: "فتح {{name}}",
       openInSidePane: "فتح {{name}} في اللوحة الجانبية",
       openInFocusedPane: "فتح {{name}} في الجزء النشط",
@@ -137,6 +213,7 @@ export const ar: TranslationResources = {
       profileSearchKeywords: "ملف شخصي تطبيق ملف شخصي ملف الوكيل إعداد مسبق",
       modelGroupLabel: "النموذج",
       modelSearchKeywords: "تبديل النموذج تغيير النموذج تعيين النموذج اختيار النموذج",
+      themeSearchKeywords: "سمة تغيير السمة تبديل السمة المظهر اللون",
       thinkingGroupLabel: "التفكير",
       thinkingSearchKeywords: "الاستدلال الجهد التفكير",
       modeGroupLabel: "الوضع",
@@ -147,6 +224,8 @@ export const ar: TranslationResources = {
       fastModeSearchKeywords: "سريع سرعة زمن انتقال منخفض",
       settingOn: "تشغيل",
       settingOff: "إيقاف",
+
+      placeholderWithoutFiles: "البحث في مساحات العمل والإجراءات...",
     },
   },
   composer: {
@@ -191,10 +270,6 @@ export const ar: TranslationResources = {
       interruptBeforeVoice: "قم بمقاطعة الوكيل قبل بدء الوضع الصوتي",
     },
     queue: {
-      retryAt: "ستُعاد المحاولة في {{time}}",
-      retryExhausted: "يحتاج إليك: تعذّر الإرسال بعد 3 محاولات",
-      retryUnclear: "يحتاج إليك: تعذّر التأكد من الإرسال",
-      retryApproval: "يحتاج إليك: اسحبه وأعد إرساله",
       title: "الرسائل المنتظرة",
       edit: "تعديل الرسالة في قائمة الانتظار",
       sendNow: "إرسال الرسالة المنتظرة الآن",
@@ -209,10 +284,19 @@ export const ar: TranslationResources = {
       changeRequestUpdate_mr: "تحديث MR",
       switchesTo: "ينتقل إلى {{provider}}",
       attachmentCount_one: "المرفقات: {{count}}",
+      attachmentCount_zero: "المرفقات: {{count}}",
+      attachmentCount_two: "المرفقات: {{count}}",
+      attachmentCount_few: "المرفقات: {{count}}",
+      attachmentCount_many: "المرفقات: {{count}}",
       attachmentCount_other: "المرفقات: {{count}}",
       alreadySending: "الرسالة قيد الإرسال بالفعل",
       loadFailed: "تعذر تحميل قائمة الانتظار",
       retry: "إعادة المحاولة",
+
+      retryAt: "ستُعاد المحاولة في {{time}}",
+      retryExhausted: "يحتاج إليك: تعذّر الإرسال بعد 3 محاولات",
+      retryUnclear: "يحتاج إليك: تعذّر التأكد من الإرسال",
+      retryApproval: "يحتاج إليك: اسحبه وأعد إرساله",
     },
     attachments: {
       addImage: "أضف صورة",
@@ -235,12 +319,18 @@ export const ar: TranslationResources = {
       removeBrowserElement: "إزالة مرفق عنصر المتصفح",
       openReview: "فتح مرفق المراجعة",
       removeReview: "إزالة مرفق المراجعة",
+      kindImage_one: "الصور: {{count}}",
+      kindImage_zero: "الصور: {{count}}",
+      kindImage_two: "الصور: {{count}}",
+      kindImage_few: "الصور: {{count}}",
+      kindImage_many: "الصور: {{count}}",
+      kindImage_other: "الصور: {{count}}",
+      untitledImage: "صورة",
     },
     errors: {
       removePluginCommandAttachments: "أزل المرفقات لتشغيل الأمر /{{command}}.",
       failedToSend: "فشل في إرسال الرسالة",
-      remoteAccountNeedsManagement:
-        "يحتاج هذا الجهاز إلى إدارة المضيف لاستخدام ذلك الحساب على هذا الكمبيوتر. امنحها في Amble ضمن الإعدادات > الأجهزة.",
+      sendConnectionLost: "انقطع الاتصال. لم يتمكن Amble من تأكيد إرسال رسالتك.",
       failedToCreateAgent: "فشل في إنشاء الوكيل",
       noHostSelected: "لم يتم تحديد مضيف",
       initialPromptRequired: "مطلوب موجه الأولي",
@@ -249,6 +339,9 @@ export const ar: TranslationResources = {
       noClipboardImage: "لا توجد صورة في الحافظة الحالية. جرّب اللصق من لوحة المفاتيح.",
       pasteImageFailed: "تعذر لصق الصورة",
       fileTooLarge: "{{fileName}} is too large (max {{size}})",
+
+      remoteAccountNeedsManagement:
+        "يحتاج هذا الجهاز إلى إدارة المضيف لاستخدام ذلك الحساب على هذا الكمبيوتر. امنحها في Amble ضمن الإعدادات > الأجهزة.",
     },
     providerSwitch: {
       switchingNextMessage: "التبديل إلى {{provider}} في الرسالة التالية",
@@ -353,17 +446,12 @@ export const ar: TranslationResources = {
       unarchiving: "جارٍ إلغاء الأرشفة...",
     },
   },
-  sessions: {
-    title: "السجل",
-    empty: "لا توجد جلسات بعد",
-    noMatches: "لا توجد جلسات مطابقة",
-    tooManyMatches: "نتائج كثيرة جدًا — ضيّق نطاق البحث",
-    hostLoadFailed: "{{host}}: تعذر تحميل السجل",
-    searchPlaceholder: "البحث في السجل",
-    actions: {
-      loadMore: "تحميل المزيد",
-      clearSearch: "مسح البحث",
-    },
+  archivedAgents: {
+    title: "الوكلاء المؤرشفون",
+    empty: "لا يوجد وكلاء مؤرشفون",
+    showAll: "عرض الكل",
+    loading: "جارٍ التحميل...",
+    loadFailed: "تعذّر تحميل الوكلاء المؤرشفين: {{message}}",
   },
   waiting: {
     title: "قيد الانتظار",
@@ -382,6 +470,13 @@ export const ar: TranslationResources = {
   },
   agentList: {
     fallbackTitle: "جلسة جديدة",
+    badges: {
+      archived: "مؤرشف",
+
+      pending: "{{count}}معلق",
+      attention: "انتباه",
+    },
+
     dateSections: {
       recent: "مؤخرًا",
       today: "اليوم",
@@ -396,11 +491,6 @@ export const ar: TranslationResources = {
       running: "جري",
       error: "خطأ",
       closed: "مغلق",
-    },
-    badges: {
-      archived: "مؤرشف",
-      pending: "{{count}}معلق",
-      attention: "انتباه",
     },
     archiveSheet: {
       hostOffline: "Host غير متصل",
@@ -467,6 +557,11 @@ export const ar: TranslationResources = {
       insertAndSend: "أدخل النسخ وأرسل",
       failed: "فشل الإملاء:{{error}}",
       failedRetry: "فشل الإملاء. اضغط على إعادة المحاولة.",
+      empty: {
+        noAudio: "لم يُسجَّل أي صوت. هل يستخدم تطبيق آخر الميكروفون؟",
+        noTranscript: "لم يتم إرجاع نص. اضغط على إعادة المحاولة.",
+      },
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -480,8 +575,19 @@ export const ar: TranslationResources = {
       answerPlaceholder: "اكتب إجابتك...",
       otherPlaceholder: "آخر...",
     },
+    waitingOnAgents: "في انتظار الوكلاء",
+    agentHeartbeats: {
+      title: "النبضات الدورية",
+      pillOne: "نبضة دورية واحدة",
+      pillMany: "{{count}} نبضات دورية",
+      next: "التالي {{time}}",
+      paused: "متوقف مؤقتًا",
+      runNow: "شغّل الآن",
+      pause: "إيقاف مؤقت",
+      resume: "استئناف",
+      manage: "إدارة النبضات الدورية",
+    },
     backgroundWork: {
-      heartbeat: "نبضة دورية",
       pillOne: "مهمة واحدة في الخلفية",
       pillMany: "{{count}} مهمة في الخلفية",
       notRunning: "لم يعد قيد التشغيل",
@@ -498,6 +604,8 @@ export const ar: TranslationResources = {
       shell: "الصدفة",
       monitor: "المراقبة",
       other: "عمل آخر",
+
+      heartbeat: "نبضة دورية",
     },
     todo: {
       title: "المهام",
@@ -573,20 +681,25 @@ export const ar: TranslationResources = {
       hostOffline: "{{hostName}}غير متواجد حالياً",
       cannotReachHost: "لا يمكن الوصول إلى{{hostName}}",
       hostStatus: "حالة Host:{{status}}",
-      needsHostUpgrade: "قم بتحديث مضيفك لاستعادة مساحة العمل هذه",
+      needsHostUpgrade: "قم بتحديث مضيفك لإلغاء أرشفة مساحة العمل هذه",
       manageHost: "إدارة المضيف",
       recovery: {
+        archived: "مؤرشفة",
+        archivedAgo: "أُرشفت {{time}}",
+        branch: "الفرع",
+        unarchiveAction: "إلغاء الأرشفة",
+        unarchivingAction: "جارٍ إلغاء الأرشفة...",
+        unavailableTitle: "مساحة العمل غير متاحة",
+        checkFailedTitle: "تعذر التحقق من مساحة العمل",
+
         archivedTitle: "مساحة العمل مؤرشفة",
         restoreDescription:
           "استعد {{workspaceName}} للعودة إلى وكلائها. ستستخدم شجرة العمل الفرع {{branch}}.",
         restoreWithoutBranchDescription: "استعد {{workspaceName}} للعودة إلى وكلائها.",
         unarchiveDescription: "{{workspaceName}} مؤرشفة. ألغِ أرشفتها لفتحها مجددًا.",
         restoreAction: "استعادة",
-        unarchiveAction: "إلغاء الأرشفة",
         restoringTitle: "جارٍ استعادة مساحة العمل",
         restoringAction: "جارٍ الاستعادة...",
-        unavailableTitle: "مساحة العمل غير متاحة",
-        checkFailedTitle: "تعذر التحقق من مساحة العمل",
       },
     },
     hoverCard: {
@@ -849,6 +962,7 @@ export const ar: TranslationResources = {
         preparingTerminal: "إعداد علامة التبويب المحطة الطرفية",
         preparingTerminalTooltip: "جارٍ تحضير المحطة...",
         newBrowser: "متصفح جديد",
+        reopenClosedTab: "إعادة فتح علامة التبويب المغلقة",
         maximizePane: "تكبير الجزء",
         restorePane: "استعادة الجزء",
         closePane: "إغلاق الجزء",
@@ -881,6 +995,9 @@ export const ar: TranslationResources = {
           "تمت إعادة تحميل الوكيل، لكن سجل المزوّد لا يطابق هذه المحادثة، لذا لم تتم مزامنته",
         failedToReloadAgent: "فشل في إعادة تحميل الوكيل",
         failedToCloseAgent: "فشل في إغلاق الوكيل",
+        agentArchived: "تمت أرشفة الوكيل",
+        agentsArchivedCount: "تمت أرشفة {{count}} وكلاء",
+        undoArchive: "تراجع",
       },
       confirmations: {
         unsavedTitle: "تغييرات غير محفوظة",
@@ -968,13 +1085,14 @@ export const ar: TranslationResources = {
         openUrl: "فتح رابط النفق",
         copyUrl: "نسخ رابط النفق",
         stop: "إيقاف النفق",
-        loadingProviders: "جارٍ التحقق من مزوّدي الأنفاق...",
-        noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
         providersLoadFailed: "فشل تحميل مزوّدي الأنفاق.",
-        retry: "إعادة المحاولة",
         openFailed: "فشل فتح النفق لـ {{scriptName}}",
         stopFailed: "فشل إيقاف النفق لـ {{scriptName}}",
         errorFallback: "فشل النفق.",
+
+        loadingProviders: "جارٍ التحقق من مزوّدي الأنفاق...",
+        noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
+        retry: "إعادة المحاولة",
         unavailable: "غير متاح",
       },
       states: {
@@ -1124,6 +1242,17 @@ export const ar: TranslationResources = {
           deletedLines: "الخطوط المحذوفة{{count}}",
           unpushedCommit: "التزام{{count}}غير المدفوعة",
           unpushedCommits: "التزامات{{count}}غير المدفوعة",
+          runningAgent:
+            "سيتم إيقاف وكيل واحد قيد التشغيل ({{count}}) (لا يمكن للتراجع استئناف جولة متوقفة)",
+          runningAgents:
+            "سيتم إيقاف {{count}} وكلاء قيد التشغيل (لا يمكن للتراجع استئناف جولة متوقفة)",
+          uncommittedFileDeleted: "سيتم حذف {{count}} ملف غير مُودَع نهائيًا",
+          uncommittedFilesDeleted: "سيتم حذف {{count}} ملفات غير مُودَعة نهائيًا",
+          reasonWithDiffStat: "{{reason}} ({{diffStat}})",
+          folderItemDeleted: "سيتم حذف {{count}} عنصر في المجلد نهائيًا",
+          folderItemsDeleted: "سيتم حذف {{count}} عناصر في المجلد نهائيًا",
+          checkFailed: "تعذّر فحص مساحة العمل هذه: {{message}}",
+          pluginWarning: "{{plugin}}: {{warning}}",
         },
       },
       diff: {
@@ -1384,11 +1513,18 @@ export const ar: TranslationResources = {
       projectUnavailable: "لم يعد المشروع متاحًا",
     },
     statusGroupAccessibility: "مجموعة {{label}}",
+    heartbeatCount_zero: "النبضات الدورية: {{count}}",
+    heartbeatCount_one: "النبضات الدورية: {{count}}",
+    heartbeatCount_two: "النبضات الدورية: {{count}}",
+    heartbeatCount_few: "النبضات الدورية: {{count}}",
+    heartbeatCount_many: "النبضات الدورية: {{count}}",
+    heartbeatCount_other: "النبضات الدورية: {{count}}",
     statusBucket: {
       needsInput: "تحتاج إدخالاً",
       failed: "فشل",
       readyToReview: "جاهزة للمراجعة",
       working: "قيد العمل",
+      waiting: "في الانتظار",
       done: "تم",
     },
     display: {
@@ -1400,12 +1536,15 @@ export const ar: TranslationResources = {
         created: "تاريخ الإنشاء",
         manual: "يدوي",
         lastPrompt: "آخر طلب",
+        status: "الحالة",
+        statusChange: "تغيّر الحالة",
         updateHost: "حدّث المضيفين لترتيب مساحات العمل",
       },
       grouping: {
         label: "التجميع",
         project: "المشروع",
         status: "الحالة",
+        none: "بلا",
         labels: "التسميات",
       },
       titleSource: {
@@ -1422,6 +1561,8 @@ export const ar: TranslationResources = {
         checks: "الفحوصات",
         services: "الخدمات",
         labels: "التسميات",
+        waitingCount: "عدد الانتظار",
+        heartbeats: "النبضات الدورية",
         diff: "إحصائيات الفروق",
         timestamp: "آخر نشاط",
       },
@@ -1441,11 +1582,28 @@ export const ar: TranslationResources = {
     },
     filterEmpty: {
       title: "لا توجد مساحات عمل مطابقة",
-      description: "غيّر عوامل تصفية الشريط الجانبي أو امسحها لعرض مساحات العمل.",
       clear: "مسح عوامل التصفية",
+
+      description: "غيّر عوامل تصفية الشريط الجانبي أو امسحها لعرض مساحات العمل.",
+    },
+    archived: {
+      title: "المؤرشفة",
+      unarchive: "إلغاء الأرشفة",
+      unarchiving: "جارٍ إلغاء الأرشفة",
+      showAll: "عرض الكل",
     },
     pinned: {
       title: "المثبتة",
+    },
+    noProject: {
+      title: "بلا مشروع",
+      createWorkspace: "إنشاء مساحة عمل جديدة بلا مشروع",
+    },
+    plugins: {
+      title: "الإضافات",
+    },
+    workspaces: {
+      title: "مساحات العمل",
     },
     host: {
       noHost: "لا مضيف",
@@ -1459,6 +1617,7 @@ export const ar: TranslationResources = {
       hosts: "المضيفون",
       settings: "إعدادات",
       closeSidebar: "إغلاق الشريط الجانبي",
+      more: "المزيد",
       moreActions: "المزيد من الإجراءات",
     },
     footer: {
@@ -1476,9 +1635,10 @@ export const ar: TranslationResources = {
       appName: "Amble",
     },
     sections: {
-      sessions: "السجل",
       search: "بحث",
       schedules: "الجداول",
+
+      sessions: "السجل",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",
@@ -1500,7 +1660,36 @@ export const ar: TranslationResources = {
       confirmations: {
         removeTitle: "هل تريد إزالة المشروع؟",
         removeMessage:
-          'هل تريد إزالة "{{projectName}}" من الشريط الجانبي؟\n\n لن يتم تغيير الملفات الموجودة على القرص.',
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى إزالة المشروع من Amble. لن يتم تغيير الملفات الموجودة على القرص.',
+        removeMessageWithWorkspaces:
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإغلاق الطرفيات. لن يتم تغيير الملفات الموجودة على القرص.',
+        removeMessageWithAgents:
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} و{{agents}}، وإغلاق الطرفيات. لن يتم تغيير الملفات الموجودة على القرص.',
+        removeMessageWithRunningAgents:
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإيقاف {{runningAgents}} (مع أرشفة {{agents}} وإغلاق الطرفيات). لن يتم تغيير الملفات الموجودة على القرص.',
+        removeMessageDisposingWorktrees:
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Amble. لن يتم تغيير مجلد مشروعك.',
+        removeMessageDisposingWorktreesWithAgents:
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} و{{agents}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Amble. لن يتم تغيير مجلد مشروعك.',
+        removeMessageWithWarnings: 'هل تريد إزالة "{{projectName}}"؟\n\n{{warnings}}',
+        workspaceCount_zero: "{{count}} مساحة عمل",
+        workspaceCount_one: "{{count}} مساحة عمل",
+        workspaceCount_two: "مساحتا عمل ({{count}})",
+        workspaceCount_few: "{{count}} مساحات عمل",
+        workspaceCount_many: "{{count}} مساحة عمل",
+        workspaceCount_other: "{{count}} مساحة عمل",
+        agentCount_zero: "{{count}} وكيل",
+        agentCount_one: "{{count}} وكيل",
+        agentCount_two: "وكيلان ({{count}})",
+        agentCount_few: "{{count}} وكلاء",
+        agentCount_many: "{{count}} وكيلاً",
+        agentCount_other: "{{count}} وكيل",
+        runningAgentCount_zero: "{{count}} وكيل قيد التشغيل",
+        runningAgentCount_one: "{{count}} وكيل قيد التشغيل",
+        runningAgentCount_two: "وكيلان قيد التشغيل ({{count}})",
+        runningAgentCount_few: "{{count}} وكلاء قيد التشغيل",
+        runningAgentCount_many: "{{count}} وكيلاً قيد التشغيل",
+        runningAgentCount_other: "{{count}} وكيل قيد التشغيل",
         removeConfirm: "يزيل",
         cancel: "يلغي",
       },
@@ -1510,9 +1699,10 @@ export const ar: TranslationResources = {
         updateHostToRemove: "قم بتحديث Host لإزالة المشاريع.",
       },
       empty: {
+        title: "لا توجد مشاريع حتى الآن",
         addProjectDescription: "افتح مجلدًا أو مستودعًا",
         importSessionDescription: "تابع جلسة وكيل سابقة",
-        title: "لا توجد مشاريع حتى الآن",
+
         description: "أضف مشروعًا للبدء",
       },
     },
@@ -1534,6 +1724,7 @@ export const ar: TranslationResources = {
         menu: "إجراءات Workspace",
         newWorkspace: "مساحة عمل جديدة",
         showMore: "عرض المزيد",
+        showMoreCount: "عرض {{count}} أخرى",
         showLess: "عرض أقل",
         createWorkspaceFor: "قم بإنشاء مساحة عمل جديدة لـ{{projectName}}",
         copyPath: "نسخ المسار",
@@ -1578,6 +1769,7 @@ export const ar: TranslationResources = {
         archivedCount: "تمت أرشفة {{count}} مساحات عمل",
         undoArchive: "تراجع",
         undoArchiveFailed: "تعذّر التراجع عن الأرشفة",
+        archivedDirectoryLeftBehind: "تمت أرشفة مساحة العمل. لا يزال مجلدها على القرص: {{path}}",
       },
     },
   },
@@ -1595,6 +1787,7 @@ export const ar: TranslationResources = {
       branch: "الفرع",
       baseNotApplicable: "غير قابل للتطبيق",
       host: "المضيف",
+      noProject: "بلا مشروع",
     },
     titlePlaceholder: "العنوان (اختياري)",
     errors: {
@@ -1609,6 +1802,7 @@ export const ar: TranslationResources = {
         "الفرع {{branch}} مفعّل في مجلد المشروع. اختر مجلد المشروع للعمل عليه، أو أنشئ فرعًا جديدًا منه.",
       branchInWorktree:
         "الفرع {{branch}} مفعّل في {{path}}. اختر شجرة العمل هذه من شجرة عمل موجودة، أو أنشئ فرعًا جديدًا منه.",
+      noProjectUnsupported: "حدّث المضيف لبدء مساحة عمل بلا مشروع.",
     },
     tooltips: {
       project: "Choose the project",
@@ -1849,26 +2043,6 @@ export const ar: TranslationResources = {
       loading: "جارٍ تحميل سجلات البرنامج الخفي...",
       unavailable: "لا توجد سجلات خفية متاحة.",
       loadFailed: "غير قادر على تحميل سجلات البرنامج الخفي:{{message}}",
-    },
-  },
-  openProject: {
-    tiles: {
-      addProject: {
-        title: "أضف مشروعًا",
-        description: "افتح مجلدًا على جهازك",
-      },
-      importSession: {
-        title: "جلسة الاستيراد",
-        description: "أحضر جلسات CLI الخارجية الأخيرة",
-      },
-      setupProviders: {
-        title: "موفري الإعداد",
-        description: "قم بتكوين Claude Code و Codex والمزيد",
-      },
-      pairDevice: {
-        title: "إقران الجهاز",
-        description: "قم بتوصيل هاتفك بهذا البرنامج الخفي",
-      },
     },
   },
   projectPicker: {
@@ -2126,8 +2300,7 @@ export const ar: TranslationResources = {
         "سيتم قطع اتصال الأجهزة البعيدة الأخرى فورًا وستحتاج إلى كلمة المرور هذه. سيبقى هذا الجهاز متصلًا.",
       changeInfo:
         "سيتم قطع اتصال الأجهزة البعيدة الأخرى فورًا وستحتاج إلى كلمة المرور الجديدة. سيبقى هذا الجهاز متصلًا.",
-      removeWarning:
-        "سيتم قطع اتصال الأجهزة التي سجلت الدخول بكلمة المرور هذه. تبقى الأجهزة المقترنة متصلة.",
+      removeWarning: "سيتمكن أي شخص لديه رابط اقتران أو وصول إلى الشبكة من الاتصال دون كلمة مرور.",
       fields: {
         current: "كلمة المرور الحالية",
         new: "كلمة المرور الجديدة",
@@ -2228,6 +2401,50 @@ export const ar: TranslationResources = {
       minutesAgo: "منذ {{count}} د",
       hoursAgo: "منذ {{count}} س",
       daysAgo: "منذ {{count}} ي",
+    },
+  },
+  hostRefusal: {
+    passwordRequired: {
+      title: "كلمة المرور مطلوبة",
+      description: "أدخل كلمة مرور هذا المضيف للاتصال.",
+    },
+    incorrectPassword: {
+      title: "كلمة مرور غير صحيحة",
+      description: "رفض هذا المضيف كلمة المرور المحفوظة.",
+    },
+    updateRequired: {
+      title: "حدّث Amble للاتصال",
+      incompatibleDescription: "يتطلب هذا المضيف إصدارًا أحدث من Amble.",
+      unsupportedAuthDescription: "يتطلب هذا المضيف طريقة تسجيل دخول لا يدعمها هذا الإصدار من Amble.",
+    },
+    pairingRequired: {
+      title: "الإقران مطلوب",
+      description: "أعد إقران هذا الجهاز مع المضيف للاتصال.",
+    },
+    refusedByHost: {
+      title: "رفض {{hostName}} الاتصال",
+      description: "تحقق من إعدادات هذا المضيف ثم حاول مجددًا.",
+    },
+    messageFromHost: "رسالة من {{hostName}}: «{{message}}»",
+    shortStatus: {
+      passwordRequired: "كلمة المرور مطلوبة",
+      updateRequired: "التحديث مطلوب",
+      pairingRequired: "الإقران مطلوب",
+      refused: "مرفوض",
+    },
+    actions: {
+      enterPassword: "إدخال كلمة المرور",
+      pairLink: "لصق رابط الإقران",
+      scanQr: "مسح رمز QR",
+      checkForUpdates: "التحقق من التحديثات",
+    },
+    passwordSheet: {
+      title: "كلمة مرور {{hostName}}",
+      label: "كلمة المرور",
+      placeholder: "أدخل كلمة مرور المضيف",
+      connect: "اتصال",
+      connecting: "جارٍ الاتصال...",
+      requiredError: "أدخل كلمة مرور للمتابعة.",
     },
   },
   pairing: {
@@ -2419,6 +2636,7 @@ export const ar: TranslationResources = {
       both: "ترجيع المحادثة والملفات",
     },
     errors: {
+      missingImages: "تعذرت استعادة بعض الصور.",
       failed: "فشل في إرجاع الوكيل",
     },
   },
@@ -2456,6 +2674,7 @@ export const ar: TranslationResources = {
     pillLabelOne: "وكيل فرعي واحد",
     pillLabelMany: "{{count}} وكلاء فرعيين",
     pillLabelWorking: "{{count}} قيد التشغيل",
+    pillLabelWaiting: "{{count}} في الانتظار",
     pillLabelFailed: "{{count}} فشلت",
     pillLabelNeedsInputOne: "واحد يحتاج إدخالاً",
     pillLabelNeedsInputMany: "{{count}} تحتاج إدخالاً",
@@ -2726,6 +2945,7 @@ export const ar: TranslationResources = {
       resettingNow: "تتم إعادة التعيين الآن",
       resetsIn: "تتم إعادة التعيين خلال {{duration}}",
       retryingIn: "إعادة المحاولة خلال {{duration}}",
+      deferredRetry: "تم بلوغ حد المعدل · إعادة المحاولة خلال {{duration}}",
       resetsAtWeekday: "{{weekday}} {{time}}",
       resetsAtDate: "{{date}}، {{time}}",
       limitReached: "تم بلوغ الحد",
@@ -2759,6 +2979,7 @@ export const ar: TranslationResources = {
   settings: {
     title: "إعدادات",
     loading: "جارٍ تحميل الإعدادات...",
+    loadFailed: "تعذّر تحميل الإعدادات",
     groups: {
       app: "هذا الجهاز",
       host: "Host",
@@ -2769,6 +2990,7 @@ export const ar: TranslationResources = {
     },
     backToWorkspace: "خلف",
     addHost: "أضف مضيفًا",
+    manageHosts: "إدارة المضيفين",
     enableBuiltInDaemon: "تفعيل البرنامج الخفي المدمج",
     projects: "المشاريع",
     projectList: {
@@ -2976,10 +3198,11 @@ export const ar: TranslationResources = {
       title: "عام",
       sending: "الإرسال",
       setup: {
-        label: "الإعداد الأولي",
-        description: "أعد المرور على المظهر والمزوّدين والمشاريع وإقران الهاتف",
-        action: "إظهار الإعداد مجددًا",
+        label: "الإعداد",
+        description: "أعد تشغيل دليل الترحيب",
+        action: "عرض",
       },
+
       pluginExecutionBypass: {
         label: "تشغيل الإضافات دون سؤال",
         description:
@@ -3187,6 +3410,7 @@ export const ar: TranslationResources = {
           midnight: "منتصف الليل",
           claude: "كلود",
           ghostty: "شبحي",
+          nikus: "Nikus",
           pureBlack: "أسود خالص",
           auto: "نظام",
         },
@@ -3212,6 +3436,12 @@ export const ar: TranslationResources = {
         footer: {
           title: "التذييل",
           description: "اختر الصفوف التي تظهر أسفل الشريط الجانبي وترتيبها.",
+        },
+        plugins: {
+          title: "الإضافات",
+        },
+        more: {
+          title: "قائمة المزيد",
         },
         moveUp: "نقل لأعلى",
         moveDown: "نقل لأسفل",
@@ -3266,6 +3496,8 @@ export const ar: TranslationResources = {
       unavailableOnMobile: "اختصارات لوحة المفاتيح متاحة فقط على سطح المكتب",
       capturePrompt: "اضغط على الاختصار...",
       captureIndexPrompt: "اختم برقم من 1 إلى 9.",
+      captureRefused: "يعمل هذا الاختصار أثناء الكتابة، لذا يتطلب Ctrl أو Cmd أو Alt.",
+      collidesWith: "يُستخدم أيضًا في: {{actions}}",
       unassigned: "غير معين",
       actions: {
         menu: "إجراءات {{name}}",
@@ -3291,6 +3523,7 @@ export const ar: TranslationResources = {
         archiveWorkspace: "أرشفة مساحة العمل",
         newTab: "علامة تبويب جديدة",
         closeCurrentTab: "إغلاق علامة التبويب الحالية",
+        reopenClosedTab: "إعادة فتح علامة التبويب المغلقة",
         jumpToWorkspace: "انتقل إلى مساحة العمل",
         switchRecentWorkspace: "التبديل إلى مساحة عمل حديثة",
         switchRecentWorkspaceReverse: "التبديل إلى مساحة عمل حديثة (عكسي)",
@@ -3313,6 +3546,7 @@ export const ar: TranslationResources = {
         newTerminal: "محطة جديدة",
         searchFiles: "البحث في الملفات",
         toggleCommandCenter: "تبديل مركز القيادة",
+        showArchived: "عرض المؤرشفة",
         showKeyboardShortcuts: "إظهار اختصارات لوحة المفاتيح",
         toggleLeftSidebar: "تبديل الشريط الجانبي الأيسر",
         toggleRightSidebar: "تبديل اللوحة الجانبية",
@@ -3424,9 +3658,13 @@ export const ar: TranslationResources = {
         relay: "تتابع",
         local: "محلي",
         remoteSsh: "SSH عن بُعد",
+        routedVia: "عبر {{origin}}",
       },
       connectionKinds: {
         local: "محلي",
+        localSocket: "مقبس محلي",
+        localPipe: "أنبوب محلي",
+        localhost: "المضيف المحلي",
         relay: "تتابع",
         tailscale: "Tailscale",
         ssh: "SSH",
@@ -3545,8 +3783,10 @@ export const ar: TranslationResources = {
         },
       },
       workspaces: {
+        archiveAfterMerge: en.settings.host.workspaces.archiveAfterMerge,
         unavailable: "Connect to this host to manage workspaces",
       },
+      terminalAgents: en.settings.host.terminalAgents,
       terminalProfiles: {
         unavailable: "Connect to this host to manage terminal profiles",
         sectionTitle: "Terminal profiles",
@@ -3917,8 +4157,18 @@ export const ar: TranslationResources = {
         saving: "جارٍ الحفظ...",
         cancel: "يلغي",
       },
+      dangerZone: "منطقة الخطر",
+      removeHint: "يزيل هذا المشروع من Amble دون حذف الملفات على القرص",
     },
     chatContinuity: { performance: "الأداء" },
+  },
+
+  externalProtocolPrompt: {
+    title: "فتح رابط خارجي",
+    message: 'هل تريد فتح رابط "{{protocol}}" في تطبيق آخر؟',
+    destinationLabel: "الرابط",
+    alwaysAllow: "السماح دائماً بروابط {{protocol}}",
+    open: "فتح",
   },
   workspaceSwitcher: {
     title: "مساحات العمل الأخيرة",
@@ -3932,11 +4182,48 @@ export const ar: TranslationResources = {
       cancel: "إلغاء",
     },
   },
-  externalProtocolPrompt: {
-    title: "فتح رابط خارجي",
-    message: 'هل تريد فتح رابط "{{protocol}}" في تطبيق آخر؟',
-    destinationLabel: "الرابط",
-    alwaysAllow: "السماح دائماً بروابط {{protocol}}",
-    open: "فتح",
+  tunnels: {
+    unavailable: "غير متاح",
+    loadingProviders: "جارٍ التحقق من مزوّدي الأنفاق...",
+    noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
+    retry: "إعادة المحاولة",
+  },
+  mcpServer: mcpServer.ar,
+
+  dependencyAlerts: dependencyAlertsResources["ar"],
+  publicLinks: publicLinkResources["ar"],
+  heldQueue: heldQueueResources.ar,
+
+  sessions: {
+    title: "السجل",
+    empty: "لا توجد جلسات بعد",
+    noMatches: "لا توجد جلسات مطابقة",
+    tooManyMatches: "نتائج كثيرة جدًا — ضيّق نطاق البحث",
+    hostLoadFailed: "{{host}}: تعذر تحميل السجل",
+    searchPlaceholder: "البحث في السجل",
+    actions: {
+      loadMore: "تحميل المزيد",
+      clearSearch: "مسح البحث",
+    },
+  },
+  openProject: {
+    tiles: {
+      addProject: {
+        title: "أضف مشروعًا",
+        description: "افتح مجلدًا على جهازك",
+      },
+      importSession: {
+        title: "جلسة الاستيراد",
+        description: "أحضر جلسات CLI الخارجية الأخيرة",
+      },
+      setupProviders: {
+        title: "موفري الإعداد",
+        description: "قم بتكوين Claude Code و Codex والمزيد",
+      },
+      pairDevice: {
+        title: "إقران الجهاز",
+        description: "قم بتوصيل هاتفك بهذا البرنامج الخفي",
+      },
+    },
   },
 };

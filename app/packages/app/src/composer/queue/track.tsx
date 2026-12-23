@@ -4,18 +4,16 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useShallow } from "zustand/shallow";
-import {
-  ArrowRightLeft,
-  ArrowUp,
-  Bot,
-  Clock,
-  GitPullRequest,
-  Monitor,
-  Paperclip,
-  Pause,
-  Pencil,
-  X,
-} from "lucide-react-native";
+import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Bot from "lucide-react-native/icons/bot";
+import Clock from "lucide-react-native/icons/clock";
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
+import Monitor from "lucide-react-native/icons/monitor";
+import Paperclip from "lucide-react-native/icons/paperclip";
+import Pause from "lucide-react-native/icons/pause";
+import Pencil from "lucide-react-native/icons/pencil";
+import X from "lucide-react-native/icons/x";
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
@@ -64,6 +62,7 @@ interface ComposerQueueTrackProps {
   /** The user's send behavior setting. Send now interrupts only when it is `interrupt`; otherwise it steers. */
   sendBehavior: SendBehavior;
   providerLabel: (provider: string) => string;
+  onMessageSent?: () => void;
   onRestore: (message: RestoredQueuedMessage) => void;
   onAlreadySending: () => void;
   onError: (error: unknown) => void;
@@ -75,6 +74,7 @@ export function ComposerQueueTrack({
   agentId,
   sendBehavior,
   providerLabel,
+  onMessageSent,
   onRestore,
   onAlreadySending,
   onError,
@@ -84,14 +84,20 @@ export function ComposerQueueTrack({
   const { model, queue } = useAgentQueue(serverId, agentId);
   const bots = useBotsData();
   const titles = useSessionStore(useShallow(selectSenderTitles(queue.items, serverId, bots)));
+  const deliveredIds = useSessionStore((state) =>
+    queue.items.length > 0
+      ? state.sessions[serverId]?.observedDeliveredQueueIds.get(agentId)
+      : undefined,
+  );
   const view = useMemo(
     () =>
       presentQueue(queue, {
         t,
         agentTitle: (senderId) => titles[senderId] ?? null,
         providerLabel,
+        deliveredIds,
       }),
-    [providerLabel, queue, t, titles],
+    [deliveredIds, providerLabel, queue, t, titles],
   );
 
   const handleEdit = useCallback(
@@ -117,9 +123,26 @@ export function ComposerQueueTrack({
   );
   const handleSendNow = useCallback(
     (messageId: string) => {
-      sendQueuedMessageNow({ model, messageId, sendBehavior }).catch(onError);
+      const subscribeDelivered = (onDelivered: () => void) => {
+        const before = useSessionStore
+          .getState()
+          .sessions[serverId]?.observedDeliveredQueueIds.get(agentId);
+        return useSessionStore.subscribe((state) => {
+          const current = state.sessions[serverId]?.observedDeliveredQueueIds.get(agentId);
+          if (current && current !== before) {
+            onDelivered();
+          }
+        });
+      };
+      sendQueuedMessageNow({
+        model,
+        messageId,
+        sendBehavior,
+        subscribeDelivered,
+        onMessageSent,
+      }).catch(onError);
     },
-    [model, sendBehavior, onError],
+    [agentId, model, onError, onMessageSent, sendBehavior, serverId],
   );
 
   // The host refuses to change its queue without write access, so offer no control that would fail.

@@ -13,17 +13,24 @@ interface MenuHeaderProps {
   compactTitle?: string;
   rightContent?: ReactNode;
   borderless?: boolean;
+  testID?: string;
 }
 
-export function MenuHeader({ title, compactTitle, rightContent, borderless }: MenuHeaderProps) {
+export function MenuHeader({
+  title,
+  compactTitle,
+  rightContent,
+  borderless,
+  testID,
+}: MenuHeaderProps) {
   const isCompact = useIsCompactFormFactor();
   if (isCompact) {
     return (
       <CompactHeader
         navigation="menu"
-        standalone
         title={title ?? compactTitle}
         actions={rightContent}
+        testID={testID}
       />
     );
   }
@@ -38,6 +45,7 @@ export function MenuHeader({ title, compactTitle, rightContent, borderless }: Me
       right={rightContent}
       leftStyle={styles.left}
       borderless={borderless}
+      testID={testID}
     />
   );
 }

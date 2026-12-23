@@ -20,6 +20,7 @@ import { createTestAgentClients } from "../../../test-utils/fake-agent-client.js
 import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import { createManagerToolCatalog } from "../../../../features/manager-suite/manager/index.js";
 import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createTestProjectConfigStore } from "../../../../test-utils/project-config-store.js";
 import { serializePaseoToolInputParameters } from "../../tools/paseo-tool-serialization.js";
 import {
   OpenCodeBridge,
@@ -250,6 +251,7 @@ describe("OpenCodeBridge", () => {
       agentManager,
       agentStorage,
       providerSnapshotManager,
+      projectConfigStore: createTestProjectConfigStore(),
       logger,
       agentMessages: () => agentMessages,
     };
@@ -286,17 +288,20 @@ describe("OpenCodeBridge", () => {
       const createDefinition = definitions.get("create_agent")!;
       const sendDefinition = definitions.get("send_agent_prompt")!;
       const topLevelCatalog = createPaseoToolCatalog(dependencies);
-      for (const name of ["create_agent", "send_agent_prompt"]) {
-        expect(serializePaseoToolInputParameters(topLevelCatalog.getTool(name)!)).toMatchObject({
-          properties: { notifyOnFinish: { default: false } },
-        });
-      }
+      expect(
+        serializePaseoToolInputParameters(topLevelCatalog.getTool("create_agent")!),
+      ).toMatchObject({
+        properties: { subscribe: { default: false } },
+      });
+      expect(
+        serializePaseoToolInputParameters(topLevelCatalog.getTool("send_agent_prompt")!).properties,
+      ).not.toHaveProperty("notifyOnFinish");
       const ajv = new Ajv2020({ useDefaults: true, strict: false });
       const createInput = {
         title: "Bridge child",
         provider: "codex/gpt-5.4",
         initialPrompt: "Hello",
-        notifyOnFinish: false,
+        subscribe: false,
       };
       expect(ajv.compile(createDefinition.inputSchema)(createInput)).toBe(true);
 
@@ -364,12 +369,11 @@ describe("OpenCodeBridge", () => {
           expect(tools.get(`amble_${definition.name}`)!.input).toEqual(definition.inputSchema);
         }
         expect(createDefinition.inputSchema).toMatchObject({
-          properties: { notifyOnFinish: { default: true } },
+          properties: { detached: { default: false } },
         });
+        expect(createDefinition.inputSchema.properties).toHaveProperty("subscribe");
         expect(createDefinition.inputSchema.properties).toHaveProperty("background");
-        expect(sendDefinition.inputSchema).toMatchObject({
-          properties: { notifyOnFinish: { default: true } },
-        });
+        expect(sendDefinition.inputSchema.properties).not.toHaveProperty("notifyOnFinish");
         await catalog.executeTool("create_agent", {
           ...createInput,
           title: "Background child",
@@ -386,14 +390,14 @@ describe("OpenCodeBridge", () => {
             z.record(z.string(), z.unknown()).parse(createDefinition.inputSchema.properties),
           ),
         );
-        const sendInput = { agentId: child.id, prompt: "Hello again", notifyOnFinish: false };
+        const sendInput = { agentId: child.id, prompt: "Hello again" };
         expect(ajv.compile(sendDefinition.inputSchema)(sendInput)).toBe(true);
         await expect(
           hooks.tool.amble_send_agent_prompt.execute(sendInput, {
             sessionID: "bound",
             ask: async () => undefined,
           }),
-        ).resolves.toMatchObject({ output: expect.stringContaining('"deliveryStatus": "queued"') });
+        ).resolves.toMatchObject({ output: expect.stringContaining('"deliveryStatus":"queued"') });
         await agentMessages.waitForDispatch(child.id, new AbortController().signal);
       } finally {
         await dispose();
@@ -922,6 +926,7 @@ describe("OpenCodeBridge", () => {
       agentManager: new AgentManager({ logger }),
       agentStorage: new AgentStorage(paseoHome, logger),
       providerSnapshotManager,
+      projectConfigStore: createTestProjectConfigStore(),
       logger,
     });
     const bridge = new OpenCodeBridge({ paseoHome, logger });
@@ -982,7 +987,7 @@ describe("OpenCodeBridge", () => {
     }
   });
 
-  test("v2 plugin returns a tool image as OpenCode file content", async () => {
+  test("OpenCode plugins return the screenshot and its text", async () => {
     const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-image-"));
     temporaryDirectories.push(paseoHome);
     const png =
@@ -1013,6 +1018,18 @@ describe("OpenCodeBridge", () => {
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
     try {
+      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      const hooks = await (await import(plugin.pluginUrl)).default({}, plugin);
+      await expect(
+        hooks.tool.paseo_browser_screenshot.execute(
+          {},
+          { sessionID: "session", ask: async () => {} },
+        ),
+      ).resolves.toMatchObject({
+        output: "Captured browser screenshot.",
+        attachments: [{ type: "file", mime: "image/png", url: `data:image/png;base64,${png}` }],
+      });
+
       const pluginTools = new Map<string, V2TestTool>();
       const dispose = await setupBoundV2Plugin(
         bridge,

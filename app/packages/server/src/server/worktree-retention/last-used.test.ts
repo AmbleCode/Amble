@@ -1,18 +1,18 @@
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { getWorktreeLastUsedAt } from "./last-used.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 let base: string;
 
 beforeEach(() => {
-  base = mkdtempSync(path.join(tmpdir(), "amble-last-used-"));
+  base = createTempDirSync("amble-last-used-");
 });
 
 afterEach(() => {
-  rmSync(base, { recursive: true, force: true });
+  removeTempDirSync(base);
 });
 
 const seconds = (value: number) => new Date(value * 1000);

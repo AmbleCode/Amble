@@ -4,17 +4,15 @@ import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  ChevronRight,
-  CircleAlert,
-  Copy,
-  Info,
-  OctagonAlert,
-  TriangleAlert,
-  WandSparkles,
-  type LucideIcon,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import Copy from "lucide-react-native/icons/copy";
+import Info from "lucide-react-native/icons/info";
+import OctagonAlert from "lucide-react-native/icons/octagon-alert";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import type { LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";

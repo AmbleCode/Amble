@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../support/fixtures";
 import { withSidebarViews } from "../support/helpers/sidebar-views";
 
@@ -8,6 +9,7 @@ test("sidebar views replace the content, preserve chrome, and recover to the def
   await withSidebarViews(page, async (views) => {
     await views.expectDefault();
     await views.chooseWorkspaces();
+    await views.expectNavRowsAboveViewOnPhone();
     await views.exerciseExamples();
     await views.exerciseTerminals();
     await views.restoreDefault();

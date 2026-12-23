@@ -46,6 +46,14 @@ function getTemplateGitRepoWithBranch(): string {
     cwd: templateRepoDir,
     stdio: "pipe",
   });
+  execFileSync("git", ["config", "gc.auto", "0"], {
+    cwd: templateRepoDir,
+    stdio: "pipe",
+  });
+  execFileSync("git", ["config", "maintenance.auto", "false"], {
+    cwd: templateRepoDir,
+    stdio: "pipe",
+  });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: templateRepoDir,
     stdio: "pipe",
@@ -638,7 +646,7 @@ async function expectRestoredComparison(
   ]);
   expect((await client.getCommitFileDiff(cwd, head, "feature.txt")).file?.path).toBe("feature.txt");
   const records = JSON.parse(
-    readFileSync(path.join(daemon.paseoHome, "projects/workspaces.json"), "utf8"),
+    readFileSync(path.join(daemon.paseoHome, "projects/workspaces.v2.json"), "utf8"),
   );
   expect(
     records.find((record: { workspaceId: string }) => record.workspaceId === workspace.id)

@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { Platform, Text, View } from "react-native";
-import { Play, Monitor, Smartphone } from "lucide-react-native";
+import Play from "lucide-react-native/icons/play";
+import Monitor from "lucide-react-native/icons/monitor";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
@@ -109,7 +111,7 @@ export function PreviewTargetsPanel(props: PreviewTargetsProps) {
         </Button>
         <RemoteAppsSection
           serverId={props.serverId}
-          projectId={workspace.projectId}
+          projectId={workspace.projectId ?? undefined}
           onOpen={openRemoteApp}
         />
         <DesktopEntry serverId={props.serverId} />
@@ -185,7 +187,7 @@ export function PreviewTargetsPanel(props: PreviewTargetsProps) {
       ) : null}
       <RemoteAppsSection
         serverId={props.serverId}
-        projectId={workspace.projectId}
+        projectId={workspace.projectId ?? undefined}
         onOpen={openRemoteApp}
       />
       <DesktopEntry serverId={props.serverId} />

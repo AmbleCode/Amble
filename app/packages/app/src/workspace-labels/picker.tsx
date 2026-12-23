@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   useCallback,
   useEffect,
@@ -9,7 +10,7 @@ import {
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import {
   normalizeWorkspaceLabelName,
   WORKSPACE_LABEL_COLORS,

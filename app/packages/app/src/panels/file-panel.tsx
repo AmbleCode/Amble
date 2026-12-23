@@ -7,6 +7,7 @@ import { FilePanelLoading } from "@/file-panels/loading";
 import { createLazyPanel } from "@/panels/lazy-panel";
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel } from "@/panels/panel-registry";
+import { fileTabLabel } from "@/panels/tab-labels";
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";
 import { createMaterialFileIcon } from "@/components/material-file-icon";
 import { AgentArtifactFilePane } from "@/features/agent-session/agent-artifacts";
@@ -32,8 +33,7 @@ const CENTERED_PADDED_STYLE = {
 
 function useFilePanelDescriptor(target: WorkspaceFileTabTarget) {
   // An agent artifact carries its display name; an ordinary file tab names the last path segment.
-  const fileName =
-    target.artifact?.fileName ?? target.path.split("/").findLast(Boolean) ?? target.path;
+  const fileName = target.artifact?.fileName ?? fileTabLabel(target.path);
   const icon = useMemo(() => createMaterialFileIcon(fileName), [fileName]);
   return {
     label: fileName,
@@ -47,7 +47,8 @@ function useFilePanelDescriptor(target: WorkspaceFileTabTarget) {
 
 function FilePanel() {
   const { t } = useTranslation();
-  const { serverId, workspaceId, target, panelRevision } = usePaneContext();
+  const { workspace, target, panelRevision } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const workspaceDirectory = useWorkspaceDirectory(serverId, workspaceId);
   invariant(target.kind === "file", "FilePanel requires file target");
   // Agent artifacts carry their own authority (host token, workspace revision or screenshot);

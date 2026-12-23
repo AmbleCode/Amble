@@ -1,18 +1,18 @@
 // The manager's permission seam annotates cards, narrows shared-chat answers, refuses a reused
 // answer and keeps an allow to the recipients the card showed (ADR-0452). Amble-written.
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { approvalFactsOf } from "@getpaseo/protocol/approval-facts";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 
 async function harness(options: { shared?: boolean; sharedChatAlways?: boolean } = {}) {
-  const root = await mkdtemp(join(tmpdir(), "amble-card-facts-"));
+  const root = await createTempDir("amble-card-facts-", { cleanup: "manual" });
   const previousHome = process.env.AMBLE_HOME;
   process.env.AMBLE_HOME = join(root, "home");
   await mkdir(process.env.AMBLE_HOME, { recursive: true });
@@ -75,7 +75,7 @@ async function harness(options: { shared?: boolean; sharedChatAlways?: boolean }
     await manager.flushForShutdown();
     if (previousHome === undefined) delete process.env.AMBLE_HOME;
     else process.env.AMBLE_HOME = previousHome;
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const emit = (request: Record<string, unknown>) => {
     for (const callback of subscribers) {

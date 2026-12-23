@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
@@ -26,7 +27,7 @@ describe("createTestPaseoDaemon", () => {
       createTestPaseoDaemon({
         listenPort: takenPort,
         paseoHomeRoot,
-        staticDir: path.join(paseoHomeRoot, "static"),
+        workDir: path.join(paseoHomeRoot, "static"),
         cleanup: false,
         mcpEnabled: false,
       }),

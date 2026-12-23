@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.test
 
 import android.content.Context
@@ -37,6 +38,26 @@ object MarkdownRenderTestSupport {
     val style = JavaOnlyMap()
     listOf("paragraph", "strong", "em", "strikethrough", "code", "superscript", "subscript", "highlight")
       .forEach { style.putMap(it, textElement()) }
+    style.putMap(
+      "math",
+      JavaOnlyMap.of(
+        "fontSize",
+        16.0,
+        "color",
+        Color.BLACK,
+        "backgroundColor",
+        Color.TRANSPARENT,
+        "padding",
+        8.0,
+        "marginTop",
+        0.0,
+        "marginBottom",
+        0.0,
+        "textAlign",
+        "center",
+      ),
+    )
+    style.putMap("inlineMath", JavaOnlyMap.of("color", Color.BLACK))
     style.putMap("link", textElement().apply { putString("fontFamily", "serif") })
     style.putArray(
       "linkVariants",

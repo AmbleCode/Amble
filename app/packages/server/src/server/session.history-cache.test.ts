@@ -53,7 +53,7 @@ function stubAgent(id: string): ManagedAgent {
     pendingPermissions: new Map(),
     bufferedPermissionResolutions: new Map(),
     inFlightPermissionResponses: new Set(),
-    pendingReplacement: false,
+    pendingTurnClaim: null,
     persistence: null,
     historyPrimed: true,
     lastUserMessageAt: null,

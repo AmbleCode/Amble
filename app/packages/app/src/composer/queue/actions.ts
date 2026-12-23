@@ -124,13 +124,30 @@ export async function sendQueuedMessageNow(input: {
   model: Pick<AgentQueueModel, "promote" | "getSnapshot" | "subscribe">;
   messageId: string;
   sendBehavior: SendBehavior;
+  /** Subscribes to newly delivered live queue IDs so scroll pins on the exact commit they land. */
+  subscribeDelivered?: (onDelivered: () => void) => () => void;
+  onMessageSent?: () => void;
   receiptWaitMs?: number;
 }): Promise<void> {
+  let notifiedSent = false;
+  const notifySent = () => {
+    if (notifiedSent) return;
+    notifiedSent = true;
+    input.onMessageSent?.();
+  };
+  const unsubscribe =
+    input.onMessageSent && input.subscribeDelivered ? input.subscribeDelivered(notifySent) : null;
   try {
-    await input.model.promote(
+    const result = await input.model.promote(
       input.messageId,
       input.sendBehavior === "interrupt" ? "interrupt" : "steer",
     );
+    if (!result?.promoted) return;
+    // COMPAT(agentQueuePromoteDispatchedIds): added in v0.20.2, remove after 2027-06-01.
+    // Hosts that return `dispatchedIds` report exact admission: empty means stopped/failed before
+    // admission, so do not jump the scroll position; older hosts omit the field.
+    if (result.dispatchedIds !== undefined && result.dispatchedIds.length === 0) return;
+    notifySent();
   } catch (error) {
     // Nothing was sent: the failure stands.
     if (error instanceof AgentQueueHostDisconnectedError) throw error;
@@ -140,8 +157,13 @@ export async function sendQueuedMessageNow(input: {
       messageId: input.messageId,
       waitMs: input.receiptWaitMs,
     });
-    if (outcome === "landed") return;
+    if (outcome === "landed") {
+      notifySent();
+      return;
+    }
     if (outcome === "unconfirmed") throw new QueuedSendUnconfirmedError();
     throw error;
+  } finally {
+    unsubscribe?.();
   }
 }

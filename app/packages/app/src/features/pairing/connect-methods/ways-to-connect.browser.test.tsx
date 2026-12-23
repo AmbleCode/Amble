@@ -12,28 +12,6 @@ const device = vi.hoisted(() => ({
   locale: "en" as "en" | "fr",
 }));
 
-// The workspace's default icon stub draws nothing; the screenshots need the shipped icons.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const names = {
-    ChevronRight: "chevron-right",
-    ExternalLink: "external-link",
-    ArrowUpRight: "arrow-up-right",
-    Monitor: "monitor",
-    QrCode: "qr-code",
-    Search: "search",
-    Waypoints: "waypoints",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, path]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${path}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-svg", async () => {
   // @ts-expect-error Web-only SVG elements have no declaration file.
   const elements = await import("react-native-svg/lib/module/elements.web.js");

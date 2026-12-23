@@ -15,9 +15,8 @@ import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
-import { Field } from "@/components/ui/form-field";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/contexts/toast-api-context";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -860,7 +859,7 @@ export function CrossHostRunPanel({
       {showTaskField ? (
         <Field label={t(`${COPY}.taskLabel`)}>
           <View style={styles.taskSurface}>
-            <TextInput
+            <FormTextInput
               initialValue={task}
               onChangeText={handleTaskChange}
               placeholder={t(`${COPY}.taskPlaceholder`)}

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createWorkspaceFileCommands, type WorkspaceFileCommandsHost } from "./commands";
 
@@ -34,7 +35,7 @@ class FakeHost implements WorkspaceFileCommandsHost {
   download: WorkspaceFileCommandsHost["download"] = (input) => {
     this.downloads.push(input);
   };
-  revealInFiles = async (relativePath: string) => {
+  revealInFiles: WorkspaceFileCommandsHost["revealInFiles"] = async (relativePath: string) => {
     if (!this.existingEntries.has(relativePath)) return false;
     this.revealedInFiles.push(relativePath);
     return true;
@@ -203,5 +204,21 @@ describe("workspace file actions", () => {
 
     expect(host.revealedInFiles).toEqual([]);
     expect(host.failures).toEqual(["outsideWorkspace", "notFoundInFiles"]);
+  });
+
+  it("omits reveal-in-files when there is no workspace Files tree", async () => {
+    const host = new FakeHost();
+    host.revealInFiles = null;
+
+    expect(actionIds(host, "src/data/report.csv")).toEqual([
+      "reveal-in-file-manager",
+      "open-in-default-app",
+      "download",
+      "copy-path",
+      "copy-relative-path",
+    ]);
+
+    await createWorkspaceFileCommands(host).revealInFiles("src/data/report.csv");
+    expect(host.failures).toEqual([]);
   });
 });

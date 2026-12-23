@@ -24,17 +24,6 @@ vi.mock("@/components/terminal-profile-icon", () => ({
   TerminalProfileIcon: () => null,
 }));
 
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const actual = (await importOriginal()) as Record<string, unknown>;
-  const named = (name: string) => (props: Record<string, unknown>) =>
-    React.createElement("span", { "data-icon": name, "data-size": props.size });
-  return {
-    ...actual,
-    SquareTerminal: named("SquareTerminal"),
-    ChevronDown: named("ChevronDown"),
-  };
-});
-
 vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuTrigger: ({

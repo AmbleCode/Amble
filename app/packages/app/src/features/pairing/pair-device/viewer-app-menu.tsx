@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { UserPlus } from "lucide-react-native";
+import UserPlus from "lucide-react-native/icons/user-plus";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenuItem,

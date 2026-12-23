@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { TimelineDelivery } from "./timeline-delivery.js";
+export type { TimelineDelivery } from "./timeline-delivery.js";
 import {
   AGENT_MODE_PERMISSION_TIERS,
   type AgentMetric,
@@ -245,6 +247,8 @@ export interface AgentCapabilityFlags {
   /** When false, HTTP MCP servers (such as Amble's loopback endpoint) are not supported even if stdio MCP works. */
   supportsHttpMcpServers?: boolean;
   supportsNativePaseoTools?: boolean;
+  /** When false, launch-only `pluginAppendSystemPrompt` instructions are ignored by this provider. */
+  supportsAppendSystemPrompt?: boolean;
   supportsReasoningStream: boolean;
   supportsToolInvocations: boolean;
   supportsRewindConversation?: boolean;
@@ -621,6 +625,8 @@ export type AgentStreamEvent =
       turnId?: string;
       /** Shown on the completed turn's footer. */
       metrics?: AgentMetric[];
+      /** True when a claimed replacement or ready queued follow-up is starting next. */
+      nextTurnPending?: boolean;
     }
   | { type: "usage_updated"; provider: AgentProvider; usage: AgentUsage; turnId?: string }
   | { type: "task_usage_delta"; provider: AgentProvider; usage: AgentUsage; turnId: string }
@@ -656,7 +662,13 @@ export type AgentStreamEvent =
       /** A structured limit the provider reported, preferred over parsing `error` text. */
       limit?: ProviderLimitSignal;
     }
-  | { type: "turn_canceled"; provider: AgentProvider; reason: string; turnId?: string }
+  | {
+      type: "turn_canceled";
+      provider: AgentProvider;
+      reason: string;
+      turnId?: string;
+      nextTurnPending?: boolean;
+    }
   | {
       type: "timeline";
       item: AgentTimelineItem;
@@ -1102,7 +1114,11 @@ export interface AgentSession {
   /** Returns an ID unique across the agent lifetime, including resumed sessions and daemon restarts. */
   startTurn(prompt: AgentPromptInput, options?: AgentRunOptions): Promise<{ turnId: string }>;
   steerActiveTurn?(prompt: AgentPromptInput, options: SteerActiveTurnOptions): Promise<SteerResult>;
-  subscribe(callback: (event: AgentStreamEvent) => void): () => void;
+  subscribe(
+    callback: (event: AgentStreamEvent, delivery?: TimelineDelivery) => void,
+    /** Only the timeline owner can decide and acknowledge delivery. */
+    options?: { timelineOwner: true },
+  ): () => void;
   streamHistory(): AsyncGenerator<AgentStreamEvent>;
   getRuntimeInfo(): Promise<AgentRuntimeInfo>;
   getAvailableModes(): Promise<AgentMode[]>;
@@ -1360,6 +1376,11 @@ export interface AgentClient {
   listControls?(config: AgentSessionConfig): Promise<AgentDraftControls>;
   /** Effective options: provider defaults from `config.json` deep-merged with the agent's own. */
   effectiveOptions?(own: ProviderOptions | undefined): ProviderOptions;
+  /**
+   * Capabilities for a session opened with these provider options (defaults already merged in).
+   * Providers whose session capabilities depend on `providerOptions` implement this; others use `capabilities`.
+   */
+  resolveCapabilities?(providerOptions: ProviderOptions | undefined): AgentCapabilityFlags;
   listImportableSessions?(
     options?: ListImportableSessionsOptions,
   ): Promise<ImportableProviderSession[]>;

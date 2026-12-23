@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 type TextAlign = 'auto' | 'left' | 'right' | 'center' | 'justify';
 
 type ImageResizeMode = 'contain' | 'cover' | 'stretch' | 'center' | 'none';
@@ -442,7 +443,7 @@ export interface Md4cFlags {
   /**
    * Enable subscript span parsing (~text~).
    * When enabled, single tildes are treated as subscript markers.
-   * When disabled, single and double tildes are treated as strikethrough markers.
+   * When disabled, single tildes stay literal and double tildes are treated as strikethrough markers.
    * @default false
    */
   subscript?: boolean;

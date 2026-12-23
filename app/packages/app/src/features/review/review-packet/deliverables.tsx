@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Paperclip } from "lucide-react-native";
+import Paperclip from "lucide-react-native/icons/paperclip";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { ReviewSection } from "./section";
 import {

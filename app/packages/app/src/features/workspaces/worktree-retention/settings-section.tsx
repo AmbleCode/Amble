@@ -257,62 +257,86 @@ function ManagedWorktreesList({ serverId }: { serverId: string }) {
           </Text>
         ) : null}
         {rows.map((row, index) => (
-          <View
+          <WorktreeRow
             key={row.key}
-            style={[settingsStyles.row, index > 0 ? settingsStyles.rowBorder : null]}
-            testID={`host-page-worktree-row-${index}`}
-          >
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle} numberOfLines={1}>
-                {row.title}
-              </Text>
-              <Text style={settingsStyles.rowHint} numberOfLines={1}>
-                {row.ownerTitle
-                  ? t("worktreeRetention.list.chat", { title: row.ownerTitle })
-                  : t("worktreeRetention.list.noChat")}
-                {row.ownedByLiveChat ? ` · ${t("worktreeRetention.list.liveChat")}` : ""}
-              </Text>
-              <Text style={settingsStyles.rowHint} numberOfLines={1}>
-                {row.lastUsed
-                  ? t("worktreeRetention.list.lastUsed", { time: row.lastUsed })
-                  : t("worktreeRetention.list.lastUsedUnknown")}
-                {" · "}
-                {t("worktreeRetention.list.size", { size: row.size })}
-              </Text>
-              {row.disabledReason ? (
-                <Text style={settingsStyles.rowHint} testID={`host-page-worktree-reason-${index}`}>
-                  {row.disabledReason}
-                </Text>
-              ) : null}
-              {removeError?.path === row.path ? (
-                <Text
-                  accessibilityRole="alert"
-                  style={settingsStyles.rowError}
-                  testID={`host-page-worktree-remove-error-${index}`}
-                >
-                  {removeError.text}
-                </Text>
-              ) : null}
-            </View>
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={() => void remove(row.path, row.title)}
-              disabled={!owner || !row.canRemove || removingPath !== null}
-              loading={removingPath === row.path}
-              accessibilityLabel={t("worktreeRetention.remove.accessibilityLabel", {
-                name: row.title,
-              })}
-              testID={`host-page-worktree-remove-${index}`}
-            >
-              {removingPath === row.path
-                ? t("worktreeRetention.remove.removing")
-                : t("worktreeRetention.remove.action")}
-            </Button>
-          </View>
+            row={row}
+            index={index}
+            owner={owner}
+            removingPath={removingPath}
+            removeError={removeError}
+            onRemove={remove}
+          />
         ))}
       </SettingsCard>
     </View>
+  );
+}
+
+type WorktreeRowModel = ReturnType<typeof buildWorktreeRow>;
+
+function WorktreeRow({
+  row,
+  index,
+  owner,
+  removingPath,
+  removeError,
+  onRemove,
+}: {
+  row: WorktreeRowModel;
+  index: number;
+  owner: boolean;
+  removingPath: string | null;
+  removeError: { path: string; text: string } | null;
+  onRemove: (path: string, name: string) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const hint = useMemo(
+    () => (
+      <View testID={`host-page-worktree-hint-${index}`}>
+        <Text style={styles.hintLine} numberOfLines={1}>
+          {row.ownerTitle
+            ? t("worktreeRetention.list.chat", { title: row.ownerTitle })
+            : t("worktreeRetention.list.noChat")}
+          {row.ownedByLiveChat ? ` · ${t("worktreeRetention.list.liveChat")}` : ""}
+        </Text>
+        <Text style={styles.hintLine} numberOfLines={1}>
+          {row.lastUsed
+            ? t("worktreeRetention.list.lastUsed", { time: row.lastUsed })
+            : t("worktreeRetention.list.lastUsedUnknown")}
+          {" · "}
+          {t("worktreeRetention.list.size", { size: row.size })}
+        </Text>
+        {row.disabledReason ? (
+          <Text style={styles.hintLine} testID={`host-page-worktree-reason-${index}`}>
+            {row.disabledReason}
+          </Text>
+        ) : null}
+      </View>
+    ),
+    [index, row, t],
+  );
+  return (
+    <SettingsRow
+      label={row.title}
+      hint={hint}
+      error={removeError?.path === row.path ? removeError.text : undefined}
+      errorTestID={`host-page-worktree-remove-error-${index}`}
+      testID={`host-page-worktree-row-${index}`}
+    >
+      <Button
+        variant="outline"
+        size="sm"
+        onPress={() => void onRemove(row.path, row.title)}
+        disabled={!owner || !row.canRemove || removingPath !== null}
+        loading={removingPath === row.path}
+        accessibilityLabel={t("worktreeRetention.remove.accessibilityLabel", { name: row.title })}
+        testID={`host-page-worktree-remove-${index}`}
+      >
+        {removingPath === row.path
+          ? t("worktreeRetention.remove.removing")
+          : t("worktreeRetention.remove.action")}
+      </Button>
+    </SettingsRow>
   );
 }
 
@@ -339,6 +363,10 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   empty: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  hintLine: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
   },

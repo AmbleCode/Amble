@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { RefreshCw, Trash2, Upload } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Trash2 from "lucide-react-native/icons/trash";
+import Upload from "lucide-react-native/icons/upload";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useDropdownMenuClose } from "@/components/ui/dropdown-menu";

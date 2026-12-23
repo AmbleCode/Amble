@@ -1,9 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "path";
-import { createInterface } from "node:readline/promises";
 import type { Command } from "commander";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
+import {
+  askForWorkspaceName,
+  formatArchiveBlockedMessage,
+  isBlockedOnlyByUncommittedChanges,
+} from "../workspace/archive.js";
 import { resolveRepositoryDirectory } from "./repository-directory.js";
 import type {
   CommandOptions,
@@ -52,6 +56,50 @@ export async function runArchiveCommand(
   return runArchiveCommandWithDeps(nameArg, options, { connectToDaemon });
 }
 
+async function connectOrExplain(
+  connect: typeof connectToDaemon,
+  options: WorktreeArchiveOptions,
+  host: ReturnType<typeof getDaemonHost>,
+): Promise<DaemonClient> {
+  try {
+    return await connect({ target: options.daemonTarget });
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err) throw err;
+    const message = err instanceof Error ? err.message : String(err);
+    const error: CommandError = {
+      code: "DAEMON_NOT_RUNNING",
+      message: `Cannot connect to daemon at ${host}: ${message}`,
+      details: "Start the daemon with: amble daemon start",
+    };
+    throw error;
+  }
+}
+
+function assertArchived(
+  response: Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>,
+  worktreePath: string,
+): void {
+  if (response.warnings && response.warnings.length > 0) {
+    const error: CommandError = {
+      code: "WORKTREE_ARCHIVE_BLOCKED",
+      message: formatArchiveBlockedMessage(response.warnings),
+      details: {
+        worktreePath,
+        warnings: response.warnings,
+      },
+    };
+    throw error;
+  }
+
+  if (response.error) {
+    const error: CommandError = {
+      code: "WORKTREE_ARCHIVE_FAILED",
+      message: `Failed to archive worktree: ${response.error.message}`,
+    };
+    throw error;
+  }
+}
+
 export async function runArchiveCommandWithDeps(
   nameArg: string,
   options: WorktreeArchiveOptions,
@@ -75,35 +123,36 @@ export async function runArchiveCommandWithDeps(
     throw error;
   }
 
-  let client: DaemonClient;
-  try {
-    client = await deps.connectToDaemon({ target: options.daemonTarget });
-  } catch (err) {
-    if (err && typeof err === "object" && "code" in err) throw err;
-    const message = err instanceof Error ? err.message : String(err);
-    const error: CommandError = {
-      code: "DAEMON_NOT_RUNNING",
-      message: `Cannot connect to daemon at ${host}: ${message}`,
-      details: "Start the daemon with: amble daemon start",
-    };
-    throw error;
-  }
+  let client = await connectOrExplain(deps.connectToDaemon, options, host);
 
   try {
     const worktreePath = await resolveWorktreePath(client, cwd, nameArg);
+    let response = await client.archivePaseoWorktree({
+      worktreePath,
+      scope: "worktree",
+      ...(options.force ? { force: true } : {}),
+    });
+
+    if (
+      !options.force &&
+      (deps.interactive ?? (process.stdin.isTTY && process.stdout.isTTY)) &&
+      isBlockedOnlyByUncommittedChanges(response.warnings)
+    ) {
+      // Ask again as a client the daemon refuses with a fingerprint the owner can confirm.
+      await client.close().catch(() => {});
+      client = await deps.connectToDaemon({
+        target: options.daemonTarget,
+        archiveWarnings: false,
+      });
+      response = await client.archivePaseoWorktree({ worktreePath, scope: "worktree" });
+    }
     // An explicit --force discards uncommitted changes; otherwise Amble asks the person to
     // type the workspace name before the host's refusal fingerprint is confirmed.
-    const response = options.force
-      ? await client.archivePaseoWorktree({ worktreePath, scope: "worktree", force: true })
-      : await retryConfirmedWorktreeArchive(client, worktreePath, deps);
-
-    if (response.error) {
-      const error: CommandError = {
-        code: "WORKTREE_ARCHIVE_FAILED",
-        message: `Failed to archive worktree: ${response.error.message}`,
-      };
-      throw error;
+    if (!options.force) {
+      response = await confirmRefusedWorktreeArchive(client, worktreePath, response, deps);
     }
+
+    assertArchived(response, worktreePath);
 
     const worktreeName = basename(worktreePath) || nameArg;
 
@@ -135,16 +184,16 @@ export async function runArchiveCommandWithDeps(
   }
 }
 
-async function retryConfirmedWorktreeArchive(
+async function confirmRefusedWorktreeArchive(
   client: DaemonClient,
   worktreePath: string,
+  response: Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>,
   deps: {
     interactive?: boolean;
     write?: (line: string) => void;
     ask?: (prompt: string) => Promise<string>;
   },
 ): Promise<Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>> {
-  const response = await client.archivePaseoWorktree({ worktreePath, scope: "worktree" });
   const refusal = response.archiveRefusal;
   if (!refusal) return response;
   if (
@@ -171,15 +220,6 @@ async function retryConfirmedWorktreeArchive(
     confirmDiscardUncommittedChanges: true,
     uncommittedChangesFingerprint: refusal.fingerprint,
   });
-}
-
-async function askForWorkspaceName(prompt: string): Promise<string> {
-  const reader = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    return await reader.question(prompt);
-  } finally {
-    reader.close();
-  }
 }
 
 async function findWorktreeWorkspaceName(

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import {
   type ListManagedWorktreesDependencies,
   type ManagedWorktreeAgentRef,
 } from "./list-managed.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const REPO = join(tmpdir(), "amble-list-managed", "repo");
 const WT_A = join(tmpdir(), "amble-list-managed", "wt-a");
@@ -166,11 +167,11 @@ describe("listManagedWorktrees", () => {
 describe("measureDirectorySize", () => {
   const roots: string[] = [];
   afterEach(() => {
-    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+    for (const root of roots.splice(0)) removeTempDirSync(root);
   });
 
   function scratch(): string {
-    const root = mkdtempSync(join(tmpdir(), "amble-size-"));
+    const root = createTempDirSync("amble-size-");
     roots.push(root);
     return root;
   }

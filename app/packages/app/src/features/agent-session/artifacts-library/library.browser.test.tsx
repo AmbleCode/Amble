@@ -311,7 +311,6 @@ vi.mock("react-native-svg", async () => ({
     return <span dangerouslySetInnerHTML={markup} />;
   },
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("@/features/agent-session/agent-artifacts/upload-audio-player", () => ({
   UploadAudioPlayer: () => null,
 }));

@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { createTerminalManager } from "../../../terminal/terminal-manager.js";
 import { spawnWorkspaceScript } from "../../../server/worktree-bootstrap.js";
-import { ScriptRouteStore } from "../../../server/script-proxy.js";
+import { ScriptRouteStore } from "../../../server/service-proxy.js";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
 
 test("a discovered nested npm script runs and reruns in its own directory through a real managed terminal", async () => {

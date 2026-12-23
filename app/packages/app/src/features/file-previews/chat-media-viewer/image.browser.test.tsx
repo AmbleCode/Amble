@@ -14,7 +14,6 @@ const fixture = vi.hoisted(() => ({
   readFile: vi.fn<() => Promise<FileReadResult>>(),
   mode: "dark",
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostRuntimeClient: () => null,

@@ -21,6 +21,9 @@ export function createArchiveWorktreeRemover(
         force: false,
         requestId: `worktree-cleanup-${randomUUID()}`,
       });
+      if (result.status === "blocked") {
+        return { removed: false, reason: "Archiving was blocked until its warnings are reviewed." };
+      }
       if (result.removedDirectory) return { removed: true };
       return {
         removed: false,

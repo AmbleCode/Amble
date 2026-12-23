@@ -25,6 +25,23 @@ export interface DaemonStartServiceDeps {
 // Match the supervisor's existing readiness bound; a cold launch can outlive
 // the desktop's initial 30-second launch observation without failing.
 
+/** Whether the saved host already reaches this daemon well enough to stay unchanged. */
+function keepsSavedRoute(
+  host: ReturnType<DaemonConnectionStore["getHosts"]>[number],
+  daemon: DesktopDaemonStatus,
+  connection: NonNullable<ReturnType<typeof connectionFromListen>>,
+): boolean {
+  const isSaved = host.connections.some((entry) => entry.id === connection.id);
+  // The owner socket replaces an older local address as the preferred route.
+  if (daemon.ownerEndpoint) return isSaved && host.preferredConnectionId === connection.id;
+  return (
+    isSaved ||
+    (connection.type !== "directPipe" &&
+      connection.type !== "directSocket" &&
+      !(daemon.desktopManaged && isLoopbackDirectTcpConnection(connection)))
+  );
+}
+
 export async function upsertDesktopDaemonConnection(
   store: DaemonConnectionStore,
   daemon: DesktopDaemonStatus,
@@ -49,10 +66,10 @@ export async function upsertDesktopDaemonConnection(
     return { ok: false, error: "Desktop daemon did not return a server id." };
   }
   const existing = store.getHosts().find((host) => host.serverId === serverId);
-  if (existing && !daemon.listen?.trim()) {
+  const listenAddress = daemon.ownerEndpoint ?? daemon.listen?.trim() ?? "";
+  if (existing && !listenAddress) {
     return { ok: true };
   }
-  const listenAddress = daemon.listen?.trim() ?? "";
   if (!listenAddress) {
     return { ok: false, error: "Desktop daemon did not return a listen address." };
   }
@@ -63,13 +80,7 @@ export async function upsertDesktopDaemonConnection(
       error: `Desktop daemon returned an unsupported listen address: ${listenAddress}`,
     };
   }
-  if (
-    existing &&
-    (existing.connections.some((entry) => entry.id === connection.id) ||
-      (connection.type !== "directPipe" &&
-        connection.type !== "directSocket" &&
-        !(daemon.desktopManaged && isLoopbackDirectTcpConnection(connection))))
-  ) {
+  if (existing && keepsSavedRoute(existing, daemon, connection)) {
     return { ok: true };
   }
   // Restored hosts can retain an old TCP port or yesterday's pipe/socket.
@@ -78,6 +89,7 @@ export async function upsertDesktopDaemonConnection(
     listenAddress,
     serverId,
     hostname: daemon.hostname,
+    ...(daemon.ownerEndpoint ? { prefer: true } : {}),
   });
   return { ok: true };
 }

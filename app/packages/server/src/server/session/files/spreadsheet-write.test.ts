@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import pino from "pino";
 import { WorkspaceFilesSession } from "./workspace-files-session.js";
+import { FileObserver } from "../../file-explorer/observer.js";
 import { DownloadTokenStore } from "../../file-download/token-store.js";
 import { DaemonStateGuard } from "../../daemon-state-guard.js";
 import { getExplorerFileVersion, writeExplorerSpreadsheet } from "../../file-explorer/service.js";
@@ -15,8 +16,11 @@ test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and li
   const file = join(root, "budget.xlsx");
   const emitted: SessionOutboundMessage[] = [];
   let allowed = true;
+  const fileObserver = new FileObserver();
   const session = new WorkspaceFilesSession({
+    fileObserver,
     host: {
+      retainWorkspaceDemand: () => () => {},
       emit: (message) => {
         emitted.push(message);
       },
@@ -81,6 +85,7 @@ test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and li
     ).toBe("error");
     expect(await readFile(file)).toEqual(bytes);
   } finally {
+    fileObserver.dispose();
     session.dispose();
     await rm(root, { recursive: true, force: true });
   }

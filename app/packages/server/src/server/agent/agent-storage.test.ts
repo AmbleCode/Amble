@@ -8,6 +8,7 @@ import { Session as InspectorSession } from "node:inspector/promises";
 import type { HeapProfiler } from "node:inspector";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
+import { writeJsonFileAtomic } from "../atomic-file.js";
 import { AgentStorage, parseStoredAgentRecord, type StoredAgentRecord } from "./agent-storage.js";
 import { buildConfigOverrides, buildSessionConfig } from "../persistence-hooks.js";
 import type { ManagedAgent } from "./agent-manager.js";
@@ -17,6 +18,7 @@ import type {
   AgentSession,
   AgentSessionConfig,
 } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 type ManagedAgentOverrides = Omit<
   Partial<ManagedAgent>,
@@ -129,6 +131,7 @@ function createManagedAgent(overrides: ManagedAgentOverrides = {}): ManagedAgent
     lastUsage: overrides.lastUsage,
     sessionMetrics: overrides.sessionMetrics,
     lastError: overrides.lastError,
+    owner: overrides.owner,
   };
 }
 
@@ -489,6 +492,45 @@ describe("AgentStorage", () => {
     expect(rewritten).not.toHaveProperty("features");
   });
 
+  test("applySnapshot stores and reloads a whole tool policy", async () => {
+    const toolPolicy = {
+      preapproved: [
+        { kind: "mcp" as const, server: "hub", tool: "reply" },
+        { kind: "tool" as const, name: "Bash" },
+      ],
+      unmatched: "deny" as const,
+      denyMessage: "Nobody is here.",
+    };
+
+    await storage.applySnapshot(createManagedAgent({ id: "agent-policy", config: { toolPolicy } }));
+
+    const reloaded = await new AgentStorage(storagePath, logger).get("agent-policy");
+    expect(reloaded?.config?.toolPolicy).toEqual(toolPolicy);
+  });
+
+  test.each([
+    ["no policy", undefined, []],
+    [
+      "grants only",
+      { preapproved: [{ kind: "mcp" as const, server: "hub", tool: "reply" }] },
+      [{ kind: "mcp", server: "hub", tool: "reply" }],
+    ],
+  ])(
+    "keeps refusing a daemon-owned agent stored with %s",
+    async (_label, toolPolicy, preapproved) => {
+      await storage.applySnapshot(
+        createManagedAgent({
+          id: "agent-owned",
+          owner: { kind: "daemon", daemonId: "daemon", executionId: "execution" },
+          config: { toolPolicy },
+        }),
+      );
+
+      const reloaded = await new AgentStorage(storagePath, logger).get("agent-owned");
+      expect(reloaded?.config?.toolPolicy).toEqual({ preapproved, unmatched: "deny" });
+    },
+  );
+
   test("applySnapshot preserves original createdAt timestamp", async () => {
     const agentId = "agent-created-at";
     const firstTimestamp = new Date("2025-01-01T00:00:00.000Z");
@@ -631,6 +673,141 @@ describe("AgentStorage", () => {
     const record = await storage.get(agentId);
     expect(record?.title).toBe("Generated title");
     expect(record?.archivedAt).toBe("2025-01-03T00:00:00.000Z");
+  });
+
+  // Regression seam for queue-poisoning: a writer whose next write can be
+  // gated. `gateNextWrite()` arms ONE write: its `started` promise resolves
+  // when that write begins (never on earlier seed writes), and the write
+  // stays pending until the test calls `fail()` (rejects it) or `release()`
+  // (lets it land through the real atomic writer). Tests therefore observe
+  // and control the exact interleaving instead of racing microtasks.
+  function createControlledWriter() {
+    interface GatedWrite {
+      started: Promise<void>;
+      fail: () => void;
+      release: () => void;
+    }
+    let armed: {
+      started: PromiseWithResolvers<void>;
+      pending: PromiseWithResolvers<void>;
+    } | null = null;
+    return {
+      gateNextWrite(): GatedWrite {
+        const started = Promise.withResolvers<void>();
+        const pending = Promise.withResolvers<void>();
+        armed = { started, pending };
+        return {
+          started: started.promise,
+          fail: () => pending.reject(new Error("Simulated write failure")),
+          release: () => pending.resolve(),
+        };
+      },
+      writeRecord: async (filePath: string, record: StoredAgentRecord) => {
+        if (armed) {
+          const current = armed;
+          armed = null;
+          current.started.resolve();
+          await current.pending.promise;
+        }
+        await writeJsonFileAtomic(filePath, record);
+      },
+    };
+  }
+
+  test("a failed write does not drop the snapshot queued behind it", async () => {
+    const writer = createControlledWriter();
+    const controlled = new AgentStorage(storagePath, logger, { writeRecord: writer.writeRecord });
+    const agentId = "agent-poisoned-queue";
+    const cwd = "/tmp/b2project";
+    await controlled.applySnapshot(createManagedAgent({ id: agentId, cwd }), { title: "Seed" });
+
+    // Gate the FIRST title write: it starts, stays pending, then fails. The
+    // second snapshot queues behind it and must still land.
+    const gated = writer.gateNextWrite();
+    const first = controlled.applySnapshot(
+      createManagedAgent({
+        id: agentId,
+        cwd,
+        lifecycle: "running",
+        updatedAt: new Date("2025-01-02T00:00:00.000Z"),
+      }),
+      { title: "First" },
+    );
+    await gated.started;
+    const second = controlled.applySnapshot(
+      createManagedAgent({
+        id: agentId,
+        cwd,
+        lifecycle: "running",
+        updatedAt: new Date("2025-01-03T00:00:00.000Z"),
+      }),
+      { title: "Second" },
+    );
+
+    gated.fail();
+    await expect(first).rejects.toThrow("Simulated write failure");
+    await expect(second).resolves.toBeUndefined();
+    await controlled.flush();
+
+    await expect(controlled.get(agentId)).resolves.toMatchObject({ title: "Second" });
+    const reloaded = await new AgentStorage(storagePath, logger).get(agentId);
+    expect(reloaded?.title).toBe("Second");
+    expect(reloaded?.lastStatus).toBe("running");
+  });
+
+  test("remove completes when the pending write fails and keeps the success-path fence", async () => {
+    const writer = createControlledWriter();
+    const controlled = new AgentStorage(storagePath, logger, { writeRecord: writer.writeRecord });
+    const agentId = "agent-poisoned-remove";
+    const cwd = "/tmp/b2removeproject";
+    await controlled.applySnapshot(createManagedAgent({ id: agentId, cwd }), { title: "Seed" });
+    const recordPath = findRecordFile(storagePath, agentId);
+
+    // The doomed write STARTS (already inside the writer) before remove()
+    // fences: the fence cannot skip it, so it runs to its rejection and
+    // remove()'s caught tail must absorb it. Restoring the old uncaught
+    // wait here makes remove() reject and this test fail.
+    const gated = writer.gateNextWrite();
+    const failing = controlled.applySnapshot(
+      createManagedAgent({
+        id: agentId,
+        cwd,
+        lifecycle: "running",
+        updatedAt: new Date("2025-01-02T00:00:00.000Z"),
+      }),
+      { title: "Doomed" },
+    );
+    await gated.started;
+
+    const failingRejects = expect(failing).rejects.toThrow("Simulated write failure");
+    const removal = controlled.remove(agentId);
+    gated.fail();
+
+    await failingRejects;
+    await expect(removal).resolves.toBeUndefined();
+
+    expect(existsSync(recordPath)).toBe(false);
+    await expect(controlled.get(agentId)).resolves.toBeNull();
+
+    // remove() never clears the deleting fence, on success either: a later
+    // write for the removed id is a no-op, while a new agent id works.
+    const record: StoredAgentRecord = {
+      id: agentId,
+      provider: "codex",
+      cwd,
+      createdAt: "2025-01-01T00:00:00.000Z",
+      updatedAt: "2025-01-01T00:00:00.000Z",
+      labels: {},
+    };
+    await expect(controlled.upsert(record)).resolves.toBeUndefined();
+    await expect(controlled.get(agentId)).resolves.toBeNull();
+    expect(existsSync(recordPath)).toBe(false);
+
+    await controlled.upsert({ ...record, id: "agent-after-remove" });
+    await expect(controlled.get("agent-after-remove")).resolves.toMatchObject({
+      id: "agent-after-remove",
+    });
+    expect(() => findRecordFile(storagePath, "agent-after-remove")).not.toThrow();
   });
 
   test("list returns all agents including internal ones", async () => {
@@ -839,7 +1016,7 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
   });
 
   test("write back keeps the old spelling on disk and reads back as the current id", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "lyre-wire-"));
+    const dir = await createTempDir("lyre-wire-");
     try {
       const storage = new AgentStorage(dir, createTestLogger());
       const record = parseStoredAgentRecord({
@@ -869,7 +1046,7 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
       expect(again?.persistence?.provider).toBe("amble-routing");
       expect((await storage.listAll()).find((r) => r.id === "a-compat")?.provider).toBe("amble-ai");
     } finally {
-      await fs.rm(dir, { recursive: true, force: true });
+      await removeTempDir(dir);
     }
   });
 });

@@ -1,17 +1,15 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import {
-  CloudOff,
-  Download,
-  Lock,
-  MonitorX,
-  TimerOff,
-  TriangleAlert,
-  Unplug,
-  UserX,
-  type LucideIcon,
-} from "lucide-react-native";
+import CloudOff from "lucide-react-native/icons/cloud-off";
+import Download from "lucide-react-native/icons/download";
+import Lock from "lucide-react-native/icons/lock";
+import MonitorX from "lucide-react-native/icons/monitor-x";
+import TimerOff from "lucide-react-native/icons/timer-off";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import Unplug from "lucide-react-native/icons/unplug";
+import UserX from "lucide-react-native/icons/user-x";
+import type { LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import type { ViewerRecoveryKind, ViewerRecoveryState } from "./viewer-recovery-model";
 

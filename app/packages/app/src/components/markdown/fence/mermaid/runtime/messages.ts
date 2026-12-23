@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DiagramColorScheme, DiagramDimensions } from "../render-model";
 
 export interface MermaidRuntimeRenderMessage {
@@ -6,6 +7,7 @@ export interface MermaidRuntimeRenderMessage {
   source: string;
   colorScheme: DiagramColorScheme;
   interactive: boolean;
+  thinGanttLabels?: boolean;
 }
 
 export type MermaidRuntimeMessage =
@@ -46,6 +48,7 @@ export function parseMermaidRuntimeRenderMessage(
     source: value.source,
     colorScheme: value.colorScheme,
     interactive: value.interactive,
+    ...(value.thinGanttLabels === true ? { thinGanttLabels: true } : {}),
   };
 }
 

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { GripVertical } from "lucide-react-native";
+import GripVertical from "lucide-react-native/icons/grip-vertical";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { DraggableListDragHandleProps } from "@/components/draggable-list.types";
 import { ICON_SIZE, type Theme } from "@/styles/theme";

@@ -1,5 +1,6 @@
 // The template selector beside Edit access: pick Full access, Viewer or a saved set.
-import { ChevronDown, Trash2 } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Trash2 from "lucide-react-native/icons/trash";
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import {
   BUILT_IN_TEMPLATES,
   FULL_ACCESS_TEMPLATE_ID,
@@ -62,7 +63,7 @@ export function AccessTemplatePicker({
   if (naming) {
     return (
       <View style={styles.naming}>
-        <EditingTextInput
+        <FormTextInput
           accessibilityLabel={t("deviceList.template.namePlaceholder")}
           placeholder={t("deviceList.template.namePlaceholder")}
           maxLength={40}

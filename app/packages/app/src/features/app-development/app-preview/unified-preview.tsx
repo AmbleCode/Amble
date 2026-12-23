@@ -9,7 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { View } from "react-native";
-import { Columns2, MonitorPlay, Smartphone } from "lucide-react-native";
+import Columns2 from "lucide-react-native/icons/columns-2";
+import MonitorPlay from "lucide-react-native/icons/monitor-play";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet } from "react-native-unistyles";
 import { RetainedPanel, useRetainedPanelActive } from "@/components/retained-panel";
 import { SegmentedControl } from "@/components/ui/segmented-control";

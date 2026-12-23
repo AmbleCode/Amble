@@ -251,10 +251,7 @@ async function createHarness() {
         ...DEFAULT_AGENT_PROTECTIONS,
         ...Object.fromEntries(off.map((key) => [key, false])),
       }),
-      finishSubscriptions: () =>
-        ({
-          register: async () => ({ accept: () => {}, reject: async () => {} }),
-        }) as never,
+      agentSubscriptions: () => ({ subscribe: async () => {} }) as never,
       ensureWorkspaceForCreate: async () => "wks_created",
       logger,
     });
@@ -287,7 +284,7 @@ const onMac = (settings?: Record<string, unknown>, labels?: Record<string, strin
   provider: "claude/sonnet",
   title: "Build on the Mac",
   initialPrompt: "Build the release",
-  notifyOnFinish: false,
+  subscribe: false,
   ...(settings ? { settings } : {}),
   ...(labels ? { labels } : {}),
 });

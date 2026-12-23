@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
-import { FolderTree } from "lucide-react-native";
+import FolderTree from "lucide-react-native/icons/folder-tree";
 import { withUnistyles } from "react-native-unistyles";
 import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-button-chrome";

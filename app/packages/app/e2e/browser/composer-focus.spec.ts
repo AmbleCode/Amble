@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import {
-  pasteRichTextIntoComposer,
+  pasteClipboardIntoComposer,
   fillComposerDraft,
   copyLatestTurnIntoComposer,
   selectComposerDraftRange,
@@ -165,7 +165,7 @@ test("submitting a message leaves the composer ready for the next message", asyn
 
     await typeIntoFocusedComposer(page, "Investigate: replace this. Thanks");
     await selectComposerDraftRange(page, 13, 25);
-    await pasteRichTextIntoComposer({
+    await pasteClipboardIntoComposer({
       page,
       html: '<a href="https://example.com/issues/39150">this FR</a>',
       text: "this FR",
@@ -190,7 +190,7 @@ test("submitting a message leaves the composer ready for the next message", asyn
     await expect(page.getByRole("button", { name: "Copy turn", exact: true }).last()).toBeVisible();
     await connection.drop();
     await connection.waitForBlockedConnection();
-    await pasteRichTextIntoComposer({
+    await pasteClipboardIntoComposer({
       page,
       html: '<a href="https://example.com/offline">offline link</a>',
       text: "offline link",
@@ -200,7 +200,7 @@ test("submitting a message leaves the composer ready for the next message", asyn
       "Investigate: [this FR](https://example.com/issues/39150) next[offline link](https://example.com/offline). Thanks",
     );
     await fillComposerDraft(page, "");
-    await pasteRichTextIntoComposer({
+    await pasteClipboardIntoComposer({
       page,
       html: '<table><thead><tr><th>Resource</th><th>Status</th></tr></thead><tbody><tr><td><a href="https://example.com/issue">Issue</a></td><td>closed</td></tr></tbody></table>',
       text: "Resource\tStatus\nIssue\tclosed",
@@ -210,7 +210,7 @@ test("submitting a message leaves the composer ready for the next message", asyn
       "| Resource | Status |\n| --- | --- |\n| [Issue](https://example.com/issue) | closed |",
     );
     await fillComposerDraft(page, "");
-    await pasteRichTextIntoComposer({
+    await pasteClipboardIntoComposer({
       page,
       html: '<a href="https://example.com/">Issue</a><table></table>',
       text: "Issue",
@@ -253,7 +253,8 @@ async function readSettledFrameBorder(page: Page): Promise<string> {
   });
 }
 
-// `borderAccent` at rest, `surface4` while focused: greys in both themes, never the accent.
+// Soft translucent `border` at rest, `borderFocus` while focused: neutral in both themes, never the accent.
+// Chromium serializes 0.109 (28/255) as 0.11 in computed styles.
 const FRAME_BORDERS = {
   dark: { rest: "rgb(65, 73, 80)", focus: "rgb(74, 81, 88)" },
   light: { rest: "rgb(236, 236, 241)", focus: "rgb(212, 212, 216)" },
@@ -319,10 +320,15 @@ test.describe("touch screen wide enough for the desktop layout", () => {
     });
     try {
       await openAgentRoute(page, agent);
-      await composerLocator(page).fill("Keep this draft through resize");
+      await composerLocator(page).fill("Keep this draft through remount");
       await expectComposerFocused(page);
-      await resizeComposerViewport(page, "portrait");
-      await expectComposerDraft(page, "Keep this draft through resize");
+      // Crossing 600px keeps WorkspaceCenterColumn mounted in place; navigate away and back via
+      // keyboard shortcut so the inline composer unmounts while focused and then remounts.
+      await page.keyboard.press("ControlOrMeta+Comma");
+      await expect(page).toHaveURL(/\/settings/, { timeout: 15_000 });
+      await page.goBack();
+      await expectComposerVisible(page);
+      await expectComposerDraft(page, "Keep this draft through remount");
       await expectComposerNotFocused(page);
       await composerLocator(page).tap();
       await expectComposerFocused(page);

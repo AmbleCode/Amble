@@ -25,7 +25,6 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 // The shared native-only alias renders no modal; exercise the installed web sheet.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));

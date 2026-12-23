@@ -1,7 +1,6 @@
 // Cases adapted from Hermes Agent tests/tui_gateway/test_approval_expired_rule_save.py (MIT,
 // Copyright (c) 2025 Nous Research) at commit 0b5663e34, plus Amble-written cases.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -14,17 +13,18 @@ import {
   saveExpiredAsRule,
 } from "./expired.js";
 import { readToolRules, TOOL_RULES_FILE } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 function home(tools?: Record<string, string>): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "expired-rules-"));
+  const dir = createTempDirSync("expired-rules-");
   dirs.push(dir);
   if (tools) writeFileSync(path.join(dir, TOOL_RULES_FILE), JSON.stringify({ version: 1, tools }));
   return dir;
 }
 beforeEach(() => resetExpiredPromptsForTest());
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function request(

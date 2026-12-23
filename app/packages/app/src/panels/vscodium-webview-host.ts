@@ -1,4 +1,4 @@
-import { WEB_SURFACE_PLANE } from "@/lib/overlay-root";
+import { WEB_SURFACE_PLANE } from "@/lib/web-surface-plane";
 
 const HOST_ID = "amble-vscodium-webview-host";
 

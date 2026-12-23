@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo } from "react";
 import { Image, Text } from "react-native";
-import { Globe } from "lucide-react-native";
+import Globe from "lucide-react-native/icons/globe";
 import invariant from "tiny-invariant";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
@@ -227,7 +227,8 @@ function useBrowserPanelDescriptor(
 
 /** The Script side's own state, read once so the render paths stay flat. */
 function useStudioScriptState(browserId: string, studio: boolean) {
-  const { serverId, workspaceId, state } = usePaneContext();
+  const { workspace: workspaceRef, state } = usePaneContext();
+  const { serverId, workspaceId } = workspaceRef;
   const updateTab = usePreviewTabStateWriter();
   const runtimeClient = useHostRuntimeClient(serverId);
   const isLocalStudioHost = useIsLocalDaemon(serverId);
@@ -494,7 +495,8 @@ export function UnifiedScriptPreviewSurface(props: UnifiedScriptSurfaceProps) {
 
 /** One tab composes independent Script and Native owners in the detected or chosen layout. */
 function UnifiedStudioPreview({ browserId }: { browserId: string }) {
-  const { serverId, workspaceId, state } = usePaneContext();
+  const { workspace: workspaceRef, state } = usePaneContext();
+  const { serverId, workspaceId } = workspaceRef;
   const updateTab = usePreviewTabStateWriter();
   const workspace = useWorkspace(serverId, workspaceId);
   const detected = useDetectedPreviewLayout({ serverId, workspaceId });

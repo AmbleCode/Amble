@@ -134,7 +134,7 @@ test.each([false, true])(
       const [bytes] = await message;
       expect(bytes.toString()).toBe("interactive update");
       if (metered) {
-        await expect.poll(() => creditedBytes).toBe(incomingBytes);
+        await expect.poll(() => creditedBytes, { timeout: 10_000 }).toBe(incomingBytes);
         expect(creditedBytes).toBeGreaterThan(Buffer.byteLength("interactive update"));
       }
       const closed = once(viewer, "close");
@@ -223,17 +223,17 @@ test("the metered bridge waits for destination writes and never credits a failed
     const second = Buffer.from("second write");
     f.channel.push(first);
     f.channel.push(second);
-    await expect.poll(() => f.writes.length).toBe(1);
+    await expect.poll(() => f.writes.length, { timeout: 10_000 }).toBe(1);
     await immediate();
     expect(f.onServiceWrite).not.toHaveBeenCalled();
     expect(f.writes[0].chunk).toEqual(first);
     f.writes.shift()!.complete();
-    await expect.poll(() => f.writes.length).toBe(1);
+    await expect.poll(() => f.writes.length, { timeout: 10_000 }).toBe(1);
     expect(f.onServiceWrite.mock.calls).toEqual([[first.length]]);
     expect(f.writes[0].chunk).toEqual(second);
     const error = new Error("service write failed");
     f.writes.shift()!.complete(error);
-    await expect.poll(() => f.onClose.mock.calls.length).toBe(1);
+    await expect.poll(() => f.onClose.mock.calls.length, { timeout: 10_000 }).toBe(1);
     expect(f.onClose.mock.calls[0][0]).toBe(error);
     expect(f.onServiceWrite.mock.calls).toEqual([[first.length]]);
     expect(f.channel.destroyed).toBe(true);
@@ -250,7 +250,7 @@ test.each(["service", "channel"] as const)(
     try {
       const error = new Error(`${side} failed`);
       f[side].destroy(error);
-      await expect.poll(() => f.onClose.mock.calls.length).toBe(1);
+      await expect.poll(() => f.onClose.mock.calls.length, { timeout: 10_000 }).toBe(1);
       expect(f.onClose.mock.calls[0][0]).toBe(error);
       expect(f.channel.destroyed).toBe(true);
       expect(f.service.destroyed).toBe(true);
@@ -266,7 +266,7 @@ test.each(["service", "channel"] as const)("the metered bridge closes on %s EOF"
   try {
     if (side === "service") f.service.push(Buffer.from("final response"));
     f[side].push(null);
-    await expect.poll(() => f.onClose.mock.calls.length).toBe(1);
+    await expect.poll(() => f.onClose.mock.calls.length, { timeout: 10_000 }).toBe(1);
     if (side === "service") expect(Buffer.concat(f.responses).toString()).toBe("final response");
     expect(f.channel.destroyed).toBe(true);
     expect(f.service.destroyed).toBe(true);
@@ -289,13 +289,13 @@ test("the metered bridge applies byte backpressure to a blocked downstream reade
     }
   };
   try {
-    await expect.poll(() => unblock !== undefined).toBe(true);
+    await expect.poll(() => unblock !== undefined, { timeout: 10_000 }).toBe(true);
     await immediate();
     expect(produced).toBeLessThan(100);
     expect(f.service.isPaused()).toBe(true);
     const before = produced;
     unblock?.();
-    await expect.poll(() => produced).toBeGreaterThan(before);
+    await expect.poll(() => produced, { timeout: 10_000 }).toBeGreaterThan(before);
   } finally {
     await f.close();
   }

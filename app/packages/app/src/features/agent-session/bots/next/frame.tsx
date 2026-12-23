@@ -8,7 +8,8 @@
 // Bot is open, and opens from the "Messages" heading; a notification's link opens Needs you there.
 // On a phone Home is the Bots tab and Needs you is its own tab. Without a right pane,
 // the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
-import { ArrowLeft, Bell } from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import Bell from "lucide-react-native/icons/bell";
 import {
   useCallback,
   useEffect,

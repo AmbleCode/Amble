@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
-import { UserPlus } from "lucide-react-native";
+import UserPlus from "lucide-react-native/icons/user-plus";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";

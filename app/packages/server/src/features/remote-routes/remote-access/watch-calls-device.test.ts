@@ -1,7 +1,4 @@
-import { mkdtempSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   PairingSnapshot,
@@ -20,12 +17,12 @@ let home: string;
 let access: RemoteAccess;
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "amble-watch-device-"));
+  home = createTempDirSync("amble-watch-device-");
   access = new RemoteAccess(new PairingSnapshot(home), () => {});
 });
 afterEach(async () => {
   closeTestSnapshots();
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const request = (type: string) => ({ type, requestId: "r" }) as unknown as SessionInboundMessage;

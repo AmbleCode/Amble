@@ -1,10 +1,10 @@
 // Amble-written tests for the approval card facts. The sandbox settings and the card settings are
 // real files in a temporary Amble home.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import { approvalFactsOf } from "@getpaseo/protocol/approval-facts";
 import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-types.js";
 import {
@@ -17,7 +17,7 @@ import {
 
 const dirs: string[] = [];
 function home(files: Record<string, unknown> = {}): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "card-facts-"));
+  const dir = createTempDirSync("card-facts-");
   dirs.push(dir);
   for (const [name, value] of Object.entries(files)) {
     writeFileSync(path.join(dir, name), typeof value === "string" ? value : JSON.stringify(value));
@@ -25,7 +25,7 @@ function home(files: Record<string, unknown> = {}): string {
   return dir;
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function request(overrides: Partial<AgentPermissionRequest> = {}): AgentPermissionRequest {

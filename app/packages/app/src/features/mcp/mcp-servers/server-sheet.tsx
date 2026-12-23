@@ -5,7 +5,10 @@ import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { withUnistyles } from "react-native-unistyles";
-import { Check, Eye, EyeOff, Terminal } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import Terminal from "lucide-react-native/icons/terminal";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
 

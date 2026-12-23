@@ -12,17 +12,15 @@ import {
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import {
-  ArrowLeft,
-  Check,
-  ChevronRight,
-  ClipboardCheck,
-  Image,
-  Send,
-  ShieldCheck,
-  Tag,
-  Upload,
-} from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import Check from "lucide-react-native/icons/check";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
+import Image from "lucide-react-native/icons/image";
+import Send from "lucide-react-native/icons/send";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
+import Tag from "lucide-react-native/icons/tag";
+import Upload from "lucide-react-native/icons/upload";
 import type {
   PublishOwnerScripts,
   DesktopBuildTarget,
@@ -47,7 +45,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -1884,7 +1882,7 @@ const OptionField = memo(function OptionField({
     <View style={styles.optionField}>
       <Text style={styles.optionLabel}>{tk(`parameters.${name}.label`)}</Text>
       {spec.hasHint ? <Text style={styles.optionHint}>{tk(`parameters.${name}.hint`)}</Text> : null}
-      <EditingTextInput
+      <FormTextInput
         initialValue={textValue}
         onChangeText={handleText}
         multiline={spec.kind === "text"}
@@ -2397,7 +2395,7 @@ function SigningCredentialsCard({
       <View style={styles.card}>
         <Text style={styles.cardHint}>{tk("signing.stored")}</Text>
         <Text style={styles.paramLabel}>{tk("signing.repoJson")}</Text>
-        <EditingTextInput
+        <FormTextInput
           key={`repo-${repoRevision}`}
           initialValue={repo}
           editable={!saving}
@@ -2423,7 +2421,7 @@ function SigningCredentialsCard({
           </Button>
         ) : null}
         <Text style={styles.paramLabel}>{tk("signing.matchPassword")}</Text>
-        <EditingTextInput
+        <FormTextInput
           key={`password-${passwordRevision}`}
           initialValue={password}
           editable={!saving}

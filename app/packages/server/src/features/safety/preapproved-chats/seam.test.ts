@@ -1,18 +1,16 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import { refuseWhilePreapprovedOnly } from "./seam.js";
 import { createPreapprovedChats } from "./state.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 function chats() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "preapproved-seam-"));
+  const dir = createTempDirSync("preapproved-seam-", { cleanup: "manual" });
   dirs.push(dir);
   const state = createPreapprovedChats({ home: dir });
   state.enable("a");

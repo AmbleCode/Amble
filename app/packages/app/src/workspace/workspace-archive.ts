@@ -16,6 +16,7 @@ import {
   resolveWorkspaceMapKeyByIdentity,
 } from "@/utils/workspace-identity";
 import { i18n } from "@/i18n/i18next";
+import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
 
 export interface WorkspaceArchiveTarget {
   serverId: string;
@@ -134,6 +135,11 @@ export async function runWorkspaceArchiveAttempt(input: {
   }
 }
 
+export interface WorkspaceDirectoryLeftBehind {
+  path: string;
+  reason: string;
+}
+
 export interface WorkspaceArchiveClient {
   archiveWorkspace: (
     workspaceId: string,
@@ -146,6 +152,8 @@ export interface WorkspaceArchiveClient {
   ) => Promise<{
     error: string | null;
     canceled?: boolean;
+    warnings?: WorkspaceArchiveWarning[];
+    directoryLeftBehind?: WorkspaceDirectoryLeftBehind;
     archiveRefusal?: WorkspaceArchiveRefusal;
   }>;
 }
@@ -161,12 +169,32 @@ export class WorkspaceArchiveRefusalError extends Error {
   }
 }
 
+/**
+ * The host refused a non-forced archive because archiving now would lose something, for example
+ * when a file changed after the app's inspect. Nothing was changed. Archive again with `force` once
+ * the user confirms the warnings.
+ */
+export class WorkspaceArchiveBlockedError extends Error {
+  constructor(
+    readonly warnings: WorkspaceArchiveWarning[],
+    message: string,
+  ) {
+    super(message);
+    this.name = "WorkspaceArchiveBlockedError";
+  }
+}
+
 interface WorkspaceArchiveUndoClient {
   undoWorkspaceArchive: (workspaceId: string) => Promise<void>;
 }
 
-/** `canceled`: an undo stopped the archive on the host before it finished. */
-export type WorkspaceArchiveOutcome = "archived" | "canceled";
+/**
+ * `archived` carries the directory the host could not remove after archiving, if any.
+ * `canceled`: an undo stopped the archive on the host before it finished.
+ */
+export type WorkspaceArchiveOutcome =
+  | { status: "archived"; directoryLeftBehind: WorkspaceDirectoryLeftBehind | null }
+  | { status: "canceled" };
 
 export interface OptimisticWorkspaceArchive {
   /** The row as it was before the archive hid it, for undo to put back. */
@@ -285,9 +313,17 @@ async function archiveWorkspaceOrThrow(input: {
       uncommittedChangesFingerprint: input.confirmFingerprint,
     };
   }
-  const payload = await input.client.archiveWorkspace(input.workspaceId, undefined, options);
+  const payload = options
+    ? await input.client.archiveWorkspace(input.workspaceId, undefined, options)
+    : await input.client.archiveWorkspace(input.workspaceId);
   if (payload.canceled) {
-    return "canceled";
+    return { status: "canceled" };
+  }
+  if (payload.warnings && payload.warnings.length > 0) {
+    throw new WorkspaceArchiveBlockedError(
+      payload.warnings,
+      payload.error ?? payload.warnings[0]!.message,
+    );
   }
   if (payload.archiveRefusal) {
     throw new WorkspaceArchiveRefusalError(payload.archiveRefusal);
@@ -295,7 +331,7 @@ async function archiveWorkspaceOrThrow(input: {
   if (payload.error) {
     throw new Error(payload.error);
   }
-  return "archived";
+  return { status: "archived", directoryLeftBehind: payload.directoryLeftBehind ?? null };
 }
 
 /**
@@ -317,7 +353,7 @@ export function beginOptimisticWorkspaceArchive(input: {
         confirmFingerprint: input.confirmFingerprint,
         force: input.force,
       });
-      if (outcome === "canceled") {
+      if (outcome.status === "canceled") {
         restoreOptimisticallyHiddenWorkspace({ serverId: input.workspace.serverId, snapshot });
       } else {
         invalidateAgentHistory(input.workspace.serverId);
@@ -344,7 +380,7 @@ export async function archiveWorkspaceAfterSuccess(input: {
     workspaceId: input.workspace.workspaceId,
     confirmFingerprint: input.confirmFingerprint,
   });
-  if (outcome === "canceled") return outcome;
+  if (outcome.status === "canceled") return outcome;
   try {
     input.beforeRemove?.();
   } finally {

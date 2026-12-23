@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { findWorktreeRemovalBlocker } from "./removal-blockers.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 let root: string;
 let repo: string;
@@ -24,7 +24,7 @@ function commit(name: string): void {
 
 describe("findWorktreeRemovalBlocker with real Git", () => {
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "amble-blockers-"));
+    root = createTempDirSync("amble-blockers-");
     const remote = join(root, "remote.git");
     repo = join(root, "repo");
     git(root, "init", "--bare", remote);
@@ -33,7 +33,7 @@ describe("findWorktreeRemovalBlocker with real Git", () => {
     git(repo, "push", "origin", "HEAD");
   });
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
 
   it("passes a clean worktree whose commits are all on a remote", async () => {

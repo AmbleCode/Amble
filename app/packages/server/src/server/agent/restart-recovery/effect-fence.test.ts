@@ -1,10 +1,10 @@
 // Cases follow hermes-agent tests/agent/subagents/test_resume_effect_fence.py and
 // test_effect_occurrences.py (MIT), Copyright (c) 2025 Nous Research, run against Amble's timeline
 // rows and permission hook. hermes-conduit: effect fence.
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 import type { AgentTimelineItem } from "../agent-sdk-types.js";
 import { pendingCalls } from "./effect-occurrences.js";
 import {
@@ -38,10 +38,10 @@ const shell = (command: string) => ({ type: "shell", command });
 
 let directory: string;
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "fence-"));
+  directory = await createTempDir("fence-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 describe("pairing results to call occurrences (hermes-conduit)", () => {

@@ -3,22 +3,20 @@ import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import {
-  AlertTriangle,
-  Ban,
-  Bot,
-  CircleAlert,
-  FileText,
-  Globe,
-  Lock,
-  MessageSquare,
-  Monitor,
-  MousePointer2,
-  Terminal,
-  WifiOff,
-  X,
-  type LucideIcon,
-} from "lucide-react-native";
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
+import Ban from "lucide-react-native/icons/ban";
+import Bot from "lucide-react-native/icons/bot";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import FileText from "lucide-react-native/icons/file-text";
+import Globe from "lucide-react-native/icons/globe";
+import Lock from "lucide-react-native/icons/lock";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import Monitor from "lucide-react-native/icons/monitor";
+import MousePointer2 from "lucide-react-native/icons/mouse-pointer-2";
+import Terminal from "lucide-react-native/icons/terminal";
+import WifiOff from "lucide-react-native/icons/wifi-off";
+import X from "lucide-react-native/icons/x";
+import type { LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ScrollView } from "@/components/ui/scroll-view";

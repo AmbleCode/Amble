@@ -65,8 +65,7 @@ export function BotSettingsSwipeSurface({
   onClose: () => void;
 }) {
   const runtime = useMobilePanelsRuntimeOptional();
-  const { width: fallbackWindowWidth } = useWindowDimensions();
-  const windowWidth = runtime?.windowWidth ?? fallbackWindowWidth;
+  const { width: windowWidth } = useWindowDimensions();
   const chromeGestureHosts = runtime?.chromeGestureHosts;
   const openGesturesBlocked = runtime?.openGesturesBlocked;
   const motionState = runtime?.motionState;
@@ -170,7 +169,12 @@ export function BotSettingsSwipeSurface({
         if (
           (motionState &&
             position &&
-            !canBeginMobilePanelGesture(motionState.value, "agent", position.value)) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "agent",
+              destination: "file-explorer",
+              position: position.value,
+            })) ||
           (open && horizontalScroll?.activeGestureStartedScrolled.value) ||
           panIntent === "fail"
         ) {
@@ -186,7 +190,9 @@ export function BotSettingsSwipeSurface({
           startedRevision.value = -1;
           return;
         }
-        startedRevision.value = beginGesture ? beginGesture({ origin: "agent" }) : 0;
+        startedRevision.value = beginGesture
+          ? beginGesture({ origin: "agent", destination: "file-explorer" })
+          : 0;
         cancelAnimation(progress);
         scheduleOnRN(reveal);
       })

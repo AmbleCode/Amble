@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { sharedChatStyles as styles } from "./styles";

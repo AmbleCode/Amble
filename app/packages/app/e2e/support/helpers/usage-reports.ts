@@ -6,6 +6,7 @@ import type { UsageReportEntry, ProviderUsage } from "@getpaseo/protocol/message
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { AmbleRoutingConnectionUsage } from "@getpaseo/protocol/amble-routing";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
+import { parseWsJsonFrame } from "./ws-frames";
 
 export interface UsageListRequest {
   forceRefresh: boolean;
@@ -25,6 +26,8 @@ export interface UsageReportsFixture {
   pushReportUpdate(report: UsageReportEntry): void;
   /** Runs `action`, then waits until the app has received the agent's next usage scope. */
   untilUsageScopeChanges(agentId: string, action: () => Promise<unknown>): Promise<void>;
+  /** Waits until all forwarded daemon RPCs and pings on the intercepted socket have settled. */
+  waitForSettledTransport(): Promise<void>;
 }
 
 interface UsageReportsFixtureOptions {
@@ -84,12 +87,7 @@ export type UsageListResponse =
 type WebSocketMessage = string | Buffer;
 
 function parseJson(message: WebSocketMessage): unknown {
-  const raw = typeof message === "string" ? message : message.toString("utf8");
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  return parseWsJsonFrame(message);
 }
 
 function getSessionMessage(message: WebSocketMessage): Record<string, unknown> | null {
@@ -327,6 +325,20 @@ function handleScriptedRequest(
   );
 }
 
+/** Records an agent-scoped list and returns the report it is scripted to see. */
+function recordAgentScope(
+  request: Record<string, unknown>,
+  options: Parameters<typeof handleAgentReportRequest>[2],
+  agentRequests: Parameters<typeof handleAgentReportRequest>[3],
+  agentCounter: Parameters<typeof handleAgentReportRequest>[4],
+): string | null | undefined {
+  if (typeof request.agentId !== "string") return undefined;
+  agentRequests.push({ agentId: request.agentId });
+  agentCounter.increment();
+  if (options.agentReportIds === undefined) return undefined;
+  return pick(options.agentReportIds, agentRequests.length - 1);
+}
+
 function handleAgentReportRequest(
   request: Record<string, unknown> | null,
   requestId: unknown,
@@ -389,6 +401,14 @@ export async function installUsageReportsFixture(
   const agentCounter = createCounter();
   const usageReportSubscriptions = new Map<string, { send: (payload: string) => void }>();
   const usageReportSubCounter = createCounter();
+  const inFlightRequests = new Set<string>();
+  let inFlightPings = 0;
+  const settledWaiters = new Set<() => void>();
+  const notifyIfSettled = () => {
+    if (inFlightRequests.size > 0 || inFlightPings > 0) return;
+    for (const resolve of settledWaiters) resolve();
+    settledWaiters.clear();
+  };
   const usageScopes = new Map<string, string>();
   const usageScopeChanges = new Map<string, ReturnType<typeof createCounter>>();
   const usageScopeCounts = new Map<string, number>();
@@ -413,13 +433,33 @@ export async function installUsageReportsFixture(
     const server = ws.connectToServer();
     const pendingUsageSubRequestIds = new Set<string>();
     const socketSubIds = new Set<string>();
+    const socketRequestIds = new Set<string>();
+    let socketPings = 0;
 
     ws.onClose(() => {
       for (const id of socketSubIds) usageReportSubscriptions.delete(id);
       socketSubIds.clear();
+      for (const id of socketRequestIds) inFlightRequests.delete(id);
+      socketRequestIds.clear();
+      inFlightPings = Math.max(0, inFlightPings - socketPings);
+      socketPings = 0;
+      notifyIfSettled();
     });
 
+    // Counts what the host still owes an answer to, then passes the message on.
+    const forwardToHost = (message: WebSocketMessage, ping: boolean, requestId: unknown) => {
+      if (ping) {
+        socketPings += 1;
+        inFlightPings += 1;
+      } else if (typeof requestId === "string") {
+        socketRequestIds.add(requestId);
+        inFlightRequests.add(requestId);
+      }
+      server.send(message);
+    };
+
     ws.onMessage((message) => {
+      const envelope = parseJson(message) as { type?: unknown } | null;
       const request = getSessionMessage(message);
       const requestId = request?.requestId;
       trackUsageReportSubscriptionMessage(
@@ -462,13 +502,7 @@ export async function installUsageReportsFixture(
           listCounter.increment();
           return;
         }
-        let scopedId: string | null | undefined;
-        if (typeof request.agentId === "string") {
-          agentRequests.push({ agentId: request.agentId });
-          agentCounter.increment();
-          if (options.agentReportIds !== undefined)
-            scopedId = pick(options.agentReportIds, agentRequests.length - 1);
-        }
+        const scopedId = recordAgentScope(request, options, agentRequests, agentCounter);
         const selected = (entry: UsageReportEntry) =>
           scopedId === undefined || entry.id === scopedId;
         const toWire = (reports: UsageReportEntry[]) =>
@@ -550,7 +584,7 @@ export async function installUsageReportsFixture(
         )
       )
         return;
-      server.send(message);
+      forwardToHost(message, envelope?.type === "ping", requestId);
     });
 
     server.onMessage((message) => {
@@ -559,7 +593,22 @@ export async function installUsageReportsFixture(
         getSessionMessage(message)?.type === "providers_snapshot_update"
       )
         return;
+      const envelope = parseJson(message) as { type?: unknown } | null;
       const sessionMessage = getSessionMessage(message);
+      const responsePayload = sessionMessage?.payload as { requestId?: unknown } | undefined;
+      const settleOutbound = () => {
+        if (envelope?.type === "pong" && socketPings > 0) {
+          socketPings -= 1;
+          inFlightPings = Math.max(0, inFlightPings - 1);
+          notifyIfSettled();
+        } else if (
+          typeof responsePayload?.requestId === "string" &&
+          socketRequestIds.delete(responsePayload.requestId)
+        ) {
+          inFlightRequests.delete(responsePayload.requestId);
+          notifyIfSettled();
+        }
+      };
       const subPayload =
         sessionMessage?.type === "session.events.set_subscription.response"
           ? (sessionMessage.payload as
@@ -576,6 +625,7 @@ export async function installUsageReportsFixture(
         });
         socketSubIds.add(subPayload.subscriptionId);
         ws.send(message);
+        settleOutbound();
         usageReportSubCounter.increment();
         return;
       }
@@ -598,10 +648,12 @@ export async function installUsageReportsFixture(
         usageScopeCounts.set(scope.agentId, (usageScopeCounts.get(scope.agentId) ?? 0) + 1);
         // The app must hold the new scope before a test acts on it.
         ws.send(serverInfo ?? message);
+        settleOutbound();
         usageScopeCounter(scope.agentId).increment();
         return;
       }
       ws.send(serverInfo ?? message);
+      settleOutbound();
     });
   });
 
@@ -633,5 +685,11 @@ export async function installUsageReportsFixture(
       await action();
       await usageScopeCounter(agentId).waitFor(next);
     },
+    waitForSettledTransport: () =>
+      inFlightRequests.size === 0 && inFlightPings === 0
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            settledWaiters.add(resolve);
+          }),
   };
 }

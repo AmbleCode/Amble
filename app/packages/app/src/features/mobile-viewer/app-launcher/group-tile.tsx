@@ -66,9 +66,13 @@ export function LauncherGroupTile({
                     member ? (
                       <ProjectIconView
                         key={id}
-                        iconDataUri={iconDataUriByKey.get(member.projectViewKey) ?? null}
-                        initial={initialFor(member.projectName)}
-                        projectViewKey={member.projectViewKey}
+                        iconDataUri={
+                          (member.projectViewKey
+                            ? iconDataUriByKey.get(member.projectViewKey)
+                            : null) ?? null
+                        }
+                        initial={initialFor(member.projectName ?? member.name)}
+                        projectViewKey={member.projectViewKey ?? member.workspaceKey}
                         size={MINI_ICON_SIZE}
                         textStyle={styles.miniInitial}
                       />

@@ -13,7 +13,8 @@ export const CodeIntelligenceInput = z.strictObject({
 /** Supplied by the host; agent input can never select a root or principal. */
 export interface CodeIntelligenceAccess {
   root: string;
-  projectId: string;
+  /** Null for a projectless workspace. */
+  projectId: string | null;
   authorize(): Promise<boolean>;
   authorizePath?(relativePath: string): Promise<boolean>;
 }

@@ -1,4 +1,4 @@
-import { Code2 } from "lucide-react-native";
+import Code2 from "lucide-react-native/icons/code-xml";
 import { withUnistyles } from "react-native-unistyles";
 import type { PanelPresentation } from "@/panels/panel-registry";
 

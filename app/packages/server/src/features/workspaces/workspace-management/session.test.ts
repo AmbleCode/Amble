@@ -15,6 +15,8 @@ import {
 } from "../workspace-environments/index.js";
 import { createWorkspaceManagementSession, type WorkspaceManagementAuthority } from "./session.js";
 import { recipeProcessEnvironment, type WorkspaceManagementHost } from "./host.js";
+import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
+import { waitForProcessExit } from "../../../test-utils/process-probe.js";
 
 const homes: string[] = [];
 const disposers: Array<() => Promise<void>> = [];
@@ -321,6 +323,7 @@ test.each(["workspace removal", "project archive"] as const)(
     const f = await environmentFixture();
     const pid = await f.start(f.one, firstScope);
     expect(() => process.kill(pid, 0)).not.toThrow();
+    const recipeProcess = await captureProcessIdentity(pid);
     if (change === "workspace removal") f.removeWorkspace(firstScope);
     else f.archiveProject(firstScope.projectId);
     await vi.waitFor(
@@ -329,10 +332,10 @@ test.each(["workspace removal", "project archive"] as const)(
           state: "unknown",
           diagnostic: "ENVIRONMENT_UNKNOWN",
         });
-        expect(() => process.kill(pid, 0)).toThrow();
       },
       { timeout: 14000 },
     );
+    await waitForProcessExit(recipeProcess, { timeoutMs: 14000 });
     expect(f.run).toHaveBeenCalledTimes(1);
     expect(f.run.mock.calls[0][0].signal.aborted).toBe(true);
   },
@@ -361,14 +364,15 @@ test("removing one scope leaves another workspace and another Session's recipe r
   const removedPid = await f.start(f.one, firstScope);
   const siblingPid = await f.start(f.one, siblingScope);
   const otherPid = await f.start(f.two, otherScope);
+  const removedProcess = await captureProcessIdentity(removedPid);
   f.removeWorkspace(firstScope);
   await vi.waitFor(
     async () => {
       expect((await f.store.read(firstScope))?.runtime.state).toBe("unknown");
-      expect(() => process.kill(removedPid, 0)).toThrow();
     },
     { timeout: 14000 },
   );
+  await waitForProcessExit(removedProcess, { timeoutMs: 14000 });
   expect(() => process.kill(siblingPid, 0)).not.toThrow();
   expect(() => process.kill(otherPid, 0)).not.toThrow();
   for (const [input] of f.run.mock.calls.filter(

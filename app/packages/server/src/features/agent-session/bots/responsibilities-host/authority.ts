@@ -48,6 +48,10 @@ export interface ResponsibilityAuthorityPorts {
 const denied = () => {
   throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
 };
+// Responsibilities are granted on a project, so a projectless workspace has none.
+function grantedProject(projectId: string | null): string {
+  return projectId ?? denied();
+}
 function rethrowAuthorizationError(error: unknown): never {
   // These are the existing remote-access/restart admission denial contracts.
   // Unknown dependency failures must not enable the restricted-controls fallback.
@@ -187,9 +191,8 @@ export function createResponsibilityAuthority(ports: ResponsibilityAuthorityPort
     authorization(() => workspace.assertCurrent());
     if (workspace.record.workspaceId !== record.workspaceId || workspace.record.archivedAt)
       denied();
-    const project = await asynchronousAuthorization(() =>
-      projects.capturePlacement!(workspace.record.projectId),
-    );
+    const projectId = grantedProject(workspace.record.projectId);
+    const project = await asynchronousAuthorization(() => projects.capturePlacement!(projectId));
     const checkPlacement = () => {
       authorization(() => workspace.assertCurrent());
       authorization(() => project.assertCurrent());

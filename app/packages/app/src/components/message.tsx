@@ -1,22 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { AppearanceText } from "@/appearance/text";
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { SentAttachmentReader } from "@/features/conversations/attachment-reader/sent-attachment-reader";
-import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
-import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
-import { renderSentFileAttachment } from "@/features/agent-session/agent-artifacts";
+import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { AssistantForkMenu, type AssistantForkTarget } from "@/components/assistant-fork-menu";
 import { TurnMetricsButton } from "@/components/turn-metrics";
-import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
-import {
-  AttachmentFrame,
-  AttachmentImageThumbnail,
-  AttachmentThumbnail,
-} from "@/components/attachment-pill";
-import { AppearanceText } from "@/appearance/text";
+import { CompactMessageAttachments } from "@/components/message-attachments";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import {
   isRewindableMessage,
@@ -51,17 +43,8 @@ import { getDefaultMarkdownClipboardEnvironment } from "@/utils/rich-clipboard-d
 import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useReplySpeechOptional } from "@/features/voice/reply-speech";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
-import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
 import { parseQuotedMessage } from "@/composer/quote";
 import { QuotedParts } from "@/composer/quote-parts";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import { copyImageToClipboard } from "@/attachments/copy-image";
-import { useOptionalToast } from "@/contexts/toast-api-context";
 import { resolveToolCallIcon } from "@/utils/tool-call-icon";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useTargetAgentTitle } from "@/tool-calls/use-target-agent-title";
@@ -77,27 +60,25 @@ import type {
 } from "@getpaseo/protocol/agent-types";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import {
-  ArrowRightLeft,
-  Check,
-  CheckSquare,
-  ChevronDown,
-  ChevronRight,
-  CircleDot,
-  Copy,
-  CornerUpLeft,
-  FileSymlink,
-  Info,
-  MessageSquarePlus,
-  MicVocal,
-  Plus,
-  Square,
-  Volume2,
-  Scissors,
-  TriangleAlertIcon,
-  XCircle,
-  TextQuote,
-} from "lucide-react-native";
+import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
+import Check from "lucide-react-native/icons/check";
+import CheckSquare from "lucide-react-native/icons/square-check-big";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleDot from "lucide-react-native/icons/circle-dot";
+import Copy from "lucide-react-native/icons/copy";
+import CornerUpLeft from "lucide-react-native/icons/corner-up-left";
+import FileSymlink from "lucide-react-native/icons/file-symlink";
+import Info from "lucide-react-native/icons/info";
+import MessageSquarePlus from "lucide-react-native/icons/message-square-plus";
+import MicVocal from "lucide-react-native/icons/mic-vocal";
+import Plus from "lucide-react-native/icons/plus";
+import Square from "lucide-react-native/icons/square";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import Scissors from "lucide-react-native/icons/scissors";
+import TriangleAlertIcon from "lucide-react-native/icons/triangle-alert";
+import XCircle from "lucide-react-native/icons/circle-x";
+import TextQuote from "lucide-react-native/icons/text-quote";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import * as React from "react";
 import {
@@ -113,8 +94,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { presentNotificationMessage } from "./schedule-receipt-message";
 import {
-  AccessibilityInfo,
-  Alert,
   Pressable,
   StyleProp,
   Text,
@@ -203,8 +182,6 @@ const mutedForegroundColorMapping = (theme: Theme) => ({
 const destructiveColorMapping = (theme: Theme) => ({ color: theme.colors.destructive });
 const infoColorMapping = (theme: Theme) => ({ color: theme.colors.palette.blue[300] });
 const warningColorMapping = (theme: Theme) => ({ color: theme.colors.palette.amber[500] });
-const ThemedCopy = withUnistyles(Copy);
-const copyImageLeading = <ThemedCopy size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />;
 const SCROLL_EDGE_EPSILON = 0.5;
 
 // Font size for stream metadata (timestamps, durations, live elapsed timer).
@@ -365,6 +342,14 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
     minWidth: 0,
     flexShrink: 1,
   },
+  // Measures the room a bubble's attachment line may take, which the bubble itself cannot say
+  // because it hugs the line.
+  attachmentLineRuler: {
+    position: "absolute",
+    left: theme.spacing[4],
+    right: theme.spacing[4],
+    height: 0,
+  },
   text: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.content,
@@ -375,15 +360,8 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
         }
       : {}),
   },
-  imagePreviewContainer: {
-    flexDirection: "row",
-    gap: theme.spacing[2],
-    flexWrap: "wrap",
-  },
   attachmentPreviewContainer: {
     flexDirection: "row",
-    gap: theme.spacing[2],
-    flexWrap: "wrap",
   },
   imagePreviewSpacing: {
     marginBottom: theme.spacing[2],
@@ -415,181 +393,45 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
   },
 }));
 
-interface CopyableImageProps {
-  image: UserMessageImageAttachment;
-  onPress: () => void;
-  accessibilityLabel: string;
-}
-
-interface UserMessageImagePillProps {
-  image: UserMessageImageAttachment;
-  onOpen: (source: ImageLightboxSource) => void;
-  accessibilityLabel: string;
-}
-
-function UserMessageImagePill({ image, onOpen, accessibilityLabel }: UserMessageImagePillProps) {
-  const handlePress = useCallback(() => {
-    onOpen({ type: "attachment", metadata: image });
-  }, [onOpen, image]);
-  const frame = (
-    <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
-      <AttachmentThumbnail metadata={image} />
-    </AttachmentFrame>
-  );
-  // Browsers already offer Copy image on right-click.
-  if (!isNative) return frame;
-  return (
-    <CopyableImage image={image} onPress={handlePress} accessibilityLabel={accessibilityLabel} />
-  );
-}
-
-/** A sent picture on a phone: tap opens it, long-press offers Copy. */
-function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProps) {
-  const { t } = useTranslation();
-  const preview = useAttachmentPreviewUrl(image);
-  const url = preview.status === "ready" ? preview.url : null;
-  const toast = useOptionalToast();
-  const handleCopy = useCallback(async () => {
-    if (!url) return;
-    try {
-      if (await copyImageToClipboard(url)) {
-        const label = t("phone.imageCopied");
-        if (toast) toast.copied(label);
-        else AccessibilityInfo.announceForAccessibility(label);
-      }
-    } catch {
-      const label = t("phone.copyImageFailed");
-      if (toast) toast.error(label);
-      else Alert.alert(label);
-    }
-  }, [t, toast, url]);
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger
-        enabled={Boolean(url)}
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-      >
-        <AttachmentFrame>
-          <AttachmentThumbnail metadata={image} />
-        </AttachmentFrame>
-      </ContextMenuTrigger>
-      <ContextMenuContent align="end" width={200}>
-        {url ? (
-          <ContextMenuItem
-            onSelect={handleCopy}
-            leading={copyImageLeading}
-            testID="message-image-copy"
-          >
-            {t("phone.copyImage")}
-          </ContextMenuItem>
-        ) : null}
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
-
-function UserMessageInlineImagePill({
-  image,
-  onOpen,
-  accessibilityLabel,
-}: {
-  image: UserMessageInlineImageAttachment;
-  onOpen: (source: ImageLightboxSource) => void;
-  accessibilityLabel: string;
-}) {
-  const uri = useMemo(
-    () => `data:${image.mimeType};base64,${image.data}`,
-    [image.mimeType, image.data],
-  );
-  const handlePress = useCallback(() => {
-    onOpen({ type: "uri", uri });
-  }, [onOpen, uri]);
-  return (
-    <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
-      <AttachmentImageThumbnail uri={uri} />
-    </AttachmentFrame>
-  );
-}
-
+const MESSAGE_TEXT_DATASET = { messageText: "true" };
 const NO_INLINE_IMAGES: UserMessageInlineImageAttachment[] = [];
 
-/** Previews of the files this device attached, or else of the host's copy of them. */
-function UserMessageImages({
-  images,
-  inlineImages,
-  style,
-  onOpen,
-}: {
+interface UserMessageAttachmentsProps extends Pick<
+  UserMessageProps,
+  "serverId" | "chatHistoryMessageKey" | "onOpenChatHistory" | "onOpenWorkspaceFile" | "client"
+> {
   images: UserMessageImageAttachment[];
   inlineImages: UserMessageInlineImageAttachment[];
-  style: StyleProp<ViewStyle>;
-  onOpen: (source: ImageLightboxSource) => void;
-}) {
-  const { t } = useTranslation();
-  if (images.length === 0 && inlineImages.length === 0) return null;
-  const label = t("composer.attachments.openImage");
+  attachments: AgentAttachment[];
+  hasText: boolean;
+  /** The room the line has inside the bubble; null until the message has been laid out. */
+  availableWidth: number | null;
+}
+
+/** What a user message carries: one line of chips, or a summary when they would not fit. */
+function UserMessageAttachments({ hasText, ...props }: UserMessageAttachmentsProps) {
+  const style = useAttachmentPreviewStyle(hasText);
+  if (
+    props.images.length === 0 &&
+    props.inlineImages.length === 0 &&
+    props.attachments.length === 0
+  ) {
+    return null;
+  }
   return (
     <View style={style}>
-      {images.map((image) => (
-        <UserMessageImagePill
-          key={image.id}
-          image={image}
-          onOpen={onOpen}
-          accessibilityLabel={label}
-        />
-      ))}
-      {inlineImages.map((image) => (
-        <UserMessageInlineImagePill
-          key={image.id}
-          image={image}
-          onOpen={onOpen}
-          accessibilityLabel={label}
-        />
-      ))}
+      <CompactMessageAttachments {...props} />
     </View>
   );
 }
 
-const MESSAGE_TEXT_DATASET = { messageText: "true" };
-
-function UserMessageAttachments({
-  attachments,
-  style,
-  serverId,
-  chatHistoryMessageKey,
-  onOpenChatHistory,
-  onOpenWorkspaceFile,
-}: Pick<
-  UserMessageProps,
-  "serverId" | "chatHistoryMessageKey" | "onOpenChatHistory" | "onOpenWorkspaceFile"
-> & {
-  attachments: NonNullable<UserMessageProps["attachments"]>;
-  style: StyleProp<ViewStyle>;
-}) {
-  if (attachments.length === 0) return null;
-  return (
-    <View style={style}>
-      {attachments.map((attachment, index) => {
-        const chatHistoryPill = renderSentChatHistoryPill({
-          attachment,
-          index,
-          messageKey: chatHistoryMessageKey,
-          onOpen: onOpenChatHistory,
-        });
-        if (chatHistoryPill) return chatHistoryPill;
-        const filePill = { attachment, serverId, onOpenWorkspaceFile };
-        const sentFile = renderSentFileAttachment(filePill);
-        if (sentFile) return sentFile;
-        return (
-          <SentAttachmentReader
-            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
-            attachment={attachment}
-          />
-        );
-      })}
-    </View>
+function useAttachmentPreviewStyle(hasText: boolean) {
+  return useMemo(
+    () => [
+      userMessageStylesheet.attachmentPreviewContainer,
+      hasText ? userMessageStylesheet.imagePreviewSpacing : undefined,
+    ],
+    [hasText],
   );
 }
 
@@ -599,7 +441,7 @@ function UserMessageTrailingRow({
   formattedTimestamp,
   capabilities,
   messageId,
-  message,
+  hasText,
   serverId,
   agentId,
   rewoundText,
@@ -617,7 +459,7 @@ function UserMessageTrailingRow({
   formattedTimestamp: string;
   capabilities?: AgentCapabilityFlags;
   messageId?: string;
-  message: string;
+  hasText: boolean;
   serverId?: string;
   agentId?: string;
   rewoundText: string;
@@ -643,7 +485,7 @@ function UserMessageTrailingRow({
       <Text style={userMessageStylesheet.timestampText} testID="user-message-timestamp">
         {formattedTimestamp}
       </Text>
-      {capabilities && isRewindableMessage(messageId, message) ? (
+      {capabilities && isRewindableMessage(messageId, true) ? (
         <RewindMenu
           capabilities={capabilities}
           workflowIdentity={
@@ -657,29 +499,73 @@ function UserMessageTrailingRow({
           onAlternative={onRewindAlternative}
         />
       ) : null}
-      <QuoteButton getContent={getQuoteContent} containerStyle={userMessageStylesheet.copyButton} />
-      {onAskInSideChat ? (
-        <SideChatButton
-          onPress={onAskInSideChat}
-          containerStyle={userMessageStylesheet.copyButton}
-          testID="user-message-side-chat"
-        />
+      {hasText ? (
+        <>
+          <QuoteButton
+            getContent={getQuoteContent}
+            containerStyle={userMessageStylesheet.copyButton}
+          />
+          {onAskInSideChat ? (
+            <SideChatButton
+              onPress={onAskInSideChat}
+              containerStyle={userMessageStylesheet.copyButton}
+              testID="user-message-side-chat"
+            />
+          ) : null}
+          {onSendToMainChat ? (
+            <SendToMainChatButton
+              getContent={getQuoteContent}
+              onSend={onSendToMainChat}
+              containerStyle={userMessageStylesheet.copyButton}
+              testID="user-message-send-to-main"
+            />
+          ) : null}
+          <TurnCopyButton
+            getContent={getMessageContent}
+            containerStyle={userMessageStylesheet.copyButton}
+            accessibilityLabel={copyAccessibilityLabel}
+          />
+        </>
       ) : null}
-      {onSendToMainChat ? (
-        <SendToMainChatButton
-          getContent={getQuoteContent}
-          onSend={onSendToMainChat}
-          containerStyle={userMessageStylesheet.copyButton}
-          testID="user-message-send-to-main"
-        />
-      ) : null}
-      <TurnCopyButton
-        getContent={getMessageContent}
-        containerStyle={userMessageStylesheet.copyButton}
-        accessibilityLabel={copyAccessibilityLabel}
-      />
     </View>
   );
+}
+
+/** What a sent message shows: its text, quotes and attachments without host-only guidance. */
+function useUserMessageContent({
+  message,
+  images,
+  inlineImages,
+  storedAttachments,
+}: {
+  message: string;
+  images: NonNullable<UserMessageProps["images"]>;
+  inlineImages: NonNullable<UserMessageProps["inlineImages"]>;
+  storedAttachments: NonNullable<UserMessageProps["attachments"]>;
+}) {
+  // Strip exact generated guidance from saved history; no mode indicator is shown.
+  // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
+  const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
+  const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
+  const bodyText = quoted ? quoted.message : taskPrompt.text;
+  const hasText = taskPrompt.text.trim().length > 0;
+  const hasQuoted = Boolean(quoted && quoted.parts.length > 0);
+  // Chats switched before the host stopped storing the handoff still carry it on a message.
+  const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
+  // The host's copy of the pictures stands in only when this device has none of its own.
+  const hostImages = images.length > 0 ? NO_INLINE_IMAGES : inlineImages;
+  const hasAttachments = images.length > 0 || hostImages.length > 0 || attachments.length > 0;
+  return {
+    taskPrompt,
+    quoted,
+    bodyText,
+    hasText,
+    hasQuoted,
+    attachments,
+    hostImages,
+    hasAttachments,
+    hasContent: hasText || hasAttachments,
+  };
 }
 
 export const UserMessage = memo(function UserMessage({
@@ -710,29 +596,39 @@ export const UserMessage = memo(function UserMessage({
   const revealsWithoutHover = useRevealsWithoutHover();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
-  const [lightboxSource, setLightboxSource] = useState<ImageLightboxSource | null>(null);
-  const handleLightboxClose = useCallback(() => setLightboxSource(null), []);
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
-  // Strip exact generated guidance from saved history; no mode indicator is shown.
-  // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   // A guest's message reaches the agent wrapped; the owner sees the guest's name and own words.
   const { guestSender, shownMessage } = useGuestMessage(message);
-  const taskPrompt = useMemo(() => parseTaskModePrompt(shownMessage), [shownMessage]);
-  const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
-  const bodyText = quoted ? quoted.message : taskPrompt.text;
-  const hasText = taskPrompt.text.trim().length > 0;
-  const hasQuoted = Boolean(quoted && quoted.parts.length > 0);
-  // Chats switched before the host stopped storing the handoff still carry it on a message.
-  const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
-  const hasAttachments = attachments.length > 0;
+  const {
+    taskPrompt,
+    quoted,
+    bodyText,
+    hasText,
+    hasQuoted,
+    attachments,
+    hostImages,
+    hasAttachments,
+    hasContent,
+  } = useUserMessageContent({ message: shownMessage, images, inlineImages, storedAttachments });
+  const [attachmentLineWidth, setAttachmentLineWidth] = useState<number | null>(null);
+  const handleColumnLayout = useCallback((event: LayoutChangeEvent) => {
+    setAttachmentLineWidth(event.nativeEvent.layout.width);
+  }, []);
   const showTrailingRow =
-    !isPending && (hasText || hasQuoted) && (revealsWithoutHover || isHovered);
+    !isPending && (hasContent || hasQuoted) && (revealsWithoutHover || isHovered);
   // Zero means the time is not known, as in another computer's shared chat.
   const formattedTimestamp = useMemo(
     () => (timestamp > 0 ? formatMessageTimestamp(new Date(timestamp)) : ""),
     [timestamp],
   );
-  const rewindMutation = useRewindAgentMutation({ serverId, agentId, client, messageId });
+  const rewindMutation = useRewindAgentMutation({
+    serverId,
+    agentId,
+    client,
+    messageId,
+    images,
+    attachments,
+  });
 
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
@@ -760,20 +656,6 @@ export const UserMessage = memo(function UserMessage({
     ],
     [resolvedDisableOuterSpacing, isFirstInGroup, isLastInGroup],
   );
-  const imagePreviewContainerStyle = useMemo(
-    () => [
-      userMessageStylesheet.imagePreviewContainer,
-      hasText || hasAttachments ? userMessageStylesheet.imagePreviewSpacing : undefined,
-    ],
-    [hasAttachments, hasText],
-  );
-  const attachmentPreviewContainerStyle = useMemo(
-    () => [
-      userMessageStylesheet.attachmentPreviewContainer,
-      hasText ? userMessageStylesheet.imagePreviewSpacing : undefined,
-    ],
-    [hasText],
-  );
   const trailingRowStyle = useMemo(
     () => [
       userMessageStylesheet.trailingRow,
@@ -799,19 +681,17 @@ export const UserMessage = memo(function UserMessage({
         <GuestName sender={guestSender} />
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
-            <UserMessageImages
-              images={images}
-              inlineImages={images.length > 0 ? NO_INLINE_IMAGES : inlineImages}
-              style={imagePreviewContainerStyle}
-              onOpen={setLightboxSource}
-            />
             <UserMessageAttachments
+              images={images}
+              inlineImages={hostImages}
               attachments={attachments}
-              style={attachmentPreviewContainerStyle}
+              hasText={hasText}
+              client={client}
               serverId={serverId}
               chatHistoryMessageKey={chatHistoryMessageKey}
               onOpenChatHistory={onOpenChatHistory}
               onOpenWorkspaceFile={onOpenWorkspaceFile}
+              availableWidth={attachmentLineWidth}
             />
             {hasQuoted && quoted ? <QuotedParts parts={quoted.parts} /> : null}
             {hasText && bodyText.trim().length > 0 ? (
@@ -821,14 +701,14 @@ export const UserMessage = memo(function UserMessage({
             ) : null}
           </MessagePreview>
         </View>
-        {hasText ? (
+        {hasContent ? (
           <UserMessageTrailingRow
             trailingRowStyle={trailingRowStyle}
             showTrailingRow={showTrailingRow}
             formattedTimestamp={formattedTimestamp}
             capabilities={capabilities}
             messageId={messageId}
-            message={shownMessage}
+            hasText={hasText}
             serverId={serverId}
             agentId={agentId}
             rewoundText={taskPrompt.text}
@@ -843,7 +723,13 @@ export const UserMessage = memo(function UserMessage({
           />
         ) : null}
       </View>
-      <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
+      {hasAttachments ? (
+        <View
+          style={userMessageStylesheet.attachmentLineRuler}
+          onLayout={handleColumnLayout}
+          pointerEvents="none"
+        />
+      ) : null}
     </View>
   );
 });
@@ -1562,7 +1448,7 @@ const expandableBadgeStylesheet = StyleSheet.create((theme) => ({
     ...(isWeb ? { cursor: "auto" as const, userSelect: "text" as const } : {}),
   },
   pressableExpanded: {
-    backgroundColor: theme.colors.surface1,
+    backgroundColor: theme.colors.surfaceHover,
   },
   pressableExpandedAttached: {
     borderColor: theme.colors.border,
@@ -1582,7 +1468,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   renderFullContent = false,
   occurrenceKey,
   message,
-  timestamp: _timestamp,
+  timestamp,
   workspaceRoot,
   serverId,
   client,
@@ -1657,6 +1543,8 @@ export const AssistantMessage = memo(function AssistantMessage({
         client={client}
         workspaceRoot={workspaceRoot}
         serverId={serverId}
+        occurrenceKey={occurrenceKey}
+        itemTimestampMs={phase === "complete" ? timestamp : undefined}
       />
       {fullMessageByteLength !== null ? (
         <Text
@@ -2372,6 +2260,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
 }: ExpandableBadgeProps) {
   const { t } = useTranslation();
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
+  const { finePointer } = usePointerCapabilities();
   const [isHovered, setIsHovered] = useState(false);
   const [isOpenFileHovered, setIsOpenFileHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
@@ -2476,7 +2365,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   const ThemedIcon = useMemo(() => (icon ? withUnistyles(icon) : null), [icon]);
   const iconNode = renderExpandableBadgeIcon({ isError, isWarning, isActive, ThemedIcon });
   const iconSlotNode = renderExpandableBadgeIconSlot({
-    showChevron: isInteractive && (isHovered || isExpanded),
+    showChevron: isInteractive && isActive,
     chevronStyle,
     iconNode,
   });
@@ -2490,12 +2379,14 @@ export const ExpandableBadge = memo(function ExpandableBadge({
       }
     : {};
 
+  const allowsBadgePointerHover = finePointer || isWeb;
+
   return (
     <View
       style={containerStyle}
       testID={testID}
-      onPointerEnter={isWeb ? handleHoverIn : undefined}
-      onPointerLeave={isWeb ? handleHoverOut : undefined}
+      onPointerEnter={allowsBadgePointerHover ? handleHoverIn : undefined}
+      onPointerLeave={allowsBadgePointerHover ? handleHoverOut : undefined}
     >
       <View style={[pressableStyle, expandableBadgeStylesheet.headerRow]}>
         <Pressable
@@ -2712,6 +2603,7 @@ export const ToolCall = memo(function ToolCall({
     if (!shouldRenderInline) return null;
     return (
       <ToolCallDetailsContent
+        borderless
         toolName={toolName}
         mcp={mcp}
         detail={presentation.detail}

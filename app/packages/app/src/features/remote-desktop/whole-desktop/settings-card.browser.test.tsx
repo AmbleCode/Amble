@@ -135,51 +135,6 @@ vi.mock("@/features/remote-desktop/host-apps", () => ({ HostAppPickerSheet: () =
 vi.mock("@/features/remote-routes/host-remote-access-policy/viewer-grants", () => ({
   ViewerDesktopGrants: () => null,
 }));
-vi.mock("lucide-react-native", async () => {
-  const actual = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-  const paths: Record<string, string> = {
-    Info: "M10 9v5m0-8v1 M10 2a8 8 0 1 0 0 16a8 8 0 1 0 0-16",
-    ChevronRight: "M7 4l6 6-6 6",
-    Plus: "M10 3v14M3 10h14",
-    Trash2: "M4 5h12M7 5V3h6v2M6 5l1 12h6l1-12",
-    FolderOpen: "M2 6h6l2-3h7v5M2 6v11h15l2-9H7l-2 3",
-  };
-  const icon = (name: string) =>
-    function Icon({
-      size = 16,
-      color = "currentColor",
-      style,
-    }: {
-      size?: number;
-      color?: string;
-      style?: React.CSSProperties;
-    }) {
-      return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke={color}
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={style}
-          aria-hidden="true"
-        >
-          <path d={paths[name]} />
-        </svg>
-      );
-    };
-  return {
-    ...actual,
-    Info: icon("Info"),
-    ChevronRight: icon("ChevronRight"),
-    Plus: icon("Plus"),
-    Trash2: icon("Trash2"),
-    FolderOpen: icon("FolderOpen"),
-  };
-});
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
@@ -284,7 +239,9 @@ for (const scheme of ["light", "dark"] as const) {
         await page.getByText(title).hover();
         const icon = container.querySelector<HTMLImageElement>('[aria-label$="app icon"] img');
         await expect.poll(() => icon?.naturalWidth).toBeGreaterThan(0);
-        expect(container.querySelector('[aria-label$="default app icon"] svg')).not.toBeNull();
+        expect(
+          container.querySelector('[aria-label$="default app icon"] [data-icon]'),
+        ).not.toBeNull();
         await page.screenshot({
           path: `../../../../../../../output/desktop-control-permission-20261013/remote-desktop-settings-${scheme}-${width}.png`,
         });

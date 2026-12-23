@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { View, type AccessibilityActionEvent } from "react-native";
 import { useTranslation } from "react-i18next";
-import { GripVertical } from "lucide-react-native";
+import GripVertical from "lucide-react-native/icons/grip-vertical";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DraggableList,

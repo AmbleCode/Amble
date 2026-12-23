@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentCapabilityFlags } from "../../../agent-sdk-types.js";
 export const V2_CAPABILITIES: AgentCapabilityFlags = {
   supportsStreaming: true,
@@ -5,6 +6,7 @@ export const V2_CAPABILITIES: AgentCapabilityFlags = {
   supportsSessionListing: true,
   supportsDynamicModes: true,
   supportsMcpServers: true,
+  supportsAppendSystemPrompt: true,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
   supportsRewindBoth: true,

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { CalendarClock, RefreshCw } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";

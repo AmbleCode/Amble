@@ -241,9 +241,9 @@ test.each([
   async ({ flags }) => {
     await mkdir(".artifacts", { recursive: true });
     const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-json-"));
-    const staticDir = join(paseoHomeRoot, "static");
-    await mkdir(staticDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, staticDir });
+    const workDir = join(paseoHomeRoot, "static");
+    await mkdir(workDir);
+    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     let follow: ReturnType<typeof spawn> | undefined;
     let stdout = "";
@@ -327,9 +327,9 @@ test.each([
   async ({ command, flags }) => {
     await mkdir(".artifacts", { recursive: true });
     const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-closed-"));
-    const staticDir = join(paseoHomeRoot, "static");
-    await mkdir(staticDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, staticDir });
+    const workDir = join(paseoHomeRoot, "static");
+    await mkdir(workDir);
+    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     let follow: ReturnType<typeof spawn> | undefined;
     let stderr = "";
@@ -383,9 +383,9 @@ test.skipIf(process.platform === "win32")(
   async () => {
     await mkdir(".artifacts", { recursive: true });
     const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-startup-"));
-    const staticDir = join(paseoHomeRoot, "static");
-    await mkdir(staticDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, staticDir });
+    const workDir = join(paseoHomeRoot, "static");
+    await mkdir(workDir);
+    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const proxy = new WebSocketServer({ port: 0, host: "127.0.0.1" });
     await once(proxy, "listening");

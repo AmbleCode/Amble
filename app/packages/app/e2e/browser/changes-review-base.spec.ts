@@ -25,7 +25,7 @@ test.use({
 async function isolate(page: Page) {
   const daemon = getE2EDaemonPort(),
     metro = process.env.E2E_METRO_PORT;
-  if (!metro || metro === "6767" || !/^\d+$/u.test(metro))
+  if (!metro || metro === "6767" || metro === "6777" || !/^\d+$/u.test(metro))
     throw new Error("REVIEW_BASE_REQUIRES_ISOLATED_PREVIEW");
   const allowed = (url: URL) =>
     ["127.0.0.1", "localhost"].includes(url.hostname) && [daemon, metro].includes(url.port);

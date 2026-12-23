@@ -1,15 +1,15 @@
 // Cases adapted from Hermes Agent tests/agent/test_image_replay.py
 // test_short_attachment_names_are_usable_and_stable_after_replay (MIT, Copyright (c) 2025 Nous
 // Research) at 9245d67c8, rewritten for Amble's uploads folder. Test label: hermes-conduit.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { shortAttachmentPath } from "./attachment-short-path.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function upload(home: string, id: string, name: string, bytes: string): string {
@@ -24,7 +24,7 @@ const ID_A = "11111111-1111-1111-1111-111111111111";
 const ID_B = "22222222-2222-2222-2222-222222222222";
 
 function makeHome(): string {
-  const home = mkdtempSync(join(tmpdir(), "amble-short-path-with-a-long-folder-name-"));
+  const home = createTempDirSync("amble-short-path-with-a-long-folder-name-");
   dirs.push(home);
   return home;
 }

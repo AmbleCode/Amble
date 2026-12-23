@@ -20,8 +20,14 @@ export async function registerSharedBridge(context) {
   const adopted = new Set();
   // Same-named tools that OpenCode registered before Amble's MCP tools, by tool name.
   const natives = new Map();
-  // MCP tools require native permission support. Amble tool calls always assert permission.
+  // OpenCode leaves permission checks to plugin tools. Older servers have no check to call:
+  // they keep running Amble tools, and they do not get Amble-hosted MCP tools.
   const checksPermissions = typeof context.permission?.assert === "function";
+  if (!checksPermissions) {
+    console.warn(
+      "[amble] This OpenCode version has no permission check: Amble tools run without approval.",
+    );
+  }
   let updating = Promise.resolve();
   async function request(binding, pathname, body, allowMissing = false, signal) {
     const requestSignal = signal ?? (body === undefined ? AbortSignal.timeout(5_000) : undefined);
@@ -211,7 +217,7 @@ export async function registerSharedBridge(context) {
         options: { codemode: false },
         async execute(input, call) {
           await bound(call.sessionID);
-          await assertPermission(`amble_${definition.name}`, input, call);
+          if (checksPermissions) await assertPermission(`amble_${definition.name}`, input, call);
           // Approval can outlive the caller's binding. Resolve it again, then let
           // the host enforce that binding's current tool grants.
           const scope = await bound(call.sessionID);
@@ -301,7 +307,8 @@ export async function registerSharedBridge(context) {
         const { tools } = await available(call.sessionID);
         const definition = tools.find((tool) => tool.name === input.name);
         if (!definition) throw new Error("Unknown or unavailable Amble tool");
-        await assertPermission(`amble_${definition.name}`, input.arguments, call);
+        if (checksPermissions)
+          await assertPermission(`amble_${definition.name}`, input.arguments, call);
         // Re-resolve after approval: a revoked binding cannot use the old catalog.
         const current = await available(call.sessionID);
         if (!current.tools.some((tool) => tool.name === input.name))

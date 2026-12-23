@@ -1,16 +1,14 @@
 import { useCallback, useMemo, useState, type ComponentType } from "react";
 import { ScrollView, Text, View } from "react-native";
-import {
-  AppWindow,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Lock,
-  Play,
-  RefreshCw,
-  TriangleAlert,
-  WifiOff,
-} from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Clock from "lucide-react-native/icons/clock";
+import Lock from "lucide-react-native/icons/lock";
+import Play from "lucide-react-native/icons/play";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import WifiOff from "lucide-react-native/icons/wifi-off";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";

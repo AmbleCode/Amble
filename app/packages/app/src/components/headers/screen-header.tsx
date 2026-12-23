@@ -9,15 +9,10 @@ import {
   HEADER_INNER_HEIGHT,
   HEADER_INNER_HEIGHT_MOBILE,
   HEADER_TOP_PADDING_MOBILE,
-  getIsElectronRuntime,
   useIsCompactFormFactor,
 } from "@/constants/layout";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
-import {
-  TitlebarDragRegion,
-  titlebarDragSurfaceStyle,
-} from "@/components/desktop/titlebar-drag-region";
-import { isNative } from "@/constants/platform";
+import { TitlebarDragSurface } from "@/components/desktop/titlebar-drag-surface";
 
 interface ScreenHeaderProps {
   left?: ReactNode;
@@ -25,6 +20,7 @@ interface ScreenHeaderProps {
   leftStyle?: StyleProp<ViewStyle>;
   rightStyle?: StyleProp<ViewStyle>;
   borderless?: boolean;
+  testID?: string;
   onRowLayout?: (event: LayoutChangeEvent) => void;
 }
 
@@ -38,6 +34,7 @@ export function ScreenHeader({
   leftStyle,
   rightStyle,
   borderless,
+  testID = "composer-dock-header",
   onRowLayout,
 }: ScreenHeaderProps) {
   const { theme } = useUnistyles();
@@ -46,7 +43,6 @@ export function ScreenHeader({
   // Only add extra padding on mobile for better touch targets; on desktop, only use safe area insets
   const topPadding = isMobile ? HEADER_TOP_PADDING_MOBILE : 0;
   const baseHorizontalPadding = isMobile ? theme.spacing[2] : theme.spacing[3];
-  const isElectron = !isNative && getIsElectronRuntime();
 
   const innerStyle = useMemo(
     () => [styles.inner, { paddingTop: insets.top + topPadding }],
@@ -55,28 +51,29 @@ export function ScreenHeader({
   const rowStyle = useMemo(
     () => [
       styles.row,
+      isMobile ? styles.rowCompact : styles.rowWide,
       borderless && styles.borderless,
-      isElectron && (titlebarDragSurfaceStyle as never),
     ],
-    [borderless, isElectron],
+    [borderless, isMobile],
   );
   const leftCombinedStyle = useMemo(() => [styles.left, leftStyle], [leftStyle]);
   const rightCombinedStyle = useMemo(() => [styles.right, rightStyle], [rightStyle]);
 
   return (
-    <ComposerDockBackground style={styles.header} testID="composer-dock-header">
+    <ComposerDockBackground style={styles.header} testID={testID}>
       <View style={innerStyle}>
-        <WindowChromeSafeArea
-          placement="inline"
-          horizontalPadding={baseHorizontalPadding}
-          onLayout={onRowLayout}
-          style={rowStyle}
-          testID="screen-header-drag-row"
-        >
-          <TitlebarDragRegion />
-          <View style={leftCombinedStyle}>{left}</View>
-          <View style={rightCombinedStyle}>{right}</View>
-        </WindowChromeSafeArea>
+        <TitlebarDragSurface style={styles.dragSurface}>
+          <WindowChromeSafeArea
+            placement="inline"
+            horizontalPadding={baseHorizontalPadding}
+            onLayout={onRowLayout}
+            style={rowStyle}
+            testID="screen-header-drag-row"
+          >
+            <View style={leftCombinedStyle}>{left}</View>
+            <View style={rightCombinedStyle}>{right}</View>
+          </WindowChromeSafeArea>
+        </TitlebarDragSurface>
       </View>
     </ComposerDockBackground>
   );
@@ -87,18 +84,23 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface0,
   },
   inner: {},
+  dragSurface: {
+    position: "relative",
+  },
   row: {
     position: "relative",
-    height: {
-      xs: HEADER_INNER_HEIGHT_MOBILE,
-      md: HEADER_INNER_HEIGHT,
-    },
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: theme.colors.border,
     userSelect: "none",
+  },
+  rowCompact: {
+    height: HEADER_INNER_HEIGHT_MOBILE,
+  },
+  rowWide: {
+    height: HEADER_INNER_HEIGHT,
   },
   left: {
     flex: 1,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { buildHostWorkspaceRoute, parseHostWorkspaceRouteFromPathname } from "@/utils/host-routes";
 import { gotoAppShell } from "./app";
@@ -226,7 +227,7 @@ export class ImportSessionFlow {
     const panel = await openCommandCenter(this.page);
     await panel.getByTestId("command-center-input").fill("import");
     await panel.getByText("Import session", { exact: true }).click();
-    await this.page.getByRole("dialog").getByRole("button", { name: hostLabel }).click();
+    await this.page.getByRole("dialog").getByRole("option", { name: hostLabel }).click();
     await this.expectScope(`Sessions on ${hostLabel}`);
   }
   async expectCommandCenterMatch() {

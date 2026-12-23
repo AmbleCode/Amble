@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Pin } from "lucide-react-native";
+import Pin from "lucide-react-native/icons/pin";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { Theme } from "@/styles/theme";

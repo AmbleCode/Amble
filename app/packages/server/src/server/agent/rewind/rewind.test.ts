@@ -8,6 +8,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ensureAgentLoaded, loadAgentHistory } from "../agent-loading.js";
 import { AgentManager, type AgentManagerEvent } from "../agent-manager.js";
 import {
+  RewindNotAppliedError,
   type AgentClient,
   type AgentPersistenceHandle,
   type AgentSession,
@@ -473,12 +474,230 @@ describe("AgentManager conversation rewind", () => {
     session.nextRewind = { kind: "unknown", applied: false };
     await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow();
 
-    await expect(manager.rewind(agentId, "message-1", "files")).rejects.toThrow(
-      "REWIND_REVIEW_REQUIRED",
-    );
-
+    await expect(manager.rewind(agentId, "B", "files")).rejects.toThrow("REWIND_REVIEW_REQUIRED");
     // The provider was asked once; the unreviewed file rewind never reached it.
     expect(session.recordedRewinds).toEqual([{ mode: "conversation", messageId: "provider-2" }]);
+
+    await reloadAgent(manager, agentId);
+    await harness.prompt("C");
+
+    expect(harness.retirements()).toEqual([]);
+    expect(await harness.activeTexts()).toEqual([
+      "A",
+      "reply to A",
+      "B",
+      "reply to B",
+      "C",
+      "reply to C",
+    ]);
+  });
+
+  test("reloading keeps the rewind unresolved when the provider history proves nothing", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    session.nextRewind = { kind: "unknown", applied: true };
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow();
+    // A provider that replays no history leaves nothing to compare.
+    session.history = [];
+
+    await reloadAgent(manager, agentId);
+
+    await expect(harness.prompt("C")).rejects.toThrow(
+      "Amble could not confirm whether the conversation was rewound.",
+    );
+    // The reload did not wipe the conversation.
+    expect((await harness.activeTexts()).slice(0, 5)).toEqual([
+      "A",
+      "reply to A",
+      "B",
+      "reply to B",
+      "C",
+    ]);
+    expect(harness.retirements()).toEqual([]);
+  });
+
+  test("a prompt refused while the rewind is unresolved does not change what the reload judges", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    session.nextRewind = { kind: "unknown", applied: true };
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow();
+    // Refused before reaching the provider, so the provider history has no C.
+    await expect(harness.prompt("C")).rejects.toThrow();
+
+    await reloadAgent(manager, agentId);
+    await harness.prompt("D");
+
+    expect(harness.retirements()).toHaveLength(1);
+    expect(await harness.activeTexts()).toEqual(["A", "reply to A", "D", "reply to D"]);
+  });
+
+  test("a prompt refused while the rewind is unresolved stays when the reload proves no change", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    session.nextRewind = { kind: "unknown", applied: false };
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow();
+    await expect(harness.prompt("C")).rejects.toThrow();
+
+    await reloadAgent(manager, agentId);
+    await harness.prompt("D");
+
+    expect(harness.retirements()).toEqual([]);
+    expect(await harness.activeTexts()).toEqual([
+      "A",
+      "reply to A",
+      "B",
+      "reply to B",
+      "C",
+      expect.stringContaining("[System Error] Amble could not confirm"),
+      "D",
+      "reply to D",
+    ]);
+  });
+
+  test("a rewind whose save failed is committed by a reload that resumes the rewound session", async () => {
+    const registry = await createFlakyStorage();
+    const harness = await createConversationHarness({ registry });
+    const { manager, agentId, session, client } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    const before = await manager.fetchTimeline(agentId, { limit: 0 });
+    // The provider continues the rewound conversation in a new session, then the save fails.
+    session.sessionIdAfterRewind = "rewound-session";
+    registry.failNextSave = true;
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow(
+      "No space left on device",
+    );
+    expect(harness.retirements()).toEqual([]);
+
+    await reloadAgent(manager, agentId);
+    await harness.prompt("C");
+
+    expect(client.resumedSessionIds).toEqual(["rewound-session"]);
+    expect((await registry.get(agentId))?.persistence?.sessionId).toBe("rewound-session");
+    // The reload committed the recorded cut on the same timeline, without judging the replay:
+    // its one history read is the reconcile after the rewind settled.
+    expect(session.recordedRewinds).toHaveLength(1);
+    expect(session.historyReadCount).toBe(1);
+    expect(harness.retirements()).toEqual([
+      expect.objectContaining({ epoch: before.epoch, retireFromSeq: before.rows[2]!.seqStart }),
+    ]);
+    expect(await harness.activeTexts()).toEqual(["A", "reply to A", "C", "reply to C"]);
+  });
+
+  test("a rewind whose save failed is committed by the next prompt without a reload", async () => {
+    const registry = await createFlakyStorage();
+    const harness = await createConversationHarness({ registry });
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    session.sessionIdAfterRewind = "rewound-session";
+    registry.failNextSave = true;
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow();
+
+    await harness.prompt("C");
+
+    expect(session.recordedRewinds).toHaveLength(1);
+    expect((await registry.get(agentId))?.persistence?.sessionId).toBe("rewound-session");
+    expect(await harness.activeTexts()).toEqual(["A", "reply to A", "C", "reply to C"]);
+  });
+
+  test("a rewind the provider finishes without reporting its cut settles from the resumed history", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session, client } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    const before = await manager.fetchTimeline(agentId, { limit: 0 });
+    session.nextRewind = { kind: "unreported", applied: true };
+
+    await manager.rewind(agentId, "B", "conversation");
+    await harness.prompt("C");
+
+    expect(session.recordedRewinds).toHaveLength(1);
+    expect(client.resumedSessionIds).toEqual(["fake-rewind-session"]);
+    expect(harness.retirements()).toEqual([
+      expect.objectContaining({ epoch: before.epoch, retireFromSeq: before.rows[2]!.seqStart }),
+    ]);
+    expect(await harness.activeTexts()).toEqual(["A", "reply to A", "C", "reply to C"]);
+  });
+
+  test("a rewind the provider reports finished but did not apply keeps the conversation", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+    session.nextRewind = { kind: "unreported", applied: false };
+
+    await expect(manager.rewind(agentId, "B", "conversation")).rejects.toBeInstanceOf(
+      RewindNotAppliedError,
+    );
+    await harness.prompt("C");
+
+    expect(harness.retirements()).toEqual([]);
+    expect(await harness.activeTexts()).toEqual([
+      "A",
+      "reply to A",
+      "B",
+      "reply to B",
+      "C",
+      "reply to C",
+    ]);
+  });
+
+  test("a rewind the provider finishes without reporting stays unresolved when its history proves nothing", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    session.nextRewind = { kind: "unreported", applied: true };
+
+    // Rewinding the only prompt leaves an empty history, which may also mean no replay.
+    const unknown = "Amble could not confirm whether the conversation was rewound.";
+    await expect(manager.rewind(agentId, "A", "conversation")).rejects.toThrow(unknown);
+    await expect(harness.prompt("B")).rejects.toThrow(unknown);
+
+    expect(harness.retirements()).toEqual([]);
+  });
+
+  test("retires the provider subagent a rewound turn spawned, and keeps the others", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    session.subagentPrompts.add("A").add("B");
+    await harness.prompt("A");
+    await harness.prompt("B");
+    await manager.flush();
+    expect((await manager.listProviderSubagents(agentId)).map((child) => child.id)).toEqual([
+      "child-of-A",
+      "child-of-B",
+    ]);
+
+    await manager.rewind(agentId, "B", "conversation");
+
+    expect((await manager.listProviderSubagents(agentId)).map((child) => child.id)).toEqual([
+      "child-of-A",
+    ]);
+    expect(
+      harness.events.flatMap((event) =>
+        event.type === "provider_subagent" && event.event.type === "remove" ? [event.event] : [],
+      ),
+    ).toEqual([{ type: "remove", parentAgentId: agentId, subagentId: "child-of-B" }]);
+  });
+
+  test("an unreviewed file rewind is refused and leaves the conversation as it is", async () => {
+    const harness = await createConversationHarness();
+    const { manager, agentId, session } = harness;
+    await harness.prompt("A");
+    await harness.prompt("B");
+
+    await expect(manager.rewind(agentId, "B", "files")).rejects.toThrow("REWIND_REVIEW_REQUIRED");
+
+    expect(session.recordedRewinds).toEqual([]);
+    expect(harness.retirements()).toEqual([]);
+    expect(await harness.activeTexts()).toEqual(["A", "reply to A", "B", "reply to B"]);
     expect(session.historyReadCount).toBe(0);
   });
 });
@@ -518,9 +737,18 @@ describe("AgentManager rewind run ownership", () => {
     });
   });
 
-  test("blocks new prompts while a rewind reserves the agent", async () => {
-    const { manager, agentId } = await createRewindHarness();
-
+  test("blocks new prompts immediately and until the rewind settles", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    class GatedRewindSession extends FakeRewindSession {
+      override async revertConversation(input: { messageId: string }) {
+        await gate;
+        return super.revertConversation(input);
+      }
+    }
+    const { manager, agentId } = await createRewindHarness(new GatedRewindSession());
     // ADR-0413: rewind reserves the run synchronously from its call, so a new prompt cannot
     // start while it reads and rewrites the conversation.
     const rewind = manager.rewind(agentId, "message-1", "conversation");
@@ -529,6 +757,7 @@ describe("AgentManager rewind run ownership", () => {
       `Agent ${agentId} already has an active run`,
     );
 
+    release();
     await rewind;
   });
 });

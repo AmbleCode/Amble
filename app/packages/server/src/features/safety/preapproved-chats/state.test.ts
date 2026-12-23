@@ -1,20 +1,20 @@
 // Cases adapted from Hermes Agent tests (MIT, Copyright (c) 2025 Nous Research) for
 // approval/preapproved.py at commit 7978c0979, plus Amble-written cases.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import { createPreapprovedChats, formatSkipped, PREAPPROVED_FILE, SKIPPED_MAX } from "./state.js";
 
 const dirs: string[] = [];
 function home(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "preapproved-"));
+  const dir = createTempDirSync("preapproved-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 describe("hermes-conduit preapproved-only chat state", () => {

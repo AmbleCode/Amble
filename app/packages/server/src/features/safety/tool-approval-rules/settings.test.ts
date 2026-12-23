@@ -1,14 +1,12 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { ToolApprovalRulesRequest } from "@getpaseo/protocol/tool-approval-rules";
 import { handleToolApprovalRulesRequest } from "./settings.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 async function run(
@@ -16,7 +14,7 @@ async function run(
   canManage = true,
   home?: string,
 ) {
-  const dir = home ?? mkdtempSync(path.join(os.tmpdir(), "rules-rpc-"));
+  const dir = home ?? createTempDirSync("rules-rpc-");
   if (!home) dirs.push(dir);
   const sent: unknown[] = [];
   await handleToolApprovalRulesRequest(

@@ -156,7 +156,10 @@ test("the Settings shell paints before the lazy body resolves and shows no gated
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
             <AppearanceProvider colorScheme="dark">
-              <SettingsScreen view={{ kind: "section", section: "general" }} />
+              <SettingsScreen
+                view={{ kind: "section", section: "general" }}
+                onContentLayout={vi.fn()}
+              />
             </AppearanceProvider>
           </ToastProvider>
         </QueryClientProvider>

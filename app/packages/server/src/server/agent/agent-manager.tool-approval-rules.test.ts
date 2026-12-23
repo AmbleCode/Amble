@@ -1,7 +1,6 @@
 // The manager's permission seam applies the owner's per-tool rules (ADR-0452). Amble-written.
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -12,9 +11,10 @@ import {
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function harness(tools: Record<string, string> | null) {
-  const root = await mkdtemp(join(tmpdir(), "amble-tool-rules-"));
+  const root = await createTempDir("amble-tool-rules-");
   const previousHome = process.env.AMBLE_HOME;
   process.env.AMBLE_HOME = join(root, "home");
   await mkdir(process.env.AMBLE_HOME, { recursive: true });
@@ -75,7 +75,7 @@ async function harness(tools: Record<string, string> | null) {
     await manager.flushForShutdown();
     if (previousHome === undefined) delete process.env.AMBLE_HOME;
     else process.env.AMBLE_HOME = previousHome;
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const emit = (request: Record<string, unknown>) => {
     for (const callback of subscribers) {

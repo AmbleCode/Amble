@@ -62,7 +62,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
     if (
       !workspace?.workspaceDirectory ||
       workspace.archivingAt ||
-      !session?.projects.has(workspace.projectId) ||
+      (workspace.projectId && !session?.projects.has(workspace.projectId)) ||
       (permissions &&
         (!permissions.includes("workspace.read") || !permissions.includes("workspace.write")))
     )

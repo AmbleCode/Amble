@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -154,106 +155,195 @@ function Connected({ client }: { client: ToolApprovalRulesClient }) {
 
   return (
     <SettingsSection title={t("toolApprovalRules.title")}>
-      <View style={settingsStyles.card} testID="approval-rules-settings">
-        <View style={settingsStyles.row}>
-          <View style={settingsStyles.rowContent}>
-            <Text style={settingsStyles.rowTitle}>{t("toolApprovalRules.title")}</Text>
-            <Text style={settingsStyles.rowHint}>{t("toolApprovalRules.hint")}</Text>
-            <Text style={settingsStyles.rowHint}>{t("toolApprovalRules.examples")}</Text>
-            {statusText ? (
-              <Text
-                testID="approval-rules-status"
-                style={statusIsError ? settingsStyles.rowError : settingsStyles.rowHint}
-                accessibilityRole={statusIsError ? "alert" : "text"}
-              >
-                {statusText}
-              </Text>
-            ) : null}
-          </View>
-          {failed ? (
-            <Button variant="outline" size="sm" onPress={() => void load()} disabled={pending}>
-              {t("toolApprovalRules.retry")}
-            </Button>
-          ) : null}
-        </View>
+      <SettingsCard testID="approval-rules-settings">
+        <HeaderRow
+          statusText={statusText}
+          statusIsError={statusIsError}
+          failed={failed}
+          pending={pending}
+          onRetry={load}
+        />
+      </SettingsCard>
+      {snapshot ? (
+        <SnapshotRows
+          snapshot={snapshot}
+          rules={rules}
+          fileState={fileState}
+          editable={editable}
+          pending={pending}
+          onAdd={addRule}
+          onRemove={removeRule}
+          onSaveExpired={saveExpired}
+          onRun={runTest}
+        />
+      ) : null}
+      {message ? (
+        <SettingsCard>
+          <MessageRow text={t(message.key)} error={message.error} />
+        </SettingsCard>
+      ) : null}
+    </SettingsSection>
+  );
+}
 
-        {snapshot ? (
-          <>
-            {rules.length === 0 ? (
-              <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-                <Text style={settingsStyles.rowHint} testID="approval-rules-empty">
-                  {t("toolApprovalRules.empty")}
-                </Text>
-              </View>
-            ) : (
-              rules.map((entry) => (
-                <View
-                  key={entry.rule}
-                  style={[settingsStyles.row, settingsStyles.rowBorder]}
-                  testID={`approval-rule-${entry.rule}`}
-                >
-                  <View style={settingsStyles.rowContent}>
-                    <Text selectable style={settingsStyles.diagnosticCode}>
-                      {entry.rule}
-                    </Text>
-                  </View>
-                  <StatusBadge
-                    label={t(`toolApprovalRules.verb.${entry.verb}`)}
-                    variant={VERB_VARIANT[entry.verb]}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onPress={() => void removeRule(entry.rule)}
-                    disabled={!editable}
-                    accessibilityLabel={t("toolApprovalRules.remove", { rule: entry.rule })}
-                    testID={`approval-rule-remove-${entry.rule}`}
-                  >
-                    {t("toolApprovalRules.removeAction")}
-                  </Button>
-                </View>
-              ))
-            )}
-
-            <AddRuleRow canEdit={canEditRules(fileState)} disabled={!editable} onAdd={addRule} />
-
-            {snapshot.expired.length > 0 ? (
-              <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-                <View style={settingsStyles.rowContent}>
-                  <Text style={settingsStyles.rowTitle}>
-                    {t("toolApprovalRules.expired.title")}
-                  </Text>
-                  <Text style={settingsStyles.rowHint}>{t("toolApprovalRules.expired.hint")}</Text>
-                  {snapshot.expired.map((item) => (
-                    <ExpiredRow
-                      key={`${item.agentId}:${item.requestId}`}
-                      invocation={item.invocation}
-                      proposal={item.proposal}
-                      disabled={!editable}
-                      onSave={() => void saveExpired(item.agentId, item.requestId)}
-                    />
-                  ))}
-                </View>
-              </View>
-            ) : null}
-
-            <TryCallRow pending={pending} onRun={runTest} />
-          </>
-        ) : null}
-
-        {message ? (
-          <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-            <Text
-              testID="approval-rules-message"
-              style={message.error ? settingsStyles.rowError : settingsStyles.rowHint}
-              accessibilityRole={message.error ? "alert" : "text"}
-            >
-              {t(message.key)}
-            </Text>
-          </View>
+function HeaderRow({
+  statusText,
+  statusIsError,
+  failed,
+  pending,
+  onRetry,
+}: {
+  statusText: string | null;
+  statusIsError: boolean;
+  failed: boolean;
+  pending: boolean;
+  onRetry: () => Promise<void>;
+}): ReactNode {
+  const { t } = useTranslation();
+  const hint = useMemo(
+    () => (
+      <View>
+        <Text style={styles.hintLine}>{t("toolApprovalRules.hint")}</Text>
+        <Text style={styles.hintLine}>{t("toolApprovalRules.examples")}</Text>
+        {statusText ? (
+          <Text
+            testID="approval-rules-status"
+            style={statusIsError ? settingsStyles.rowError : styles.hintLine}
+            accessibilityRole={statusIsError ? "alert" : "text"}
+          >
+            {statusText}
+          </Text>
         ) : null}
       </View>
-    </SettingsSection>
+    ),
+    [statusIsError, statusText, t],
+  );
+  return (
+    <SettingsRow label={t("toolApprovalRules.title")} hint={hint}>
+      {failed ? (
+        <Button variant="outline" size="sm" onPress={() => void onRetry()} disabled={pending}>
+          {t("toolApprovalRules.retry")}
+        </Button>
+      ) : null}
+    </SettingsRow>
+  );
+}
+
+function MessageRow({ text, error }: { text: string; error: boolean }): ReactNode {
+  const hint = useMemo(
+    () => (
+      <Text
+        testID="approval-rules-message"
+        style={error ? settingsStyles.rowError : styles.hintLine}
+        accessibilityRole={error ? "alert" : "text"}
+      >
+        {text}
+      </Text>
+    ),
+    [error, text],
+  );
+  return <SettingsRow hint={hint} />;
+}
+
+function EmptyRow(): ReactNode {
+  const { t } = useTranslation();
+  const hint = useMemo(
+    () => (
+      <Text style={styles.hintLine} testID="approval-rules-empty">
+        {t("toolApprovalRules.empty")}
+      </Text>
+    ),
+    [t],
+  );
+  return <SettingsRow hint={hint} />;
+}
+
+function RuleRow({
+  entry,
+  editable,
+  onRemove,
+}: {
+  entry: ToolApprovalRulesSnapshot["rules"][number];
+  editable: boolean;
+  onRemove: (rule: string) => Promise<void>;
+}): ReactNode {
+  const { t } = useTranslation();
+  const hint = useMemo(
+    () => (
+      <Text selectable style={settingsStyles.diagnosticCode}>
+        {entry.rule}
+      </Text>
+    ),
+    [entry.rule],
+  );
+  return (
+    <SettingsRow testID={`approval-rule-${entry.rule}`} hint={hint}>
+      <View style={styles.trailing}>
+        <StatusBadge
+          label={t(`toolApprovalRules.verb.${entry.verb}`)}
+          variant={VERB_VARIANT[entry.verb]}
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={() => void onRemove(entry.rule)}
+          disabled={!editable}
+          accessibilityLabel={t("toolApprovalRules.remove", { rule: entry.rule })}
+          testID={`approval-rule-remove-${entry.rule}`}
+        >
+          {t("toolApprovalRules.removeAction")}
+        </Button>
+      </View>
+    </SettingsRow>
+  );
+}
+
+function SnapshotRows({
+  snapshot,
+  rules,
+  fileState,
+  editable,
+  pending,
+  onAdd,
+  onRemove,
+  onSaveExpired,
+  onRun,
+}: {
+  snapshot: ToolApprovalRulesSnapshot;
+  rules: ToolApprovalRulesSnapshot["rules"];
+  fileState: ToolApprovalRulesSnapshot["fileState"] | null;
+  editable: boolean;
+  pending: boolean;
+  onAdd: (rule: string, verb: ToolApprovalVerb) => Promise<boolean>;
+  onRemove: (rule: string) => Promise<void>;
+  onSaveExpired: (agentId: string, expiredRequestId: string) => Promise<void>;
+  onRun: (tool: string, args: Record<string, string>) => Promise<ToolApprovalTestResult | null>;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <SettingsCard>
+      {rules.length === 0 ? <EmptyRow /> : null}
+      {rules.map((entry) => (
+        <RuleRow key={entry.rule} entry={entry} editable={editable} onRemove={onRemove} />
+      ))}
+      <AddRuleRow canEdit={canEditRules(fileState)} disabled={!editable} onAdd={onAdd} />
+      {snapshot.expired.length > 0 ? (
+        <SettingsRow
+          label={t("toolApprovalRules.expired.title")}
+          hint={t("toolApprovalRules.expired.hint")}
+        />
+      ) : null}
+      {snapshot.expired.map((item) => (
+        <ExpiredRow
+          key={`${item.agentId}:${item.requestId}`}
+          invocation={item.invocation}
+          proposal={item.proposal}
+          disabled={!editable}
+          onSave={() => void onSaveExpired(item.agentId, item.requestId)}
+        />
+      ))}
+      <TryCallRow pending={pending} onRun={onRun} />
+    </SettingsCard>
   );
 }
 
@@ -269,20 +359,25 @@ function ExpiredRow({
   onSave: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  return (
-    <View style={settingsStyles.row} testID="approval-expired-row">
-      <View style={settingsStyles.rowContent}>
+  const hint = useMemo(
+    () => (
+      <View>
         <Text selectable style={settingsStyles.diagnosticCode}>
           {invocation}
         </Text>
-        <Text style={settingsStyles.rowHint}>
+        <Text style={styles.hintLine}>
           {t("toolApprovalRules.expired.proposal", { rule: proposal })}
         </Text>
       </View>
+    ),
+    [invocation, proposal, t],
+  );
+  return (
+    <SettingsRow testID="approval-expired-row" hint={hint}>
       <Button variant="outline" size="sm" onPress={onSave} disabled={disabled}>
         {t("toolApprovalRules.expired.save")}
       </Button>
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -316,8 +411,8 @@ function AddRuleRow({
     { value: "deny", label: t("toolApprovalRules.verb.deny"), testID: "approval-rule-verb-deny" },
   ];
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
+    <SettingsRow layout="stacked" controlLayout="fill">
+      <View style={styles.stack}>
         <Field label={t("toolApprovalRules.add.label")} hint={t("toolApprovalRules.add.hint")}>
           <FormTextInput
             key={formKey}
@@ -342,7 +437,7 @@ function AddRuleRow({
           {t("toolApprovalRules.add.action")}
         </Button>
       </View>
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -365,10 +460,13 @@ function TryCallRow({
     setResult(await onRun(tool.trim(), args));
   }, [argsText, onRun, tool]);
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{t("toolApprovalRules.test.title")}</Text>
-        <Text style={settingsStyles.rowHint}>{t("toolApprovalRules.test.hint")}</Text>
+    <SettingsRow
+      label={t("toolApprovalRules.test.title")}
+      hint={t("toolApprovalRules.test.hint")}
+      layout="stacked"
+      controlLayout="fill"
+    >
+      <View style={styles.stack}>
         <Field label={t("toolApprovalRules.test.tool")}>
           <FormTextInput
             initialValue={tool}
@@ -406,7 +504,7 @@ function TryCallRow({
         </Button>
         {result ? (
           <View testID="approval-test-result">
-            <Text style={settingsStyles.rowHint}>
+            <Text style={styles.hintLine}>
               {t(`toolApprovalRules.test.verdict.${result.verdict}`)}
             </Text>
             {result.decidingRules.length > 0 ? (
@@ -417,6 +515,21 @@ function TryCallRow({
           </View>
         ) : null}
       </View>
-    </View>
+    </SettingsRow>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  trailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  stack: {
+    gap: theme.spacing[2],
+  },
+  hintLine: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+}));

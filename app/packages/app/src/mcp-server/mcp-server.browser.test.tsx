@@ -5,6 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DaemonPermission, McpServerStatus } from "@getpaseo/protocol/messages";
 import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { ToastProvider } from "@/contexts/toast-context";
 import { i18n } from "@/i18n/i18next";
 import { AccessSection } from "./access-section";
@@ -89,13 +90,17 @@ function mount(node: React.ReactNode) {
   document.body.appendChild(container);
   root = createRoot(container);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const scopes = createActionScopeStore();
+  const actions = createActionRegistry({ scopes });
   act(() => {
     root?.render(
-      <QueryClientProvider client={queryClient}>
-        <I18nextProvider i18n={i18n}>
-          <ToastProvider>{node}</ToastProvider>
-        </I18nextProvider>
-      </QueryClientProvider>,
+      <ActionRegistryProvider actions={actions} scopes={scopes}>
+        <QueryClientProvider client={queryClient}>
+          <I18nextProvider i18n={i18n}>
+            <ToastProvider>{node}</ToastProvider>
+          </I18nextProvider>
+        </QueryClientProvider>
+      </ActionRegistryProvider>,
     );
   });
 }

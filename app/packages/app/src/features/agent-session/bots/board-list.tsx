@@ -1,7 +1,7 @@
 import { useCallback, useContext, useMemo, useRef, type ReactElement } from "react";
 import { Text, View, type LayoutChangeEvent, type PressableStateCallbackType } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import { useTranslation } from "react-i18next";
 import { useBotsStrings } from "./kit/strings";
 import { DraggableList, type DraggableRenderItemInfo } from "@/components/draggable-list";

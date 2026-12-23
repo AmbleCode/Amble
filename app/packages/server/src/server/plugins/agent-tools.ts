@@ -5,6 +5,7 @@ import type {
   AgentToolDefinition,
   AgentToolResult,
   PluginHookContext,
+  PluginNotifications,
   PluginSessionOpenRequest,
   PluginHookAgent,
 } from "@getpaseo/plugin/server";
@@ -121,13 +122,15 @@ export class PluginAgentTools {
     this.agents.clear();
   }
 
-  async call(
-    requestId: string,
-    agent: PluginHookAgent,
-    name: string,
-    input: unknown,
-    paseo: PluginHookContext["paseo"],
-  ): Promise<AgentToolResult> {
+  async call(options: {
+    requestId: string;
+    agent: PluginHookAgent;
+    name: string;
+    input: unknown;
+    paseo: PluginHookContext["paseo"];
+    notifications: PluginNotifications;
+  }): Promise<AgentToolResult> {
+    const { requestId, agent, name, input, paseo, notifications } = options;
     const controller = new AbortController();
     this.calls.set(requestId, { agentId: agent.id, controller });
     try {
@@ -139,6 +142,7 @@ export class PluginAgentTools {
         agent,
         paseo,
         amble: paseo,
+        notifications,
         signal: controller.signal,
       });
       controller.signal.throwIfAborted();

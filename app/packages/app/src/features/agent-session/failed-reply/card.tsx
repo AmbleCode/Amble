@@ -4,27 +4,25 @@
 // Changes for Amble: ported from SwiftUI to React Native; Retry sends the message again through
 // Amble's host client and Switch model opens Amble's model picker.
 import * as Clipboard from "expo-clipboard";
-import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Cpu,
-  CreditCard,
-  FileX,
-  Hourglass,
-  KeyRound,
-  Play,
-  RotateCw,
-  TriangleAlert,
-} from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Clock from "lucide-react-native/icons/clock";
+import Copy from "lucide-react-native/icons/copy";
+import Cpu from "lucide-react-native/icons/cpu";
+import CreditCard from "lucide-react-native/icons/credit-card";
+import FileX from "lucide-react-native/icons/file-x";
+import Hourglass from "lucide-react-native/icons/hourglass";
+import KeyRound from "lucide-react-native/icons/key-round";
+import Play from "lucide-react-native/icons/play";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
-import { useKeyboardActionDispatcher } from "@/keyboard/keyboard-action-dispatcher-context";
+import { useActionRegistry } from "@/actions";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
@@ -88,14 +86,14 @@ function useUpcomingReset(resetsAt: number | null): number | null {
 }
 
 function useSwitchModel(): () => void {
-  const dispatcher = useKeyboardActionDispatcher();
+  const actions = useActionRegistry();
   return useCallback(() => {
     // The picker's action belongs to the focused message box.
-    dispatcher.dispatch({ id: "message-input.focus", scope: "message-input" });
+    actions.dispatch("paseo/message-input.focus");
     setTimeout(() => {
-      dispatcher.dispatch({ id: "message-input.model-toggle", scope: "message-input" });
+      actions.dispatch("paseo/message-input.model-toggle");
     }, 120);
-  }, [dispatcher]);
+  }, [actions]);
 }
 
 interface ChatTarget {

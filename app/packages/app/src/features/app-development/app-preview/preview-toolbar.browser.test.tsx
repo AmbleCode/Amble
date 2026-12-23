@@ -2,18 +2,16 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Ellipsis,
-  Maximize,
-  Maximize as ResponsiveIcon,
-  RotateCw,
-  Smartphone,
-  Square,
-  WandSparkles,
-} from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import Camera from "lucide-react-native/icons/camera";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import Maximize from "lucide-react-native/icons/maximize";
+import ResponsiveIcon from "lucide-react-native/icons/maximize";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import Smartphone from "lucide-react-native/icons/smartphone";
+import Square from "lucide-react-native/icons/square";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import { Button } from "@/components/ui/button";
 import type { BrowserViewport } from "@/desktop/browser/store";
 import { PreviewDimensionsPicker, usePreviewDimensions } from "./dimensions";

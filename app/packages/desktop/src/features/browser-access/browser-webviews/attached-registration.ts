@@ -1,12 +1,13 @@
 /**
- * What the app page sends once a tab's webview attaches. It names no partition: main checks the
- * guest's real session itself, so a partition string from the page would prove nothing.
+ * What the app page sends once a tab's webview attaches. Main checks the guest's real session
+ * itself; a partition only says which named profile to compare that session with.
  */
 export interface AttachedBrowserInput {
   browserId: string;
   serverId: string;
   workspaceId: string;
   webContentsId: number;
+  partition?: string;
 }
 
 export function readAttachedBrowserInput(input: unknown): AttachedBrowserInput | null {
@@ -31,6 +32,7 @@ export function readAttachedBrowserInput(input: unknown): AttachedBrowserInput |
     return null;
   }
   return {
+    ...(typeof record.partition === "string" ? { partition: record.partition } : {}),
     browserId: record.browserId.trim(),
     serverId: record.serverId.trim(),
     workspaceId: record.workspaceId.trim(),

@@ -11,7 +11,6 @@ import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type { StoredAgentRecord } from "./agent-storage.js";
 import { toAgentPayload, toStoredAgentRecord } from "./agent-projections.js";
-import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
 import { projectMcpServers } from "../../features/mcp/mcp-servers/index.js";
 import type {
   AgentClient,
@@ -201,7 +200,6 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatal
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    mcpAuthToken: "fixture-current-run",
     ...(catalog ? { paseoToolCatalogFactory: () => catalog } : {}),
   });
   onTestFinished(async () => {
@@ -222,7 +220,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   const toolPolicy = {
@@ -254,7 +252,7 @@ test.each([
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   if (kind === "disabled") manager.setPaseoToolsEnabled(false);
@@ -333,7 +331,7 @@ function expectNamespaceResumeSnapshots(
   incoming: AgentPersistenceHandle,
   current: NonNullable<AgentSessionConfig["mcpServers"]>,
   transport: "stdio" | "http" | "sse" | "empty",
-  resumed: { id: string },
+  runtimeToken: string,
 ): void {
   for (const snapshot of snapshots) {
     expect(snapshot.persistence?.sessionId).toBe(incoming.sessionId);
@@ -347,9 +345,7 @@ function expectNamespaceResumeSnapshots(
     expect(snapshot.config?.mcpServers).toEqual(current);
     expect(JSON.stringify(snapshot)).not.toContain("fixture-old-opaque-secret");
     expect(JSON.stringify(snapshot)).not.toContain("fixture-host-only-secret");
-    expect(JSON.stringify(snapshot)).not.toContain(
-      deriveAgentMcpCapability("fixture-current-run", resumed.id),
-    );
+    expect(JSON.stringify(snapshot)).not.toContain(runtimeToken);
   }
 }
 
@@ -430,7 +426,9 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
     expect(JSON.stringify(client.handles[0])).not.toContain("fixture-old-opaque-secret");
     expect(JSON.stringify(client.resumeOverrides[0])).not.toContain("fixture-old-opaque-secret");
 
-    expectNamespaceResumeSnapshots(snapshots, incoming, current, transport, resumed);
+    const runtimeToken = manager.getAgentMcpToken(resumed.id);
+    expect(runtimeToken).toBeTruthy();
+    expectNamespaceResumeSnapshots(snapshots, incoming, current, transport, runtimeToken!);
     const diskRecord = await new AgentStorage(join(workdir, "agents"), logger).get(resumed.id);
     expect(diskRecord?.persistence).toEqual(snapshots[0]?.persistence);
     expect(manager.getAgent(resumed.id)?.session).toBe(session);
@@ -497,10 +495,9 @@ test.each(["stdio", "http", "sse"] as const)(
   async (transport) => {
     const client = new McpCapableTestAgentClient();
     const { manager, storage, workdir } = namespaceCollisionFixture(client);
-    const applyToolPolicy = vi.fn((config: AgentSessionConfig) => config);
     manager.updateProviderRegistry({
       clients: { codex: client },
-      providerDefinitions: { codex: { enabled: true, applyToolPolicy } },
+      providerDefinitions: { codex: { enabled: true } },
     });
     const external =
       transport === "stdio"

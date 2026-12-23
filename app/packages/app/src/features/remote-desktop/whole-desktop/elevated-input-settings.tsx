@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { View } from "react-native";
 import type { DesktopPermissionLevel } from "@getpaseo/protocol/desktop-permission-levels";
+import { SettingsRow } from "@/components/settings";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { getDesktopHost, type DesktopElevatedInputBridge } from "@/desktop/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
-import { settingsStyles } from "@/styles/settings";
 import {
   elevatedLevelOptions,
   type ElevatedLevelOption,
@@ -112,12 +111,7 @@ export function ElevatedInputLevelsView({
   if (devices.length === 0) return null;
   return (
     <View testID="elevated-input-settings">
-      <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-        <View style={styles.heading}>
-          <Text style={settingsStyles.rowTitle}>{t("elevatedInput.title")}</Text>
-          <Text style={settingsStyles.rowHint}>{t("elevatedInput.hint")}</Text>
-        </View>
-      </View>
+      <SettingsRow label={t("elevatedInput.title")} hint={t("elevatedInput.hint")} />
       {devices.map((device) => (
         <DeviceRow
           key={device.id}
@@ -127,10 +121,8 @@ export function ElevatedInputLevelsView({
         />
       ))}
       {failed ? (
-        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <Text style={settingsStyles.rowHint} accessibilityLiveRegion="polite">
-            {t("elevatedInput.failed")}
-          </Text>
+        <View accessibilityLiveRegion="polite">
+          <SettingsRow hint={t("elevatedInput.failed")} />
         </View>
       ) : null}
     </View>
@@ -167,30 +159,23 @@ function DeviceRow({
   const { t } = useTranslation();
   const options = elevatedLevelOptions(device.level);
   return (
-    <View
-      style={[settingsStyles.row, settingsStyles.rowBorder, styles.deviceRow]}
-      testID={`elevated-input-device-${device.id}`}
-    >
-      <Text style={settingsStyles.rowTitle}>{device.name}</Text>
-      <SegmentedControl
-        wrap
-        value={device.level}
-        options={options.map(({ level, change }) => levelSegment(device.id, level, change, t))}
-        onValueChange={(level) => onChoose(device.id, level)}
-      />
+    <View testID={`elevated-input-device-${device.id}`}>
+      <SettingsRow label={device.name} layout="stacked">
+        <SegmentedControl
+          wrap
+          value={device.level}
+          options={options.map(({ level, change }) => levelSegment(device.id, level, change, t))}
+          onValueChange={(level) => onChoose(device.id, level)}
+        />
+      </SettingsRow>
       {pending ? (
         <View accessibilityLiveRegion="polite" testID="elevated-input-approve">
-          <Text style={settingsStyles.rowTitle}>{t("elevatedInput.approveTitle")}</Text>
-          <Text style={settingsStyles.rowHint} selectable>
-            {t("elevatedInput.approveCode", { code: pending.code })}
-          </Text>
+          <SettingsRow
+            label={t("elevatedInput.approveTitle")}
+            hint={t("elevatedInput.approveCode", { code: pending.code })}
+          />
         </View>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  heading: { gap: theme.spacing[1] },
-  deviceRow: { flexDirection: "column", alignItems: "flex-start", gap: theme.spacing[2] },
-}));

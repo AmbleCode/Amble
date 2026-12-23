@@ -9,6 +9,7 @@ import {
 } from "react";
 import { StyleSheet, View } from "react-native";
 import { PortalHost } from "@gorhom/portal";
+import { WINDOW_OVERLAY_HOST_DATASET } from "@/components/desktop/titlebar-drag-region";
 import {
   createFloatingPanelHosts,
   type FloatingPanelHostRect,
@@ -19,7 +20,6 @@ export const DEFAULT_FLOATING_PANEL_PORTAL_HOST = "content-floating-panels";
 const FloatingPanelPortalHostNameContext = createContext(DEFAULT_FLOATING_PANEL_PORTAL_HOST);
 
 const portalHosts = createFloatingPanelHosts<View>();
-const WINDOW_OVERLAY_HOST_DATASET = { "window-overlay-host": "" };
 
 export function measureFloatingPanelPortalHost(
   name: string,

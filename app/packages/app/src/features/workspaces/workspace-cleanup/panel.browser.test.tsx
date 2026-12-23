@@ -41,7 +41,6 @@ const REVIEW_FRAMES = {
   },
 } as const;
 const appearance = vi.hoisted(() => ({ mode: "dark" as "dark" | "light", compact: false }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => null,
   isElectronRuntime: () => false,

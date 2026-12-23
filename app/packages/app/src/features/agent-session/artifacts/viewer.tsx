@@ -2,7 +2,8 @@
 // src/renderer/src/components/PagePreview.tsx at cc86cae54b124c5a0247ee65d67c8853e690e04e.
 // Copyright (c) 2026 Eric (MIT). See legal/third-party-notices.txt.
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Download, RefreshCw } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";

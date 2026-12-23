@@ -1,9 +1,9 @@
 // A chat that runs only pre-approved actions (ADR-0452) at the manager's permission seam. Amble-written.
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
@@ -11,7 +11,7 @@ import { INTERNAL_ACTOR } from "../../features/agent-session/agent-mode-guard/in
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 
 async function harness(initialMode: string) {
-  const root = await mkdtemp(join(tmpdir(), "amble-preapproved-"));
+  const root = await createTempDir("amble-preapproved-", { cleanup: "manual" });
   const previousHome = process.env.AMBLE_HOME;
   process.env.AMBLE_HOME = join(root, "home");
   await mkdir(process.env.AMBLE_HOME, { recursive: true });
@@ -73,7 +73,7 @@ async function harness(initialMode: string) {
     await manager.flushForShutdown();
     if (previousHome === undefined) delete process.env.AMBLE_HOME;
     else process.env.AMBLE_HOME = previousHome;
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const emit = (request: Record<string, unknown>) => {
     for (const callback of subscribers) {

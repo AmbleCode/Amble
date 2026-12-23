@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { overlays, type OverlayEntry, type KeyboardInputEvent } from "./overlays";
-import type { OverlayRegistration } from "./overlay-contract";
+import type { ResolvedOverlayRegistration } from "./overlay-contract";
 type WebOverlayKeyHandler = (event: KeyboardInputEvent) => boolean;
 
 /** A DOM element, or a component handle that knows how to focus itself (such as a text input). */
@@ -96,17 +96,33 @@ function getFocusableElements(scope: HTMLElement): HTMLElement[] {
 
   return Array.from(scope.querySelectorAll<HTMLElement>(selector)).filter(
     (element) =>
+      element.tabIndex >= 0 &&
       element.getAttribute("aria-hidden") !== "true" &&
       !element.hasAttribute("hidden") &&
       element.getClientRects().length > 0,
   );
 }
 
+function isPlainTabKey(event: KeyboardInputEvent): boolean {
+  return (
+    event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing
+  );
+}
+
+/**
+ * What Tab cycles through. A listbox holds focus itself while the arrow keys move through its
+ * options, so it comes first: a button inside it must not take focus, and Enter, on open.
+ */
+function getTabStops(scope: HTMLElement): HTMLElement[] {
+  const focusable = getFocusableElements(scope);
+  return scope.getAttribute("role") === "listbox" ? [scope, ...focusable] : focusable;
+}
+
 function focusFirstElement(scope: HTMLElement): void {
   const firstMenuItem = scope.querySelector<HTMLElement>(
     '[data-menu-item="true"]:not([data-menu-disabled="true"])',
   );
-  const first = firstMenuItem ?? getFocusableElements(scope)[0];
+  const first = firstMenuItem ?? getTabStops(scope)[0];
   // A compact sheet takes focus while it is still below the viewport. Letting the browser reveal
   // the element scrolls the sheet's clipping container, and the sheet then settles too high.
   (first ?? scope).focus({ preventScroll: true });
@@ -241,17 +257,18 @@ function dispatchOverlayEntry(entry: WebOverlayEntry, event: KeyboardInputEvent)
   if (!scope) return top.getKeyHandler()(event);
 
   // An overlay that declares Tab owns it (the command center rotates its tabs); the focus trap
-  // only moves focus for overlays that leave Tab alone.
-  if (top.manageFocus && event.key === "Tab" && !top.getKeys().includes("Tab")) {
+  // only moves focus for overlays that leave plain Tab navigation alone. Modified chords such as
+  // Ctrl+Tab belong to shortcuts and must not wrap focus.
+  if (top.manageFocus && isPlainTabKey(event) && !top.getKeys().includes("Tab")) {
     if (!top.isFocusReady()) {
       // Retain the Tab boundary without focusing a measuring subtree its owner is about to replace.
       event.preventDefault();
       event.stopPropagation();
       return true;
     }
-    const focusable = getFocusableElements(scope);
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    const tabStops = getTabStops(scope);
+    const first = tabStops[0];
+    const last = tabStops[tabStops.length - 1];
     const active = document.activeElement;
     const shouldWrapBackward = event.shiftKey && (!scope.contains(active) || active === first);
     const shouldWrapForward = !event.shiftKey && (!scope.contains(active) || active === last);
@@ -322,6 +339,7 @@ function scheduleInitialFocus(entry: WebOverlayEntry): number {
 
 function addWebOverlay(entry: WebOverlayEntry): (options?: RemoveWebOverlayOptions) => void {
   const registration: OverlayEntry = {
+    manageFocus: entry.manageFocus,
     getLayer: entry.getLayer,
     getKeys: entry.getKeys,
     onKeyDown: (event) => dispatchOverlayEntry(entry, event),
@@ -386,16 +404,16 @@ function addWebOverlay(entry: WebOverlayEntry): (options?: RemoveWebOverlayOptio
  * Only the highest painted overlay receives keyboard input. By default, focus is trapped
  * there and restored to the opener when it closes; hover surfaces preserve focus instead.
  */
-export function useOverlayRegistration({
+export function useOverlayKeys({
   active,
   layer,
   keys,
   onKeyDown,
-  manageFocus = true,
+  manageFocus,
   initialFocus = "first-control",
   isFocusReady,
   restoreFocusRef: preferredRestoreFocusRef,
-}: OverlayRegistration) {
+}: ResolvedOverlayRegistration) {
   const scopeRef = useRef<HTMLElement | null>(null);
   const keysRef = useRef(keys);
   keysRef.current = keys;
@@ -403,33 +421,34 @@ export function useOverlayRegistration({
   const keyHandlerRef = useRef(onKeyDown);
   const isFocusReadyRef = useRef(isFocusReady);
   isFocusReadyRef.current = isFocusReady;
-  const capturedRestoreFocusRef = useRef<FocusTarget | null>(null);
-  const capturedOpenerElementRef = useRef<Element | null>(null);
+  const capturedFocusRef = useRef<Pick<WebOverlayEntry, "restoreFocus" | "openerElement"> | null>(
+    null,
+  );
   const removeEntryRef = useRef<((options?: RemoveWebOverlayOptions) => void) | null>(null);
   const detachedRemoveEntryRef = useRef<((options?: RemoveWebOverlayOptions) => void) | null>(null);
   const registeredRef = useRef(false);
   const activeRef = useRef(active);
-  const wasActiveRef = useRef(false);
   const disposedRef = useRef(false);
   const entryRef = useRef<WebOverlayEntry | null>(null);
 
   activeRef.current = active;
   layerRef.current = layer;
   keyHandlerRef.current = onKeyDown;
-  if (active && !wasActiveRef.current && typeof document !== "undefined") {
+  // The registered entry owns its copy through focus restoration, even after scope detach.
+  // A persistent trigger must not keep the previous workspace alive between openings.
+  if (!active || !manageFocus) {
+    capturedFocusRef.current = null;
+  } else if (!capturedFocusRef.current && typeof document !== "undefined") {
     const activeElement =
       typeof HTMLElement !== "undefined" && document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    capturedOpenerElementRef.current = activeElement;
     const requestedRestoreTarget = preferredRestoreFocusRef?.current;
-    if (isFocusTarget(requestedRestoreTarget)) {
-      capturedRestoreFocusRef.current = requestedRestoreTarget;
-    } else {
-      capturedRestoreFocusRef.current = activeElement;
-    }
+    capturedFocusRef.current = {
+      openerElement: activeElement,
+      restoreFocus: isFocusTarget(requestedRestoreTarget) ? requestedRestoreTarget : activeElement,
+    };
   }
-  wasActiveRef.current = active;
 
   const syncRegistration = useCallback(() => {
     const shouldRegister =
@@ -463,8 +482,8 @@ export function useOverlayRegistration({
         const check = isFocusReadyRef.current;
         return !scope || !check ? true : check(scope);
       },
-      restoreFocus: capturedRestoreFocusRef.current,
-      openerElement: capturedOpenerElementRef.current,
+      restoreFocus: capturedFocusRef.current?.restoreFocus ?? null,
+      openerElement: capturedFocusRef.current?.openerElement ?? null,
       manageFocus,
       initialFocus,
     };
@@ -479,7 +498,8 @@ export function useOverlayRegistration({
         typeof HTMLElement !== "undefined" && node instanceof HTMLElement ? node : null;
       if (!nextScope) {
         // Amble: a portaled ref can detach after the owner unmounted; finish the focus return.
-        if (disposedRef.current) restoreFocusAfterPortalRemoval(capturedRestoreFocusRef.current);
+        if (disposedRef.current)
+          restoreFocusAfterPortalRemoval(capturedFocusRef.current?.restoreFocus ?? null);
         // Detach from the overlay stack before clearing scopeRef so removeEntry records
         // the departing scope. Focus restoration runs in the layout effect when active
         // flips false (after React re-enables DOM events and before passive effects run),
@@ -534,7 +554,7 @@ export function useOverlayRegistration({
       disposedRef.current = true;
       // Portaled refs can arrive after the owner unmounts. Never re-register
       // that old scope; finish focus restoration after removal.
-      restoreFocusAfterPortalRemoval(capturedRestoreFocusRef.current);
+      restoreFocusAfterPortalRemoval(capturedFocusRef.current?.restoreFocus ?? null);
     };
   }, [syncRegistration]);
 

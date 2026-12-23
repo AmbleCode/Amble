@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import Plus from "lucide-react-native/icons/plus";
 import { useCallback } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

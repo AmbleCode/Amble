@@ -20,7 +20,7 @@ import type { AgentProviderRuntime } from "../../../../server/agent/provider-run
 import type { ProviderSnapshotManager } from "../../../../server/agent/provider-snapshot-manager.js";
 import type { AgentHistoryCache } from "../../../agent-tools/agent-history-cache/index.js";
 import { readCachedAgentHistoryPage } from "../../../agent-tools/agent-history-cache/index.js";
-import type { FinishSubscriptions } from "../../../../server/agent/finish-subscriptions/index.js";
+import type { AgentSubscriptions } from "../../../../server/agent/agent-subscriptions/index.js";
 import {
   createHostCloudEntitlementGate,
   createSupabaseCloudEntitlementReader,
@@ -254,7 +254,7 @@ export interface BotsCompositionInput {
   agentManager: AgentManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
-  finishSubscriptions: FinishSubscriptions;
+  agentSubscriptions: AgentSubscriptions;
   /** Late-bound: the websocket server owns delivery and starts after this composition. */
   agentMessages: () => AgentMessageDelivery;
   /** Late-bound: bootstrap assigns the tier reader after this composition runs. */
@@ -323,7 +323,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentManager,
     emitWorkspaceUpdatesExternal,
     scheduleService,
-    finishSubscriptions,
+    agentSubscriptions,
     agentMessages,
   } = input;
   let invalidateBotsBinding: (agentId: string) => Promise<void> = async () => {};
@@ -1142,11 +1142,27 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     // The same request rings a closed phone, when one registered a PushKit token.
     ...(input.ringPhone ? { ringPhone: input.ringPhone } : {}),
-    // The asking bot gets the target's result through the existing finish-subscription owner.
+    // The asking bot gets the target's result through the agent-subscription owner.
     // Peer mode keeps the notice informational and never tells the asker to approve the
     // target's permission request.
-    subscribeFinish: ({ callerAgentId, childAgentId }) =>
-      finishSubscriptions.register({ callerAgentId, childAgentId, peer: true }, true),
+    subscribeFinish: async ({ callerAgentId, childAgentId }) => {
+      await agentSubscriptions.subscribe({
+        subscriberAgentId: callerAgentId,
+        targetAgentId: childAgentId,
+        peer: true,
+        initiallyActive: true,
+        awaitingInitialRun: true,
+      });
+      return {
+        accept: () => {},
+        reject: async () => {
+          await agentSubscriptions.unsubscribe({
+            subscriberAgentId: callerAgentId,
+            targetAgentId: childAgentId,
+          });
+        },
+      };
+    },
     log: (entry, message) => logger.info(entry, message),
   });
   // COMPAT(botHandoffRecovery): Owner view and recovery of Bot-to-Bot handoffs. The ledger is

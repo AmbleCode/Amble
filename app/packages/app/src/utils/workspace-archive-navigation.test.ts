@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Href } from "expo-router";
 import { describe, expect, it } from "vitest";
 import { buildWorkspaceArchiveRedirectRoute } from "@/utils/workspace-archive-navigation";
@@ -81,6 +82,28 @@ describe("buildWorkspaceArchiveRedirectRoute", () => {
         workspaces,
       }),
     ).toBe("/new?serverId=server-1&dir=%2Fnotes&name=Project&projectId=notes");
+  });
+
+  it("redirects a workspace with no project to New workspace on its host, with no project", () => {
+    const scratchDirectory = "/home/me/.paseo/workspaces/scratch";
+    const workspaces = [
+      {
+        ...workspace({ id: "scratch", workspaceKind: "directory" }),
+        projectId: null,
+        projectDisplayName: null,
+        projectRootPath: null,
+        projectKind: null,
+        workspaceDirectory: scratchDirectory,
+      },
+    ];
+
+    expect(
+      buildWorkspaceArchiveRedirectRoute({
+        serverId: "server-1",
+        archivedWorkspaceId: "scratch",
+        workspaces,
+      }),
+    ).toBe("/new?serverId=server-1");
   });
 });
 
