@@ -554,7 +554,7 @@ describe("desktop-settings", () => {
       settingsFilePath(userDataPath),
       JSON.stringify({
         version: 1,
-        settings: { releaseChannel: "beta", tray: { enabled: true } },
+        settings: { releaseChannel: "weekly", tray: { enabled: true } },
         migrations: { legacyRendererSettingsImported: true, daemonStopOnQuitDefaultApplied: true },
       }),
     );
