@@ -110,6 +110,7 @@ import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
 import { sandboxToolsResources } from "./sandbox-tools";
+import { toolApprovalRulesResources } from "./tool-approval-rules";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -279,6 +280,7 @@ const ukBase = {
   sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   sandboxTools: sandboxToolsResources["uk"],
+  toolApprovalRules: toolApprovalRulesResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
