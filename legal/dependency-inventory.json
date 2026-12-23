@@ -43787,7 +43787,7 @@
     },
     {
       "name": "undici",
-      "version": "6.29.1",
+      "version": "6.29.2",
       "tree": "bundled",
       "license": "MIT",
       "licenseSource": "declared",
@@ -43803,7 +43803,7 @@
     },
     {
       "name": "undici",
-      "version": "7.30.2",
+      "version": "7.30.5",
       "tree": "bundled",
       "license": "MIT",
       "licenseSource": "declared",
@@ -45339,6 +45339,22 @@
     },
     {
       "name": "ws",
+      "version": "7.5.16",
+      "tree": "bundled",
+      "license": "MIT",
+      "licenseSource": "declared",
+      "noticeRequired": true,
+      "copyleft": false,
+      "unknown": false,
+      "reason": "attribution required",
+      "disposition": null,
+      "licenseTextId": "L635",
+      "noticeTextId": null,
+      "truncated": false,
+      "copyright": "Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>"
+    },
+    {
+      "name": "ws",
       "version": "8.21.3",
       "tree": "root",
       "license": "MIT",
@@ -45355,7 +45371,7 @@
     },
     {
       "name": "ws",
-      "version": "8.23.0",
+      "version": "8.23.4",
       "tree": "bundled",
       "license": "MIT",
       "licenseSource": "declared",
