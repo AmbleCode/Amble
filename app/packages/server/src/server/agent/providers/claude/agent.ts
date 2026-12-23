@@ -4,6 +4,10 @@ import {
   currentFloorPolicy,
   isFlooredBash,
 } from "../../../../features/safety/dangerous-commands/index.js";
+import {
+  createEffectFencePreToolUseHook,
+  currentEffectFences,
+} from "../../restart-recovery/index.js";
 import { createToolRulesPreToolUseHook } from "../../../../features/safety/tool-approval-rules/index.js";
 import { resolveAmbleHome } from "../../../amble-home.js";
 import { setImmediate } from "node:timers/promises";
@@ -7069,6 +7073,8 @@ class ClaudeAgentSession implements AgentSession {
   private buildSubagentEffortHooks(): NonNullable<ClaudeOptions["hooks"]> {
     const idleRuntimeState = this.idleRuntimeState;
     const floorHook = createFloorPreToolUseHook(currentFloorPolicy);
+    // A call a restart cut off may already have run: an identical repeat goes to the person.
+    const fenceHook = createEffectFencePreToolUseHook(() => this.agentId, currentEffectFences);
     const toolRulesHook = createToolRulesPreToolUseHook(resolveAmbleHome);
     const observe = async (input: unknown): Promise<Record<string, never>> => {
       await this.fileCoverage().observe(input);
@@ -7091,6 +7097,7 @@ class ClaudeAgentSession implements AgentSession {
       PreToolUse: [
         { hooks: [observe] },
         { matcher: "Bash", hooks: [floorHook] },
+        { hooks: [fenceHook] },
         { hooks: [toolRulesHook] },
       ],
       PostToolUse: [{ hooks: [observe] }],

@@ -40562,7 +40562,7 @@ es-object-atoms@1.1.1 [bundled] — MIT — notice required — license text [L1
   Copyright: Copyright (c) 2024 Jordan Harband
 es-set-tostringtag@2.1.0 [bundled] — MIT — notice required — license text [L274]
   Copyright: Copyright (c) 2022 ECMAScript Shims
-es-toolkit@1.49.0 [bundled] — MIT — notice required — license text [L275]
+es-toolkit@1.54.0 [bundled] — MIT — notice required — license text [L275]
   Copyright: Copyright (c) 2024 Viva Republica, Inc.
 esbuild@0.25.12 [bundled] — MIT — notice required — license text [L29]
   Copyright: Copyright (c) 2020 Evan Wallace

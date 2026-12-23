@@ -69,6 +69,14 @@ beforeEach(() => {
   fixture.pairings.mockReset().mockResolvedValue([]);
   fixture.desktop = false;
 });
+// react-native-web wires a Pressable's onPress and disabled state in a passive effect. A click sent
+// straight after the render that enabled a button can still reach the previous, disabled handler
+// and be dropped, so let pending effects run before pressing.
+async function press(element: HTMLElement) {
+  await act(async () => undefined);
+  fireEvent.click(element);
+}
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -129,9 +137,9 @@ test("lists account computers and enrolls only after selection", async () => {
   const view = render(<BrowserAccountComputers onContinue={vi.fn()} onSaved={saved} />);
   const computer = await view.findByRole("checkbox", { name: /Office PC/ });
   expect(fixture.enroll).not.toHaveBeenCalled();
-  fireEvent.click(computer);
+  await press(computer);
   expect(fixture.enroll).not.toHaveBeenCalled();
-  fireEvent.click(view.getByRole("button", { name: "Pair and continue" }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
   await waitFor(() =>
     expect(fixture.enroll).toHaveBeenCalledWith({
       offer: {
@@ -157,7 +165,7 @@ test("the header refresh replaces the footer and preserves explicit pairing", as
   const refresh = view.getByRole("button", { name: "Refresh computers" });
   expect(view.getAllByRole("button", { name: "Refresh computers" })).toHaveLength(1);
   const reads = fixture.directory.mock.calls.length;
-  fireEvent.click(refresh);
+  await press(refresh);
   await waitFor(() => expect(fixture.directory.mock.calls.length).toBeGreaterThan(reads));
   expect(fixture.enroll).not.toHaveBeenCalled();
 });
@@ -219,7 +227,7 @@ test("a manual refresh shows the spinner again, then the list, without losing th
         settle = resolve;
       }),
   );
-  fireEvent.click(view.getByRole("button", { name: "Refresh computers" }));
+  await press(view.getByRole("button", { name: "Refresh computers" }));
   await view.findByTestId("account-computers-loading");
   expect(view.queryByTestId("account-computers-message")).toBeNull();
   await act(async () => settle(status()));
@@ -253,7 +261,7 @@ test("Continue leaves without admitting a computer when nothing is selected", as
   const onContinue = vi.fn();
   const view = render(<BrowserAccountComputers onSaved={vi.fn()} onContinue={onContinue} />);
   await view.findByRole("checkbox", { name: /Office PC/ });
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
+  await press(view.getByRole("button", { name: "Continue" }));
   expect(onContinue).toHaveBeenCalledOnce();
   expect(fixture.token).not.toHaveBeenCalled();
   expect(fixture.enroll).not.toHaveBeenCalled();
@@ -275,10 +283,10 @@ test("pairs every selected computer before continuing once and ignores duplicate
     .mockResolvedValueOnce({ serverId: "host-two" });
   const onSaved = vi.fn();
   const view = render(<BrowserAccountComputers onSaved={onSaved} onContinue={vi.fn()} />);
-  fireEvent.click(await view.findByRole("checkbox", { name: /Office PC/ }));
-  fireEvent.click(view.getByRole("checkbox", { name: /Laptop/ }));
+  await press(await view.findByRole("checkbox", { name: /Office PC/ }));
+  await press(view.getByRole("checkbox", { name: /Laptop/ }));
   const pair = view.getByRole("button", { name: "Pair and continue" });
-  fireEvent.click(pair);
+  await press(pair);
   fireEvent.click(pair);
   await waitFor(() => expect(fixture.enroll).toHaveBeenCalledOnce());
   expect(onSaved).not.toHaveBeenCalled();
@@ -301,13 +309,13 @@ test("partial failure retains selection and retries only the computer still need
     .mockResolvedValueOnce({ serverId: "host-two" });
   const onSaved = vi.fn();
   const view = render(<BrowserAccountComputers onSaved={onSaved} onContinue={vi.fn()} />);
-  fireEvent.click(await view.findByRole("checkbox", { name: /Office PC/ }));
-  fireEvent.click(view.getByRole("checkbox", { name: /Laptop/ }));
-  fireEvent.click(view.getByRole("button", { name: "Pair and continue" }));
+  await press(await view.findByRole("checkbox", { name: /Office PC/ }));
+  await press(view.getByRole("checkbox", { name: /Laptop/ }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
   await view.findByRole("alert");
   expect(onSaved).not.toHaveBeenCalled();
   expect(view.getByRole("checkbox", { name: /Laptop/ }).getAttribute("aria-checked")).toBe("true");
-  fireEvent.click(view.getByRole("button", { name: "Pair and continue" }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
   expect(fixture.enroll.mock.calls.map(([input]) => input.offer.serverId)).toEqual([
     "host-one",
@@ -334,9 +342,9 @@ test.each(["hidden", "signed-out"])(
     );
     const onSaved = vi.fn();
     const view = render(<BrowserAccountComputers onSaved={onSaved} onContinue={vi.fn()} />);
-    fireEvent.click(await view.findByRole("checkbox", { name: /Office PC/ }));
-    fireEvent.click(view.getByRole("checkbox", { name: /Laptop/ }));
-    fireEvent.click(view.getByRole("button", { name: "Pair and continue" }));
+    await press(await view.findByRole("checkbox", { name: /Office PC/ }));
+    await press(view.getByRole("checkbox", { name: /Laptop/ }));
+    await press(view.getByRole("button", { name: "Pair and continue" }));
     await waitFor(() => expect(fixture.enroll).toHaveBeenCalledOnce());
     if (retirement === "signed-out") fixture.current = false;
     else
@@ -353,8 +361,8 @@ test("a missing token denies admission and keeps the selection available for ret
   fixture.token.mockResolvedValue(null);
   const onSaved = vi.fn();
   const view = render(<BrowserAccountComputers onSaved={onSaved} onContinue={vi.fn()} />);
-  fireEvent.click(await view.findByRole("checkbox", { name: /Office PC/ }));
-  fireEvent.click(view.getByRole("button", { name: "Pair and continue" }));
+  await press(await view.findByRole("checkbox", { name: /Office PC/ }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
   await view.findByRole("alert");
   expect(fixture.enroll).not.toHaveBeenCalled();
   expect(onSaved).not.toHaveBeenCalled();
