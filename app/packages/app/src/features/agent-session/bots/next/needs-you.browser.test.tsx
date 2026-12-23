@@ -496,7 +496,7 @@ describe("Needs you in the new layout", () => {
       .element(page.getByTestId("bot-hub-approvals"))
       .toHaveTextContent("3 waiting on you");
     expect(page.getByTestId("bot-hub-clear").query()).toBeNull();
-    // The heading's count is the Needs you tab's badge count.
+    // The heading's count is the Bots tab's badge count.
     await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("3 need you");
     // Home's message box answers nothing either: it opens a chat, it does not send.
     await page.getByTestId("bot-home-input").fill("@Scout Try the corner store");
@@ -785,7 +785,7 @@ describe("Needs you in the new layout", () => {
       expect(page.getByTestId("bots-next-needs-you-loading").query()).toBeNull();
       if (width === 390) {
         await expect
-          .element(page.getByRole("tab", { name: "Needs you, 2 waiting for you" }))
+          .element(page.getByRole("tab", { name: "Bots, 2 waiting for you" }))
           .toBeVisible();
       } else {
         await expect

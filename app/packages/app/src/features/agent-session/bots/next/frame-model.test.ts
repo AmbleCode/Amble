@@ -27,11 +27,10 @@ describe("the new Bots layout", () => {
     expect(frameWidth(1020, false)).toBe("wide");
   });
 
-  it("has the tabs Bots, Chats and Needs you, and no Account tab", () => {
+  it("has the tabs Bots and Chats, and no Needs you or Account tab", () => {
     expect(FRAME_TABS.map((tab) => [tab.label, tab.view])).toEqual([
       ["Bots", "bots"],
       ["Chats", "conversations"],
-      ["Needs you", "notifications"],
     ]);
   });
 
@@ -141,10 +140,10 @@ describe("the new Bots layout", () => {
       kind: "needs-you",
       requestId: null,
     });
-    // The tab itself stays a tab, and Custom rules are not offered.
+    // The old Needs you tab's link opens it too, and Custom rules are not offered.
     expect(frameRoute([at("bots"), at("notifications")])).toEqual({
-      kind: "tab",
-      view: "notifications",
+      kind: "needs-you",
+      requestId: null,
     });
     expect(frameRoute([at("bots"), at("rules")])).toEqual({ kind: "not-here", view: "rules" });
   });

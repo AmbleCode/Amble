@@ -42,7 +42,7 @@ export function itemsInChat(inbox: ApprovalInbox | undefined): ChatItem[] {
 
 /**
  * How many things wait on the person: what the Needs you screen answers (its own count, the
- * Needs you tab's badge) and what is answered in its chat. Both read the same inbox.
+ * Bots tab's badge) and what is answered in its chat. Both read the same inbox.
  */
 export function useNeedsYouCount(enabled: boolean): number {
   const shared = useWaitingCount(enabled);
