@@ -11,6 +11,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -66,6 +67,7 @@ export const enPorted = {
   botsStanding: botsStandingResources["en"],
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
+  deviceAccess: deviceAccessResources["en"],
   elevatedInput: elevatedInputResources["en"],
   gamepad: gamepadInputResources["en"],
   chatHistory: chatHistoryResources["en"],
