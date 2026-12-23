@@ -72,6 +72,26 @@ function slug(value: string): string {
   return cleaned.slice(0, 24) || "box";
 }
 
+/**
+ * The folders a sandbox can see, as container paths, each marked read-only when it is. Pure: the
+ * approval card reads it to say what a command could reach, with no container started.
+ */
+export function sandboxMountTargets(
+  config: Pick<SandboxToolsConfig, "workspaceAccess" | "extraFolders">,
+): string[] {
+  const targets: string[] = [];
+  if (config.workspaceAccess === "rw") targets.push("/workspace (this workspace)");
+  else {
+    targets.push("/workspace (private to the sandbox)");
+    if (config.workspaceAccess === "ro") targets.push("/agent (this workspace, read-only)");
+  }
+  for (const folder of config.extraFolders) {
+    const target = (folder.containerPath ?? defaultFolderTarget(folder.hostPath)).replace(/\/+$/, "");
+    targets.push(folder.readOnly ? `${target} (read-only)` : target);
+  }
+  return targets;
+}
+
 function defaultFolderTarget(hostPath: string): string {
   const base =
     hostPath
