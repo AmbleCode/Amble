@@ -149,6 +149,8 @@ export interface AppSettings {
   sidebarHaptics: boolean;
   /** Device-local switches for built-in tools, all on by default. */
   sidebarComputerStats: boolean;
+  /** Device-local: a microphone over Remote Desktop that sends what is said to an agent. */
+  remoteDesktopAgentVoice: boolean;
   sidebarReplyCosts: boolean;
   gitHistory: boolean;
   /** Device-local opt-in for cost history in a Bot's details. Off by default. */
@@ -239,6 +241,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   autoExpandReasoning: false,
   sidebarHaptics: true,
   sidebarComputerStats: true,
+  remoteDesktopAgentVoice: false,
   sidebarReplyCosts: true,
   gitHistory: true,
   botCostHistory: false,
@@ -372,6 +375,7 @@ const StoredAppSettingsSchema = z
     autoExpandReasoning: z.boolean().catch(false),
     sidebarHaptics: z.boolean().catch(true),
     sidebarComputerStats: z.boolean().catch(true),
+    remoteDesktopAgentVoice: z.boolean().catch(false),
     sidebarReplyCosts: z.boolean().catch(true),
     gitHistory: z.boolean().catch(true),
     botCostHistory: z.boolean().catch(false),

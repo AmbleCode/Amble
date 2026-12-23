@@ -1,4 +1,4 @@
-import type { BotsCapabilityPolicy, Dot, Space } from "../model";
+import type { BotsCapabilityPolicy, Space } from "../model";
 
 /** "3 chats", "1 chat", or the given word for none. Same words OpenBot's row summaries use. */
 export function countLabel(count: number, one: string, many: string, none: string): string {
@@ -42,17 +42,4 @@ export function voiceSummary(input: {
   if (!input.speechAvailable) return input.ring ? "Rings" : "Doesn't ring";
   const voice = input.readAloud ? `On · ${input.voiceLabel}` : "Off";
   return input.ring ? `${voice} · Rings` : `${voice} · Doesn't ring`;
-}
-
-/** The model or profile this Bot starts on, with its computer when one is known. */
-export function modelSummaryOf(dot: Dot, hostName: string | undefined): string {
-  const unavailable = "Saved computer unavailable";
-  if (dot.modelBinding) {
-    return [dot.modelBinding.model || "Provider default model", hostName || unavailable].join(
-      " · ",
-    );
-  }
-  if (dot.profileBinding)
-    return [dot.profileBinding.profileId, hostName || unavailable].join(" · ");
-  return "Choose in composer";
 }

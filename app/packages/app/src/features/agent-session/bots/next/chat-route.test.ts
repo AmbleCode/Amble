@@ -15,7 +15,7 @@ const chat = (
   title: draftId,
   createdAt,
   serverId: "host",
-  workspaceId: null,
+  workspaceId: "workspace",
   agentId,
 });
 const project = { id: "p1", name: "Launch", spaceId: null, dotIds: ["writer"] };
@@ -58,7 +58,7 @@ describe("where a row of the Chats list goes", () => {
     ).toEqual({ kind: "missing" });
   });
 
-  it("opens a team chat as its Coordinator's newest chat, making the Coordinator only when missing", () => {
+  it("opens a team chat as its Coordinator's last or newest chat, making the Coordinator only when missing", () => {
     const made = data({
       dots: [dot("writer"), dot("coordinator-p1")],
       projects: [project],
@@ -69,6 +69,11 @@ describe("where a row of the Chats list goes", () => {
       botId: "coordinator-p1",
       chat: { draftId: "new" },
       makeCoordinatorFor: null,
+    });
+    // The chat the person was last in wins over the newest.
+    const left = { ...made, lastChatByDot: { "coordinator-p1": "old" } };
+    expect(resolveChatRoute({ kind: "open-room", projectId: "p1" }, left, 64)).toMatchObject({
+      chat: { draftId: "old" },
     });
     const notYet = data({ dots: [dot("writer")], projects: [project] });
     expect(resolveChatRoute({ kind: "open-room", projectId: "p1" }, notYet, 64)).toEqual({

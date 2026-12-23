@@ -12,7 +12,6 @@ import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-s
 import { DotMascot } from "../mascot";
 import type { Dot, DotsData } from "../model";
 import { botAgentLinks, cadenceLabel, schedulesByBot, timeLabel } from "./activity-model";
-import { BotScheduleControls } from "./schedule-controls";
 
 /** Reads one computer's schedules; null when it is offline or cannot answer. */
 export type BotsScheduleLoader = (serverId: string) => Promise<ScheduleSummary[] | null>;
@@ -97,62 +96,39 @@ function useBotSchedules(
   return { schedules, state: serverKey ? state : ("ready" as LoadState), refresh };
 }
 
-function ScheduleLine({
-  schedule,
-  serverId,
-  dotId,
-  data,
-  onChanged,
-}: {
-  schedule: ScheduleSummary;
-  serverId: string | null;
-  dotId: string;
-  data: DotsData;
-  onChanged(): void;
-}) {
+function ScheduleLine({ schedule }: { schedule: ScheduleSummary }) {
   const { t } = useTranslation();
   const next = timeLabel(schedule.nextRunAt);
   const last = timeLabel(schedule.lastRunAt);
   const title = schedule.name?.trim() || schedule.prompt.trim().slice(0, 80);
   const active = schedule.status === "active";
   return (
-    <>
-      <View
-        style={[settingsStyles.row, settingsStyles.rowBorder, styles.scheduleRow]}
-        testID={`bot-activity-schedule-${schedule.id}`}
-      >
-        <View style={styles.scheduleIcon}>
-          <CalendarClock size={16} color={styles.iconColor.color} />
-        </View>
-        <View style={styles.text}>
-          <Text style={settingsStyles.rowTitle} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text style={settingsStyles.rowHint} numberOfLines={2}>
-            {[
-              cadenceLabel(schedule.cadence),
-              last ? t("Last ran {{time}}", { time: last }) : t("Has not run yet"),
-              active && next ? t("Next {{time}}", { time: next }) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </View>
-        <View style={styles.status}>
-          <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
-          <Text style={styles.statusLabel}>{active ? t("Active") : t("Paused")}</Text>
-        </View>
+    <View
+      style={[settingsStyles.row, settingsStyles.rowBorder, styles.scheduleRow]}
+      testID={`bot-activity-schedule-${schedule.id}`}
+    >
+      <View style={styles.scheduleIcon}>
+        <CalendarClock size={16} color={styles.iconColor.color} />
       </View>
-      {serverId ? (
-        <BotScheduleControls
-          schedule={schedule}
-          serverId={serverId}
-          dotId={dotId}
-          data={data}
-          onChanged={onChanged}
-        />
-      ) : null}
-    </>
+      <View style={styles.text}>
+        <Text style={settingsStyles.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={settingsStyles.rowHint} numberOfLines={2}>
+          {[
+            cadenceLabel(schedule.cadence),
+            last ? t("Last ran {{time}}", { time: last }) : t("Has not run yet"),
+            active && next ? t("Next {{time}}", { time: next }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Text>
+      </View>
+      <View style={styles.status}>
+        <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
+        <Text style={styles.statusLabel}>{active ? t("Active") : t("Paused")}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -161,20 +137,19 @@ function BotActivityRow({
   running,
   lastActiveAt,
   schedules,
-  data,
   openBot,
-  onChanged,
+  openRoutines,
 }: {
   dot: Dot;
   running: boolean;
   lastActiveAt: number | null;
   schedules: readonly (ScheduleSummary & { serverId: string })[];
-  data: DotsData;
   openBot(dotId: string): void;
-  onChanged(): void;
+  openRoutines?(dotId: string): void;
 }) {
   const { t } = useTranslation();
   const open = useCallback(() => openBot(dot.id), [openBot, dot.id]);
+  const openDotRoutines = useCallback(() => openRoutines?.(dot.id), [openRoutines, dot.id]);
   const name = dot.name.trim() || t("Unnamed bot");
   const last = timeLabel(lastActiveAt);
   let lastText = t("Not run yet");
@@ -203,33 +178,41 @@ function BotActivityRow({
         </View>
       </PressHighlight>
       {schedules.map((schedule) => (
-        <ScheduleLine
-          key={`${schedule.serverId}:${schedule.id}`}
-          schedule={schedule}
-          serverId={schedule.serverId}
-          dotId={dot.id}
-          data={data}
-          onChanged={onChanged}
-        />
+        <ScheduleLine key={`${schedule.serverId}:${schedule.id}`} schedule={schedule} />
       ))}
+      {openRoutines && schedules.length ? (
+        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onPress={openDotRoutines}
+            testID={`bot-activity-routines-${dot.id}`}
+          >
+            {t("Manage in Routines")}
+          </Button>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 /**
  * Scheduled & activity for every bot: who is running now, when each last ran, and each bot's
- * schedules with pause/resume, run now, edit and delete. `onlyDotId` scopes the page to one Bot.
+ * schedules, read only; they are changed in that Bot's Routines. `onlyDotId` scopes the page to one Bot.
  */
 export function BotsActivityPage({
   data,
   active,
   openBot,
+  openRoutines,
   loadSchedules,
   onlyDotId,
 }: {
   data: DotsData;
   active: boolean;
   openBot(dotId: string): void;
+  /** Routines is where schedules are changed; this page only shows them. */
+  openRoutines?(dotId: string): void;
   loadSchedules?: BotsScheduleLoader;
   onlyDotId?: string | null;
 }) {
@@ -281,13 +264,7 @@ export function BotsActivityPage({
       )}
       {rows.length ? (
         rows.map((row) => (
-          <BotActivityRow
-            key={row.dot.id}
-            {...row}
-            data={data}
-            openBot={openBot}
-            onChanged={refresh}
-          />
+          <BotActivityRow key={row.dot.id} {...row} openBot={openBot} openRoutines={openRoutines} />
         ))
       ) : (
         <Text style={styles.muted}>{t("No bots yet.")}</Text>

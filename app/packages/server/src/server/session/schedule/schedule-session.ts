@@ -382,8 +382,13 @@ export class ScheduleSession {
             ? { newAgentConfig: request.newAgentConfig }
             : {}),
           ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
+          ...(request.briefOutsideText !== undefined
+            ? { briefOutsideText: request.briefOutsideText }
+            : {}),
+          ...(request.briefLeftOut !== undefined ? { briefLeftOut: request.briefLeftOut } : {}),
           ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
           ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+          ...(request.checkInAnswered ? { checkInAnswered: true } : {}),
         },
         routingEntryBlocked,
       );

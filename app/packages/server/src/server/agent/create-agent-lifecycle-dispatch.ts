@@ -41,6 +41,7 @@ interface CreateAgentLifecycleDispatchDependencies {
   archiveAgentForClose: (agentId: string) => Promise<unknown>;
   findWorkspaceIdForCwd: (cwd: string) => Promise<string | null>;
   listActiveWorkspaces: () => Promise<ActiveWorkspaceRef[]>;
+  hasSkippedWorkspaceRecords: () => Promise<boolean>;
   archiveWorkspaceRecord: (workspaceId: string) => Promise<void>;
   emit: (message: SessionOutboundMessage) => void;
   emitAgentRemove: (agentId: string) => Promise<void>;
@@ -205,6 +206,7 @@ export class CreateAgentLifecycleDispatch {
         assertWorkspaceAutomationAllowed: this.dependencies.assertWorkspaceAutomationAllowed,
         isCheckoutUntrusted: this.dependencies.isCheckoutUntrusted,
         listActiveWorkspaces: this.dependencies.listActiveWorkspaces,
+        hasSkippedWorkspaceRecords: this.dependencies.hasSkippedWorkspaceRecords,
         archiveWorkspaceRecord: this.dependencies.archiveWorkspaceRecord,
         emitWorkspaceUpdatesForWorkspaceIds: this.dependencies.emitWorkspaceUpdatesForWorkspaceIds,
         markWorkspaceArchiving: this.dependencies.markWorkspaceArchiving,

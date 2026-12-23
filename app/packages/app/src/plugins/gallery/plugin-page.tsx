@@ -30,6 +30,7 @@ import {
   useIsCompactFormFactor,
 } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
+import { VSCODIUM_PLUGIN_ID, VscodiumRemove } from "@/features/plugin-inventory/extensions";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { pluginExecutionApprovals, usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName, pluginListQueryKey } from "@/plugins/plugin-list";
@@ -60,7 +61,7 @@ import {
 } from "./listing";
 import { PluginActionsMenu } from "./menus";
 import { updatePlugins, usePluginOperation, type PluginOperation } from "./operations";
-import { AuthorAvatar, PluginTile } from "./plugin-row";
+import { AuthorAvatar, hostIcon, PluginTile } from "./plugin-row";
 import { PluginScorecardTab, ScorecardGlanceCard } from "./plugin-scorecard";
 import { AuthorCard, DetailsCard } from "./plugin-sidebar";
 import { PluginUpdatesTab } from "./plugin-updates";
@@ -394,7 +395,12 @@ function PluginIdentityHeader({
   const { t } = useTranslation();
   return (
     <View style={styles.identityHeader}>
-      <PluginTile name={model.name} icon={listing.icon} installedId={plugin?.id} size="lg" />
+      <PluginTile
+        name={model.name}
+        icon={listing.icon ?? hostIcon(plugin?.icon)}
+        installedId={plugin?.id}
+        size="lg"
+      />
       <View style={styles.identity}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
@@ -584,7 +590,12 @@ function UnlistedPluginView({
         </View>
       )}
       <View style={styles.localHeader}>
-        <PluginTile name={model.name} installedId={plugin?.id} size="lg" />
+        <PluginTile
+          name={model.name}
+          icon={hostIcon(plugin?.icon)}
+          installedId={plugin?.id}
+          size="lg"
+        />
         <View style={styles.identity}>
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
@@ -606,6 +617,7 @@ function UnlistedPluginView({
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
+      {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>
@@ -743,6 +755,7 @@ function ListedPluginLayout({
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
+      {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>

@@ -149,3 +149,75 @@ describe("internal app links", () => {
     expect(isPaseoInternalLinkTarget({ kind: "route", route: "/settings/evil" })).toBe(false);
   });
 });
+
+describe("remote desktop links", () => {
+  it("round-trips a computer and an optional screen", () => {
+    const withScreen: PaseoInternalLinkTarget = {
+      kind: "remote-desktop",
+      serverId: "srv-1",
+      screenId: "screen:os:2",
+    };
+    expect(buildInternalLink(withScreen)).toBe("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2");
+    expect(parseInternalLink("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2")).toEqual(withScreen);
+    expect(buildInternalLinkRoute(withScreen)).toBe(
+      "/remote-desktop?serverId=srv-1&screenId=screen%3Aos%3A2",
+    );
+    const bare: PaseoInternalLinkTarget = { kind: "remote-desktop", serverId: "srv-1" };
+    expect(buildInternalLink(bare)).toBe("lyre://h/srv-1/remote-desktop");
+    expect(parseInternalLink("lyre://h/srv-1/remote-desktop")).toEqual(bare);
+    expect(buildInternalLinkRoute(bare)).toBe("/remote-desktop?serverId=srv-1");
+  });
+
+  it("accepts the amble scheme and never produces an open parameter", () => {
+    expect(parseInternalLink("amble://h/srv-1/remote-desktop/desktop-screen-1")).toEqual({
+      kind: "remote-desktop",
+      serverId: "srv-1",
+      screenId: "desktop-screen-1",
+    });
+    const route = buildInternalLinkRoute({
+      kind: "remote-desktop",
+      serverId: "srv-1",
+      screenId: "s1",
+    });
+    expect(route).not.toContain("open=");
+  });
+
+  it.each([
+    "lyre://h/srv-1/remote-desktop?open=desktop",
+    "lyre://h/srv-1/remote-desktop/s1?control=1",
+    "lyre://h/srv-1/remote-desktop#control",
+    "lyre://h/srv-1/remote-desktop/s1/extra",
+    "lyre://h/srv%2F1/remote-desktop",
+    "lyre://h/srv-1/remote-desktop/a%2Fb",
+    "lyre://h/srv-1/remote-desktop/%20",
+    "lyre://h/srv-1/remote-desktop/%E0%A4%A",
+    "lyre://h/srv%201/remote-desktop",
+    `lyre://h/srv-1/remote-desktop/${"a".repeat(201)}`,
+    "lyre://h/-bad/remote-desktop",
+    "lyre://h//remote-desktop",
+    "lyre://user@h/srv-1/remote-desktop",
+  ])("rejects %s", (link) => {
+    expect(parseInternalLink(link)).toBeNull();
+  });
+
+  it("refuses to build a link from an unsafe id", () => {
+    expect(() => buildInternalLink({ kind: "remote-desktop", serverId: "a b" })).toThrow();
+    expect(() =>
+      buildInternalLink({ kind: "remote-desktop", serverId: "ok", screenId: "a/b" }),
+    ).toThrow();
+  });
+
+  it("validates a desktop navigation payload", () => {
+    expect(isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1" })).toBe(true);
+    expect(
+      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: "s1" }),
+    ).toBe(true);
+    expect(isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "" })).toBe(false);
+    expect(
+      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: 3 }),
+    ).toBe(false);
+    expect(
+      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv 1", screenId: "s1" }),
+    ).toBe(false);
+  });
+});
