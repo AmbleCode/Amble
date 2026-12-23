@@ -23,6 +23,8 @@ const omittedPublic = new Set([
   "apple-touch-icon.png",
   "pwa-icon-192.png",
   "pwa-icon-512.png",
+  // The browser notification worker only runs on the hosted web app.
+  "amble-push-worker.js",
   // Native viewers embed these separately; the web reader loads only decoder.js and WASM.
   "archive-preview/manifest.json",
   "archive-preview/native-decoder.html",
