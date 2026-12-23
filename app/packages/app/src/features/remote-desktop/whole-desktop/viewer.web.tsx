@@ -74,7 +74,12 @@ import {
   type DesktopQualityPreference,
   type DesktopQualityCalibration,
 } from "./quality-preferences";
-import { CompactDesktopPerformance } from "./performance-overlay";
+import {
+  CompactDesktopPerformance,
+  decodeCapabilityText,
+  measureDecodeCapability,
+  type DecodeCapability,
+} from "./performance-overlay";
 import { DesktopQualityEffects } from "./quality-effects";
 import { useDesktopBitrateControl } from "./live-bitrate";
 import {
@@ -613,8 +618,21 @@ function DesktopSignalOverlay({
   showCompactStats: boolean;
   showWarnings: boolean;
 }) {
+  const [decodeCapability, setDecodeCapability] = useState<DecodeCapability | null>(null);
+  useEffect(() => {
+    if (!showStats || decodeCapability) return;
+    let cancelled = false;
+    void (async () => {
+      const measured = await measureDecodeCapability();
+      if (!cancelled) setDecodeCapability(measured);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showStats, decodeCapability]);
   if (!showStats && !showCompactStats && (!showWarnings || !quality?.warning)) return null;
   const stats = desktopStatsText(quality);
+  const capabilityText = decodeCapabilityText(decodeCapability);
   const warning = desktopWarningText(quality?.warning);
   return (
     <View style={styles.qualityOverlay} pointerEvents="none">
@@ -624,6 +642,7 @@ function DesktopSignalOverlay({
         />
       )}
       {showStats && <Text style={styles.qualityText}>{stats}</Text>}
+      {showStats && capabilityText && <Text style={styles.qualityText}>{capabilityText}</Text>}
       {showWarnings && warning && <Text style={styles.qualityText}>{warning}</Text>}
     </View>
   );
