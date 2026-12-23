@@ -62,6 +62,25 @@ import {
 } from "./tunnels.js";
 export * from "./tunnels.js";
 import {
+  McpServerAccessChangedSchema,
+  McpServerAccessListRequestSchema,
+  McpServerAccessListResponseSchema,
+  McpServerApprovalCodesCreateRequestSchema,
+  McpServerApprovalCodesCreateResponseSchema,
+  McpServerApprovalsDecideRequestSchema,
+  McpServerApprovalsDecideResponseSchema,
+  McpServerConfigureRequestSchema,
+  McpServerConfigureResponseSchema,
+  McpServerCredentialsRevokeRequestSchema,
+  McpServerCredentialsRevokeResponseSchema,
+  McpServerGetStatusRequestSchema,
+  McpServerGetStatusResponseSchema,
+  McpServerStatusChangedSchema,
+  McpServerTokensCreateRequestSchema,
+  McpServerTokensCreateResponseSchema,
+} from "./mcp-server.js";
+export * from "./mcp-server.js";
+import {
   PluginRegistryIdSchema,
   PluginRegistryIdentitySchema,
   PluginListingDetailSchema,
@@ -940,6 +959,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(worktreeDirectory): added in 0.2.7. Where new worktrees go, with placeholders;
     // absent on older hosts, which create them under the default root.
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -1025,6 +1047,9 @@ export const MutableDaemonConfigPatchSchema = z
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -4753,6 +4778,36 @@ export const DirectorySuggestionsRequestSchema = z.object({
   requestId: z.string(),
 });
 
+// ADR-0448: worktrees Amble manages, listed for Settings > Worktrees. Removal reuses
+// paseo_worktree_archive_request with scope "worktree".
+export const ManagedWorktreeEntrySchema = z.object({
+  path: z.string(),
+  repoName: z.string(),
+  branch: z.string().nullable(),
+  ownerAgentId: z.string().nullable(),
+  ownerWorkspaceId: z.string().nullable(),
+  ownerTitle: z.string().nullable(),
+  ownedByLiveChat: z.boolean(),
+  lastUsedAt: z.string().nullable(),
+  sizeBytes: z.number().nullable(),
+  removable: z.boolean(),
+  notRemovableReason: z.string().nullable(),
+});
+
+export const ListManagedWorktreesRequestSchema = z.object({
+  type: z.literal("list_managed_worktrees_request"),
+  requestId: z.string(),
+});
+
+export const ListManagedWorktreesResponseSchema = z.object({
+  type: z.literal("list_managed_worktrees_response"),
+  payload: z.object({
+    requestId: z.string(),
+    worktrees: z.array(ManagedWorktreeEntrySchema),
+    error: z.string().nullable(),
+  }),
+});
+
 export const PaseoWorktreeListRequestSchema = z.object({
   type: z.literal("paseo_worktree_list_request"),
   cwd: z.string().optional(),
@@ -4778,6 +4833,9 @@ export const PaseoWorktreeArchiveRequestSchema = z.object({
   // Amble-owned. Omitted/unknown values default to "workspace" for old-client safety.
   scope: z.enum(["workspace", "worktree"]).optional().default("workspace"),
   force: z.boolean().optional(),
+  // ADR-0448: remove only if the host's worktree safety check passes. Only sent to hosts that
+  // answer list_managed_worktrees_request.
+  onlyIfRemovable: z.boolean().optional(),
   // COMPAT(worktreeDiskDeletion): added in v0.1.97, ignored as of v0.1.97
   // (disk removal derived from scope + last-reference + ownership); field
   // retained for wire parse-compat, drop when floor >= v0.1.97.
@@ -5886,6 +5944,13 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   TunnelExposuresListRequestSchema,
   TunnelExposureOpenRequestSchema,
   TunnelExposureCloseRequestSchema,
+  McpServerGetStatusRequestSchema,
+  McpServerConfigureRequestSchema,
+  McpServerAccessListRequestSchema,
+  McpServerTokensCreateRequestSchema,
+  McpServerCredentialsRevokeRequestSchema,
+  McpServerApprovalsDecideRequestSchema,
+  McpServerApprovalCodesCreateRequestSchema,
   NetworkTunnelCreateTicketRequestSchema,
 
   BrowserHostRegisterRequestSchema,
@@ -6075,6 +6140,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SidebarSyncExchangeRequestSchema,
   HostAppsListRequestSchema,
   PaseoWorktreeListRequestSchema,
+  ListManagedWorktreesRequestSchema,
   PaseoWorktreeArchiveRequestSchema,
   CreatePaseoWorktreeRequestSchema,
   WorkspaceSetupStatusRequestSchema,
@@ -6631,6 +6697,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativePreviewHostDevices): added 2026-12-15. Gate the connected-host device
         // inventory action; remove after 2027-12-15 when the supported old-host floor has it.
         nativePreviewHostDevices: z.boolean().optional(),
+        // COMPAT(nativeSimulators): added 2026-12-21. Gates the simulator list and power
+        // actions; remove after 2027-12-21 when the supported old-host floor has them.
+        nativeSimulators: z.boolean().optional(),
         // COMPAT(nativeProjectSetup): added 2026-10-01. Gate Expo preparation and
         // extended inspection; remove after 2027-10-01 when the host floor supports it.
         nativeProjectSetup: z.boolean().optional(),
@@ -6796,6 +6865,15 @@ export const ServerInfoStatusPayloadSchema = z
         botCapabilityDefaults: z.boolean().optional(),
         // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
         botTracking: z.boolean().optional(),
+        // COMPAT(botMorningBrief): added in 0.2.8. This computer adds what is waiting across the
+        // person's Bots to a "Morning brief" schedule. Absent hosts show no morning brief.
+        botMorningBrief: z.boolean().optional(),
+        // COMPAT(botChiefOfStaff): added in 0.2.8. A morning brief can leave Bots out. Absent hosts
+        // show no list of covered Bots.
+        botChiefOfStaff: z.boolean().optional(),
+        // COMPAT(botChiefOfStaffLooks): added in 0.2.8. Looks between briefs also get what is
+        // waiting. Absent hosts offer no looks.
+        botChiefOfStaffLooks: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
         // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
@@ -6872,6 +6950,8 @@ export const ServerInfoStatusPayloadSchema = z
         botConnectionsV2: z.boolean().optional(),
         // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
         botAccess: z.boolean().optional(),
+        // COMPAT(botApprovalDefaults, ADR-0444): optional; absent hosts offer no per-kind setting.
+        botApprovalDefaults: z.boolean().optional(),
         botResponsibilities: z.boolean().optional(),
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
@@ -7168,6 +7248,12 @@ export const ServerInfoStatusPayloadSchema = z
         usageSources: z.boolean().optional(),
         // COMPAT(usageHistory): added in 0.2.7; the client sends usage.history.get only when advertised.
         usageHistory: z.boolean().optional(),
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8, remove gate after 2027-12-21.
+        usageHistoryAgents: z.boolean().optional(),
+        // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
+        webPushPublicKey: z.string().optional(),
+        // COMPAT(botEventConditions): added in Amble 0.2.8, remove gate after 2027-12-21.
+        botEventConditions: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
@@ -7405,6 +7491,10 @@ export const ServerInfoStatusPayloadSchema = z
         pluginNotifications: z.boolean().optional(),
         // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
         tunnelProviders: z.boolean().optional(),
+        // COMPAT(mcpServer): added in v0.21.4, remove gate after 2027-06-14.
+        mcpServer: z.boolean().optional(),
+        // COMPAT(mcpServerOAuth): added in v0.21.4, remove gate after 2027-06-14.
+        mcpServerOAuth: z.boolean().optional(),
         // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
         // Daemons with tunnelProviders but not this flag neither report a script's tunnel
         // nor close it when the service stops.
@@ -11814,6 +11904,15 @@ type SessionOutboundMessageOptions = [
   typeof TunnelExposureChangedSchema,
   typeof TunnelExposureOpenResponseSchema,
   typeof TunnelExposureCloseResponseSchema,
+  typeof McpServerGetStatusResponseSchema,
+  typeof McpServerStatusChangedSchema,
+  typeof McpServerConfigureResponseSchema,
+  typeof McpServerAccessListResponseSchema,
+  typeof McpServerAccessChangedSchema,
+  typeof McpServerTokensCreateResponseSchema,
+  typeof McpServerCredentialsRevokeResponseSchema,
+  typeof McpServerApprovalsDecideResponseSchema,
+  typeof McpServerApprovalCodesCreateResponseSchema,
   typeof NetworkTunnelCreateTicketResponseSchema,
   typeof BrowserHostRegisterResponseSchema,
   typeof SubscriptionReleaseResponseSchema,
@@ -12019,6 +12118,7 @@ type SessionOutboundMessageOptions = [
   typeof SidebarSyncExchangeResponseSchema,
   typeof HostAppsListResponseSchema,
   typeof PaseoWorktreeListResponseSchema,
+  typeof ListManagedWorktreesResponseSchema,
   typeof PaseoWorktreeArchiveResponseSchema,
   typeof CreatePaseoWorktreeResponseSchema,
   typeof FileExplorerResponseSchema,
@@ -12501,6 +12601,15 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   TunnelExposureChangedSchema,
   TunnelExposureOpenResponseSchema,
   TunnelExposureCloseResponseSchema,
+  McpServerGetStatusResponseSchema,
+  McpServerStatusChangedSchema,
+  McpServerConfigureResponseSchema,
+  McpServerAccessListResponseSchema,
+  McpServerAccessChangedSchema,
+  McpServerTokensCreateResponseSchema,
+  McpServerCredentialsRevokeResponseSchema,
+  McpServerApprovalsDecideResponseSchema,
+  McpServerApprovalCodesCreateResponseSchema,
   NetworkTunnelCreateTicketResponseSchema,
 
   BrowserHostRegisterResponseSchema,
@@ -12707,6 +12816,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SidebarSyncExchangeResponseSchema,
   HostAppsListResponseSchema,
   PaseoWorktreeListResponseSchema,
+  ListManagedWorktreesResponseSchema,
   PaseoWorktreeArchiveResponseSchema,
   CreatePaseoWorktreeResponseSchema,
   FileExplorerResponseSchema,
@@ -13428,6 +13538,9 @@ export type HostAppsListRequest = z.infer<typeof HostAppsListRequestSchema>;
 export type HostAppsListResponse = z.infer<typeof HostAppsListResponseSchema>;
 export type PaseoWorktreeListRequest = z.infer<typeof PaseoWorktreeListRequestSchema>;
 export type PaseoWorktreeListResponse = z.infer<typeof PaseoWorktreeListResponseSchema>;
+export type ManagedWorktreeEntry = z.infer<typeof ManagedWorktreeEntrySchema>;
+export type ListManagedWorktreesRequest = z.infer<typeof ListManagedWorktreesRequestSchema>;
+export type ListManagedWorktreesResponse = z.infer<typeof ListManagedWorktreesResponseSchema>;
 export type PaseoWorktreeArchiveRequest = z.infer<typeof PaseoWorktreeArchiveRequestSchema>;
 export type PaseoWorktreeArchiveResponse = z.infer<typeof PaseoWorktreeArchiveResponseSchema>;
 export type WorkspaceSetupStatusRequest = z.infer<typeof WorkspaceSetupStatusRequestSchema>;

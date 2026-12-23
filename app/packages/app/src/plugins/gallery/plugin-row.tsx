@@ -18,9 +18,14 @@ const HIDDEN_FROM_ASSISTIVE_TECH = {
   "aria-hidden": true,
 } as const;
 
+/** The icon an installed plugin's host sent. Older hosts send a file path, which cannot be loaded. */
+export function hostIcon(icon: string | undefined): string | undefined {
+  return icon?.startsWith("data:image/png;base64,") ? icon : undefined;
+}
+
 /**
  * A plugin's icon: the listing's, else the artwork bundled for an installed add-on of ours, else its
- * initial on a neutral tile. A manifest's own icon path is relative to the host and cannot be loaded.
+ * initial on a neutral tile. The listing's may also be the one the host read from an installed plugin.
  */
 export function PluginTile({
   name,

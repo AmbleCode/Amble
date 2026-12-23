@@ -27,9 +27,12 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -46,6 +49,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -61,8 +67,11 @@ export const ruDelta = {
   failedReply: failedReplyResources.ru,
   builtInTools: builtInToolsResources.ru,
   botCostHistory: botCostHistoryResources["ru"],
+  browserPush: browserPushResources["ru"],
   agentLimit: agentLimitResources.ru,
+  simulators: simulatorsResources.ru,
   worktreeDirectory: worktreeDirectoryResources.ru,
+  worktreeRetention: worktreeRetentionResources.ru,
   agentNotifications: agentNotificationsResources.ru,
   secureKeys: secureKeysResources.ru,
   agentReplyDelivery: agentReplyDeliveryResources.ru,
@@ -78,6 +87,9 @@ export const ruDelta = {
   appBadge: appBadgeResources.ru,
   desktopBackground: desktopBackgroundResources.ru,
   desktopKeyBar: desktopKeyBarResources.ru,
+  remoteAudioQuality: remoteAudioQualityResources.ru,
+  desktopCodec: desktopCodecResources.ru,
+  remoteDesktopSession: remoteDesktopSessionResources.ru,
   appBackground: appBackgroundResources.ru,
   recoveredDatabase: recoveredDatabaseResources.ru,
   shareIn: shareInResources["ru"],
