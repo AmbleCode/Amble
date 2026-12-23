@@ -87,7 +87,10 @@ async function openOnce(
     return await Promise.race([opening, expired]);
   } catch (error) {
     // A channel that opens after the deadline is closed, not left holding a place on the computer.
-    void opening.then((late) => late.close(), () => undefined);
+    void opening.then(
+      (late) => late.close(),
+      () => undefined,
+    );
     throw error;
   } finally {
     clearTimeout(timer);
