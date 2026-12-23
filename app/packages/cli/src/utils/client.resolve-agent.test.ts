@@ -37,16 +37,13 @@ test.each([
   [runArchiveCommand, "ARCHIVE_FAILED"],
   [runDetachCommand, "DETACH_FAILED"],
   [runReloadCommand, "RELOAD_FAILED"],
-])(
-  "ambiguous input fails before a CLI mutation",
-  async (command, code) => {
-    client.fetchAgents.mockResolvedValue({ entries: agents.map((agent) => ({ agent })) });
-    await expect(command("abc", {} as never, {} as never)).rejects.toMatchObject({
-      code,
-      message: expect.stringContaining('Agent identifier "abc" is ambiguous (abc-1, abc-2)'),
-    });
-    expect(client.archiveAgent).not.toHaveBeenCalled();
-    expect(client.detachAgent).not.toHaveBeenCalled();
-    expect(client.refreshAgent).not.toHaveBeenCalled();
-  },
-);
+])("ambiguous input fails before a CLI mutation", async (command, code) => {
+  client.fetchAgents.mockResolvedValue({ entries: agents.map((agent) => ({ agent })) });
+  await expect(command("abc", {} as never, {} as never)).rejects.toMatchObject({
+    code,
+    message: expect.stringContaining('Agent identifier "abc" is ambiguous (abc-1, abc-2)'),
+  });
+  expect(client.archiveAgent).not.toHaveBeenCalled();
+  expect(client.detachAgent).not.toHaveBeenCalled();
+  expect(client.refreshAgent).not.toHaveBeenCalled();
+});

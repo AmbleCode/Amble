@@ -391,7 +391,8 @@ function finalizeProgram(program: Command): Command {
 /** The arguments Commander parses, after the node and script entries that `from` says to skip. */
 function userArguments(argv: readonly string[], from: string | undefined): readonly string[] {
   if (from === "user") return argv;
-  if (from === "electron") return (process as { defaultApp?: boolean }).defaultApp ? argv.slice(2) : argv.slice(1);
+  if (from === "electron")
+    return (process as { defaultApp?: boolean }).defaultApp ? argv.slice(2) : argv.slice(1);
   return argv.slice(2);
 }
 
