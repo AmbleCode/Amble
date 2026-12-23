@@ -38,7 +38,7 @@ import {
   type DesktopPointerMode,
 } from "@/features/remote-desktop/remote-app";
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
-import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
+import { StreamDenialCodeSchema, type StreamPointerMode } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
 import {
   AgentDesktopWatchBar,
@@ -92,6 +92,15 @@ import type { ElevatedInputStatus } from "../remote-app/elevated-input-controlle
 import { getDesktopHost } from "@/desktop/host";
 import { DesktopCodecOption } from "./codec-option";
 import { DesktopMouseOptions } from "./input-options";
+import {
+  attachCapturedMouse,
+  remoteScale,
+  type CapturedMouseState,
+  type LockableElement,
+} from "./captured-mouse";
+import { attachPenTouchInput } from "./pen-touch-input";
+import { pointerForwarding, sessionPointerModes } from "./host-pointer-modes";
+import { CapturedMouseHint, DesktopPointerModeOptions } from "./pointer-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
 import { usesDesktopBindings } from "@/keyboard";
@@ -762,6 +771,8 @@ function DesktopViewerForHost({
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setCapturedMouse,
+    setSendPenTouch,
     setPreferModernCodecs,
     setSendGamepad,
     setShowKeyboardTools,
@@ -785,6 +796,24 @@ function DesktopViewerForHost({
     setKeyboardCaptureDenied(false);
     setCaptureSystemShortcuts((value) => !value);
   }, [setCaptureSystemShortcuts]);
+  // COMPAT(pointerModes): what this host advertised for this session. Empty means absolute input only.
+  const [hostPointerModes, setHostPointerModes] = useState<readonly StreamPointerMode[]>([]);
+  const hostPointerModesRef = useRef<readonly StreamPointerMode[]>([]);
+  hostPointerModesRef.current = hostPointerModes;
+  const capturedMouseController = useRef<ReturnType<typeof attachCapturedMouse> | null>(null);
+  const [capturedState, setCapturedState] = useState<CapturedMouseState>({
+    armed: false,
+    captured: false,
+  });
+  const capturedMouseChoice = viewingPreference.capturedMouse;
+  useEffect(() => {
+    capturedMouseController.current?.setEnabled(
+      pointerForwarding(
+        { capturedMouse: capturedMouseChoice, sendPenTouch: false },
+        hostPointerModes,
+      ).relative,
+    );
+  }, [capturedMouseChoice, hostPointerModes]);
   const surface = useRef<View>(null);
   const root = useRef<View>(null);
   const stopOwnedSession = useRef<() => Promise<void>>(async () => {});
@@ -1239,6 +1268,15 @@ function DesktopViewerForHost({
       setProtocol(session.protocol);
       if (session.protocol === "native") {
         nativeSessionOwner.current = { owner: effectOwner, client, sessionId: session.sessionId };
+        // Relative mouse, pen and touch ride the direct input channel only; without it the host is
+        // never sent them and keeps absolute input.
+        const modes = sessionPointerModes({
+          control,
+          directInput: session.directInput === true,
+          advertised: status.availability.pointerModes,
+        });
+        hostPointerModesRef.current = modes;
+        setHostPointerModes(modes);
         setLiveBitrateSupported(session.liveBitrateUpdate === true);
         setNativeSessionId(session.sessionId);
         setNativeClipboardAvailable(session.nativeClipboard === true);
@@ -1332,7 +1370,14 @@ function DesktopViewerForHost({
         video.addEventListener("error", onVideoError);
         nativeVideo.current = video;
         node.appendChild(video);
-        zoomController.current = attachDesktopZoom(video, setZoom);
+        zoomController.current = attachDesktopZoom(
+          video,
+          setZoom,
+          // A pinch is the computer's own touch gesture while fingers are sent as touch.
+          () =>
+            pointerModeRef.current === "direct" &&
+            pointerForwarding(inputPreferenceRef.current, hostPointerModesRef.current).touch,
+        );
         zoomController.current.setScale(zoomRef.current);
         const peer: RemotePeer | null = (createNativePeer ?? createWebRtcPeer)(
           session.iceServers ?? [],
@@ -1483,8 +1528,13 @@ function DesktopViewerForHost({
         const sendNativeInput = (event: Parameters<typeof client.sendDesktopNativeInput>[1]) => {
           const ownedRelease =
             retiringInput &&
-            (event.kind === "key" || event.kind === "pointer") &&
-            event.down === false;
+            (event.kind === "key" || event.kind === "pointer" || event.kind === "pointer-relative"
+              ? event.down === false
+              : event.kind === "pen"
+                ? event.phase === "up" || event.phase === "cancel" || event.phase === "leave"
+                : event.kind === "touch"
+                  ? event.phase === "up" || event.phase === "cancel"
+                  : false);
           // A hidden panel refuses new input. Releases the viewer itself still owns
           // pass through the detach owner, so nothing is left held on the host.
           if (
@@ -1526,6 +1576,54 @@ function DesktopViewerForHost({
             inputDetachers.length > 0
           )
             return;
+          const inputLive = () =>
+            !disposed &&
+            !terminal &&
+            currentEffectOwner.current === effectOwner &&
+            control &&
+            liveReported &&
+            mediaConnected &&
+            panelActiveRef.current &&
+            clientActiveRef.current &&
+            !document.hidden;
+          // Registered before the absolute pointer path, so a pointer they claim never also reaches
+          // it. The captured mouse and the pen and touch capture each stand down on their own.
+          const captured = attachCapturedMouse({
+            element: video as unknown as LockableElement,
+            send: sendNativeInput,
+            active: inputLive,
+            scale: () => remoteScale(video, fitRef.current),
+            onChange: (next) => {
+              if (!disposed && currentEffectOwner.current === effectOwner) setCapturedState(next);
+            },
+          });
+          captured.setEnabled(
+            pointerForwarding(inputPreferenceRef.current, hostPointerModesRef.current).relative,
+          );
+          capturedMouseController.current = captured;
+          const penTouch = attachPenTouchInput({
+            element: video,
+            send: sendNativeInput,
+            active: inputLive,
+            modes: () => {
+              const forwarding = pointerForwarding(
+                inputPreferenceRef.current,
+                hostPointerModesRef.current,
+              );
+              return { pen: forwarding.pen, touch: forwarding.touch };
+            },
+            touchMode: () => pointerModeRef.current,
+            getFit: () => fitRef.current,
+          });
+          inputDetachers.push(
+            () => {
+              captured.detach();
+              if (capturedMouseController.current === captured)
+                capturedMouseController.current = null;
+              setCapturedState({ armed: false, captured: false });
+            },
+            () => penTouch.detach(),
+          );
           const pointer = attachDesktopPointerInput(
             video,
             sendNativeInput,
@@ -2308,6 +2406,15 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {protocol === "native" && control && hostPointerModes.length > 0 && (
+                      <DesktopPointerModeOptions
+                        hostModes={hostPointerModes}
+                        capturedMouse={viewingPreference.capturedMouse}
+                        sendPenTouch={viewingPreference.sendPenTouch}
+                        setCapturedMouse={setCapturedMouse}
+                        setSendPenTouch={setSendPenTouch}
+                      />
+                    )}
                     {gamepadSupported && control && controlAllowed && (
                       <DropdownMenuItem
                         selected={viewingPreference.sendGamepad}
@@ -2579,6 +2686,7 @@ function DesktopViewerForHost({
             </Text>
           </View>
         )}
+        {protocol === "native" && control && <CapturedMouseHint state={capturedState} />}
         {live && (
           <DesktopSignalOverlay
             quality={qualityUpdate}

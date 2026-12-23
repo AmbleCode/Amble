@@ -12,7 +12,11 @@ import {
 } from "@getpaseo/protocol/whole-desktop";
 import { randomBytes } from "node:crypto";
 import {
+  hostSupportsPointerMode,
+  isPointerMotionEvent,
   normalizeStreamText,
+  pointerModeOfEvent,
+  POINTER_MOTION_MAX_EVENTS_PER_SECOND,
   StreamBitrateKbpsSchema,
   type StreamBitrateResult,
 } from "@getpaseo/protocol/remote-desktop";
@@ -186,6 +190,8 @@ interface EngineSession {
   readonly nativeClipboard: boolean;
   clipboardBusy?: boolean;
   textBudget?: { startedAtMs: number; count: number; units: number };
+  /** One-second window of pointer motion events (relative, pen hover and move, touch move). */
+  motionBudget?: { startedAtMs: number; count: number };
   readonly sessionId: string;
   readonly deviceId: string;
   readonly sourceId: string;
@@ -328,6 +334,9 @@ export class DesktopStreamEngine implements StreamEngineHost {
       ...(this.options.stills ? { nativeSnapshot: true } : {}),
       ...(this.options.agentInput ? { nativeAgentInput: true } : {}),
       encoders: [...this.options.capabilities.encoders],
+      ...(this.options.capabilities.pointerModes
+        ? { pointerModes: [...this.options.capabilities.pointerModes] }
+        : {}),
       ...(this.measuredEncoder ? { measuredEncoder: this.measuredEncoder } : {}),
       ...(this.options.capabilities.videoPreferences
         ? { videoPreferences: [...this.options.capabilities.videoPreferences] }
@@ -521,7 +530,34 @@ export class DesktopStreamEngine implements StreamEngineHost {
       session.textBudget = budget;
       return session.handle.applyInput({ kind: "text", text });
     }
+    if (!this.pointerModeAllowed(session, event)) return denied("STREAM_INPUT_DENIED");
     return session.handle.applyInput(event);
+  }
+
+  /**
+   * COMPAT(pointerModes): only a mode this host advertised is ever injected, so a viewer that
+   * guessed, or an old viewer on a new route, cannot reach an injection path the host withheld.
+   */
+  private pointerModeAllowed(session: EngineSession, event: StreamInputEvent): boolean {
+    const mode = pointerModeOfEvent(event);
+    if (mode === null) return true;
+    if (!hostSupportsPointerMode(this.options.capabilities.pointerModes, mode)) return false;
+    return !isPointerMotionEvent(event) || this.takeMotionBudget(session);
+  }
+
+  /** Counts one motion event against this session's one-second window. Presses and lifts never call it. */
+  private takeMotionBudget(session: EngineSession): boolean {
+    const now = (this.options.nowMs ?? Date.now)();
+    if (!Number.isFinite(now)) return false;
+    const previous = session.motionBudget;
+    const budget =
+      previous && now >= previous.startedAtMs && now - previous.startedAtMs < 1000
+        ? previous
+        : { startedAtMs: now, count: 0 };
+    session.motionBudget = budget;
+    if (budget.count >= POINTER_MOTION_MAX_EVENTS_PER_SECOND) return false;
+    budget.count += 1;
+    return true;
   }
 
   private clipboardRequestDenial(
