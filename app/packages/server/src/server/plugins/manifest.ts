@@ -65,6 +65,15 @@ const PluginManifestSchema = z.object({
   // A misspelled requirement must not silently disable compatibility checks.
   requirements: PluginRequirementsSchema.strict().optional(),
   build: z.array(PluginBuildCommandSchema).min(1).optional(),
+  // Whole web interface the plugin serves from `editor-web/`. Declared, never granted: the desktop
+  // asks the person to approve exactly these capabilities before the page loads.
+  webApp: z
+    .strictObject({
+      isolated: z.boolean().optional(),
+      scriptEval: z.boolean().optional(),
+      midi: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export type PluginManifest = z.infer<typeof PluginManifestSchema>;
