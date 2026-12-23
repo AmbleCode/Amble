@@ -640,7 +640,7 @@ export const enDelta = {
       providerUpdates: {
         title: "Provider CLI updates",
         label: "Automatically update provider CLIs",
-        hint: "Check every 5 hours and install Amble-supported updates on this computer. Running sessions and custom CLI commands stay unchanged.",
+        hint: "Checks when turned on, then every 5 hours. CLIs you installed move to the provider's newer releases; Amble's own copies move to the versions in your Amble build. Open chats and custom commands stay unchanged.",
         loading: "Loading this computer’s update setting…",
         saving: "Saving…",
         offline: "Connect to this computer to change automatic updates.",
