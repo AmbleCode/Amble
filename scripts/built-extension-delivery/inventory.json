@@ -312,7 +312,7 @@
     {
       "id": "amble-organization",
       "directory": "app/extensions/amble-organization",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.0-preview.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE"
@@ -339,10 +339,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-organization-v0.1.0-preview.2",
-        "sha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
-        "bytes": 80593,
-        "commit": "cbd4fa4d0fc0cbc9e83f59bd3e9a527602cacd71"
+        "tag": "amble-organization-v0.1.0-preview.3",
+        "sha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
+        "bytes": 48032,
+        "commit": "370db6e1bdaeaf6fb0aba9cf71920a58133b4551"
       }
     },
     {

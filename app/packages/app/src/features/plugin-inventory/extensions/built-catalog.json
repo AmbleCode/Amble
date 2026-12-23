@@ -854,9 +854,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-organization",
     "name": "Amble Organization",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.0-preview.3",
     "directory": "extensions/amble-organization",
-    "releaseTag": "amble-organization-v0.1.0-preview.2",
+    "releaseTag": "amble-organization-v0.1.0-preview.3",
     "summary": "Give your Bots a company structure: a CEO, coordinators and workers with goals and advisory budgets.",
     "overview": [
       "Gives your Bots a company structure: one CEO, coordinators under it and workers under them. Each role is an existing Bot, with goals and an advisory monthly token budget per role.",
@@ -867,7 +867,7 @@
       "Budgets are advisory: usage comes from each provider's reported usage after a turn, a missing cost shows as unpriced rather than zero, and a limit warns without stopping a Bot. The plugin stores one organizations.json file on the computer and cannot edit Bots or Bots projects."
     ],
     "credits": ["Built by Amble. See ADR-0158 for the design."],
-    "reason": "Release 0.1.0-preview.2 is prepared from the current source. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.3 is prepared from the current source. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",
       "Owner access to the selected host is required to install, enable and use it. Roles and goals stay on that computer and grant no permissions."
