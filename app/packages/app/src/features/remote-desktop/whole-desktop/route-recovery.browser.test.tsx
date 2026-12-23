@@ -46,6 +46,12 @@ import { DesktopViewer } from "./viewer.web";
 
 const bridge = vi.hoisted(() => ({ current: null as RouteFixture | null }));
 // Shortcut storage is independent of this encrypted-route recovery fixture.
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
   useKeyboardShortcutOverrides: () => ({ overrides: {} }),
 }));

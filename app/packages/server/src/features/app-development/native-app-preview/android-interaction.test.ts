@@ -291,3 +291,30 @@ test("rejects unsupported pointer ids and concurrent operations", async () => {
   release();
   await first;
 });
+
+test("reads the screen's elements with the leased serial and checks ownership", async () => {
+  const { operations, adapter } = rig();
+  operations.run.mockResolvedValueOnce({
+    exitCode: 0,
+    stdout:
+      '<?xml version="1.0"?><hierarchy><node text="Go" class="android.widget.Button" clickable="true" enabled="true" bounds="[0,0][100,50]" />UI hierchary dumped to: /dev/tty',
+    stderr: "",
+  });
+  const snapshot = await adapter.describeScreen();
+  expect(operations.run.mock.calls[0]![1]).toEqual([
+    "-s",
+    "emulator-5554",
+    "exec-out",
+    "uiautomator",
+    "dump",
+    "/dev/tty",
+  ]);
+  expect(snapshot.elements).toMatchObject([{ label: "Go", x: 50, y: 25 }]);
+});
+
+test("refuses to read the screen of a substituted target", async () => {
+  const { adapter } = rig({ verify: async () => false });
+  await expect(adapter.describeScreen()).rejects.toMatchObject({
+    code: "ANDROID_INTERACTION_TARGET_DENIED",
+  });
+});

@@ -129,7 +129,7 @@ test("the agent message tool refuses a sender whose credential was revoked", asy
   const revoked = await createAgent(started, { principalId: "revoked-device" });
 
   const response = await fetch(
-    `http://127.0.0.1:${started.port}/mcp/agents?callerAgentId=${revoked.id}`,
+    `http://127.0.0.1:${started.port}/_internal/mcp/agents?callerAgentId=${revoked.id}`,
     {
       method: "POST",
       headers: {
@@ -194,7 +194,7 @@ test("a paired device's stamp is inherited and counts only while it is an Owner"
   const parent = await createAgent(started, { principalId, workspaceId: local.workspaceId });
 
   const response = await fetch(
-    `http://127.0.0.1:${started.port}/mcp/agents?callerAgentId=${parent.id}`,
+    `http://127.0.0.1:${started.port}/_internal/mcp/agents?callerAgentId=${parent.id}`,
     {
       method: "POST",
       headers: {

@@ -240,7 +240,8 @@ import type {
   WorkspaceFileComposerAttachment,
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
-import { type SelectedFile } from "@/attachments/selected-file";
+import { selectedBlob, type SelectedFile } from "@/attachments/selected-file";
+import { nextPastedTextName, pastedTextFor, rememberPastedText } from "./long-paste";
 import { resolveComposerAttachmentSubmitFormat } from "@/composer/attachments/submit";
 import { ComposerInputProvider, type ComposerInput } from "@/composer/session";
 import type { ComposerFocusOptions } from "@/composer/model";
@@ -583,6 +584,7 @@ function renderComposerAttachmentPill(args: RenderComposerAttachmentPillArgs): R
         attachment={attachment}
         index={index}
         disabled={disabled}
+        onOpen={onOpen}
         onRemove={onRemove}
         removeLabel={labels.removeFile}
       />
@@ -916,6 +918,7 @@ interface FileAttachmentPillProps {
   attachment: Extract<ComposerAttachment, { kind: "file" }>;
   index: number;
   disabled: boolean;
+  onOpen: (attachment: ComposerAttachment) => void;
   onRemove: (index: number) => void;
   removeLabel: string;
 }
@@ -924,6 +927,7 @@ function FileAttachmentPill({
   attachment,
   index,
   disabled,
+  onOpen,
   onRemove,
   removeLabel,
 }: FileAttachmentPillProps) {
@@ -931,13 +935,17 @@ function FileAttachmentPill({
   const handleRemove = useCallback(() => {
     onRemove(index);
   }, [onRemove, index]);
+  const handleOpen = useCallback(() => {
+    onOpen(attachment);
+  }, [onOpen, attachment]);
   const fileName = attachment.attachment.fileName;
+  const isPaste = pastedTextFor(attachment.attachment.id) !== undefined;
   return (
     <AttachmentPill
       testID="composer-file-attachment-pill"
-      onOpen={noopCallback}
+      onOpen={handleOpen}
       onRemove={handleRemove}
-      openAccessibilityLabel={fileName}
+      openAccessibilityLabel={isPaste ? t("composer.attachments.showPastedText") : fileName}
       removeAccessibilityLabel={removeLabel}
       disabled={disabled}
     >
@@ -2611,10 +2619,10 @@ function ComposerContentImpl({
 
   const uploadSelectedFiles = useCallback(
     async (files: SelectedFile[]) => {
-      if (files.length === 0) return;
+      if (files.length === 0) return [];
       if (!client) {
         toastErrorRef.current(t("common.errors.daemonClientDisconnected"));
-        return;
+        return [];
       }
 
       const placeholders = files.map((file) => ({ id: nextPendingFileId.current++, file }));
@@ -2622,6 +2630,7 @@ function ComposerContentImpl({
       try {
         const uploaded = await uploadFileAttachments({ client, files });
         addFiles(uploaded);
+        return uploaded;
       } catch (error) {
         console.error("[Composer] Failed to upload file:", error);
         toastErrorRef.current(
@@ -2630,6 +2639,7 @@ function ComposerContentImpl({
       } finally {
         setPendingFiles((pending) => pending.filter((entry) => !placeholders.includes(entry)));
       }
+      return [];
     },
     [addFiles, client, t],
   );
@@ -2713,6 +2723,23 @@ function ComposerContentImpl({
     [handleGenericFilesDropped],
   );
 
+  // A long paste is attached rather than typed. A failed upload puts the words in the box.
+  const handlePasteLongText = useCallback(
+    async (text: string) => {
+      const fileName = nextPastedTextName([
+        ...selectedAttachments.flatMap((entry) =>
+          entry.kind === "file" ? [entry.attachment.fileName] : [],
+        ),
+        ...pendingFiles.map((entry) => entry.file.fileName),
+      ]);
+      const file = new Blob([text], { type: "text/plain" });
+      const [uploaded] = await uploadSelectedFiles([selectedBlob(file, fileName, "text/plain")]);
+      if (uploaded) rememberPastedText(uploaded.attachment.id, text);
+      else insertUserInput(text);
+    },
+    [insertUserInput, pendingFiles, selectedAttachments, uploadSelectedFiles],
+  );
+
   const handleRemoveAttachment = useCallback(
     (index: number) => {
       forgeAutoAttachRef.current?.markForgeAttachmentRemoved(selectedAttachments[index]);
@@ -2732,6 +2759,15 @@ function ComposerContentImpl({
 
   const handleOpenAttachment = useCallback(
     (attachment: ComposerAttachment) => {
+      // Opening a paste puts its words back in the box.
+      const pasted =
+        attachment.kind === "file" ? pastedTextFor(attachment.attachment.id) : undefined;
+      if (pasted !== undefined) {
+        const index = selectedAttachments.indexOf(attachment);
+        if (index >= 0) handleRemoveAttachment(index);
+        insertUserInput(pasted);
+        return;
+      }
       openComposerAttachment({
         attachment,
         setLightboxMetadata,
@@ -2741,7 +2777,7 @@ function ComposerContentImpl({
         },
       });
     },
-    [openAttachment],
+    [handleRemoveAttachment, insertUserInput, openAttachment, selectedAttachments],
   );
 
   const handleCancelAgent = useCallback(() => {
@@ -3795,6 +3831,7 @@ function ComposerContentImpl({
                   onAttachButtonRef={handleAttachButtonRef}
                   onAddImages={addImages}
                   onPasteFiles={handlePasteFiles}
+                  onPasteLongText={handlePasteLongText}
                   onPasteImages={handleNativePasteImages}
                   client={client}
                   isReadyForDictation={isDictationReady}

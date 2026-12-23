@@ -160,6 +160,9 @@ export function secureDesktopInput(event: StreamInputEvent, sequence: number): B
       if (![event.dx, event.dy].every((v) => Number.isFinite(v) && Math.abs(v) <= 32768))
         return null;
       return [command(3, Math.round(event.dx), Math.round(event.dy), 0, sequence)];
+    // The secure-desktop broker has no relative, pen or touch command; refuse them.
+    default:
+      return null;
   }
 }
 

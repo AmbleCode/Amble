@@ -1,10 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { DaemonClient } from "../test-utils/index.js";
-import { createMessageCollector, type MessageCollector } from "../test-utils/message-collector.js";
 import { getFullAccessConfig } from "./agent-configs.js";
 
 function tmpCwd(): string {
@@ -16,15 +16,12 @@ function tmpCwd(): string {
  * Uses haiku for speed. Allow higher timeouts in CI / congested environments.
  */
 let ctx: DaemonTestContext;
-let collector: MessageCollector;
 
 beforeEach(async () => {
   ctx = await createDaemonTestContext();
-  collector = createMessageCollector(ctx.client);
 });
 
 afterEach(async () => {
-  collector.unsubscribe();
   await ctx.cleanup();
 }, 30000);
 
@@ -40,7 +37,6 @@ test("waitForFinish immediately after sendMessage", async () => {
   });
 
   // This was the original bug: waitForFinish returned old idle states
-  collector.clear();
   await ctx.client.sendMessage(agent.id, "Say 'hello'");
   const state = await ctx.client.waitForFinish(agent.id, 30000);
 
@@ -63,7 +59,6 @@ test("rapid fire messages then single wait", async () => {
 
   // Send 3 messages without waiting - tests that waitForFinish
   // finds the idle AFTER the last running state
-  collector.clear();
   await ctx.client.sendMessage(agent.id, "Say 'one'");
   await ctx.client.sendMessage(agent.id, "Say 'two'");
   await ctx.client.sendMessage(agent.id, "Say 'three'");
@@ -72,13 +67,12 @@ test("rapid fire messages then single wait", async () => {
   expect(state.status).toBe("idle");
 
   // Verify all 3 messages were recorded
-  const userMessages = collector.messages.filter(
-    (m) =>
-      m.type === "agent_stream" &&
-      m.payload.agentId === agent.id &&
-      m.payload.event.type === "timeline" &&
-      m.payload.event.item.type === "user_message",
-  );
+  const timeline = await ctx.client.fetchAgentTimeline(agent.id, {
+    direction: "tail",
+    limit: 0,
+    projection: "canonical",
+  });
+  const userMessages = timeline.entries.filter((entry) => entry.item.type === "user_message");
   expect(userMessages.length).toBe(3);
 
   await ctx.client.deleteAgent(agent.id);
@@ -106,7 +100,6 @@ test("two agents: waitForFinish filters by agent", async () => {
   });
 
   // Start both agents
-  collector.clear();
   await ctx.client.sendMessage(agent1.id, "Say 'agent one'");
   await ctx.client.sendMessage(agent2.id, "Say 'agent two'");
 
@@ -141,34 +134,33 @@ test("waitForFinish resolves first idle edge even if a new run starts immediatel
 
   let sawRunning = false;
   let spawnedSecondRun = false;
+  let onSecondRun!: () => void;
+  const secondRunSpawned = new Promise<void>((resolve) => {
+    onSecondRun = resolve;
+  });
   let secondRunDrain: Promise<void> | null = null;
-  const unsubscribe = ctx.daemon.daemon.agentManager.subscribe(
-    (event) => {
-      if (event.type !== "agent_state" || event.agent.id !== agent.id) {
-        return;
-      }
-      if (event.agent.lifecycle === "running") {
-        sawRunning = true;
-        return;
-      }
-      if (event.agent.lifecycle !== "idle" || !sawRunning || spawnedSecondRun) {
-        return;
-      }
+  const unsubscribe = secondary.on("agent_update", ({ payload }) => {
+    if (payload.kind !== "upsert" || payload.agent.id !== agent.id) return;
+    if (payload.agent.status === "running") {
+      sawRunning = true;
+      return;
+    }
+    if (payload.agent.status !== "idle" || !sawRunning || spawnedSecondRun) return;
 
-      spawnedSecondRun = true;
-      secondRunDrain = (async () => {
-        await secondary.sendMessage(agent.id, "Reply with exactly: done.");
-        await secondary.waitForFinish(agent.id, 5_000);
-      })();
-    },
-    { agentId: agent.id, replayState: false },
-  );
+    spawnedSecondRun = true;
+    secondRunDrain = (async () => {
+      await secondary.sendMessage(agent.id, "Reply with exactly: done.");
+      await secondary.waitForFinish(agent.id, 5_000);
+    })();
+    onSecondRun();
+  });
 
   try {
     await ctx.client.sendMessage(agent.id, "Reply with exactly: first");
     const state = await ctx.client.waitForFinish(agent.id, 30000);
 
-    expect(spawnedSecondRun).toBe(true);
+    // The update and the wait response travel on different sockets, in either order.
+    await secondRunSpawned;
     expect(state.status).toBe("idle");
     expect(state.final?.status === "idle" || state.final?.status === "running").toBe(true);
     expect(state.error).toBeNull();

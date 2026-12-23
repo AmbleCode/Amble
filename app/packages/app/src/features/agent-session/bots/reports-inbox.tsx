@@ -8,6 +8,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react-native";
 import type { BotReport, BotReportFeed } from "@getpaseo/protocol/bot-knowledge";
+import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
@@ -125,9 +126,18 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
     <View style={styles.card} testID="reports-inbox">
       <View style={styles.header}>
         <View style={styles.heading}>
-          <Text style={styles.title} accessibilityRole="header">
-            {t("Reports inbox")}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title} accessibilityRole="header">
+              {t("Reports inbox")}
+            </Text>
+            <SettingsInfoTip
+              title={t("Reports inbox")}
+              info={t(
+                "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.",
+              )}
+              testID="reports-inbox-info"
+            />
+          </View>
           <Text style={styles.hint}>
             {t("Reports filed by schedules and Bots on this computer. Unread: {{count}}", {
               count: unread,
@@ -266,6 +276,7 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   report: {

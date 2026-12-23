@@ -26,7 +26,10 @@ test("Bot create and resume enforce final SDK options without launching a provid
     cwd: process.cwd(),
     model: "claude-sonnet-4-6",
     mcpServers: {
-      amble: { type: "http" as const, url: "http://localhost/mcp/agents?callerAgentId=new" },
+      amble: {
+        type: "http" as const,
+        url: "http://localhost/_internal/mcp/agents?callerAgentId=new",
+      },
       external: { type: "stdio" as const, command: "unapproved" },
     },
     providerOptions: {

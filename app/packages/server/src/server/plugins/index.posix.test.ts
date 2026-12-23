@@ -898,6 +898,7 @@ export default function contribute(server) {
         media: ["screenshot.png", "https://example.com/demo.mp4"],
       }),
     );
+    await writeFile(path.join(running, "icon.png"), "png");
     await writeFile(
       path.join(disabled, "paseo-plugin.json"),
       JSON.stringify({ id: "disabled", description: "Waits until enabled" }),
@@ -926,7 +927,8 @@ export default function contribute(server) {
         id: "running",
         description: "Runs checks",
         name: "Checks",
-        icon: "icon.png",
+        // The list carries the PNG itself, so clients on another computer can draw it.
+        icon: "data:image/png;base64,cG5n",
         media: ["screenshot.png", "https://example.com/demo.mp4"],
       },
     ]);
