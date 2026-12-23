@@ -110,3 +110,10 @@ contract is in the lane report.
    `<bundle id>.voip`, payload = the message above) and pass it to the daemon.
 5. Verify on a Mac with Xcode 26+, an iPhone simulator for layout/compile checks, and a real
    CarPlay-equipped car or CarPlay simulator for voice audio, Siri, interruption and disconnect.
+
+## CarPlay and the audio background mode
+
+A build with CarPlay on also declares the `audio` background mode and turns on the call audio
+keeper, so a call keeps going with the phone locked in the car (Hermes Conduit declares it too).
+`LYRE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
+is the known risk; the owner accepted it for CarPlay on 2026-12-23.
