@@ -11,6 +11,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -68,6 +69,7 @@ export const ptBRLocalePorted = {
   workspaceCleanup: workspaceCleanupResources["pt-BR"],
   botsPets: botsPetsResources["pt-BR"],
   elevatedInput: elevatedInputResources["pt-BR"],
+  gamepad: gamepadInputResources["pt-BR"],
   chatHistory: chatHistoryResources["pt-BR"],
   attachmentReader: attachmentReaderResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],

@@ -124,7 +124,7 @@ jobs:
       # "update available" notice that takes space the layout specs measure.
       - name: Install agent CLIs for end-to-end tests
         if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
-        run: npm install --global @anthropic-ai/claude-code@2.1.346 @openai/codex@0.154.0 opencode-ai@1.19.6
+        run: npm install --global @anthropic-ai/claude-code@2.1.354 @openai/codex@0.154.0 opencode-ai@1.19.6
       - name: Git identity for tests that commit
         if: env.ACTIVE == 'true'
         run: |
