@@ -63,11 +63,7 @@ export function PairDeviceSection(props: PairDeviceSectionProps) {
   return <PairDeviceSectionEnabled {...props} />;
 }
 
-function PairDeviceSectionEnabled({
-  serverId,
-  onClose,
-  onOpenPassword,
-}: PairDeviceSectionProps) {
+function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDeviceSectionProps) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const runtimeSnapshot = useHostRuntimeSnapshot(serverId);

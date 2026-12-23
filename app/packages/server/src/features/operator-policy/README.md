@@ -22,8 +22,8 @@ treated as the strictest one. The policy is read once when the daemon starts.
 `catalogue.ts` lists each id, what it hides and what stays available, and the request types the host
 refuses. A control joins the policy only by an explicit entry there.
 
-| Id | Hides | Refuses |
-| --- | --- | --- |
+| Id             | Hides                                               | Refuses                            |
+| -------------- | --------------------------------------------------- | ---------------------------------- |
 | `devices.pair` | Pair a device. Devices already paired keep working. | `daemon.get_pairing_offer.request` |
 
 ## Wiring
