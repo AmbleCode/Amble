@@ -56,6 +56,7 @@ export function webUiPublicCopies(directory) {
       {
         "archive-preview/decoder.js": "archive-preview-script",
         "amble-media-worker.js": "client-media-script",
+        "amble-push-worker.js": "client-push-script",
       }[output] ?? "reviewed-copy",
   }));
 }
