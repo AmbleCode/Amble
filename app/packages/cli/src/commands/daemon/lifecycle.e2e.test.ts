@@ -416,7 +416,7 @@ describe.concurrent("daemon lifecycle", () => {
         connectedDaemon: "reachable",
         serverId: authenticated.serverId,
       });
-      const lock = JSON.parse(await readFile(path.join(home, "paseo.pid"), "utf8"));
+      const lock = JSON.parse(await readFile(path.join(home, "lyre.pid"), "utf8"));
       expect(lock.ownerEndpoint).toEqual(expect.any(String));
       await f.ok(["daemon", "stop", "--home", home, "--timeout", "15"]);
       expect(existsSync(path.join(home, "worker-owner-endpoint.json"))).toBe(false);
@@ -565,7 +565,7 @@ describe.concurrent("daemon lifecycle", () => {
         timeoutMs: 30_000,
         onAcquired: (lock) => f.capture(home, lock),
       });
-      const lock = JSON.parse(await readFile(path.join(home, "paseo.pid"), "utf8"));
+      const lock = JSON.parse(await readFile(path.join(home, "lyre.pid"), "utf8"));
       expect(lock.listen).toEqual(expect.any(String));
       expect(lock.ownerEndpoint).toBeUndefined();
 
