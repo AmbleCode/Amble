@@ -99,7 +99,7 @@ test.each(["new", "loaded", "resumed"] as const)(
         mcpServers: {
           amble: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=bot-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=bot-1",
             headers: { Authorization: "Bearer bot-capability" },
           },
           local: {
@@ -166,7 +166,7 @@ test.each(["new", "loaded", "resumed"] as const)(
           {
             type: "http",
             name: "amble",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=bot-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=bot-1",
             headers: [{ name: "Authorization", value: "Bearer bot-capability" }],
           },
           {
@@ -245,7 +245,7 @@ test("generic ACP sessions without a qualified channel still omit _meta", async 
       provider: "grok",
       cwd: "/qualification/no-project-files",
       systemPrompt: BOT_SYSTEM_PROMPT,
-      mcpServers: { amble: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" } },
+      mcpServers: { amble: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" } },
     },
     {
       provider: "grok",
@@ -275,7 +275,12 @@ test("generic ACP sessions without a qualified channel still omit _meta", async 
     expect(requests[0]?.params).toEqual({
       cwd: "/qualification/no-project-files",
       mcpServers: [
-        { type: "http", name: "amble", url: "http://127.0.0.1:6767/mcp/agents", headers: [] },
+        {
+          type: "http",
+          name: "amble",
+          url: "http://127.0.0.1:6767/_internal/mcp/agents",
+          headers: [],
+        },
       ],
     });
     expect(JSON.stringify(requests[0]?.params)).not.toContain(BOT_SYSTEM_PROMPT);

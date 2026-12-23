@@ -57,6 +57,7 @@ function CommunityRow({
   return (
     <PluginRow
       name={plugin.name}
+      icon={plugin.icon}
       description={plugin.description}
       meta={meta}
       error={!installed && operation?.status === "failed" ? operation.error : undefined}

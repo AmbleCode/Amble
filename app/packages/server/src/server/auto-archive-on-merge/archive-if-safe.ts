@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import type { Logger } from "pino";
 
@@ -36,6 +37,7 @@ export interface AutoArchiveArchiveOptions {
   terminalManager: TerminalManager;
   findWorkspaceIdForCwd: (cwd: string) => Promise<string | null>;
   listActiveWorkspaces: () => Promise<ActiveWorkspaceRef[]>;
+  hasSkippedWorkspaceRecords: ArchiveDependencies["hasSkippedWorkspaceRecords"];
   getAutoArchivedChangeRequestUrl: (workspaceId: string) => Promise<string | null>;
   archiveWorkspaceRecord: (
     workspaceId: string,
@@ -120,6 +122,7 @@ export async function archiveIfSafe(input: {
         assertWorkspaceAutomationAllowed: options.assertWorkspaceAutomationAllowed,
         isCheckoutUntrusted: options.isCheckoutUntrusted,
         listActiveWorkspaces: options.listActiveWorkspaces,
+        hasSkippedWorkspaceRecords: options.hasSkippedWorkspaceRecords,
         archiveWorkspaceRecord: (workspaceIdToArchive, archivedAt) =>
           options.archiveWorkspaceRecord(
             workspaceIdToArchive,

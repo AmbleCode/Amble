@@ -2,6 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -9,8 +12,11 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -27,6 +33,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -56,16 +63,22 @@ export const zhCNLocalePorted = {
   computerUseBots: computerUseBotsResources["zh-CN"],
   talkControl: talkControlResources["zh-CN"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["zh-CN"],
+  desktopClipboardSync: desktopClipboardSyncResources["zh-CN"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["zh-CN"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["zh-CN"],
   botsApprovalCard: botsApprovalCardResources["zh-CN"],
   botsHandoffCard: botsHandoffCardResources["zh-CN"],
   botsHandoffRules: botsHandoffRulesResources["zh-CN"],
   botsStanding: botsStandingResources["zh-CN"],
   workspaceCleanup: workspaceCleanupResources["zh-CN"],
   botsPets: botsPetsResources["zh-CN"],
+  elevatedInput: elevatedInputResources["zh-CN"],
+  gamepad: gamepadInputResources["zh-CN"],
   chatHistory: chatHistoryResources["zh-CN"],
   attachmentReader: attachmentReaderResources["zh-CN"],
   botsPersonMemory: botsPersonMemoryResources["zh-CN"],
   botsCheckIns: botsCheckInsResources["zh-CN"],
+  botsMorningBrief: botsMorningBriefResources["zh-CN"],
   botsReviewDelegate: botsReviewDelegateResources["zh-CN"],
   chatExport: chatExportResources["zh-CN"],
   quotes: quotesResources["zh-CN"],
@@ -81,6 +94,7 @@ export const zhCNLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["zh-CN"],
   botsRoomTranscript: botsRoomTranscriptResources["zh-CN"],
   botsHandoffRecovery: botsHandoffRecoveryResources["zh-CN"],
+  botsMoveData: botsMoveDataResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,
@@ -1733,6 +1747,7 @@ export const zhCNLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -3791,7 +3806,7 @@ export const zhCNLocalePorted = {
       providerUpdates: {
         title: "提供商 CLI 更新",
         label: "自动更新提供商 CLI",
-        hint: "每 5 小时检查并在此计算机上安装 Amble 支持的更新。正在运行的会话和自定义 CLI 命令保持不变。",
+        hint: "开启时检查一次，之后每 5 小时检查。你自行安装的 CLI 会更新到提供商的新版本；Amble 自带的副本会更新到当前 Amble 版本内置的版本。已打开的聊天和自定义命令保持不变。",
         loading: "正在加载此计算机的更新设置…",
         saving: "正在保存…",
         offline: "连接到此计算机以更改自动更新设置。",
@@ -4297,7 +4312,7 @@ export const zhCNLocalePorted = {
         description: "Read GitHub issue and pull-request discussions from links you share.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
+          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. To let Bots open issues and comment after you approve each one, set Issues to read and write. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
       },
       notion: {
         description: "Read Notion project briefs and reference pages from links you share.",

@@ -73,3 +73,8 @@ export async function openDesktopWithProject(projectPath: string): Promise<void>
 export async function openDesktopWithAgent(target: AgentDeepLinkTarget): Promise<void> {
   launchDesktop([buildAgentDeepLink(target)]);
 }
+
+/** Opens Amble Desktop on an internal link, such as a computer's remote desktop. */
+export async function openDesktopWithLink(link: string): Promise<void> {
+  launchDesktop([link]);
+}

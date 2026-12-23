@@ -141,7 +141,7 @@ test.each(["stdio", "http", "sse"] as const)(
         ? { type: transport, command: "external-manager-fixture" }
         : {
             type: transport,
-            url: "https://selected.invalid/mcp/agents",
+            url: "https://selected.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-external-secret" },
           };
     const config = {
@@ -644,7 +644,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
         force: false,
       });
 
-      expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-5");
+      expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-6");
       expect(models.map((model) => model.id)).toContain("claude-fable-5");
     } finally {
       await fs.rm(emptyConfigDir, { recursive: true, force: true });
@@ -1371,7 +1371,7 @@ describe("ClaudeAgentSession features", () => {
           toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "list_agents" }] },
         },
         agentId: "fixture",
-        mcpBaseUrl: "http://127.0.0.1:1/mcp/agents",
+        mcpBaseUrl: "http://127.0.0.1:1/_internal/mcp/agents",
         mcpAuthToken: "fixture",
       });
       const session = await client.createSession(config);
@@ -1418,7 +1418,7 @@ describe("ClaudeAgentSession features", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer secret-token" },
           },
         },
@@ -1451,7 +1451,7 @@ describe("ClaudeAgentSession features", () => {
         {
           provider: "claude",
           cwd,
-          mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+          mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
         },
         { env: { TEST_CLAUDE_WORKSPACE_VERSION: "2.1.325" } },
       );
@@ -1478,7 +1478,7 @@ describe("ClaudeAgentSession features", () => {
     const config = {
       provider: "claude",
       cwd: process.cwd(),
-      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
     } as const;
     const existing = await client.createSession(config);
     try {
@@ -1526,7 +1526,7 @@ describe("ClaudeAgentSession features", () => {
 
     const withMcp = {
       ...config,
-      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/mcp/agents" } },
+      mcpServers: { paseo: { type: "http", url: "http://127.0.0.1/_internal/mcp/agents" } },
     } as const;
     await expect(launch(withMcp)).rejects.toThrow("Update Claude Code to 2.1.326 or later");
   });
@@ -1565,7 +1565,7 @@ describe("ClaudeAgentSession features", () => {
         mcpServers: {
           paseo: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents",
+            url: "http://127.0.0.1:6767/_internal/mcp/agents",
             headers: { Authorization: "Bearer secret-token" },
           },
         },
@@ -2214,6 +2214,8 @@ describe("ClaudeAgentSession features", () => {
 
   test.each([
     ["supported model", "claude-opus-4-8", { type: "disabled" }, undefined],
+    ["Opus 5.6", "claude-opus-5-6", { type: "adaptive", display: "summarized" }, "medium"],
+    ["Sonnet 5.6", "claude-sonnet-5-6", { type: "adaptive", display: "summarized" }, "medium"],
     ["Mythos 5.1", "claude-mythos-5-1", { type: "adaptive", display: "summarized" }, "high"],
     ["Fable 5.2", "claude-fable-5-2", { type: "adaptive", display: "summarized" }, "medium"],
     ["Mythos 5.2", "claude-mythos-5-2", { type: "adaptive", display: "summarized" }, "medium"],
@@ -2285,25 +2287,28 @@ describe("ClaudeAgentSession features", () => {
     await session.close();
   });
 
-  test("rejects disabled thinking on Sonnet 5.5, which only runs with adaptive thinking", async () => {
-    const { queryFactory } = createQueryMock();
-    const client = new ClaudeAgentClient({
-      logger,
-      queryFactory,
-      resolveBinary: async () => "/test/claude/bin",
-    });
-    const session = await client.createSession({
-      provider: "claude",
-      cwd: process.cwd(),
-      model: "claude-sonnet-5-5",
-    });
+  test.each(["claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5"])(
+    "rejects disabled thinking on %s, which only runs with adaptive thinking",
+    async (model) => {
+      const { queryFactory } = createQueryMock();
+      const client = new ClaudeAgentClient({
+        logger,
+        queryFactory,
+        resolveBinary: async () => "/test/claude/bin",
+      });
+      const session = await client.createSession({
+        provider: "claude",
+        cwd: process.cwd(),
+        model,
+      });
 
-    await expect(session.setThinkingOption?.("off")).rejects.toThrow(
-      "Thinking option 'off' is not available for model 'claude-sonnet-5-5'",
-    );
+      await expect(session.setThinkingOption?.("off")).rejects.toThrow(
+        `Thinking option 'off' is not available for model '${model}'`,
+      );
 
-    await session.close();
-  });
+      await session.close();
+    },
+  );
 
   test("rejects an initial disabled-thinking config for an unsupported model", async () => {
     const { queryFactory } = createQueryMock();
@@ -5334,6 +5339,70 @@ describe("ClaudeAgentSession context window usage", () => {
       expect(await session.getCurrentMode()).toBe("bypassPermissions");
       expect((await session.getRuntimeInfo()).modeId).toBe("bypassPermissions");
       expect(session.describePersistence()?.metadata?.modeId).toBe("bypassPermissions");
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("settles the first tool call after a compaction whose summary is synthetic", async () => {
+    // Claude Code 2.1.330 sends the compaction summary as a user message marked isSynthetic
+    // (seen live after /compact), so it is skipped before it can consume the compaction state.
+    const session = await createSessionForTurns([
+      [
+        createCompactingStatus(),
+        createCompactBoundary({ compact_metadata: { trigger: "auto", pre_tokens: 167_000 } }),
+        {
+          type: "user",
+          parent_tool_use_id: null,
+          isSynthetic: true,
+          message: {
+            role: "user",
+            content: "This session is being continued from a previous conversation.",
+          },
+          uuid: "compact-summary-1",
+          session_id: "session-1",
+        },
+        {
+          type: "assistant",
+          parent_tool_use_id: null,
+          message: {
+            role: "assistant",
+            content: [
+              {
+                type: "tool_use",
+                id: "toolu-after-compact",
+                name: "Bash",
+                input: { command: "ls" },
+              },
+            ],
+          },
+          uuid: "assistant-after-compact",
+          session_id: "session-1",
+        },
+        {
+          type: "user",
+          parent_tool_use_id: null,
+          message: {
+            role: "user",
+            content: [{ type: "tool_result", tool_use_id: "toolu-after-compact", content: "a.go" }],
+          },
+          uuid: "tool-result-after-compact",
+          session_id: "session-1",
+        },
+        createSuccessResult(),
+      ],
+    ]);
+
+    try {
+      const events = await collectStreamEvents(session, "keep working");
+      const statuses = events.flatMap((event) =>
+        event.type === "timeline" &&
+        event.item.type === "tool_call" &&
+        event.item.callId === "toolu-after-compact"
+          ? [event.item.status]
+          : [],
+      );
+      expect(statuses).toEqual(["running", "completed"]);
     } finally {
       await session.close();
     }
