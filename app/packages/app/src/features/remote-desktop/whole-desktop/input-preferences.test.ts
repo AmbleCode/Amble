@@ -77,3 +77,20 @@ test("default pointer events preserve an omitted left-button field on press and 
   preference.swapMouseButtons = false;
   expect(map(up)).toEqual({ ...up, button: "right" });
 });
+
+test("swaps relative button changes too, and leaves relative motion alone", () => {
+  const preference = { swapMouseButtons: true, reverseScrolling: false };
+  const map = createDesktopInputMapper(() => preference);
+  const relative = (down: boolean, button: "left" | "right"): StreamInputEvent => ({
+    kind: "pointer-relative",
+    dx: 0,
+    dy: 0,
+    button,
+    down,
+  });
+  expect(map(relative(true, "left"))).toMatchObject({ button: "right", down: true });
+  preference.swapMouseButtons = false;
+  expect(map(relative(false, "left"))).toMatchObject({ button: "right", down: false });
+  const motion: StreamInputEvent = { kind: "pointer-relative", dx: 3, dy: -4 };
+  expect(map(motion)).toBe(motion);
+});

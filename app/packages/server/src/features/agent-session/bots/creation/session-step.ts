@@ -60,7 +60,29 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
   const deny = (): never => {
     throw new Error("BOT_CREATION_DENIED");
   };
+  const assertChatRequest = (request: BotsCreationRequest, signal = ports.signal()) => {
+    if (
+      request.bot &&
+      (!allowed(signal) ||
+        request.agentId ||
+        request.callerAgentId ||
+        request.crossHostOrchestration ||
+        request.internal ||
+        request.worktree ||
+        request.worktreeName ||
+        request.git ||
+        request.taskMode === "manager")
+    )
+      deny();
+  };
   return {
+    /**
+     * Refuses a Bot chat that this step will not make. The session asks before it cuts a worktree
+     * or makes a workspace for the request, so a refusal leaves neither behind.
+     */
+    assertChat(request: BotsCreationRequest): void {
+      assertChatRequest(request);
+    },
     /**
      * A new workspace whose first chat is a Bot chat: refused before the workspace is made when an
      * agent asked for it, it cuts a worktree, or it names its own agent id.
@@ -107,18 +129,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
       // while it is handling the request, and the checks below may run later.
       const signal = ports.signal();
       const stillAllowed = () => allowed(signal);
-      if (
-        !stillAllowed() ||
-        request.agentId ||
-        request.callerAgentId ||
-        request.crossHostOrchestration ||
-        request.internal ||
-        request.worktree ||
-        request.worktreeName ||
-        request.git ||
-        request.taskMode === "manager"
-      )
-        deny();
+      assertChatRequest(request, signal);
       const intent = BotCreationIntentSchema.parse(request.bot);
       const target: BotConnectionTarget = {
         agentId: agentId ?? randomUUID(),

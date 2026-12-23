@@ -148,7 +148,8 @@ test.each([1440, 390])(
     const view = await mount(ports, width);
     try {
       await expect.element(page.getByText("The Bot wants to use send_email on mail")).toBeVisible();
-      await expect.element(page.getByText("Sends to other people")).toBeVisible();
+      await expect.element(page.getByText("Sending to others always needs you.")).toBeVisible();
+      await expect.element(page.getByText("a@example.test", { exact: true })).toBeVisible();
       // Nothing is selected, focused or expanded to begin with, and the two standing answers wait.
       expect(answerButtons()).toEqual(["once", "deny"]);
       expect(moreButton()?.getAttribute("aria-expanded")).toBe("false");
@@ -179,7 +180,7 @@ test("a kind with no standing answer offers only Allow once and Deny", async () 
   });
   const view = await mount(ports, 1440);
   try {
-    await expect.element(page.getByText("Pays or moves money")).toBeVisible();
+    await expect.element(page.getByText("Money always needs you.")).toBeVisible();
     expect(answerButtons()).toEqual(["once", "deny"]);
     // With nothing standing to offer there is nothing to put under More choices.
     expect(moreButton()).toBeNull();

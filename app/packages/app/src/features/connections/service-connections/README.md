@@ -80,14 +80,14 @@ editor, sign-in progress, account identity and disconnect.
    opens GitHub's and Linear's documented read-only MCP drafts, which the connector
    catalogue does not offer, links each service's setup guide and Figma's eligibility
    guide, and lists the UIs saved tools declare. All moved here from the former AI & agents >
-   Tools & Prompts tab.
+   Tools & Prompts tab. The saved tools themselves now sit in the computer's MCP section.
 
    The saved tools' UI browser ("Computer tool registry") had one place before this move:
 
    | Before                                     | Now                                                            |
    | ------------------------------------------ | -------------------------------------------------------------- |
    | AI & agents > Tools, under the saved tools | The computer's Connections page, under Read-only tool setup    |
-   | Old links `.../mcp`                        | Open Tools & prompts; the browser is on `.../integrations`     |
+   | Old links `.../mcp`                        | Open the MCP section; the browser is on `.../integrations`     |
    | Always shown to a managing connection      | Shown to a managing connection once at least one tool is saved |
 
    `.../service-connections` opens the same page. `mcp-apps/tools.browser.test.tsx` drives the
@@ -153,15 +153,10 @@ need no host configuration beyond an updated host that advertises
   They do not prove real OAuth consent, provider reads, installed desktop or
   physical-device acceptance.
 
-## Overview
+## Sign-in warnings
 
-The top of the page lists what is connected with what agents may do with each app, then what can
-start an agent: event triggers, the Slack agent, chat apps and agent peers, with who may start each
-and what it can reach (`access-overview.tsx`, `access-model.ts`). It reads each list from the owner
-that already holds it (`use-access-overview.ts`) and stores nothing, changes nothing and moves no
-permission. A source that cannot be read is named as unchecked; "nothing can start an agent" is said
-only when every source was read, and "nothing is connected" only when both app lists were.
-Timed schedules and Bot responsibilities are not listed; the card says they are elsewhere.
+A connection whose sign-in ran out shows the warning and a "Sign in again" button on its own card;
+there is no separate overview section at the top of the page.
 
 A one-click connection is drawn as `SignInCard` (`../connectors/sign-in-card.tsx`) on both sheets:
 "Continue with …" while it can be started, then waiting, failed or connected with Disconnect. Keys,

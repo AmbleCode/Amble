@@ -1136,7 +1136,7 @@ for (const restoring of [false, true]) {
           },
           paseo: {
             type: "http",
-            url: "http://localhost/mcp/agents",
+            url: "http://localhost/_internal/mcp/agents",
             headers: { Authorization: "Bearer test-token" },
           },
         },
@@ -1157,7 +1157,7 @@ for (const restoring of [false, true]) {
       },
       paseo: {
         transport: "streamableHttp",
-        url: "http://localhost/mcp/agents",
+        url: "http://localhost/_internal/mcp/agents",
         headers: { Authorization: "Bearer test-token" },
       },
     });

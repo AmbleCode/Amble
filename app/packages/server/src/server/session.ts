@@ -87,6 +87,8 @@ import {
   type TunnelManager,
 } from "./tunnels/index.js";
 import type { ConnectedHosts } from "./connected-hosts/index.js";
+import type { PaseoMcpServer } from "./mcp-server/index.js";
+import { McpServerSession } from "./mcp-server/session.js";
 import { createHash } from "node:crypto";
 import {
   createWorkspaceBaseBranchService,
@@ -936,6 +938,7 @@ type AgentMcpTransportFactory = () => Promise<unknown>;
 export interface SessionOptions {
   connectedHosts?: ConnectedHosts;
   tunnelManager?: TunnelManager;
+  mcpServer?: PaseoMcpServer;
   sourceId?: string;
   routed?: boolean;
   /** True only for sessions of plugin code running inside this daemon. */
@@ -1461,9 +1464,21 @@ function resolveFetchAgentsFilter(request: AgentDirectoryRequestMessage) {
   return request.filter;
 }
 
+/** Requests only a person makes; the Chief of Staff's away break counts from the last one. */
+const PERSON_ACTIONS = new Set<SessionInboundMessage["type"]>([
+  "create_agent_request",
+  "send_agent_message_request",
+  "agent_permission_response",
+  "schedule/create",
+  "schedule/update",
+  "schedule/resume",
+  "schedule/run-once",
+]);
+
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
   private readonly tunnelSession: TunnelSession | null;
+  private readonly mcpServerSession: McpServerSession | null;
   private routed = false;
   isRouted(): boolean {
     return this.routed;
@@ -2402,6 +2417,7 @@ export class Session {
     this.hostSourceId = hostSource(options);
     this.connectedHostSession = createHostSession(options, this);
     this.tunnelSession = createTunnelSession(options, this);
+    this.mcpServerSession = createMcpServerSession(options, this);
     // These four are the only ways out of a session, so a limited device is filtered here too:
     // some senders reach a socket without passing `emit`.
     this.onMessage = (message) => {
@@ -3352,6 +3368,7 @@ export class Session {
       archiveAgentForClose: (agentId) => this.archiveAgentForClose(agentId),
       findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
       listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+      hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
       archiveWorkspaceRecord: (workspaceId) => this.archiveWorkspaceRecord(workspaceId),
       emit: (message) => this.emit(message),
       emitAgentRemove: (agentId) => this.agentUpdates.removeAgent(agentId),
@@ -4655,6 +4672,7 @@ export class Session {
    * delivery layer drops it and the client waits forever.
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
+    if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
     let release: (() => void) | undefined;
     if (this.cloudRuntimeAdmission && !CLOUD_COMPLETES_EXISTING_WORK(msg)) {
       try {
@@ -4778,11 +4796,18 @@ export class Session {
     return this.authorization.deviceToggles() !== null;
   }
 
-  /** A limited device gets terminal output and the files it opens, by their own toggles. */
+  /**
+   * A limited device gets terminal output and the files it opens, by their own toggles. For any
+   * other device they need workspace.read now: a subscription made before that was taken away
+   * stays open, and binary frames pass no other permission check.
+   */
   private maySeeBinary(frame: Uint8Array): boolean {
     const toggles = this.authorization.deviceToggles();
-    if (!toggles) return true;
     const kind = decodeBinaryFrame(frame)?.kind;
+    if (!toggles) {
+      if (kind !== "terminal" && kind !== "file_transfer") return true;
+      return this.authorization.allowsPermission("workspace.read");
+    }
     if (kind === "terminal") return toggles.has("terminal");
     return kind === "file_transfer" && toggles.has("files.read");
   }
@@ -5343,7 +5368,11 @@ export class Session {
   }
 
   private dispatchDomainSessionMessage(msg: SessionInboundMessage): Promise<void> | undefined {
-    return this.connectedHostSession?.dispatch(msg) ?? this.tunnelSession?.dispatch(msg);
+    return (
+      this.connectedHostSession?.dispatch(msg) ??
+      this.tunnelSession?.dispatch(msg) ??
+      this.mcpServerSession?.dispatch(msg)
+    );
   }
 
   private async dispatchInboundMessage(msg: SessionInboundMessage, source?: object): Promise<void> {
@@ -5753,6 +5782,7 @@ export class Session {
                 findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
                 getWorkspace: (id) => this.workspaceRegistry.get(id),
                 listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+                hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
                 archiveWorkspaceRecord: async (id) => {
                   await this.archiveWorkspaceRecord(id);
                   const record = await this.workspaceRegistry.get(id);
@@ -8592,6 +8622,7 @@ export class Session {
       case "checkout.history.write.request":
         return handleSidebarAndHistoryRequest(msg, {
           paseoHome: this.paseoHome,
+          listAgents: () => this.agentStorage.listAll(),
           emit: (message) => this.emit(message),
           workspaceDirectories: async () =>
             (await this.workspaceRegistry.listAll())
@@ -10191,6 +10222,7 @@ export class Session {
         throw new Error(`Working directory does not exist or is not a directory: ${requestedCwd}`);
       }
       this.validatePublicAgentWorkspaceIntent(msg);
+      this.botsCreation.assertChat(msg);
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -11474,6 +11506,7 @@ export class Session {
         findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
         getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
         listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+        hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
         archiveWorkspaceRecord: (workspaceId, archivedAt) =>
           this.archiveWorkspaceRecord(workspaceId, archivedAt),
         emit: (message) => this.emit(message),
@@ -12448,6 +12481,10 @@ export class Session {
         worktreeManagerPluginId: workspace.worktreeManagerPluginId,
         untrustedSource: workspace.untrustedSource,
       }));
+  }
+
+  private async hasSkippedWorkspaceRecords(): Promise<boolean> {
+    return (await this.workspaceRegistry.hasSkippedRecords?.()) ?? false;
   }
 
   private async archiveWorkspaceRecord(workspaceId: string, archivedAt?: string): Promise<void> {
@@ -14457,6 +14494,7 @@ export class Session {
               findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
               getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
               listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+              hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
               archiveWorkspaceRecord: (workspaceId, archivedAt) =>
                 this.archiveWorkspaceRecord(workspaceId, archivedAt),
               emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,
@@ -17202,6 +17240,19 @@ function createTunnelSession(options: SessionOptions, session: Session): TunnelS
     (message) => session.publish(message),
     // Public exposure stays with this computer's own owner (ADR-0033).
     () => !options.isRemote,
+  );
+}
+
+function createMcpServerSession(
+  options: SessionOptions,
+  session: Session,
+): McpServerSession | null {
+  if (!options.mcpServer) return null;
+  return new McpServerSession(
+    options.mcpServer,
+    session.delivery,
+    (message) => session.publish(message),
+    () => session.getPermissions(),
   );
 }
 

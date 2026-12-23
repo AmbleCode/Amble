@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Parser } from "htmlparser2";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
@@ -173,6 +174,8 @@ function blockBoundary(
   return "\n\n";
 }
 
+export const CELL_LINE_BREAK = " \u2028 ";
+
 function layoutBoundary(
   name: string,
   source: string,
@@ -187,7 +190,7 @@ function layoutBoundary(
   // the cell-scoped parser turns ` \u2028 ` back into a `LineBreak` node.
   if (name === "br") {
     if (closing) return "";
-    return inTable ? " \u2028 " : "  \n";
+    return inTable ? CELL_LINE_BREAK : "  \n";
   }
   if (name === "summary") return closing ? "**\n\n" : "**";
   if (name === "details")

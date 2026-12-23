@@ -57,6 +57,8 @@ export const es: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "No se pudo crear el Bot. Inténtalo de nuevo.",
 
   "Needs you": "Te necesitan",
+  Now: "Ahora",
+  "Mark done": "Marcar como hecho",
   "Approvals and questions": "Aprobaciones y preguntas",
   "Nothing needs you": "Nada te necesita",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -348,6 +350,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Los perfiles no están disponibles hasta que esta computadora se conecte y admita los perfiles de Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Aún no se pudieron guardar tus cambios de Bots. Tus borradores se conservan. Inténtalo de nuevo en un momento.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "La conversación de origen no está disponible. Vuelve a conectar su ordenador e inténtalo de nuevo.",
   "Loading…": "Cargando…",
   "Unnamed bot": "Bot sin nombre",
   Back: "Atrás",
@@ -385,6 +389,8 @@ export const es: Readonly<Record<Source, string>> = {
   "Back to chat": "Volver al chat",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} te esperan",
   "That is not part of Amble's Bots.": "Eso no forma parte de los Bots de Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Un enlace puso este texto en el cuadro. No se envía nada hasta que pulses Enviar.",
   Show: "Mostrar",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "No se pudo mostrar este Bot en este dispositivo. DOTS_ROSTER_UNSAVED",
@@ -629,6 +635,35 @@ export const es: Readonly<Record<Source, string>> = {
     "Añade un mensaje después de @{0}. No se envió nada. DOTS_MENTION_EMPTY",
   Templates: "Plantillas",
   "Browse templates": "Explorar plantillas",
+  "Answers questions about your business data and shows where each number came from.":
+    "Responde preguntas sobre los datos de tu negocio y muestra de dónde sale cada cifra.",
+  "Market Watch": "Vigilancia del mercado",
+  "What it needs": "Lo que necesita",
+  "Try asking": "Prueba a preguntar",
+  "Use template": "Usar plantilla",
+  "Search templates": "Buscar plantillas",
+  "Give it the files or the app that hold your data.":
+    "Dale los archivos o la app que contienen tus datos.",
+  "Tell it which competitors, markets and sources matter.":
+    "Dile qué competidores, mercados y fuentes importan.",
+  "Give it your calendar, tasks or messages.": "Dale tu calendario, tareas o mensajes.",
+  "Tell it which meeting, or give it your calendar.": "Dile qué reunión, o dale tu calendario.",
+  "Give it the work to report on.": "Dale el trabajo sobre el que informar.",
+  "Give it a question. Web access helps.": "Hazle una pregunta. El acceso a la web ayuda.",
+  "What were our sales last quarter?": "¿Cuáles fueron nuestras ventas el último trimestre?",
+  "Which products are growing and which are shrinking?": "¿Qué productos crecen y cuáles caen?",
+  "What did our competitors announce this week?":
+    "¿Qué anunciaron nuestros competidores esta semana?",
+  "What changed in our market this month?": "¿Qué ha cambiado en nuestro mercado este mes?",
+  "Plan my day.": "Planifica mi día.",
+  "What can wait until tomorrow?": "¿Qué puede esperar a mañana?",
+  "Brief me for my next meeting.": "Prepárame para mi próxima reunión.",
+  "What should I ask in this meeting?": "¿Qué debería preguntar en esta reunión?",
+  "Draft my weekly update.": "Redacta mi informe semanal.",
+  "What is blocked right now?": "¿Qué está bloqueado ahora?",
+  "Compare the main options and cite sources.":
+    "Compara las opciones principales y cita las fuentes.",
+  "What is the evidence for this claim?": "¿Qué pruebas hay de esta afirmación?",
   "Change template": "Cambiar plantilla",
   "Start from scratch": "Empezar desde cero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -648,4 +683,15 @@ export const es: Readonly<Record<Source, string>> = {
     "Redacta una actualización de estado clara a partir del trabajo que has compartido.",
   "Researches a question across sources and returns cited findings.":
     "Investiga una pregunta en varias fuentes y devuelve hallazgos con citas.",
+  "Outside agent": "Agente externo",
+  "Connected. Create the Bot to use it.": "Conectado. Crea el Bot para usarlo.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Un enlace pidió conectar esta dirección. No se envía nada hasta que confirmes.",
+  "This address is not encrypted.": "Esta dirección no está cifrada.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Solo el propietario puede conectar un agente externo, en un equipo actualizado.",
+  "{0}: keywords": "{0}: palabras clave",
+  "Only when the first message has one. Blank: always.":
+    "Solo cuando el primer mensaje contiene una. En blanco: siempre.",
+  "Save keywords": "Guardar palabras clave",
 };

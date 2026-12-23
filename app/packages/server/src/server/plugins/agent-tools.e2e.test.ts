@@ -149,7 +149,7 @@ async function setup(
       let url: string;
       let headers: Record<string, string> | undefined;
       if (agentId) {
-        url = `http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`;
+        url = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`;
         headers = { Authorization: daemon.mcpAuthorization(agentId) };
       } else {
         if (server?.type !== "http") throw new Error("Expected HTTP server");

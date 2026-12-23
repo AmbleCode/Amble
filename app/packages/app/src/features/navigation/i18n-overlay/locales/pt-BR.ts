@@ -26,8 +26,10 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
@@ -45,6 +47,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -60,7 +65,9 @@ export const ptBRDelta = {
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
   botCostHistory: botCostHistoryResources["pt-BR"],
+  browserPush: browserPushResources["pt-BR"],
   agentLimit: agentLimitResources["pt-BR"],
+  simulators: simulatorsResources["pt-BR"],
   worktreeDirectory: worktreeDirectoryResources["pt-BR"],
   agentNotifications: agentNotificationsResources["pt-BR"],
   secureKeys: secureKeysResources["pt-BR"],
@@ -77,6 +84,9 @@ export const ptBRDelta = {
   appBadge: appBadgeResources["pt-BR"],
   desktopBackground: desktopBackgroundResources["pt-BR"],
   desktopKeyBar: desktopKeyBarResources["pt-BR"],
+  remoteAudioQuality: remoteAudioQualityResources["pt-BR"],
+  desktopCodec: desktopCodecResources["pt-BR"],
+  remoteDesktopSession: remoteDesktopSessionResources["pt-BR"],
   appBackground: appBackgroundResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],

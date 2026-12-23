@@ -22,7 +22,9 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
     });
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${parent.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx.daemon.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -131,7 +133,9 @@ test("constrained callers create Antigravity agents only within their mode ceili
     clients.push(mcp);
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
@@ -257,7 +261,9 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     clients.push(mcp1);
     await mcp1.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx1.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx1.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx1.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
@@ -283,7 +289,9 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     clients.push(mcp2);
     await mcp2.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx2.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx2.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx2.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
