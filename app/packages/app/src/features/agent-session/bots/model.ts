@@ -1,3 +1,4 @@
+import { isWebAddress } from "@/features/providers/ag-ui-settings/model";
 import { z } from "zod";
 import { botsSourceContext } from "./composer-source";
 
@@ -488,6 +489,14 @@ const LINKED_ASK_LIMIT = 8000;
 export function readLinkedAsk(ask: string | undefined): string | null {
   const text = ask?.slice(0, LINKED_ASK_LIMIT);
   return text?.trim() ? text : null;
+}
+
+/**
+ * The address `?agentAddress=` hands New Bot, or null unless it is a plain web address the agent
+ * form takes: http or https, with no name, password or fragment. It is only ever filled in.
+ */
+export function readLinkedAgentAddress(value: string | undefined): string | null {
+  return value !== undefined && isWebAddress(value) ? value.trim() : null;
 }
 
 export type BotsLocation = { spaceId: string; pageId?: string } | { dotId: string };

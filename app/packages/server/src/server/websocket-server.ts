@@ -207,6 +207,7 @@ import type { PluginNotificationDelivery } from "./plugins/notifications.js";
 import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session-identity.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
+import { createWebPushSender } from "./push/web-push.js";
 import {
   ACTIVE_DEVICE_WINDOW_MS,
   createPushNotifications,
@@ -886,6 +887,7 @@ function initPushNotifications(
     createPushNotifications({
       logger: logger.child({ module: "push" }),
       filePath: join(paseoHome, "push-tokens.json"),
+      webPush: createWebPushSender({ filePath: join(paseoHome, "web-push-keys.json") }),
       countAppBadge,
       ...coordination,
     });
@@ -3866,6 +3868,11 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** The key browsers subscribe with; absent where the host composes no web push. */
+  private webPushFeature(): { webPushPublicKey: string | undefined } {
+    return { webPushPublicKey: this.pushNotifications?.webPushPublicKey?.() };
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -3973,6 +3980,8 @@ export class VoiceAssistantWebSocketServer {
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
+        // COMPAT(webPush): added in Amble 0.2.8; browsers subscribe with this key.
+        ...this.webPushFeature(),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.
         hostWakeGrant: true,

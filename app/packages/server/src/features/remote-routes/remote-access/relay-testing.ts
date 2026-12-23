@@ -158,5 +158,8 @@ export async function openRelayChannel(
       const frame = JSON.parse(text) as { type?: string; message?: { type: string } };
       return frame.type === "session" && frame.message ? [frame.message.type] : [];
     });
-  return { channel, nextText, binaries, closed: () => closed, transport, sessionTypes };
+  /** The parsed frame at this position, or undefined when it has not arrived. */
+  const textAt = (index: number) =>
+    texts[index] === undefined ? undefined : JSON.parse(texts[index]!);
+  return { channel, nextText, textAt, binaries, closed: () => closed, transport, sessionTypes };
 }

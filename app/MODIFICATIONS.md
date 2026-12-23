@@ -1086,6 +1086,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-settings/index.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`
+- `packages/app/src/push-notifications/index.web.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.ts`
 - `packages/app/src/review/comment-sheet.tsx`
@@ -1910,7 +1911,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/hooks.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.test.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.test.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
+- `packages/server/src/server/agent/providers/claude/models.test.ts`
+- `packages/server/src/server/agent/providers/claude/models.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`

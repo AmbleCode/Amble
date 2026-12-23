@@ -350,6 +350,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Los perfiles no están disponibles hasta que esta computadora se conecte y admita los perfiles de Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Aún no se pudieron guardar tus cambios de Bots. Tus borradores se conservan. Inténtalo de nuevo en un momento.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "La conversación de origen no está disponible. Vuelve a conectar su ordenador e inténtalo de nuevo.",
   "Loading…": "Cargando…",
   "Unnamed bot": "Bot sin nombre",
   Back: "Atrás",
@@ -681,6 +683,13 @@ export const es: Readonly<Record<Source, string>> = {
     "Redacta una actualización de estado clara a partir del trabajo que has compartido.",
   "Researches a question across sources and returns cited findings.":
     "Investiga una pregunta en varias fuentes y devuelve hallazgos con citas.",
+  "Outside agent": "Agente externo",
+  "Connected. Create the Bot to use it.": "Conectado. Crea el Bot para usarlo.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Un enlace pidió conectar esta dirección. No se envía nada hasta que confirmes.",
+  "This address is not encrypted.": "Esta dirección no está cifrada.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Solo el propietario puede conectar un agente externo, en un equipo actualizado.",
   "{0}: keywords": "{0}: palabras clave",
   "Only when the first message has one. Blank: always.":
     "Solo cuando el primer mensaje contiene una. En blanco: siempre.",

@@ -54,6 +54,7 @@ import {
   FileBotsConnectorEventsStore,
   type ConnectorEventInput,
 } from "../connector-events/service.js";
+import { createConnectorEventJudge } from "../connector-events/judge.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -230,6 +231,8 @@ export interface BotsCompositionInput {
   config: PaseoDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
+  /** Refuses new model work on a cloud computer that may not start any. */
+  assertNewWork(): void;
   orchestrationSkills: OrchestrationSkills;
   browserToolsPolicy: DaemonConfigBrowserToolsPolicy;
   browserToolsBroker: BrowserToolsBroker;
@@ -299,6 +302,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     config,
     logger,
     daemonConfigStore,
+    assertNewWork,
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -755,6 +759,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (result.disposition !== "turn_started" && result.disposition !== "steered")
           throw new Error("BOT_CONNECTOR_EVENT_TURN_NOT_STARTED");
       },
+      models: () => listBotsAutoReviewModels({ providers: providerSnapshotManager }),
+      judge: createConnectorEventJudge({
+        providers: providerSnapshotManager,
+        store: daemonConfigStore,
+        assertNewWork,
+        chat: (agentId) => {
+          const agent = agentManager.getAgent(agentId);
+          const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+          return agent && model ? { provider: agent.provider, model } : null;
+        },
+      }),
     },
   );
   botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
@@ -1400,6 +1415,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     // chordsOwnerApprovals is built below; the port is only called after startup.
     approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
     standing: botsComputerStanding,
+    // botsConnectionsHost is built below and owns the setting; only called after startup.
+    asksKind: (kind) => botsConnectionsHost.service.asksKind("owner", kind),
     reviewerAnswer: (decisionId, answer) => botsAutoReview.noteOwnerAnswer(decisionId, answer),
     protectedLoopbackPorts: listenPorts(config.listen),
     audit: async (event) => {
@@ -2327,6 +2344,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       store: botsComputerPolicy.store,
       approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
       standing: botsComputerStanding,
+      askKinds: () => botsConnectionsHost.service.askKinds("owner"),
       audit: chordsHardening.audit,
       scope: (access, agentId) => botsComputerHost.rulesScope(access, agentId),
       diagnose: (refusal) => logger.warn(refusal, "Bots computer rules request refused"),
@@ -2457,8 +2475,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
-    /** Shared facts, fenced as reference data, for the owner's own Bot chats. */
-    ownerSharedPrompt: async () =>
-      fenceMemoryContext(await botsPersonMemory.snapshotText(async () => true)),
+    /**
+     * For the owner's own Bot chats: shared facts, fenced as reference data, then the owner's
+     * instructions for every Bot, which are instructions and so not fenced.
+     */
+    ownerSharedPrompt: async () => {
+      const facts = await botsPersonMemory.snapshotText(async () => true);
+      const instructions = await botsPersonMemory.instructionsText(async () => true);
+      return [fenceMemoryContext(facts), instructions].filter(Boolean).join("\n\n");
+    },
   };
 }
