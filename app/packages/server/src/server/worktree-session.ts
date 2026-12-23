@@ -37,6 +37,7 @@ import type {
 } from "./paseo-worktree-service.js";
 import type { ArchiveDependencies } from "./workspace-archive-service.js";
 import { toWireError } from "./wire-error.js";
+import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
 import {
   archiveCommand,
   createPaseoWorktreeCommand,
@@ -182,6 +183,33 @@ export async function handlePaseoWorktreeListRequest(
         worktrees: [],
         error: toCheckoutError(error),
         requestId,
+      },
+    });
+  }
+}
+
+/** ADR-0448: worktrees Amble manages, for Settings. Removal goes through the archive request. */
+export async function handleListManagedWorktreesRequest(
+  dependencies: {
+    emit: EmitSessionMessage;
+    listManagedWorktrees: () => Promise<ManagedWorktreeEntry[]>;
+  },
+  msg: Extract<SessionInboundMessage, { type: "list_managed_worktrees_request" }>,
+): Promise<void> {
+  const { requestId } = msg;
+  try {
+    const worktrees = await dependencies.listManagedWorktrees();
+    dependencies.emit({
+      type: "list_managed_worktrees_response",
+      payload: { requestId, worktrees, error: null },
+    });
+  } catch (error) {
+    dependencies.emit({
+      type: "list_managed_worktrees_response",
+      payload: {
+        requestId,
+        worktrees: [],
+        error: error instanceof Error ? error.message : String(error),
       },
     });
   }

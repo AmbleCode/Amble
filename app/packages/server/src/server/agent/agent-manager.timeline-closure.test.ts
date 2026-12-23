@@ -99,6 +99,7 @@ async function harness() {
   });
   return {
     manager,
+    storage,
     agent,
     timeline,
     rows: async () => await timeline.readRows({ agentId: agent.id }),
@@ -275,4 +276,32 @@ test("reacquisition waits for the close it overlapped", async () => {
     type: "assistant_message",
     text: "keep",
   });
+});
+
+test("an unloaded agent's saved conversation receives a skipped-schedule notice", async () => {
+  const h = await harness();
+  const notice = { type: "notification", level: "warning", message: "Run skipped" } as const;
+  await h.manager.appendTimelineItem(h.agent.id, { type: "assistant_message", text: "before" });
+  await h.manager.closeAgent(h.agent.id);
+
+  await h.manager.appendTimelineItem(h.agent.id, notice);
+
+  expect(h.manager.getAgent(h.agent.id)).toBeNull();
+  expect((await h.rows()).at(-1)?.item).toMatchObject(notice);
+});
+
+test("a notice never starts the timeline of an unloaded agent with no saved conversation", async () => {
+  const h = await harness();
+  const record = await h.storage.get(h.agent.id);
+  const id = randomUUID();
+  await h.storage.upsert({ ...record!, id });
+
+  await expect(
+    h.manager.appendTimelineItem(id, {
+      type: "notification",
+      level: "warning",
+      message: "Run skipped",
+    }),
+  ).rejects.toThrow("Unknown agent");
+  expect(await h.timeline.describe({ agentId: id })).toBeNull();
 });

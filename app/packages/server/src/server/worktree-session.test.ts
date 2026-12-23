@@ -1968,6 +1968,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         },
         agentStorage: createAgentStorageStub(),
         findWorkspaceIdForCwd: vi.fn(async () => workspaceA),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces,
         archiveWorkspaceRecord: createArchiveWorkspaceRecordMutator(
           activeWorkspaces,
@@ -2044,6 +2045,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         findWorkspaceIdForCwd: vi.fn(async (cwd: string) =>
           cwd === created.worktreePath ? workspaceId : null,
         ),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces: vi.fn(async () => activeWorkspaces),
         archiveWorkspaceRecord: vi.fn(async (id: string) => {
           archivedWorkspaceRecords.push(id);
@@ -2123,6 +2125,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         findWorkspaceIdForCwd: vi.fn(async (cwd: string) =>
           cwd === sharedCwd ? workspaceA : null,
         ),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces: vi.fn(async () => activeWorkspaces),
         archiveWorkspaceRecord: vi.fn(async (id: string) => {
           archivedWorkspaceRecords.push(id);
@@ -2200,6 +2203,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
       },
       agentStorage: createAgentStorageStub(),
       findWorkspaceIdForCwd: vi.fn(async (cwd: string) => (cwd === sharedCwd ? workspaceA : null)),
+      hasSkippedWorkspaceRecords: async () => false,
       listActiveWorkspaces,
       archiveWorkspaceRecord: createArchiveWorkspaceRecordMutator(
         activeWorkspaces,

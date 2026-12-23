@@ -196,6 +196,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.explicitEventSubscriptions]: true,
   [CLIENT_CAPS.remoteModelLimitReached]: true,
   [CLIENT_CAPS.ambleProviderIds]: true,
+  [CLIENT_CAPS.artifactDashboards]: true,
 } satisfies Record<
   Exclude<
     ClientCapability,

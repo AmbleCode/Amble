@@ -123,6 +123,32 @@ export function parseInputProtectedNotice(data: unknown): boolean | null {
   }
 }
 
+/** Input a host can inject beyond absolute mouse position, button and wheel input. */
+export const StreamPointerModeSchema = z.enum(["relative", "pen", "touch"]);
+export type StreamPointerMode = z.infer<typeof StreamPointerModeSchema>;
+export const StreamPointerModesSchema = z.array(StreamPointerModeSchema).max(3);
+
+/** True when the host advertised the mode. Absent means unsupported. */
+export function hostSupportsPointerMode(
+  modes: readonly StreamPointerMode[] | undefined,
+  mode: StreamPointerMode,
+): boolean {
+  return modes?.includes(mode) === true;
+}
+
+/** One relative event moves the pointer at most this far, in host pixels, on each axis. */
+export const POINTER_RELATIVE_MAX_DELTA = 2048;
+/** Pressure is 0..1024 so it fits both Windows pointer pressure and a pen's range. */
+export const POINTER_PRESSURE_MAX = 1024;
+/** Windows injects up to ten simultaneous synthetic touch contacts. */
+export const TOUCH_MAX_CONTACTS = 10;
+/**
+ * Per session, per second, how many pointer motion events (relative motion, pen hover and move,
+ * touch move) a host applies. Presses and lifts are never counted: dropping one would strand a
+ * button or a contact. The viewer sends fewer, so the host limit only bounds a misbehaving peer.
+ */
+export const POINTER_MOTION_MAX_EVENTS_PER_SECOND = 500;
+
 export const StreamHostCapabilitiesSchema = z.object({
   /** COMPAT(directInput): added 2026-11-26; absent engines receive input only from the daemon. */
   directInput: z.literal(true).optional(),
@@ -131,9 +157,18 @@ export const StreamHostCapabilitiesSchema = z.object({
   encoders: z.array(StreamEncoderSchema).min(1).max(16),
   videoPreferences: z.array(StreamVideoPreferenceSchema).min(1).max(2).optional(),
   softwareFallback: z.boolean().optional(),
+  /**
+   * COMPAT(measuredEncoder): what Chromium last reported for this host's own video
+   * encoder, read from WebRTC sender statistics. Absent until a stream has run and
+   * the engine named its implementation. `encoders` stays the list a viewer may
+   * request and a measurement never changes it.
+   */
+  measuredEncoder: z.enum(["hardware", "software"]).optional(),
   /** COMPAT(textInput): absent means committed text is unsupported. */
   textInput: z.boolean().optional(),
   nativeClipboard: z.boolean().optional(),
+  /** COMPAT(nativeClipboardSync): absent hosts cannot skip concealed items or carry PNG images. */
+  nativeClipboardSync: z.boolean().optional(),
   /** COMPAT(nativeSnapshot): absent engines cannot return a still frame (ADR-0158). */
   nativeSnapshot: z.boolean().optional(),
   /** COMPAT(agentDesktopControl): absent engines cannot apply agent input (ADR-0165). */
@@ -151,6 +186,13 @@ export const StreamHostCapabilitiesSchema = z.object({
    * coordinates, so viewers must not send normalized pointer input.
    */
   pointerSpace: z.enum(["screen", "normalized"]).optional(),
+  /**
+   * COMPAT(pointerModes): absent means the host takes only absolute pointer input. A viewer
+   * sends `pointer-relative`, `pen` or `touch` events only for a mode listed here, and the host
+   * lists a mode only when this platform can inject it. It is advertised on the status reply and
+   * never negotiated, so an older host that omits it simply gets absolute input.
+   */
+  pointerModes: StreamPointerModesSchema.optional(),
 });
 export type StreamHostCapabilities = z.infer<typeof StreamHostCapabilitiesSchema>;
 
@@ -228,8 +270,67 @@ export const StreamInputEventSchema = z.discriminatedUnion("kind", [
     dx: z.number().int().min(-4096).max(4096),
     dy: z.number().int().min(-4096).max(4096),
   }),
+  /**
+   * COMPAT(pointerModes): relative (captured) mouse. `dx`/`dy` are host pixels of movement since
+   * the previous event; a button change carries zero movement and never moves the pointer. An
+   * older host fails to parse the kind and ignores it, and a viewer only sends it when the host
+   * advertised `relative`.
+   */
+  z.object({
+    kind: z.literal("pointer-relative"),
+    dx: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
+    dy: z.number().int().min(-POINTER_RELATIVE_MAX_DELTA).max(POINTER_RELATIVE_MAX_DELTA),
+    button: z.enum(["left", "middle", "right"]).optional(),
+    down: z.boolean().optional(),
+  }),
+  /** COMPAT(pointerModes): one pen sample. Always normalized, as pen input never targets one app window. */
+  z.object({
+    kind: z.literal("pen"),
+    phase: z.enum(["hover", "down", "move", "up", "leave", "cancel"]),
+    x: z.number().int().min(0).max(16384),
+    y: z.number().int().min(0).max(16384),
+    space: z.literal("normalized"),
+    pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
+    tiltX: z.number().int().min(-90).max(90).optional(),
+    tiltY: z.number().int().min(-90).max(90).optional(),
+    barrel: z.boolean().optional(),
+    eraser: z.boolean().optional(),
+  }),
+  /** COMPAT(pointerModes): one touch contact sample. `id` is the viewer's contact slot, 0..9. */
+  z.object({
+    kind: z.literal("touch"),
+    phase: z.enum(["down", "move", "up", "cancel"]),
+    id: z
+      .number()
+      .int()
+      .min(0)
+      .max(TOUCH_MAX_CONTACTS - 1),
+    x: z.number().int().min(0).max(16384),
+    y: z.number().int().min(0).max(16384),
+    space: z.literal("normalized"),
+    pressure: z.number().int().min(0).max(POINTER_PRESSURE_MAX).optional(),
+  }),
 ]);
 export type StreamInputEvent = z.infer<typeof StreamInputEventSchema>;
+
+/** The input mode an event needs the host to support, or null for the original absolute kinds. */
+export function pointerModeOfEvent(event: StreamInputEvent): StreamPointerMode | null {
+  if (event.kind === "pointer-relative") return "relative";
+  if (event.kind === "pen") return "pen";
+  if (event.kind === "touch") return "touch";
+  return null;
+}
+
+/**
+ * True for events that repeat many times a second and are safe to drop. A press, a lift, a pen
+ * leave and a cancel are never motion: losing one would leave a button or contact held.
+ */
+export function isPointerMotionEvent(event: StreamInputEvent): boolean {
+  if (event.kind === "pointer-relative") return event.down === undefined;
+  if (event.kind === "pen") return event.phase === "hover" || event.phase === "move";
+  if (event.kind === "touch") return event.phase === "move";
+  return false;
+}
 
 /** Validate all committed text before injection; preserve Unicode and normalize newlines only. */
 export function normalizeStreamText(raw: unknown): string | null {

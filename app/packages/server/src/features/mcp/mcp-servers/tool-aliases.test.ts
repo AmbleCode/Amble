@@ -41,7 +41,10 @@ describe("legacy MCP rule compatibility", () => {
   test.each(["external", "unknown", "legacy-collision"])(
     "does not transfer grants for %s connections",
     (kind) => {
-      const server = { type: "http" as const, url: "https://external.invalid/mcp/agents" };
+      const server = {
+        type: "http" as const,
+        url: "https://external.invalid/_internal/mcp/agents",
+      };
       if (kind === "external") declareExternalMcpServers({ amble: server });
       if (kind === "legacy-collision") declareRuntimeMcpServer(server);
       const config: AgentSessionConfig = {

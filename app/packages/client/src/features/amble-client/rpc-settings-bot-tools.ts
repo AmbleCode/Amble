@@ -106,8 +106,10 @@ import {
   BotConnectionsResultSchema,
   BotAccessRequestSchema,
   BotAccessResultSchema,
+  BotAskKindsResultSchema,
   type BotAccessRequest,
   type BotAccessResult,
+  type BotAskKindsResult,
   type BotConnectionsRequest,
   type BotConnectionsResult,
 } from "@getpaseo/protocol/bot-connections";
@@ -1745,6 +1747,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   /** COMPAT(botAccess, ADR-0360): computer-wide Bot settings on the connections request. */
+  /** COMPAT(botApprovalDefaults, ADR-0444): which kinds of action ask the Owner every time. */
+  async botAskKinds(
+    request: Extract<BotAccessRequest, { action: "access_read_kinds" | "access_set_kind" }>,
+  ): Promise<BotAskKindsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botApprovalDefaults !== true)
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
+      message: {
+        type: "bot.connections.request",
+        request: BotAccessRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotAskKindsResultSchema.parse(response.result);
+  }
+
   async botAccess(request: BotAccessRequest): Promise<BotAccessResult> {
     if (this.getLastServerInfoMessage()?.features?.botAccess !== true)
       throw new Error("BOT_CONNECTIONS_UNSUPPORTED");

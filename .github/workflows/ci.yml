@@ -138,3 +138,42 @@ jobs:
           src/server/plugins/managed-source/license.test.ts
           src/features/plugin-inventory/curated-plugins/index.test.ts
           --maxWorkers=1
+
+  # The linked-folder guard only acts on Windows, and its tests are skipped everywhere else.
+  windows-linked-folders:
+    name: Windows linked folder tests
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      # The tests compare file contents byte for byte.
+      - name: Keep line endings as committed
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply patches and prepare esbuild
+        run: |
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build server dependencies
+        run: npm run build:server-deps
+      - name: Build the Windows process helper
+        working-directory: app/packages/server
+        run: node src/utils/build-native.mjs
+      - name: Linked folder tests
+        working-directory: app/packages/server
+        run: npx --no-install vitest run src/utils/git-links.test.ts src/utils/worktree-links.test.ts --maxWorkers=1

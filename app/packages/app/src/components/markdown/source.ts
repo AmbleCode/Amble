@@ -2,7 +2,7 @@
 import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
-import { normalizeMarkdownHtml } from "./html";
+import { CELL_LINE_BREAK, normalizeMarkdownHtml } from "./html";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import type { AssistantFileLinkSource } from "@/assistant-file-links";
@@ -361,7 +361,17 @@ export function prepareMarkdownSource(
     edits.push({ start, end: labelStart, text: "" });
     edits.push({ start: labelEnd, end, text: "" });
   }
-  function visit(node: Nodes, previous?: Nodes) {
+  function adaptTextNode(start: number, end: number, inTableCell: boolean) {
+    const text = source
+      .slice(start, end)
+      // A run of entities is decoded together, so a CR LF pair is one line break.
+      .replace(/(?<!\\)(?:&(?:#(?:[xX][\da-fA-F]+|\d+)|[a-zA-Z][a-zA-Z\d]+);)+/g, (entities) =>
+        decodeTextEntities(entities, inTableCell),
+      )
+      .replace(/(?<!\\)\|\|/g, "\\|\\|");
+    if (text !== source.slice(start, end)) edits.push({ start, end, text });
+  }
+  function visit(node: Nodes, previous?: Nodes, inTableCell = false) {
     const position = node.position;
     if (position?.start.offset !== undefined && position.end.offset !== undefined) {
       const start = position.start.offset;
@@ -399,18 +409,12 @@ export function prepareMarkdownSource(
         collectImage(node, start, end);
         return;
       }
-      if (node.type === "text") {
-        const text = source
-          .slice(start, end)
-          .replace(/(?<!\\)&(?:#(?:[xX][\da-fA-F]+|\d+)|[a-zA-Z][a-zA-Z\d]+);/g, (entity) =>
-            decodeString(entity).replace(/[!-/:-@[-`{-~]/g, "\\$&"),
-          )
-          .replace(/(?<!\\)\|\|/g, "\\|\\|");
-        if (text !== source.slice(start, end)) edits.push({ start, end, text });
-      }
+      if (node.type === "text") adaptTextNode(start, end, inTableCell);
     }
     if ("children" in node)
-      node.children.forEach((child, index) => visit(child, node.children[index - 1]));
+      node.children.forEach((child, index) =>
+        visit(child, node.children[index - 1], inTableCell || node.type === "tableCell"),
+      );
   }
   visit(getTree());
   return {
@@ -498,6 +502,12 @@ function defuseUnvettedImages(markdown: string, resolved: ReadonlySet<string>): 
     if (code.some((range) => start >= range.start && start < range.end)) return match;
     return `${slashes}\\![`;
   });
+}
+
+function decodeTextEntities(entities: string, inTableCell: boolean): string {
+  const decoded = decodeString(entities).replace(/[!-/:-@[-`{-~]/g, "\\$&");
+  // A decoded newline would split the table row.
+  return inTableCell ? decoded.replace(/\r\n?|\n/g, CELL_LINE_BREAK) : decoded;
 }
 
 function escapeMarkdownText(text: string): string {

@@ -10,6 +10,8 @@ import type { ConversationBotPanel } from "./conversation-slot";
 import { ChatListSection } from "./chat-list";
 import { botChatRows, type BotChatRow } from "./data";
 import { CheckInsSection, useCheckIns } from "../check-ins";
+import { MorningBriefSection } from "../morning-brief";
+import { BotConnectorEvents } from "../connector-events-panel";
 import { useEventTriggerSlot } from "../../../events-and-schedules/event-triggers";
 import { TrackingSection } from "../tracking";
 import { RunFrequencySection } from "./run-frequency-section";
@@ -170,7 +172,16 @@ function RunFrequencyControls({
 }) {
   const { t } = useTranslation();
   const checkIns = useCheckIns({ serverId, agentId, active, chat, dot });
-  const eventTriggers = useEventTriggerSlot({ serverId, agentId, active, chat, dot });
+  const triggerSlot = useEventTriggerSlot({ serverId, agentId, active, chat, dot });
+  // One Events area: triggers and connected-service rules are listed and added together.
+  const eventTriggers = useMemo(
+    () => ({
+      form: triggerSlot?.form,
+      // oxlint-disable-next-line react-perf/jsx-no-jsx-as-prop -- the slot decides what is shown.
+      list: <BotConnectorEvents serverId={serverId} agentId={agentId} triggers={triggerSlot} />,
+    }),
+    [agentId, serverId, triggerSlot],
+  );
   const [formOpen, setFormOpen] = useState(false);
   const task = data.tasks[dot.id] ?? "";
   const needTask = useCallback(() => setFormOpen(true), []);
@@ -198,6 +209,14 @@ function RunFrequencyControls({
     <>
       <BotSettingsGroupTitle>{t("Schedule")}</BotSettingsGroupTitle>
       <RunFrequencySection model={model} onManage={onManage} />
+      <MorningBriefSection
+        data={data}
+        serverId={serverId}
+        agentId={agentId}
+        active={active}
+        chat={chat}
+        dot={dot}
+      />
       <BotSettingsGroupTitle>
         {t("botsCheckIns.title", { defaultValue: "Check-ins" })}
       </BotSettingsGroupTitle>

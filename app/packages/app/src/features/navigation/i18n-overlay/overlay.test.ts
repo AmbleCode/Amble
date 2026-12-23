@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
 import { en as paseoEn } from "@/i18n/resources/en";
 import { es as paseoEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
@@ -132,17 +133,27 @@ import { mergeResources } from "./merge";
 // removal (also removed from the navigation/app-background section). Only that key changed.
 // Re-pinned 2026-12-19 for all ten locales: the voice message strings went with the second composer
 // microphone (owner request), and browserPressGuard gained its two Bypass/Full Access strings.
+// Re-pinned 2026-12-21 for all ten locales, compared key by key with 48c99a131 (which reproduced the
+// previous pins). The new groups mcpServer, simulators and tunnels are excluded below. The reviewed
+// differences left are the removed "Open Bot settings" row (botsSettings.openBotSettings and its
+// hint), settings.integrations.github.tokenHint now saying how to let Bots write to issues, and the
+// Russian and Arabic plural forms for the label removal and project selection counts.
+// Re-pinned 2026-12-21 for all ten locales: the button and hint on an expired connection now say
+// "Sign in again" (serviceConnections.actions.reconnect and serviceConnections.hints.needsReauth).
+// No other string changed.
+// Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
+// the choice moved under AI & agents (#692). No other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "0c8010256ecd95ce71718cafca0f609cb25751589ee8f9bc20fb8f4cc5ac6eb6",
-  en: "dc473409b82d57745a985035466f631080ce0895e10ac4464238d2397dc34fbe",
-  es: "c47e7322ef9e077b59e6563548483c74d852f7495ddf65c3fb8a5674ccab8840",
-  fr: "958566dc5a86beb9948fcc33b9dada64dd6ed0712cab0b1167b8672f7ef693d5",
-  ja: "8f00ac26cc14e0ee50d27d580b7531025433338bb069124a0b4f6d1e43b3dc56",
-  ko: "1244d5aa706f19a12eb530d2f43d32562cfe1fc7d4b018758318c69b1b91bcbb",
-  "pt-BR": "01e379124e68aedd4a5db76177bb5cb70e3b0784118e1672dbd6ae5d62b6eab9",
-  ru: "a9b48c82f084f66f6f4a1e7ad99ef717110d9f6c2b9b585fab5ae9a1d8d2f65d",
-  "zh-CN": "176cc12c4f4a16d8ab73164e2a2be2e9a02c04bce6afc6a1bf57f68de872aa61",
-  uk: "bb68ecbc346db4a54267e7d5e6a280c2eb266e9d3897ecf83c60794f45a5aaa4",
+  ar: "c50a52f87deb3050560f72ee37e86d98539f3856651a7907ae851d1c72e503c9",
+  en: "3d4e831f4c8527a64e0f91faa5d4c6c7bedd08474adc758ec6dc4d7c1c002a9e",
+  es: "288799455b35e7a72d7eaf8654173eb111d3d130c4dfd5e1e25cfde4b84f2cc1",
+  fr: "4f368e4e734e31e121b82a02fb313377452f781264263430d285c5ad61e44c04",
+  ja: "b242df63c492a783dbfe8298e0666d64a7fb55eff1308be34ec5224724533d37",
+  ko: "786073e2fadcc0f75e6c5e77a4b46b5e91621b798a9f01ecaff62a5efc1c14e5",
+  "pt-BR": "251f9411c046edda9be585aa8915ab9a29df57abe7568f3a9d57dd88fea04e69",
+  ru: "5b9331c0ed03e401df0f387dc3f3e1bf662094fba9f8771c104effb6515c85a6",
+  "zh-CN": "267462fda85b3c67c1cbf103447a4b7b72a8349639db6edcad25b9feffc1f953",
+  uk: "bd08f3ef1f4ecfd74698b4944a7ef0ec0491f3db3efb51f4c544c255bfd72bfc",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -167,6 +178,11 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
+  "mcpServer",
+  "simulators",
+  "tunnels",
+  "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
@@ -175,6 +191,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "remoteAudioQuality",
+  "desktopCodec",
+  // Remote desktop: wake, resume offers, viewer status, warnings and consent.
+  "remoteDesktopSession",
   "shareIn",
   "documentTools",
   "botsHeadings",
@@ -285,10 +305,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
   "orchestrationWorkerPermissions",
-  "agentDesktopPreview",
-  "botsReviewDelegate",
-  "deviceList",
-  "devices.addDevice",
   "externalProtocolPrompt",
   "planCard",
   "settings.general.externalAppLinks",
@@ -319,6 +335,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.notifications.tone",
   // Added with the new worktree folder setting, present in all ten locales.
   "worktreeDirectory",
+  // Added with Settings > Worktrees (ADR-0448), present in all ten locales.
+  "worktreeRetention",
   // Work on this computer: new strings in all ten locales.
   "workOnThisComputer",
   // Added with per-agent notification controls, present in all ten locales.
@@ -346,6 +364,158 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.aiAgents.tools.field.toolFilterPlaceholder",
   "settings.aiAgents.tools.launchDiff",
   "settings.aiAgents.tools.validation.toolFilterInvalid",
+  // 0.2.8: approval cards, check-ins, morning brief, move data, memory import, elevated input,
+  // artifact comments and continuing a failed reply.
+  "artifactsLibrary.comment",
+  "artifactsLibrary.commentFailed",
+  "artifactsLibrary.commentHint",
+  "artifactsLibrary.commentNoBot",
+  "artifactsLibrary.commentSendTo",
+  "artifactsLibrary.commentSent",
+  "artifactsLibrary.download",
+  "artifactsLibrary.downloadFailed",
+  "botsApprovalCard.command",
+  "botsApprovalCard.why.credential_change",
+  "botsApprovalCard.why.delete",
+  "botsApprovalCard.why.other",
+  "botsApprovalCard.why.pay",
+  "botsApprovalCard.why.post",
+  "botsApprovalCard.why.rules",
+  "botsApprovalCard.why.send",
+  "botsApprovalCard.why.share",
+  "botsApprovalCard.why.widen",
+  "botsCheckIns.itemNotUseful",
+  "botsCheckIns.itemUseful",
+  "botsCheckIns.learnedEdit",
+  "botsCheckIns.learnedEmpty",
+  "botsCheckIns.learnedSave",
+  "botsCheckIns.learnedTitle",
+  "botsCheckIns.recentFailed",
+  "botsCheckIns.recentNothing",
+  "botsCheckIns.recentRunning",
+  "botsCheckIns.recentTitle",
+  "botsCheckIns.turnOn",
+  "botsCheckIns.unanswered",
+  "botsMorningBrief.covers",
+  "botsMorningBrief.errFailed",
+  "botsMorningBrief.errTime",
+  "botsMorningBrief.hint",
+  "botsMorningBrief.lookFour",
+  "botsMorningBrief.lookHourly",
+  "botsMorningBrief.lookOff",
+  "botsMorningBrief.lookOnce",
+  "botsMorningBrief.lookTwice",
+  "botsMorningBrief.looks",
+  "botsMorningBrief.moves",
+  "botsMorningBrief.next",
+  "botsMorningBrief.outside",
+  "botsMorningBrief.outsideHint",
+  "botsMorningBrief.time",
+  "botsMorningBrief.title",
+  "botsMoveData.action",
+  "botsMoveData.cancel",
+  "botsMoveData.confirm",
+  "botsMoveData.confirmMessage",
+  "botsMoveData.confirmTitle",
+  "botsMoveData.done",
+  "botsMoveData.hint",
+  "botsMoveData.needsChat",
+  "botsMoveData.nothing",
+  "botsMoveData.onlyStaying",
+  "botsMoveData.partly",
+  "botsMoveData.unreadable",
+  "botsPersonMemory.answer",
+  "botsPersonMemory.clearSearch",
+  "botsPersonMemory.copyPrompt",
+  "botsPersonMemory.import",
+  "botsPersonMemory.importAdd",
+  "botsPersonMemory.importFound",
+  "botsPersonMemory.importHint",
+  "botsPersonMemory.importNone",
+  "botsPersonMemory.importUse",
+  "botsPersonMemory.noMatch",
+  "botsPersonMemory.search",
+  "composer.attachments.showPastedText",
+  "elevatedInput.appliesNow",
+  "elevatedInput.approveCode",
+  "elevatedInput.approveTitle",
+  "elevatedInput.enrollBody",
+  "elevatedInput.enrollCancel",
+  "elevatedInput.enrollCode",
+  "elevatedInput.enrollConfirm",
+  "elevatedInput.enrollTitle",
+  "elevatedInput.enrollWaiting",
+  "elevatedInput.failed",
+  "elevatedInput.hint",
+  "elevatedInput.levels.administrator-approval",
+  "elevatedInput.levels.administrator-windows",
+  "elevatedInput.levels.security-prompts",
+  "elevatedInput.levels.standard",
+  "elevatedInput.needsApproval",
+  "elevatedInput.title",
+  "failedReply.continueAction",
+  "failedReply.continueMessage",
+  "importSession.handoff.sources.grok",
+  "artifactsLibrary.publishedKind.dashboard",
+  "botCostHistory.thisWeekEstimate",
+  "botCostHistory.tokensAllBots",
+  "botCostHistory.tokensCache",
+  "botCostHistory.tokensCost",
+  "botCostHistory.tokensExport",
+  "botCostHistory.tokensNone",
+  "botCostHistory.tokensNote",
+  "botCostHistory.tokensSection",
+  "botCostHistory.tokensTotals",
+  "botCostHistory.tokensUnavailable",
+  "botsCheckIns.eventChatModel",
+  "botsCheckIns.eventCheckedBy",
+  "botsCheckIns.eventHeldCondition",
+  "botsCheckIns.eventHeldLimit",
+  "botsCheckIns.eventOnlyIf",
+  "botsCheckIns.eventOnlyIfHint",
+  "botsCheckIns.eventTest",
+  "botsCheckIns.eventTestFailed",
+  "botsCheckIns.eventTestFilters",
+  "botsCheckIns.eventTestNone",
+  "botsCheckIns.eventTestSkip",
+  "botsCheckIns.eventTestWake",
+  "botsCheckIns.eventUnchecked",
+  "botsCheckIns.eventUseChatModel",
+  "botsPersonMemory.everyHint",
+  "botsPersonMemory.everyTitle",
+  "botsSettings.approvals",
+  "botsSettings.approvalsAllConnections",
+  "botsSettings.approvalsAllowed",
+  "botsSettings.approvalsAlways",
+  "botsSettings.approvalsAskFirst",
+  "botsSettings.approvalsConversation",
+  "botsSettings.approvalsDefaults",
+  "botsSettings.approvalsFailed",
+  "botsSettings.approvalsIncomplete",
+  "botsSettings.approvalsKindAllow",
+  "botsSettings.approvalsKindAllowHint",
+  "botsSettings.approvalsKindAsk",
+  "botsSettings.approvalsKindAskHint",
+  "botsSettings.approvalsKindDelete",
+  "botsSettings.approvalsKindOther",
+  "botsSettings.approvalsKindOtherHint",
+  "botsSettings.approvalsKindPost",
+  "botsSettings.approvalsKindSend",
+  "botsSettings.approvalsKindSignIn",
+  "botsSettings.approvalsKindSignInHint",
+  "botsSettings.approvalsNone",
+  "botsSettings.approvalsOpen",
+  "botsSettings.approvalsRuns",
+  "botsSettings.approvalsThisComputer",
+  "botsSettings.approvalsTurnOff",
+  "browserPush.allow",
+  "browserPush.blocked",
+  "browserPush.label",
+  "browserPush.off",
+  "browserPush.on",
+  "browserPush.title",
+  // Remote desktop gamepad passthrough (#694).
+  "gamepad.toggle",
 ];
 
 interface Node {
@@ -396,6 +566,10 @@ describe("Amble i18n overlay", () => {
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
         ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
+      // Sentence keys carry their own full stops, so they are dropped by name, not by path.
+      for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
+        delete comparable[sentence];
+      }
       expect(typeof lookup(bundle, "shareIn.title")).toBe("string");
       const hash = createHash("sha256")
         .update(JSON.stringify(sortKeys(comparable)))
