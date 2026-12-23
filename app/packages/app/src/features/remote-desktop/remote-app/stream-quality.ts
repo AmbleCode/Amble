@@ -1,9 +1,17 @@
 import type {
+  RemoteInboundAudioStats,
   RemoteInboundVideoStats,
   RemoteStatsRoute,
   RemoteVideoCodec,
   RemoteVideoEngineKind,
 } from "./signals";
+
+/** What the audio stream is doing, when the engine reports it. Never the host's device. */
+export interface StreamAudioMetrics {
+  codec?: "opus" | "other";
+  bitrateKbps?: number;
+  packetLossPercent?: number;
+}
 
 /** Viewer-only measurements. No ICE addresses, candidate pairs, or SDP cross this boundary. */
 export interface StreamQualityMetrics {
@@ -33,6 +41,7 @@ export interface StreamQualityMetrics {
   decoder?: RemoteVideoEngineKind;
   /** Only present when the peer actually reports its own encoder. */
   encoder?: RemoteVideoEngineKind;
+  audio?: StreamAudioMetrics;
   /** Mean encode time per frame, as the host reports it. Not a delay the viewer measured. */
   hostEncodeMs?: number;
   /** Frames per second the host encoder produced, as the host reports it. */
@@ -73,6 +82,7 @@ interface InboundCounters {
   jitterBufferEmittedCount?: number;
   route?: RemoteStatsRoute;
   codec?: RemoteVideoCodec;
+  audio?: { streamKey?: number; bytes?: number; packetsReceived?: number; packetsLost?: number };
 }
 
 const SAMPLE_MS = 2_000;
@@ -126,6 +136,69 @@ export function selectVideoInboundStat(report: readonly unknown[]): RemoteInboun
     }
   }
   return null;
+}
+
+function selectAudioInboundStat(report: readonly unknown[]): RemoteInboundAudioStats | null {
+  for (const item of report.slice(0, MAX_STATS)) {
+    if (!item || typeof item !== "object") continue;
+    const stat = item as Record<string, unknown>;
+    if (stat.type === "inbound-rtp" && stat.kind === "audio" && stat.isRemote !== true)
+      return stat as unknown as RemoteInboundAudioStats;
+  }
+  return null;
+}
+
+type AudioCounters = NonNullable<InboundCounters["audio"]>;
+
+function audioBitrateKbps(
+  before: AudioCounters,
+  counters: AudioCounters,
+  elapsed: number,
+): number | undefined {
+  if (counters.bytes === undefined || before.bytes === undefined) return undefined;
+  if (counters.bytes < before.bytes) return undefined;
+  return Math.round(((counters.bytes - before.bytes) * 8) / elapsed);
+}
+
+function audioLossPercent(before: AudioCounters, counters: AudioCounters): number | undefined {
+  if (
+    counters.packetsReceived === undefined ||
+    counters.packetsLost === undefined ||
+    before.packetsReceived === undefined ||
+    before.packetsLost === undefined ||
+    counters.packetsReceived < before.packetsReceived ||
+    counters.packetsLost < before.packetsLost
+  )
+    return undefined;
+  const received = counters.packetsReceived - before.packetsReceived;
+  const lost = counters.packetsLost - before.packetsLost;
+  return received + lost > 0 ? optionalRounded((lost / (received + lost)) * 100) : undefined;
+}
+
+/** Codec, rate and loss for the audio stream, once there is anything to say. */
+function readAudioMetrics(
+  stat: RemoteInboundAudioStats | null,
+  atMs: number,
+  previous: InboundCounters | null,
+): { metrics?: StreamAudioMetrics; counters?: InboundCounters["audio"] } {
+  if (!stat) return {};
+  const counters = {
+    streamKey: finiteNonnegative(stat.streamKey),
+    bytes: finiteNonnegative(stat.bytesReceived),
+    packetsReceived: finiteNonnegative(stat.packetsReceived),
+    packetsLost: finiteNonnegative(stat.packetsLost),
+  };
+  const metrics: StreamAudioMetrics = {};
+  if (stat.codec === "opus" || stat.codec === "other") metrics.codec = stat.codec;
+  const before = previous?.audio;
+  const elapsed = previous ? atMs - previous.atMs : 0;
+  if (before && before.streamKey === counters.streamKey && elapsed >= 500 && elapsed <= 30_000) {
+    const bitrate = audioBitrateKbps(before, counters, elapsed);
+    if (bitrate !== undefined) metrics.bitrateKbps = bitrate;
+    const loss = audioLossPercent(before, counters);
+    if (loss !== undefined) metrics.packetLossPercent = loss;
+  }
+  return Object.keys(metrics).length > 0 ? { metrics, counters } : { counters };
 }
 
 /** True when two samples describe the same continuous inbound stream. */
@@ -258,6 +331,9 @@ export function readStreamQuality(
     metrics.roundTripTimeMs = Math.round(roundTrip);
   addMeasuredKinds(metrics, stat);
   addCounterDeltas(metrics, counters, previous);
+  const audio = readAudioMetrics(selectAudioInboundStat(report), atMs, previous);
+  if (audio.metrics) metrics.audio = audio.metrics;
+  if (audio.counters) counters.audio = audio.counters;
   if (metrics.meanDecodeMs === undefined)
     metrics.meanDecodeMs = meanMilliseconds(
       undefined,
@@ -302,6 +378,17 @@ function qualityWarning(metrics: StreamQualityMetrics): StreamQualityWarning | u
   // The host says its own encoder is held back by CPU: evidence from the sender, not a guess.
   if (metrics.hostLimited === "cpu") return "host-busy";
   return undefined;
+}
+
+/** One short line for the stats overlay, or null while nothing about audio is known. */
+export function describeAudioMetrics(audio: StreamAudioMetrics | undefined): string | null {
+  if (!audio) return null;
+  const parts = [
+    audio.codec === "opus" ? "Opus" : audio.codec === "other" ? "audio" : null,
+    audio.bitrateKbps !== undefined ? `${audio.bitrateKbps} kbps` : null,
+    audio.packetLossPercent !== undefined ? `${audio.packetLossPercent}% loss` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? `Audio ${parts.join(" ")}` : null;
 }
 
 /** One monitor belongs to one peer session. Stop it before replacing that peer. */

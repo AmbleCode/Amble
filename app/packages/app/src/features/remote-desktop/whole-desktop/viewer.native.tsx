@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import type { ComponentType, Ref } from "react";
@@ -64,8 +65,11 @@ import {
   parseNativePeerMessage,
 } from "@/features/remote-desktop/remote-app/native";
 import {
+  describeAudioMetrics,
   readStreamQuality,
+  remoteAudioKbps,
   useRemoteViewingStatus,
+  type RemoteAudioQuality,
   type StreamQualityMetrics,
 } from "@/features/remote-desktop/remote-app";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
@@ -290,6 +294,13 @@ function nativeReportStatus(
 
 /** iPhone and Android use the paired host's desktop RPCs and native WebRTC page. */
 /* oxlint-disable complexity -- Each conditional corresponds to a visible session or permission state. */
+const AUDIO_QUALITY_CHOICES: readonly RemoteAudioQuality[] = [
+  "default",
+  "stereo",
+  "high",
+  "highest",
+];
+
 export function DesktopViewer({
   serverId,
   title,
@@ -338,11 +349,21 @@ export function DesktopViewer({
     setShowCompactStats,
     setShowKeyboardTools,
     setAudioMuted,
+    setAudioQuality,
     setSwapMouseButtons,
     setReverseScrolling,
   } = useDesktopViewerViewingPreferences(serverId);
-  const { fit, zoom, pointerMode, showStats, showCompactStats, showKeyboardTools, audioMuted } =
-    viewingPreference;
+  const {
+    fit,
+    zoom,
+    pointerMode,
+    showStats,
+    showCompactStats,
+    showKeyboardTools,
+    audioMuted,
+    audioQuality,
+  } = viewingPreference;
+  const { t } = useTranslation();
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
   // On by default on this touch device; "Show keyboard tools" turns the bar off and on.
@@ -1306,6 +1327,9 @@ export function DesktopViewer({
     if (pageGeneration.current.owner !== pageOwner) return;
     pageLoaded.current = true;
     webViewRef.current?.injectJavaScript(
+      `window.ambleSetDesktopAudioKbps(${remoteAudioKbps(audioQualityRef.current)}); true;`,
+    );
+    webViewRef.current?.injectJavaScript(
       `window.ambleSetDesktopAudioActive(${JSON.stringify(audioActiveRef.current)}); true;`,
     );
     webViewRef.current?.injectJavaScript(
@@ -1348,6 +1372,15 @@ export function DesktopViewer({
     void takeControl().then((stopped) => stopped && setControl(true));
   }, [control, takeControl, watching]);
   const toggleAudioMuted = useCallback(() => setAudioMuted((value) => !value), [setAudioMuted]);
+  // The page reads this when it answers the host's offer, so a change applies to the next connection.
+  const audioQualityRef = useRef<RemoteAudioQuality>(audioQuality);
+  audioQualityRef.current = audioQuality;
+  useEffect(() => {
+    if (!pageLoaded.current) return;
+    webViewRef.current?.injectJavaScript(
+      `window.ambleSetDesktopAudioKbps(${remoteAudioKbps(audioQuality)}); true;`,
+    );
+  }, [audioQuality]);
   const toggleFit = useCallback(() => {
     setFit((value) => (value === "cover" ? "contain" : "cover"));
   }, [setFit]);
@@ -1591,6 +1624,21 @@ export function DesktopViewer({
             ) : (
               <DropdownMenuLabel>Host audio is unavailable in this stream.</DropdownMenuLabel>
             )}
+            {hasRemoteAudio ? (
+              <>
+                <DropdownMenuLabel>{t("remoteAudioQuality.title")}</DropdownMenuLabel>
+                {AUDIO_QUALITY_CHOICES.map((choice) => (
+                  <DropdownMenuItem
+                    key={choice}
+                    selected={audioQuality === choice}
+                    onSelect={audioQuality === choice ? undefined : () => setAudioQuality(choice)}
+                  >
+                    {t(`remoteAudioQuality.${choice}`)}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuLabel>{t("remoteAudioQuality.hint")}</DropdownMenuLabel>
+              </>
+            ) : null}
             <DropdownMenuSeparator />
           </>
         ) : null}
@@ -1862,6 +1910,7 @@ export function DesktopViewer({
                     metrics.route,
                     metrics.codec?.toUpperCase(),
                     metrics.decoder ? `${metrics.decoder} decoding` : null,
+                    describeAudioMetrics(metrics.audio),
                   ]
                     .filter(Boolean)
                     .join(" · ")
