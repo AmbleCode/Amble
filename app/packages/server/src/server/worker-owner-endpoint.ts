@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { currentBootId, isStampedProcessRunning, type PidLockInfo } from "./pid-lock.js";
@@ -57,6 +58,14 @@ async function readRecord(paseoHome: string): Promise<WorkerOwnerEndpointRecord 
   }
 }
 
+function readRecordSync(paseoHome: string): WorkerOwnerEndpointRecord | null {
+  try {
+    return parseRecord(JSON.parse(readFileSync(recordPath(paseoHome), "utf8")));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Publishes this supervised worker's owner endpoint and returns the call that withdraws it.
  * Withdrawing leaves a record published by a later worker in place.
@@ -94,6 +103,21 @@ export async function withWorkerOwnerEndpoint(
 ): Promise<PidLockInfo> {
   if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
   const record = await readRecord(paseoHome);
+  if (
+    !record ||
+    record.supervisorPid !== lock.pid ||
+    record.serverId !== lock.serverId ||
+    !isStampedProcessRunning(record)
+  ) {
+    return lock;
+  }
+  return { ...lock, ownerEndpoint: record.ownerEndpoint };
+}
+
+/** The same completion for callers that cannot wait, such as the synchronous credential reader. */
+export function withWorkerOwnerEndpointSync(paseoHome: string, lock: PidLockInfo): PidLockInfo {
+  if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
+  const record = readRecordSync(paseoHome);
   if (
     !record ||
     record.supervisorPid !== lock.pid ||

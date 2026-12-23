@@ -2,7 +2,10 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { readLocalCredentialForTarget } from "./local-credential.js";
+import {
+  readLegacyLocalCredentialForTarget,
+  readLocalCredentialForTarget,
+} from "./local-credential.js";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
 
 const token = "A".repeat(43);
@@ -113,5 +116,25 @@ test.each([
     lock(home, "lyre.pid", listen);
     expect(readLocalCredentialForTarget(home, target)).toBe(token);
     expect(readLocalCredentialForTarget(home, other)).toBeNull();
+  });
+});
+
+test("a daemon that publishes an owner endpoint gets no legacy credential at its address", () => {
+  fixture((home) => {
+    writeFileSync(
+      path.join(home, "lyre.pid"),
+      JSON.stringify({
+        pid: process.pid,
+        startedAt: new Date().toISOString(),
+        listen: "127.0.0.1:54321",
+        ownerEndpoint: "/tmp/amble-owner-test.sock",
+        hostname: "test",
+        uid: 0,
+      }),
+    );
+    expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBeNull();
+    expect(readLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
+    lock(home, "lyre.pid", "127.0.0.1:54321");
+    expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
   });
 });
