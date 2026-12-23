@@ -132,7 +132,7 @@ import {
   type GoalHistoryProof,
   sanitizeGoalHistoryItem,
 } from "../../features/agent-session/agent-goals/index.js";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import { archivedBeyondAttachmentRetention } from "./attachment-retention.js";
 import type { SentAttachmentArchive } from "./sent-attachment-archive.js";
 import {
@@ -7545,6 +7545,20 @@ export class AgentManager {
    * emitted by the handler flow through dispatchStream so they persist and
    * broadcast like normal timeline events.
    */
+  async setAgentGoalObjective(
+    agentId: string,
+    input: AgentGoalEdit,
+    assertCanChange: () => Promise<void>,
+  ): Promise<void> {
+    await assertCanChange();
+    const agent = await this.ensureInteractiveSession(agentId);
+    await assertCanChange();
+    // Native goals belong to their provider's own thread; only the managed goal can be edited here.
+    if (!agent.managedGoal || hasNativeGoalRuntime(agent.runtimeInfo) || agent.nativeGoalCommands)
+      throw new Error("AGENT_GOAL_EDIT_UNSUPPORTED");
+    await this.managedGoals.editObjective(agentId, input, assertCanChange);
+  }
+
   async setAgentGoalMode(
     agentId: string,
     input: AgentGoalModeChange,

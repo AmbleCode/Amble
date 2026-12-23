@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Pencil } from "lucide-react-native";
+import { Button } from "@/components/ui/button";
+import { FormTextInput } from "@/components/ui/form-field";
 import { StyleSheet } from "react-native-unistyles";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -16,6 +19,8 @@ export interface AgentGoalSummaryProps {
   canAct: boolean;
   actionState: GoalActionState;
   onAction: (action: GoalAction) => void;
+  /** Saves a new objective in place without starting a turn; absent when it cannot be edited. */
+  onEdit?: (objective: string) => Promise<boolean>;
 }
 
 export function AgentGoalSummary({
@@ -25,6 +30,7 @@ export function AgentGoalSummary({
   canAct,
   actionState,
   onAction,
+  onEdit,
 }: AgentGoalSummaryProps) {
   const [expanded, setExpanded] = useState(false);
   const compact = useIsCompactFormFactor();
@@ -54,6 +60,14 @@ export function AgentGoalSummary({
           onAction={onAction}
         />
       </View>
+      {goal && expanded && onEdit && canAct ? (
+        <GoalObjectiveEditor
+          objective={goal.objective}
+          saving={actionState.pending === "edit"}
+          disabled={actionState.pending !== null}
+          onSave={onEdit}
+        />
+      ) : null}
       {goal && !expanded ? (
         <Text style={styles.objective} numberOfLines={2}>
           {goal.objective}
@@ -84,6 +98,71 @@ export function AgentGoalSummary({
           {recovery}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+function GoalObjectiveEditor({
+  objective,
+  saving,
+  disabled,
+  onSave,
+}: {
+  objective: string;
+  saving: boolean;
+  disabled: boolean;
+  onSave: (objective: string) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const start = useCallback(() => setDraft(objective), [objective]);
+  const cancel = useCallback(() => setDraft(null), []);
+  const save = useCallback(() => {
+    if (draft === null) return;
+    void onSave(draft).then((saved) => (saved ? setDraft(null) : undefined));
+  }, [draft, onSave]);
+  if (draft === null) {
+    return (
+      <View style={styles.editRow}>
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={Pencil}
+          accessibilityLabel="Edit goal"
+          disabled={disabled}
+          onPress={start}
+        >
+          Edit goal
+        </Button>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.editor} testID="agent-goal-editor">
+      <FormTextInput
+        value={draft}
+        onChangeText={setDraft}
+        multiline
+        editable={!saving}
+        accessibilityLabel="Goal text"
+      />
+      <Text style={styles.meta}>
+        Saving changes the next step, not the turn that is already running.
+      </Text>
+      <View style={styles.editRow}>
+        <Button
+          variant="default"
+          size="sm"
+          accessibilityLabel="Save goal"
+          disabled={disabled || !draft.trim()}
+          loading={saving}
+          onPress={save}
+        >
+          Save
+        </Button>
+        <Button variant="ghost" size="sm" disabled={saving} onPress={cancel}>
+          Cancel
+        </Button>
+      </View>
     </View>
   );
 }
@@ -182,6 +261,8 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.ui,
   },
+  editRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  editor: { gap: theme.spacing[2] },
   details: { gap: theme.spacing[2], paddingVertical: theme.spacing[2] },
   error: {
     color: theme.colors.statusDanger,
