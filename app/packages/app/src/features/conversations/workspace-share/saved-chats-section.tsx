@@ -55,7 +55,12 @@ export function SharedChatsSettingsSection() {
       <Button variant="outline" onPress={openJoin} testID="settings-shared-chats-join">
         {t("sharedChat.joinOption")}
       </Button>
-      <JoinSharedChatModal visible={joinOpen} initialLink={joinLink} onClose={closeJoin} onJoined={joined} />
+      <JoinSharedChatModal
+        visible={joinOpen}
+        initialLink={joinLink}
+        onClose={closeJoin}
+        onJoined={joined}
+      />
     </SettingsSection>
   );
 }
