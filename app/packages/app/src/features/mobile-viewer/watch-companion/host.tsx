@@ -53,6 +53,7 @@ import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
 import { useWatchLiveCallsSetting } from "./live-calls-setting";
+import { announceBotCallWatchHandled, onBotCallPhoneEnded, onBotCallRing } from "./bot-call-ring";
 
 /** Composition only; hosts retain all RPC, project and provider authority. */
 export function WatchCompanionHost() {
@@ -167,6 +168,8 @@ export function WatchCompanionHost() {
         liveRuntimeReady: true,
       });
     };
+    // The Watch calls the phone is ringing for a Bot's call request, by call id.
+    const botCallRequests = new Map<string, string>();
     const liveCall = createWatchLiveCallController({
       now: Date.now,
       uuid: Crypto.randomUUID,
@@ -189,10 +192,35 @@ export function WatchCompanionHost() {
           startedAt: call.startedAt,
         });
       },
-      async start() {
+      async start(call) {
         // The watch runs its own foreground audio loop through the phone-relayed voice path.
+        const requestId = botCallRequests.get(call.id);
+        if (requestId) announceBotCallWatchHandled(requestId);
       },
-      async stop() {},
+      declined(call) {
+        const requestId = botCallRequests.get(call.id);
+        if (requestId) announceBotCallWatchHandled(requestId);
+      },
+      async stop(call) {
+        botCallRequests.delete(call.id);
+      },
+    });
+    // A Bot's call request that rings this iPhone rings the Watch too, for a Bot the Watch shows.
+    // Nothing starts until Answer on the Watch, as on the phone.
+    const stopBotCallRing = onBotCallRing((ring) => {
+      if (!presence.permitted() || ring.expiresAt <= Date.now()) return;
+      const identity = connectionFor(ring.serverId)?.identity;
+      if (!identity) return;
+      const call = liveCall.ringIncoming(JSON.stringify([ring.serverId, ring.agentId]), identity);
+      if (call) botCallRequests.set(call.id, ring.requestId);
+    });
+    // The phone's ring ended first: the Watch call is dropped here; the Watch's own ring expires.
+    const stopBotCallPhoneEnded = onBotCallPhoneEnded((requestId) => {
+      for (const [callId, pending] of botCallRequests) {
+        if (pending !== requestId) continue;
+        botCallRequests.delete(callId);
+        liveCall.decline(callId);
+      }
     });
     // The live connection still grants this computer's workspace to this device.
     const writableTarget = (serverId: string) => {
@@ -552,6 +580,9 @@ export function WatchCompanionHost() {
     });
     return () => {
       cleanup();
+      stopBotCallRing();
+      stopBotCallPhoneEnded();
+      botCallRequests.clear();
       liveCall.dispose();
     };
   }, []);
