@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React, { type ReactNode } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, expect, it, vi } from "vitest";
 import { WorkspaceHeaderMenuDesktop, WorkspaceHeaderMenuMobile } from "./workspace-header-menu";
 
@@ -20,27 +21,37 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   ),
 }));
 // Release build: the entry switches are read without loading the Expo runtime.
-vi.mock("@/constants/build-profile", () => ({ isDevelopmentBuild: false }));
-vi.mock("react-native", () => ({ View: Passthrough }));
+vi.mock("@/constants/build-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/build-profile")>()),
+  isDevelopmentBuild: false,
+}));
+vi.mock("react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native")>()),
+  View: Passthrough,
+}));
 vi.mock("react-native-unistyles", () => ({
   StyleSheet: { create: () => ({}) },
   withUnistyles: () => () => null,
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => {} }) }));
 vi.mock("@/features/navigation/product-navigation", () => ({
   WorkspaceOpenAppMenuItem: () => null,
 }));
 vi.mock("@/features/pairing/pair-device", () => ({ ShareAppDropdownItem: () => null }));
-vi.mock("@/components/ui/icon-button-chrome", () => ({
+vi.mock("@/components/ui/icon-button-chrome", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/ui/icon-button-chrome")>()),
   extraMutedIconColorMapping: () => ({}),
   iconButtonChromeGlyphSize: () => 16,
   iconButtonChromeStyle: () => [],
   useIconButtonChromeStyle: () => [],
 }));
 vi.mock("@/components/terminal-profile-icon", () => ({ TerminalProfileIcon: () => null }));
-vi.mock("@/hooks/use-active-workspace-archive", () => ({
-  useActiveWorkspaceArchive: () => ({ canArchive: false, archive: () => {} }),
+vi.mock("@/workspace/use-workspace-archive-action", () => ({
+  useWorkspaceArchiveAction: () => ({ canArchive: false, archive: () => false }),
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: null }) }));
 vi.mock("@/utils/host-routes", () => ({ buildSettingsHostSectionRoute: () => "/settings" }));
@@ -50,19 +61,28 @@ vi.mock("@/screens/workspace/scripts", () => ({
 vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => ({ pages: [], rows: [] }) }));
 vi.mock("@/git/workspace-actions", () => ({ WorkspaceGitMenuItems: () => null }));
 // A workspace whose computer offers every workspace tool, so only the switch hides the entry.
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
-      sessions: {
-        host: {
-          workspaces: new Map([["workspace", {}]]),
-          serverInfo: {
-            features: { workspaceBoard: true, workspaceEnvironments: true, workspaceCleanup: true },
-          },
+vi.mock("@/stores/session-store", () => {
+  const state = {
+    sessions: {
+      host: {
+        workspaces: new Map([["workspace", {}]]),
+        serverInfo: {
+          features: { workspaceBoard: true, workspaceEnvironments: true, workspaceCleanup: true },
         },
       },
-    }),
-}));
+    },
+  };
+  // The store hooks read it as a zustand store, so it carries the store surface too.
+  const useSessionStore = Object.assign(
+    (select: (value: typeof state) => unknown) => select(state),
+    {
+      getState: () => state,
+      getInitialState: () => state,
+      subscribe: () => () => {},
+    },
+  );
+  return { useSessionStore };
+});
 vi.mock("@/features/agent-session/compare-implementations", () => ({
   ComparisonMenuItem: () => null,
 }));

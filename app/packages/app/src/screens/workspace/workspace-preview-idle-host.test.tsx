@@ -23,7 +23,8 @@ const bridge = vi.hoisted(() => ({
   unsubscribe: vi.fn(),
   removeGuest: vi.fn(),
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   isElectronRuntime: () => false,
   getInstalledDesktopAppVersion: () => null,
   getDesktopHost: () => ({

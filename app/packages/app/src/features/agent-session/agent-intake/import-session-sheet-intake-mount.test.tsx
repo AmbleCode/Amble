@@ -32,7 +32,7 @@ const { theme } = vi.hoisted(() => ({
     fontWeight: { normal: "400", medium: "500", semibold: "600" },
     iconSize: { sm: 14, md: 16, lg: 24 },
     opacity: { 50: 0.5 },
-    shadow: { md: {} },
+    shadow: { sm: {}, md: {} },
     colors: {
       foreground: "#fff",
       foregroundMuted: "#aaa",
@@ -70,7 +70,8 @@ vi.mock("react-native-unistyles", () => ({
     },
 }));
 
-vi.mock("@/constants/layout", () => ({
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => false,
 }));
 
