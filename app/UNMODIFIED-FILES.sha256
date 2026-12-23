@@ -4025,6 +4025,11 @@ f8dbe0fdb7839b1e8f619be0143e33e35fe86a6e9b8514b4aef26f988ffaad89  app/packages/s
 72170df3c79bc7a3bd00ae417a1ff29aae768e1d513cfe7b7c4df4535a4b06b2  app/packages/server/scripts/voice-roundtrip-debug.ts
 e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/server/src/executable-resolution/executable-resolution.probe.test.ts
 3fadf7653da5982d8490e3a55091f8c25bbbde4534c7a07bd0afe910235515b1  app/packages/server/src/executable-resolution/which.d.ts
+127c865d863bb6911bfd6cdab3b07df2e29683f9fd4629b1c9fd88f4c7fc45ba  app/packages/server/src/git-metadata/git-metadata.parity.test.ts
+67b3edd408b8cc8e45bcf2dc6fad6d9aaac0f968c3cffe71369f0f91c838e2b0  app/packages/server/src/git-metadata/internal/config-signature.ts
+c879d771334b24466ff890329e89c4f60a3d6d0ab89c3a938f797fdb37be177c  app/packages/server/src/git-metadata/internal/global-config-signature.ts
+e4cd3ca18662c859e7f57b7645a095cbaf12f6877adeca4c1de054ae5060e685  app/packages/server/src/git-metadata/internal/refs-signature.ts
+2f17fdfd4a3c27cdebe1c7735ee96c50647ef6ab67e2fb14d6332f88998e53f6  app/packages/server/src/git-metadata/internal/topology-cache.ts
 68d8ddcf451ac2960ae72d69f8fced479e9d06a449fe315fe0acb79c4c15acd2  app/packages/server/src/server/agent-history-search.test.ts
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
