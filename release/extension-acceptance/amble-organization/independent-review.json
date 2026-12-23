@@ -1,13 +1,29 @@
 {
   "schemaVersion": 1,
   "product": "amble-organization",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.1.0-preview.3",
+  "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
+  "kind": "agent-review",
+  "reviewer": "Sonnet 5.5 independent reviewer agent, own context; did not build, package or test these add-ons. Read-only: no builds, daemons, browsers or test runs.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-23",
+  "verdict": "accept",
+  "reviewerStatement": "The preview.2 defect is fixed in the code: service.setBudget now copies only roleId, period, tokens, costUsd and advisory, so the strict stored schema no longer receives orgId. The tester observed the budget saving, persisting in organizations.json, surviving a reload, changing and clearing. The remaining problems are poor error presentation and a missing save confirmation, none of which lose data the person wanted kept, so they are recorded findings rather than blockers.",
+  "findings": [
+    "Refusals (budget 0, duplicate bot id) show at the top of the page, out of view when the person is at the budget form, with a technical 'requestType=... code=handler_error' suffix; the budget 0 case shows raw validation JSON. The zero-budget screenshot shows no error text at all.",
+    "No confirmation after a successful save; the token field is empty after reload, so the value is visible only in the role row.",
+    "Typing letters, which the field strips, then pressing Save removes an existing budget without a warning. This is silent loss of an advisory budget, but the placeholder says 'empty clears it', the field visibly shows empty, and the budget is advisory and cheap to re-enter; judged recorded, not blocking. A confirm or disabled Save on non-numeric input would be a worthwhile follow-up.",
+    "Not exercised: real Bots receiving the org tools in a chat, usage recording and over-budget warnings from real provider usage, dollar-cost budgets (no screen field). The package's 84 unit tests cover the tools and service, but only as unit tests.",
+    "README is stale: says it installs from amble-organization-v0.1.0-preview.1 and links to ADR and design paths in the private repository that do not resolve for a user. Manifest and tools still use internal identifiers (paseo/lyre requirement keys, the lyre.song.agent.v1 label); these are identifiers, not visible text.",
+    "Storage is one file in the host-provided data directory, atomic writes, symlink checks, damaged file kept rather than replaced; no network, exec or undisclosed file access. Apache licence and NOTICE present."
+  ],
+  "checked": [
+    "sha256 of amble-organization-0.1.0-preview.3.zip equals the release plan and every evidence file's archiveSha256 (512118ac...dd60).",
+    "Extracted the zip into my own empty folder with Windows tar.exe and read server/service.ts, store.ts, index.server.ts, shared/actions.ts, client/screen.tsx (error handling and budget form), the manifest, README, NOTICE and licence.",
+    "setBudget in service.ts builds the stored budget from named fields with advisory: true; index.server.ts passes the whole RPC input but the service no longer stores it. The client sends tokens as a Number or null and costUsd null, matching the strict RPC schema.",
+    "Client error text is the server message after the first ': ', otherwise a generic fallback, shown in a single notice at the page top; this matches the tester's findings.",
+    "Opened the goals-budget dark screenshot (chart with Marketing 'Budget: 0 of 2,000,000 tokens (month, advisory)', goals, budget form) and the budget-zero screenshot (shows 0 in the field and no error, as the tester disclosed). Their sha256 values match viewing-client.json; also hash-matched light, org-chart desktop and mobile files.",
+    "Read retest-20261223.md against the JSON files: stored file contents, refusals and silent clear are each recorded as observed; source checks (84 tests, tsc 0) and the zip-to-tag identity check (28 of 28 members identical) are recorded.",
+    "Compared with the recorded reject and accept review files for format and bar."
+  ]
 }
