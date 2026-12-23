@@ -2,11 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { newestAddonDownload } from "../addon-runtime/index.js";
-import {
-  addonWebIdForHost,
-  type AddonWebProfile,
-  type AddonWebProfiles,
-} from "./capabilities.js";
+import { addonWebIdForHost, type AddonWebProfile, type AddonWebProfiles } from "./capabilities.js";
 
 /**
  * Whole web interfaces that an add-on ships, shown in a frame inside its panel.
