@@ -15,6 +15,7 @@ import {
   uploadTransferPolicy as resolveUploadTransferPolicy,
   type FileTransferDenial,
 } from "../features/file-previews/file-transfer/index.js";
+import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
 import { withoutPermissionsManage } from "@getpaseo/protocol/permissions-manage-compat";
 import { parseAmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
@@ -5249,6 +5250,9 @@ export class Session {
       !this.authorization.allowsPermission("desktop.use")
     )
       this.wholeDesktop.revoke();
+    // A changed grant reaches an open screen at once: losing control ends a control session
+    // and keeps a view session, and losing viewing ends both.
+    this.wholeDesktop.policyChanged();
     this.connectedHostSession?.revoke();
     if (!this.allowsConnectedBuild()) this.connectedBuildSession?.revoke();
     if (!this.authorization.allowsPermission("daemon.manage")) {
@@ -5513,6 +5517,14 @@ export class Session {
     return this.authorization.allowsPermission("daemon.manage");
   }
 
+  /**
+   * Whether this device may control the screen, not only watch it. A desktop-only viewer lane
+   * has its own interaction scope; every other connection needs the `desktop.control` grant.
+   */
+  private desktopControlPermitted(): boolean {
+    return this.viewerDesktop || this.authorization.allowsPermission("desktop.control");
+  }
+
   private desktopViewingAllowed(): boolean {
     return (
       !this.isCleanedUp &&
@@ -5524,7 +5536,8 @@ export class Session {
         )) &&
       (this.viewerDesktop
         ? this.authorization.allowsPermission("desktop.use")
-        : this.authorization.allowsPermission("workspace.read")) &&
+        : this.authorization.allowsPermission("workspace.read") &&
+          this.authorization.allowsPermission("desktop.use")) &&
       this.desktopManageAllowed()
     );
   }
@@ -5558,12 +5571,14 @@ export class Session {
       relayAllowed: this.desktopRelayAllowed,
       isRemote: this.desktopTimeMetered,
       controlAllowed: () =>
-        !this.isRemote ||
-        allowsHostCapability(
-          this.daemonConfigStore.get().features?.remoteAccess,
-          "desktopControl",
-          this.desktopAccessKind(),
-        ),
+        this.desktopControlPermitted() &&
+        (!this.isRemote ||
+          allowsHostCapability(
+            this.daemonConfigStore.get().features?.remoteAccess,
+            "desktopControl",
+            this.desktopAccessKind(),
+          )),
+      controlPermitted: () => this.desktopControlPermitted(),
       nativeAllowed: () => this.lockedHost?.allowsRemoteDesktop(this.isRemote) ?? true,
       nativeInputAllowed: () => this.lockedHost?.allowsRemoteDesktopInput(this.isRemote) ?? true,
       inputPermitted: () =>
@@ -18343,9 +18358,12 @@ export class Session {
       (msg.type === "paired.devices.response" ||
         msg.type.startsWith("daemon.clients.") ||
         msg.type.startsWith("hub.management.")) &&
-      !this.supports(CLIENT_CAPS.permissionsManage)
-    )
-      msg = withoutPermissionsManage(msg);
+      (!this.supports(CLIENT_CAPS.permissionsManage) || !this.supports(CLIENT_CAPS.desktopControl))
+    ) {
+      if (!this.supports(CLIENT_CAPS.permissionsManage)) msg = withoutPermissionsManage(msg);
+      // COMPAT(desktopControl): older clients reject the whole message over an unknown name.
+      if (!this.supports(CLIENT_CAPS.desktopControl)) msg = withoutDesktopControl(msg);
+    }
     if (msg.type === "workspace_setup_progress") {
       const { workspaceId, subscriptionId: _subscriptionId, ...snapshot } = msg.payload;
       this.workspaceSetupObservation.publish(workspaceId, snapshot);

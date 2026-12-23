@@ -82,6 +82,15 @@ export function assertPermissionsWithinCeiling(
   }
 }
 
+/** Requests that click, type or scroll on a computer's screen, or ask for a session that may. */
+export function needsDesktopControl(message: SessionInboundMessage): boolean {
+  return (
+    message.type === "stream.desktop.input.request" ||
+    message.type === "stream.desktop.native-input.request" ||
+    (message.type === "stream.desktop.open.request" && message.grant === "desktop-control")
+  );
+}
+
 export class SessionAuthorization {
   private permissions: ReadonlySet<DaemonPermission>;
 
@@ -112,6 +121,10 @@ export class SessionAuthorization {
     const toggles = this.deviceToggles();
     // The permission check still runs, so a granted request that needs more is refused.
     if (toggles && !togglesAllowInbound(toggles, message.type)) return false;
+    // Seeing a computer's screen and controlling it are separate grants. A desktop-only viewer
+    // lane has its own scope, so this applies to every other connection.
+    if (!this.isDesktopViewer() && needsDesktopControl(full) && !this.allowsPermission("desktop.control"))
+      return false;
     if (this.isDesktopViewer())
       return (
         VIEWER_DESKTOP_INBOUND.has(message.type) && this.allows(requiredPermissionForInbound(full))

@@ -53,6 +53,11 @@ export interface DesktopCaller {
   allowed(): boolean;
   /** Independent live control consent, required in addition to viewing access. */
   controlAllowed?(): boolean;
+  /**
+   * Whether this device holds the separate control grant right now. Losing it ends a control
+   * session; a view session is not affected. Absent means no per-device control grant applies.
+   */
+  controlPermitted?(): boolean;
   /** Native host screen policy. Saved external gateways keep their existing admission. */
   nativeAllowed?(): boolean;
   nativeInputAllowed?(): boolean;
@@ -235,7 +240,8 @@ export class WholeDesktopService {
   /** Recheck the admitted grant synchronously after a host permission edit. */
   reconcileAccess(): void {
     for (const session of this.sessions.values()) {
-      if (!session.caller.allowed()) this.retire(session.id, "STREAM_REVOKED");
+      if (!session.caller.allowed() || this.controlRevoked(session))
+        this.retire(session.id, "STREAM_REVOKED");
     }
     this.confirmDirectInputSessions();
   }
@@ -247,6 +253,11 @@ export class WholeDesktopService {
         this.retire(session.id, "STREAM_REVOKED");
     }
     this.confirmDirectInputSessions();
+  }
+
+  /** A control session ends when the device's control grant is taken away; viewing continues. */
+  private controlRevoked(session: LiveSession): boolean {
+    return session.grant === "desktop-control" && session.caller.controlPermitted?.() === false;
   }
 
   /** A policy or lock change reaches direct input at once, not at the next renewal. */
@@ -275,7 +286,8 @@ export class WholeDesktopService {
 
   /** The checks every input passes, whether it is relayed here or goes straight to the host. */
   private nativeInputGate(session: LiveSession): "allowed" | "denied" | "revoked" {
-    if (!session.caller.allowed() || !allowsNative(session.caller)) return "revoked";
+    if (!session.caller.allowed() || !allowsNative(session.caller) || this.controlRevoked(session))
+      return "revoked";
     if (
       resolveHostDistribution().edition === "mac-app-store-host" ||
       session.caller.nativeInputAllowed?.() === false
@@ -614,7 +626,9 @@ export class WholeDesktopService {
       ...originalCaller,
       allowed: () =>
         originalCaller.allowed() &&
-        (input.grant !== "desktop-control" || originalCaller.controlAllowed?.() !== false),
+        (input.grant !== "desktop-control" ||
+          (originalCaller.controlAllowed?.() !== false &&
+            originalCaller.controlPermitted?.() !== false)),
     };
     if (caller.kind === "viewer" || !caller.allowed() || caller.signal.aborted)
       return { status: "denied", code: "STREAM_ACCESS_DENIED" };
@@ -856,7 +870,7 @@ export class WholeDesktopService {
     const session = this.sessions.get(id);
     if (!session || session.caller.source !== source) return false;
     if (session.native) return false;
-    if (!session.caller.allowed()) {
+    if (!session.caller.allowed() || this.controlRevoked(session)) {
       this.retire(id, "STREAM_REVOKED");
       return false;
     }

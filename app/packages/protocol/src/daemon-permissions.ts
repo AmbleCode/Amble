@@ -47,6 +47,12 @@ export const DAEMON_PERMISSIONS = [
   // unknown permission string. Remove this annotation once the supported client
   // floor includes it.
   "permissions.manage",
+  // COMPAT(desktopControl): added in Amble v0.2.8 staging. `desktop.use` now means viewing a
+  // computer's screen only; clicking, typing and scrolling need this separate grant. A daemon
+  // advertises it in `server_info.permissions`, so a client predating this member must tolerate
+  // an unknown permission string. Remove this annotation once the supported client floor
+  // includes it.
+  "desktop.control",
 ] as const;
 export const DaemonPermissionSchema = z.enum(DAEMON_PERMISSIONS);
 export type DaemonPermission = z.infer<typeof DaemonPermissionSchema>;

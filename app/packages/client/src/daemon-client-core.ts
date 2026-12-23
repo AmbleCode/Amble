@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  withLegacyDesktopControl,
+  withoutDesktopControl,
+} from "@getpaseo/protocol/desktop-control-compat";
+import {
   withLegacyPermissionsManage,
   withoutPermissionsManage,
 } from "@getpaseo/protocol/permissions-manage-compat";
@@ -2916,6 +2920,9 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(permissionsManage): an older host rejects a request that names the permission.
     if (this.lastServerInfoMessage?.features?.permissionsManage !== true)
       prepared = withoutPermissionsManage(prepared);
+    // COMPAT(desktopControl): the same for the Remote Desktop control permission.
+    if (this.lastServerInfoMessage?.features?.desktopControl !== true)
+      prepared = withoutDesktopControl(prepared);
     // COMPAT(botsWireNames): a host that does not advertise the Bots names is sent the 0.2.3 names.
     const wire =
       this.lastServerInfoMessage?.features?.botsWireNames === true
@@ -9437,7 +9444,8 @@ export class DaemonClientCore extends AmbleClientHost {
             // out only narrows this session, and an older host would reject the whole hello.
             {
               sessionPermissions: this.config.sessionPermissions.filter(
-                (permission) => permission !== "permissions.manage",
+                (permission) =>
+                  permission !== "permissions.manage" && permission !== "desktop.control",
               ),
             }
           : {}),
@@ -10145,16 +10153,23 @@ export class DaemonClientCore extends AmbleClientHost {
 
   // COMPAT(permissionsManage): an older host lets `access.manage` change device permissions.
   private withPermissionsFromOlderHost(msg: SessionOutboundMessage): SessionOutboundMessage {
+    // COMPAT(desktopControl): an older host let `desktop.use` view and control a screen.
     if (msg.type === "status") {
       const info = this.codec.parseServerInfo(msg.payload);
-      return info && info.features?.permissionsManage !== true
-        ? { ...msg, payload: withLegacyPermissionsManage(msg.payload) }
-        : msg;
+      let payload: unknown = msg.payload;
+      if (info && info.features?.permissionsManage !== true)
+        payload = withLegacyPermissionsManage(payload);
+      if (info && info.features?.desktopControl !== true)
+        payload = withLegacyDesktopControl(payload);
+      return payload === msg.payload ? msg : ({ ...msg, payload } as SessionOutboundMessage);
     }
-    return msg.type === "paired.devices.response" &&
-      this.lastServerInfoMessage?.features?.permissionsManage !== true
-      ? withLegacyPermissionsManage(msg)
-      : msg;
+    if (msg.type !== "paired.devices.response") return msg;
+    let next = msg;
+    if (this.lastServerInfoMessage?.features?.permissionsManage !== true)
+      next = withLegacyPermissionsManage(next);
+    if (this.lastServerInfoMessage?.features?.desktopControl !== true)
+      next = withLegacyDesktopControl(next);
+    return next;
   }
 
   /** Codecs this client may use on any connection, including hosts routed through it. */

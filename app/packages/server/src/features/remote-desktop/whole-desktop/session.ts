@@ -17,6 +17,8 @@ export class DesktopSessionController {
       kind: "owner" | "viewer";
       allowed(): boolean;
       controlAllowed?(): boolean;
+      /** Whether this device holds the control grant right now, read again for every input. */
+      controlPermitted?(): boolean;
       nativeAllowed?(): boolean;
       nativeInputAllowed?(): boolean;
       /** Whether this connection may send native input messages right now. */
@@ -304,6 +306,7 @@ export class DesktopSessionController {
         remote: this.dependencies.isRemote?.(source) ?? true,
         allowed: () => allowed() && this.dependencies.relayAllowed?.(source) !== false,
         controlAllowed: this.dependencies.controlAllowed,
+        controlPermitted: this.dependencies.controlPermitted,
         nativeAllowed: this.dependencies.nativeAllowed,
         nativeInputAllowed: this.dependencies.nativeInputAllowed,
         inputPermitted: this.dependencies.inputPermitted,

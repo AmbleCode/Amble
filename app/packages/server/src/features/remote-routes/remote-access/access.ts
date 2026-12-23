@@ -64,6 +64,41 @@ const LEGACY_FULL_ACCESS_PERMISSIONS = OWNER_PERMISSIONS.filter(
  * list is authoritative, so the owner can remove that permission for good.
  */
 function projectedPermissions(principal: Principal): DaemonPermission[] {
+  return withSeparateDesktopControl(principal, withPermissionsManage(principal));
+}
+/**
+ * COMPAT(desktopControl): before v0.2.8 a device that could use Remote Desktop could also control
+ * it, and the owner path needed only `workspace.read` with `daemon.manage` (the `desktop.use`
+ * name was not checked). A record written then keeps that: it gains `desktop.use` and
+ * `desktop.control` once. After an explicit edit or a new invitation the stored list decides.
+ */
+function withSeparateDesktopControl(
+  principal: Principal,
+  permissions: DaemonPermission[],
+): DaemonPermission[] {
+  if (
+    principal.desktopControlSplit === true ||
+    principal.viewer ||
+    principal.projectIds ||
+    isReviewerPrincipal(principal.id)
+  )
+    return permissions;
+  const hadDesktop =
+    permissions.includes("desktop.use") ||
+    (permissions.includes("workspace.read") && permissions.includes("daemon.manage"));
+  if (!hadDesktop) return permissions;
+  return [
+    ...permissions,
+    ...(["desktop.use", "desktop.control"] as const).filter(
+      (permission) => !permissions.includes(permission),
+    ),
+  ];
+}
+/** Controlling a screen needs seeing it, so a list that only controls is not a valid choice. */
+function controlWithoutView(permissions: readonly string[]): boolean {
+  return permissions.includes("desktop.control") && !permissions.includes("desktop.use");
+}
+function withPermissionsManage(principal: Principal): DaemonPermission[] {
   const stored = principal.permissions.filter(isDaemonPermission);
   if (
     principal.permissionSetExplicit === true ||
@@ -171,6 +206,7 @@ export class RemoteAccess {
           revoked: _revoked,
           permissions: _permissions,
           permissionSetExplicit: _permissionSetExplicit,
+          desktopControlSplit: _desktopControlSplit,
           accountId: _accountId,
           ...listed
         } = principal;
@@ -213,7 +249,11 @@ export class RemoteAccess {
     const input = OwnerApprovalSchema.parse(raw);
     const requested = new Set(input.permissions);
     const permissions = OWNER_PERMISSIONS.filter((permission) => requested.has(permission));
-    if (permissions.length !== requested.size || permissions.length === 0)
+    if (
+      permissions.length !== requested.size ||
+      permissions.length === 0 ||
+      controlWithoutView(permissions)
+    )
       throw new Error("OWNER_PERMISSION_REVIEW_REQUIRED");
     return { ...input, permissions };
   }
@@ -252,7 +292,11 @@ export class RemoteAccess {
   setPermissions(principalId: string, requested: readonly string[], connectedAccounts?: boolean) {
     const owned: readonly string[] = OWNER_PERMISSIONS;
     const chosen = OWNER_PERMISSIONS.filter((permission) => requested.includes(permission));
-    if (!chosen.length || requested.some((permission) => !owned.includes(permission)))
+    if (
+      !chosen.length ||
+      requested.some((permission) => !owned.includes(permission)) ||
+      controlWithoutView(chosen)
+    )
       throw new Error("OWNER_ACCOUNT_DENIED");
     const editable = (item: Principal) =>
       item.id === principalId && !item.revoked && !item.projectIds && !isReviewerPrincipal(item.id);
@@ -273,6 +317,7 @@ export class RemoteAccess {
       principal.permissions = permissions;
       // This list is now the owner's explicit choice; never backfill a new permission into it.
       principal.permissionSetExplicit = true;
+      principal.desktopControlSplit = true;
       // An upgraded Viewer / limited device is now a Full Access Owner device. Keep the
       // storage schema truthful: Viewer markers only belong to restricted records.
       delete principal.viewer;
@@ -359,7 +404,7 @@ export class RemoteAccess {
             viewer: true as const,
             toggles: invitation.toggles,
           }
-        : { permissions: invitation.permissions, permissionSetExplicit: true as const }),
+        : { permissions: invitation.permissions, permissionSetExplicit: true as const, desktopControlSplit: true as const }),
       hash: digest(credential),
       revoked: false,
       pairedBy: invitation.pairedBy,
@@ -399,6 +444,7 @@ export class RemoteAccess {
       label: deviceModel?.trim() || "Owner device",
       permissions: [...OWNER_PERMISSIONS],
       permissionSetExplicit: true as const,
+      desktopControlSplit: true as const,
       hash: digest(credential),
       revoked: false,
       accountId: account.userId,

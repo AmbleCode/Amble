@@ -204,6 +204,70 @@ describe("RemoteAccess.setPermissions", () => {
   });
 });
 
+describe("Remote Desktop view and control are separate grants", () => {
+  function setup() {
+    const snapshot = store();
+    const access = new RemoteAccess(snapshot, () => undefined);
+    return { snapshot, access };
+  }
+  const withoutControl = OWNER_PERMISSIONS.filter((permission) => permission !== "desktop.control");
+
+  it("keeps control for a device stored before the split that could use Remote Desktop", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "old", { permissions: withoutControl });
+    expect(access.requirePrincipal("old").permissions).toEqual(
+      expect.arrayContaining(["desktop.use", "desktop.control"]),
+    );
+    expect(access.list().find((item) => item.id === "old")?.permissions).toContain(
+      "desktop.control",
+    );
+  });
+
+  it("keeps the screen for an older device that managed the computer without naming desktop.use", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "manager", { permissions: ["workspace.read", "daemon.manage"] });
+    expect(access.requirePrincipal("manager").permissions).toEqual(
+      expect.arrayContaining(["desktop.use", "desktop.control"]),
+    );
+  });
+
+  it("gives no screen to an older device that never could see it", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "reader", { permissions: ["daemon.read", "workspace.read"] });
+    expect(access.requirePrincipal("reader").permissions).toEqual(["daemon.read", "workspace.read"]);
+  });
+
+  it("lets the owner keep viewing and drop control, across a reload", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "old", { permissions: withoutControl });
+    access.setPermissions("old", ["daemon.manage", "workspace.read", "desktop.use"]);
+    const reloaded = new RemoteAccess(snapshot, () => undefined);
+    expect(reloaded.requirePrincipal("old").permissions).toEqual([
+      "daemon.manage",
+      "workspace.read",
+      "desktop.use",
+    ]);
+  });
+
+  it("refuses control without viewing", () => {
+    const { snapshot, access } = setup();
+    seed(snapshot, "phone");
+    expect(() => access.setPermissions("phone", ["workspace.read", "desktop.control"])).toThrow(
+      "OWNER_ACCOUNT_DENIED",
+    );
+    expect(() =>
+      access.validateOwnerApproval({ permissions: ["workspace.read", "desktop.control"] }),
+    ).toThrow("OWNER_PERMISSION_REVIEW_REQUIRED");
+  });
+
+  it("gives a new invitation exactly what was chosen", () => {
+    const { access } = setup();
+    expect(
+      access.validateOwnerApproval({ permissions: ["workspace.read", "desktop.use"] }).permissions,
+    ).toEqual(["workspace.read", "desktop.use"]);
+  });
+});
+
 describe("host-local /permissions route", () => {
   it("applies a valid edit and refuses a malformed one", async () => {
     const snapshot = store();
