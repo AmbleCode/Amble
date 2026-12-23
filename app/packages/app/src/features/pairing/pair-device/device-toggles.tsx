@@ -39,6 +39,10 @@ const COPY: Record<DeviceToggle, { label: string; hint: string }> = {
     label: "deviceList.toggle.terminal",
     hint: "deviceList.toggle.terminalHint",
   },
+  "watch.calls": {
+    label: "deviceList.toggle.watchCalls",
+    hint: "deviceList.toggle.watchCallsHint",
+  },
 };
 
 const isToggle = (value: string): value is DeviceToggle =>

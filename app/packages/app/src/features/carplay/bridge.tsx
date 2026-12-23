@@ -27,7 +27,9 @@ import {
 } from "@/native/call-platform";
 import { dotsRepository } from "../agent-session/bots/device-store";
 import type { DotChat, DotsData } from "../agent-session/bots/model";
+import { PetLibraryHosts } from "../agent-session/bots/pets/host-pets-sync";
 import { botCallTarget } from "../agent-session/bots/phone-calls/model";
+import { useCarPlayBotPictures } from "./use-bot-pictures";
 import {
   applyCarPlayInterruption,
   buildCarPlaySnapshot,
@@ -50,7 +52,11 @@ export function CarPlayBridge() {
   return <ActiveCarPlayBridge />;
 }
 
-function carPlayBots(data: DotsData, hostNames: ReadonlyMap<string, string>): CarPlayBotInput[] {
+function carPlayBots(
+  data: DotsData,
+  hostNames: ReadonlyMap<string, string>,
+  pictures: ReadonlyMap<string, string>,
+): CarPlayBotInput[] {
   return data.dots.flatMap((dot) => {
     const name = dot.name.trim();
     if (!name) return [];
@@ -63,6 +69,7 @@ function carPlayBots(data: DotsData, hostNames: ReadonlyMap<string, string>): Ca
         serverId: target.serverId,
         agentId: target.agentId,
         hostName: hostNames.get(target.serverId) ?? "Computer",
+        picture: pictures.get(dot.id) ?? null,
       },
     ];
   });
@@ -120,9 +127,10 @@ function ActiveCarPlayBridge() {
   const voiceErrorRef = useRef(voiceError);
   voiceErrorRef.current = voiceError;
 
+  const pictures = useCarPlayBotPictures(dots.data.dots, dots.ready);
   const bots = useMemo(
-    () => (dots.ready ? carPlayBots(dots.data, hostNames) : []),
-    [dots.data, dots.ready, hostNames],
+    () => (dots.ready ? carPlayBots(dots.data, hostNames, pictures) : []),
+    [dots.data, dots.ready, hostNames, pictures],
   );
   const chats = useMemo(() => (dots.ready ? carPlayChats(dots.data) : []), [dots.data, dots.ready]);
   const pinnedChatIds = useMemo(
@@ -435,5 +443,5 @@ function ActiveCarPlayBridge() {
     if (connected) setCarPlaySnapshot(snapshotJsonRef.current);
   }, [connected]);
 
-  return null;
+  return <PetLibraryHosts />;
 }

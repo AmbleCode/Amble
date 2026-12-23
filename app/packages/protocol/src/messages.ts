@@ -214,6 +214,7 @@ import {
   AgentFormDraftSetRequestSchema,
   AgentFormDraftSetResponseSchema,
 } from "./agent-form-drafts.js";
+import { WatchCallRequestSchema, WatchCallResponseSchema } from "./watch-calls.js";
 import {
   ChatArtifactsDeleteRequestSchema,
   ChatArtifactsDeleteResponseSchema,
@@ -6232,6 +6233,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
   AgentFormDraftSetRequestSchema,
+  WatchCallRequestSchema,
   ChatShellRunRequestSchema,
   ChatArtifactsListRequestSchema,
   ChatArtifactsDeleteRequestSchema,
@@ -7351,6 +7353,9 @@ export const ServerInfoStatusPayloadSchema = z
         messageReactions: z.boolean().optional(),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7. The host keeps unsent Bot form input.
         agentFormDrafts: z.boolean().optional(),
+        // COMPAT(watchCalls): added in Amble 0.2.8. The host answers watch.call.request for an
+        // Apple Watch that holds its own limited device (toggle `watch.calls`).
+        watchCalls: z.boolean().optional(),
         // COMPAT(chatShell): added in Amble 0.2.7, remove gate once the host floor includes it.
         // The host runs `!command` from the chat box (agent.shell.run.request).
         chatShell: z.boolean().optional(),
@@ -12213,6 +12218,7 @@ type SessionOutboundMessageOptions = [
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
   typeof AgentFormDraftSetResponseSchema,
+  typeof WatchCallResponseSchema,
   typeof ChatShellRunResponseSchema,
   typeof ChatArtifactsListResponseSchema,
   typeof ChatArtifactsDeleteResponseSchema,
@@ -12913,6 +12919,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,
   AgentFormDraftSetResponseSchema,
+  WatchCallResponseSchema,
   ChatShellRunResponseSchema,
   ChatArtifactsListResponseSchema,
   ChatArtifactsDeleteResponseSchema,
