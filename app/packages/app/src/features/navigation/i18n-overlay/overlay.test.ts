@@ -187,6 +187,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // A Send now whose answer was lost and could not be settled.
+  "queueReceipt",
   // The retry row's closing wording names its attempts and the time waited.
   "failedReply.retry.reconnectedAfter",
   "failedReply.retry.gaveUp",
