@@ -67,7 +67,8 @@ import { attachDesktopZoom } from "./zoom";
 import { registerDesktopFocusView } from "@/features/agent-session/view-focus";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import { createDesktopDiagnosticRecorder, type DesktopDiagnosticRecorder } from "./diagnostics";
-import { useDesktopClipboard } from "./clipboard";
+import { NATIVE_CLIPBOARD_IMAGE_MAX_BYTES } from "@getpaseo/protocol/native-clipboard-image";
+import { clipboardSyncMessage, useClipboardAutoSync, useDesktopClipboard } from "./clipboard";
 import {
   desktopQualityRequest,
   desktopFrameRateOptions,
@@ -115,7 +116,51 @@ import { i18n } from "@/i18n/i18next";
 const webClipboard = {
   readText: () => navigator.clipboard.readText(),
   writeText: (text: string) => navigator.clipboard.writeText(text),
+  /**
+   * Images use the async Clipboard API's image/png. Browsers do not expose the platform's "hidden item"
+   * marks, so this adapter has no isConcealed and automatic sync only receives on this device.
+   */
+  async readPng(): Promise<Uint8Array | null> {
+    for (const item of await navigator.clipboard.read()) {
+      if (!item.types.includes("image/png")) continue;
+      const blob = await item.getType("image/png");
+      return blob.size > NATIVE_CLIPBOARD_IMAGE_MAX_BYTES
+        ? null
+        : new Uint8Array(await blob.arrayBuffer());
+    }
+    return null;
+  },
+  async writePng(png: Uint8Array): Promise<void> {
+    const blob = new Blob([png as BlobPart], { type: "image/png" });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  },
 };
+
+/** The automatic clipboard sync switch and its option, kept apart so the menu stays shallow. */
+function ClipboardSyncMenuItems({
+  sync,
+  t,
+}: {
+  sync: ReturnType<typeof useClipboardAutoSync>;
+  t: (key: string) => string;
+}) {
+  return (
+    <>
+      <DropdownMenuItem selected={sync.enabled} onSelect={sync.toggle}>
+        {t("desktopClipboardSync.toggle")}
+      </DropdownMenuItem>
+      {sync.enabled && (
+        <DropdownMenuItem
+          selected={sync.includeImages}
+          onSelect={() => sync.setIncludeImages(!sync.includeImages)}
+        >
+          {t("desktopClipboardSync.images")}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuLabel>{t("desktopClipboardSync.hint")}</DropdownMenuLabel>
+    </>
+  );
+}
 
 /** The switch wraps existing chrome; the viewed surface keeps every one of its inputs. */
 const switchChromeStyle = { width: "100%" } as const;
@@ -971,6 +1016,7 @@ function DesktopViewerForHost({
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
   const [nativeClipboardAvailable, setNativeClipboardAvailable] = useState(false);
+  const [nativeClipboardSyncAvailable, setNativeClipboardSyncAvailable] = useState(false);
   const [liveBitrateSupported, setLiveBitrateSupported] = useState(false);
   const diagnostics = useRef<{ owner: object; recorder: DesktopDiagnosticRecorder } | null>(null);
   const nativeSessionOwner = useRef<{
@@ -1164,6 +1210,7 @@ function DesktopViewerForHost({
       setQualityUpdate(null);
       setNativeSessionId(null);
       setNativeClipboardAvailable(false);
+      setNativeClipboardSyncAvailable(false);
       setHasRemoteAudio(false);
       setAudioEnabled(false);
       useRemoteViewingStatus.getState().stop(viewingKey);
@@ -1185,6 +1232,7 @@ function DesktopViewerForHost({
     setNativeSessionId(null);
     setLiveBitrateSupported(false);
     setNativeClipboardAvailable(false);
+    setNativeClipboardSyncAvailable(false);
     setScreens([]);
     const fail = (code: string) => {
       if (disposed || terminal || currentEffectOwner.current !== effectOwner) return;
@@ -1196,6 +1244,7 @@ function DesktopViewerForHost({
         reportSessionOwner.current.ended = true;
       setNativeSessionId(null);
       setNativeClipboardAvailable(false);
+      setNativeClipboardSyncAvailable(false);
       if (activeProtocol === "native")
         mediaPhase("viewer-failed", {
           code: StreamDenialCodeSchema.safeParse(code).success ? code : "STREAM_UNAVAILABLE",
@@ -1311,6 +1360,9 @@ function DesktopViewerForHost({
         setLiveBitrateSupported(session.liveBitrateUpdate === true);
         setNativeSessionId(session.sessionId);
         setNativeClipboardAvailable(session.nativeClipboard === true);
+        setNativeClipboardSyncAvailable(
+          session.nativeClipboard === true && session.nativeClipboardSync === true,
+        );
         const video = document.createElement("video");
         video.autoplay = true;
         video.muted = true;
@@ -1979,6 +2031,27 @@ function DesktopViewerForHost({
       : null,
     webClipboard,
   );
+  const clipboardSync = useClipboardAutoSync(
+    client && nativeSessionId && protocol === "native"
+      ? {
+          client,
+          sessionId: nativeSessionId,
+          scope: effectOwner,
+          allowed:
+            ownsNativeSession &&
+            nativeClipboardAvailable &&
+            nativeClipboardSyncAvailable &&
+            live &&
+            panelActive &&
+            connected,
+          control,
+          focused: panelActive && clientActive,
+        }
+      : null,
+    webClipboard,
+    nativeClipboard.pending,
+  );
+  const clipboardSyncNote = clipboardSyncMessage(tElevated, clipboardSync.status);
   const bitrateControl = useDesktopBitrateControl({
     scope: effectOwner,
     client,
@@ -2646,6 +2719,9 @@ function DesktopViewerForHost({
                     >
                       Copy remote clipboard
                     </DropdownMenuItem>
+                    {nativeClipboardSyncAvailable && control && (
+                      <ClipboardSyncMenuItems sync={clipboardSync} t={tElevated} />
+                    )}
                   </>
                 )}
               </>
@@ -2670,6 +2746,11 @@ function DesktopViewerForHost({
       {!fullscreenActive && clipboardMessage ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {clipboardMessage}
+        </Text>
+      ) : null}
+      {clipboardSyncNote ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          {clipboardSyncNote}
         </Text>
       ) : null}
       {!fullscreenActive && nativeClipboard.message ? (

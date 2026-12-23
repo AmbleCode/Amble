@@ -1,6 +1,11 @@
 import os from "node:os";
-import { clipboard, desktopCapturer, systemPreferences } from "electron";
-import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
+import { clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
+import {
+  createElectronSyncClipboard,
+  type ElectronClipboardLike,
+  createNativeClipboardAdapter,
+  type NativeClipboardAdapter,
+} from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import { createAgentInput } from "./agent-input.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
@@ -84,6 +89,37 @@ export function createHostInputSink(platform: NodeJS.Platform): CaptureInputSink
   return unavailableInputSink();
 }
 
+function createHostClipboard(options: DesktopStreamHostOptions): NativeClipboardAdapter {
+  return createNativeClipboardAdapter(
+    options.clipboard ?? {
+      readText: () => clipboard.readText(),
+      writeText: (text) => clipboard.writeText(text),
+      ...createElectronSyncClipboard(
+        clipboard as unknown as ElectronClipboardLike,
+        (types) => new ClipboardItem(types),
+      ),
+    },
+  );
+}
+
+function applyClipboardCapabilities(
+  capabilities: StreamHostCapabilities,
+  options: DesktopStreamHostOptions,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): void {
+  capabilities.nativeClipboard =
+    nativeInputAllowed &&
+    (platform === "win32" || platform === "darwin") &&
+    options.capabilities?.nativeClipboard !== false;
+  const hostClipboard = createHostClipboard(options);
+  // Automatic sync needs concealed-item detection and PNG on this host; without both it is not offered.
+  capabilities.nativeClipboardSync =
+    capabilities.nativeClipboard === true &&
+    options.capabilities?.nativeClipboardSync !== false &&
+    Boolean(hostClipboard.readSync && hostClipboard.writePng);
+}
+
 function hostCapabilities(
   options: DesktopStreamHostOptions,
   platform: NodeJS.Platform,
@@ -104,10 +140,7 @@ function hostCapabilities(
         : {}),
     }),
   };
-  capabilities.nativeClipboard =
-    nativeInputAllowed &&
-    (platform === "win32" || platform === "darwin") &&
-    options.capabilities?.nativeClipboard !== false;
+  applyClipboardCapabilities(capabilities, options, platform, nativeInputAllowed);
   if (!nativeInputAllowed) {
     delete capabilities.pointerSpace;
     delete capabilities.textInput;
@@ -212,7 +245,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     bitrateAllowed: (sourceId, allowLockedDesktop) =>
       (!isHostLocked() || (platform === "darwin" && allowLockedDesktop)) &&
       options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
-    clipboard: createNativeClipboardAdapter(options.clipboard ?? clipboard),
+    clipboard: createHostClipboard(options),
     // ADR-0165: agent keys and pointer. Native screens on Windows and macOS only, and never on a locked
     // host: the unattended setting is for a person working remotely, not for an agent at a lock screen.
     ...(nativeInputAllowed && (platform === "win32" || platform === "darwin")
