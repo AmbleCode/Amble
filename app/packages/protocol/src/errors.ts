@@ -225,6 +225,18 @@ export const DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES = {
   UNAVAILABLE: "DANGEROUS_COMMAND_POLICY_UNAVAILABLE",
 } as const;
 
+/** The host-owned per-tool approval rules (ADR-0452); none carries a path. */
+export const TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES = {
+  /** The caller is not the computer's Owner. */
+  DENIED: "TOOL_APPROVAL_RULES_DENIED",
+  /** The rules file could not be read; it is not overwritten and matching calls are blocked. */
+  UNREADABLE: "TOOL_APPROVAL_RULES_UNREADABLE",
+  /** The rule is not `tool` or `tool(argument=glob)`. */
+  INVALID: "TOOL_APPROVAL_RULES_INVALID",
+  /** The atomic write failed; the previous file is unchanged. */
+  SAVE_FAILED: "TOOL_APPROVAL_RULES_SAVE_FAILED",
+} as const;
+
 /** The host-owned sandboxed agent tools setting; none carries a path or command text. */
 export const SANDBOX_TOOLS_DIAGNOSTIC_CODES = {
   /** The caller is not the computer's Owner. */
