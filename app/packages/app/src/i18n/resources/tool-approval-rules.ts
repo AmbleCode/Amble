@@ -5,6 +5,7 @@ import type { SupportedLocale } from "../locales";
 // translated.
 const en = {
   title: "Tool approval rules",
+  short: "Choose which tools Amble allows, asks about or refuses.",
   hint: "Choose which tools Amble always allows, always asks about, or always refuses, on this computer. The strictest matching rule wins: refuse, then ask, then allow.",
   examples:
     "A rule is a tool name or a pattern with *, such as Bash or mcp__mail__*. Narrow it to one value with the tool(argument=pattern) form, such as send_email(to=*@example.com).",
