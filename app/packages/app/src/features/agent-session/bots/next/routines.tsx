@@ -5,13 +5,13 @@
 // computer or Amble Cloud) is a field, only when the computer offers it, and where the host's own
 // refusals (how often, how many, how soon) are shown as the host wrote them.
 import { useQueryClient } from "@tanstack/react-query";
+import ListChecks from "lucide-react-native/icons/list-checks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { Button } from "@/components/ui/button";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { prepareBotsSchedule } from "../amble-workflows/schedule-enrollment";
@@ -21,6 +21,8 @@ import {
   validateBotsConversationTarget,
 } from "../amble-workflows/target";
 import { taskListChat } from "../bot-dock/data";
+import { buttonGlyph } from "../kit/components/icon";
+import type { HeaderItem } from "../kit/compat/expo-router/screen";
 import { router, SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotChat, DotsData } from "../model";
@@ -32,6 +34,7 @@ import { SHARED_SCREENS } from "./screens";
 
 const SNAP_POINTS = ["85%"];
 const NO_PARAMS: Readonly<Record<string, string>> = {};
+const MANAGE_ICON = buttonGlyph(ListChecks);
 const LIST: SharedLocation = { view: "routines", params: NO_PARAMS };
 
 function client(serverId: string) {
@@ -210,27 +213,6 @@ function RoutineForm({
   return <NewRoutineForm dot={dot} chat={chat} onClose={close} />;
 }
 
-/** Below the list: the way to set up responsibilities, their source rules and tracked pages. */
-function ListFooter({ botId, show }: { botId: string | null; show(botId: string): void }) {
-  const { t } = useBotsStrings();
-  const open = useCallback(() => {
-    if (botId) show(botId);
-  }, [botId, show]);
-  return (
-    <View style={styles.footer} testID="bots-next-routines-footer">
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={!botId}
-        onPress={open}
-        testID="bots-next-routines-responsibilities"
-      >
-        {t("Responsibilities and tracked pages")}
-      </Button>
-    </View>
-  );
-}
-
 export interface RoutinesPlaceProps {
   /** The shared stack; its top is the list, a routine, or the form asked for over one of them. */
   stack: readonly SharedLocation[];
@@ -261,16 +243,34 @@ export function RoutinesPlace({
   const shown = below && (below.view === "routines" || below.view === "routine") ? below : LIST;
   const Screen = SHARED_SCREENS[shown.view];
   const forBot = shown.params.botId ?? botId;
+  // Responsibilities and tracked pages open from an icon in the page's header, beside New routine.
+  const manage = useCallback(() => {
+    if (forBot) setManaging(forBot);
+  }, [forBot]);
+  const actions = useMemo<readonly HeaderItem[] | undefined>(
+    () =>
+      shown.view === "routines" && forBot
+        ? [
+            {
+              type: "button",
+              label: header.title,
+              icon: MANAGE_ICON,
+              onPress: manage,
+              testID: "bots-next-routines-responsibilities",
+            },
+          ]
+        : undefined,
+    [forBot, header.title, manage, shown.view],
+  );
   return (
     <View style={styles.place} testID="bots-next-routines-place">
       <View style={styles.fill}>
         {Screen ? (
-          <SharedScreen location={shown}>
+          <SharedScreen location={shown} actions={actions}>
             <Screen />
           </SharedScreen>
         ) : null}
       </View>
-      {shown.view === "routines" ? <ListFooter botId={forBot} show={setManaging} /> : null}
       {managing ? (
         <AdaptiveModalSheet
           visible
@@ -305,11 +305,4 @@ export function RoutinesPlace({
 const styles = StyleSheet.create((theme) => ({
   place: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   fill: { flex: 1, minHeight: 0 },
-  footer: {
-    alignItems: "flex-start",
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    borderTopWidth: theme.borderWidth[1],
-    borderTopColor: botsColor(theme, "border"),
-  },
 }));

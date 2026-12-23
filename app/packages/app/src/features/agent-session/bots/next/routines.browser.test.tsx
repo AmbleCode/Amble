@@ -490,7 +490,7 @@ describe("the routines place", () => {
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
   });
 
-  it("1440px: the footer opens Responsibilities and tracked pages for the Bot, in this layout", async () => {
+  it("1440px: the header icon opens Responsibilities and tracked pages for the Bot, in this layout", async () => {
     await openRoutines();
     await page.getByTestId("bots-next-routines-responsibilities").click();
     await expect
