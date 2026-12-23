@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Protocol Validation
 
 The client validates inbound WebSocket messages with a zod-aot generated validator instead of runtime Zod on the hot path. Zod remains the authoring source of truth for schemas and TypeScript types.
@@ -33,6 +35,8 @@ zod-aot is exact-pinned and young enough that compiler patches are treated as pa
 - current sequential item routing must accept `tool_call`-like status branches
 - generated runtime imports must keep `.js` extensions for packaged Node ESM
 - the generated WebSocket envelope accepts a minimal valid message and rejects a corrupted one
+
+`packages/protocol/tests/published-declarations.test.ts` keeps zod-aot out of the published package. zod-aot is a devDependency, but its emitter annotates every export with its own `CompiledSchema` type, so `compile-validation-aot.mjs` swaps that import for an identical local declaration. Without the swap, a consumer that checks the generated `.d.ts` fails with `TS2307: Cannot find module 'zod-aot'`. The test builds the declarations and type-checks them in a consumer that has no devDependencies.
 
 ## Schema Purity
 

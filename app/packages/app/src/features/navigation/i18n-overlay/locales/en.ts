@@ -64,6 +64,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
@@ -99,6 +100,7 @@ export const enDelta = {
   appBadge: appBadgeResources.en,
   desktopBackground: desktopBackgroundResources.en,
   desktopKeyBar: desktopKeyBarResources.en,
+  remoteDesktopSession: remoteDesktopSessionResources.en,
   appBackground: appBackgroundResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,

@@ -8,7 +8,8 @@
  *   1 HELLO_DEVICE   deviceKey65 deviceEph65
  *   2 HELLO_SERVICE  serviceKey65 serviceEph65 challenge32 serviceSig64
  *   3 DEVICE_PROOF   deviceSig64
- *   4 READY          level byte 0..3
+ *   4 READY          level byte 0..3, then an optional capabilities byte (bit 0: secure attention);
+ *                    the second byte is sent only when a capability is granted
  *   5 REFUSED        code byte 1..5
  *   6 SEALED_INPUT   counter u64 BE, then AES-GCM ciphertext and tag
  *   7 ENROLL_PENDING serviceKey65 (service to device only; the answer to an
@@ -16,7 +17,11 @@
  *                    or derived, and the connection then closes)
  */
 import {
+  DESKTOP_PERMISSION_CAPABILITIES,
   DESKTOP_PERMISSION_LEVELS,
+  desktopCapabilityBit,
+  effectiveCapabilities,
+  type DesktopPermissionCapability,
   type DesktopPermissionLevel,
 } from "./desktop-permission-levels.js";
 
@@ -59,7 +64,12 @@ export type ElevatedPipeFrame =
       serviceSignature: Uint8Array;
     }
   | { type: "device-proof"; deviceSignature: Uint8Array }
-  | { type: "ready"; level: DesktopPermissionLevel }
+  | {
+      type: "ready";
+      level: DesktopPermissionLevel;
+      /** Granted single actions; absent or empty means none. */
+      capabilities?: readonly DesktopPermissionCapability[];
+    }
   | { type: "refused"; code: ElevatedRefusal }
   | { type: "sealed-input"; counter: number; sealed: Uint8Array }
   | { type: "enroll-pending"; serviceKey: Uint8Array };
@@ -85,6 +95,7 @@ function payloadAllowed(type: number, length: number): boolean {
     case ELEVATED_FRAME_TYPE.deviceProof:
       return length === SIGNATURE;
     case ELEVATED_FRAME_TYPE.ready:
+      return length === 1 || length === 2;
     case ELEVATED_FRAME_TYPE.refused:
       return length === 1;
     case ELEVATED_FRAME_TYPE.enrollPending:
@@ -121,7 +132,22 @@ function parse(type: number, payload: Uint8Array): ElevatedPipeFrame {
     case ELEVATED_FRAME_TYPE.ready: {
       const level = DESKTOP_PERMISSION_LEVELS[payload[0]!];
       if (level === undefined) throw new ElevatedPipeError("malformed");
-      return { type: "ready", level };
+      if (payload.length === 1) return { type: "ready", level };
+      const bits = payload[1]!;
+      // Unknown bits, a zero byte (the service omits it) and capabilities on standard are malformed.
+      const known = DESKTOP_PERMISSION_CAPABILITIES.reduce(
+        (all, capability) => all | desktopCapabilityBit(capability),
+        0,
+      );
+      if (bits === 0 || (bits & ~known) !== 0 || level === "standard")
+        throw new ElevatedPipeError("malformed");
+      return {
+        type: "ready",
+        level,
+        capabilities: DESKTOP_PERMISSION_CAPABILITIES.filter(
+          (capability) => (bits & desktopCapabilityBit(capability)) !== 0,
+        ),
+      };
     }
     case ELEVATED_FRAME_TYPE.refused: {
       const code = ELEVATED_REFUSALS[payload[0]! - 1];
@@ -193,7 +219,14 @@ export function encodeElevatedPipeFrame(frame: ElevatedPipeFrame): Uint8Array {
     case "ready": {
       const byte = elevatedLevelByte(frame.level);
       if (byte < 0) throw new ElevatedPipeError("malformed");
-      return encodeRawElevatedPipeFrame(ELEVATED_FRAME_TYPE.ready, Uint8Array.of(byte));
+      const bits = effectiveCapabilities(frame.level, frame.capabilities ?? []).reduce(
+        (all, capability) => all | desktopCapabilityBit(capability),
+        0,
+      );
+      return encodeRawElevatedPipeFrame(
+        ELEVATED_FRAME_TYPE.ready,
+        bits === 0 ? Uint8Array.of(byte) : Uint8Array.of(byte, bits),
+      );
     }
     case "refused": {
       const byte = ELEVATED_REFUSALS.indexOf(frame.code) + 1;

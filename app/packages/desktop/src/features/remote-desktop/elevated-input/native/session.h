@@ -17,6 +17,9 @@ struct SessionEnv {
   std::function<bool(const Bytes& transcript, Bytes& signature)> signAsService;
   // The device's CURRENT saved level; false when the key is not in the grant list.
   std::function<bool(const Bytes& deviceKey, Level& level)> lookupGrant;
+  // Optional: the device's CURRENT level and capabilities in one read. When set it is used
+  // instead of `lookupGrant`; capabilities never apply at standard.
+  std::function<bool(const Bytes& deviceKey, Level& level, uint8_t& caps)> lookupGrantCaps;
   // Records a device that asked, so `--enroll` can offer it (known or unknown).
   std::function<void(const Bytes& deviceKey)> noteRequest;
   // Fresh ephemeral key and challenge. Replaceable in tests only.
@@ -40,6 +43,7 @@ class Session {
     bool hasInput = false;
     Bytes input;                 // authenticated plaintext, valid when hasInput
     Level level = Level::Standard;
+    uint8_t caps = 0;            // the device's capabilities as read for this frame
   };
 
   // Largest frame length the next frame may declare. Used before any buffer is sized.
@@ -51,6 +55,7 @@ class Session {
 
  private:
   enum class State { AwaitHello, AwaitProof, Ready, Closed };
+  bool lookup(Level& level, uint8_t& caps) const;
   Result refuse(RefusalCode code);
   Result closeSilently();
 

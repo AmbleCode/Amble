@@ -48,6 +48,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -83,6 +84,7 @@ export const arDelta = {
   appBadge: appBadgeResources.ar,
   desktopBackground: desktopBackgroundResources.ar,
   desktopKeyBar: desktopKeyBarResources.ar,
+  remoteDesktopSession: remoteDesktopSessionResources.ar,
   appBackground: appBackgroundResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],

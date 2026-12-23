@@ -6,6 +6,7 @@
 #include "crypto.h"
 #include "grants.h"
 #include "input_event.h"
+#include "sas_policy.h"
 #include "session.h"
 #include "target_policy.h"
 #include "vectors.h"
@@ -128,6 +129,8 @@ struct Rig {
   bool known = true;
   bool slotFree = true;
   bool slotHeld = false;
+  uint8_t caps = 0;        // granted capabilities, read only when withCaps is set
+  bool withCaps = false;   // false: the older lookup, which carries no capabilities
   int requests = 0;
   bool fixed = true;
   KeyPair serviceIdentity = pairOf(vectors::serviceKeyPriv, vectors::serviceKeyPub);
@@ -140,6 +143,14 @@ struct Rig {
       l = level;
       return true;
     };
+    if (withCaps) {
+      e.lookupGrantCaps = [this](const Bytes& key, Level& l, uint8_t& c) {
+        if (!known || key != H(vectors::deviceKeyPub)) return false;
+        l = level;
+        c = caps;  // deliberately NOT masked here: the session must do it
+        return true;
+      };
+    }
     e.noteRequest = [this](const Bytes&) { ++requests; };
     e.makeEphemeral = [this](KeyPair& k) {
       if (fixed) { k = pairOf(vectors::serviceEphPriv, vectors::serviceEphPub); return true; }
@@ -557,6 +568,124 @@ static void testWorkerMessages() {
   CHECK(!decodeWorkerBody(body.data(), kMaxWorkerBody + 1, level, back));
 }
 
+static void testSecureAttention() {
+  const KeyPair device = pairOf(vectors::deviceKeyPriv, vectors::deviceKeyPub);
+  const KeyPair eph = pairOf(vectors::deviceEphPriv, vectors::deviceEphPub);
+  const Bytes sas = S("{\"kind\":\"sas\"}");
+  InputEvent e;
+
+  // Parsing: its own event kind, with nothing else allowed beside it.
+  CHECK(parse("{\"kind\":\"sas\"}", e) && e.kind == EventKind::Sas);
+  CHECK(parse(" {\"kind\" : \"sas\" } ", e) && e.kind == EventKind::Sas);
+  CHECK(!parse("{\"kind\":\"sas\",\"down\":true}", e));
+  CHECK(!parse("{\"kind\":\"sas\",\"sessionId\":\"s\"}", e));                 // even an ignored field
+  CHECK(!parse("{\"kind\":\"sas\",\"key\":\"Delete\"}", e));
+  CHECK(!parse("{\"kind\":\"SAS\"}", e));
+  CHECK(!parse("{\"kind\":\"sas \"}", e));
+  CHECK(!parse("{\"kind\":\"sas\",\"kind\":\"sas\"}", e));                    // duplicate
+  CHECK(!parse("{\"sas\":true}", e));
+  CHECK(!parse("{\"kind\":\"sas\"} x", e));
+  // A key combination is just keys and never becomes it.
+  CHECK(parse("{\"kind\":\"key\",\"key\":\"Delete\",\"code\":\"Delete\",\"down\":true}", e) && e.kind == EventKind::Key);
+  CHECK(parse("{\"kind\":\"key\",\"key\":\"Control\",\"code\":\"ControlLeft\",\"down\":true}", e) && e.kind == EventKind::Key);
+
+  // The worker is never told about it: it cannot be encoded and a forged body is rejected.
+  CHECK(parse("{\"kind\":\"sas\"}", e));
+  CHECK(encodeWorkerMessage(3, e).empty());
+  {
+    InputEvent text, back; uint8_t level = 0;
+    CHECK(parse("{\"kind\":\"wheel\",\"dx\":0,\"dy\":1}", text));
+    std::vector<uint8_t> wire = encodeWorkerMessage(3, text);
+    std::vector<uint8_t> body(wire.begin() + 2, wire.end());
+    body[1] = static_cast<uint8_t>(EventKind::Sas);
+    CHECK(!decodeWorkerBody(body.data(), body.size(), level, back));
+  }
+
+  // Grant file: a trailing word, only the exact one, only above standard.
+  const Bytes a = H(vectors::deviceKeyPub);
+  GrantList list, back;
+  list.entries.push_back({a, Level::SecurityPrompts, kCapSecureAttention});
+  const std::string text = formatGrants(list);
+  CHECK(text.find(" security-prompts secure-attention\n") != std::string::npos);
+  CHECK(parseGrants(text, back) && back.find(a)->caps == kCapSecureAttention);
+  CHECK(parseGrants(toHex(a) + " security-prompts\n", back) && back.find(a)->caps == 0);
+  CHECK(!parseGrants(toHex(a) + " security-prompts sas\n", back));              // other word
+  CHECK(!parseGrants(toHex(a) + " security-prompts secure-attention x\n", back));
+  CHECK(!parseGrants(toHex(a) + " security-prompts  secure-attention\n", back)); // double space
+  CHECK(!parseGrants(toHex(a) + " standard secure-attention\n", back));         // never on standard
+  CHECK(!parseGrants(toHex(a) + " security-prompts secure-attention\n" + toHex(a) + " standard\n", back));
+  {  // A standard grant carrying the flag in memory is written without it.
+    GrantList odd; odd.entries.push_back({a, Level::Standard, kCapSecureAttention});
+    CHECK(formatGrants(odd).find("secure-attention") == std::string::npos);
+  }
+  CHECK(effectiveCaps(Level::Standard, 0xff) == 0);
+  CHECK(effectiveCaps(Level::AdministratorApproval, 0xff) == kCapSecureAttention);  // unknown bits dropped
+
+  // Session: READY carries the capability byte only when granted, read per frame.
+  {
+    Rig rig; rig.withCaps = true; rig.caps = kCapSecureAttention; Session s(rig.env()); Bytes key; Session::Result r;
+    CHECK(handshake(s, rig, device, eph, key, nullptr, &r));
+    CHECK(r.replies[0].size() == 7 && r.replies[0][5] == 1 && r.replies[0][6] == kCapSecureAttention);
+    CHECK(r.caps == kCapSecureAttention);
+    Session::Result in = s.onFrame(kSealedInput, sealedPayload(key, Direction::ToService, 1, sas));
+    CHECK(in.hasInput && in.input == sas && in.caps == kCapSecureAttention);
+    rig.caps = 0;  // dropped at the computer: the very next frame reports it
+    in = s.onFrame(kSealedInput, sealedPayload(key, Direction::ToService, 2, sas));
+    CHECK(in.hasInput && in.caps == 0);
+    rig.level = Level::Standard; rig.caps = kCapSecureAttention;  // lowered to standard: ends, with no input
+    in = s.onFrame(kSealedInput, sealedPayload(key, Direction::ToService, 3, sas));
+    CHECK(!in.hasInput && in.close && refusalCode(in) == kNotGranted);
+  }
+  {  // Without capabilities READY is the one byte it always was.
+    Rig rig; rig.withCaps = true; Session s(rig.env()); Bytes key; Session::Result r;
+    CHECK(handshake(s, rig, device, eph, key, nullptr, &r));
+    CHECK(r.replies[0].size() == 6 && r.caps == 0);
+  }
+  {  // The older lookup carries no capability at all.
+    Rig rig; Session s(rig.env()); Bytes key; Session::Result r;
+    CHECK(handshake(s, rig, device, eph, key, nullptr, &r));
+    CHECK(r.replies[0].size() == 6 && r.caps == 0);
+  }
+  {  // Unknown bits and the flag on standard are masked by the session, not trusted from the lookup.
+    Rig rig; rig.withCaps = true; rig.caps = 0xff; Session s(rig.env()); Bytes key; Session::Result r;
+    CHECK(handshake(s, rig, device, eph, key, nullptr, &r));
+    CHECK(r.replies[0][6] == kCapSecureAttention);
+  }
+
+  // Decision: capability, lock, policy and rate limit, in that order.
+  const Level L1 = Level::SecurityPrompts;
+  SasLimiter lim;
+  CHECK(decideSas(L1, 0, SessionLock::Unlocked, 1, 10000, lim) == SasDecision::NotGranted);
+  CHECK(decideSas(Level::Standard, kCapSecureAttention, SessionLock::Unlocked, 1, 10000, lim) == SasDecision::NotGranted);
+  CHECK(!lim.any);  // a refusal never touches the limiter
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Locked, 1, 10000, lim) == SasDecision::Locked);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unknown, 1, 10000, lim) == SasDecision::Locked);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 0, 10000, lim) == SasDecision::PolicyOff);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 2, 10000, lim) == SasDecision::PolicyOff);  // Ease of Access only
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, kSasPolicyUnreadable, 10000, lim) == SasDecision::PolicyOff);
+  CHECK(!lim.any);  // dropped requests do not count against the limit
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 1, 10000, lim) == SasDecision::Send);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 3, 10001, lim) == SasDecision::RateLimited);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 3, 11999, lim) == SasDecision::RateLimited);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 3, 5000, lim) == SasDecision::RateLimited);  // clock went back
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 3, 12000, lim) == SasDecision::Send);
+  CHECK(decideSas(L1, kCapSecureAttention, SessionLock::Unlocked, 3, 12001, lim) == SasDecision::RateLimited);
+  CHECK(decideSas(L1, 0, SessionLock::Unlocked, 3, 12001, lim) == SasDecision::NotGranted);  // checked before the limit
+  CHECK(!policyAllowsServices(0xFFFFFFFFu) && policyAllowsServices(1) && policyAllowsServices(3));
+
+  // Lock state: only an active, level 1, explicitly unlocked session counts.
+  CHECK(lockStateFrom(true, true, true, kWtsFlagUnlock) == SessionLock::Unlocked);
+  CHECK(lockStateFrom(true, true, true, kWtsFlagLock) == SessionLock::Locked);
+  CHECK(lockStateFrom(true, true, true, 0xFFFFFFFFu) == SessionLock::Unknown);
+  CHECK(lockStateFrom(true, true, true, 7) == SessionLock::Unknown);
+  CHECK(lockStateFrom(false, true, true, kWtsFlagUnlock) == SessionLock::Unknown);
+  CHECK(lockStateFrom(true, false, true, kWtsFlagUnlock) == SessionLock::Unknown);
+  CHECK(lockStateFrom(true, true, false, kWtsFlagUnlock) == SessionLock::Unknown);  // disconnected or not active
+
+  // Sas is never an injection target: the level table has nothing for it.
+  CHECK(!mayInject(Level::AdministratorApproval, Target::Unknown));
+}
+
 // Emits what the TypeScript reference then checks (tools/cross-check.mjs).
 static int emitInterop() {
   const KeyPair device = pairOf(vectors::deviceKeyPriv, vectors::deviceKeyPub);
@@ -568,8 +697,13 @@ static int emitInterop() {
   if (!deriveSessionKey(pairOf(vectors::serviceEphPriv, vectors::serviceEphPub), H(vectors::deviceEphPub),
                         H(vectors::deviceEphPub), H(vectors::serviceEphPub), H(vectors::challenge), key)) return 2;
   if (!seal(key, Direction::ToService, 77, plain, sealed)) return 2;
-  std::printf("{\"signatureDevice\":\"%s\",\"signatureService\":\"%s\",\"sealed\":\"%s\",\"counter\":77,\"plaintext\":\"%s\"}\n",
-              toHex(sigDevice).c_str(), toHex(sigService).c_str(), toHex(sealed).c_str(), toHex(plain).c_str());
+  // The secure attention event, sealed the same way: the reference must open exactly these bytes.
+  Bytes sasSealed;
+  const Bytes sas = S("{\"kind\":\"sas\"}");
+  if (!seal(key, Direction::ToService, 78, sas, sasSealed)) return 2;
+  std::printf("{\"signatureDevice\":\"%s\",\"signatureService\":\"%s\",\"sealed\":\"%s\",\"counter\":77,\"plaintext\":\"%s\",\"sasSealed\":\"%s\",\"sasCounter\":78,\"sasPlaintext\":\"%s\"}\n",
+              toHex(sigDevice).c_str(), toHex(sigService).c_str(), toHex(sealed).c_str(), toHex(plain).c_str(),
+              toHex(sasSealed).c_str(), toHex(sas).c_str());
   return 0;
 }
 
@@ -582,6 +716,7 @@ int main(int argc, char** argv) {
   testInputEvents();
   testTargetPolicy();
   testWorkerMessages();
+  testSecureAttention();
   std::printf("%d checks, %d failed\n", checks, failures);
   return failures == 0 ? 0 : 1;
 }
