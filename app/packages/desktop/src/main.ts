@@ -39,6 +39,7 @@ import {
   net,
   powerSaveBlocker,
   protocol,
+  safeStorage,
   screen,
   session,
   shell,
@@ -105,6 +106,12 @@ import {
   applyRemotePlayoutDelay,
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
+import { registerElevatedInputIpc } from "./features/remote-desktop/elevated-input/ipc.js";
+import {
+  createDesktopElevatedDeviceKeyStore,
+  createDesktopElevatedServicePins,
+} from "./features/remote-desktop/elevated-input/device-key-store.js";
+import { registerElevatedViewerIpc } from "./features/remote-desktop/elevated-input/viewer-ipc.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
 import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
@@ -123,6 +130,7 @@ import {
   setupWindowStatePersistence,
   setupDefaultContextMenu,
   setupDragDropPrevention,
+  setupFrameNavigationPrevention,
   buildStandardContextMenuItems,
 } from "./window/window-manager.js";
 import { setupCompositorWatchdog } from "./window/compositor-watchdog/index.js";
@@ -203,7 +211,10 @@ import {
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
-import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
+import {
+  addonWebFrameSources,
+  createAddonWebServer,
+} from "./features/plugin-inventory/addon-web/index.js";
 import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
 import {
   clearPaseoBrowserProfile,
@@ -1373,19 +1384,11 @@ async function createWindow(
       log.warn("[window] failed to open navigation link", error);
     });
   });
-  mainWindow.webContents.on("will-frame-navigate", (event) => {
-    if (event.isMainFrame) {
-      return;
-    }
-    try {
-      const frameProtocol = new URL(event.url).protocol.toLowerCase();
-      if (frameProtocol === `${APP_SCHEME}:` || frameProtocol === "file:") {
-        event.preventDefault();
-      }
-    } catch {
-      event.preventDefault();
-    }
-  });
+  setupFrameNavigationPrevention(
+    mainWindow,
+    APP_SCHEME,
+    addonWebFrameSources(APP_SCHEME).map((source) => `${source}/`),
+  );
   // Links open through the one opener. No pop-up ever becomes an app window.
   mainWindow.webContents.setWindowOpenHandler((details) =>
     externalUrlOpener.handleWindowOpen(
@@ -1860,6 +1863,18 @@ async function bootstrap(): Promise<void> {
     nativeInputAllowed: !isMacStoreHost,
     virtualDisplaysAllowed: !isMacStoreHost,
   });
+  closeElevatedInput = registerElevatedInputIpc({ isTrustedRequest: isTrustedAppRequest });
+  // This computer as a viewer: the device key is created on first use, never returned.
+  const elevatedViewerDirectory = app.getPath("userData");
+  const closeElevatedViewer = registerElevatedViewerIpc({
+    isTrustedRequest: isTrustedAppRequest,
+    keys: createDesktopElevatedDeviceKeyStore({
+      directory: elevatedViewerDirectory,
+      storage: safeStorage,
+    }),
+    pins: createDesktopElevatedServicePins({ directory: elevatedViewerDirectory }),
+  });
+  app.once("will-quit", closeElevatedViewer);
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
   const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
   app.once("will-quit", () => workOnThisComputer.close());
@@ -2126,6 +2141,7 @@ let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(asyn
 });
 let closeProviderInstall: () => Promise<void> = async () => {};
 let closeStreamRelay: () => Promise<void> = async () => {};
+let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
 app.on("will-quit", () => {
@@ -2164,6 +2180,7 @@ const quitLifecycle = createQuitLifecycle({
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();
+        closeElevatedInput();
         await closePreviewRtc();
         await closeProviderInstall();
         await closeFileDownloads();

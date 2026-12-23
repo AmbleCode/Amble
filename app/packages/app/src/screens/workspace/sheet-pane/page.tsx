@@ -1,6 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useMenuContext, type MenuFillPageDefinition } from "@/components/ui/menu";
+import { isNative } from "@/constants/platform";
+import { useBlockMobilePanelOpenGestures } from "@/mobile-panels/provider";
 import { usePaneContext } from "@/panels/pane-context";
 import type { SheetTab } from "@/stores/workspace-layout-store";
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
@@ -37,7 +39,8 @@ export function useSheetPanePage(): (sheet: SheetTab) => MenuFillPageDefinition 
 }
 
 function MenuSheetPane({ sheet, opener }: { sheet: SheetTab; opener: WorkspaceTabTarget }) {
-  const { setOpen, goBack } = useMenuContext("MenuSheetPane");
+  const { open, setOpen, goBack } = useMenuContext("MenuSheetPane");
+  useBlockMobilePanelOpenGestures(isNative && open);
   const close = useCallback(() => setOpen(false), [setOpen]);
   return <SheetPane sheet={sheet} onClose={close} onBack={goBack} opener={opener} isTop />;
 }

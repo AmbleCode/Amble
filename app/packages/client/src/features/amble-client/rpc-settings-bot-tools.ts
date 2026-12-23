@@ -8,6 +8,7 @@ import type {
 } from "@getpaseo/protocol/skill-proposals";
 import { createConnectedBuildClient } from "../../connected-build.js";
 import type { DangerousCommandMode } from "@getpaseo/protocol/dangerous-commands";
+import type { ToolApprovalRulesOperation } from "@getpaseo/protocol/tool-approval-rules";
 import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
 import { createNativeArtifactExportClient } from "../../native-artifact-export.js";
 import { createNativeBuildReadinessClient } from "../../native-build-readiness.js";
@@ -105,8 +106,10 @@ import {
   BotConnectionsResultSchema,
   BotAccessRequestSchema,
   BotAccessResultSchema,
+  BotAskKindsResultSchema,
   type BotAccessRequest,
   type BotAccessResult,
+  type BotAskKindsResult,
   type BotConnectionsRequest,
   type BotConnectionsResult,
 } from "@getpaseo/protocol/bot-connections";
@@ -905,6 +908,17 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     set: (mode: DangerousCommandMode) =>
       this.sendNamespacedCorrelatedSessionRequest<"dangerous.commands.set_policy.response">({
         message: { type: "dangerous.commands.set_policy.request", mode },
+      }),
+  };
+
+  /**
+   * The owner's per-tool approval rules (ADR-0452): list, add, remove, dry-run a call, or save a
+   * rule from a prompt that already ended. The host reads and writes its own rules file.
+   */
+  readonly approvalRules = {
+    run: (operation: ToolApprovalRulesOperation) =>
+      this.sendNamespacedCorrelatedSessionRequest<"approval.rules.response">({
+        message: { type: "approval.rules.request", operation },
       }),
   };
 
@@ -1733,6 +1747,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   /** COMPAT(botAccess, ADR-0360): computer-wide Bot settings on the connections request. */
+  /** COMPAT(botApprovalDefaults, ADR-0444): which kinds of action ask the Owner every time. */
+  async botAskKinds(
+    request: Extract<BotAccessRequest, { action: "access_read_kinds" | "access_set_kind" }>,
+  ): Promise<BotAskKindsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botApprovalDefaults !== true)
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
+      message: {
+        type: "bot.connections.request",
+        request: BotAccessRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotAskKindsResultSchema.parse(response.result);
+  }
+
   async botAccess(request: BotAccessRequest): Promise<BotAccessResult> {
     if (this.getLastServerInfoMessage()?.features?.botAccess !== true)
       throw new Error("BOT_CONNECTIONS_UNSUPPORTED");

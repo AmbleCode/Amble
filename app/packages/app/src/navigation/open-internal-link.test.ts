@@ -46,6 +46,15 @@ describe("openInternalLink", () => {
     expect(deps.navigateRoute).toHaveBeenCalledWith("/settings/general");
   });
 
+  it("opens a computer's remote desktop chooser without an open parameter", () => {
+    const deps = createDeps();
+    openInternalLink({ kind: "remote-desktop", serverId: "srv-1", screenId: "s1" }, deps);
+    expect(deps.navigateRoute).toHaveBeenCalledWith("/remote-desktop?serverId=srv-1&screenId=s1");
+    openInternalLink({ kind: "remote-desktop", serverId: "srv-1" }, deps);
+    expect(deps.navigateRoute).toHaveBeenLastCalledWith("/remote-desktop?serverId=srv-1");
+    expect(deps.openAgent).not.toHaveBeenCalled();
+  });
+
   it("keeps the tab of an archived agent open after the layout reconciles", () => {
     const layoutStore = createWorkspaceLayoutStore(undefined, {
       getItem: async () => null,

@@ -141,6 +141,10 @@ describe("current -> previous release", () => {
     // features.botHandoffNote (client rpc-settings-bot-tools.ts downgrades the document otherwise).
     "bot.bots.request":
       "COMPAT(botHandoffNote): client rpc-settings-bot-tools.ts downgradeHandoffNotes unless features.botHandoffNote",
+    // COMPAT(botApprovalDefaults): the per-kind actions are sent only to a host that advertises
+    // features.botApprovalDefaults.
+    "bot.connections.request":
+      "COMPAT(botApprovalDefaults): client rpc-settings-bot-tools.ts botAskKinds requires the feature",
     // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
     // advertises features.browserDeviceEmulation, and answers it only when that host asks.
     "browser.host.register.request":
@@ -165,6 +169,20 @@ describe("current -> previous release", () => {
     // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
     "native.preview.control.request":
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
+    // COMPAT(nativeClipboardSync): PNG writes and the `sync`/`images`/`auto` fields are sent only
+    // when the session negotiated nativeClipboardSync (app whole-desktop/viewer.web.tsx); the host
+    // refuses them otherwise (server whole-desktop/service.ts nativeClipboard). The engine reply
+    // carries image/concealed/empty only for those sync reads.
+    "stream.desktop.clipboard.write.request":
+      "COMPAT(nativeClipboardSync): viewer.web.tsx needs session.nativeClipboardSync; service.ts nativeClipboard refuses extras without it",
+    "stream.engine.clipboard.response":
+      "COMPAT(nativeClipboardSync): image, concealed and empty results answer only sync reads, which need the capability",
+    // COMPAT(pointerModes): relative-mouse, pen and touch input events are sent only to a host whose
+    // capabilities list that mode in pointerModes (viewer host-pointer-modes.ts, engine sendInput).
+    "stream.desktop.native-input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
+    "stream.session.input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -193,6 +211,9 @@ describe("current -> previous release", () => {
     // not advertise the capability (server bots/session/index.ts projectBotsResult).
     "bot.bots.response":
       "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
+    // COMPAT(botApprovalDefaults): `bot-ask-kinds` answers only the per-kind actions.
+    "bot.connections.response":
+      "COMPAT(botApprovalDefaults): the bot-ask-kinds result answers only the per-kind actions, which 0.2.3 clients never send",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
@@ -255,10 +276,22 @@ describe("current -> previous release", () => {
     // which a 0.2.3 client cannot send.
     "native.preview.control.response":
       "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
+    // COMPAT(nativeClipboardSync): the image, concealed and empty results answer only sync reads,
+    // which are sent only after the host advertised nativeClipboardSync.
+    "stream.desktop.clipboard.read.response":
+      "COMPAT(nativeClipboardSync): image/concealed/empty answer only sync reads, which need the capability",
+    "stream.desktop.clipboard.write.response":
+      "COMPAT(nativeClipboardSync): shares the result schema; the new results answer only sync reads",
+    // COMPAT(pointerModes): the engine forwards these events only after the host advertised the mode.
+    "stream.engine.input.request":
+      "COMPAT(pointerModes): desktop engine.ts sendInput denies modes the host did not advertise",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only by a current client that opens the managed worktree list; an older host answers
+    // `unknown_schema`.
+    "list_managed_worktrees_request",
     // Sent only when the host advertises features.externalBots.
     "external-bots.request",
     // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
@@ -295,6 +328,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
     // (client rpc-settings-bot-tools.ts botHandoffRecovery).
     "bot.handoff-recovery.request",
+    // Approval rules: an older host answers unknown_schema, so only a current client sends it.
+    "approval.rules.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
     "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
@@ -341,11 +376,22 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.request",
     // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
     "bot.cost-history.request",
+    // COMPAT(mcpServer): sent only when the host advertises features.mcpServer (the
+    // approval requests also need features.mcpServerOAuth).
+    "mcp_server.access.list.request",
+    "mcp_server.approval_codes.create.request",
+    "mcp_server.approvals.decide.request",
+    "mcp_server.configure.request",
+    "mcp_server.credentials.revoke.request",
+    "mcp_server.get_status.request",
+    "mcp_server.tokens.create.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
+    "list_managed_worktrees_response",
     // Answers external-bots.request, which 0.2.3 cannot send.
     "external-bots.response",
     // COMPAT(crossHostComputer): sent only to a connection that registered to do the work.
@@ -364,6 +410,8 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
     // which an older client never sends.
     "bot.handoff-recovery.response",
+    // Answers approval.rules.request, which an older client never sends.
+    "approval.rules.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",
@@ -413,6 +461,16 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.response",
     // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.
     "bot.cost-history.response",
+    // COMPAT(mcpServer): answer or follow only the requests gated on features.mcpServer.
+    "mcp_server.access.changed",
+    "mcp_server.access.list.response",
+    "mcp_server.approval_codes.create.response",
+    "mcp_server.approvals.decide.response",
+    "mcp_server.configure.response",
+    "mcp_server.credentials.revoke.response",
+    "mcp_server.get_status.response",
+    "mcp_server.status.changed",
+    "mcp_server.tokens.create.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {

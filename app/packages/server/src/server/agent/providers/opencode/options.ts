@@ -73,7 +73,8 @@ export function buildRemoteInferencePermissionRules(): OpenCodePermissionRule[] 
 export function buildManagerPermissionRules(): OpenCodePermissionRule[] {
   return [
     { permission: "*", pattern: "*", action: "deny" },
-    ...MANAGER_TOOL_NAMES.map((tool) => ({
+    // The two entries the Manager's tools are loaded through; each call still asks by tool name.
+    ...["tools", "call", ...MANAGER_TOOL_NAMES].map((tool) => ({
       permission: `amble_${tool}`,
       pattern: "*",
       action: "allow" as const,
@@ -132,5 +133,21 @@ export function buildOpenCodePermissionRules(
         permission: rule.permission.replace(/^(?:paseo|lyre)_/, "amble_"),
       }),
     );
-  return aliases.length ? [...rules, ...aliases] : rules;
+  return withToolLoading(aliases.length ? [...rules, ...aliases] : rules);
+}
+
+/**
+ * Rules that deny everything but named Amble tools must also allow the two entries those tools
+ * are loaded through. A rule the author wrote for either entry is kept as it is.
+ */
+function withToolLoading(rules: OpenCodePermissionRule[]): OpenCodePermissionRule[] {
+  const denyAll = rules.some((rule) => rule.permission === "*" && rule.action === "deny");
+  const allowsAmble = rules.some(
+    (rule) => rule.permission.startsWith("amble_") && rule.action !== "deny",
+  );
+  if (!denyAll || !allowsAmble) return rules;
+  const loading = ["amble_tools", "amble_call"]
+    .filter((permission) => !rules.some((rule) => rule.permission === permission))
+    .map((permission) => ({ permission, pattern: "*", action: "allow" as const }));
+  return [...rules, ...loading];
 }

@@ -168,6 +168,7 @@ function createScheduleService(options: TestScheduleServiceOptions): ScheduleSer
           findWorkspaceIdForCwd: async (cwd) =>
             Array.from(workspaces.values()).find((workspace) => workspace.cwd === cwd)
               ?.workspaceId ?? null,
+          hasSkippedWorkspaceRecords: async () => false,
           listActiveWorkspaces,
           archiveWorkspaceRecord: async (id) => {
             const workspace = workspaces.get(id);
@@ -269,6 +270,7 @@ async function createRegistryBackedScheduleWorkspaceDeps(rootDir: string): Promi
               agentStorage,
               findWorkspaceIdForCwd: async (cwd) =>
                 resolveWorkspaceIdForPath(cwd, await workspaceRegistry.listAll()),
+              hasSkippedWorkspaceRecords: async () => false,
               listActiveWorkspaces: async () =>
                 (await workspaceRegistry.listAll())
                   .filter((workspace) => !workspace.archivedAt)
@@ -386,6 +388,41 @@ describe("ScheduleService", () => {
       output: "ran:Review new PRs",
     });
     expect(inspected.nextRunAt).toBe("2026-01-01T00:02:00.000Z");
+  });
+
+  test("a check-in pauses after 14 days unanswered and starts over when turned back on", async () => {
+    const service = createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: new AgentManager({ logger: createTestLogger() }),
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      runner: async () => ({
+        agentId: "00000000-0000-0000-0000-000000000001",
+        output: "Needs you: reply to Sam",
+      }),
+    });
+    const created = await service.create({
+      name: "Check-in: inbox",
+      prompt: "Look",
+      cadence: { type: "every", everyMs: 24 * 60 * 60_000 },
+      target: { type: "new-agent", config: { provider: "claude", cwd: tempDir } },
+    });
+    now = new Date("2026-01-02T00:00:00.000Z");
+    await service.tick();
+
+    now = new Date("2026-01-16T00:00:00.000Z");
+    await service.tick();
+    const paused = await service.inspect(created.id);
+    expect(paused.status).toBe("paused");
+    expect(paused.runs).toHaveLength(1);
+
+    const resumed = await service.resume(created.id);
+    expect(resumed.checkInAnsweredAt).toBe(now.toISOString());
+    now = new Date("2026-01-17T00:00:00.000Z");
+    await service.tick();
+    expect((await service.inspect(created.id)).runs).toHaveLength(2);
   });
 
   test("one schedule's last result is added to the next schedule's run, and nothing is stored", async () => {

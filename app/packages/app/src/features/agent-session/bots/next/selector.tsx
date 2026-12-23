@@ -36,6 +36,7 @@ export interface BotsSelectorProps {
   openRoom(projectId: string): void;
   newBot(): void;
   newProject(): void;
+  browseTemplates(): void;
   /** Opens Home beside the selector. */
   openHome?: () => void;
 }
@@ -69,6 +70,7 @@ export function BotsSelector({
   openRoom,
   newBot,
   newProject,
+  browseTemplates,
   openHome,
 }: BotsSelectorProps) {
   const { t } = useBotsStrings();
@@ -116,6 +118,7 @@ export function BotsSelector({
           showOverview={openHome}
           newDot={newBot}
           newProject={newProject}
+          browseTemplates={browseTemplates}
           reorderMessages={reorder}
         />
       </View>

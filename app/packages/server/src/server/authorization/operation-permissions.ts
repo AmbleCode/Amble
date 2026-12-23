@@ -31,6 +31,13 @@ const INBOUND_PERMISSION = {
   "tunnel.exposures.list.request": ["daemon.read", "tunnel.manage"],
   "tunnel.exposure.open.request": "tunnel.manage",
   "tunnel.exposure.close.request": "tunnel.manage",
+  "mcp_server.get_status.request": ["daemon.read", "tunnel.manage"],
+  "mcp_server.configure.request": ["tunnel.manage", "access.manage"],
+  "mcp_server.access.list.request": "access.manage",
+  "mcp_server.tokens.create.request": "access.manage",
+  "mcp_server.credentials.revoke.request": "access.manage",
+  "mcp_server.approvals.decide.request": "access.manage",
+  "mcp_server.approval_codes.create.request": "access.manage",
   "hosts.link.open.request": null,
   "hosts.link.ack.request": null,
   "hosts.route.open.request": null,
@@ -183,6 +190,7 @@ const INBOUND_PERMISSION = {
   "provider.controls.list.request": ["daemon.read", "hub.execute"],
   list_provider_models_request: "daemon.read",
   list_provider_modes_request: "daemon.read",
+  list_managed_worktrees_request: "workspace.read",
   list_terminals_request: "workspace.read",
   "loop/inspect": "automation.manage",
   "loop/list": "automation.manage",
@@ -533,6 +541,7 @@ const INBOUND_PERMISSION = {
   "notifications.ntfy.update.request": "daemon.manage",
   "dangerous.commands.get_policy.request": "daemon.manage",
   "dangerous.commands.set_policy.request": "daemon.manage",
+  "approval.rules.request": "daemon.manage",
   "sandbox.tools.get.request": "daemon.manage",
   "sandbox.tools.set.request": "daemon.manage",
   "agent.protections.get.request": "daemon.manage",
@@ -681,6 +690,24 @@ const OUTBOUND_PERMISSION = {
   "tunnel.exposure.changed": ["daemon.read", "tunnel.manage"],
   "tunnel.exposure.open.response": "tunnel.manage",
   "tunnel.exposure.close.response": "tunnel.manage",
+  "mcp_server.get_status.response": ["daemon.read", "tunnel.manage"],
+
+  "mcp_server.status.changed": ["daemon.read", "tunnel.manage"],
+
+  "mcp_server.configure.response": ["tunnel.manage", "access.manage"],
+
+  "mcp_server.access.list.response": "access.manage",
+
+  "mcp_server.access.changed": "access.manage",
+
+  "mcp_server.tokens.create.response": "access.manage",
+
+  "mcp_server.credentials.revoke.response": "access.manage",
+
+  "mcp_server.approvals.decide.response": "access.manage",
+
+  "mcp_server.approval_codes.create.response": "access.manage",
+
   "hosts.link.open.response": null,
   "hosts.route.open.response": null,
   "hosts.route.frame": null,
@@ -852,6 +879,7 @@ const OUTBOUND_PERMISSION = {
   "provider.controls.list.response": ["daemon.read", "hub.execute"],
   list_provider_models_response: "daemon.read",
   list_provider_modes_response: "daemon.read",
+  list_managed_worktrees_response: "workspace.read",
   list_terminals_response: "workspace.read",
   "loop/inspect/response": "automation.manage",
   "loop/list/response": "automation.manage",
@@ -1218,6 +1246,7 @@ const OUTBOUND_PERMISSION = {
   "notifications.ntfy.update.response": "daemon.manage",
   "dangerous.commands.get_policy.response": "daemon.manage",
   "dangerous.commands.set_policy.response": "daemon.manage",
+  "approval.rules.response": "daemon.manage",
   "sandbox.tools.get.response": "daemon.manage",
   "sandbox.tools.set.response": "daemon.manage",
   "agent.protections.get.response": "daemon.manage",
