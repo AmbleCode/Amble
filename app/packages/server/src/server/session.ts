@@ -56,6 +56,7 @@ import {
 } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
+import { handlePreapprovedChatRequest } from "../features/safety/preapproved-chats/index.js";
 import { SharedQueueSession, sharedQueuePromptTarget } from "./session/shared-queue-session.js";
 import { ScreenAskSession } from "../features/screen-ask/index.js";
 import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
@@ -8230,6 +8231,12 @@ export class Session {
     source?: object,
   ): Promise<void> | undefined {
     switch (msg.type) {
+      case "approval.preapproved.request":
+        return handlePreapprovedChatRequest(msg, {
+          report: (agentId) => this.agentManager.preapprovedReport(agentId),
+          set: (agentId, enabled) => this.agentManager.setPreapprovedOnly(agentId, enabled),
+          emit: (message) => this.emit(message),
+        });
       case "set_agent_mode_request":
         return this.agentConfigSession.handleSetAgentModeRequest(msg);
       case "set_agent_model_request":

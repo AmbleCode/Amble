@@ -1122,6 +1122,10 @@ import {
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
 import {
+  PreapprovedChatRequestSchema,
+  PreapprovedChatResponseSchema,
+} from "./preapproved-chats.js";
+import {
   ToolApprovalRulesRequestSchema,
   ToolApprovalRulesResponseSchema,
 } from "./tool-approval-rules.js";
@@ -6254,6 +6258,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  PreapprovedChatRequestSchema,
   ToolApprovalRulesRequestSchema,
   SandboxToolsGetRequestSchema,
   SandboxToolsSetRequestSchema,
@@ -12244,6 +12249,7 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof PreapprovedChatResponseSchema,
   typeof ToolApprovalRulesResponseSchema,
   typeof SandboxToolsGetResponseSchema,
   typeof SandboxToolsSetResponseSchema,
@@ -12944,6 +12950,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  PreapprovedChatResponseSchema,
   ToolApprovalRulesResponseSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetResponseSchema,
