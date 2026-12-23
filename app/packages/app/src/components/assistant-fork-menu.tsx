@@ -2,7 +2,8 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { Share2, Split } from "lucide-react-native";
+import Share2 from "lucide-react-native/icons/share-2";
+import Split from "lucide-react-native/icons/split";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenu,

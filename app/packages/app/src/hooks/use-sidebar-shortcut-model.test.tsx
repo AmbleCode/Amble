@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * @vitest-environment jsdom
  */
@@ -29,6 +30,10 @@ function workspace(projectKey: string, workspaceId: string): SidebarWorkspaceEnt
     currentBranch: null,
     statusBucket: "done",
     statusEnteredAt: null,
+    waitingOn: 0,
+    heartbeatCount: 0,
+    createdAt: null,
+    lastUserMessageAt: null,
     archivingAt: null,
     diffStat: null,
     prHint: null,

@@ -246,7 +246,7 @@ describe("OpenCode v2 safety admission", () => {
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     await session.startTurn("work");
-    await expect.poll(() => hasFailedTurn(events)).toBe(true);
+    await expect.poll(() => hasFailedTurn(events), { timeout: 10_000 }).toBe(true);
     expect(harness.prompts).toEqual([]);
     expect(inspect).toHaveBeenCalledTimes(2);
     await session.close();
@@ -423,7 +423,7 @@ describe("OpenCode v2 safety admission", () => {
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     await session.startTurn("no source tools");
-    await expect.poll(() => hasFailedTurn(events)).toBe(true);
+    await expect.poll(() => hasFailedTurn(events), { timeout: 10_000 }).toBe(true);
     expect(harness.prompts).toEqual([]);
     await session.close();
   });

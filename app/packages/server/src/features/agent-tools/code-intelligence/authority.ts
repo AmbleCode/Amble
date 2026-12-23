@@ -16,7 +16,7 @@ interface AgentIdentity {
 }
 interface WorkspaceIdentity {
   cwd: string;
-  projectId: string;
+  projectId: string | null;
   archivedAt?: string | null;
   untrustedSource?: unknown;
 }
@@ -84,7 +84,7 @@ function projectPlacement(project: ProjectIdentity | null) {
 
 function principalAllows(
   agent: AgentIdentity,
-  projectId: string,
+  projectId: string | null,
   deps: CodeIntelligenceAuthorityDependencies,
 ): boolean {
   if (!agent.owner) return true; // Existing local Owner admission.
@@ -94,7 +94,8 @@ function principalAllows(
     principal.permissions.includes("workspace.read") &&
     principal.permissions.includes("workspace.write") &&
     principal.permissions.includes("hub.execute") &&
-    (!principal.developer || principal.developer.projectIds.includes(projectId))
+    (!principal.developer ||
+      (projectId !== null && principal.developer.projectIds.includes(projectId)))
   );
 }
 
@@ -120,8 +121,10 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     const initialWorkspace = await deps.getWorkspace(workspaceId);
     if (!initialWorkspace || initialWorkspace.archivedAt) return null;
     const projectId = initialWorkspace.projectId;
-    const initialProject = await deps.getProject(projectId);
-    if (!initialProject || initialProject.archivedAt) return null;
+    // A projectless workspace has no project that could be archived.
+    const readProject = async () => (projectId ? deps.getProject(projectId) : null);
+    const initialProject = await readProject();
+    if (projectId && (!initialProject || initialProject.archivedAt)) return null;
     const workspaceIdentity = workspacePlacement(initialWorkspace);
     const projectIdentity = projectPlacement(initialProject);
     let root: string;
@@ -135,7 +138,7 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     const within = relative(workspaceRoot, root);
     if (within === ".." || within.startsWith(`..${sep}`) || isAbsolute(within)) return null;
     const sourcePolicy =
-      initial.owner?.kind === "device"
+      initial.owner?.kind === "device" && projectId
         ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
         : null;
     const authorize = async (): Promise<boolean> => {
@@ -146,7 +149,7 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         )
           return false;
         const workspace = await deps.getWorkspace(workspaceId);
-        const project = await deps.getProject(projectId);
+        const project = await readProject();
         if (
           workspacePlacement(workspace) !== workspaceIdentity ||
           projectPlacement(project) !== projectIdentity
@@ -161,7 +164,7 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         // checked last so a mid-read revocation cannot authorize outgoing data.
         if (
           workspacePlacement(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
-          projectPlacement(await deps.getProject(projectId)) !== projectIdentity ||
+          projectPlacement(await readProject()) !== projectIdentity ||
           identityOf(deps.getAgent(callerAgentId)) !== identity ||
           deps.getAgent(callerAgentId)?.session !== session
         )

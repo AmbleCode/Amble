@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Play, Square } from "lucide-react-native";
+import Play from "lucide-react-native/icons/play";
+import Square from "lucide-react-native/icons/square";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { playAudioBase64 } from "@/features/voice/reply-speech/playback/index";

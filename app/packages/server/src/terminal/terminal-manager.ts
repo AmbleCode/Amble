@@ -103,7 +103,7 @@ export interface TerminalManager {
     options: TerminalReplayOptions | undefined,
     sink: TerminalReplaySink,
   ): Promise<TerminalReplayMetadata | null>;
-  setTerminalTitle(id: string, title: string): boolean;
+  setTerminalTitle(id: string, title: string): Promise<boolean>;
   setTerminalActivity(id: string, state: TerminalActivityState): Promise<boolean>;
   explainTerminalActivity?(id: string): Promise<TerminalActivityExplain | null>;
   clearTerminalAttention(id: string): Promise<boolean>;
@@ -464,7 +464,7 @@ export function createTerminalManager(
       return session ? replayTerminal(session, options, sink) : null;
     },
 
-    setTerminalTitle(id: string, title: string): boolean {
+    async setTerminalTitle(id: string, title: string): Promise<boolean> {
       const session = terminalsById.get(id);
       if (!session) {
         return false;

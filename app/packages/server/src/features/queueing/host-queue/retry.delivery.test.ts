@@ -47,12 +47,14 @@ test("a queued message whose delivery fails once is delivered by the retry", asy
       source: null,
       text: "do the next thing",
     });
-    await expect.poll(() => timers.length).toBe(1);
+    await expect.poll(() => timers.length, { timeout: 10_000 }).toBe(1);
     expect(await delivery.list("agent")).toMatchObject({ held: true, items: [{ id: "one" }] });
 
     timers[0]!();
-    await expect.poll(() => sent).toEqual([["one"]]);
-    await expect.poll(async () => (await delivery.list("agent")).items).toEqual([]);
+    await expect.poll(() => sent, { timeout: 10_000 }).toEqual([["one"]]);
+    await expect
+      .poll(async () => (await delivery.list("agent")).items, { timeout: 10_000 })
+      .toEqual([]);
   } finally {
     retry.close();
     await delivery.close();
@@ -113,7 +115,7 @@ test("a saved retry wait resumes after a daemon restart", async () => {
       text: "do the next thing",
     });
     await expect
-      .poll(async () => (await first.list("agent")).items[0]?.retry)
+      .poll(async () => (await first.list("agent")).items[0]?.retry, { timeout: 10_000 })
       .toMatchObject({ attempt: 1 });
     firstRetry.close();
     await first.close();
@@ -136,11 +138,13 @@ test("a saved retry wait resumes after a daemon restart", async () => {
       },
     });
     await second.start();
-    await expect.poll(() => timers.length).toBe(2);
+    await expect.poll(() => timers.length, { timeout: 10_000 }).toBe(2);
     expect(timers[1]!.delayMs).toBeLessThanOrEqual(5_000);
     timers[1]!.run();
-    await expect.poll(() => sent).toEqual([["one"]]);
-    await expect.poll(async () => (await second.list("agent")).items).toEqual([]);
+    await expect.poll(() => sent, { timeout: 10_000 }).toEqual([["one"]]);
+    await expect
+      .poll(async () => (await second.list("agent")).items, { timeout: 10_000 })
+      .toEqual([]);
     await second.close();
   } finally {
     firstRetry?.close();

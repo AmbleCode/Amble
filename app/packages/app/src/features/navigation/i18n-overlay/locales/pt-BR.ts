@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
+import { toolApprovalRulesResources } from "@/i18n/resources/tool-approval-rules";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -26,9 +27,14 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
+import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
+import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -45,6 +51,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -60,8 +69,13 @@ export const ptBRDelta = {
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
   botCostHistory: botCostHistoryResources["pt-BR"],
+  browserPush: browserPushResources["pt-BR"],
   agentLimit: agentLimitResources["pt-BR"],
+  connectorOutcome: connectorOutcomeResources["pt-BR"],
+  queueReceipt: queueReceiptResources["pt-BR"],
+  simulators: simulatorsResources["pt-BR"],
   worktreeDirectory: worktreeDirectoryResources["pt-BR"],
+  worktreeRetention: worktreeRetentionResources["pt-BR"],
   agentNotifications: agentNotificationsResources["pt-BR"],
   secureKeys: secureKeysResources["pt-BR"],
   agentReplyDelivery: agentReplyDeliveryResources["pt-BR"],
@@ -77,12 +91,16 @@ export const ptBRDelta = {
   appBadge: appBadgeResources["pt-BR"],
   desktopBackground: desktopBackgroundResources["pt-BR"],
   desktopKeyBar: desktopKeyBarResources["pt-BR"],
+  remoteAudioQuality: remoteAudioQualityResources["pt-BR"],
+  desktopCodec: desktopCodecResources["pt-BR"],
+  remoteDesktopSession: remoteDesktopSessionResources["pt-BR"],
   appBackground: appBackgroundResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],
   sharedChat: sharedChatResources["pt-BR"],
   dangerousCommands: dangerousCommandsResources["pt-BR"],
   sandboxTools: sandboxToolsResources["pt-BR"],
+  toolApprovalRules: toolApprovalRulesResources["pt-BR"],
   agentProtections: agentProtectionsResources["pt-BR"],
   agentMemory: agentMemoryResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],

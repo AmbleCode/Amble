@@ -31,6 +31,13 @@ the titlebar row. Production builds leave the variable unset and show no label.
 
 `npm run dev` is only a shorthand for `npm run dev:server`. The packaged app uses `127.0.0.1:6777` and `~/.amble`; leave it and any daemon on port `6767` alone.
 
+## Experimental GPUI client
+
+The opt-in [GPUI target](../packages/app/gpui/README.md) runs the existing React
+Native app on macOS and Linux. Its contributor guide covers setup, the renderer comparison,
+unsupported features, native checks, and experiments to pick up. It connects to
+an already-running daemon and does not replace the Electron dev command.
+
 ## Nix desktop package
 
 The flake exposes `packages.<system>.desktop` on Linux and macOS:
@@ -402,7 +409,7 @@ npm run measure:agent-tools --workspace=@getpaseo/server
 
 The command reports compact JSON bytes, estimated tokens, field totals, largest
 tools, and the browser-tools delta. It defaults to the agent-scoped catalog; use
-`-- --scope=top-level` for the unaffiliated `/mcp/agents` shape and `-- --json`
+`-- --scope=top-level` for the top-level catalog and `-- --json`
 for machine-readable output.
 
 ## Worktree starting refs
@@ -487,7 +494,7 @@ so the port may already be bound. `portScript` takes precedence when both values
 
 ## Bundled daemon web UI
 
-> The user-facing guide for this feature (enabling it, reverse proxy, TLS, tunnels, security) lives at public-docs/web-ui.md. This section is the contributor/build reference: how the artifact is produced, bundled, and excluded from desktop packaging.
+> The user-facing guide for this feature (enabling it, reverse proxy, TLS, tunnels, security) lives at public-docs/server/web-ui.md. This section is the contributor/build reference: how the artifact is produced, bundled, and excluded from desktop packaging.
 
 The daemon can optionally serve the browser web client from the same HTTP server. This is disabled by default.
 
@@ -652,6 +659,19 @@ npm run cli -- daemon status         # Check daemon status
 npm run cli -- clone owner/repo --dir ~/workspace # Clone GitHub repo and register project
 ```
 
+`attach <id> --json` (or `--format json` / `-o json`, including `agent attach`)
+streams compact NDJSON: one full received timeline item per line, first all
+projected history, then live items until SIGINT, SIGTERM, or a closed stdout reader.
+Empty history emits no stdout. Non-timeline events such as permission requests
+are excluded; use `permit ls` for pending permissions. For a finite snapshot,
+use `logs <id> --json`, which emits `{agentId, items}`.
+
+Attach notices and diagnostics go to stderr in JSON mode; keep stderr separate
+when parsing stdout. History is projected and live items can be fragments or
+updates. The stream is not gap-free or exactly-once: replacement invalidates
+earlier output, and reconnection may miss events. Watch stderr for these notices
+and use `logs --json` for a fresh snapshot after a discontinuity.
+
 Use the global `--host` option to point the CLI at a different daemon:
 
 ```bash
@@ -662,7 +682,7 @@ npm run cli -- --host ssh://user@host ls -a
 Set `PASEO_HOST` to use the same target across invocations. An explicit
 selector overrides both environment selectors. With both `PASEO_HOME` and `PASEO_HOST` set, pass an explicit selector. See CLI target selection.
 
-In an SSH URI, the URL port is the SSH server port. The remote daemon defaults to `127.0.0.1:6767`; use `?daemonPort=7777` to override it. The transport runs non-interactively through the local OpenSSH client and never installs, starts, or configures the remote daemon. User-facing setup and troubleshooting live in public-docs/connectivity.md.
+In an SSH URI, the URL port is the SSH server port. The remote daemon defaults to `127.0.0.1:6767`; use `?daemonPort=7777` to override it. The transport runs non-interactively through the local OpenSSH client and never installs, starts, or configures the remote daemon. User-facing setup and troubleshooting live in public-docs/server/remote-access.md.
 
 Desktop integrations can focus an existing agent without creating one or
 sending a message. Use `paseo://h/<server-id>/agent/<agent-id>`, or run

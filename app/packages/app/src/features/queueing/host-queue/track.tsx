@@ -1,7 +1,9 @@
 import { useCallback, type ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Pencil, X } from "lucide-react-native";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Pencil from "lucide-react-native/icons/pencil";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-content-toolbar";

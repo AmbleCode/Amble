@@ -3,7 +3,7 @@
 # Plugins
 
 Local plugins contribute daemon RPCs, native app surfaces, workspace panels, Command Center items,
-client slash commands, timeline items, notifications, header buttons, composer pills, app themes, composer attachment sources, and settings screens.
+keyboard shortcuts, client slash commands, timeline items, notifications, header buttons, composer pills, app themes, composer attachment sources, and settings screens.
 Amble executes `index.server.ts` in a subprocess and `index.client.tsx` in every connected app.
 
 > **Trust every plugin you add.** `amble plugin add` and `amble plugin install` mean “I trust this codebase.” Plugins are unsandboxed: server code and preparation commands run with the daemon user's access on the daemon host, and client contributions run inside Amble. The repository's dependencies and future updates are part of that trust decision. With `--host`, preparation runs on that remote daemon host.
@@ -15,6 +15,7 @@ the daemon. `init` only writes the project files; it does not run the package ma
 
 ```bash
 amble plugin init /absolute/path/to/my-plugin
+# Or add --server-only for a daemon-only plugin without client UI or React dependencies.
 cd /absolute/path/to/my-plugin
 npm install
 npm run typecheck
@@ -32,17 +33,30 @@ The daemon stores directory sources under the root `plugins` object:
     "my-plugin": {
       "source": "directory",
       "path": "/absolute/path/to/my-plugin",
-      "enabled": true
+      "enabled": true,
+      "required": true
     }
   }
 }
 ```
 
 Installed plugins are disabled unless `pluginsEnabled` is `true`. Built-in plugins remain active.
-Changing that root field is
-runtime-safe: run `amble reload` after editing `config.json`. Enabling starts every configured,
-enabled plugin; disabling tears them all down without restarting the daemon. Plugin source entries
-remain lifecycle-owned and do not reload from manual config edits.
+Changing that root field is runtime-safe: run `amble reload` after editing `config.json`. Enabling
+starts every configured, enabled plugin, while disabling tears them down without restarting the
+daemon unless an enabled plugin is marked `required: true`. Plugin source entries remain
+lifecycle-owned and do not reload from manual config edits.
+
+Setting `required: true` on an enabled plugin makes it a hard dependency of the daemon. During
+startup, `scheduleService.recover()` runs before plugins so downtime recovery keeps its cutoff,
+`pluginRuntime.start()` starts plugins before `scheduleService.start()`, `restartRecovery`, and
+client connections, and startup fails closed if `pluginsEnabled` is not `true` or any enabled
+required plugin fails to start. If a running required plugin exits unexpectedly, the daemon sends
+`paseo:fatal` to the supervisor and shuts down with a non-zero exit code without restarting,
+closing active agents and terminals. Reloading a required plugin validates and compiles from disk
+before stopping the running subprocess, and fails closed if restarting still fails. Disabling or
+removing a required plugin clears `required` intentionally without crashing the daemon. Use
+`amble plugin require <id>` and `amble plugin unrequire <id>` (with `--offline` when the daemon is
+stopped) or edit `config.json` to change this flag.
 
 The directory contains a manifest declaring identity and Amble requirements, one optional entry per runtime, runtime-owned
 directories, and local typechecking support. At least one entry is required.
@@ -156,6 +170,22 @@ checksum file to match the downloaded archive, and registers the extracted folde
 add-on already installed by this installer is an update: it is accepted only when the new version is
 strictly newer, and the person confirms it. An add-on installed any other way is left alone
 (ADR-0408). Older hosts omit the capability and keep the manual download.
+
+## Ship a whole web interface
+
+A plugin that needs more than a panel, such as a full audio workstation with workers, WebAssembly and
+its own storage, can ship the built interface in an `editor-web/` folder and declare what it needs in
+`amble-plugin.json`:
+
+```json
+{ "id": "my-studio", "webApp": { "isolated": true, "scriptEval": false, "midi": true } }
+```
+
+- `editor-web/manifest.json` lists every file with its size and SHA-256 (`{ "files": { "index.html": { "bytes": 1, "sha256": "..." } } }`). Only listed files that still match are served.
+- The page loads from its own origin, `paseo://addon-<id>/index.html`, in a `<webview>` whose partition is `persist:amble-addon-<id>`. It has no Node, no popups, no network and no access to the app window.
+- `isolated` serves the page cross-origin isolated (`SharedArrayBuffer`). `scriptEval` allows `eval` for scripts the plugin generates. `midi` allows MIDI devices. Each is off unless declared.
+- Nothing is granted by the declaration. The desktop asks the person once, in a native dialog, and stores the approval. An update that asks for more asks again; a declined plugin stays closed until the app restarts.
+- A misspelled capability makes the declaration invalid, so the page is not served.
 
 ## Install from a registry
 
@@ -314,7 +344,11 @@ Its controlled modal keeps presentation metadata on `<Modal title="…" icon={�
 host UI contract.
 Plugin UI runs on desktop and mobile across multiple themes: color every `Text` from
 `theme.colors.foreground` or `theme.colors.foregroundMuted`, and size layout from `layout.compact`.
-See `public-docs/plugins/reference.md`.
+See `public-docs/reference/plugins.md`.
+
+A plugin reads and arranges panes and tabs through `PluginWorkspaceLayout`. Its host,
+`packages/app/src/plugins/workspace-layout/`, is a facade over the layout store and `workspace-tabs`,
+so add behavior to those owners and keep layout mechanics out of the SDK types.
 
 A plugin reads and arranges panes and tabs through `PluginWorkspaceLayout`. Its host,
 `packages/app/src/plugins/workspace-layout/`, is a facade over the layout store and `workspace-tabs`,
@@ -476,7 +510,7 @@ When the same plugin contribution exists on multiple hosts, Amble shows it once 
 adds a host picker to the screen header. The selected host supplies the bundle, RPC transport, and
 query cache. Explicit SDK targets follow the host API contract.
 
-Workspace panels, Command Center items, and client slash commands are client contributions. The
+Workspace panels, Command Center items, actions, keybindings, and client slash commands are client contributions. The
 daemon transports their compiled bundle without interpreting placement or callbacks. Panel props
 carry `workspaceId`, validated read-only `params` (with host-enforced `agentId` on agent panels),
 `revision`, and `tab`; optional `identity(params)` sets the coalescing key on the persisted
@@ -498,6 +532,10 @@ belongs to the app; plugins do not receive Expo Router or workspace-layout store
 See the public navigation fields
 and external links and workspace browsers
 for the author-facing contract.
+
+Plugin actions and keybindings join the app's action and keybinding registries. Namespacing, which
+host runs an action, and the Settings sections are in
+[Plugin actions](keyboard-shortcuts.md#plugin-actions).
 
 ### Plugin icons
 
@@ -574,7 +612,9 @@ fails. The guarantee does not cover:
 3. Host-side operations run unwrapped: availability and capability probes (the ACP connection's
    initialize probe included), catalog and session listing, version and update commands, usage
    queries, and Codex native archive and unarchive.
-4. Losing the plugin that chose the wrap is not covered: a later open without it runs unwrapped.
+4. Optional plugins can fail or exit while the daemon keeps running, so a later open runs unwrapped
+   unless you mark the wrap plugin as required (`required: true`). Required plugins block startup
+   until they load and stop the daemon if they exit unexpectedly.
 
 Worktree placement is resolved before Git source planning, so a hook can change the branch and base
 without undoing fetched refs. Restores use the recorded destination and bypass creation hooks.
@@ -787,10 +827,13 @@ one section's order from built-ins, plugin groups, and the section's preference
 (`sidebarNavItems` or `sidebarFooterItems`).
 
 - The item's `Component` renders directly in the section, with no wrapper, so a fragment or array
-  of rows lays out like separate items while Settings keeps one entry for the block. Footer items
-  are rows at the bottom of the sidebar, above the phone footer's icon row. The icon row (Hosts,
-  Help and support, Settings) is fixed app code, not a contribution slot, so the kit has no icon
-  button.
+  of rows lays out like separate items while Settings keeps one entry for the block. Footer rows
+  sit above the footer icon line, and footer icons share the footer item IDs and preferences.
+  The width budget keeps all core footer chrome (`settings`, `add-project`, `hosts`, `schedules`,
+  `archived`, `usage`, `help`) inline before plugin icons; plugin icons overflow right-to-left
+  into `SidebarFooterOverflowMenu` before core icons do, and render as menu items there and in the
+  phone sidebar's More sheet. `SidebarRow` throws if rendered inside `icon` presentation, and
+  `SidebarFooterIcon` throws if rendered outside a footer icon/menu frame.
 - `openPopover` opens through the same `PluginPopoverSurface` as header buttons
   (`plugins/popover.tsx`). Any press inside a `SidebarRow`, including its `trailing` content, moves
   the menu anchor to that row: a capture-phase `onStartShouldSetResponderCapture` runs before the
@@ -1001,9 +1044,9 @@ implementations and `toPluginComposer`; never branch on `context` in the host.
 `useComposers` and `composers()` reach an agent's model by reference (`plugins/composer-items/source.ts`):
 `PluginInstallationProvider` provides the plugin's source to every surface, and
 `createPluginCapabilities` puts `composers` on every command context. `{ focused: true }` is the
-agent Command Center registration hands to agent items, published through `plugins/focused-agent.ts`
-(null outside a workspace route). The source reads that module, not the navigation or layout
-stores, so the plugin runtime does not import them. The remembered workspace selection is
+agent Command Center registration hands to agent items, published with the active host and
+workspace through `plugins/location.ts` (null when no host is active). The source and plugin actions
+read that module, not the navigation or layout stores, so the plugin runtime does not import them. The remembered workspace selection is
 navigation restore state and is not the focused agent. The query-cache subscriptions react to
 `updated` events only: a `useQuery` in another component's render announces `added`, and a
 subscriber that updates then triggers React's "update a component while rendering a different one"
@@ -1224,16 +1267,11 @@ cannot evaluate that entry. Daemons advertise
 `features.pluginThemes` in `server_info`; the plugin theme catalog is the one place the app reads it, and
 a host without it contributes no themes.
 
-The selection persists as `theme: "plugin"` plus a `pluginThemeId` of `<pluginId>/theme/<themeId>`,
-so equal themes on several hosts coalesce the way sidebar contributions do. Two hosts can answer
-that id with different palettes, so picking a theme records its host through
-`rememberPluginContributionHost` and resolution prefers it; a peer connecting or dropping then does
-not repaint the app. Without a preference the sorted registry snapshot decides, so the result is
-stable rather than arrival-ordered. The app resolves that id
-against the installed catalog on every change; an id nothing contributes falls back to the default
-preference instead of painting the reserved slot's placeholder colors.
+The selection persists as `theme: "plugin"` plus a `pluginThemeId` of `<pluginId>/theme/<themeId>`, so equal themes on several hosts coalesce the way sidebar contributions do. Two hosts can answer that id with different palettes, so picking a theme records its host through `rememberPluginContributionHost` and resolution prefers it; a peer connecting or dropping then does not repaint the app. Without a preference the sorted registry snapshot decides, so the result is stable rather than arrival-ordered. The app resolves that id against the installed catalog on every change.
 
-Existing plugin authors should follow the standalone v0.8 runtime-entry migration guide.
+Contributed themes exist only once a host's plugin catalog has loaded: seconds after start on a slow connection, and again after every reconnect, because a disconnected host's plugins are removed. App settings therefore also keep `pluginThemeSnapshot`, the palette last applied and the host that contributed it, and the appearance provider paints it until the catalog answers. On start the appearance provider passes that snapshot's host synchronously into theme catalog resolution, and another host contributing the same id first does not replace the snapshot while its own host is still loading. The snapshot is dropped when that host's catalog reaches `"ready"` without the theme (via `usePluginCatalogStatus`, including hosts with `features.plugins === false`), once the hydrated host list no longer contains that host, or when switching away from a plugin theme (`resolveContributedTheme` in `packages/app/src/plugins/themes/index.ts`). The app then falls back to the default preference instead of painting the reserved slot's placeholder colors.
+
+See Plugin quickstart and Plugin API reference for runtime entry points.
 
 See `plugin-examples/local-plugin` for a native surface, `plugin-examples/linear` for a complete
 attachment-source example, `plugin-examples/timeline-items` for timeline projection, and

@@ -11,7 +11,6 @@ import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type { StoredAgentRecord } from "./agent-storage.js";
 import { toAgentPayload, toStoredAgentRecord } from "./agent-projections.js";
-import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
 import { projectMcpServers } from "../../features/mcp/mcp-servers/index.js";
 import type {
   AgentClient,
@@ -200,8 +199,7 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatal
     clients: { [client.provider]: client },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
-    mcpAuthToken: "fixture-current-run",
+    mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
     ...(catalog ? { paseoToolCatalogFactory: () => catalog } : {}),
   });
   onTestFinished(async () => {
@@ -222,7 +220,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   const toolPolicy = {
@@ -254,7 +252,7 @@ test.each([
   manager.updateProviderRegistry({
     clients: { codex: client },
     providerDefinitions: {
-      codex: { enabled: true, applyToolPolicy: (config) => config },
+      codex: { enabled: true },
     },
   });
   if (kind === "disabled") manager.setPaseoToolsEnabled(false);
@@ -333,7 +331,7 @@ function expectNamespaceResumeSnapshots(
   incoming: AgentPersistenceHandle,
   current: NonNullable<AgentSessionConfig["mcpServers"]>,
   transport: "stdio" | "http" | "sse" | "empty",
-  resumed: { id: string },
+  runtimeToken: string,
 ): void {
   for (const snapshot of snapshots) {
     expect(snapshot.persistence?.sessionId).toBe(incoming.sessionId);
@@ -347,9 +345,7 @@ function expectNamespaceResumeSnapshots(
     expect(snapshot.config?.mcpServers).toEqual(current);
     expect(JSON.stringify(snapshot)).not.toContain("fixture-old-opaque-secret");
     expect(JSON.stringify(snapshot)).not.toContain("fixture-host-only-secret");
-    expect(JSON.stringify(snapshot)).not.toContain(
-      deriveAgentMcpCapability("fixture-current-run", resumed.id),
-    );
+    expect(JSON.stringify(snapshot)).not.toContain(runtimeToken);
   }
 }
 
@@ -380,7 +376,7 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
                   }
                 : {
                     type: transport,
-                    url: "https://current.invalid/mcp/agents",
+                    url: "https://current.invalid/_internal/mcp/agents",
                     headers: { Authorization: "fixture-current-secret" },
                   },
           };
@@ -395,7 +391,7 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
         mcpServers: {
           amble: {
             type: "http",
-            url: "https://opaque-old.invalid/mcp/agents",
+            url: "https://opaque-old.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-old-opaque-secret" },
           },
         },
@@ -430,7 +426,9 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
     expect(JSON.stringify(client.handles[0])).not.toContain("fixture-old-opaque-secret");
     expect(JSON.stringify(client.resumeOverrides[0])).not.toContain("fixture-old-opaque-secret");
 
-    expectNamespaceResumeSnapshots(snapshots, incoming, current, transport, resumed);
+    const runtimeToken = manager.getAgentMcpToken(resumed.id);
+    expect(runtimeToken).toBeTruthy();
+    expectNamespaceResumeSnapshots(snapshots, incoming, current, transport, runtimeToken!);
     const diskRecord = await new AgentStorage(join(workdir, "agents"), logger).get(resumed.id);
     expect(diskRecord?.persistence).toEqual(snapshots[0]?.persistence);
     expect(manager.getAgent(resumed.id)?.session).toBe(session);
@@ -468,7 +466,7 @@ test.each(["activation", "first-save"] as const)(
         cwd: workdir,
         note: "keep original metadata",
         mcpServers: {
-          amble: { type: "http", url: "https://opaque-old.invalid/mcp/agents" },
+          amble: { type: "http", url: "https://opaque-old.invalid/_internal/mcp/agents" },
         },
       },
     };
@@ -497,10 +495,9 @@ test.each(["stdio", "http", "sse"] as const)(
   async (transport) => {
     const client = new McpCapableTestAgentClient();
     const { manager, storage, workdir } = namespaceCollisionFixture(client);
-    const applyToolPolicy = vi.fn((config: AgentSessionConfig) => config);
     manager.updateProviderRegistry({
       clients: { codex: client },
-      providerDefinitions: { codex: { enabled: true, applyToolPolicy } },
+      providerDefinitions: { codex: { enabled: true } },
     });
     const external =
       transport === "stdio"
@@ -512,7 +509,7 @@ test.each(["stdio", "http", "sse"] as const)(
           }
         : {
             type: transport,
-            url: "https://selected.invalid/mcp/agents",
+            url: "https://selected.invalid/_internal/mcp/agents",
             headers: { Authorization: "fixture-host-secret" },
           };
     const host = { amble: external };
@@ -565,7 +562,7 @@ test("namespace collision: current per-agent choice wins through reload without 
   const host = { amble: { type: "stdio" as const, command: "host-fixture" } };
   const chosen = {
     type: "http" as const,
-    url: "https://chosen.invalid/mcp/agents",
+    url: "https://chosen.invalid/_internal/mcp/agents",
     headers: { Authorization: "fixture-chosen-secret" },
   };
   manager.setHostMcpServers(host);
@@ -594,7 +591,7 @@ test("namespace collision: unsupported external alias closes only the rejected s
     }
   })();
   const { manager, storage, workdir } = namespaceCollisionFixture(client);
-  const external = { type: "http" as const, url: "https://selected.invalid/mcp/agents" };
+  const external = { type: "http" as const, url: "https://selected.invalid/_internal/mcp/agents" };
   manager.setHostMcpServers({ amble: external });
   const id = "00000000-0000-4000-8000-000000000211";
   await expect(
@@ -643,7 +640,7 @@ test("namespace collision: required Manager conflict preserves the existing conv
     workspaceId: undefined,
   });
   const before = JSON.stringify(await storage.get(existing.id));
-  const external = { type: "http" as const, url: "https://selected.invalid/mcp/agents" };
+  const external = { type: "http" as const, url: "https://selected.invalid/_internal/mcp/agents" };
   await expect(
     manager.createAgent(
       {
@@ -687,7 +684,7 @@ test("namespace collision: an opaque handle cannot establish external or built-i
       mcpServers: {
         amble: {
           type: "http",
-          url: "https://unknown.invalid/mcp/agents",
+          url: "https://unknown.invalid/_internal/mcp/agents",
           headers: { Authorization: "fixture-opaque-secret" },
         },
       },

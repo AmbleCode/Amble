@@ -21,9 +21,6 @@ const fixture = vi.hoisted(() => ({
   compact: false,
 }));
 
-// PORT: icons render through lucide-react below; the stubbed react-native-svg covers SvgXml and the
-// shapes. Importing the web elements from a factory deadlocks because they import this module again.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-i18next", async () => {
   const { SERVICE_CONNECTIONS_COPY } = await import("@/i18n/resources/service-connections");
   const copy = SERVICE_CONNECTIONS_COPY.en;
@@ -50,7 +47,6 @@ vi.mock("@/constants/layout", async (importOriginal) => {
 });
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
-vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));

@@ -4,7 +4,12 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { QrCode, Link2, ClipboardPaste, Terminal, Search, Monitor } from "lucide-react-native";
+import QrCode from "lucide-react-native/icons/qr-code";
+import Link2 from "lucide-react-native/icons/link-2";
+import ClipboardPaste from "lucide-react-native/icons/clipboard-paste";
+import Terminal from "lucide-react-native/icons/terminal";
+import Search from "lucide-react-native/icons/search";
+import Monitor from "lucide-react-native/icons/monitor";
 import {
   AdaptiveModalSheet,
   AdaptiveTextInput,

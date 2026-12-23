@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Text } from "react-native";
-import { Camera } from "lucide-react-native";
+import Camera from "lucide-react-native/icons/camera";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -9,7 +9,8 @@ import { getDesktopHost } from "@/desktop/host";
 import { useScreenshotAction } from "./use-screenshot-action";
 
 export function ScreenshotButton({ compact }: { compact: boolean }) {
-  const { serverId, workspaceId, target } = usePaneContext();
+  const { workspace, target } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const browserId = target.kind === "browser" ? target.browserId : "";
   const snapshot = useCallback(
     async () => (await getDesktopHost()?.browser?.captureElement?.(browserId)) ?? null,

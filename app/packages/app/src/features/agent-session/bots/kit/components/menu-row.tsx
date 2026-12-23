@@ -1,4 +1,4 @@
-import { ChevronsUpDown } from "lucide-react-native";
+import ChevronsUpDown from "lucide-react-native/icons/chevrons-up-down";
 import { Fragment, useCallback } from "react";
 import { StyleSheet } from "react-native-unistyles";
 import {

@@ -48,7 +48,7 @@ export interface RemoteTerminalAuthority {
   } | null;
   getWorkspace(id: string): Promise<{
     cwd: string;
-    projectId: string;
+    projectId: string | null;
     archivedAt?: string | null;
     untrustedSource?: UntrustedWorkspaceSource;
   } | null>;
@@ -65,6 +65,16 @@ function principalForTerminalRun(
 ): string | null {
   if (actor?.kind === "owner") return null;
   return owner?.kind === "device" ? owner.principalId : null;
+}
+
+/** A projectless workspace has no project that could be archived. */
+async function assertProjectActive(
+  authority: RemoteTerminalAuthority,
+  projectId: string | null,
+): Promise<void> {
+  if (!projectId) return;
+  const project = await authority.getProject(projectId);
+  if (!project || project.archivedAt) throw new Error("REMOTE_TERMINAL_DENIED");
 }
 
 /** Recheck current execution-host authority before every model-issued terminal operation. */
@@ -95,8 +105,7 @@ export function createRemoteTerminalHost(authority: RemoteTerminalAuthority): Re
       const workspace = await authority.getWorkspace(workspaceId);
       if (!workspace || workspace.archivedAt) throw new Error("REMOTE_TERMINAL_DENIED");
       assertWorkspaceAutomationAllowed(workspace.untrustedSource);
-      const project = await authority.getProject(workspace.projectId);
-      if (!project || project.archivedAt) throw new Error("REMOTE_TERMINAL_DENIED");
+      await assertProjectActive(authority, workspace.projectId);
       const root = await realpath(workspace.cwd);
       const target = await realpath(cwd);
       const within = relative(root, target);
@@ -111,7 +120,10 @@ export function createRemoteTerminalHost(authority: RemoteTerminalAuthority): Re
           (requiredPermission === "workspace.read" &&
             principal.permissions.includes("workspace.read"));
         if (!hasPermission) throw new Error("REMOTE_TERMINAL_DENIED");
-        if (principal.developer && !principal.developer.projectIds.includes(workspace.projectId))
+        if (
+          principal.developer &&
+          (!workspace.projectId || !principal.developer.projectIds.includes(workspace.projectId))
+        )
           throw new Error("REMOTE_TERMINAL_DENIED");
       }
     },

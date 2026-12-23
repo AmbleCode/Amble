@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
@@ -22,8 +23,8 @@ const DEFAULT_REWIND_MENU_LABELS: RewindMenuLabels = {
   both: "Rewind conversation and files",
 };
 
-export function isRewindableMessage(messageId: string | undefined, text: string): boolean {
-  return Boolean(messageId) && text.trim().length > 0;
+export function isRewindableMessage(messageId: string | undefined, hasContent: boolean): boolean {
+  return Boolean(messageId) && hasContent;
 }
 
 /**

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ASTNode } from './types';
 
 /** Recursively collects plain text content from an AST node's subtree. */
@@ -5,6 +6,18 @@ export function extractNodeText(node: ASTNode): string {
   if (node.type === 'SoftBreak' || node.type === 'LineBreak') return ' ';
   if (node.content !== undefined) return node.content;
   return node.children?.map(extractNodeText).join('') ?? '';
+}
+
+/**
+ * The nodes that end the document: the last top-level block, its last child, that child's last
+ * child, and so on. Only these carry a trailing margin that would show as space after the document.
+ */
+export function trailingNodes(lastBlock: ASTNode | undefined): Set<ASTNode> {
+  const nodes = new Set<ASTNode>();
+  for (let node = lastBlock; node; node = node.children?.at(-1)) {
+    nodes.add(node);
+  }
+  return nodes;
 }
 
 /** Extracts the filename from a URL path, without extension. */
@@ -62,4 +75,12 @@ function stampInlineImages(node: ASTNode): void {
     return;
   }
   node.children?.forEach(stampInlineImages);
+}
+
+/** Returns true when the parsed AST contains at least one LaTeX math node. */
+export function hasMathNode(node: ASTNode): boolean {
+  if (node.type === 'LatexMathInline' || node.type === 'LatexMathDisplay') {
+    return true;
+  }
+  return node.children?.some(hasMathNode) ?? false;
 }

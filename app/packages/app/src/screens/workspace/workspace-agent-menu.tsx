@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useMemo, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { Circle } from "lucide-react-native";
+import Circle from "lucide-react-native/icons/circle";
 import { withUnistyles } from "react-native-unistyles";
 import { MenuItem } from "@/components/ui/menu";
 import { useToast } from "@/contexts/toast-context";

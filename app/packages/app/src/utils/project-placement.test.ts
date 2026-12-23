@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { deriveProjectPlacementFromCwd, resolveProjectPlacement } from "./project-placement";
 
@@ -40,5 +41,14 @@ describe("project-placement", () => {
     });
 
     expect(resolved).toBe(existing);
+  });
+
+  it("keeps an agent whose workspace belongs to no project without a project", () => {
+    expect(
+      resolveProjectPlacement({
+        projectPlacement: null,
+        cwd: "/home/me/.paseo/workspaces/scratch",
+      }),
+    ).toBeNull();
   });
 });

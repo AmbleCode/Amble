@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -42,7 +43,7 @@ export default function(server) {
   );
   const options = {
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     cleanup: false,
     pluginsEnabled: true,
     plugins: {

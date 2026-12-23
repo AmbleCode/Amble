@@ -5,7 +5,7 @@ import {
   DEVICE_TOGGLE_RULES,
   type DeviceToggle,
 } from "@getpaseo/protocol/remote-access";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -16,10 +16,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
-import { permissionItems } from "@/devices/permission-names";
-import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
-import { AccessDetails } from "./access-details";
-import { connectedAccountsItems } from "./access-editor";
+import { canChangeDevicePermissions } from "@/devices/scope-summary";
 
 const COPY: Record<DeviceToggle, { label: string; hint: string }> = {
   "chats.read": {
@@ -41,6 +38,10 @@ const COPY: Record<DeviceToggle, { label: string; hint: string }> = {
   terminal: {
     label: "deviceList.toggle.terminal",
     hint: "deviceList.toggle.terminalHint",
+  },
+  "watch.calls": {
+    label: "deviceList.toggle.watchCalls",
+    hint: "deviceList.toggle.watchCallsHint",
   },
 };
 
@@ -149,98 +150,21 @@ export function DeviceTogglePicker({
   );
 }
 
-/** What a limited device's chosen toggles amount to as full permissions. */
-function effectivePermissionsFromToggles(toggles: readonly string[]): string[] {
-  const selected = new Set(toggles.filter(isToggle));
-  const permissions = new Set<string>();
-  if (selected.has("chats.read") || selected.has("files.read") || selected.has("terminal"))
-    permissions.add("workspace.read");
-  if (selected.has("chats.send") || selected.has("files.write") || selected.has("terminal"))
-    permissions.add("workspace.write");
-  return FULL_ACCESS_PERMISSIONS.filter((permission) => permissions.has(permission));
-}
-
-/**
- * Change an already limited device. Applies to it at once, including while it is connected.
- * The owner may also turn it into a Full Access Owner device with a chosen permission set, so
- * the host-management message's "Grant it in Settings > Devices" is an action this screen offers.
- */
+/** Change an already limited device. Applies to it at once, including while it is connected. */
 export function EditDeviceTogglesSheet({
   device,
   busy,
   onClose,
   onSave,
-  heldPermissions,
-  connectedAccounts,
-  onSavePermissions,
 }: {
   device: { id: string; label: string; toggles: readonly string[] };
   busy: boolean;
   onClose: () => void;
   onSave: (id: string, toggles: DeviceToggle[]) => void;
-  /** The device's effective permissions, when the computer reported them. */
-  heldPermissions?: readonly string[];
-  connectedAccounts?: boolean;
-  /** Convert to a full Owner device with exactly these permissions. */
-  onSavePermissions?: (id: string, permissions: string[], connectedAccounts?: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<"toggles" | "permissions">("toggles");
   const [selected, setSelected] = useState<DeviceToggle[]>(() => device.toggles.filter(isToggle));
-  const [permissionDraft, setPermissionDraft] = useState<{
-    permissions: string[];
-    accounts: boolean | undefined;
-  }>(() => {
-    const held = heldPermissions ?? effectivePermissionsFromToggles(device.toggles);
-    return {
-      permissions: FULL_ACCESS_PERMISSIONS.filter((permission) => held.includes(permission)),
-      accounts: connectedAccounts,
-    };
-  });
   const save = useCallback(() => onSave(device.id, selected), [onSave, device.id, selected]);
-  const savePermissions = useCallback(() => {
-    if (!onSavePermissions || !permissionDraft.permissions.length) return;
-    onSavePermissions(device.id, [...permissionDraft.permissions], permissionDraft.accounts);
-  }, [onSavePermissions, device.id, permissionDraft]);
-  const onTogglePermission = useCallback((raw: string) => {
-    setPermissionDraft((current) => {
-      if (raw === "connected.accounts") return { ...current, accounts: !current.accounts };
-      const permissions = FULL_ACCESS_PERMISSIONS.filter((item) =>
-        item === raw ? !current.permissions.includes(item) : current.permissions.includes(item),
-      );
-      const becomesLimited =
-        current.permissions.length === FULL_ACCESS_PERMISSIONS.length &&
-        permissions.length < FULL_ACCESS_PERMISSIONS.length;
-      return {
-        permissions,
-        accounts: becomesLimited && current.accounts === true ? false : current.accounts,
-      };
-    });
-  }, []);
-  const permissionAccess = useMemo(
-    () => [
-      ...permissionItems(permissionDraft.permissions, t).filter((item) => item.raw !== "app.share"),
-      ...connectedAccountsItems(permissionDraft.accounts, t),
-    ],
-    [permissionDraft, t],
-  );
-  const permissionsActions = useMemo(
-    () => (
-      <View style={styles.actions}>
-        <Button
-          size="sm"
-          disabled={busy || !permissionDraft.permissions.length}
-          onPress={savePermissions}
-        >
-          {t("deviceList.toggle.save")}
-        </Button>
-        <Button variant="ghost" size="sm" disabled={busy} onPress={onClose}>
-          {t("deviceList.sheet.cancel")}
-        </Button>
-      </View>
-    ),
-    [busy, onClose, permissionDraft.permissions.length, savePermissions, t],
-  );
   return (
     <AdaptiveModalSheet
       header={{ title: t("deviceList.toggle.editTitle", { name: device.label }) }}
@@ -248,32 +172,15 @@ export function EditDeviceTogglesSheet({
       onClose={onClose}
       testID="device-toggle-edit"
     >
-      {mode === "permissions" ? (
-        <View style={styles.stack}>
-          <Text style={styles.hint}>{t("deviceList.add.ownerDescription")}</Text>
-          <AccessDetails
-            access={permissionAccess}
-            editing={{ disabled: busy, onToggle: onTogglePermission }}
-            actions={permissionsActions}
-            facts={[]}
-          />
+      <View style={styles.stack}>
+        <DeviceTogglePicker selected={selected} disabled={busy} onChange={setSelected} />
+        <Text style={styles.hint}>{t("deviceList.toggle.editHint")}</Text>
+        <View style={styles.actions}>
+          <Button disabled={busy || !selected.length} onPress={save}>
+            {t("deviceList.toggle.save")}
+          </Button>
         </View>
-      ) : (
-        <View style={styles.stack}>
-          <DeviceTogglePicker selected={selected} disabled={busy} onChange={setSelected} />
-          <Text style={styles.hint}>{t("deviceList.toggle.editHint")}</Text>
-          <View style={styles.actions}>
-            <Button disabled={busy || !selected.length} onPress={save}>
-              {t("deviceList.toggle.save")}
-            </Button>
-            {onSavePermissions ? (
-              <Button variant="outline" disabled={busy} onPress={() => setMode("permissions")}>
-                {t("deviceList.changePermissions")}
-              </Button>
-            ) : null}
-          </View>
-        </View>
-      )}
+      </View>
     </AdaptiveModalSheet>
   );
 }

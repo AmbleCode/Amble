@@ -5,6 +5,7 @@ import { createAgentMessageDeliveryStub } from "./test-utils/session-stubs.js";
 import {
   createMessageReceiptsStub,
   createTestCreationService,
+  createTestProjectConfigResources,
 } from "./test-utils/session-stubs.js";
 import os from "node:os";
 import path from "node:path";
@@ -13,6 +14,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Session } from "./session.js";
 import type { SessionOptions } from "./session.js";
+import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
@@ -115,6 +117,7 @@ describe("snapshot mutation ownership boundary", () => {
         messageReceipts: createMessageReceiptsStub(),
         agentMessages: createAgentMessageDeliveryStub(),
         creationService: createTestCreationService(),
+        ...createTestProjectConfigResources(),
         clientId: "test-client",
         permissions: OWNER_PERMISSIONS,
         onMessage,
@@ -126,6 +129,7 @@ describe("snapshot mutation ownership boundary", () => {
           get: () => ({ mcp: { injectIntoAgents: false }, providers: {} }),
           onChange: () => () => {},
         }),
+        projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
         agentManager: createStub<SessionOptions["agentManager"]>({
           subscribe: () => () => {},
           listAgents: () => [],

@@ -14,6 +14,8 @@ import {
   type ManagedProcessSnapshot,
   type ManagedProcessTable,
 } from "./managed-processes.js";
+import { captureProcessIdentity } from "../../test-utils/capture-process-identity.js";
+import { waitForProcessExit } from "../../test-utils/process-probe.js";
 
 const SERVE = ["serve", "--hostname", "127.0.0.1", "--port", "0"];
 const OWNER = { provider: "opencode", kind: "helper-server" };
@@ -190,11 +192,12 @@ describe("with real processes", () => {
     launcher.kill("SIGKILL");
     await exited;
     expect(isAlive(serverPid)).toBe(true);
+    const orphan = await captureProcessIdentity(serverPid);
 
     const result = await registry.reapStale();
 
     expect(result).toMatchObject({ terminated: 1, errors: [] });
-    await vi.waitFor(() => expect(isAlive(serverPid)).toBe(false), { timeout: 5_000 });
+    await waitForProcessExit(orphan, { timeoutMs: 5_000 });
   }, 60_000);
 
   // A record from a build that never captured the server. Only Windows keeps the parent link.
@@ -220,11 +223,12 @@ describe("with real processes", () => {
       const exited = new Promise((resolve) => launcher.once("exit", resolve));
       launcher.kill("SIGKILL");
       await exited;
+      const orphan = await captureProcessIdentity(serverPid);
 
       const result = await registry.reapStale();
 
       expect(result).toMatchObject({ terminated: 1, errors: [] });
-      await vi.waitFor(() => expect(isAlive(serverPid)).toBe(false), { timeout: 5_000 });
+      await waitForProcessExit(orphan, { timeoutMs: 5_000 });
     },
     60_000,
   );
@@ -245,18 +249,27 @@ describe("with real processes", () => {
       });
       stopWithDaemon(launcher);
       setInterval(() => {
-        if (existsSync(${JSON.stringify(path.join(home, "server.pid"))})) process.exit(0);
+        if (existsSync(${JSON.stringify(path.join(home, "daemon.exit"))})) process.exit(0);
       }, 50);
     `,
     );
     const run = spawn(process.execPath, ["--import", import.meta.resolve("tsx"), daemon], {
       stdio: "inherit",
     });
-    await new Promise((resolve) => run.once("exit", resolve));
-
-    const serverPid = Number(await readFile(path.join(home, "server.pid"), "utf8"));
+    const daemonExited = new Promise((resolve) => run.once("exit", resolve));
+    const serverPid = await vi.waitFor(
+      async () => {
+        const pid = Number(await readFile(path.join(home, "server.pid"), "utf8"));
+        if (!pid) throw new Error("server not started");
+        return pid;
+      },
+      { timeout: 10_000 },
+    );
     fakeServers.push(serverPid);
-    await vi.waitFor(() => expect(isAlive(serverPid)).toBe(false), { timeout: 5_000 });
+    const server = await captureProcessIdentity(serverPid);
+    await writeFile(path.join(home, "daemon.exit"), "");
+    await daemonExited;
+    await waitForProcessExit(server, { timeoutMs: 5_000 });
   }, 60_000);
 });
 

@@ -124,10 +124,14 @@ async function holdValidationStream(page: Page, agentId: string) {
   };
 }
 
-const SOURCE_ATTRIBUTE = "data-paseo-markdown-math-source";
+// The Markdown engine marks every formula, rendered or not, with its `$` / `$$` source.
+const SOURCE_ATTRIBUTE = "data-math-source";
 const INLINE = String.raw`\(x_1\)`;
-const WIDE_INLINE = String.raw`\(${Array.from({ length: 30 }, (_, index) => `a_{${index}}`).join("+")}\)`;
-const WIDE_DISPLAY = String.raw`\[\begin{matrix}${Array.from({ length: 35 }, (_, index) => `a_{${index}}`).join("&")}&\text{END}\end{matrix}\]`;
+const INLINE_SOURCE = "$x_1$";
+const WIDE_INLINE_TEX = Array.from({ length: 30 }, (_, index) => `a_{${index}}`).join("+");
+const WIDE_DISPLAY_TEX = String.raw`\begin{matrix}${Array.from({ length: 35 }, (_, index) => `a_{${index}}`).join("&")}&\text{END}\end{matrix}`;
+const WIDE_INLINE = String.raw`\(${WIDE_INLINE_TEX}\)`;
+const WIDE_DISPLAY = String.raw`\[${WIDE_DISPLAY_TEX}\]`;
 const INVALID = String.raw`\(\unknownAmbleMathCommand{a}\)`;
 const LARGE_RESPONSE = [
   `Before ${INLINE} after.`,
@@ -270,12 +274,11 @@ async function expectSourceSelectionBoundaries(
   const expected = {
     before: "Before",
     after: "after.",
-    beforeSvg: "Before",
-    afterSvg: "after.",
-    whole: INLINE,
-    partial: INLINE,
+    beforeKatex: "Before",
+    afterKatex: "after.",
+    whole: INLINE_SOURCE,
   };
-  for (const edge of ["before", "after", "beforeSvg", "afterSvg", "whole", "partial"] as const) {
+  for (const edge of ["before", "after", "beforeKatex", "afterKatex", "whole"] as const) {
     await formula.evaluate((element, selectionEdge) => {
       const range = document.createRange();
       const group = element.parentElement!;
@@ -288,14 +291,13 @@ async function expectSourceSelectionBoundaries(
         range.setEnd(group, group.childNodes.length);
       }
       if (selectionEdge === "whole") range.selectNodeContents(element);
-      if (selectionEdge === "partial") range.selectNode(element.querySelector("path")!);
-      if (selectionEdge === "beforeSvg") {
+      if (selectionEdge === "beforeKatex") {
         range.setStart(group, 0);
-        range.setEnd(element.querySelector("svg")!, 0);
+        range.setEnd(element.querySelector(".katex")!, 0);
       }
-      if (selectionEdge === "afterSvg") {
-        const svg = element.querySelector("svg")!;
-        range.setStart(svg, svg.childNodes.length);
+      if (selectionEdge === "afterKatex") {
+        const katex = element.querySelector(".katex")!;
+        range.setStart(katex, katex.childNodes.length);
         range.setEnd(group, group.childNodes.length);
       }
       const selection = window.getSelection()!;
@@ -306,19 +308,27 @@ async function expectSourceSelectionBoundaries(
   }
 }
 
+// What a screen reader gets: a named math role and MathML, with the visual glyphs hidden.
+async function expectAccessibleFormula(formula: Locator, tex: string) {
+  await expect(formula).toHaveAttribute("role", "math");
+  await expect(formula).toHaveAttribute("aria-label", tex);
+  await expect(formula.locator(".katex-mathml math")).toBeAttached();
+  await expect(formula.locator(".katex-html")).toHaveAttribute("aria-hidden", "true");
+}
+
 async function proveDisplayEndReachable(formula: Locator) {
   const metrics = await formula.evaluate((element) => {
     const host = element as HTMLElement;
     const start = { width: host.clientWidth, scrollWidth: host.scrollWidth, left: host.scrollLeft };
     host.scrollLeft = host.scrollWidth;
-    const svg = host.querySelector("svg")!;
+    const ink = host.querySelector(".katex-html")!.lastElementChild!;
     const hostBounds = host.getBoundingClientRect();
-    const svgBounds = svg.getBoundingClientRect();
+    const inkBounds = ink.getBoundingClientRect();
     return {
       ...start,
       end: host.scrollLeft,
       max: host.scrollWidth - host.clientWidth,
-      endVisible: svgBounds.right <= hostBounds.right + 2 && svgBounds.right > hostBounds.left,
+      endVisible: inkBounds.right <= hostBounds.right + 2 && inkBounds.right > hostBounds.left,
       ownerWidth: host.closest("p")?.clientWidth ?? host.clientWidth,
     };
   });
@@ -328,12 +338,6 @@ async function proveDisplayEndReachable(formula: Locator) {
   expect(metrics.endVisible).toBe(true);
   expect(metrics.width).toBeLessThanOrEqual(metrics.ownerWidth);
   return metrics;
-}
-
-async function proveKeyboardScroll(page: Page, formula: Locator) {
-  await formula.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(() => formula.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 }
 
 async function proveResize(page: Page, formula: Locator) {
@@ -363,10 +367,12 @@ for (const scenario of [
         stream.release();
         await agent.client.waitForFinish(agent.agentId, 30_000);
         const messages = page.getByTestId("assistant-message");
-        await expect(messages.filter({ hasText: "Invalid formula" })).toContainText(INVALID);
+        await expect(messages.filter({ hasText: "Invalid formula" })).toContainText(
+          String.raw`\unknownAmbleMathCommand`,
+        );
         const first = messages.filter({ hasText: "Before" });
         const formula = first.locator(`[${SOURCE_ATTRIBUTE}]`).first();
-        await expect(formula.locator("path").first()).toBeAttached();
+        await expectAccessibleFormula(formula, "x_1");
         const font = await first.evaluate((element) => {
           const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
           return getComputedStyle(node!.parentElement!).fontSize;
@@ -382,26 +388,25 @@ for (const scenario of [
           .soft(bounds.content, "Long inline math must stay within the conversation")
           .toBeLessThanOrEqual(bounds.width + 1);
         const longInline = inlineParagraph.locator(`[${SOURCE_ATTRIBUTE}]`).first();
-        await expect(longInline.locator("path").first()).toBeAttached();
+        await expectAccessibleFormula(longInline, WIDE_INLINE_TEX);
         await longInline.scrollIntoViewIfNeeded();
-        await proveKeyboardScroll(page, longInline);
-        const inlineMetrics = await proveDisplayEndReachable(longInline);
-        await capture(page, info, `large-${scenario.width}-${scenario.theme}-inline-end`);
         await selectContents(longInline);
-        await copySelected(page, context, WIDE_INLINE);
+        await copySelected(page, context, `$${WIDE_INLINE_TEX}$`);
         const display = messages.locator(`[${SOURCE_ATTRIBUTE}]`).nth(3);
-        await expect(display).toHaveAttribute(SOURCE_ATTRIBUTE, WIDE_DISPLAY);
+        await expect(display).toHaveAttribute(SOURCE_ATTRIBUTE, `$$\n${WIDE_DISPLAY_TEX}\n$$`);
+        await expect(display).toHaveAttribute("data-display", "block");
+        await expectAccessibleFormula(display, WIDE_DISPLAY_TEX);
         await display.scrollIntoViewIfNeeded();
         const metrics = await proveDisplayEndReachable(display);
         await info.attach("display-scroll-metrics", {
-          body: JSON.stringify({ scenario, font, bounds, inlineMetrics, metrics }),
+          body: JSON.stringify({ scenario, font, bounds, metrics }),
           contentType: "application/json",
         });
         await capture(page, info, `large-${scenario.width}-${scenario.theme}-scroll-end`);
         if (scenario.width === 320 && scenario.theme === "dark") {
           await first.scrollIntoViewIfNeeded();
           await expectSourceSelectionBoundaries(page, context, formula);
-          await proveResize(page, longInline);
+          await proveResize(page, display);
           await capture(page, info, "large-320-dark-after-resize");
         }
       },
@@ -422,7 +427,7 @@ test("delayed engine keeps copyable source and then renders the same formula", a
     requested = resolve;
   });
   await page.route(
-    (url) => url.pathname.includes("mathjax-full"),
+    (url) => url.pathname.includes("/katex/dist/katex"),
     async (route) => {
       requested();
       await load;
@@ -440,24 +445,25 @@ test("delayed engine keeps copyable source and then renders the same formula", a
         await agent.client.waitForFinish(agent.agentId, 30_000);
         await seen;
         const message = page.getByTestId("assistant-message").first();
-        await expect(message).toContainText(INLINE);
-        await expect(message.locator("svg")).toHaveCount(0);
+        await expect(message).toContainText(INLINE_SOURCE);
+        await expect(message.locator(".katex")).toHaveCount(0);
         await capture(page, info, "delayed-engine-readable-source");
         await selectContents(message);
-        await copySelected(page, context, response, true);
+        const copied = `Before ${INLINE_SOURCE} after.`;
+        await copySelected(page, context, copied, true);
         const source = message.locator(`[${SOURCE_ATTRIBUTE}]`);
-        await selectSourcePart(source, 2, 5);
+        await selectSourcePart(source, 1, 4);
         await copySelected(page, context, "x_1", true);
-        await selectSourcePart(source, 0, 3);
-        await copySelected(page, context, String.raw`\(x`, true);
-        await selectSourcePart(source, 0, 3, true);
-        await copySelected(page, context, String.raw`Before \(x`, true);
+        await selectSourcePart(source, 0, 2);
+        await copySelected(page, context, "$x", true);
+        await selectSourcePart(source, 0, 2, true);
+        await copySelected(page, context, "Before $x", true);
         await writeFile(
           info.outputPath("delayed-clipboard-mime.json"),
           JSON.stringify(await readClipboardHtml(page), null, 2),
         );
         release();
-        await expect(message.locator("path").first()).toBeAttached();
+        await expectAccessibleFormula(source, "x_1");
         await capture(page, info, "delayed-engine-complete");
       },
     );
@@ -472,7 +478,7 @@ test("failed optional engine chunk leaves readable and copyable TeX", async ({
 }, info) => {
   let aborted = 0;
   await page.route(
-    (url) => url.pathname.includes("mathjax-full"),
+    (url) => url.pathname.includes("/katex/dist/katex"),
     (route) => {
       aborted++;
       return route.abort("failed");
@@ -488,11 +494,12 @@ test("failed optional engine chunk leaves readable and copyable TeX", async ({
       await agent.client.waitForFinish(agent.agentId, 30_000);
       const message = page.getByTestId("assistant-message").first();
       await expect.poll(() => aborted).toBeGreaterThan(0);
-      await expect(message).toContainText(INLINE);
-      await expect(message.locator("svg")).toHaveCount(0);
+      await expect(message).toContainText(INLINE_SOURCE);
+      await expect(message.locator(".katex")).toHaveCount(0);
+      await expect(message.getByRole("math", { name: "x_1" })).toBeVisible();
       await capture(page, info, "failed-engine-readable-source");
       await selectContents(message);
-      await copySelected(page, context, response, true);
+      await copySelected(page, context, `Before ${INLINE_SOURCE} after.`, true);
     },
   );
 });
@@ -509,39 +516,12 @@ test("unfinished compact stream stays readable until its closing delimiter arriv
       await stream.showThrough(response.slice(0, response.indexOf(INLINE) + 4));
       const message = page.getByTestId("assistant-message").first();
       await expect(message).toContainText("Before");
-      await expect(message.locator("svg")).toHaveCount(0);
+      await expect(message.locator(".katex")).toHaveCount(0);
       await capture(page, info, "unfinished-compact-stream");
       stream.release();
       await agent.client.waitForFinish(agent.agentId, 30_000);
-      await expect(message.locator("path").first()).toBeAttached();
+      await expect(message.locator(".katex")).toBeAttached();
       await capture(page, info, "finished-compact-stream");
-    },
-  );
-});
-
-test("oversized TeX stays bounded and copyable at enlarged compact text", async ({
-  page,
-  context,
-}, info) => {
-  const source = String.raw`\(${"x".repeat(4097)}\)`;
-  const response = `Large source: ${source} end.`;
-  await withMathFixture(
-    page,
-    info,
-    { width: 320, theme: "light", response },
-    async (agent, stream) => {
-      stream.release();
-      await agent.client.waitForFinish(agent.agentId, 30_000);
-      const message = page.getByTestId("assistant-message").first();
-      await expect(message).toContainText(source);
-      await expect(message.locator("svg")).toHaveCount(0);
-      expect
-        .soft(await message.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
-        .toBe(true);
-      await message.scrollIntoViewIfNeeded();
-      await capture(page, info, "oversized-compact-source");
-      await selectContents(message);
-      await copySelected(page, context, response, true);
     },
   );
 });

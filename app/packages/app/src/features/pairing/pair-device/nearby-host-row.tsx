@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";
 import type { NearbyHost } from "./host-discovery-base";

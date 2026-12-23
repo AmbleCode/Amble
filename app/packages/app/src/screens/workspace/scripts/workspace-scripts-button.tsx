@@ -2,20 +2,18 @@
 import { createElement, useCallback, useMemo, useState, type ReactElement } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { Pressable, Text, View } from "react-native";
-import {
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  ExternalLink,
-  Eye,
-  Monitor,
-  Play,
-  RotateCw,
-  Square,
-  SquareTerminal,
-  WandSparkles,
-  Wrench,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Copy from "lucide-react-native/icons/copy";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import Eye from "lucide-react-native/icons/eye";
+import Play from "lucide-react-native/icons/play";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import Square from "lucide-react-native/icons/square";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import Monitor from "lucide-react-native/icons/monitor";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import Wrench from "lucide-react-native/icons/wrench";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
@@ -592,8 +590,12 @@ function ScriptRow({
   const handleOpenService = useCallback(() => {
     if (!localLink) return;
     closeMenu();
-    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(localLink.url, script.scriptName);
-    else void openServiceUrl(localLink.url, { serverId: actions.serverId });
+    void openServiceUrl(localLink.url, {
+      openInApp: onOpenUrlInBrowserTab
+        ? (url) => onOpenUrlInBrowserTab(url, script.scriptName)
+        : undefined,
+      serverId: actions.serverId,
+    });
   }, [actions.serverId, localLink, closeMenu, onOpenUrlInBrowserTab, script.scriptName]);
 
   const handleFix = useCallback(() => {
@@ -836,6 +838,15 @@ export function WorkspaceScriptsButton({
   const { selected, select } = useWorkspaceCommandSelection({ serverId, workspaceId, scripts });
   const liveTerminalIdSet = useMemo(() => new Set(liveTerminalIds), [liveTerminalIds]);
 
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (open && actions.supportsTunnels) {
+        actions.loadTunnelProviders();
+      }
+    },
+    [actions],
+  );
+
   // A running service with no tunnel yet leads to the provider picker; the row itself is the
   // anchor, so the page content is what the menu switches to.
   const tunnelPages = useMemo<MenuPageDefinition[]>(() => {
@@ -867,7 +878,7 @@ export function WorkspaceScriptsButton({
   return (
     <View style={styles.row}>
       <View style={styles.splitButton}>
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={handleOpenChange}>
           <ScriptsMenuTrigger
             split={split}
             scripts={scripts}
@@ -951,11 +962,13 @@ const styles = StyleSheet.create((theme) => ({
     overflow: "hidden",
   },
   splitButtonPrimary: {
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[2],
-    },
     justifyContent: "center",
+  },
+  splitButtonPrimaryCompact: {
+    paddingHorizontal: theme.spacing[3],
+  },
+  splitButtonPrimaryWide: {
+    paddingHorizontal: theme.spacing[2],
   },
   splitButtonPrimaryHovered: {
     backgroundColor: theme.colors.surface2,
@@ -970,11 +983,13 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: {
-      xs: theme.spacing[1.5],
-      md: theme.spacing[1],
-    },
     minHeight: theme.fontSize.base * 1.5,
+  },
+  splitButtonContentCompact: {
+    gap: theme.spacing[1.5],
+  },
+  splitButtonContentWide: {
+    gap: theme.spacing[1],
   },
   scriptHeader: {
     flexDirection: "row",

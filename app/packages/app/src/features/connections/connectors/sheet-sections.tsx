@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import type { ConnectorAccountSummary, ConnectorDefinition } from "@getpaseo/protocol/connectors";
 import { Button } from "@/components/ui/button";
 import {

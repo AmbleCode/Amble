@@ -5,6 +5,7 @@ import { isIPv4 } from "node:net";
 import type { RequestHandler } from "express";
 import type { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { matchesLocalCredential } from "./local-credential.js";
+import { isOwnerSocket } from "./owner-ipc.js";
 
 export type RequestPeerLocality = "loopback" | "local_ipc" | "external";
 
@@ -137,7 +138,11 @@ export function classifyRequestPeer(input: {
   }
 
   let basePeer: "loopback" | "local_ipc";
-  if (typeof socket.remoteAddress === "string") {
+  if (isOwnerSocket(socket as Parameters<typeof isOwnerSocket>[0])) {
+    // The dedicated owner listener hands its connections to the TCP HTTP server, so the
+    // server's address says nothing about how this connection arrived.
+    basePeer = "local_ipc";
+  } else if (typeof socket.remoteAddress === "string") {
     if (!isLoopbackIp(socket.remoteAddress)) {
       return "external";
     }
@@ -162,6 +167,11 @@ export function isLocalSocketRequest(request: unknown): boolean {
 export const DAEMON_PASSWORD_BCRYPT_COST = 12;
 export const DAEMON_PASSWORD_MAX_UTF8_BYTES = 72;
 
+export interface DaemonPasswordVerification {
+  ok: boolean;
+  throttled: boolean;
+}
+
 export interface DaemonAuthConfig {
   password?: string;
   /**
@@ -171,7 +181,7 @@ export interface DaemonAuthConfig {
   managedByEnv?: boolean;
   passwordStore?: DaemonPasswordStore;
   getPasswordHash?: () => string | undefined;
-  verifyPassword?: (token: string) => Promise<{ ok: boolean; throttled: boolean }>;
+  verifyPassword?: (token: string) => Promise<DaemonPasswordVerification>;
   localCredential?: () => string | null;
 }
 
@@ -212,7 +222,7 @@ export function resolveDaemonPasswordHash(auth: DaemonAuthConfig | undefined): s
 export async function verifyDaemonPasswordToken(
   auth: DaemonAuthConfig | undefined,
   token: string | null,
-): Promise<{ ok: boolean; throttled: boolean }> {
+): Promise<DaemonPasswordVerification> {
   const password = resolveDaemonPasswordHash(auth);
   if (!password) {
     return { ok: true, throttled: false };
@@ -270,7 +280,7 @@ export function createRequireBearerMiddleware(
 ): RequestHandler {
   return (req, res, next) => {
     const password = resolveDaemonPasswordHash(auth);
-    if (!password || shouldBypassBearerAuth(req.method, req.path)) {
+    if (!password || isOwnerSocket(req.socket) || shouldBypassBearerAuth(req.method, req.path)) {
       next();
       return;
     }
@@ -312,7 +322,7 @@ export function createRequireBearerMiddleware(
   };
 }
 
-const SELF_AUTHENTICATING_ROUTES = new Set(["/api/files/download", "/mcp/agents"]);
+const SELF_AUTHENTICATING_ROUTES = new Set(["/api/files/download", "/_internal/mcp/agents"]);
 
 function isBearerFreeRoute(path: string): boolean {
   return path === "/api/health" || SELF_AUTHENTICATING_ROUTES.has(path);
@@ -326,7 +336,7 @@ export function shouldBypassBearerAuth(method: string, path: string): boolean {
 }
 
 /**
- * Authorizes a request to the Agent MCP endpoint (/mcp/agents), which is exempt
+ * Authorizes a request to the Agent MCP endpoint (/_internal/mcp/agents), which is exempt
  * from the global daemon-password middleware. A caller-scoped agent URL requires the
  * agent-bound injected capability, with no password or owner fallback. An unscoped URL
  * reaches every tool, so it needs an owner credential even when no daemon password is
@@ -368,4 +378,69 @@ export async function isAgentMcpRequestAuthorized(input: {
   if (!input.password) return false;
   if (input.verifyPassword && token !== null) return (await input.verifyPassword(token)).ok;
   return isBearerTokenValidAsync({ password: input.password, token });
+}
+
+export type AgentMcpCaller =
+  | { kind: "agent"; agentId: string }
+  | { kind: "owner"; callerAgentId: string | undefined }
+  | { kind: "forbidden"; reason: string }
+  | { kind: "throttled" }
+  | { kind: "unauthorized" };
+
+export interface ResolveAgentMcpCallerInput {
+  authorizationHeader: string | undefined;
+  queryCallerAgentId: string | undefined;
+  resolveAgentToken: (token: string) => string | null;
+  localIpc?: boolean;
+  passwordHash: string | undefined;
+  verifyPassword?: (token: string) => Promise<DaemonPasswordVerification>;
+}
+
+/**
+ * Resolves the authenticated caller for `/_internal/mcp/agents`, which is exempt from the
+ * global daemon-password middleware and enforces its own auth boundary. Fails
+ * closed even when no daemon password is configured so callers cannot drop
+ * credentials to become an unrestricted owner.
+ *
+ * Resolution order:
+ * 1. Per-agent capability token -> agent caller strictly bound to its agentId
+ *    (rejects mismatched `?callerAgentId=` with `forbidden`).
+ * 2. Local IPC without an agent token -> owner caller.
+ * 3. Configured daemon password -> owner caller (or `throttled` under rate limit).
+ * 4. Anything else -> `unauthorized`.
+ */
+export async function resolveAgentMcpCaller(
+  input: ResolveAgentMcpCallerInput,
+): Promise<AgentMcpCaller> {
+  const token = extractHttpBearerToken(input.authorizationHeader);
+  if (token === null) {
+    if (input.localIpc && !input.authorizationHeader)
+      return { kind: "owner", callerAgentId: input.queryCallerAgentId || undefined };
+    return { kind: "unauthorized" };
+  }
+
+  const boundAgentId = input.resolveAgentToken(token);
+  if (boundAgentId !== null) {
+    if (input.queryCallerAgentId !== undefined && input.queryCallerAgentId !== boundAgentId) {
+      return {
+        kind: "forbidden",
+        reason: "callerAgentId does not match token",
+      };
+    }
+    return { kind: "agent", agentId: boundAgentId };
+  }
+
+  if (input.passwordHash) {
+    const verification = input.verifyPassword
+      ? await input.verifyPassword(token)
+      : { ok: await compare(token, input.passwordHash), throttled: false };
+    if (verification.ok) {
+      return { kind: "owner", callerAgentId: input.queryCallerAgentId || undefined };
+    }
+    if (verification.throttled) {
+      return { kind: "throttled" };
+    }
+  }
+
+  return { kind: "unauthorized" };
 }

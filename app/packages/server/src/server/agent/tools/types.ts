@@ -24,6 +24,8 @@ export interface PaseoToolExecutionContext {
   /** Host-only exact result proof. Catalog composition supplies this callback;
    * it is never parsed from tool arguments or included in serialized output. */
   retainOutputGuard?: (result: PaseoToolResult, assertCurrent: () => void) => void;
+  /** Tells the caller the tool is still working. Absent when the caller did not ask for progress. */
+  notifyProgress?: () => void;
 }
 
 export interface PaseoToolResult {

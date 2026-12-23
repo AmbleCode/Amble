@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePanelStore } from "@/stores/panel-store";
 import { useSidebarHaptics } from "./sidebar-haptics";
 
+const layout = vi.hoisted(() => ({ compact: false }));
+vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => layout.compact }));
 vi.mock("expo-haptics", () => ({
   impactAsync: vi.fn(() => Promise.resolve()),
   ImpactFeedbackStyle: { Light: "light" },
@@ -16,13 +18,15 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 const panels = () => usePanelStore.getState();
-const phone = () => panels().applyPanelLayout({ isCompact: true, leftSidebar: "overlay" });
+const phone = () => {
+  layout.compact = true;
+};
 const ticks = () => vi.mocked(Haptics.impactAsync).mock.calls.length;
 
 describe("useSidebarHaptics", () => {
   beforeEach(() => {
     Platform.OS = "ios";
-    panels().applyPanelLayout({ isCompact: false, leftSidebar: "hidden" });
+    layout.compact = false;
     panels().showMobileAgent();
     vi.clearAllMocks();
   });
@@ -31,8 +35,8 @@ describe("useSidebarHaptics", () => {
   afterEach(cleanup);
 
   it("ticks once per open and once per close", () => {
-    renderHook(() => useSidebarHaptics(true));
     phone();
+    renderHook(() => useSidebarHaptics(true));
     expect(ticks()).toBe(0);
     panels().showMobileAgentList();
     panels().showMobileAgentList();
@@ -54,14 +58,20 @@ describe("useSidebarHaptics", () => {
   it("stays silent when a layout change drops the sidebar", () => {
     phone();
     panels().showMobileAgentList();
-    renderHook(() => useSidebarHaptics(true));
-    panels().applyPanelLayout({ isCompact: false, leftSidebar: "dock" });
+    const { rerender } = renderHook(() => useSidebarHaptics(true));
+    layout.compact = false;
+    rerender();
+    panels().reconcileOverlayTarget({
+      allowLeading: false,
+      allowTrailing: false,
+      invalidateLeadingGesture: true,
+    });
     expect(panels().mobilePanel.target).toBe("agent");
     expect(ticks()).toBe(0);
   });
 
   it("stays silent on a wide overlay sidebar", () => {
-    panels().applyPanelLayout({ isCompact: false, leftSidebar: "overlay" });
+    layout.compact = false;
     renderHook(() => useSidebarHaptics(true));
     panels().showMobileAgentList();
     panels().showMobileAgent();

@@ -3,17 +3,18 @@
 // See legal/third-party-notices.txt. Amble draws it with its own theme and controls.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from "react-native";
-import { ArrowUp } from "lucide-react-native";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { AppearanceText as Text } from "@/appearance/text";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { isWeb } from "@/constants/platform";
 import { getQuickAskBridge } from "./bridge";
 
-const QuickAskInput = withUnistyles(EditingTextInput, (theme: Theme) => ({
+const QuickAskInput = withUnistyles(FormTextInput, (theme: Theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
 }));
 
@@ -73,6 +74,7 @@ export function QuickAskWindow() {
       <View style={styles.panel}>
         <View style={[styles.inputRow, focused && styles.focused]}>
           <QuickAskInput
+            appearance="flush"
             ref={input}
             autoFocus
             editable={!pending}

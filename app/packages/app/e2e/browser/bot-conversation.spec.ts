@@ -154,8 +154,8 @@ for (const [width, theme] of [
     await page.setViewportSize({ width: 1440, height: 900 });
     // This fixture owns only its isolated worker. Keep the installed host and
     // the separate development/validation hosts out of discovery and retries.
-    await page.route(/:(6767|6768|6770)\b/, (route) => route.abort());
-    await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
+    await page.route(/:(6767|6768|6770|6777)\b/, (route) => route.abort());
+    await page.routeWebSocket(/:(6767|6768|6770|6777)\b/, (socket) => socket.close());
     await page.addInitScript(
       ({ host, appearance }) => {
         if (localStorage.getItem("lyre.bot-continuity.e2e")) return;

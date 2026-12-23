@@ -3,6 +3,7 @@ import type {
   AgentSessionConfig,
   AgentLaunchContext,
   AgentPersistenceHandle,
+  AgentResumeSessionOptions,
 } from "../../agent-sdk-types.js";
 import { GenericACPAgentClient } from "../generic-acp-agent.js";
 import {
@@ -38,7 +39,7 @@ export class GeminiACPAgentClient extends GenericACPAgentClient {
       env: { ...launch.env, ...(native ? geminiAccountEnv(home) : { GEMINI_CLI_HOME: home }) },
     };
   }
-  private bindHome(session: AgentSession, home: string): AgentSession {
+  private bindHome<T extends AgentSession>(session: T, home: string): T {
     const describe = session.describePersistence.bind(session);
     session.describePersistence = () => {
       const handle = describe();
@@ -63,12 +64,13 @@ export class GeminiACPAgentClient extends GenericACPAgentClient {
     handle: AgentPersistenceHandle,
     overrides?: Partial<AgentSessionConfig>,
     launch?: AgentLaunchContext,
-  ): Promise<AgentSession> {
+    options?: AgentResumeSessionOptions,
+  ): ReturnType<GenericACPAgentClient["resumeSession"]> {
     const home = this.selectedHome(launch);
     const pinned = this.pinnedLaunch(home, launch);
     const origin = handle.metadata?.geminiHomeKey;
     if (origin === undefined || origin === geminiHomeKey(home))
-      return this.bindHome(await super.resumeSession(handle, overrides, pinned), home);
+      return this.bindHome(await super.resumeSession(handle, overrides, pinned, options), home);
     let blank: AgentSession | undefined;
     try {
       const cwd = overrides?.cwd ?? handle.metadata?.cwd;
@@ -89,7 +91,7 @@ export class GeminiACPAgentClient extends GenericACPAgentClient {
         targetId: target.sessionId,
         cwd,
       });
-      return this.bindHome(await super.resumeSession(target, overrides, pinned), home);
+      return this.bindHome(await super.resumeSession(target, overrides, pinned, options), home);
     } catch {
       await blank?.close().catch(() => {});
       throw geminiAccountError();

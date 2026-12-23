@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
-import { RefreshCw, ChevronDown, MoreHorizontal } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

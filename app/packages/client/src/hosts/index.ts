@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import { MAX_HOST_CHANNEL_FRAME_BYTES } from "@getpaseo/protocol/binary-frames/host-route";
 import { safeRandomId } from "../daemon-client-transport-utils.js";
 import { DaemonClient } from "../daemon-client.js";
@@ -205,9 +206,13 @@ export function createHostActions(
         origin.closeHostRoute(routeId);
         assertActive();
       }
+      const frameCodecs = origin.getFrameCodecs();
       const client = new DaemonClient({
         url: "ws://routed-host/ws",
         clientId: scopeId,
+        // The routed API's archive returns warnings and takes `force`, like the origin SDK.
+        capabilities: { [CLIENT_CAPS.workspaceArchiveWarnings]: true },
+        ...(frameCodecs.length > 0 ? { frameCodecs } : {}),
         transportFactory: createHostChannelTransport(origin, serverId, scopeId, routeId),
         // Initial acquisition has a deadline; established scopes restore demand on loss.
         reconnect: { enabled: false },

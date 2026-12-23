@@ -1141,28 +1141,101 @@ describe("COMPAT(lyreWireNames) saved provider config", () => {
 });
 
 test.each([
-  ["goose", "goose"],
-  ["goose", "/opt/bin/goose"],
-  ["hermes", "hermes"],
-  ["hermes", "/opt/bin/hermes"],
-])("migrates the legacy %s entry and preserves command overrides (%s acp)", (provider, binary) => {
-  const command = [binary, "acp"];
-  const overrides = {
-    enabled: false,
-    label: `My ${provider}`,
-    env: { PROVIDER_ENV: "value" },
-    models: [{ id: "primary", label: "Primary" }],
-    additionalModels: [{ id: "secondary", label: "Secondary" }],
-  };
-  const parsed = PersistedConfigSchema.parse({
-    agents: {
-      providers: {
-        [provider]: { ...overrides, extends: "acp", description: "Old description", command },
+  ["goose", ["goose", "acp"], true],
+  ["goose", ["/opt/bin/goose", "acp"], false],
+  ["hermes", ["hermes", "acp"], true],
+  ["hermes", ["/opt/bin/hermes", "acp"], false],
+  ["mistral-vibe", ["vibe-acp"], true],
+  ["mistral-vibe", ["/opt/bin/vibe-acp"], false],
+] as const)(
+  "migrates the legacy %s entry and preserves command overrides (%j)",
+  (provider, command, isDefaultCommand) => {
+    const overrides = {
+      enabled: false,
+      label: `My ${provider}`,
+      env: { PROVIDER_ENV: "value" },
+      models: [{ id: "primary", label: "Primary" }],
+      additionalModels: [{ id: "secondary", label: "Secondary" }],
+    };
+    const parsed = PersistedConfigSchema.parse({
+      agents: {
+        providers: {
+          [provider]: { ...overrides, extends: "acp", description: "Old description", command },
+        },
       },
-    },
+    });
+    expect(parsed.agents?.providers?.[provider]).toEqual({
+      ...overrides,
+      ...(isDefaultCommand ? {} : { command }),
+    });
+  },
+);
+
+test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory without rewriting config.json on disk", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "paseo-config-vibe-migration-"));
+  try {
+    const originalRaw =
+      JSON.stringify(
+        {
+          agents: {
+            providers: {
+              "mistral-vibe": {
+                extends: "acp",
+                label: "Mistral Vibe",
+                description: "Mistral's open-source coding assistant",
+                command: ["vibe-acp"],
+                env: { VIBE_HOME: "/custom/vibe" },
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ) + "\n";
+    writeFileSync(path.join(home, "config.json"), originalRaw, { mode: 0o600 });
+
+    const loaded = loadPersistedConfig(home);
+    expect(loaded.agents?.providers?.["mistral-vibe"]).toEqual({
+      label: "Mistral Vibe",
+      env: { VIBE_HOME: "/custom/vibe" },
+    });
+    // Disk file remains untouched so rolling back to an older daemon preserves extends: "acp".
+    expect(readFileSync(path.join(home, "config.json"), "utf8")).toBe(originalRaw);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+describe("a new Amble Cloud computer", () => {
+  const names = ["LYRE_CLOUD_COMPUTER_ID", "LYRE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
+  function newHomeProviders(values: Partial<Record<(typeof names)[number], string>>) {
+    const saved = names.map((name) => process.env[name]);
+    const home = createTempHome();
+    try {
+      for (const name of names) delete process.env[name];
+      Object.assign(process.env, values);
+      return loadPersistedConfig(home).agents?.providers;
+    } finally {
+      names.forEach((name, index) => {
+        if (saved[index] === undefined) delete process.env[name];
+        else process.env[name] = saved[index];
+      });
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+
+  test("starts with the agents its image ships with switched on", () => {
+    const providers = newHomeProviders({
+      LYRE_CLOUD_COMPUTER_ID: "computer",
+      LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
+    });
+    expect(providers?.claude?.enabled).toBe(true);
+    expect(providers?.codex?.enabled).toBe(true);
+    expect(providers?.opencode?.enabled).toBe(false);
   });
-  expect(parsed.agents?.providers?.[provider]).toEqual({
-    ...overrides,
-    ...(binary === provider ? {} : { command }),
+
+  test("changes nothing on any other host", () => {
+    const providers = newHomeProviders({ LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
+    expect(providers?.claude?.enabled).toBe(false);
   });
 });

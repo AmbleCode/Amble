@@ -56,7 +56,7 @@ export class CopilotAccountRuntime {
       : context;
   }
 
-  private bindPersistence(session: AgentSession, homeKey: string): AgentSession {
+  private bindPersistence<S extends AgentSession>(session: S, homeKey: string): S {
     const describe = session.describePersistence.bind(session);
     session.describePersistence = () => {
       const handle = describe();
@@ -98,7 +98,7 @@ export class CopilotAccountRuntime {
     }
   }
 
-  async resumeSession(
+  async resumeSession<S extends AgentSession>(
     handle: AgentPersistenceHandle,
     overrides: Partial<AgentSessionConfig> | undefined,
     context: AgentLaunchContext | undefined,
@@ -106,8 +106,8 @@ export class CopilotAccountRuntime {
       handle: AgentPersistenceHandle,
       overrides?: Partial<AgentSessionConfig>,
       launchContext?: AgentLaunchContext,
-    ) => Promise<AgentSession>,
-  ): Promise<AgentSession> {
+    ) => Promise<S>,
+  ): Promise<S> {
     const launch = this.launchContext(context);
     const home = copilotHome({ ...process.env, ...this.runtimeSettings?.env, ...launch?.env });
     const originKey = handle.metadata?.copilotHomeKey;

@@ -23,6 +23,7 @@ function compose(
     serverId: "server-test",
     daemonPublicKeyB64: "key",
     logger: logger as never,
+    projectConfigStore: { readForProjection: async () => ({ ok: true, config: null }) } as never,
     pairings: { read: () => ({ devices: [], owners: [] }) } as never,
     remoteOwner: { access: {} } as never,
     ownerLanSettings: { selection: () => ({}) } as never,

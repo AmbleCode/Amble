@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { pathToFileURL } from "node:url";
+import { getDesktopLaunchArgs } from "../../desktop-launch-args.js";
 import { resolvePassthroughCliEntrypoint } from "./entrypoints.js";
 
 const DESKTOP_CLI_ENV = "PASEO_DESKTOP_CLI";
 const LYRE_DESKTOP_CLI_ENV = "LYRE_DESKTOP_CLI";
-const IGNORED_ARG_PREFIXES = ["-psn_", "--class=", "--no-sandbox", "--remote-debugging-port="];
 
 export type PassthroughCliRunner = (argv: string[]) => Promise<number>;
 
@@ -13,16 +13,7 @@ export function parsePassthroughCliArgs(input: {
   isDefaultApp: boolean;
   forceCli: boolean;
 }): string[] | null {
-  const startIndex = input.isDefaultApp ? 2 : 1;
-  const effective: string[] = [];
-
-  for (const arg of input.argv.slice(startIndex)) {
-    // NSIS marks post-update GUI launches with this exact flag.
-    if (arg === "--updated" || IGNORED_ARG_PREFIXES.some((prefix) => arg.startsWith(prefix))) {
-      continue;
-    }
-    effective.push(arg);
-  }
+  const effective = getDesktopLaunchArgs(input);
 
   if (input.forceCli) {
     return effective;

@@ -1,4 +1,5 @@
-import { ChevronRight, RefreshCw } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -159,10 +160,6 @@ function useAccessManagement({
     (entry: PairedEntry) => openReview("revoke", [entry]),
     [openReview],
   );
-  const changeOne = useCallback(
-    (entry: PairedEntry) => openReview("change", [entry]),
-    [openReview],
-  );
   const [selecting, setSelecting] = useState(false);
   const toggleSelecting = useCallback(() => {
     setSelected([]);
@@ -277,7 +274,6 @@ function useAccessManagement({
     revokeSelected,
     changeSelected,
     revokeOne,
-    changeOne,
     selecting: selecting && selectable.length > 0,
     toggleSelecting,
     editOne,
@@ -478,14 +474,7 @@ export function AccessManagement(props: AccessManagementProps) {
   const model = useAccessManagement(props);
   const { t } = useTranslation();
   const { busy, createTeamLink } = props;
-  const { editing, closeEditing, saveToggles, savePermissions } = model;
-  const saveEditingPermissions = useCallback(
-    async (id: string, permissions: string[], connectedAccounts?: boolean) => {
-      const saved = await savePermissions(id, permissions, connectedAccounts);
-      if (saved) closeEditing();
-    },
-    [closeEditing, savePermissions],
-  );
+  const { editing, closeEditing, saveToggles } = model;
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
   const {
     openTeamId,
@@ -547,9 +536,6 @@ export function AccessManagement(props: AccessManagementProps) {
           busy={busy}
           onClose={closeEditing}
           onSave={saveToggles}
-          heldPermissions={editing.permissions}
-          connectedAccounts={editing.connectedAccounts}
-          onSavePermissions={props.setPermissions ? saveEditingPermissions : undefined}
         />
       ) : null}
       <TeamDrawer
@@ -600,7 +586,6 @@ function useDeviceRows(
       busy={props.busy}
       toggle={model.toggle}
       revoke={model.revokeOne}
-      change={props.invite ? model.changeOne : undefined}
       edit={props.setToggles && isLimited(row.entry) ? model.editOne : undefined}
       savePermissions={props.setPermissions ? model.savePermissions : undefined}
     />

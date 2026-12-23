@@ -11,6 +11,7 @@ import {
   resolveBaseRefInput,
   resolveRepositoryDefaultBaseRef,
 } from "./worktree-base-ref.js";
+import type { RunGitCommand } from "./run-git-command.js";
 
 function allowConnectionReset(error: NodeJS.ErrnoException): void {
   if (error.code !== "ECONNRESET") throw error;
@@ -51,6 +52,24 @@ describe("worktree base refs", () => {
     ]) {
       await expect(resolveBaseRefInput(repo, input)).rejects.toThrow("Base branch not found");
     }
+  });
+
+  it("fails only after every git read it started has finished", async () => {
+    let finishRemote = () => {};
+    const events: string[] = [];
+    const failingRefs: RunGitCommand = async (args) => {
+      if (args[0] !== "remote") throw new Error("refs failed");
+      await new Promise<void>((resolve) => (finishRemote = resolve));
+      events.push("remote finished");
+      return { stdout: "", stderr: "", exitCode: 0, signal: null, truncated: false };
+    };
+    const failed = resolveRepositoryDefaultBaseRef(repo, failingRefs).catch((error: Error) => {
+      events.push(error.message);
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    finishRemote();
+    await failed;
+    expect(events).toEqual(["remote finished", "refs failed"]);
   });
 
   it("accepts tags and commit IDs after branch resolution", async () => {
@@ -253,6 +272,21 @@ describe("worktree base refs", () => {
       "refs/remotes/paseo-pr-42/fork-only",
     );
     expect(await resolveRepositoryDefaultBaseRef(repo)).toBe("refs/heads/main");
+  });
+
+  it("resolves fully qualified refs/tags/* inputs without listing all refs", async () => {
+    git(repo, "tag", "v1.0.0");
+    const { runGitCommand } = await import("./run-git-command.js");
+    const tagOnlyRunGit: typeof runGitCommand = async (args, opts) => {
+      if (args[0] === "for-each-ref") {
+        const res = await runGitCommand(args, opts);
+        return { ...res, truncated: true };
+      }
+      return runGitCommand(args, opts);
+    };
+    expect(await resolveBaseRefInput(repo, "refs/tags/v1.0.0", tagOnlyRunGit)).toBe(
+      "refs/tags/v1.0.0",
+    );
   });
   it("falls back to the cached ref when a remote accepts a connection but never answers", async () => {
     const remote = join(dir, "remote.git");

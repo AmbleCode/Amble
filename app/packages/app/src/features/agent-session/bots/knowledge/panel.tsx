@@ -29,7 +29,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
-import { RefreshCw } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import {
   ProjectMemoryPanel,
   type ProjectMemoryModel,

@@ -19,6 +19,8 @@ import {
   type EnvironmentAccess,
   type EnvironmentRunner,
 } from "./index.js";
+import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
+import { waitForProcessExit } from "../../../test-utils/process-probe.js";
 
 const scope = { projectId: "project-a", workspaceId: "workspace-a" };
 const isTemporaryRuntimeFile = (file: string) => file.endsWith(".tmp");
@@ -430,8 +432,9 @@ describe("reviewed workspace environment lifecycle", () => {
       },
       { timeout: 14000 },
     );
+    const recipeProcesses = await Promise.all(pids.map(captureProcessIdentity));
     expect((await f.service.cancel(f.access, scope, "cancel-me")).state).toBe("unknown");
-    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
+    for (const target of recipeProcesses) await waitForProcessExit(target, { timeoutMs: 5_000 });
     expect((await f.store.read(scope))?.runtime.operationId).toBe("cancel-me");
   });
 

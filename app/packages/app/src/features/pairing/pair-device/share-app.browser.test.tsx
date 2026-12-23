@@ -15,9 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// The global native-icon stub is empty; render the matching web glyphs for appearance checks.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
-
 const fixture = vi.hoisted(() => ({
   mode: "light",
   compact: false,
@@ -510,7 +507,7 @@ test.each([1440, 360])(
           await expect.element(action).toBeVisible();
           await expect.element(action).toHaveTextContent("Share app…");
           await expect.element(action).toHaveTextContent("Create an invitation for someone.");
-          expect(action.element().querySelector("svg")).not.toBeNull();
+          expect(action.element().querySelector('[data-icon="UserPlus"]')).not.toBeNull();
           expect(fixture.approve).not.toHaveBeenCalled();
           await expect
             .poll(() => {
@@ -626,7 +623,7 @@ test.each([1440, 320])(
           .element(page.getByTestId("viewer-app-choice-status"))
           .toHaveTextContent("Existing viewers");
         await expect.element(choice).toHaveAttribute("aria-checked", "true");
-        expect(choice.element().querySelector("svg")).not.toBeNull();
+        expect(choice.element().querySelector('[data-icon="Check"]')).not.toBeNull();
         expect(fixture.selectViewerApp).toHaveBeenCalledWith({
           workspaceId: "ws-1",
           scriptName: build.scriptName,

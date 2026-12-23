@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { FileWarning } from "lucide-react-native";
+import FileWarning from "lucide-react-native/icons/file-exclamation-point";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 

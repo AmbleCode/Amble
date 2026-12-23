@@ -1,5 +1,5 @@
 import { Text } from "react-native";
-import { RefreshCw } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";

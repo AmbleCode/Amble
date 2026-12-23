@@ -5,6 +5,10 @@ import { page } from "vitest/browser";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+// The checkmark is hit-tested, so it needs a drawn glyph with a box.
+vi.mock("lucide-react-native/icons/check", async () => ({
+  default: (await import("lucide-react")).Check,
+}));
 vi.mock("@/features/app-development/app-preview", async () => ({
   MobileDevelopmentIndicator: () => null,
   PreviewErrorCodes: {},
@@ -142,7 +146,6 @@ vi.mock("./default-targets", () => ({
   useAppTargetPreferences: (selector: (state: object) => unknown) =>
     selector({ byHost: {}, select: fixture.select }),
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const actual =
     await vi.importActual<typeof import("react-native-unistyles")>("react-native-unistyles");
@@ -536,7 +539,7 @@ test.each([
   for (const title of ["Unity", "Unreadable icon", fixture.sources[3]!.title]) {
     const fallback = page.getByRole("img", { name: `${title} default app icon` });
     await expect.element(fallback).toBeVisible();
-    expect(fallback.element().querySelector("svg path")?.getAttribute("d")).toBeTruthy();
+    expect(fallback.element().querySelector("[data-icon]")).not.toBeNull();
   }
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   expect(fixture.select).not.toHaveBeenCalled();

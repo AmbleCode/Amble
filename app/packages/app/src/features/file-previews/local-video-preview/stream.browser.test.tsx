@@ -7,8 +7,6 @@ import { exposeVideoStream } from "./stream-platform.web";
 import type { VideoStreamSource } from "./stream-source";
 import type { Theme } from "@/styles/theme";
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
-// The browser harness stubs native SVG; render the same Lucide paths through its web package.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

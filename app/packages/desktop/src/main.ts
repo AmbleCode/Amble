@@ -23,7 +23,6 @@ import { createBrowserProfileCatalog } from "./features/browser-profile-catalog.
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
-import { pathToFileURL } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
@@ -39,6 +38,7 @@ import {
   net,
   powerSaveBlocker,
   protocol,
+  safeStorage,
   screen,
   session,
   shell,
@@ -105,12 +105,19 @@ import {
   applyRemotePlayoutDelay,
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
+import { registerElevatedInputIpc } from "./features/remote-desktop/elevated-input/ipc.js";
+import {
+  createDesktopElevatedDeviceKeyStore,
+  createDesktopElevatedServicePins,
+} from "./features/remote-desktop/elevated-input/device-key-store.js";
+import { registerElevatedViewerIpc } from "./features/remote-desktop/elevated-input/viewer-ipc.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
 import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
 import {
   closeAllTransportSessions,
   configureOwnerRelayTransport,
+  registerTransportWindow,
 } from "./daemon/local-transport.js";
 import {
   applyDesktopWindowChromeMode,
@@ -123,6 +130,7 @@ import {
   setupWindowStatePersistence,
   setupDefaultContextMenu,
   setupDragDropPrevention,
+  setupFrameNavigationPrevention,
   buildStandardContextMenuItems,
 } from "./window/window-manager.js";
 import { setupCompositorWatchdog } from "./window/compositor-watchdog/index.js";
@@ -203,7 +211,14 @@ import {
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
-import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
+import {
+  addonWebFrameSources,
+  createAddonWebServer,
+} from "./features/plugin-inventory/addon-web/index.js";
+import {
+  createAddonWebProfiles,
+  type AddonWebProfiles,
+} from "./features/plugin-inventory/addon-web/capabilities.js";
 import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
 import {
   clearPaseoBrowserProfile,
@@ -213,10 +228,12 @@ import {
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
   listPaseoBrowserProfileGuests,
+  pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
   readLegacyPaseoBrowserIds,
 } from "./features/browser-profile.js";
 import {
+  getBrowserPartition,
   isNamedBrowserProfileSlug,
   parseBrowserPartition,
   PASEO_BROWSER_PROFILE_PARTITION,
@@ -231,6 +248,7 @@ import {
   type DesktopWindowOwner,
   type OwnedDesktopWindow,
 } from "./window/desktop-window-owner.js";
+import { createOwnedWindowRegistry } from "./window/owned-window-registry.js";
 import { getDesktopSettingsStore } from "./settings/desktop-settings-electron.js";
 import { clampWindowStateToWorkAreas, createWindowStateStore } from "./settings/window-state.js";
 import {
@@ -246,15 +264,13 @@ import {
   stopDesktopManagedDaemonOnQuitIfNeeded,
 } from "./daemon/quit-lifecycle.js";
 import { runDesktopStartup } from "./desktop-startup.js";
-import {
-  registerBrowserAutomationIpc,
-  sendQueuedDebugCommand,
-} from "./features/browser-access/browser-automation/ipc.js";
+import { sendQueuedDebugCommand } from "./features/browser-access/browser-automation/ipc.js";
+import { registerBrowserAutomationIpc } from "./features/browser-access/browser-automation/register.js";
 import { registerBrowserDisplayFeatureIpc } from "./features/app-development/browser-display-feature/index.js";
 import { registerBrowserDeviceEmulationIpc } from "./features/browser-access/browser-device-emulation/index.js";
 import { getRealProfileRuntime } from "./features/browser-access/real-browser-profile/index.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
-import { installAppUpdateOnQuit, startAppUpdatePacing } from "./features/auto-updater.js";
+import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
   parseInternalLink,
@@ -270,6 +286,7 @@ import {
   resolveDesktopProductIdentity,
 } from "./product-identity.js";
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
+import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
 // Amble: AMBLE_*/LYRE_* daemon settings map onto the PASEO_* names the rest of this file reads.
 applyProductEnvAliases();
@@ -281,7 +298,6 @@ const productIdentity = resolveDesktopProductIdentity({
   userDataOverride: isMacStoreHost ? undefined : process.env.PASEO_ELECTRON_USER_DATA_DIR,
 });
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
-const APP_SCHEME = "paseo";
 const expectedAppUrl = app.isPackaged ? `${APP_SCHEME}://app` : DEV_SERVER_URL;
 const isTrustedAppWindow = (sender: Electron.WebContents) =>
   hasTrustedAppWindow(sender, expectedAppUrl);
@@ -591,6 +607,7 @@ const externalUrlOpener = createExternalUrlOpener({
           : null,
     }),
   policy: externalProtocolPolicy,
+  trustedOrigin: APP_TRUSTED_ORIGIN,
 });
 
 let pendingOpenProjectPath = parseOpenProjectPathFromArgv({
@@ -640,10 +657,12 @@ ipcMain.handle("paseo:agent-navigation:ready", (event) => {
 // Amble's browser-profile catalog (chain step 103). Amble's profiles runtime still owns the
 // browser sessions; replacing it with this catalog is the browser-profiles follow-up.
 const profileCatalog = createBrowserProfileCatalog(app.getPath("userData"));
+let startupProfilePrune: Promise<void> = Promise.resolve();
 ipcMain.handle("paseo:browser:list-profiles", () => profileCatalog.list());
-ipcMain.handle("paseo:browser:create-profile", (_event, input: unknown) =>
-  profileCatalog.create(input),
-);
+ipcMain.handle("paseo:browser:create-profile", async (_event, input: unknown) => {
+  await startupProfilePrune;
+  return profileCatalog.create(input);
+});
 ipcMain.handle("paseo:browser:rename-profile", (_event, input: unknown) =>
   profileCatalog.rename(input),
 );
@@ -746,6 +765,13 @@ function registerBrowserGuest(
         const profile = browserProfilesRuntime?.profileForSession(guest.session);
         if (profile) return session.fromPartition(profile.partition);
         if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
+          return guest.session;
+        // A named profile from the app's profile list, which names its partition.
+        if (
+          input.partition &&
+          parseBrowserPartition(input.partition)?.route === "local" &&
+          guest.session === session.fromPartition(input.partition)
+        )
           return guest.session;
         // A tab routed through another computer has that computer's own proxied session.
         if (browserProxy.manager.isProxiedSessionForServer(guest.session, input.serverId))
@@ -932,40 +958,47 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
   return result;
 });
 
-ipcMain.handle(
-  "paseo:browser:clear-profile",
-  async (event, rawLegacyBrowserIds: unknown, rawHostServerIds?: unknown) => {
-    requireAppRequest(event);
-    const hostPartitions = [
-      ...browserProxy.manager.listKnownPartitions(),
-      ...readHostBrowserProxyPartitions(rawHostServerIds),
-    ];
-    const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
-    // Amble's Clear sweeps the shared profile, legacy per-tab partitions and host proxies; its
-    // named profiles are cleared through its own profiles runtime.
-    const profileSessions = getPaseoBrowserProfileSessions(
-      session,
-      [
-        ...directories.filter((name) => parseBrowserPartition(`persist:${name}`)?.route === "host"),
-        ...readLegacyPaseoBrowserIds(rawLegacyBrowserIds).map(
-          (browserId) => `paseo-browser-${browserId}`,
-        ),
-      ],
-      { hostPartitions },
-    );
-    await clearPaseoBrowserProfile({
-      profileSessions,
-      listGuests: () =>
-        listPaseoBrowserProfileGuests({
-          profileSessions,
-          webContents: webContents.getAllWebContents(),
-        }),
-      logReloadError: (webContentsId, error) => {
-        log.warn("[browser-profile] failed to reload guest", { webContentsId, error });
-      },
-    });
-  },
-);
+ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) => {
+  requireAppRequest(event);
+  const options =
+    typeof rawInput === "object" && rawInput !== null && !Array.isArray(rawInput)
+      ? (rawInput as { slug?: unknown; legacyBrowserIds?: unknown; hostServerIds?: unknown })
+      : undefined;
+  const slug = typeof options?.slug === "string" ? options.slug : undefined;
+  const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
+  const legacyDirectories = readLegacyPaseoBrowserIds(options?.legacyBrowserIds).map(
+    (browserId) => `paseo-browser-${browserId}`,
+  );
+  // A newly created profile's directory may not exist yet while its tab is open.
+  const catalogDirectories = (await profileCatalog.list()).map((entry) =>
+    getBrowserPartition({ kind: "local" }, entry.slug).slice("persist:".length),
+  );
+  const allDirectories = [
+    ...new Set([...directories, ...legacyDirectories, ...catalogDirectories]),
+  ];
+  // Host partitions on disk arrive through `directories`.
+  const hostPartitions = [
+    ...browserProxy.manager.listKnownPartitions(),
+    ...readHostBrowserProxyPartitions(options?.hostServerIds),
+  ];
+  // Amble's own named profiles are cleared through its profiles runtime, so live tab sessions
+  // are not swept here.
+  const profileSessions = getPaseoBrowserProfileSessions(session, allDirectories, {
+    hostPartitions,
+    slug,
+  });
+  await clearPaseoBrowserProfile({
+    profileSessions,
+    listGuests: () =>
+      listPaseoBrowserProfileGuests({
+        profileSessions,
+        webContents: webContents.getAllWebContents(),
+      }),
+    logReloadError: (webContentsId, error) => {
+      log.warn("[browser-profile] failed to reload guest", { webContentsId, error });
+    },
+  });
+});
 
 const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
   findGuest: getPaseoBrowserWebContentsForHostWindow,
@@ -996,12 +1029,7 @@ ipcMain.handle("paseo:browser:copy-element", (event, payload: unknown) => {
   return browserCapture.copy(payload);
 });
 
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme: APP_SCHEME,
-    privileges: { standard: true, secure: true, supportFetchAPI: true },
-  },
-]);
+protocol.registerSchemesAsPrivileged([APP_PRIVILEGED_SCHEME]);
 const isolatedFrames = setupIsolatedFrames({
   ipcMain,
   app,
@@ -1020,9 +1048,11 @@ app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGue
 // Isolated add-on interfaces (Amble DAW) run in their own web views; see plugin-inventory/addon-web.
 // The server that answers their pages is created with the app protocol, further down.
 let addonWebResponder: (url: URL) => Promise<Response> | null = () => null;
+let addonWebProfiles: AddonWebProfiles | null = null;
 const addonWebGuests = setupAddonWebGuests({
   scheme: APP_SCHEME,
   respond: (url) => addonWebResponder(url),
+  profiles: () => addonWebProfiles,
   warn: (message) => log.warn(message),
   guestPreloadPath: path.join(
     __dirname,
@@ -1219,6 +1249,10 @@ const browserHostComputerName =
 const desktopOsVersion = resolveDesktopOsVersion();
 const browserHostSessionCode = randomBytes(3).toString("hex").toUpperCase();
 let browserHostWindowNumber = 0;
+const ownedDesktopWindows = createOwnedWindowRegistry<BrowserWindow>({
+  webContentsId: (win) => win.webContents.id,
+  isDestroyed: (win) => win.isDestroyed(),
+});
 
 /** The saved geometry to open at, kept on a connected display. */
 async function loadWindowPlacement(
@@ -1312,11 +1346,14 @@ async function createWindow(
 
   const webContentsId = mainWindow.webContents.id;
   const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
+  ownedDesktopWindows.add(mainWindow);
   desktopAttachments.registerWindow(webContentsId);
+  registerTransportWindow(mainWindow.webContents);
   try {
     options.onCreated?.(webContentsId);
   } catch (error) {
     untrackWindow();
+    ownedDesktopWindows.remove(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
     mainWindow.destroy();
     throw error;
@@ -1341,6 +1378,7 @@ async function createWindow(
     browserProfilesRuntime?.manager.forgetCaller(webContentsId);
     profileGuestSwitches.forgetCaller(webContentsId);
     untrackWindow();
+    ownedDesktopWindows.remove(webContentsId);
     options.onClosed?.(webContentsId);
     internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
@@ -1373,19 +1411,11 @@ async function createWindow(
       log.warn("[window] failed to open navigation link", error);
     });
   });
-  mainWindow.webContents.on("will-frame-navigate", (event) => {
-    if (event.isMainFrame) {
-      return;
-    }
-    try {
-      const frameProtocol = new URL(event.url).protocol.toLowerCase();
-      if (frameProtocol === `${APP_SCHEME}:` || frameProtocol === "file:") {
-        event.preventDefault();
-      }
-    } catch {
-      event.preventDefault();
-    }
-  });
+  setupFrameNavigationPrevention(
+    mainWindow,
+    APP_SCHEME,
+    addonWebFrameSources(APP_SCHEME).map((source) => `${source}/`),
+  );
   // Links open through the one opener. No pop-up ever becomes an app window.
   mainWindow.webContents.setWindowOpenHandler((details) =>
     externalUrlOpener.handleWindowOpen(
@@ -1397,6 +1427,10 @@ async function createWindow(
     ),
   );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
+    // A named profile from the app's profile list gets the same website permission rules.
+    if (parseBrowserPartition(params.partition)?.route === "local") {
+      installWebsitePermissions(session.fromPartition(params.partition));
+    }
     applyMainWindowWebviewAttachPolicy({
       event,
       webPreferences,
@@ -1462,9 +1496,7 @@ async function createWindow(
 
 /** Windows made by createWindow. The pet, Quick Ask and browser pop-ups are not among them. */
 function appWindows(): BrowserWindow[] {
-  return BrowserWindow.getAllWindows().filter(
-    (win) => !win.isDestroyed() && profileOwnerWindows.has(win.webContents.id),
-  );
+  return ownedDesktopWindows.windows();
 }
 
 function mainAppWindows(): BrowserWindow[] {
@@ -1516,9 +1548,8 @@ desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
       .map(ownedDesktopWindow),
   ],
   focusedWindow: () => {
-    const win = BrowserWindow.getFocusedWindow();
-    if (!win || !profileOwnerWindows.has(win.webContents.id)) return null;
-    return ownedDesktopWindow(win);
+    const win = ownedDesktopWindows.focused(BrowserWindow.getFocusedWindow());
+    return win ? ownedDesktopWindow(win) : null;
   },
   navigationRoute: buildInternalLinkRoute,
   deliverNavigation: (webContentsId, target) =>
@@ -1765,7 +1796,6 @@ async function bootstrap(): Promise<void> {
   // Account discovery defaults on for installed builds; the resolved value is
   // seeded into the process environment so the spawned daemon inherits it too.
   ensureHostDirectoryEnvironment();
-  void startAppUpdatePacing();
 
   const appDistDir = getAppDistDir();
   const pluginFolder = (id: string) => configuredPluginFolder(resolvePaseoHome(process.env), id);
@@ -1779,7 +1809,33 @@ async function bootstrap(): Promise<void> {
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
     pluginFolder,
   });
+  addonWebProfiles = createAddonWebProfiles({
+    pluginFolder,
+    grantsFile: path.join(resolvePaseoHome(process.env), "addon-web-grants.json"),
+    warn: (message) => log.warn(message),
+    consent: async (_id, name, wanted) => {
+      const lines = [
+        wanted.isolated
+          ? "• Run its own page with shared memory (needed for real-time audio)."
+          : "",
+        wanted.scriptEval ? "• Run scripts that the plugin or its agents generate." : "",
+        wanted.midi ? "• Use your MIDI devices." : "",
+        "It cannot use the network or read your files, and it keeps its own storage.",
+      ].filter(Boolean);
+      const { response } = await dialog.showMessageBox({
+        type: "question",
+        buttons: ["Allow", "Don't allow"],
+        defaultId: 1,
+        cancelId: 1,
+        title: "Plugin permissions",
+        message: `Allow ${name} to open its own interface?`,
+        detail: lines.join("\n"),
+      });
+      return response === 0;
+    },
+  });
   const addonWeb = createAddonWebServer({
+    profiles: addonWebProfiles,
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
@@ -1792,40 +1848,19 @@ async function bootstrap(): Promise<void> {
   addonWebResponder = (url) => addonWeb.respond(url);
   addonWebGuests.prepareSessions((partition) => session.fromPartition(partition));
   await isolatedFrames.prepareSessions((partition) => session.fromPartition(partition));
+  const serveApp = createAppProtocolHandler({
+    appDistDir,
+    fetchFile: (fileUrl) => net.fetch(fileUrl).then(secureRendererResponse),
+  });
   protocol.handle(APP_SCHEME, (request) => {
     const url = new URL(request.url);
     const addonPage = addonWeb.respond(url);
     if (addonPage) return addonPage;
-    const { hostname: requestHost, pathname, search, hash } = url;
-    if (requestHost.toLowerCase() !== "app") {
-      return new Response("Not found", { status: 404 });
+    if (url.hostname.toLowerCase() === "app") {
+      const runtimeFile = addonRuntime.respond(decodeURIComponent(url.pathname));
+      if (runtimeFile) return runtimeFile;
     }
-    const decodedPath = decodeURIComponent(pathname);
-    const runtimeFile = addonRuntime.respond(decodedPath);
-    if (runtimeFile) return runtimeFile;
-
-    // Chromium can occasionally request the exported entrypoint directly.
-    // Canonicalize it back to the route URL so Expo Router sees `/`, not `/index.html`.
-    if (decodedPath.endsWith("/index.html")) {
-      const normalizedPath = decodedPath.slice(0, -"/index.html".length) || "/";
-      return Response.redirect(`${APP_SCHEME}://app${normalizedPath}${search}${hash}`, 307);
-    }
-
-    const filePath = path.join(appDistDir, decodedPath);
-    const relativePath = path.relative(appDistDir, filePath);
-
-    if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
-      return new Response("Not found", { status: 404 });
-    }
-
-    // SPA fallback: serve index.html for routes without a file extension
-    if (!relativePath || !path.extname(relativePath)) {
-      return net
-        .fetch(pathToFileURL(path.join(appDistDir, "index.html")).toString())
-        .then(secureRendererResponse);
-    }
-
-    return net.fetch(pathToFileURL(filePath).toString()).then(secureRendererResponse);
+    return serveApp(request);
   });
 
   await applyAppIcon();
@@ -1848,6 +1883,8 @@ async function bootstrap(): Promise<void> {
     log,
   });
   registerDaemonManager(isTrustedAppRequest, { attachments: desktopAttachments });
+  // The pet, the live card and other app windows reach the daemon too, not only main windows.
+  app.on("browser-window-created", (_event, win) => registerTransportWindow(win.webContents));
   // An installed `amble` command naming a build that is gone is repointed at this app.
   void refreshStaleCliInstall();
   registerPrivatePreviewIpc(isTrustedAppWindow, remotePreviewConnection);
@@ -1860,6 +1897,18 @@ async function bootstrap(): Promise<void> {
     nativeInputAllowed: !isMacStoreHost,
     virtualDisplaysAllowed: !isMacStoreHost,
   });
+  closeElevatedInput = registerElevatedInputIpc({ isTrustedRequest: isTrustedAppRequest });
+  // This computer as a viewer: the device key is created on first use, never returned.
+  const elevatedViewerDirectory = app.getPath("userData");
+  const closeElevatedViewer = registerElevatedViewerIpc({
+    isTrustedRequest: isTrustedAppRequest,
+    keys: createDesktopElevatedDeviceKeyStore({
+      directory: elevatedViewerDirectory,
+      storage: safeStorage,
+    }),
+    pins: createDesktopElevatedServicePins({ directory: elevatedViewerDirectory }),
+  });
+  app.once("will-quit", closeElevatedViewer);
   closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
   const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
   app.once("will-quit", () => workOnThisComputer.close());
@@ -2000,6 +2049,20 @@ async function bootstrap(): Promise<void> {
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
+  startupProfilePrune = profileCatalog
+    .list()
+    .then((profiles) =>
+      pruneOrphanedBrowserProfilePartitions(
+        app.getPath("userData"),
+        new Set(profiles.map((entry) => entry.slug)),
+      ),
+    )
+    .then(
+      () => undefined,
+      (error) => {
+        log.warn("[browser-profile] failed to prune orphaned profile partitions on startup", error);
+      },
+    );
 
   // The first window of the session restores and persists saved geometry.
   const initialInternalNavigation = pendingInternalNavigation;
@@ -2055,6 +2118,10 @@ async function bootstrap(): Promise<void> {
   // second-instance launches that arrived during cold start.
   bootstrapIsComplete = true;
   resolveBootstrapComplete();
+
+  void import("./features/auto-updater.js")
+    .then(({ startAppUpdatePacing }) => startAppUpdatePacing())
+    .catch((error) => log.warn("[auto-updater] failed to start update pacing", error));
 
   if (pendingInternalNavigation) {
     const target = pendingInternalNavigation;
@@ -2126,6 +2193,7 @@ let closeManagerPeerEnrollment: ManagerPeerEnrollmentHandle = Object.assign(asyn
 });
 let closeProviderInstall: () => Promise<void> = async () => {};
 let closeStreamRelay: () => Promise<void> = async () => {};
+let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
 app.on("will-quit", () => {
@@ -2164,6 +2232,7 @@ const quitLifecycle = createQuitLifecycle({
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();
+        closeElevatedInput();
         await closePreviewRtc();
         await closeProviderInstall();
         await closeFileDownloads();
@@ -2180,7 +2249,7 @@ const quitLifecycle = createQuitLifecycle({
     }
   },
   installAppUpdateOnQuit: async (signal) => {
-    let releaseChannel: "stable" | "beta" = "stable";
+    let releaseChannel: AppReleaseChannel = "stable";
     try {
       releaseChannel = (await getDesktopSettingsStore().get()).releaseChannel;
     } catch (error) {
@@ -2189,6 +2258,7 @@ const quitLifecycle = createQuitLifecycle({
         error,
       );
     }
+    const { installAppUpdateOnQuit } = await import("./features/auto-updater.js");
     return installAppUpdateOnQuit({
       currentVersion: app.getVersion(),
       releaseChannel,

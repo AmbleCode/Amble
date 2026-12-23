@@ -1,7 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Files, Trash2 } from "lucide-react-native";
+import Files from "lucide-react-native/icons/files";
+import Trash2 from "lucide-react-native/icons/trash";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
 import { MaterialFileIcon } from "@/components/material-file-icon";

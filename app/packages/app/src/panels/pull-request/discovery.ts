@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect } from "react";
 import { useIsMobilePanelActive } from "@/mobile-panels/provider";
 import { shouldDiscoverPullRequest } from "./activity";
@@ -11,7 +12,7 @@ import { autoOpenWorkspacePullRequest } from "@/workspace-tabs/open-supporting-v
 import { getPullRequestIdentity } from "./state";
 /** Workspace discovery remains independent from whether an ordinary PR tab exists. */
 export function useWorkspacePullRequestDiscovery(input: {
-  workspaceKey: string | null;
+  workspaceKey: string;
   serverId: string;
   cwd: string | null;
   workspaceActive: boolean;
@@ -49,7 +50,7 @@ export function useHasPullRequest(input: {
 
 /** Connects desktop PR detection to the persisted layout after hydration. */
 export function usePullRequestAutoAdd(input: {
-  workspaceKey: string | null;
+  workspaceKey: string;
   hasPullRequest: boolean;
   enabled: boolean;
 }): void {

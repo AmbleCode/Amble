@@ -11,11 +11,24 @@ export type UsageDisplayAs = "used" | "remaining";
  * A window the user pinned to the sidebar Usage item. Pins saved before per-account selection have
  * no `reportId` and still match every account of the source.
  */
-export interface UsagePin {
+export interface UsageWindowPin {
   sourceId: string;
   reportId?: string;
   windowId: string;
 }
+
+/** A balance the user pinned to the sidebar Usage item. */
+export interface UsageBalancePin {
+  sourceId: string;
+  reportId?: string;
+  balanceId: string;
+}
+
+/**
+ * What the user pinned to the sidebar Usage item: one account's row, or every account of the source
+ * without a `reportId`. A window and a balance can share an id, so the field name says which.
+ */
+export type UsagePin = UsageWindowPin | UsageBalancePin;
 
 /** Device-local. `pins` is in selection order. */
 export interface UsagePreferences {
@@ -44,7 +57,10 @@ export const DEFAULT_USAGE_PREFERENCES: UsagePreferences = {
 };
 
 const pinsSchema = z.array(
-  z.object({ sourceId: z.string(), reportId: z.string().optional(), windowId: z.string() }),
+  z.union([
+    z.object({ sourceId: z.string(), reportId: z.string().optional(), windowId: z.string() }),
+    z.object({ sourceId: z.string(), reportId: z.string().optional(), balanceId: z.string() }),
+  ]),
 );
 const reportIdsSchema = z.array(z.string()).optional().catch(undefined);
 const cardVisibilitySchema = z.record(z.string(), z.boolean()).optional().catch(undefined);
@@ -97,30 +113,42 @@ export const UsagePreferencesSchema = z
   )
   .catch(DEFAULT_USAGE_PREFERENCES);
 
-function samePin(a: UsagePin, b: UsagePin): boolean {
-  return (
-    a.sourceId === b.sourceId &&
-    a.windowId === b.windowId &&
-    (a.reportId ?? null) === (b.reportId ?? null)
-  );
+function isWindowPin(pin: UsagePin): pin is UsageWindowPin {
+  return "windowId" in pin;
 }
 
-/** Whether a stored pin selects the requested window. A legacy pin matches every account. */
+/** Whether two pins select the same window or balance of a source, whichever account. */
+function sameTarget(a: UsagePin, b: UsagePin): boolean {
+  if (a.sourceId !== b.sourceId) return false;
+  if (isWindowPin(a)) return isWindowPin(b) && a.windowId === b.windowId;
+  return !isWindowPin(b) && a.balanceId === b.balanceId;
+}
+
+export function sameUsagePin(a: UsagePin, b: UsagePin): boolean {
+  return sameTarget(a, b) && (a.reportId ?? null) === (b.reportId ?? null);
+}
+
+/** Whether a stored pin selects the requested row. A source-wide pin matches every account. */
 function pinCovers(stored: UsagePin, requested: UsagePin): boolean {
-  if (stored.sourceId !== requested.sourceId || stored.windowId !== requested.windowId)
-    return false;
+  if (!sameTarget(stored, requested)) return false;
   if (stored.reportId === undefined || requested.reportId === undefined) return true;
   return stored.reportId === requested.reportId;
 }
 
-/** Whether a pin selects this report's window: specific pins match one account, legacy pins all. */
+/** Whether a pin selects this report's rows: specific pins match one account, others all. */
 export function pinMatchesReport(
   pin: UsagePin,
   report: Pick<UsageReportEntry, "id" | "sourceId">,
 ): boolean {
-  return pin.reportId === undefined
-    ? pin.sourceId === report.sourceId
-    : pin.reportId === report.id && pin.sourceId === report.sourceId;
+  if (pin.sourceId !== report.sourceId) return false;
+  return pin.reportId === undefined || pin.reportId === report.id;
+}
+
+function reportHasPinned(entry: UsageReportEntry, pin: UsagePin): boolean {
+  const snapshot = resolveUsageSnapshot(entry);
+  if (!snapshot) return false;
+  if (isWindowPin(pin)) return snapshot.report.windows.some((window) => window.id === pin.windowId);
+  return (snapshot.report.balances ?? []).some((balance) => balance.id === pin.balanceId);
 }
 
 /** The only owner of default and customized pin selection, shared by every usage surface. */
@@ -139,7 +167,7 @@ export function effectiveUsagePins(
     const marked = withPercent.filter((window) => window.summary);
     for (const window of marked.length > 0 ? marked : withPercent.slice(0, 1)) {
       const pin = { sourceId: entry.sourceId, reportId: entry.id, windowId: window.id };
-      if (!pins.some((existing) => samePin(existing, pin))) pins.push(pin);
+      if (!pins.some((existing) => sameUsagePin(existing, pin))) pins.push(pin);
     }
   }
   return pins;
@@ -168,34 +196,23 @@ export function toggleUsagePin({
   reports: readonly UsageReportEntry[];
 }): UsagePreferences {
   const selected = effectiveUsagePins(preferences, reports);
-  const requested: UsagePin = {
-    sourceId: pin.sourceId,
-    ...(pin.reportId === undefined ? {} : { reportId: pin.reportId }),
-    windowId: pin.windowId,
-  };
-  if (!selected.some((existing) => pinCovers(existing, requested))) {
-    return { ...preferences, pins: [...selected, requested] };
+  if (!selected.some((existing) => pinCovers(existing, pin))) {
+    return { ...preferences, pins: [...selected, pin] };
   }
   const pins: UsagePin[] = [];
   const addPin = (next: UsagePin) => {
-    if (!pins.some((existing) => samePin(existing, next))) pins.push(next);
+    if (!pins.some((existing) => sameUsagePin(existing, next))) pins.push(next);
   };
   for (const existing of selected) {
-    if (!pinCovers(existing, requested)) {
+    if (!pinCovers(existing, pin)) {
       addPin(existing);
       continue;
     }
-    if (requested.reportId !== undefined && existing.reportId === undefined) {
-      for (const entry of reports) {
-        if (entry.id === requested.reportId || entry.sourceId !== existing.sourceId) continue;
-        const snapshot = resolveUsageSnapshot(entry);
-        if (!snapshot?.report.windows.some((window) => window.id === existing.windowId)) continue;
-        addPin({
-          sourceId: existing.sourceId,
-          reportId: entry.id,
-          windowId: existing.windowId,
-        });
-      }
+    if (pin.reportId === undefined || existing.reportId !== undefined) continue;
+    // A source-wide pin covered the row: keep it on the source's other accounts.
+    for (const entry of reports) {
+      if (entry.id === pin.reportId || entry.sourceId !== existing.sourceId) continue;
+      if (reportHasPinned(entry, existing)) addPin({ ...existing, reportId: entry.id });
     }
   }
   return { ...preferences, pins };

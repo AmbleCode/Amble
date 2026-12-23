@@ -5,6 +5,10 @@ import { clickNewTerminal, gotoWorkspace, pressNewTabShortcut } from "../support
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 
+function visibleTerminalTabs(page: Page) {
+  return page.locator('[data-testid^="workspace-tab-terminal_"]').filter({ visible: true });
+}
+
 // The browser owns Cmd+Shift+brackets for its own tabs, so web keeps
 // Alt+Shift+brackets on every OS. Desktop bindings live in the desktop suite.
 test("web switches to the previous and next tab with Alt+Shift+[ and ]", async ({ page }) => {
@@ -12,9 +16,7 @@ test("web switches to the previous and next tab with Alt+Shift+[ and ]", async (
   try {
     await gotoWorkspace(page, workspace.workspaceId);
     await waitForWorkspaceTabsVisible(page);
-    const terminalTabs = page
-      .locator('[data-testid^="workspace-tab-terminal_"]')
-      .filter({ visible: true });
+    const terminalTabs = visibleTerminalTabs(page);
     await clickNewTerminal(page);
     await expect(terminalTabs).toHaveCount(1, { timeout: 30_000 });
     await clickNewTerminal(page);

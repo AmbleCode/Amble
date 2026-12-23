@@ -82,7 +82,6 @@ for (const width of [1100, 390]) {
   }, 60_000);
 }
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [

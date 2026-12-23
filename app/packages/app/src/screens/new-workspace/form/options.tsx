@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { ComboboxItem, type ComboboxOption } from "@/components/ui/combobox";
 import { Shortcut } from "@/components/ui/shortcut";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import { getForgePresentation } from "@/git/forge";
 import { PullRequestStateIcon } from "@/git/pull-request-state-icon";
 import { useCompactTimeAgo } from "@/hooks/use-time-ago";
@@ -17,6 +18,7 @@ import {
   branchIcon,
   existingWorktreeIcon,
   folderIcon,
+  noProjectIcon,
   ProjectIcon,
   pullRequestIcon,
 } from "./icons";
@@ -77,9 +79,31 @@ export function ProjectOption({
   );
 }
 
+const noProjectLeading = <IconBox>{noProjectIcon}</IconBox>;
+
+export function NoProjectOption({
+  option,
+  selected,
+  active,
+  onPress,
+  disabled,
+}: OptionRowState & { disabled: boolean }): ReactElement {
+  return (
+    <ComboboxItem
+      testID="new-workspace-project-picker-no-project"
+      label={option.label}
+      selected={selected}
+      active={active}
+      disabled={disabled}
+      onPress={onPress}
+      leadingSlot={noProjectLeading}
+    />
+  );
+}
+
 export function AddProjectOption({ onPress }: { onPress: () => void }): ReactElement {
   const { t } = useTranslation();
-  const openProjectKeys = useShortcutKeys("new-agent");
+  const openProjectKeys = useShortcutKeys("paseo/project.open");
   const shortcut = useMemo(
     () => (openProjectKeys ? <Shortcut chord={openProjectKeys} /> : null),
     [openProjectKeys],

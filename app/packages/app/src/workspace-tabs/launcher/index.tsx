@@ -10,7 +10,9 @@ import {
 } from "react";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Globe, SquarePen, SquareTerminal } from "lucide-react-native";
+import Globe from "lucide-react-native/icons/globe";
+import SquarePen from "lucide-react-native/icons/square-pen";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import invariant from "tiny-invariant";
 import { ensurePanelsRegistered } from "@/panels/register-panels";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -163,7 +165,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "agent",
         label: t("workspace.tabs.fallback.agent"),
         Icon: SquarePen,
-        shortcutActionId: "workspace-tab-target-agent",
+        shortcutActionId: "paseo/workspace.tab.target.agent",
         disabled: false,
         panelKind: "draft",
         launch: launchSelection(BUILT_IN_SELECTIONS.agent),
@@ -172,7 +174,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "terminal",
         label: t("workspace.tabs.fallback.terminal"),
         Icon: SquareTerminal,
-        shortcutActionId: "workspace-terminal-new",
+        shortcutActionId: "paseo/workspace.terminal.new",
         disabled: launcher.terminalDisabled,
         panelKind: "terminal",
         launch: launchSelection(BUILT_IN_SELECTIONS.terminal),
@@ -190,7 +192,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "diff",
         label: diffPresentation.label(t),
         Icon: diffPresentation.icon,
-        shortcutActionId: "workspace-tab-target-changes",
+        shortcutActionId: "paseo/workspace.tab.target.changes",
         disabled: false,
         panelKind: "working_diff",
         // Compact Changes shows each file's diff inline, so a separate Diff panel is redundant.
@@ -201,7 +203,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "files",
         label: filesPresentation.label(t),
         Icon: filesPresentation.icon,
-        shortcutActionId: "workspace-tab-target-files",
+        shortcutActionId: "paseo/workspace.tab.target.files",
         disabled: false,
         panelKind: "files",
         launch: launchSelection(BUILT_IN_SELECTIONS.files),
@@ -219,7 +221,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "browser",
         label: t("workspace.tabs.fallback.browser"),
         Icon: Globe,
-        shortcutActionId: "workspace-tab-target-browser",
+        shortcutActionId: "paseo/workspace.tab.target.browser",
         disabled: false,
         panelKind: "browser",
         hidden: !launcher.showBrowser,
@@ -231,7 +233,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: nativePreviewPresentation.icon,
         disabled: false,
         panelKind: "native_preview",
-        shortcutActionId: "workspace-tab-target-preview",
+        shortcutActionId: "paseo/workspace.tab.target.preview",
         // Each launch is its own preview (one simulator per tab), so the id is made at click time.
         launch: (destination) =>
           launcher.launch({ kind: "target", target: createNativePreviewTabTarget() }, destination),
@@ -242,7 +244,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: remoteDesktopPresentation.icon,
         disabled: false,
         panelKind: "remote_desktop",
-        shortcutActionId: "workspace-tab-target-remote-desktop",
+        shortcutActionId: "paseo/workspace.tab.target.remote-desktop",
         launch: launchSelection(BUILT_IN_SELECTIONS.remoteDesktop),
       },
       repository: {
@@ -251,7 +253,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: repositoryPresentation.icon,
         disabled: false,
         panelKind: "repository",
-        shortcutActionId: "workspace-tab-target-github",
+        shortcutActionId: "paseo/workspace.tab.target.github",
         // Only offered once the GitHub plugin is installed.
         hidden: !githubPluginAvailable,
         launch: launchSelection(BUILT_IN_SELECTIONS.repository),

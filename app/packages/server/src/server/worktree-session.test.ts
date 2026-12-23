@@ -49,6 +49,7 @@ import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
+import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { deletePaseoWorktree } from "../utils/worktree.js";
 import {
   assertWorkspaceAutomationAllowedForWorkspace,
@@ -119,6 +120,7 @@ function createWorkflowForRequestTest(options: {
         sessionLogger: createLogger(),
         terminalManager: null,
         scriptRuntimeStore: null,
+        projectConfigStore: createTestProjectConfigStore(),
         getDaemonTcpPort: null,
         getDaemonTcpHost: null,
         onScriptsChanged: null,
@@ -459,6 +461,7 @@ describe("create-agent worktree setup boundary", () => {
           sessionLogger: createLogger(),
           terminalManager: createTerminalManagerStub().manager,
           scriptRuntimeStore: null,
+          projectConfigStore: createTestProjectConfigStore(),
           getDaemonTcpPort: null,
           getDaemonTcpHost: null,
           onScriptsChanged: null,
@@ -634,6 +637,7 @@ describe("create-agent worktree setup boundary", () => {
           sessionLogger: createLogger(),
           terminalManager: createTerminalManagerStub().manager,
           scriptRuntimeStore: null,
+          projectConfigStore: createTestProjectConfigStore(),
           getDaemonTcpPort: null,
           getDaemonTcpHost: null,
           onScriptsChanged: null,
@@ -667,6 +671,7 @@ describe("create-agent worktree setup boundary", () => {
         worktreePath: prCheckout.worktree.worktreePath,
         paseoHome,
         untrusted: true,
+        projectConfigStore: createTestProjectConfigStore(),
       });
 
       const rechecked = await runWorkflow({
@@ -848,6 +853,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: () => {},
         sessionLogger: createLogger(),
         terminalManager: null,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: sourceWorkspaceCwd,
@@ -948,6 +954,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
         terminalManager: terminalManager.manager,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: repoDir,
@@ -1044,6 +1051,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
         terminalManager: null,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: repoDir,
@@ -1117,6 +1125,7 @@ describe("runWorktreeSetupInBackground", () => {
           emit: (message) => emitted.push(message),
           sessionLogger: logger,
           terminalManager: null,
+          projectConfigStore: createTestProjectConfigStore(),
         },
         {
           requestCwd: repoDir,
@@ -1239,6 +1248,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
         terminalManager: terminalManager.manager,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: repoDir,
@@ -1331,6 +1341,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
         terminalManager: terminalManager.manager,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: repoDir,
@@ -1410,6 +1421,7 @@ describe("runWorktreeSetupInBackground", () => {
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
         terminalManager: terminalManager.manager,
+        projectConfigStore: createTestProjectConfigStore(),
       },
       {
         requestCwd: repoDir,
@@ -1592,6 +1604,7 @@ describe("runWorktreeSetupInBackground", () => {
       sessionLogger: createLogger(),
       terminalManager: terminalManager.manager,
       scriptRuntimeStore: null,
+      projectConfigStore: createTestProjectConfigStore(),
       getDaemonTcpPort: null,
       getDaemonTcpHost: null,
       onScriptsChanged: null,
@@ -1955,9 +1968,9 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         paseoHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
-          getSnapshot: vi.fn(async () => null),
           listWorktrees: vi.fn(async () => []),
           invalidateWorktrees: () => {},
+          scheduleRefreshForCwd: () => {},
         },
         agentManager: {
           listAgents: () => [],
@@ -1968,6 +1981,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         },
         agentStorage: createAgentStorageStub(),
         findWorkspaceIdForCwd: vi.fn(async () => workspaceA),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces,
         archiveWorkspaceRecord: createArchiveWorkspaceRecordMutator(
           activeWorkspaces,
@@ -1980,6 +1994,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         killTerminalsForWorkspace: vi.fn(async () => {}),
         assertWorkspaceAutomationAllowed: async () => {},
         isCheckoutUntrusted: async () => false,
+        projectConfigStore: createTestProjectConfigStore(),
         sessionLogger: createLogger(),
       },
       {
@@ -2029,9 +2044,9 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         paseoHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
-          getSnapshot: vi.fn(async () => null),
           listWorktrees: vi.fn(async () => []),
           invalidateWorktrees: () => {},
+          scheduleRefreshForCwd: () => {},
         },
         agentManager: {
           listAgents: () => [],
@@ -2044,6 +2059,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         findWorkspaceIdForCwd: vi.fn(async (cwd: string) =>
           cwd === created.worktreePath ? workspaceId : null,
         ),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces: vi.fn(async () => activeWorkspaces),
         archiveWorkspaceRecord: vi.fn(async (id: string) => {
           archivedWorkspaceRecords.push(id);
@@ -2058,6 +2074,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         killTerminalsForWorkspace: vi.fn(async () => {}),
         assertWorkspaceAutomationAllowed: async () => {},
         isCheckoutUntrusted: async () => false,
+        projectConfigStore: createTestProjectConfigStore(),
         sessionLogger: createLogger(),
       },
       {
@@ -2108,9 +2125,9 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         paseoHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
-          getSnapshot: vi.fn(async () => null),
           listWorktrees: vi.fn(async () => []),
           invalidateWorktrees: () => {},
+          scheduleRefreshForCwd: () => {},
         },
         agentManager: {
           listAgents: () => [],
@@ -2123,6 +2140,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         findWorkspaceIdForCwd: vi.fn(async (cwd: string) =>
           cwd === sharedCwd ? workspaceA : null,
         ),
+        hasSkippedWorkspaceRecords: async () => false,
         listActiveWorkspaces: vi.fn(async () => activeWorkspaces),
         archiveWorkspaceRecord: vi.fn(async (id: string) => {
           archivedWorkspaceRecords.push(id);
@@ -2137,6 +2155,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
         killTerminalsForWorkspace: vi.fn(async () => {}),
         assertWorkspaceAutomationAllowed: async () => {},
         isCheckoutUntrusted: async () => false,
+        projectConfigStore: createTestProjectConfigStore(),
         sessionLogger: createLogger(),
       },
       {
@@ -2187,9 +2206,9 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
       paseoHome,
       github: createGitHubServiceStub(),
       workspaceGitService: {
-        getSnapshot: vi.fn(async () => null),
         listWorktrees: vi.fn(async () => []),
         invalidateWorktrees: () => {},
+        scheduleRefreshForCwd: () => {},
       },
       agentManager: {
         listAgents: () => [],
@@ -2200,6 +2219,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
       },
       agentStorage: createAgentStorageStub(),
       findWorkspaceIdForCwd: vi.fn(async (cwd: string) => (cwd === sharedCwd ? workspaceA : null)),
+      hasSkippedWorkspaceRecords: async () => false,
       listActiveWorkspaces,
       archiveWorkspaceRecord: createArchiveWorkspaceRecordMutator(
         activeWorkspaces,
@@ -2212,6 +2232,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
       killTerminalsForWorkspace: vi.fn(async () => {}),
       assertWorkspaceAutomationAllowed: async () => {},
       isCheckoutUntrusted: async () => false,
+      projectConfigStore: createTestProjectConfigStore(),
       sessionLogger: createLogger(),
     };
 

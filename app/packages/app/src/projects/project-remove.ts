@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  ProjectRemoveBlockedError,
+  type DaemonClient,
+} from "@getpaseo/client/internal/daemon-client";
+import type { ProjectRemoveBlockedWorkspace } from "@getpaseo/protocol/messages";
 import { hostMayHaveFeature } from "@/features/host-presence/update-notices";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";
 
 interface ProjectRemoveHost {
@@ -15,6 +19,13 @@ export interface ProjectRemoveProject {
 export interface ProjectRemoveTarget {
   serverId: string;
   projectId: string;
+  force?: boolean;
+}
+
+export interface ProjectRemoveBlockedHost {
+  serverId: string;
+  projectId: string;
+  blocked: ProjectRemoveBlockedWorkspace[];
 }
 
 export type ProjectRemoveReadiness =
@@ -23,8 +34,9 @@ export type ProjectRemoveReadiness =
 
 export type ProjectRemoveOutcome =
   | { kind: "removed"; serverIds: string[] }
+  | { kind: "blocked"; blockedHosts: ProjectRemoveBlockedHost[]; removedServerIds: string[] }
   | { kind: "host_disconnected"; serverIds: string[] }
-  | { kind: "failed"; serverIds: string[] };
+  | { kind: "failed"; serverIds: string[]; error?: string };
 
 type ProjectRemoveClient = Pick<DaemonClient, "removeProject">;
 
@@ -69,7 +81,12 @@ export async function removeProjectFromHosts(input: {
   targets: readonly ProjectRemoveTarget[];
   getClient: (serverId: string) => ProjectRemoveClient | null;
 }): Promise<ProjectRemoveOutcome> {
-  const clients: Array<{ serverId: string; projectId: string; client: ProjectRemoveClient }> = [];
+  const clients: Array<{
+    serverId: string;
+    projectId: string;
+    force?: boolean;
+    client: ProjectRemoveClient;
+  }> = [];
   const disconnectedServerIds: string[] = [];
 
   for (const target of input.targets) {
@@ -78,7 +95,12 @@ export async function removeProjectFromHosts(input: {
       disconnectedServerIds.push(target.serverId);
       continue;
     }
-    clients.push({ serverId: target.serverId, projectId: target.projectId, client });
+    clients.push({
+      serverId: target.serverId,
+      projectId: target.projectId,
+      ...(target.force !== undefined ? { force: target.force } : {}),
+      client,
+    });
   }
 
   if (disconnectedServerIds.length > 0) {
@@ -86,23 +108,52 @@ export async function removeProjectFromHosts(input: {
   }
 
   const results = await Promise.allSettled(
-    clients.map(async ({ client, projectId }) => {
-      await client.removeProject(projectId);
+    clients.map(async ({ client, projectId, force }) => {
+      if (force !== undefined) {
+        await client.removeProject(projectId, { force });
+      } else {
+        await client.removeProject(projectId);
+      }
     }),
   );
+  const removedServerIds: string[] = [];
+  const blockedHosts: ProjectRemoveBlockedHost[] = [];
   const failedServerIds: string[] = [];
+  let firstErrorMessage: string | undefined;
   for (const [index, result] of results.entries()) {
-    if (result.status === "rejected") {
-      const failed = clients[index];
-      if (failed) {
-        failedServerIds.push(failed.serverId);
+    const entry = clients[index];
+    if (!entry) continue;
+    if (result.status === "fulfilled") {
+      removedServerIds.push(entry.serverId);
+    } else if (result.reason instanceof ProjectRemoveBlockedError) {
+      blockedHosts.push({
+        serverId: entry.serverId,
+        projectId: entry.projectId,
+        blocked: result.reason.blocked,
+      });
+    } else {
+      failedServerIds.push(entry.serverId);
+      if (
+        firstErrorMessage === undefined &&
+        result.reason instanceof Error &&
+        result.reason.message.trim().length > 0
+      ) {
+        firstErrorMessage = result.reason.message;
       }
     }
   }
 
   if (failedServerIds.length > 0) {
-    return { kind: "failed", serverIds: failedServerIds };
+    return {
+      kind: "failed",
+      serverIds: failedServerIds,
+      ...(firstErrorMessage ? { error: firstErrorMessage } : {}),
+    };
   }
 
-  return { kind: "removed", serverIds: clients.map((entry) => entry.serverId) };
+  if (blockedHosts.length > 0) {
+    return { kind: "blocked", blockedHosts, removedServerIds };
+  }
+
+  return { kind: "removed", serverIds: removedServerIds };
 }

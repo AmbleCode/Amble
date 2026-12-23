@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AppearanceText as Text } from "@/appearance/text";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
@@ -9,7 +9,8 @@ import {
   normalizeQuietHours,
   type QuietHours,
 } from "@getpaseo/protocol/notification-preferences";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { BrowserPushSection } from "@/components/settings/browser-push-section";
 import {
   collectNotificationPlugins,
   hasConnectedHostMissingPushPreferences,
@@ -19,7 +20,7 @@ import {
 } from "@/components/settings/notifications-model";
 import { Alert } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { isNative } from "@/constants/platform";
 import { DesktopNotificationsSection } from "@/desktop/components/desktop-notifications-section";
 import { useAppSettings } from "@/hooks/use-settings";
@@ -27,7 +28,6 @@ import { useConfiguredPluginsAcrossHosts } from "@/plugins/plugin-list";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { useHosts } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import { settingsStyles } from "@/styles/settings";
 
 const EVENT_KEYS: readonly NotificationEventKey[] = [
   "agentPermission",
@@ -43,7 +43,6 @@ interface EventSwitchRowProps {
   description: string;
   value: boolean;
   disabled: boolean;
-  showBorder: boolean;
   onChange: (eventKey: NotificationEventKey, value: boolean) => void;
 }
 
@@ -53,7 +52,6 @@ function EventSwitchRow({
   description,
   value,
   disabled,
-  showBorder,
   onChange,
 }: EventSwitchRowProps) {
   const handleChange = useCallback(
@@ -62,17 +60,9 @@ function EventSwitchRow({
     },
     [eventKey, onChange],
   );
-  const rowStyle = useMemo(
-    () => [settingsStyles.row, showBorder ? settingsStyles.rowBorder : null],
-    [showBorder],
-  );
 
   return (
-    <View style={rowStyle}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{label}</Text>
-        <Text style={settingsStyles.rowHint}>{description}</Text>
-      </View>
+    <SettingsRow label={label} hint={description}>
       <Switch
         value={value}
         onValueChange={handleChange}
@@ -80,7 +70,7 @@ function EventSwitchRow({
         accessibilityLabel={label}
         testID={`notifications-event-${eventKey}-switch`}
       />
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -107,11 +97,7 @@ function PluginSwitchRow({
   );
 
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{label}</Text>
-        {label !== pluginId ? <Text style={settingsStyles.rowHint}>{pluginId}</Text> : null}
-      </View>
+    <SettingsRow label={label} hint={label !== pluginId ? pluginId : undefined}>
       <Switch
         value={!muted}
         onValueChange={handleChange}
@@ -119,7 +105,7 @@ function PluginSwitchRow({
         accessibilityLabel={label}
         testID={`notifications-plugin-switch-${pluginId}`}
       />
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -218,9 +204,13 @@ export function NotificationsSection({
     [updateSettings],
   );
 
-  const subCardStyle = useMemo(
-    () => [settingsStyles.card, !preferences.enabled ? styles.disabledCard : null],
-    [preferences.enabled],
+  const emptyPluginsHint = useMemo(
+    () => (
+      <Text style={styles.emptyHint} testID="notifications-plugins-empty">
+        {t("settings.notifications.plugins.empty")}
+      </Text>
+    ),
+    [t],
   );
   const showEmptyPluginsRow = preferences.plugins.enabled && plugins.length === 0;
   const showPluginRows = preferences.plugins.enabled && plugins.length > 0;
@@ -232,26 +222,23 @@ export function NotificationsSection({
           title={t("settings.notifications.title")}
           testID="notifications-master-section"
         >
-          <View style={settingsStyles.card} testID="notifications-master-card">
-            <View style={settingsStyles.row}>
-              <View style={settingsStyles.rowContent}>
-                <Text style={settingsStyles.rowTitle}>
-                  {t("settings.notifications.enabled.label")}
-                </Text>
-                <Text style={settingsStyles.rowHint}>
-                  {preferences.enabled
-                    ? t("settings.notifications.enabled.description")
-                    : t("settings.notifications.enabled.pausedDescription")}
-                </Text>
-              </View>
+          <SettingsCard testID="notifications-master-card">
+            <SettingsRow
+              label={t("settings.notifications.enabled.label")}
+              hint={
+                preferences.enabled
+                  ? t("settings.notifications.enabled.description")
+                  : t("settings.notifications.enabled.pausedDescription")
+              }
+            >
               <Switch
                 value={preferences.enabled}
                 onValueChange={handleMasterEnabledChange}
                 accessibilityLabel={t("settings.notifications.enabled.label")}
                 testID="notifications-master-switch"
               />
-            </View>
-          </View>
+            </SettingsRow>
+          </SettingsCard>
         </SettingsSection>
       ) : null}
       {showLegacyHostHint ? (
@@ -268,19 +255,20 @@ export function NotificationsSection({
         title={t("settings.notifications.events.title")}
         testID="notifications-events-section"
       >
-        <View style={subCardStyle} testID="notifications-events-card">
-          {EVENT_KEYS.map((eventKey, index) => (
-            <EventSwitchRow
-              key={eventKey}
-              eventKey={eventKey}
-              label={t(`settings.notifications.events.${eventKey}.label`)}
-              description={t(`settings.notifications.events.${eventKey}.description`)}
-              value={preferences.events[eventKey]}
-              disabled={!preferences.enabled}
-              showBorder={index > 0}
-              onChange={handleEventChange}
-            />
-          ))}
+        <View style={!preferences.enabled ? styles.disabledCard : undefined}>
+          <SettingsCard testID="notifications-events-card">
+            {EVENT_KEYS.map((eventKey) => (
+              <EventSwitchRow
+                key={eventKey}
+                eventKey={eventKey}
+                label={t(`settings.notifications.events.${eventKey}.label`)}
+                description={t(`settings.notifications.events.${eventKey}.description`)}
+                value={preferences.events[eventKey]}
+                disabled={!preferences.enabled}
+                onChange={handleEventChange}
+              />
+            ))}
+          </SettingsCard>
         </View>
       </SettingsSection>
 
@@ -288,12 +276,14 @@ export function NotificationsSection({
         title={t("settings.notifications.quietHours.section", { defaultValue: "Quiet hours" })}
         testID="notifications-quiet-hours-section"
       >
-        <View style={subCardStyle} testID="notifications-quiet-hours-card">
-          <QuietHoursRow
-            range={preferences.quietHours}
-            disabled={!preferences.enabled}
-            onChange={handleQuietHoursChange}
-          />
+        <View style={!preferences.enabled ? styles.disabledCard : undefined}>
+          <SettingsCard testID="notifications-quiet-hours-card">
+            <QuietHoursRow
+              range={preferences.quietHours}
+              disabled={!preferences.enabled}
+              onChange={handleQuietHoursChange}
+            />
+          </SettingsCard>
         </View>
       </SettingsSection>
 
@@ -301,48 +291,38 @@ export function NotificationsSection({
         title={t("settings.notifications.plugins.title")}
         testID="notifications-plugins-section"
       >
-        <View style={subCardStyle} testID="notifications-plugins-card">
-          <View style={settingsStyles.row}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>
-                {t("settings.notifications.plugins.enabled.label")}
-              </Text>
-              <Text style={settingsStyles.rowHint}>
-                {t("settings.notifications.plugins.enabled.description")}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.plugins.enabled}
-              onValueChange={handlePluginsEnabledChange}
-              disabled={!preferences.enabled}
-              accessibilityLabel={t("settings.notifications.plugins.enabled.label")}
-              testID="notifications-plugins-enabled-switch"
-            />
-          </View>
-          {showEmptyPluginsRow ? (
-            <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-              <View style={settingsStyles.rowContent}>
-                <Text style={settingsStyles.rowHint} testID="notifications-plugins-empty">
-                  {t("settings.notifications.plugins.empty")}
-                </Text>
-              </View>
-            </View>
-          ) : null}
-          {showPluginRows
-            ? plugins.map((plugin) => (
-                <PluginSwitchRow
-                  key={plugin.id}
-                  pluginId={plugin.id}
-                  label={plugin.label}
-                  muted={mutedPluginIds.has(plugin.id)}
-                  disabled={!preferences.enabled}
-                  onToggleMuted={handlePluginMutedChange}
-                />
-              ))
-            : null}
+        <View style={!preferences.enabled ? styles.disabledCard : undefined}>
+          <SettingsCard testID="notifications-plugins-card">
+            <SettingsRow
+              label={t("settings.notifications.plugins.enabled.label")}
+              hint={t("settings.notifications.plugins.enabled.description")}
+            >
+              <Switch
+                value={preferences.plugins.enabled}
+                onValueChange={handlePluginsEnabledChange}
+                disabled={!preferences.enabled}
+                accessibilityLabel={t("settings.notifications.plugins.enabled.label")}
+                testID="notifications-plugins-enabled-switch"
+              />
+            </SettingsRow>
+            {showEmptyPluginsRow ? <SettingsRow hint={emptyPluginsHint} /> : null}
+            {showPluginRows
+              ? plugins.map((plugin) => (
+                  <PluginSwitchRow
+                    key={plugin.id}
+                    pluginId={plugin.id}
+                    label={plugin.label}
+                    muted={mutedPluginIds.has(plugin.id)}
+                    disabled={!preferences.enabled}
+                    onToggleMuted={handlePluginMutedChange}
+                  />
+                ))
+              : null}
+          </SettingsCard>
         </View>
       </SettingsSection>
 
+      <BrowserPushSection />
       {showSystem ? <DesktopNotificationsSection /> : null}
     </View>
   );
@@ -401,66 +381,69 @@ function QuietHoursRow({
     [onChange],
   );
   return (
-    <View style={settingsStyles.row} testID="notifications-quiet-hours-row">
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>
-          {t("settings.notifications.quietHours.label", { defaultValue: "Quiet hours" })}
-        </Text>
-        <Text style={settingsStyles.rowHint}>
-          {error ??
-            t("settings.notifications.quietHours.description", {
-              defaultValue:
-                "Hold routine notifications and self-started nudges between these local times. Permission prompts, errors and terminals waiting for input still come through.",
-            })}
-        </Text>
+    <SettingsRow
+      label={t("settings.notifications.quietHours.label", { defaultValue: "Quiet hours" })}
+      hint={
+        error ??
+        t("settings.notifications.quietHours.description", {
+          defaultValue:
+            "Hold routine notifications and self-started nudges between these local times. Permission prompts, errors and terminals waiting for input still come through.",
+        })
+      }
+      stackOnCompact
+      testID="notifications-quiet-hours-row"
+    >
+      <View style={styles.quietTimes}>
+        {enabled ? (
+          <>
+            <FormTextInput
+              size="sm"
+              initialValue={start}
+              accessibilityLabel={t("settings.notifications.quietHours.start", {
+                defaultValue: "Quiet hours start",
+              })}
+              testID="notifications-quiet-hours-start"
+              placeholder="22:00"
+              maxLength={5}
+              onChangeText={(value) => {
+                startRef.current = value;
+                setStart(value);
+              }}
+              onBlur={() => commit(startRef.current, endRef.current)}
+              editable={!disabled}
+              style={styles.quietInput}
+            />
+            <Text style={styles.quietDash}>–</Text>
+            <FormTextInput
+              size="sm"
+              initialValue={end}
+              accessibilityLabel={t("settings.notifications.quietHours.end", {
+                defaultValue: "Quiet hours end",
+              })}
+              testID="notifications-quiet-hours-end"
+              placeholder="08:00"
+              maxLength={5}
+              onChangeText={(value) => {
+                endRef.current = value;
+                setEnd(value);
+              }}
+              onBlur={() => commit(startRef.current, endRef.current)}
+              editable={!disabled}
+              style={styles.quietInput}
+            />
+          </>
+        ) : null}
+        <Switch
+          value={enabled}
+          onValueChange={toggle}
+          disabled={disabled}
+          accessibilityLabel={t("settings.notifications.quietHours.label", {
+            defaultValue: "Quiet hours",
+          })}
+          testID="notifications-quiet-hours-switch"
+        />
       </View>
-      {enabled ? (
-        <View style={styles.quietTimes}>
-          <EditingTextInput
-            initialValue={start}
-            accessibilityLabel={t("settings.notifications.quietHours.start", {
-              defaultValue: "Quiet hours start",
-            })}
-            testID="notifications-quiet-hours-start"
-            placeholder="22:00"
-            maxLength={5}
-            onChangeText={(value) => {
-              startRef.current = value;
-              setStart(value);
-            }}
-            onBlur={() => commit(startRef.current, endRef.current)}
-            editable={!disabled}
-            style={styles.quietInput}
-          />
-          <Text style={settingsStyles.rowHint}>–</Text>
-          <EditingTextInput
-            initialValue={end}
-            accessibilityLabel={t("settings.notifications.quietHours.end", {
-              defaultValue: "Quiet hours end",
-            })}
-            testID="notifications-quiet-hours-end"
-            placeholder="08:00"
-            maxLength={5}
-            onChangeText={(value) => {
-              endRef.current = value;
-              setEnd(value);
-            }}
-            onBlur={() => commit(startRef.current, endRef.current)}
-            editable={!disabled}
-            style={styles.quietInput}
-          />
-        </View>
-      ) : null}
-      <Switch
-        value={enabled}
-        onValueChange={toggle}
-        disabled={disabled}
-        accessibilityLabel={t("settings.notifications.quietHours.label", {
-          defaultValue: "Quiet hours",
-        })}
-        testID="notifications-quiet-hours-switch"
-      />
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -475,11 +458,13 @@ const styles = StyleSheet.create((theme) => ({
   },
   quietInput: {
     width: 76,
-    textAlign: "center",
-    borderRadius: theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[1],
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
+  },
+  quietDash: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  emptyHint: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
   },
 }));

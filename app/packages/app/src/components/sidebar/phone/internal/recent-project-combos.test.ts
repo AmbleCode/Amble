@@ -4,6 +4,7 @@ import { shouldShowSidebarHostLabels } from "@/hooks/sidebar-workspaces-view-mod
 import type { WorkspaceStructureProject } from "@/projects/workspace-structure";
 import type { ActiveWorkspaceSelection } from "@/stores/last-workspace-selection";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
+import { hitTestFloatingPill } from "./floating-pill-geometry";
 import {
   createRecentProjectWorkspacesSelector,
   selectRecentProjectCombos,
@@ -356,7 +357,7 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
       "leads@dev",
       "paseo@dev",
     ]);
-    expect(shouldShowSidebarHostLabels(projects)).toBe(true);
+    expect(shouldShowSidebarHostLabels({ projects, unownedWorkspaces: [] })).toBe(true);
   });
 
   it("omits host badges when all projects live on a single host", () => {
@@ -378,12 +379,89 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
       }),
     ];
 
-    expect(shouldShowSidebarHostLabels([])).toBe(false);
-    expect(shouldShowSidebarHostLabels(singleHostProjects)).toBe(false);
+    expect(shouldShowSidebarHostLabels({ projects: [], unownedWorkspaces: [] })).toBe(false);
+    expect(
+      shouldShowSidebarHostLabels({ projects: singleHostProjects, unownedWorkspaces: [] }),
+    ).toBe(false);
+  });
+});
+
+describe("hitTestFloatingPill", () => {
+  const maxPillWidth = 358; // 390 - 2 * 16
+
+  it("cancels over +, in the 12pt gap below bottom pill, above top overshoot, and outside corridor", () => {
+    // Over +
+    expect(hitTestFloatingPill({ x: 24, y: 24, pillCount: 3, maxPillWidth })).toBe(-1);
+    // Inside 12pt gap below bottom pill
+    expect(hitTestFloatingPill({ x: 24, y: -11, pillCount: 3, maxPillWidth })).toBe(-1);
+    // Past top overshoot (top pill top = -(12 + 2*60 + 48) = -180; -180 - 24 = -204)
+    expect(hitTestFloatingPill({ x: 24, y: -205, pillCount: 3, maxPillWidth })).toBe(-1);
+    // Outside horizontal corridor
+    expect(hitTestFloatingPill({ x: 80, y: -36, pillCount: 3, maxPillWidth })).toBe(-1);
+    expect(hitTestFloatingPill({ x: -350, y: -36, pillCount: 3, maxPillWidth })).toBe(-1);
+    // Zero pills
+    expect(hitTestFloatingPill({ x: 24, y: -36, pillCount: 0, maxPillWidth })).toBe(-1);
+  });
+
+  it("maps vertical scrub positions continuously across 3 pills with no gap dead zones", () => {
+    // Bottom pill (index 2): bottom=-12, center=-36, top=-60, gap midpoint=-66
+    expect(hitTestFloatingPill({ x: 24, y: -12, pillCount: 3, maxPillWidth })).toBe(2);
+    expect(hitTestFloatingPill({ x: 24, y: -36, pillCount: 3, maxPillWidth })).toBe(2);
+    expect(hitTestFloatingPill({ x: 24, y: -65, pillCount: 3, maxPillWidth })).toBe(2);
+    // Middle pill (index 1): gap midpoint=-66, center=-96, top=-120, next midpoint=-126
+    expect(hitTestFloatingPill({ x: 24, y: -66, pillCount: 3, maxPillWidth })).toBe(1);
+    expect(hitTestFloatingPill({ x: 24, y: -96, pillCount: 3, maxPillWidth })).toBe(1);
+    expect(hitTestFloatingPill({ x: 24, y: -125, pillCount: 3, maxPillWidth })).toBe(1);
+    // Top pill (index 0): gap midpoint=-126, center=-156, top=-180, top forgiveness=-204
+    expect(hitTestFloatingPill({ x: 24, y: -126, pillCount: 3, maxPillWidth })).toBe(0);
+    expect(hitTestFloatingPill({ x: 24, y: -156, pillCount: 3, maxPillWidth })).toBe(0);
+    expect(hitTestFloatingPill({ x: 24, y: -204, pillCount: 3, maxPillWidth })).toBe(0);
+  });
+
+  it("handles 1 and 2 pill stacks accurately", () => {
+    expect(hitTestFloatingPill({ x: 24, y: -36, pillCount: 1, maxPillWidth })).toBe(0);
+    expect(hitTestFloatingPill({ x: 24, y: -85, pillCount: 1, maxPillWidth })).toBe(-1);
+
+    expect(hitTestFloatingPill({ x: 24, y: -36, pillCount: 2, maxPillWidth })).toBe(1);
+    expect(hitTestFloatingPill({ x: 24, y: -96, pillCount: 2, maxPillWidth })).toBe(0);
+    expect(hitTestFloatingPill({ x: 24, y: -145, pillCount: 2, maxPillWidth })).toBe(-1);
+  });
+
+  it("keeps selection active when thumb drifts left onto the pill label", () => {
+    expect(hitTestFloatingPill({ x: -120, y: -96, pillCount: 3, maxPillWidth })).toBe(1);
+    expect(hitTestFloatingPill({ x: -280, y: -96, pillCount: 3, maxPillWidth })).toBe(1);
   });
 });
 
 describe("createRecentProjectWorkspacesSelector", () => {
+  it("leaves out workspaces that belong to no project", () => {
+    const selector = createRecentProjectWorkspacesSelector(["srv-dev"]);
+    const wsMap = new Map<string, WorkspaceDescriptor>([
+      [
+        "scratch",
+        {
+          id: "scratch",
+          projectId: null,
+          projectDisplayName: null,
+          projectRootPath: null,
+          workspaceDirectory: "/home/me/.paseo/workspaces/scratch",
+          projectKind: null,
+          workspaceKind: "directory",
+          name: "scratch",
+          status: "done",
+          statusEnteredAt: new Date(1000),
+          createdAt: new Date(1000),
+          lastUserMessageAt: new Date(2000),
+          archivingAt: null,
+          diffStat: null,
+          scripts: [],
+        },
+      ],
+    ]);
+
+    expect(selector({ sessions: { "srv-dev": { workspaces: wsMap } } })).toEqual([]);
+  });
+
   it("returns the cached array reference when workspace maps have not changed", () => {
     const selector = createRecentProjectWorkspacesSelector(["srv-dev"]);
     const wsMap = new Map<string, WorkspaceDescriptor>([

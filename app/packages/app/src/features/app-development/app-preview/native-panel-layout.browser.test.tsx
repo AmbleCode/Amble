@@ -218,17 +218,6 @@ vi.mock("react-native-svg", async () => {
     Stop: host("stop"),
   };
 });
-vi.mock("lucide-react-native", async (original) => {
-  const stub = await original<Record<string, unknown>>();
-  const { createElement } = await import("react");
-  // The shared stub icons render nothing, and the real icons import react-native-svg through the
-  // dependency optimizer, which this file's react-native-svg mock does not reach. A plain svg
-  // keeps the "icon is present" assertions independent of how Vite bundled the icon package.
-  const icon = ({ size = 16 }: { size?: number }) =>
-    createElement("svg", { "aria-hidden": true, width: size, height: size });
-  const names = ["Play", "Plus", "Square", "RefreshCw", "X", "ChevronDown"];
-  return { ...stub, ...Object.fromEntries(names.map((name) => [name, icon])) };
-});
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => {
@@ -355,10 +344,10 @@ test.each([320, 390, 720])(
             const stop = panel.querySelector<HTMLElement>('[aria-label="Stop native app"]')!;
             const refresh = panel.querySelector<HTMLElement>('[aria-label="Refresh"]')!;
             expect(start.textContent).toBe("Start");
-            expect(start.querySelector("svg")).toBeTruthy();
+            expect(start.querySelector('[data-icon="Play"]')).toBeTruthy();
             expect(stop.textContent).toBe("Stop");
             expect(refresh.textContent).toBe("");
-            expect(refresh.querySelector("svg")).toBeTruthy();
+            expect(refresh.querySelector('[data-icon="RefreshCw"]')).toBeTruthy();
             if (textScale === 1) {
               expect(stop.getBoundingClientRect().top).toBe(start.getBoundingClientRect().top);
               expect(refresh.getBoundingClientRect().top).toBe(start.getBoundingClientRect().top);

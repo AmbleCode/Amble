@@ -1,4 +1,7 @@
-import { GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import GitMerge from "lucide-react-native/icons/git-merge";
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
+import GitPullRequestClosed from "lucide-react-native/icons/git-pull-request-closed";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import type { PrHint } from "@/git/pr-hint";

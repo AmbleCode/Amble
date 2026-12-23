@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import { createServer } from "http";
 import { createServer as createSocketServer, type Socket } from "net";
@@ -17,6 +18,7 @@ import {
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { createAgentMcpServer } from "./mcp-server.js";
+import { createTestProjectConfigStore } from "../../test-utils/project-config-store.js";
 import { shutdownProviders } from "./provider-registry.js";
 import { ClaudeAgentClient } from "./providers/claude/agent.js";
 import { isCommandAvailable } from "../../executable-resolution/executable-resolution.js";
@@ -57,6 +59,7 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
     const mcpServer = await createAgentMcpServer({
       agentManager,
       agentStorage,
+      projectConfigStore: createTestProjectConfigStore(),
       callerAgentId,
       logger,
     });
@@ -132,9 +135,9 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
     void runAgentMcpRequest(req, res);
   };
 
-  app.post("/mcp/agents", handleAgentMcpRequest);
-  app.get("/mcp/agents", handleAgentMcpRequest);
-  app.delete("/mcp/agents", handleAgentMcpRequest);
+  app.post("/_internal/mcp/agents", handleAgentMcpRequest);
+  app.get("/_internal/mcp/agents", handleAgentMcpRequest);
+  app.delete("/_internal/mcp/agents", handleAgentMcpRequest);
 
   const port = await new Promise<number>((resolve) => {
     httpServer.listen(0, () => {
@@ -144,7 +147,7 @@ async function startAgentMcpServer(logger: pino.Logger): Promise<AgentMcpServerH
   });
 
   mcpAllowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
-  const url = `http://127.0.0.1:${port}/mcp/agents`;
+  const url = `http://127.0.0.1:${port}/_internal/mcp/agents`;
 
   return {
     url,

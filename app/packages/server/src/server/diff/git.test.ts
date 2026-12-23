@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile, rm, readFile, lstat, utimes } from "node:fs/promises";
 import { join } from "node:path";
@@ -253,6 +254,45 @@ test("reads patches independently of repository color and prefix presentation se
     const record = await readBody(comparison);
     expect(record.body.hunks).toHaveLength(1);
     expect(record.body.hunks[0].lines).toContainEqual({ type: "add", content: "after" });
+    await comparison.close();
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test("preserves blank context lines and highlighting when diff.suppressBlankEmpty is true", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "diff-suppress-blank-empty-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  try {
+    git("init", "-b", "main");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    await writeFile(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 2;\nconst c = 3;\n");
+    git("add", ".");
+    git("-c", "commit.gpgsign=false", "commit", "-m", "base");
+    git("config", "diff.suppressBlankEmpty", "true");
+    await writeFile(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 99;\nconst c = 3;\n");
+
+    const comparison = await listComparison({
+      cwd,
+      base: { kind: "rev", rev: "HEAD" },
+      head: { kind: "worktree" },
+      highlight: true,
+    });
+    const record = await readBody(comparison);
+    expect(record.body.hunks).toHaveLength(1);
+    expect(record.body.hunks[0].lines.map(({ type, content }) => ({ type, content }))).toEqual([
+      { type: "header", content: "@@ -1,4 +1,4 @@" },
+      { type: "context", content: "const a = 1;" },
+      { type: "context", content: "" },
+      { type: "remove", content: "const b = 2;" },
+      { type: "add", content: "const b = 99;" },
+      { type: "context", content: "const c = 3;" },
+    ]);
+    const addedLine = record.body.hunks[0].lines.find(
+      (line) => line.type === "add" && line.content === "const b = 99;",
+    );
+    expect(addedLine?.runs?.length).toBeGreaterThan(0);
     await comparison.close();
   } finally {
     await rm(cwd, { recursive: true, force: true });

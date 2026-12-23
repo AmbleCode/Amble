@@ -12,7 +12,6 @@ const OUT = "../../../../../../../output/bots-talk-back-20261116";
 // server.commands may only write inside the app package; copy the file into output/ when needed.
 const EVIDENCE = ".vitest-evidence/engine-evidence.txt";
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/components/markdown/renderer", () => ({
   MarkdownRenderer: ({ text }: { text: string }) => <p style={PARAGRAPH_STYLE}>{text}</p>,
 }));

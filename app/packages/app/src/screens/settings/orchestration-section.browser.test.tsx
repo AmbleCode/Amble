@@ -124,19 +124,6 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("lucide-react-native", async () => {
-  const reactModule = await import("react");
-  const actual = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-  return {
-    ...actual,
-    X: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) =>
-      reactModule.createElement(
-        "svg",
-        { width: size, height: size, viewBox: "0 0 20 20", stroke: color },
-        reactModule.createElement("path", { d: "M4 4l12 12M16 4L4 16" }),
-      ),
-  };
-});
 
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../test-stubs/host-runtime")),
@@ -249,7 +236,7 @@ vi.mock("react-i18next", async () => {
 });
 
 import { OrchestrationSection } from "./orchestration-section";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import { CrossHostOrchestrationSubsection } from "@/features/cross-host/cross-host-orchestration";
 
@@ -276,7 +263,7 @@ async function renderSection(width = 1280, scheme: "light" | "dark" = "light") {
   // settings owners. Compose those actual owners explicitly in this fixture.
   await act(async () =>
     root!.render(
-      <KeyboardActionDispatcherProvider>
+      <CoreRegistriesProvider>
         <OrchestrationSection serverId="host" />
         <HostRemoteAccessPolicy
           serverId="host"
@@ -285,7 +272,7 @@ async function renderSection(width = 1280, scheme: "light" | "dark" = "light") {
           variant="orchestration"
         />
         <CrossHostOrchestrationSubsection primaryServerId="host" disabled={false} />
-      </KeyboardActionDispatcherProvider>,
+      </CoreRegistriesProvider>,
     ),
   );
 }

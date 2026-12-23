@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -46,7 +47,9 @@ test("a failed physical send releases that subscriber while its sibling complete
   );
   delivery.attach(first, true);
   delivery.attach(second, true);
-  const session = new DiffSession(subscriptions, pino({ level: "silent" }));
+  const session = new DiffSession(subscriptions, pino({ level: "silent" }), {
+    retainWorkspaceDemand: () => () => {},
+  });
   try {
     git("init", "-b", "main");
     git("config", "user.email", "test@example.com");

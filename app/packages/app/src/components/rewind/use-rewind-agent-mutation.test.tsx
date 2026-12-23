@@ -63,7 +63,14 @@ test("late restore cannot replace a newly selected conversation's draft", async 
   } as unknown as DaemonClient;
   let mutation!: ReturnType<typeof useRewindAgentMutation>;
   function Probe({ agentId }: { agentId: string }) {
-    mutation = useRewindAgentMutation({ serverId: "host", agentId, messageId: "message", client });
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId,
+      messageId: "message",
+      client,
+      images: undefined,
+      attachments: undefined,
+    });
     return null;
   }
   const screen = render(<Probe agentId="first" />);
@@ -89,6 +96,8 @@ test("same-target restore retains existing composer owner and forwards reviewed 
       agentId: "agent",
       messageId: "message",
       client,
+      images: undefined,
+      attachments: undefined,
     });
     return null;
   }
@@ -113,7 +122,14 @@ test("restores the draft when the rewound prompt leaves the timeline before the 
   let mutation!: ReturnType<typeof useRewindAgentMutation>;
   // The Command Center follows the latest prompt, which the rewind itself removes.
   function Probe({ messageId }: { messageId: string }) {
-    mutation = useRewindAgentMutation({ serverId: "host", agentId: "agent", messageId, client });
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId: "agent",
+      messageId,
+      client,
+      images: undefined,
+      attachments: undefined,
+    });
     return null;
   }
   const screen = render(<Probe messageId="latest" />);

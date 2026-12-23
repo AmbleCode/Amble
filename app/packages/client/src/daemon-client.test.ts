@@ -3,8 +3,14 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { z } from "zod";
 import {
+  DaemonAuthenticationError,
   DaemonClient,
   DaemonConnectionError,
+  DaemonHelloRejectedError,
+  ProjectRemoveBlockedError,
+  getDaemonAuthFailureReason,
+  getDaemonHelloRejection,
+  normalizeHelloRejection,
   supportsUsageReports,
   type DaemonClientTrace,
   type CreateAgentRequestOptions,
@@ -144,6 +150,9 @@ function createMockTransport() {
       if (!options?.preserveSent) {
         // Ignore HELLO handshake payloads in assertions.
         sent.length = 0;
+      }
+      if (options?.skipServerInfo) {
+        return;
       }
       onMessage(
         JSON.stringify({
@@ -1002,17 +1011,60 @@ test("keeps relay upgrade credentials out of the socket request", async () => {
     },
   });
   clients.push(client);
-  const pendingClose = expect(client.connect()).rejects.toThrow(/^Daemon client closed$/);
-  try {
-    await vi.waitFor(() => expect(requests).toHaveLength(1));
-    expect(requests[0]).toEqual({ url: "ws://relay.test/ws?role=client&serverId=srv_test&v=2" });
-  } finally {
-    try {
-      await client.close();
-    } finally {
-      await pendingClose;
-    }
-  }
+  const connecting = client.connect();
+  void connecting.catch(() => {});
+  await vi.waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests[0]).toEqual({ url: "ws://relay.test/ws?role=client&serverId=srv_test&v=2" });
+  await client.close();
+  await expect(connecting).rejects.toThrow("Daemon client closed");
+});
+
+test("omits rt-* routeId from client transition logs", async () => {
+  const mock = createMockTransport();
+  const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+  const logged: string[] = [];
+  const logger = {
+    debug: (obj: object, msg?: string) => logged.push(JSON.stringify({ obj, msg })),
+    info: (obj: object, msg?: string) => logged.push(JSON.stringify({ obj, msg })),
+    warn: (obj: object, msg?: string) => logged.push(JSON.stringify({ obj, msg })),
+    error: (obj: object, msg?: string) => logged.push(JSON.stringify({ obj, msg })),
+  };
+  const client = new DaemonClient({
+    url: `wss://relay.test:443/ws?role=client&serverId=${routeId}&v=2`,
+    clientId: "clsk_relay_route_log_test",
+    reconnect: { enabled: false },
+    logger: logger as unknown as ConstructorParameters<typeof DaemonClient>[0]["logger"],
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  void connecting.catch(() => {});
+  await client.close();
+  await expect(connecting).rejects.toThrow("Daemon client closed");
+  expect(logged.join("\n")).not.toContain(routeId);
+});
+
+test("keeps relay upgrade credentials out of the socket request without E2EE", async () => {
+  const mock = createMockTransport();
+  const requests: Array<{ url: string; headers?: Record<string, string>; protocols?: string[] }> =
+    [];
+  const client = new DaemonClient({
+    url: "ws://relay.test/ws?role=client&serverId=srv_test&v=2",
+    clientId: "clsk_relay_header_test",
+    authHeader: "Bearer synthetic-review-token",
+    reconnect: { enabled: false },
+    transportFactory: (request) => {
+      requests.push(request);
+      return mock.transport;
+    },
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  void connecting.catch(() => {});
+  await vi.waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests[0]).toEqual({ url: "ws://relay.test/ws?role=client&serverId=srv_test&v=2" });
+  await client.close();
+  await expect(connecting).rejects.toThrow("Daemon client closed");
 });
 
 test("refuses relay password auth without an encrypted hello", async () => {
@@ -1054,6 +1106,175 @@ test("stops reconnecting after a password rejection on an established connection
   socket.triggerClose({ code: 4003, reason: "Incorrect password" });
   await new Promise((resolve) => setTimeout(resolve, 30));
   expect(client.authFailureReason).toBe("incorrect_password");
+  expect(client.helloRejection).toEqual({
+    reason: "incorrect_password",
+    accepts: [],
+  });
+  expect(attempts).toBe(1);
+});
+
+test("normalizeHelloRejection sanitizes, bounds, deduplicates, and clears legacy incompatible_protocol accepts", () => {
+  const sanitized = normalizeHelloRejection({
+    reason: `  ${"r".repeat(80)}  `,
+    accepts: [
+      " password ",
+      "password",
+      "",
+      "   ",
+      "invite",
+      ...Array.from({ length: 20 }, (_, i) => `kind_${i}_${"x".repeat(70)}`),
+    ],
+    message:
+      "Line 1\n\t\u001b[31mVisit https://evil.test\u001b[0m \u202E\u200B\u061C\uFEFF\u0007  now",
+  });
+
+  expect([...sanitized.reason]).toHaveLength(64);
+  expect(sanitized.accepts).toHaveLength(16);
+  expect(sanitized.accepts[0]).toBe("password");
+  expect(sanitized.accepts[1]).toBe("invite");
+  expect([...sanitized.accepts[2]]).toHaveLength(64);
+  expect(sanitized.message).toBe("Line 1 Visit https://evil.test now");
+
+  const truncated = normalizeHelloRejection({
+    reason: "maintenance",
+    accepts: [],
+    message: "🚀".repeat(250),
+  });
+  expect(truncated.message).toBeDefined();
+  expect([...truncated.message!]).toHaveLength(200);
+  expect(truncated.message!.endsWith("…")).toBe(true);
+
+  const blankMessage = normalizeHelloRejection({
+    reason: "maintenance",
+    message: "  \u202E\u200B\n\r\t  ",
+  });
+  expect(blankMessage.message).toBeUndefined();
+
+  const legacyIncompatible = normalizeHelloRejection({
+    reason: "incompatible_protocol",
+    accepts: ["password"],
+    message: "ignored or kept",
+  });
+  expect(legacyIncompatible.accepts).toEqual([]);
+});
+
+test("stops reconnecting and rejects connect() on incompatible_protocol even with legacy accepts", async () => {
+  const socket = createMockTransport();
+  let attempts = 0;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_incompatible_protocol_test",
+    reconnect: { enabled: true, baseDelayMs: 1, maxDelayMs: 1 },
+    transportFactory: () => {
+      attempts += 1;
+      return socket.transport;
+    },
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  socket.triggerOpen({ skipServerInfo: true });
+  socket.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "incompatible_protocol",
+      accepts: ["password"],
+    }),
+  );
+  socket.triggerClose({ code: 4003, reason: "Incompatible protocol version" });
+
+  const error = await connectPromise.catch((caught: unknown) => caught);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  expect(error).toBeInstanceOf(DaemonHelloRejectedError);
+  expect(error).not.toBeInstanceOf(DaemonAuthenticationError);
+  expect(getDaemonAuthFailureReason(error)).toBeNull();
+  expect(getDaemonHelloRejection(error)).toEqual({
+    reason: "incompatible_protocol",
+    accepts: [],
+  });
+  expect(client.authFailureReason).toBeNull();
+  expect(client.helloRejection).toEqual({
+    reason: "incompatible_protocol",
+    accepts: [],
+  });
+  expect(attempts).toBe(1);
+});
+
+test("stops reconnecting and surfaces sanitized rejection for unknown future reasons", async () => {
+  const socket = createMockTransport();
+  let attempts = 0;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_future_reason_test",
+    reconnect: { enabled: true, baseDelayMs: 1, maxDelayMs: 1 },
+    transportFactory: () => {
+      attempts += 1;
+      return socket.transport;
+    },
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  socket.triggerOpen({ skipServerInfo: true });
+  socket.triggerMessage(
+    JSON.stringify({
+      type: "hello.rejected",
+      reason: "pairing_required",
+      accepts: ["invite"],
+      message: "Re-pair\nvia QR \u202E",
+    }),
+  );
+  socket.triggerClose({ code: 4401, reason: "Pairing required" });
+
+  const error = await connectPromise.catch((caught: unknown) => caught);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  expect(error).toBeInstanceOf(DaemonHelloRejectedError);
+  expect(getDaemonHelloRejection(error)).toEqual({
+    reason: "pairing_required",
+    accepts: ["invite"],
+    message: "Re-pair via QR",
+  });
+  expect(client.helloRejection).toEqual({
+    reason: "pairing_required",
+    accepts: ["invite"],
+    message: "Re-pair via QR",
+  });
+  expect(client.authFailureReason).toBeNull();
+  expect(attempts).toBe(1);
+});
+
+test("synthesizes helloRejection from legacy incompatible protocol close frame and halts reconnect", async () => {
+  const socket = createMockTransport();
+  let attempts = 0;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_legacy_close_incompatible",
+    reconnect: { enabled: true, baseDelayMs: 1, maxDelayMs: 1 },
+    transportFactory: () => {
+      attempts += 1;
+      return socket.transport;
+    },
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  socket.triggerOpen({ skipServerInfo: true });
+  socket.triggerClose({ code: 4003, reason: "Incompatible protocol version" });
+
+  const error = await connectPromise.catch((caught: unknown) => caught);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  expect(error).toBeInstanceOf(DaemonHelloRejectedError);
+  expect(getDaemonHelloRejection(error)).toEqual({
+    reason: "incompatible_protocol",
+    accepts: [],
+  });
+  expect(client.helloRejection).toEqual({
+    reason: "incompatible_protocol",
+    accepts: [],
+  });
   expect(attempts).toBe(1);
 });
 
@@ -1302,7 +1523,28 @@ test("uses the saved host password when the desktop bridge has no credential for
   await vi.waitFor(() => expect(transportFactory).toHaveBeenCalled());
   mock.triggerOpen({ preserveSent: true });
   await connected;
+  expect(JSON.parse(assertStr(mock.sent[0]))).toMatchObject({
+    type: "hello",
+    auth: { kind: "password", password: "saved-password" },
+  });
   expect(localCredential).toHaveBeenCalledOnce();
+});
+
+test("uses the saved host password", async () => {
+  const mock = createMockTransport();
+  const transportFactory = vi.fn(() => mock.transport);
+  const client = new DaemonClient({
+    url: "ws://remote-host",
+    clientId: "remote-saved-host",
+    password: "saved-password",
+    reconnect: { enabled: false },
+    transportFactory,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  await vi.waitFor(() => expect(transportFactory).toHaveBeenCalled());
+  mock.triggerOpen({ preserveSent: true });
+  await connected;
   expect(JSON.parse(assertStr(mock.sent[0]))).toMatchObject({
     type: "hello",
     auth: { kind: "password", password: "saved-password" },
@@ -1362,6 +1604,7 @@ test("advertises client capabilities in hello", async () => {
       bot_call_rules_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
+      artifact_dashboards_v1: true,
       bot_pets_changed_v1: true,
       workspace_cleanup_origin_reasons_v1: true,
       schedule_at_v1: true,
@@ -1397,15 +1640,17 @@ test("advertises client capabilities in hello", async () => {
       plugin_requirement_capabilities: true,
       plugin_binary_payloads: true,
       workspace_setup_blocked: true,
+      workspace_setup_observation: true,
+      workspace_waiting_status: true,
+      hello_rejection: true,
+      evolvable_hello_rejection: true,
       background_agents: true,
       binary_chunking_v1: true,
       terminal_chunked_replay: true,
-      workspace_setup_observation: true,
       remote_model_limit_reached: true,
       host_wake_policy: true,
       app_action_policy: true,
       desktop_control_policy: true,
-      hello_rejection: true,
       file_transfer_v1: true,
       speech_settings_config_v1: true,
       browser_host: {
@@ -2590,6 +2835,448 @@ test("gets a structured plugin log snapshot", async () => {
   ]);
 });
 
+describe("plugin catalog", () => {
+  async function connectedClient(createStore?: (serverId: string) => PluginClientBundleStore) {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_test",
+      logger: createMockLogger(),
+      createPluginClientBundleStore: createStore,
+      reconnect: { enabled: false },
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+    const connectPromise = client.connect();
+    mock.triggerOpen({ features: { plugins: true } });
+    await connectPromise;
+    return { client, mock };
+  }
+
+  async function fetchCatalog(
+    harness: Awaited<ReturnType<typeof connectedClient>>,
+    respond: (request: Record<string, unknown>) => Array<Record<string, unknown>>,
+  ) {
+    const before = harness.mock.sent.length;
+    const response = harness.client.getPluginCatalog();
+    await vi.waitFor(() => expect(harness.mock.sent.length).toBeGreaterThan(before));
+    const request = parseSentFrame(harness.mock.sent.at(-1));
+    harness.mock.triggerMessage(
+      wrapSessionMessage({
+        type: "plugin.catalog.get.response",
+        payload: { requestId: request.requestId, plugins: respond(request) },
+      }),
+    );
+    return { request, plugins: await response };
+  }
+
+  test("reuses retained client bundles the daemon leaves out", async () => {
+    const harness = await connectedClient();
+    const first = await fetchCatalog(harness, () => [
+      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
+      { id: "changed", clientBundle: "old bundle", clientBundleHash: "hash-old" },
+    ]);
+    expect(first.request).not.toHaveProperty("cachedClientBundles");
+
+    const second = await fetchCatalog(harness, () => [
+      { id: "kept", clientBundleHash: "hash-kept" },
+      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
+    ]);
+
+    expect(second.request.cachedClientBundles).toEqual([
+      { id: "kept", clientBundleHash: "hash-kept" },
+      { id: "changed", clientBundleHash: "hash-old" },
+    ]);
+    expect(second.plugins).toEqual([
+      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
+      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
+    ]);
+    const third = await fetchCatalog(harness, () => []);
+    expect(third.request.cachedClientBundles).toEqual([
+      { id: "kept", clientBundleHash: "hash-kept" },
+      { id: "changed", clientBundleHash: "hash-new" },
+    ]);
+    const fourth = await fetchCatalog(harness, () => []);
+    expect(fourth.request).not.toHaveProperty("cachedClientBundles");
+  });
+
+  test("keeps fetching every bundle from a daemon that sends no bundle hashes", async () => {
+    const harness = await connectedClient();
+    const legacyCatalog = () => [{ id: "legacy", clientBundle: "legacy bundle" }];
+    await fetchCatalog(harness, legacyCatalog);
+
+    const second = await fetchCatalog(harness, legacyCatalog);
+
+    expect(second.request).not.toHaveProperty("cachedClientBundles");
+    expect(second.plugins).toEqual([{ id: "legacy", clientBundle: "legacy bundle" }]);
+  });
+
+  test("a fresh client advertises persisted bundles on its first fetch and expands omitted code", async () => {
+    let persisted: PluginClientBundle[] = [];
+    let loads = 0;
+    const store: PluginClientBundleStore = {
+      async load() {
+        loads++;
+        return persisted;
+      },
+      async replace(bundles) {
+        persisted = bundles;
+      },
+    };
+    const createdFor: string[] = [];
+    const createStore = (serverId: string) => {
+      createdFor.push(serverId);
+      return store;
+    };
+    const bundle = { id: "kept", clientBundleHash: "hash-kept", clientBundle: "stored code" };
+    const warm = await connectedClient(createStore);
+    await fetchCatalog(warm, () => [bundle]);
+    const cold = await connectedClient(createStore);
+    const first = await fetchCatalog(cold, () => [{ id: "kept", clientBundleHash: "hash-kept" }]);
+    expect(first.request.cachedClientBundles).toEqual([
+      { id: "kept", clientBundleHash: "hash-kept" },
+    ]);
+    expect(first.plugins).toEqual([bundle]);
+    expect(loads).toBe(2);
+    await fetchCatalog(cold, () => []);
+    expect(loads).toBe(2);
+    expect(createdFor).toEqual([
+      warm.client.getLastServerInfoMessage()!.serverId,
+      cold.client.getLastServerInfoMessage()!.serverId,
+    ]);
+    expect(persisted).toEqual([]);
+  });
+
+  test.each(["missing", "unreadable"])(
+    "a %s persistent cache requests full bundles",
+    async (state) => {
+      const store: PluginClientBundleStore = {
+        async load() {
+          if (state === "unreadable") throw new Error("Storage unavailable");
+          return [];
+        },
+        async replace() {},
+      };
+      const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+      const result = await fetchCatalog(await connectedClient(() => store), () => [bundle]);
+      expect(result.request).not.toHaveProperty("cachedClientBundles");
+      expect(result.plugins).toEqual([bundle]);
+    },
+  );
+
+  test("failed cache writes never fail plugin loading", async () => {
+    const store: PluginClientBundleStore = {
+      async load() {
+        return [];
+      },
+      async replace() {
+        throw new Error("Disk full");
+      },
+    };
+    const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+    expect(
+      (await fetchCatalog(await connectedClient(() => store), () => [bundle])).plugins,
+    ).toEqual([bundle]);
+  });
+
+  test.each([false, true])(
+    "usable catalogs do not wait for storage; latest write survives a failed first write: %s",
+    async (failFirstWrite) => {
+      const writes: PluginClientBundle[][] = [];
+      let finishWrite = () => {};
+      const blockedWrite = new Promise<void>((resolve) => {
+        finishWrite = resolve;
+      });
+      const store: PluginClientBundleStore = {
+        async load() {
+          return [];
+        },
+        async replace(bundles) {
+          writes.push(bundles);
+          if (writes.length === 1) {
+            await blockedWrite;
+            if (failFirstWrite) throw new Error("Disk full");
+          }
+        },
+      };
+      const harness = await connectedClient(() => store);
+      const first = { id: "plugin", clientBundle: "old", clientBundleHash: "hash-old" };
+      const changed = { id: "plugin", clientBundle: "new", clientBundleHash: "hash-new" };
+      try {
+        expect((await fetchCatalog(harness, () => [first])).plugins).toEqual([first]);
+        await vi.waitFor(() => expect(writes).toEqual([[first]]));
+        expect((await fetchCatalog(harness, () => [changed])).plugins).toEqual([changed]);
+        expect((await fetchCatalog(harness, () => [])).plugins).toEqual([]);
+        expect(writes).toEqual([[first]]);
+        finishWrite();
+        await vi.waitFor(() => expect(writes).toEqual([[first], []]));
+      } finally {
+        finishWrite();
+      }
+    },
+  );
+});
+
+test("keeps a plugin reload pending past the session RPC deadline", async () => {
+  useHeartbeatClock();
+  try {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_test",
+      logger: createMockLogger(),
+      reconnect: { enabled: false },
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+
+    const connectPromise = client.connect();
+    mock.triggerOpen();
+    await connectPromise;
+
+    const reload = client.reloadPlugin("example");
+    let settled: "pending" | "resolved" | "rejected" = "pending";
+    void reload.then(
+      () => {
+        settled = "resolved";
+        return null;
+      },
+      () => {
+        settled = "rejected";
+        return null;
+      },
+    );
+
+    const request = parseSentFrame(mock.sent[0]);
+    expect(request).toEqual({
+      type: "plugin.reload.request",
+      requestId: expect.any(String),
+      pluginId: "example",
+    });
+
+    // A daemon that reloads for almost two minutes is still reloading, not a failed request.
+    await vi.advanceTimersByTimeAsync(114_034);
+    expect(settled).toBe("pending");
+
+    // Another plugin's reload finishing early must not settle this request.
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "plugin.reload.response",
+        payload: {
+          requestId: "req-other-plugin",
+          plugin: { id: "other", path: "/plugins/other", enabled: true, status: "running" },
+        },
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe("pending");
+
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "plugin.reload.response",
+        payload: {
+          requestId: request.requestId,
+          plugin: { id: "example", path: "/plugins/example", enabled: true, status: "running" },
+        },
+      }),
+    );
+
+    await expect(reload).resolves.toEqual({
+      id: "example",
+      path: "/plugins/example",
+      enabled: true,
+      status: "running",
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("keeps enable and disable inside the session RPC deadline", async () => {
+  useHeartbeatClock();
+  try {
+    for (const action of ["enable", "disable"] as const) {
+      const mock = createMockTransport();
+      const client = new DaemonClient({
+        url: "ws://test",
+        clientId: "clsk_unit_test",
+        logger: createMockLogger(),
+        reconnect: { enabled: false },
+        transportFactory: () => mock.transport,
+      });
+      clients.push(client);
+
+      const connectPromise = client.connect();
+      mock.triggerOpen();
+      await connectPromise;
+
+      const pending =
+        action === "enable" ? client.enablePlugin("example") : client.disablePlugin("example");
+      let settled = false;
+      void pending.then(
+        () => {
+          settled = true;
+          return null;
+        },
+        () => {
+          settled = true;
+          return null;
+        },
+      );
+
+      expect(parseSentFrame(mock.sent[0])).toEqual({
+        type: `plugin.${action}.request`,
+        requestId: expect.any(String),
+        pluginId: "example",
+      });
+
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(pending).rejects.toThrow(
+        `No response to plugin.${action}.request after 60000ms`,
+      );
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("reports a plugin reload failure that arrives after the session RPC deadline", async () => {
+  useHeartbeatClock();
+  try {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_test",
+      logger: createMockLogger(),
+      reconnect: { enabled: false },
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+
+    const connectPromise = client.connect();
+    mock.triggerOpen();
+    await connectPromise;
+
+    const reload = client.reloadPlugin("example");
+    const request = parseSentFrame(mock.sent[0]);
+
+    await vi.advanceTimersByTimeAsync(114_034);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "rpc_error",
+        payload: {
+          requestId: request.requestId,
+          requestType: "plugin.reload.request",
+          error: "Request failed: Plugin failed to start: example",
+          code: "handler_error",
+        },
+      }),
+    );
+
+    await expect(reload).rejects.toThrow(
+      "Request failed: Plugin failed to start: example requestType=plugin.reload.request code=handler_error",
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("rejects a pending plugin reload when the connection closes", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+
+  const reload = client.reloadPlugin("example");
+  expect(parseSentFrame(mock.sent[0])).toMatchObject({ type: "plugin.reload.request" });
+
+  mock.triggerClose({ code: 1006, reason: "network lost" });
+
+  await expect(reload).rejects.toThrow(/network lost|disconnected|closed/i);
+
+  // Reconnecting must not resend the lost reload: only the caller decides to reload again.
+  const reconnecting = client.connect();
+  mock.triggerOpen();
+  await reconnecting;
+  expect(mock.sent).toEqual([]);
+});
+
+test("toggles plugin required state when host advertises pluginRequired", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen({ features: { pluginRequired: true } });
+  await connectPromise;
+
+  const pending = client.setPluginRequired("example", true);
+  const request = parseSentFrame(mock.sent[0]);
+  expect(request).toEqual({
+    type: "plugin.set_required.request",
+    requestId: expect.any(String),
+    pluginId: "example",
+    required: true,
+  });
+
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "plugin.set_required.response",
+      payload: {
+        requestId: request.requestId,
+        plugin: {
+          id: "example",
+          path: "/plugins/example",
+          enabled: true,
+          required: true,
+          status: "running",
+        },
+      },
+    }),
+  );
+
+  await expect(pending).resolves.toMatchObject({ id: "example", required: true });
+});
+
+test("rejects setPluginRequired when host predates pluginRequired", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen({ features: { pluginManagement: true } });
+  await connectPromise;
+
+  await expect(client.setPluginRequired("example", true)).rejects.toThrow(
+    "Update the host to configure required plugins.",
+  );
+  expect(mock.sent).toEqual([]);
+});
+
 test("keeps waitForAgentUpsert initial fetch inside the requested deadline", async () => {
   useHeartbeatClock();
   const logger = createMockLogger();
@@ -3574,6 +4261,101 @@ test("readFile resolves from binary file frames when the daemon supports them", 
   expect(new TextDecoder().decode(result.bytes)).toBe("hello");
 });
 
+test("readFileConditional sends ifRevision and handles notModified without binary bytes", async () => {
+  const { mock, client } = await connectFileClient("clsk_file_cond_hit");
+
+  const responsePromise = client.readFileConditional("/tmp/project", "logo.png", {
+    ifRevision: "1:2:5:100",
+    requestId: "req-cond-hit",
+  });
+
+  expect(JSON.parse(assertStr(mock.sent[0]))).toEqual({
+    type: "session",
+    message: {
+      type: "file_explorer_request",
+      cwd: "/tmp/project",
+      path: "logo.png",
+      mode: "file",
+      acceptBinary: true,
+      ifRevision: "1:2:5:100",
+      requestId: "req-cond-hit",
+    },
+  });
+
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "file_explorer_response",
+      payload: {
+        cwd: "/tmp/project",
+        path: "logo.png",
+        mode: "file",
+        directory: null,
+        file: null,
+        error: null,
+        requestId: "req-cond-hit",
+        notModified: true,
+        revision: "1:2:5:100",
+        modifiedAt: "2026-12-10T00:00:00.000Z",
+        size: 5,
+        mimeType: "image/png",
+        kind: "image",
+      },
+    }),
+  );
+
+  await expect(responsePromise).resolves.toEqual({
+    status: "not_modified",
+    path: "logo.png",
+    mime: "image/png",
+    size: 5,
+    kind: "image",
+    modifiedAt: "2026-12-10T00:00:00.000Z",
+    revision: "1:2:5:100",
+  });
+});
+
+test("readFileConditional resolves modified bytes when changed or when old daemon ignores ifRevision", async () => {
+  const { mock, client } = await connectFileClient("clsk_file_cond_modified");
+
+  const responsePromise = client.readFileConditional("/tmp/project", "logo.png", {
+    ifRevision: "old-rev",
+    requestId: "req-cond-mod",
+  });
+
+  mock.triggerMessage(
+    encodeFileTransferFrame({
+      opcode: FileTransferOpcode.FileBegin,
+      requestId: "req-cond-mod",
+      metadata: {
+        mime: "image/png",
+        size: 5,
+        encoding: "binary",
+        modifiedAt: "2026-12-10T01:00:00.000Z",
+        revision: "new-rev",
+      },
+    }),
+  );
+  mock.triggerMessage(
+    encodeFileTransferFrame({
+      opcode: FileTransferOpcode.FileChunk,
+      requestId: "req-cond-mod",
+      payload: new TextEncoder().encode("world"),
+    }),
+  );
+  mock.triggerMessage(
+    encodeFileTransferFrame({
+      opcode: FileTransferOpcode.FileEnd,
+      requestId: "req-cond-mod",
+    }),
+  );
+
+  const result = await responsePromise;
+  expect(result.status).toBe("modified");
+  if (result.status !== "modified") throw new Error("expected modified");
+  expect(result.revision).toBe("new-rev");
+  expect(new TextDecoder().decode(result.bytes)).toBe("world");
+});
+
 test("readFile drops an old daemon's over-budget binary chunks and reports the refusal", async () => {
   const mock = createMockTransport();
   const client = new DaemonClient({
@@ -4096,6 +4878,33 @@ test("rejects an internal create before sending when the host predates internal 
   expect(mock.sent).toHaveLength(0);
 });
 
+test.each([
+  ["refusing unmatched requests", { preapproved: [], unmatched: "deny" as const }],
+  ["a native tool approval", { preapproved: [{ kind: "tool" as const, name: "Bash" }] }],
+])("a host that cannot evaluate tool policies is not sent %s", async (_label, toolPolicy) => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connectPromise = client.connect();
+  mock.triggerOpen({ features: {} });
+  await connectPromise;
+
+  const update = "Update the host to use this tool policy.";
+  await expect(
+    client.createAgent({ config: { provider: "codex", cwd: "/tmp/project", toolPolicy } }),
+  ).rejects.toThrow(update);
+  await expect(
+    client.resumeAgent({ provider: "codex", sessionId: "session-1" }, { toolPolicy }),
+  ).rejects.toThrow(update);
+  expect(mock.sent).toHaveLength(0);
+});
+
 test("metadata needs a host that advertises entityMetadata and sends nothing to one that does not", async () => {
   const mock = createMockTransport();
   const client = new DaemonClient({
@@ -4395,6 +5204,75 @@ test("sends project.add.request without creating a workspace", async () => {
     },
     error: null,
   });
+});
+
+test("WebSocket transport throws DAEMON_CONNECTION_LOST when closing or draining during addProject", async () => {
+  const logger = createMockLogger();
+  let wsOpen: (() => void) | null = null;
+  let wsMessage: ((event: { data: string }) => void) | null = null;
+  const fakeWs = {
+    readyState: 1,
+    bufferedAmount: 0,
+    send: () => undefined,
+    close: () => {
+      fakeWs.readyState = 3;
+    },
+    addEventListener: (event: string, listener: (ev?: unknown) => void) => {
+      if (event === "open") wsOpen = () => listener();
+      if (event === "message") wsMessage = listener as (ev: { data: string }) => void;
+    },
+    removeEventListener: () => undefined,
+  };
+
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger,
+    reconnect: { enabled: false },
+    webSocketFactory: () => fakeWs,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  wsOpen?.();
+  wsMessage?.({
+    data: wrapSessionMessage({
+      type: "status",
+      payload: {
+        status: "server_info",
+        serverId: "srv_ws_close_test",
+        hostname: null,
+        version: null,
+        features: { projectAdd: true, stableProjectIdentity: true },
+      },
+    }),
+  });
+  await connectPromise;
+
+  fakeWs.readyState = 2;
+  let syncFailure: unknown;
+  try {
+    await client.addProject("/tmp/project-closing", "req-add-closing");
+  } catch (error) {
+    syncFailure = error;
+  }
+  expect(syncFailure).toBeInstanceOf(DaemonConnectionError);
+  expect((syncFailure as DaemonConnectionError).code).toBe("DAEMON_CONNECTION_LOST");
+  expect((syncFailure as DaemonConnectionError).message).toBe("WebSocket not open (readyState=2)");
+
+  fakeWs.readyState = 1;
+  fakeWs.bufferedAmount = 2 * 1024 * 1024;
+  const drainPromise = client.addProject("/tmp/project-draining", "req-add-draining");
+  fakeWs.readyState = 3;
+  let drainFailure: unknown;
+  try {
+    await drainPromise;
+  } catch (error) {
+    drainFailure = error;
+  }
+  expect(drainFailure).toBeInstanceOf(DaemonConnectionError);
+  expect((drainFailure as DaemonConnectionError).code).toBe("DAEMON_CONNECTION_LOST");
+  expect((drainFailure as DaemonConnectionError).message).toBe("WebSocket closed while draining");
 });
 
 test("marks a workspace unread through the dotted RPC", async () => {
@@ -4710,6 +5588,98 @@ test("sends project.remove.request", async () => {
   );
 
   await expect(removePromise).resolves.toEqual({ removedWorkspaceIds: ["ws-main"] });
+});
+
+test("sends force on project.remove.request and throws ProjectRemoveBlockedError when blocked", async () => {
+  const logger = createMockLogger();
+  const mock = createMockTransport();
+
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger,
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+
+  const blockedPromise = client.removeProject("remote:github.com/acme/app", {
+    force: false,
+    requestId: "req-remove-blocked",
+  });
+
+  expect(parseSentFrame(mock.sent[0])).toEqual({
+    type: "project.remove.request",
+    requestId: "req-remove-blocked",
+    projectId: "remote:github.com/acme/app",
+  });
+
+  const blockedEntries = [
+    {
+      workspaceId: "ws-dirty",
+      warnings: [
+        {
+          code: "worktree.uncommitted_changes",
+          params: { files: 1, additions: 2, deletions: 0 },
+          message: "1 file has uncommitted changes that will be deleted.",
+        },
+      ],
+    },
+  ];
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "project.remove.response",
+      payload: {
+        requestId: "req-remove-blocked",
+        projectId: "remote:github.com/acme/app",
+        accepted: false,
+        removedWorkspaceIds: [],
+        error: "1 file has uncommitted changes that will be deleted.",
+        blocked: blockedEntries,
+      },
+    }),
+  );
+
+  await expect(blockedPromise).rejects.toSatisfy((error: unknown) => {
+    expect(error).toBeInstanceOf(ProjectRemoveBlockedError);
+    const blockedError = error as ProjectRemoveBlockedError;
+    expect(blockedError.message).toBe("1 file has uncommitted changes that will be deleted.");
+    expect(blockedError.projectId).toBe("remote:github.com/acme/app");
+    expect(blockedError.blocked).toEqual(blockedEntries);
+    expect(blockedError.removedWorkspaceIds).toEqual([]);
+    return true;
+  });
+
+  const forcedPromise = client.removeProject("remote:github.com/acme/app", {
+    force: true,
+    requestId: "req-remove-forced",
+  });
+
+  expect(parseSentFrame(mock.sent[1])).toEqual({
+    type: "project.remove.request",
+    requestId: "req-remove-forced",
+    projectId: "remote:github.com/acme/app",
+    force: true,
+  });
+
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "project.remove.response",
+      payload: {
+        requestId: "req-remove-forced",
+        projectId: "remote:github.com/acme/app",
+        accepted: true,
+        removedWorkspaceIds: ["ws-dirty"],
+        error: null,
+      },
+    }),
+  );
+
+  await expect(forcedPromise).resolves.toEqual({ removedWorkspaceIds: ["ws-dirty"] });
 });
 
 test("sends worktree base-ref fields in create_paseo_worktree_request", async () => {
@@ -6651,12 +7621,17 @@ test("requests provider snapshots conditionally and expands the compact response
   mock.triggerOpen();
   await connectPromise;
 
-  const promise = client.getProvidersSnapshot({ cwd: "/repo", ifNoneMatch: "previous-hash" });
+  const promise = client.getProvidersSnapshot({
+    cwd: "/repo",
+    ifNoneMatch: "previous-hash",
+    knownHashes: ["previous-hash", "another-directory-hash"],
+  });
   const request = parseSentFrame(mock.sent[0]);
   expect(request).toMatchObject({
     type: "get_providers_snapshot_request",
     cwd: "/repo",
     ifNoneMatch: "previous-hash",
+    knownHashes: ["previous-hash", "another-directory-hash"],
   });
 
   mock.triggerMessage(
@@ -7861,6 +8836,71 @@ test("sends close_items_request and resolves close_items_response", async () => 
     terminals: [{ terminalId: "term-1", success: true }],
     requestId: "req-close-items",
   });
+});
+
+test("closeItems scales timeout proportionally and preserves failedAgents", async () => {
+  vi.useFakeTimers();
+  try {
+    const logger = createMockLogger();
+    const mock = createMockTransport();
+
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_close_items_timeout",
+      logger,
+      reconnect: { enabled: false },
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+
+    const connectPromise = client.connect();
+    mock.triggerOpen();
+    await connectPromise;
+
+    // 20 agents -> 15_000 + 20 * 5_000 = 115_000 ms (does not time out at 60_000 ms).
+    const agentIds = Array.from({ length: 20 }, (_, i) => `agent-${i}`);
+    let settled = false;
+    const batchPromise = client.closeItems({ agentIds }, "req-scaled-batch").then((result) => {
+      settled = true;
+      return result;
+    });
+
+    await vi.advanceTimersByTimeAsync(90_000);
+    expect(settled).toBe(false);
+
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "close_items_response",
+        payload: {
+          agents: [{ agentId: "agent-0", archivedAt: "2026-04-01T00:00:00.000Z" }],
+          failedAgents: [{ agentId: "agent-1", error: "archive failed" }],
+          terminals: [],
+          requestId: "req-scaled-batch",
+        },
+      }),
+    );
+
+    await expect(batchPromise).resolves.toEqual({
+      agents: [{ agentId: "agent-0", archivedAt: "2026-04-01T00:00:00.000Z" }],
+      failedAgents: [{ agentId: "agent-1", error: "archive failed" }],
+      terminals: [],
+      requestId: "req-scaled-batch",
+    });
+
+    // Large batch caps timeout at 300_000 ms.
+    const hugeBatch = client.closeItems(
+      { agentIds: Array.from({ length: 100 }, (_, i) => `huge-${i}`) },
+      "req-huge-batch",
+    );
+    const rejection = expect(hugeBatch).rejects.toThrow(
+      "No response to close_items_request after 300000ms",
+    );
+    await vi.advanceTimersByTimeAsync(299_999);
+    await vi.advanceTimersByTimeAsync(1);
+    await rejection;
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("waitForFinish with timeout=0 omits timeoutMs and has no client deadline", async () => {
@@ -9261,428 +10301,383 @@ test("measures an outbound message in UTF-8 bytes against the daemon's message l
   expect(client.getConnectionState().status).toBe("connected");
 });
 
-test("usage request timeout detaches its update listener", async () => {
-  vi.useFakeTimers();
-  try {
-    const mock = createMockTransport();
-    const client = new DaemonClient({
-      url: "ws://test",
-      clientId: "clsk_unit_test",
-      logger: createMockLogger(),
-      reconnect: { enabled: false },
-      transportFactory: () => mock.transport,
-    });
-    clients.push(client);
-    const connected = client.connect();
-    mock.triggerOpen({ features: { usageSources: true } });
-    await connected;
-    const updates: unknown[] = [];
-    const result = client.listUsageReports({ requestId: "timeout-usage" }, (report) =>
-      updates.push(report),
-    );
-    const rejected = expect(result).rejects.toThrow(
-      "No response to usage.list_reports.request after 60000ms",
-    );
-    await vi.advanceTimersByTimeAsync(60_001);
-    await rejected;
-    mock.triggerMessage(
-      wrapSessionMessage({
-        type: "usage.list_reports.update",
-        payload: {
-          requestId: "timeout-usage",
-          report: {
-            id: "source:late",
-            account: {},
-            sourceId: "source",
-            sourceLabel: "Source",
-            fetchedAt: "2026-01-01T00:00:00.000Z",
-            report: { status: "available", windows: [] },
-          },
-        },
-      }),
-    );
-    expect(updates).toEqual([]);
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-describe("plugin catalog", () => {
-  async function connectedClient(createStore?: (serverId: string) => PluginClientBundleStore) {
-    const mock = createMockTransport();
-    const client = new DaemonClient({
-      url: "ws://test",
-      clientId: "clsk_unit_test",
-      logger: createMockLogger(),
-      createPluginClientBundleStore: createStore,
-      reconnect: { enabled: false },
-      transportFactory: () => mock.transport,
-    });
-    clients.push(client);
-    const connectPromise = client.connect();
-    mock.triggerOpen({ features: { plugins: true } });
-    await connectPromise;
-    return { client, mock };
-  }
-
-  async function fetchCatalog(
-    harness: Awaited<ReturnType<typeof connectedClient>>,
-    respond: (request: Record<string, unknown>) => Array<Record<string, unknown>>,
-  ) {
-    const before = harness.mock.sent.length;
-    const response = harness.client.getPluginCatalog();
-    await vi.waitFor(() => expect(harness.mock.sent.length).toBeGreaterThan(before));
-    const request = parseSentFrame(harness.mock.sent.at(-1));
-    harness.mock.triggerMessage(
-      wrapSessionMessage({
-        type: "plugin.catalog.get.response",
-        payload: { requestId: request.requestId, plugins: respond(request) },
-      }),
-    );
-    return { request, plugins: await response };
-  }
-
-  test("reuses retained client bundles the daemon leaves out", async () => {
-    const harness = await connectedClient();
-    const first = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "old bundle", clientBundleHash: "hash-old" },
-    ]);
-    expect(first.request).not.toHaveProperty("cachedClientBundles");
-
-    const second = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
-
-    expect(second.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-old" },
-    ]);
-    expect(second.plugins).toEqual([
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
-    const third = await fetchCatalog(harness, () => []);
-    expect(third.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-new" },
-    ]);
-    const fourth = await fetchCatalog(harness, () => []);
-    expect(fourth.request).not.toHaveProperty("cachedClientBundles");
-  });
-
-  test("keeps fetching every bundle from a daemon that sends no bundle hashes", async () => {
-    const harness = await connectedClient();
-    const legacyCatalog = () => [{ id: "legacy", clientBundle: "legacy bundle" }];
-    await fetchCatalog(harness, legacyCatalog);
-
-    const second = await fetchCatalog(harness, legacyCatalog);
-
-    expect(second.request).not.toHaveProperty("cachedClientBundles");
-    expect(second.plugins).toEqual([{ id: "legacy", clientBundle: "legacy bundle" }]);
-  });
-
-  test("a fresh client advertises persisted bundles on its first fetch and expands omitted code", async () => {
-    let persisted: PluginClientBundle[] = [];
-    let loads = 0;
-    const store: PluginClientBundleStore = {
-      async load() {
-        loads++;
-        return persisted;
-      },
-      async replace(bundles) {
-        persisted = bundles;
-      },
-    };
-    const createdFor: string[] = [];
-    const createStore = (serverId: string) => {
-      createdFor.push(serverId);
-      return store;
-    };
-    const bundle = { id: "kept", clientBundleHash: "hash-kept", clientBundle: "stored code" };
-    const warm = await connectedClient(createStore);
-    await fetchCatalog(warm, () => [bundle]);
-    const cold = await connectedClient(createStore);
-    const first = await fetchCatalog(cold, () => [{ id: "kept", clientBundleHash: "hash-kept" }]);
-    expect(first.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-    ]);
-    expect(first.plugins).toEqual([bundle]);
-    expect(loads).toBe(2);
-    await fetchCatalog(cold, () => []);
-    expect(loads).toBe(2);
-    expect(createdFor).toEqual([
-      warm.client.getLastServerInfoMessage()!.serverId,
-      cold.client.getLastServerInfoMessage()!.serverId,
-    ]);
-    expect(persisted).toEqual([]);
-  });
-
-  test.each(["missing", "unreadable"])(
-    "a %s persistent cache requests full bundles",
-    async (state) => {
-      const store: PluginClientBundleStore = {
-        async load() {
-          if (state === "unreadable") throw new Error("Storage unavailable");
-          return [];
-        },
-        async replace() {},
-      };
-      const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
-      const result = await fetchCatalog(await connectedClient(() => store), () => [bundle]);
-      expect(result.request).not.toHaveProperty("cachedClientBundles");
-      expect(result.plugins).toEqual([bundle]);
-    },
-  );
-
-  test("failed cache writes never fail plugin loading", async () => {
-    const store: PluginClientBundleStore = {
-      async load() {
-        return [];
-      },
-      async replace() {
-        throw new Error("Disk full");
-      },
-    };
-    const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
-    expect(
-      (await fetchCatalog(await connectedClient(() => store), () => [bundle])).plugins,
-    ).toEqual([bundle]);
-  });
-
-  test.each([false, true])(
-    "usable catalogs do not wait for storage; latest write survives a failed first write: %s",
-    async (failFirstWrite) => {
-      const writes: PluginClientBundle[][] = [];
-      let finishWrite = () => {};
-      const blockedWrite = new Promise<void>((resolve) => {
-        finishWrite = resolve;
-      });
-      const store: PluginClientBundleStore = {
-        async load() {
-          return [];
-        },
-        async replace(bundles) {
-          writes.push(bundles);
-          if (writes.length === 1) {
-            await blockedWrite;
-            if (failFirstWrite) throw new Error("Disk full");
-          }
-        },
-      };
-      const harness = await connectedClient(() => store);
-      const first = { id: "plugin", clientBundle: "old", clientBundleHash: "hash-old" };
-      const changed = { id: "plugin", clientBundle: "new", clientBundleHash: "hash-new" };
-      try {
-        expect((await fetchCatalog(harness, () => [first])).plugins).toEqual([first]);
-        await vi.waitFor(() => expect(writes).toEqual([[first]]));
-        expect((await fetchCatalog(harness, () => [changed])).plugins).toEqual([changed]);
-        expect((await fetchCatalog(harness, () => [])).plugins).toEqual([]);
-        expect(writes).toEqual([[first]]);
-        finishWrite();
-        await vi.waitFor(() => expect(writes).toEqual([[first], []]));
-      } finally {
-        finishWrite();
-      }
-    },
-  );
-});
-
-test("keeps a plugin reload pending past the session RPC deadline", async () => {
-  useHeartbeatClock();
-  try {
-    const mock = createMockTransport();
-    const client = new DaemonClient({
-      url: "ws://test",
-      clientId: "clsk_unit_test",
-      logger: createMockLogger(),
-      reconnect: { enabled: false },
-      transportFactory: () => mock.transport,
-    });
-    clients.push(client);
-
-    const connectPromise = client.connect();
-    mock.triggerOpen();
-    await connectPromise;
-
-    const reload = client.reloadPlugin("example");
-    let settled: "pending" | "resolved" | "rejected" = "pending";
-    void reload.then(
-      () => {
-        settled = "resolved";
-        return null;
-      },
-      () => {
-        settled = "rejected";
-        return null;
-      },
-    );
-
-    const request = parseSentFrame(mock.sent[0]);
-    expect(request).toEqual({
-      type: "plugin.reload.request",
-      requestId: expect.any(String),
-      pluginId: "example",
-    });
-
-    // A daemon that reloads for almost two minutes is still reloading, not a failed request.
-    await vi.advanceTimersByTimeAsync(114_034);
-    expect(settled).toBe("pending");
-
-    // Another plugin's reload finishing early must not settle this request.
-    mock.triggerMessage(
-      wrapSessionMessage({
-        type: "plugin.reload.response",
-        payload: {
-          requestId: "req-other-plugin",
-          plugin: { id: "other", path: "/plugins/other", enabled: true, status: "running" },
-        },
-      }),
-    );
-    await vi.advanceTimersByTimeAsync(0);
-    expect(settled).toBe("pending");
-
-    mock.triggerMessage(
-      wrapSessionMessage({
-        type: "plugin.reload.response",
-        payload: {
-          requestId: request.requestId,
-          plugin: { id: "example", path: "/plugins/example", enabled: true, status: "running" },
-        },
-      }),
-    );
-
-    await expect(reload).resolves.toEqual({
-      id: "example",
-      path: "/plugins/example",
-      enabled: true,
-      status: "running",
-    });
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-test("keeps enable and disable inside the session RPC deadline", async () => {
-  useHeartbeatClock();
-  try {
-    for (const action of ["enable", "disable"] as const) {
-      const mock = createMockTransport();
-      const client = new DaemonClient({
-        url: "ws://test",
-        clientId: "clsk_unit_test",
-        logger: createMockLogger(),
-        reconnect: { enabled: false },
-        transportFactory: () => mock.transport,
-      });
-      clients.push(client);
-
-      const connectPromise = client.connect();
-      mock.triggerOpen();
-      await connectPromise;
-
-      const pending =
-        action === "enable" ? client.enablePlugin("example") : client.disablePlugin("example");
-      let settled = false;
-      void pending.then(
-        () => {
-          settled = true;
-          return null;
-        },
-        () => {
-          settled = true;
-          return null;
-        },
-      );
-
-      expect(parseSentFrame(mock.sent[0])).toEqual({
-        type: `plugin.${action}.request`,
-        requestId: expect.any(String),
-        pluginId: "example",
-      });
-
-      await vi.advanceTimersByTimeAsync(59_999);
-      expect(settled).toBe(false);
-
-      await vi.advanceTimersByTimeAsync(1);
-      await expect(pending).rejects.toThrow(
-        `No response to plugin.${action}.request after 60000ms`,
-      );
-    }
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-test("reports a plugin reload failure that arrives after the session RPC deadline", async () => {
-  useHeartbeatClock();
-  try {
-    const mock = createMockTransport();
-    const client = new DaemonClient({
-      url: "ws://test",
-      clientId: "clsk_unit_test",
-      logger: createMockLogger(),
-      reconnect: { enabled: false },
-      transportFactory: () => mock.transport,
-    });
-    clients.push(client);
-
-    const connectPromise = client.connect();
-    mock.triggerOpen();
-    await connectPromise;
-
-    const reload = client.reloadPlugin("example");
-    const request = parseSentFrame(mock.sent[0]);
-
-    await vi.advanceTimersByTimeAsync(114_034);
-    mock.triggerMessage(
-      wrapSessionMessage({
-        type: "rpc_error",
-        payload: {
-          requestId: request.requestId,
-          requestType: "plugin.reload.request",
-          error: "Request failed: Plugin failed to start: example",
-          code: "handler_error",
-        },
-      }),
-    );
-
-    await expect(reload).rejects.toThrow(
-      "Request failed: Plugin failed to start: example requestType=plugin.reload.request code=handler_error",
-    );
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-test("rejects a pending plugin reload when the connection closes", async () => {
+test("a queued admission failure rejects its RPC without closing the client", async () => {
   const mock = createMockTransport();
+  const send = mock.transport.send;
+  let block = false;
+  let drain!: () => void;
+  mock.transport.send = (frame) => {
+    if (!block) return send(frame);
+    if (typeof frame !== "string")
+      return new Promise<void>((resolve) => {
+        drain = resolve;
+      });
+    throw new Error("capacity");
+  };
   const client = new DaemonClient({
     url: "ws://test",
-    clientId: "clsk_unit_test",
-    logger: createMockLogger(),
-    reconnect: { enabled: false },
+    clientId: "queued-admission",
     transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
   });
   clients.push(client);
-
-  const connectPromise = client.connect();
+  const connecting = client.connect();
   mock.triggerOpen();
-  await connectPromise;
+  await connecting;
+  block = true;
+  const first = client.sendHostFrame("route", new Uint8Array([1]));
+  const ping = client.ping({ timeoutMs: 1000 });
+  void ping.catch(() => {});
+  drain();
+  await first;
+  await expect(ping).rejects.toThrow("capacity");
+  expect(client.isConnected).toBe(true);
+});
 
-  const reload = client.reloadPlugin("example");
-  expect(parseSentFrame(mock.sent[0])).toMatchObject({ type: "plugin.reload.request" });
-
-  mock.triggerClose({ code: 1006, reason: "network lost" });
-
-  await expect(reload).rejects.toThrow(/network lost|disconnected|closed/i);
-
-  // Reconnecting must not resend the lost reload: only the caller decides to reload again.
-  const reconnecting = client.connect();
+test("RPC deadlines remain active while a preceding frame waits for drain", async () => {
+  const mock = createMockTransport();
+  const send = mock.transport.send;
+  let blocked = false;
+  let drain!: () => void;
+  mock.transport.send = (frame) => {
+    if (!blocked) return send(frame);
+    if (typeof frame !== "string")
+      return new Promise<void>((resolve) => {
+        drain = resolve;
+      });
+  };
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "drain-deadline",
+    transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(client);
+  const connecting = client.connect();
   mock.triggerOpen();
-  await reconnecting;
-  expect(mock.sent).toEqual([]);
+  await connecting;
+  blocked = true;
+  const first = client.sendHostFrame("route", new Uint8Array([1]));
+  try {
+    await expect(client.ping({ timeoutMs: 20 })).rejects.toThrow("No response to ping after");
+    expect(client.isConnected).toBe(true);
+  } finally {
+    drain();
+    await first;
+  }
+});
+
+test.each([false, true])(
+  "event listener errors do not close the transport (chunked=%s)",
+  async (chunked) => {
+    const mock = createMockTransport();
+    const closed = vi.fn();
+    mock.transport.close = closed;
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "listener-error",
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connecting = client.connect();
+    mock.triggerOpen({ features: { binaryChunkingV1: chunked } });
+    await connecting;
+    const unsubscribe = client.subscribe(() => {
+      throw new Error("listener failed");
+    });
+    const text = wrapSessionMessage({
+      type: "agent_deleted",
+      payload: { agentId: "agent-test", requestId: "listener-test" },
+    });
+    const payload = new TextEncoder().encode(text);
+    const frame = chunked ? new Uint8Array([0x31, 1, 0, 3, ...payload]) : text;
+    expect(() => mock.triggerMessage(frame)).toThrow("listener failed");
+    expect(closed).not.toHaveBeenCalled();
+    unsubscribe();
+    const events: string[] = [];
+    client.subscribe((event) => {
+      events.push(event.type);
+    });
+    mock.triggerMessage(frame);
+    expect(events).toEqual(["agent_deleted"]);
+    await client.sendHostFrame("route", "still connected");
+    expect(client.isConnected).toBe(true);
+  },
+);
+
+test("malformed chunk metadata still closes the client transport", async () => {
+  const mock = createMockTransport();
+  const closed = vi.fn();
+  mock.transport.close = closed;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "malformed-chunk",
+    transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({ features: { binaryChunkingV1: true } });
+  await connecting;
+  mock.triggerMessage(new Uint8Array([0x31, 2, 0, 3, 65]));
+  expect(closed).toHaveBeenCalledWith(4003, "Invalid frame transport");
+});
+
+test("advertises host-supplied frameCodecs in hello and omits frame_codecs on explicit opt-out", async () => {
+  const { createNodeDeflateRawCodec } = await import("@getpaseo/protocol/node-frame-codec");
+  const mockWithCodec = createMockTransport();
+  const clientWithCodec = new DaemonClient({
+    url: "ws://test",
+    clientId: "codec-advertised",
+    frameCodecs: [createNodeDeflateRawCodec()],
+    transportFactory: () => mockWithCodec.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(clientWithCodec);
+  const c1 = clientWithCodec.connect();
+  mockWithCodec.triggerOpen({
+    preserveSent: true,
+    features: { binaryChunkingV1: true, frameCodecs: ["deflate-raw"] },
+  });
+  await c1;
+  const hello1 = JSON.parse(assertStr(mockWithCodec.sent[0]));
+  expect(hello1.capabilities.frame_codecs).toEqual(["deflate-raw"]);
+
+  const mockOptOut = createMockTransport();
+  const clientOptOut = new DaemonClient({
+    url: "ws://test",
+    clientId: "codec-opt-out",
+    frameCodecs: [createNodeDeflateRawCodec()],
+    capabilities: { frame_codecs: false },
+    transportFactory: () => mockOptOut.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(clientOptOut);
+  const c2 = clientOptOut.connect();
+  mockOptOut.triggerOpen({
+    preserveSent: true,
+    features: { binaryChunkingV1: true, frameCodecs: ["deflate-raw"] },
+  });
+  await c2;
+  const hello2 = JSON.parse(assertStr(mockOptOut.sent[0]));
+  expect(hello2.capabilities).not.toHaveProperty("frame_codecs");
+
+  // Explicit empty array override must keep client and server in agreement (no compression negotiated)
+  const mockEmptyOverride = createMockTransport();
+  const clientEmptyOverride = new DaemonClient({
+    url: "ws://test",
+    clientId: "codec-empty-override",
+    frameCodecs: [createNodeDeflateRawCodec()],
+    capabilities: { frame_codecs: [] },
+    transportFactory: () => mockEmptyOverride.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(clientEmptyOverride);
+  const c3 = clientEmptyOverride.connect();
+  mockEmptyOverride.triggerOpen({
+    preserveSent: true,
+    features: { binaryChunkingV1: true, frameCodecs: ["deflate-raw"] },
+  });
+  await c3;
+  const hello3 = JSON.parse(assertStr(mockEmptyOverride.sent[0]));
+  expect(hello3.capabilities.frame_codecs).toEqual([]);
+  mockEmptyOverride.sent.length = 0;
+  await clientEmptyOverride.sendHostFrame("route-1", "a".repeat(4096));
+  expect(mockEmptyOverride.sent).toHaveLength(1);
+  // Must stay uncompressed (not wrapped in 0x31 ENCODED) because frame_codecs was overridden to []
+  const sentFrame = mockEmptyOverride.sent[0];
+  expect(
+    sentFrame instanceof Uint8Array && sentFrame[0] === 0x31 && (sentFrame[3]! & 0x04) !== 0,
+  ).toBe(false);
+});
+
+test("a local transport advertises no frame codecs unless the caller lists them explicitly", async () => {
+  const { createNodeDeflateRawCodec } = await import("@getpaseo/protocol/node-frame-codec");
+  const codec = createNodeDeflateRawCodec();
+  const connectLocal = async (capabilities?: Record<string, unknown>) => {
+    const mock = createMockTransport();
+    mock.transport.local = true;
+    const client = new DaemonClient({
+      url: "ws://127.0.0.1:6767/ws",
+      clientId: "codec-local",
+      frameCodecs: [codec],
+      ...(capabilities ? { capabilities } : {}),
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connecting = client.connect();
+    mock.triggerOpen({
+      preserveSent: true,
+      features: { binaryChunkingV1: true, frameCodecs: ["deflate-raw"] },
+    });
+    await connecting;
+    const hello = JSON.parse(assertStr(mock.sent[0]));
+    mock.sent.length = 0;
+    await client.sendHostFrame("route-1", "a".repeat(4096));
+    const sent = mock.sent[0];
+    return {
+      client,
+      advertised: hello.capabilities.frame_codecs,
+      compressed: sent instanceof Uint8Array && sent[0] === 0x31 && (sent[3]! & 0x04) !== 0,
+    };
+  };
+
+  const local = await connectLocal();
+  expect(local.advertised).toBeUndefined();
+  expect(local.compressed).toBe(false);
+  // Routed hosts reached through this client still get the installed codecs.
+  expect(local.client.getFrameCodecs()).toEqual([codec]);
+
+  const explicit = await connectLocal({ frame_codecs: ["deflate-raw"] });
+  expect(explicit.advertised).toEqual(["deflate-raw"]);
+  expect(explicit.compressed).toBe(true);
+});
+
+test("async codec protocol error closes the client transport with 4003", async () => {
+  const mock = createMockTransport();
+  const closed = vi.fn();
+  mock.transport.close = closed;
+  const failingAsyncCodec = {
+    id: "deflate-raw",
+    encode: async (input: Uint8Array) => input,
+    decode: async () => {
+      throw new Error("corrupt async payload");
+    },
+  };
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "async-codec-error",
+    frameCodecs: [failingAsyncCodec],
+    transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({
+    features: { binaryChunkingV1: true, frameCodecs: ["deflate-raw"] },
+  });
+  await connecting;
+  mock.triggerMessage(new Uint8Array([0x31, 1, 0, 0x07, 1, 2, 3]));
+  await expect.poll(() => closed.mock.calls[0]).toEqual([4003, "Invalid frame transport"]);
+});
+
+test.each([FileTransferOpcode.FileBegin, FileTransferOpcode.FileChunk, FileTransferOpcode.FileEnd])(
+  "upload stops at a queued pre-write rejection (opcode=%s)",
+  async (opcode) => {
+    const mock = createMockTransport();
+    const send = mock.transport.send;
+    let drain!: () => void;
+    let blocked = false;
+    const attempts: number[] = [];
+    mock.transport.send = (frame) => {
+      if (typeof frame !== "string") {
+        const decoded = decodeFileTransferFrame(assertUint8Array(frame));
+        if (decoded) {
+          attempts.push(decoded.opcode);
+          if (decoded.opcode === opcode) throw new Error("upload capacity");
+        } else if (blocked)
+          return new Promise<void>((resolve) => {
+            drain = resolve;
+          });
+      }
+      return send(frame);
+    };
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "upload-admission",
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connecting = client.connect();
+    mock.triggerOpen();
+    await connecting;
+    blocked = true;
+    const first = client.sendHostFrame("route", new Uint8Array([1]));
+    const upload = client.uploadFile({
+      fileName: "file.bin",
+      mimeType: "application/octet-stream",
+      bytes: new Uint8Array([1, 2]),
+      chunkSize: 1,
+    });
+    let rejected: unknown;
+    void upload.catch((error) => {
+      rejected = error;
+    });
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    drain();
+    await first;
+    await vi.waitFor(() => expect(rejected).toMatchObject({ message: "upload capacity" }), {
+      timeout: 500,
+    });
+    expect(attempts.at(-1)).toBe(opcode);
+    expect(client.isConnected).toBe(true);
+  },
+);
+
+test.each(["latency", "dictation start", "dictation finish"])(
+  "queued control send rejection reaches its caller (%s)",
+  async (operation) => {
+    const mock = createMockTransport();
+    const send = mock.transport.send;
+    let blocked = false;
+    let drain!: () => void;
+    mock.transport.send = (frame) => {
+      if (!blocked) return send(frame);
+      if (typeof frame !== "string")
+        return new Promise<void>((resolve) => {
+          drain = resolve;
+        });
+      throw new Error("control capacity");
+    };
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "control-admission",
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connecting = client.connect();
+    mock.triggerOpen();
+    await connecting;
+    blocked = true;
+    const first = client.sendHostFrame("route", new Uint8Array([1]));
+    let result: Promise<unknown>;
+    if (operation === "latency") result = client.measureLatency({ timeoutMs: 1000 });
+    else if (operation === "dictation start")
+      result = client.startDictationStream("dictation", "pcm");
+    else result = client.finishDictationStream("dictation", 0);
+    const rejected = expect(result).rejects.toThrow("control capacity");
+    drain();
+    await first;
+    await rejected;
+    expect(client.isConnected).toBe(true);
+  },
+);
+
+test("routed channels inherit an origin without drain support", async () => {
+  const mock = createMockTransport();
+  mock.transport.supportsDrain = false;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "unpaced-route",
+    transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen();
+  await connecting;
+  const route = createHostChannelTransport(
+    client,
+    "srv_destination",
+    "scope",
+    "route",
+  )({ url: "ws://route" });
+  expect(route.supportsDrain).toBe(false);
+  route.close();
 });
 
 describe("provider options across daemon versions", () => {
@@ -10569,6 +11564,27 @@ describe("agent queue RPCs and observation", () => {
     );
     await expect(promoteOk).resolves.toEqual({ promoted: true });
 
+    const promoteWithDispatched = client.promoteAgentQueueItem("agent-a", "msg-2", "steer");
+    const promoteReqDispatched = parseSentFrame(transport.sent.at(-1));
+    transport.triggerMessage(
+      wrapSessionMessage({
+        type: "agent.queue.promote.response",
+        payload: {
+          requestId: promoteReqDispatched.requestId,
+          agentId: "agent-a",
+          messageId: "msg-2",
+          promoted: true,
+          dispatchedIds: ["msg-1", "msg-2"],
+          reason: null,
+          error: null,
+        },
+      }),
+    );
+    await expect(promoteWithDispatched).resolves.toEqual({
+      promoted: true,
+      dispatchedIds: ["msg-1", "msg-2"],
+    });
+
     const promoteMiss = client.promoteAgentQueueItem("agent-a", "msg-9", "steer");
     const promoteReq2 = parseSentFrame(transport.sent.at(-1));
     transport.triggerMessage(
@@ -10652,5 +11668,357 @@ describe("agent queue RPCs and observation", () => {
         subscriptionId: "sub-q",
       }),
     );
+  });
+
+  test("listArchivedWorkspaces aborts pre-aborted and in-flight requests via AbortSignal", async () => {
+    const { client, transport } = await connectQueueClient({ workspaceArchiveList: true });
+
+    const preAborted = new AbortController();
+    preAborted.abort();
+    await expect(
+      client.listArchivedWorkspaces({ limit: 20, query: "billing", signal: preAborted.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(transport.sent).toHaveLength(0);
+
+    const controller = new AbortController();
+    const pending = client.listArchivedWorkspaces({
+      limit: 20,
+      query: "billing",
+      includeBackground: true,
+      signal: controller.signal,
+    });
+    const sentFrame = await vi.waitFor(() => {
+      const sent = parseSentFrame(transport.sent.at(-1));
+      expect(sent).toEqual({
+        type: "workspace.archive.list.request",
+        requestId: expect.any(String),
+        limit: 20,
+        query: "billing",
+        includeBackground: true,
+      });
+      return sent;
+    });
+
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+
+    // A late wire response after abort is harmlessly ignored.
+    transport.triggerMessage(
+      wrapSessionMessage({
+        type: "workspace.archive.list.response",
+        payload: { requestId: sentFrame.requestId, workspaces: [], hasMore: false },
+      }),
+    );
+  });
+});
+
+test("gates managed_directory creation on features.projectlessWorkspaces and keeps capability opt-in", async () => {
+  const mock = createMockTransport();
+  const defaultClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(defaultClient);
+
+  const connectPromise = defaultClient.connect();
+  mock.triggerOpen({ preserveSent: true, features: {} });
+  await connectPromise;
+
+  const helloFrame = JSON.parse(assertStr(mock.sent[0])) as {
+    type: string;
+    capabilities?: Record<string, unknown>;
+  };
+  expect(helloFrame.type).toBe("hello");
+  expect(helloFrame.capabilities?.[CLIENT_CAPS.projectlessWorkspaces]).toBeUndefined();
+
+  await expect(
+    defaultClient.createWorkspace({ source: { kind: "managed_directory" } }),
+  ).rejects.toThrow("Update the host to use projectless workspaces.");
+
+  const capableMock = createMockTransport();
+  const capableClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_capable",
+    capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => capableMock.transport,
+  });
+  clients.push(capableClient);
+
+  const capableConnect = capableClient.connect();
+  capableMock.triggerOpen({ preserveSent: true, features: { projectlessWorkspaces: true } });
+  await capableConnect;
+
+  const capableHello = JSON.parse(assertStr(capableMock.sent[0])) as {
+    capabilities?: Record<string, unknown>;
+  };
+  expect(capableHello.capabilities?.[CLIENT_CAPS.projectlessWorkspaces]).toBe(true);
+
+  const sentBeforeCreate = capableMock.sent.length;
+  const pending = capableClient.createWorkspace({
+    requestId: "req-managed-1",
+    source: { kind: "managed_directory" },
+    title: "Standalone",
+  });
+  expect(parseSentFrame(capableMock.sent[sentBeforeCreate])).toEqual({
+    type: "workspace.create.request",
+    requestId: "req-managed-1",
+    source: { kind: "managed_directory" },
+    title: "Standalone",
+  });
+
+  capableMock.triggerMessage(
+    wrapSessionMessage({
+      type: "workspace.create.response",
+      payload: {
+        requestId: "req-managed-1",
+        error: null,
+        setupTerminalId: null,
+        workspace: {
+          id: "wks_1234567890abcdef",
+          projectId: null,
+          projectDisplayName: null,
+          projectRootPath: null,
+          workspaceDirectory: "/tmp/paseo/workspaces/wks_1234567890abcdef",
+          projectKind: null,
+          workspaceKind: "directory",
+          name: "Standalone",
+          archivingAt: null,
+          status: "done",
+          statusEnteredAt: null,
+          activityAt: null,
+          diffStat: { additions: 0, deletions: 0 },
+          scripts: [],
+          gitRuntime: null,
+          githubRuntime: null,
+        },
+      },
+    }),
+  );
+
+  await expect(pending).resolves.toMatchObject({
+    error: null,
+    workspace: {
+      id: "wks_1234567890abcdef",
+      projectId: null,
+      projectDisplayName: null,
+    },
+  });
+});
+
+test("starts the first agent of a managed_directory workspace in the directory the host allocates", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_managed_agent",
+    capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({
+    preserveSent: true,
+    features: { projectlessWorkspaces: true, creationLifecycle: true },
+  });
+  await connecting;
+
+  const sentBeforeCreate = mock.sent.length;
+  void client
+    .createWorkspace({
+      requestId: "req-managed-agent",
+      source: { kind: "managed_directory" },
+      agent: { config: { provider: "mock", cwd: "" }, initialPrompt: "Sketch a parser" },
+    })
+    .catch(() => undefined);
+
+  await vi.waitFor(() => expect(mock.sent.length).toBeGreaterThan(sentBeforeCreate));
+  expect(parseSentFrame(mock.sent[sentBeforeCreate])).toMatchObject({
+    type: "workspace.create.request",
+    source: { kind: "managed_directory" },
+    agent: { config: { provider: "mock", cwd: "" }, initialPrompt: "Sketch a parser" },
+  });
+});
+
+test.each([
+  { kind: "directory" as const, path: "/work/api", projectId: "api" },
+  { kind: "worktree" as const, cwd: "/work/api", projectId: "api", worktreeSlug: "calm-otter" },
+])("still requires a cwd for the first agent of a $kind workspace", async (source) => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: `clsk_unit_${source.kind}_agent`,
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({ preserveSent: true, features: { creationLifecycle: true } });
+  await connecting;
+  const sentBeforeCreate = mock.sent.length;
+
+  await expect(
+    client.createWorkspace({
+      requestId: `req-${source.kind}-agent`,
+      source,
+      agent: { config: { provider: "mock", cwd: "" }, initialPrompt: "Sketch a parser" },
+    }),
+  ).rejects.toThrow("createAgent requires provider and cwd");
+  expect(mock.sent.length).toBe(sentBeforeCreate);
+});
+
+test("unarchiveAgent gates on serverInfo.features.unarchiveAgent, sends request, and handles error", async () => {
+  const mockUnsupported = createMockTransport();
+  const oldClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_old_unarchive",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mockUnsupported.transport,
+  });
+  clients.push(oldClient);
+  const oldConnecting = oldClient.connect();
+  mockUnsupported.triggerOpen({ features: {} });
+  await oldConnecting;
+  await expect(oldClient.unarchiveAgent("agent-1")).rejects.toThrow(
+    "Update the host to unarchive an agent without reloading.",
+  );
+
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_unarchive",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({ preserveSent: true, features: { unarchiveAgent: true } });
+  await connecting;
+
+  const sentBefore = mock.sent.length;
+  const pendingOk = client.unarchiveAgent("agent-1", { requestId: "req-unarchive-ok" });
+  await vi.waitFor(() => expect(mock.sent.length).toBeGreaterThan(sentBefore));
+  expect(parseSentFrame(mock.sent[sentBefore])).toEqual({
+    type: "agent.unarchive.request",
+    agentId: "agent-1",
+    requestId: "req-unarchive-ok",
+  });
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "agent.unarchive.response",
+      payload: { requestId: "req-unarchive-ok", agentId: "agent-1", error: null },
+    }),
+  );
+  await expect(pendingOk).resolves.toBeUndefined();
+
+  const pendingErr = client.unarchiveAgent("missing-agent", { requestId: "req-unarchive-err" });
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "agent.unarchive.response",
+      payload: {
+        requestId: "req-unarchive-err",
+        agentId: "missing-agent",
+        error: "Agent not found: missing-agent",
+      },
+    }),
+  );
+  await expect(pendingErr).rejects.toThrow("Agent not found: missing-agent");
+});
+
+test("listProviderSubagents passes includeArchived and archiveProviderSubagents gates on feature", async () => {
+  const mockUnsupported = createMockTransport();
+  const oldClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_old_subagent_archive",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mockUnsupported.transport,
+  });
+  clients.push(oldClient);
+  const oldConnecting = oldClient.connect();
+  mockUnsupported.triggerOpen({ features: {} });
+  await oldConnecting;
+  await expect(oldClient.archiveProviderSubagents("parent-1")).rejects.toThrow(
+    "Update the host to archive provider subagents.",
+  );
+
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_subagent_archive",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen({ preserveSent: true, features: { providerSubagentArchive: true } });
+  await connecting;
+
+  const sentBeforeList = mock.sent.length;
+  const listPromise = client.listProviderSubagents("parent-1", {
+    includeArchived: true,
+    requestId: "req-list-archived",
+  });
+  await vi.waitFor(() => expect(mock.sent.length).toBeGreaterThan(sentBeforeList));
+  expect(parseSentFrame(mock.sent[sentBeforeList])).toEqual({
+    type: "agent.provider_subagents.list.request",
+    parentAgentId: "parent-1",
+    includeArchived: true,
+    requestId: "req-list-archived",
+  });
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "agent.provider_subagents.list.response",
+      payload: {
+        requestId: "req-list-archived",
+        parentAgentId: "parent-1",
+        subagents: [],
+        error: null,
+      },
+    }),
+  );
+  await expect(listPromise).resolves.toMatchObject({ subagents: [], error: null });
+
+  const sentBeforeArchive = mock.sent.length;
+  const archivePromise = client.archiveProviderSubagents("parent-1", {
+    subagentIds: ["child-1"],
+    parentSubagentId: null,
+    requestId: "req-archive-subagents",
+  });
+  await vi.waitFor(() => expect(mock.sent.length).toBeGreaterThan(sentBeforeArchive));
+  expect(parseSentFrame(mock.sent[sentBeforeArchive])).toEqual({
+    type: "agent.provider_subagents.archive.request",
+    parentAgentId: "parent-1",
+    subagentIds: ["child-1"],
+    parentSubagentId: null,
+    requestId: "req-archive-subagents",
+  });
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "agent.provider_subagents.archive.response",
+      payload: {
+        requestId: "req-archive-subagents",
+        parentAgentId: "parent-1",
+        archived: [{ subagentId: "child-1", archivedAt: "2026-12-16T00:00:00.000Z" }],
+        skippedIds: [],
+        error: null,
+      },
+    }),
+  );
+  await expect(archivePromise).resolves.toEqual({
+    requestId: "req-archive-subagents",
+    parentAgentId: "parent-1",
+    archived: [{ subagentId: "child-1", archivedAt: "2026-12-16T00:00:00.000Z" }],
+    skippedIds: [],
+    error: null,
   });
 });

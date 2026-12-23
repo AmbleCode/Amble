@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import { AGENT_LIFECYCLE_STATUSES } from "./agent-manager.js";
@@ -337,6 +338,7 @@ describe("toAgentPayload", () => {
         metadata: {
           restored: new Date("2025-03-01T00:00:00.000Z"),
           paseoInstructionReceipt: { threadId: "persist-99", digest: "internal-digest" },
+          claudePromptSnapshot: { sessionId: "persist-99", detached: true },
           empty: {},
           mcpServers: {
             hub: {

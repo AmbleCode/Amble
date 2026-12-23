@@ -1,13 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
 import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import { isNightlyVersion } from "@getpaseo/protocol/release-track";
 import {
   daemonInstallOriginRuntime,
   resolveNpmGlobalPrefix,
   validateDaemonInstallOrigin,
   type DaemonInstallOriginRuntime,
 } from "./install-origin.js";
-import { npmGlobalPaseoCli, type NpmGlobalPaseoCli } from "./npm-global-cli.js";
+import {
+  resolveDesktopUpdateBridgeClient,
+  type DesktopUpdateBridgeClient,
+} from "./desktop-update-bridge-client.js";
+import { npmGlobalPaseoCli, type NpmDistTag, type NpmGlobalPaseoCli } from "./npm-global-cli.js";
 
 export type DaemonSelfUpdatePhase = "starting" | "downloading" | "installing" | "complete";
 
@@ -15,6 +20,8 @@ export interface DaemonSelfUpdateResult {
   success: boolean;
   error: string | null;
   newVersion: string | null;
+  /** Amble Desktop is installing and relaunching the whole app, daemon included. */
+  restartHandledByDesktop?: boolean;
 }
 
 export interface DaemonSelfUpdateInput {
@@ -32,6 +39,8 @@ export interface DaemonSelfUpdateLogger {
 export interface DaemonSelfUpdateRuntime {
   npm: NpmGlobalPaseoCli;
   installOrigin: DaemonInstallOriginRuntime;
+  /** Resolved per request: present only when this daemon was launched by Amble Desktop. */
+  desktop: () => DesktopUpdateBridgeClient | null;
 }
 
 export class DaemonSelfUpdateInProgressError extends Error {
@@ -44,6 +53,7 @@ export class DaemonSelfUpdateInProgressError extends Error {
 const defaultRuntime: DaemonSelfUpdateRuntime = {
   npm: npmGlobalPaseoCli,
   installOrigin: daemonInstallOriginRuntime,
+  desktop: () => resolveDesktopUpdateBridgeClient(),
 };
 
 const DESKTOP_MANAGED_UPDATE_ERROR =
@@ -55,12 +65,27 @@ export class DaemonSelfUpdater {
   constructor(private readonly runtime: DaemonSelfUpdateRuntime = defaultRuntime) {}
 
   async update(input: DaemonSelfUpdateInput): Promise<DaemonSelfUpdateResult> {
-    if (input.desktopManaged) {
-      return { success: false, error: DESKTOP_MANAGED_UPDATE_ERROR, newVersion: null };
-    }
-
     if (this.inProgress) {
       throw new DaemonSelfUpdateInProgressError();
+    }
+
+    if (input.desktopManaged) {
+      const desktop = this.runtime.desktop();
+      if (!desktop) {
+        return { success: false, error: DESKTOP_MANAGED_UPDATE_ERROR, newVersion: null };
+      }
+      this.inProgress = true;
+      try {
+        const result = await desktop.update(input.onProgress);
+        return {
+          success: result.success,
+          error: result.error,
+          newVersion: result.newVersion,
+          restartHandledByDesktop: result.restarting,
+        };
+      } finally {
+        this.inProgress = false;
+      }
     }
 
     this.inProgress = true;
@@ -84,7 +109,7 @@ export class DaemonSelfUpdater {
       input.onProgress("downloading");
       input.onProgress("installing");
 
-      const result = await this.runtime.npm.installLatest(npmOptions);
+      const result = await this.runtime.npm.install(distTagFor(install.version), npmOptions);
       if (result.exitCode !== 0) {
         const error =
           result.stderr.trim() || result.stdout.trim() || `npm exited with code ${result.exitCode}`;
@@ -109,6 +134,11 @@ export class DaemonSelfUpdater {
       this.inProgress = false;
     }
   }
+}
+
+/** A daemon updates along the track it was installed from: Stable or Nightly. */
+function distTagFor(installedVersion: string): NpmDistTag {
+  return isNightlyVersion(installedVersion) ? "nightly" : "latest";
 }
 
 export const daemonSelfUpdater = new DaemonSelfUpdater();

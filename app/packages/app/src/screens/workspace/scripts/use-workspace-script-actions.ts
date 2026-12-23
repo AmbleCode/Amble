@@ -98,7 +98,7 @@ export function useWorkspaceScriptActions({
   const [tunnelProvidersRequested, setTunnelProvidersRequested] = useState(false);
   const [openingTunnels, setOpeningTunnels] = useState<ReadonlySet<string>>(() => new Set());
   const [closingTunnels, setClosingTunnels] = useState<ReadonlySet<string>>(() => new Set());
-  const [tunnelErrors, setTunnelErrors] = useState<Record<string, string>>(() => ({}));
+  const [tunnelErrors, setTunnelErrors] = useState<Record<string, string>>({});
   const { send: sendFixRequest, pending: fixPending } = useAppDiagnosis({ serverId, workspaceId });
   const fix = useCallback(
     (script: WorkspaceScript) => {
@@ -106,6 +106,40 @@ export function useWorkspaceScriptActions({
     },
     [sendFixRequest],
   );
+
+  const tunnelProvidersQuery = useFetchQuery({
+    queryKey: ["tunnel-providers", serverId],
+    dataShape: "list",
+    queryFn: async () => {
+      if (!client) {
+        throw new Error(t("common.errors.daemonClientUnavailable"));
+      }
+      const response = await client.listTunnelProviders();
+      return response.providers;
+    },
+    enabled: supportsTunnels && client !== null && tunnelProvidersRequested,
+    staleTimeMs: TUNNEL_PROVIDERS_STALE_MS,
+  });
+
+  const tunnelProvidersRequestedRef = useRef(false);
+  const tunnelProvidersFetchingRef = useRef(false);
+  tunnelProvidersFetchingRef.current = tunnelProvidersQuery.isFetching;
+  const tunnelProvidersNeedsRefreshRef = useRef(false);
+  tunnelProvidersNeedsRefreshRef.current =
+    tunnelProvidersQuery.isStale || tunnelProvidersQuery.isError;
+
+  const refetchTunnelProviders = tunnelProvidersQuery.refetch;
+  const loadTunnelProviders = useCallback(() => {
+    if (!supportsTunnels || !client) return;
+    if (!tunnelProvidersRequestedRef.current) {
+      tunnelProvidersRequestedRef.current = true;
+      setTunnelProvidersRequested(true);
+      return;
+    }
+    if (!tunnelProvidersFetchingRef.current && tunnelProvidersNeedsRefreshRef.current) {
+      void refetchTunnelProviders();
+    }
+  }, [client, refetchTunnelProviders, supportsTunnels]);
 
   const startScriptMutation = useMutation({
     mutationFn: async (scriptName: string) => {
@@ -334,21 +368,6 @@ export function useWorkspaceScriptActions({
     (scriptName: string) => tunnelErrors[scriptName] ?? null,
     [tunnelErrors],
   );
-
-  const tunnelProvidersQuery = useFetchQuery<TunnelProviderInfo[]>({
-    queryKey: ["workspace-script-tunnel-providers", serverId] as const,
-    queryFn: async () => {
-      if (!client) {
-        throw new Error(t("common.errors.daemonClientUnavailable"));
-      }
-      const { providers } = await client.listTunnelProviders();
-      return providers;
-    },
-    enabled: tunnelProvidersRequested && supportsTunnels && client !== null,
-    staleTimeMs: TUNNEL_PROVIDERS_STALE_MS,
-    dataShape: "list",
-  });
-  const loadTunnelProviders = useCallback(() => setTunnelProvidersRequested(true), []);
 
   const tunnelProviders = tunnelProvidersQuery.data ?? EMPTY_PROVIDERS;
   const tunnelProvidersStatus = resolveTunnelProvidersStatus({

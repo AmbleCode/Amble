@@ -49,23 +49,6 @@ vi.mock("react-native-unistyles", () => ({
   withUnistyles: (Component: unknown) => Component,
   useUnistyles: () => ({ theme: {} }),
 }));
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const Stub = () => null;
-  const Check = () => React.createElement("span", { "data-testid": "icon-check" });
-  // Shared UI imports further icons; keep the real ones and stub only the icons this suite asserts on.
-  return {
-    ...(await importOriginal<typeof import("lucide-react-native")>()),
-    ArrowLeft: Stub,
-    Check,
-    ChevronRight: Stub,
-    ClipboardCheck: Stub,
-    Image: Stub,
-    Send: Stub,
-    ShieldCheck: Stub,
-    Tag: Stub,
-    Upload: Stub,
-  };
-});
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
@@ -280,10 +263,10 @@ test("desktop release inspects, requires acknowledgement, then runs", async () =
   const run = view.getByTestId("store-publish-desktop-run") as HTMLButtonElement;
   expect(run.disabled).toBe(true);
   // The unchecked box has no mark; the checked box renders a visible themed checkmark.
-  expect(view.queryAllByTestId("icon-check")).toHaveLength(0);
+  expect(view.container.querySelectorAll('[data-icon="Check"]')).toHaveLength(0);
   fireEvent.click(view.getByTestId("store-publish-desktop-ack"));
   await waitFor(() => expect(run.disabled).toBe(false));
-  expect(view.getAllByTestId("icon-check").length).toBeGreaterThan(0);
+  expect(view.container.querySelectorAll('[data-icon="Check"]').length).toBeGreaterThan(0);
   fireEvent.click(run);
   await waitFor(() =>
     expect(state.client.runDesktopRelease).toHaveBeenCalledWith({ cwd: "/proj" }),
@@ -430,9 +413,9 @@ test("custom script lists, selects, acknowledges, then runs", async () => {
   const view = render(<CustomScriptPanel serverId="s1" cwd="/proj" />);
   await waitFor(() => expect(view.getByTestId("store-publish-script-deploy")).toBeTruthy());
   fireEvent.click(view.getByTestId("store-publish-script-seed"));
-  expect(view.queryAllByTestId("icon-check")).toHaveLength(0);
+  expect(view.container.querySelectorAll('[data-icon="Check"]')).toHaveLength(0);
   fireEvent.click(view.getByTestId("store-publish-script-ack"));
-  expect(view.getAllByTestId("icon-check").length).toBeGreaterThan(0);
+  expect(view.container.querySelectorAll('[data-icon="Check"]').length).toBeGreaterThan(0);
   fireEvent.click(view.getByTestId("store-publish-script-run"));
   await waitFor(() =>
     expect(state.client.runPublishScript).toHaveBeenCalledWith({

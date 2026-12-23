@@ -1,8 +1,9 @@
 import { useCallback, useContext, useMemo, useRef, type ReactElement } from "react";
 import { Text, View, type LayoutChangeEvent, type PressableStateCallbackType } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "./kit/strings";
 import { DraggableList, type DraggableRenderItemInfo } from "@/components/draggable-list";
 import {
   DropdownMenu,
@@ -334,6 +335,7 @@ export function BotsBoardList({
   showOverview,
   newBot,
   newProject,
+  browseTemplates,
   reorderMessages,
   onSnapOffsets,
   roster,
@@ -349,6 +351,8 @@ export function BotsBoardList({
   showOverview?(): void;
   newBot?(): void;
   newProject?(): void;
+  /** Opens New Bot on its templates. */
+  browseTemplates?(): void;
   /** Saves a dragged order for this device; opening a row is unchanged. */
   reorderMessages?(order: readonly string[]): void;
   /** Right-click and "More" actions on each bot row; absent keeps rows as plain buttons. */
@@ -357,6 +361,7 @@ export function BotsBoardList({
   listing?: BoardListing;
 }) {
   const { t } = useTranslation();
+  const { t: botsText } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const entries = useMemo(() => boardEntries(data, listing), [data, listing]);
   const overviewState = useMemo(() => ({ selected: destination === "bots" }), [destination]);
@@ -470,6 +475,11 @@ export function BotsBoardList({
               {newBot && (
                 <DropdownMenuItem onSelect={newBot} testID="bot-board-new-bot">
                   {t("New bot")}
+                </DropdownMenuItem>
+              )}
+              {browseTemplates && (
+                <DropdownMenuItem onSelect={browseTemplates} testID="bot-board-templates">
+                  {botsText("Browse templates")}
                 </DropdownMenuItem>
               )}
               {newProject && (

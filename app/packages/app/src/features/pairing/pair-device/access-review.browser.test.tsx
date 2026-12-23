@@ -21,7 +21,6 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   lightHighlightColors: {},
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-native-svg")>()),
   default: ({

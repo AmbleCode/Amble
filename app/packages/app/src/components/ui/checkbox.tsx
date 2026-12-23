@@ -1,4 +1,5 @@
-import { Check } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import Check from "lucide-react-native/icons/check";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -91,7 +92,7 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 0,
     borderRadius: theme.borderRadius.sm,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderAccent,
     alignItems: "center",
     justifyContent: "center",
   },

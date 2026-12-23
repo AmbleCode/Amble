@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { Copy, Link2 } from "lucide-react-native";
+import Copy from "lucide-react-native/icons/copy";
+import Link2 from "lucide-react-native/icons/link-2";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { McpToolIdentity } from "../agent-types.js";
 import { getPaseoToolLeafName } from "../tool-name-normalization.js";
 import { getPaseoToolEntry, type PaseoToolDetailSpec } from "./catalog.js";
@@ -31,6 +32,7 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   cwd: "Working directory",
   deltaX: "Horizontal delta",
   deltaY: "Vertical delta",
+  detached: "Detached",
   doubleClick: "Double click",
   expiresIn: "Expires in",
   expiresAt: "Expires",
@@ -51,10 +53,15 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   removedDirectory: "Removed directory",
   requestId: "Request",
   scriptName: "Script",
+  serverId: "Host",
   sessionMode: "Session mode",
   sinceHours: "Since (hours)",
   sourceRef: "Source",
+  subscribe: "Subscribe",
+  subscribed: "Subscribed",
   targetRef: "Target",
+  targetStatus: "Status",
+  targetWaitingOn: "Waiting on",
   terminalId: "Terminal",
   thinkingOptionId: "Thinking",
   timeoutMs: "Timeout (ms)",

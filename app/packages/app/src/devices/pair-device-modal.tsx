@@ -1,8 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
+import { DaemonPasswordFormContent } from "@/devices/daemon-password-sheet";
 import { PairDeviceAccessSection, useCanAddDevice } from "@/features/pairing/pair-device";
 import { PairDeviceSection } from "./pair-device-section";
 
@@ -14,7 +15,7 @@ export interface PairDeviceModalProps {
 }
 
 const hiddenStyle = { display: "none" as const };
-const RELAY_SNAP_POINTS: string[] = ["72%", "92%"];
+const RELAY_SNAP_POINTS: string[] = ["80%", "92%"];
 
 /**
  * "Pair a device" opens the same Add a device sheet as Settings. The access section owns the
@@ -26,7 +27,25 @@ const RELAY_SNAP_POINTS: string[] = ["72%", "92%"];
 export function PairDeviceModal({ serverId, visible, onClose, testID }: PairDeviceModalProps) {
   const { t } = useTranslation();
   const canAddDevice = useCanAddDevice(serverId);
-  const relayHeader = useMemo<SheetHeader>(() => ({ title: t("devices.relay.title") }), [t]);
+  const [step, setStep] = useState<"relay" | "password">("relay");
+
+  const handleOpenPassword = useCallback(() => setStep("password"), []);
+  const handleBackToRelay = useCallback(() => setStep("relay"), []);
+  const handleDismiss = useCallback(() => setStep("relay"), []);
+
+  const relayHeader = useMemo<SheetHeader>(
+    () =>
+      step === "password"
+        ? {
+            title: t("devices.password.setTitle"),
+            back: {
+              onPress: handleBackToRelay,
+              label: t("common.actions.back"),
+            },
+          }
+        : { title: t("devices.relay.title") },
+    [handleBackToRelay, step, t],
+  );
   if (!visible) return null;
   if (!canAddDevice) {
     return (
@@ -34,12 +53,27 @@ export function PairDeviceModal({ serverId, visible, onClose, testID }: PairDevi
         header={relayHeader}
         visible
         onClose={onClose}
+        onDismiss={handleDismiss}
         snapPoints={RELAY_SNAP_POINTS}
         desktopMaxWidth={480}
         desktopHeight={520}
         testID={testID}
       >
-        <PairDeviceSection serverId={serverId} onClose={onClose} />
+        {step === "password" ? (
+          <DaemonPasswordFormContent
+            key={`${serverId}:modal-password`}
+            serverId={serverId}
+            initialMode="set"
+            onCancel={handleBackToRelay}
+            onCompleted={handleBackToRelay}
+          />
+        ) : (
+          <PairDeviceSection
+            serverId={serverId}
+            onClose={onClose}
+            onOpenPassword={handleOpenPassword}
+          />
+        )}
       </AdaptiveModalSheet>
     );
   }

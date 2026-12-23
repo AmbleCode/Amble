@@ -108,7 +108,7 @@ export function createWorkspaceManagementAuthority(
         );
         listener({
           workspaceId: mutation.workspaceId,
-          projectId: mutation.workspace?.projectId,
+          projectId: mutation.workspace?.projectId ?? undefined,
           revoked:
             mutation.kind !== "upsert" ||
             !mutation.workspace ||

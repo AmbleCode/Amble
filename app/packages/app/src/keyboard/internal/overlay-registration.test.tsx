@@ -2,7 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dispatchTopOverlayKeyDown } from "./overlay-dispatch";
-import { restoreWebOverlayFocus, useOverlayRegistration } from "./overlay-registration.web";
+import { restoreWebOverlayFocus, useOverlayKeys } from "./overlay-registration.web";
 
 function traceOverlayFocus(caseId: string, nodes: Record<string, HTMLElement>) {
   const started = performance.now();
@@ -57,7 +57,7 @@ function traceOverlayFocus(caseId: string, nodes: Record<string, HTMLElement>) {
   };
 }
 
-describe("useOverlayRegistration", () => {
+describe("useOverlayKeys", () => {
   let opener: HTMLButtonElement;
   let input: HTMLInputElement;
   let scope: HTMLDivElement;
@@ -99,7 +99,8 @@ describe("useOverlayRegistration", () => {
     try {
       const onKeyDown = vi.fn((event: KeyboardEvent) => event.key === "Escape");
       const { result, unmount } = renderHook(() =>
-        useOverlayRegistration({
+        useOverlayKeys({
+          manageFocus: true,
           keys: [],
           active: true,
           layer: 20,
@@ -153,7 +154,8 @@ describe("useOverlayRegistration", () => {
     let ready = true;
     input.setAttribute("data-menu-item", "true");
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({
+      useOverlayKeys({
+        manageFocus: true,
         keys: [],
         active: true,
         layer: 20,
@@ -184,7 +186,8 @@ describe("useOverlayRegistration", () => {
     try {
       const lowerKey = vi.fn(() => true);
       const lower = renderHook(() =>
-        useOverlayRegistration({
+        useOverlayKeys({
+          manageFocus: true,
           keys: [],
           active: true,
           layer: 10,
@@ -204,7 +207,13 @@ describe("useOverlayRegistration", () => {
       document.body.append(upperScope);
       const upperKey = vi.fn(() => true);
       const upper = renderHook(() =>
-        useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: upperKey }),
+        useOverlayKeys({
+          manageFocus: true,
+          keys: [],
+          active: true,
+          layer: 20,
+          onKeyDown: upperKey,
+        }),
       );
       try {
         trace.record("before-upper-scope-attach");
@@ -241,7 +250,13 @@ describe("useOverlayRegistration", () => {
 
   it("does not restore opener focus when an active overlay scope detaches", () => {
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => false }),
+      useOverlayKeys({
+        manageFocus: true,
+        keys: [],
+        active: true,
+        layer: 20,
+        onKeyDown: () => false,
+      }),
     );
 
     act(() => result.current(scope));
@@ -262,7 +277,13 @@ describe("useOverlayRegistration", () => {
     input.setAttribute("data-menu-item", "true");
     const inputFocus = vi.spyOn(input, "focus");
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => false }),
+      useOverlayKeys({
+        manageFocus: true,
+        keys: [],
+        active: true,
+        layer: 20,
+        onKeyDown: () => false,
+      }),
     );
 
     act(() => result.current(scope));
@@ -275,7 +296,7 @@ describe("useOverlayRegistration", () => {
   it("restores opener focus when an overlay closes", () => {
     const { result, rerender, unmount } = renderHook(
       ({ active }: { active: boolean }) =>
-        useOverlayRegistration({ keys: [], active, layer: 20, onKeyDown: () => false }),
+        useOverlayKeys({ manageFocus: true, keys: [], active, layer: 20, onKeyDown: () => false }),
       { initialProps: { active: true } },
     );
 
@@ -292,7 +313,13 @@ describe("useOverlayRegistration", () => {
 
   it("restores opener focus when an active overlay unmounts after its scope detaches", async () => {
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => false }),
+      useOverlayKeys({
+        manageFocus: true,
+        keys: [],
+        active: true,
+        layer: 20,
+        onKeyDown: () => false,
+      }),
     );
 
     act(() => result.current(scope));
@@ -312,7 +339,13 @@ describe("useOverlayRegistration", () => {
 
   it("ignores late portal attachments and restores focus after late portal removal", async () => {
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => true }),
+      useOverlayKeys({
+        manageFocus: true,
+        keys: [],
+        active: true,
+        layer: 20,
+        onKeyDown: () => true,
+      }),
     );
     const setScope = result.current;
     act(() => setScope(scope));
@@ -331,7 +364,13 @@ describe("useOverlayRegistration", () => {
 
   it("does not return late focus across a newer overlay's scope", () => {
     const { result, unmount } = renderHook(() =>
-      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => true }),
+      useOverlayKeys({
+        manageFocus: true,
+        keys: [],
+        active: true,
+        layer: 20,
+        onKeyDown: () => true,
+      }),
     );
     act(() => result.current(scope));
     input.focus();

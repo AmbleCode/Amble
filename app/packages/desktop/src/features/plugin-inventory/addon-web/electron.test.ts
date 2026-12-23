@@ -12,6 +12,13 @@ const guests = () =>
   setupAddonWebGuests({
     scheme: "paseo",
     respond: () => null,
+    profiles: () => ({
+      cached: (id) =>
+        id === "amble-daw"
+          ? { host: "addon-amble-daw", isolated: true, scriptEval: false, midi: true }
+          : null,
+      resolve: async () => null,
+    }),
     warn: vi.fn(),
     guestPreloadPath: "/app/guest-preload.js",
   });
@@ -74,7 +81,12 @@ describe("isolated add-on web views", () => {
       setDevicePermissionHandler: vi.fn(),
       on: vi.fn(),
     };
-    guests().prepareSessions(() => session as never);
+    const view = guests();
+    view.prepareSessions(() => session as never);
+    view.allowAttach({
+      src: "paseo://addon-amble-daw/index.html",
+      partition: addonWebPartition("amble-daw"),
+    });
     const cancelled = (url: string) => {
       let result: { cancel: boolean } | undefined;
       onBefore!({ url }, (r) => (result = r));
@@ -93,6 +105,7 @@ describe("isolated add-on web views", () => {
     };
     expect(asked("midi")).toBe(true);
     expect(asked("media")).toBe(false);
+    expect(Object.keys(session).length).toBeGreaterThan(0);
     expect(asked("geolocation")).toBe(false);
   });
 
@@ -101,9 +114,9 @@ describe("isolated add-on web views", () => {
     expect(source).toContain(`const CHANNEL = "${ADDON_WEB_RELAY_CHANNEL}"`);
   });
 
-  it("lets only the isolated add-on use eval, and lets the renderer frame its origin", () => {
-    expect(addonWebContentPolicy(["paseo:"], { allowEval: true })).toContain("'unsafe-eval'");
+  it("allows eval only when the plugin was approved for it, and frames only built-in add-ons", () => {
+    expect(addonWebContentPolicy(["paseo:"], { scriptEval: true })).toContain("'unsafe-eval'");
     expect(addonWebContentPolicy(["paseo:"])).not.toContain("'unsafe-eval'");
-    expect(addonWebFrameSources("paseo")).toContain("paseo://addon-amble-daw");
+    expect(addonWebFrameSources("paseo")).toEqual(["paseo://addon-video-editor"]);
   });
 });

@@ -23,10 +23,10 @@ const METHOD_NOT_FOUND = -32601;
  * because it may be running with more access than the mode shown. An agent without the method keeps
  * its own mode, as before.
  */
-export async function withConfirmedMode(
-  session: AgentSession,
+export async function withConfirmedMode<S extends AgentSession>(
+  session: S,
   logger: Logger,
-): Promise<AgentSession> {
+): Promise<S> {
   try {
     const modeId = await session.getCurrentMode();
     // An agent that offers no modes has none to confirm.

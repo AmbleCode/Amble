@@ -1,7 +1,12 @@
 import { useState, type ReactNode, type Ref } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Cpu, Share2, Trash2, User, Wrench } from "lucide-react-native";
+import ChartNoAxesColumn from "lucide-react-native/icons/chart-no-axes-column";
+import Cpu from "lucide-react-native/icons/cpu";
+import Share2 from "lucide-react-native/icons/share-2";
+import Trash2 from "lucide-react-native/icons/trash";
+import User from "lucide-react-native/icons/user";
+import Wrench from "lucide-react-native/icons/wrench";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel } from "@/components/retained-panel";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
@@ -9,12 +14,12 @@ import { Button } from "@/components/ui/button";
 import { DotMascot } from "../mascot";
 import type { Dot } from "../model";
 
-const pages = ["Profile", "Abilities", "Sharing and work", "Runs on"] as const;
+const pages = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"] as const;
 export type BotSettingsPage = (typeof pages)[number];
 
 export const botSettingsPageFor = {
-  models: "Runs on",
-  computer: "Runs on",
+  models: "Settings",
+  computer: "Settings",
   capabilities: "Abilities",
   spaces: "Sharing and work",
   conversations: "Sharing and work",
@@ -27,12 +32,14 @@ const muted = (theme: { colors: { foregroundMuted: string }; iconSize: { md: num
 const ProfileIcon = withUnistyles(User, muted);
 const AbilitiesIcon = withUnistyles(Wrench, muted);
 const SharingIcon = withUnistyles(Share2, muted);
-const RunsOnIcon = withUnistyles(Cpu, muted);
+const UsageIcon = withUnistyles(ChartNoAxesColumn, muted);
+const SettingsIcon = withUnistyles(Cpu, muted);
 const pageMeta: Record<BotSettingsPage, { icon: ReactNode; hint: string }> = {
   Profile: { icon: <ProfileIcon />, hint: "Name, look, voice" },
   Abilities: { icon: <AbilitiesIcon />, hint: "Rules and connections" },
   "Sharing and work": { icon: <SharingIcon />, hint: "Spaces and chats" },
-  "Runs on": { icon: <RunsOnIcon />, hint: "Model and computer" },
+  Usage: { icon: <UsageIcon />, hint: "Cost by day" },
+  Settings: { icon: <SettingsIcon />, hint: "Computer" },
 };
 
 export function BotSettingsPages({
@@ -44,7 +51,6 @@ export function BotSettingsPages({
   contentRef,
   pages: content,
   summaries,
-  hints,
 }: {
   dot: Dot;
   page: BotSettingsPage | null;
@@ -55,8 +61,6 @@ export function BotSettingsPages({
   pages: Record<BotSettingsPage, ReactNode>;
   /** The current value of each page, shown on its row; omitted when not known. */
   summaries?: Partial<Record<BotSettingsPage, string>>;
-  /** Replaces a page's line when this Bot's page holds less than usual. */
-  hints?: Partial<Record<BotSettingsPage, string>>;
 }) {
   const { t } = useTranslation();
   const [visited, setVisited] = useState<ReadonlySet<BotSettingsPage>>(() => new Set());
@@ -79,7 +83,7 @@ export function BotSettingsPages({
                 key={destination}
                 label={t(destination)}
                 leading={icon}
-                hint={t(hints?.[destination] ?? hint)}
+                hint={t(hint)}
                 summary={summaries?.[destination]}
                 onPress={() => onPage(destination)}
                 testID={`bot-settings-page-${destination.toLowerCase().replaceAll(" ", "-")}`}

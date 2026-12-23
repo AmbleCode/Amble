@@ -1,25 +1,23 @@
 import { router, usePathname, type Href } from "expo-router";
-import {
-  Activity,
-  Files,
-  AppWindow,
-  CalendarClock,
-  History,
-  FolderOpen,
-  Plus,
-  Search,
-  type LucideIcon,
-} from "lucide-react-native";
+import Activity from "lucide-react-native/icons/activity";
+import Files from "lucide-react-native/icons/files";
+import AppWindow from "lucide-react-native/icons/app-window";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import Plus from "lucide-react-native/icons/plus";
+import Search from "lucide-react-native/icons/search";
+import type { LucideIcon } from "lucide-react-native";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AmbleBotIcon } from "@/components/icons/amble-bot-icon";
 import { useNewChatRoute } from "@/components/quick-access/use-new-chat-route";
 import { usePreloadBots } from "@/components/sidebar/use-preload-bots";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import {
   builtinSidebarNavLabelKey,
   builtinSidebarNavShortcutAction,
-  type BuiltinSidebarNavId,
+  type BuiltinSidebarItemId,
 } from "@/sidebar-nav/model";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import {
@@ -30,7 +28,7 @@ import {
 } from "@/utils/host-routes";
 
 export interface SidebarNavAction {
-  id: BuiltinSidebarNavId;
+  id: BuiltinSidebarItemId<"header">;
   label: string;
   icon: LucideIcon;
   isActive: boolean;

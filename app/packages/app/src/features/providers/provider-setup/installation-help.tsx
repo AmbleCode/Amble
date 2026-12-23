@@ -1,5 +1,5 @@
 import { Text } from "react-native";
-import { CircleHelp } from "lucide-react-native";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIconButtonChromeStyle } from "@/components/ui/icon-button-chrome";

@@ -18,5 +18,5 @@
     "react-native-web.d.ts",
     "../server/src/executable-resolution/which.d.ts"
   ],
-  "exclude": ["node_modules", "vitest.config.mts", "../../test-fixtures"]
+  "exclude": ["node_modules", "vitest.config.mts", "../../test-fixtures", "gpui"]
 }

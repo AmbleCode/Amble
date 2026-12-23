@@ -1,75 +1,73 @@
 // The icon names shared Bots screens import, each drawn by its Lucide counterpart at the app's
 // stroke (`bots/DESIGN.md` §3 Icons). Company marks are never drawn: a brand name maps to a plain
 // glyph for what it stands for.
-import {
-  Archive,
-  ArrowLeft,
-  ArrowLeftRight,
-  ArrowUp,
-  Bell,
-  Book,
-  Bot,
-  Brain,
-  Bug,
-  Building,
-  Check,
-  CheckCheck,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
-  Circle,
-  CircleAlert,
-  CircleCheck,
-  Clock,
-  Copy,
-  Cpu,
-  Ellipsis,
-  EllipsisVertical,
-  Eye,
-  EyeOff,
-  File,
-  FilePlus,
-  FileText,
-  Folder,
-  Globe,
-  History,
-  Image,
-  Info,
-  Key,
-  LayoutGrid,
-  Link,
-  ListTree,
-  Lock,
-  LogOut,
-  Mail,
-  MessageSquare,
-  MessageSquareText,
-  MessagesSquare,
-  Mic,
-  Monitor,
-  Pause,
-  Pencil,
-  Pin,
-  Plug,
-  Plus,
-  RefreshCw,
-  Route,
-  Search,
-  Settings,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  Square,
-  SquarePen,
-  Terminal,
-  Trash2,
-  TriangleAlert,
-  Unplug,
-  UsersRound,
-  Wrench,
-  X,
-} from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ArrowLeftRight from "lucide-react-native/icons/arrow-left-right";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Bell from "lucide-react-native/icons/bell";
+import Book from "lucide-react-native/icons/book";
+import Bot from "lucide-react-native/icons/bot";
+import Brain from "lucide-react-native/icons/brain";
+import Bug from "lucide-react-native/icons/bug";
+import Building from "lucide-react-native/icons/building";
+import Check from "lucide-react-native/icons/check";
+import CheckCheck from "lucide-react-native/icons/check-check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import ChevronsUpDown from "lucide-react-native/icons/chevrons-up-down";
+import Circle from "lucide-react-native/icons/circle";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import Clock from "lucide-react-native/icons/clock";
+import Copy from "lucide-react-native/icons/copy";
+import Cpu from "lucide-react-native/icons/cpu";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import EllipsisVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import File from "lucide-react-native/icons/file";
+import FilePlus from "lucide-react-native/icons/file-plus";
+import FileText from "lucide-react-native/icons/file-text";
+import Folder from "lucide-react-native/icons/folder";
+import Globe from "lucide-react-native/icons/globe";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
+import Image from "lucide-react-native/icons/image";
+import Info from "lucide-react-native/icons/info";
+import Key from "lucide-react-native/icons/key";
+import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import Link from "lucide-react-native/icons/link";
+import ListTree from "lucide-react-native/icons/list-tree";
+import Lock from "lucide-react-native/icons/lock";
+import LogOut from "lucide-react-native/icons/log-out";
+import Mail from "lucide-react-native/icons/mail";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import MessageSquareText from "lucide-react-native/icons/message-square-text";
+import MessagesSquare from "lucide-react-native/icons/messages-square";
+import Mic from "lucide-react-native/icons/mic";
+import Monitor from "lucide-react-native/icons/monitor";
+import Pause from "lucide-react-native/icons/pause";
+import Pencil from "lucide-react-native/icons/pencil";
+import Pin from "lucide-react-native/icons/pin";
+import Plug from "lucide-react-native/icons/plug";
+import Plus from "lucide-react-native/icons/plus";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Route from "lucide-react-native/icons/route";
+import Search from "lucide-react-native/icons/search";
+import Settings from "lucide-react-native/icons/settings";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
+import Smartphone from "lucide-react-native/icons/smartphone";
+import Sparkles from "lucide-react-native/icons/sparkles";
+import Square from "lucide-react-native/icons/square";
+import SquarePen from "lucide-react-native/icons/square-pen";
+import Terminal from "lucide-react-native/icons/terminal";
+import Trash2 from "lucide-react-native/icons/trash";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import Unplug from "lucide-react-native/icons/unplug";
+import UsersRound from "lucide-react-native/icons/users-round";
+import Wrench from "lucide-react-native/icons/wrench";
+import X from "lucide-react-native/icons/x";
 import type { KitIcon } from "../components/icon";
 
 /** An icon a shared screen passes around: any glyph the kit's `Icon` can draw. */

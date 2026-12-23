@@ -19,7 +19,7 @@ export interface CommandManifestEntry {
   readonly args: readonly string[];
   readonly description: string;
   readonly hidden?: boolean;
-  readonly load: (context: CommandLoadContext) => Promise<Command>;
+  readonly load: (context: CommandLoadContext, subArgv?: readonly string[]) => Promise<Command>;
 }
 
 // These read the other commands (discovery, completion, in-chat help), so they need all of them.
@@ -122,6 +122,14 @@ const hostAgent: CommandManifestEntry = {
   load: async () => (await import("../commands/host-agent/index.js")).createHostAgentCommand(),
 };
 
+const remoteDesktop: CommandManifestEntry = {
+  name: "remote-desktop",
+  args: [],
+  description: "List saved computers and open their remote desktop in Amble Desktop",
+  load: async () =>
+    (await import("../commands/remote-desktop/index.js")).createRemoteDesktopCommand(),
+};
+
 const files: CommandManifestEntry = {
   name: "files",
   args: [],
@@ -176,6 +184,7 @@ export function withAmbleCommands(
     manifest.splice(index + 1, 0, entry);
   };
   after("agent", hostAgent);
+  after("host", remoteDesktop);
   after("terminal", files);
   after("script", preview);
   after("speech", cloud);

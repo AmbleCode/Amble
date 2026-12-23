@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Settings, X } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Settings from "lucide-react-native/icons/settings";
+import X from "lucide-react-native/icons/x";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";

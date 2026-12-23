@@ -1,12 +1,10 @@
-import {
-  Laptop,
-  Maximize,
-  Monitor,
-  Smartphone,
-  Tablet,
-  Watch,
-  type LucideIcon,
-} from "lucide-react-native";
+import Laptop from "lucide-react-native/icons/laptop";
+import Maximize from "lucide-react-native/icons/maximize";
+import Monitor from "lucide-react-native/icons/monitor";
+import Smartphone from "lucide-react-native/icons/smartphone";
+import Tablet from "lucide-react-native/icons/tablet";
+import Watch from "lucide-react-native/icons/watch";
+import type { LucideIcon } from "lucide-react-native";
 import type { DeviceFold } from "./fold";
 
 export const DEVICE_TYPES = [

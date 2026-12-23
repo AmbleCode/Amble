@@ -33,6 +33,22 @@ import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
 import { createNativeMetadataGateway } from "./filesystem.js";
 import { isLocalOwnerPrincipalId } from "../../../server/authorization/local-owner.js";
 
+/** Folders a preview never rebuilds for. Agent worktrees under .claude can hold whole repositories. */
+const UNWATCHED = [
+  ".git",
+  ".claude",
+  ".amble",
+  ".lyre",
+  ".gradle",
+  ".expo",
+  ".release",
+  "node_modules",
+  "build",
+  "output",
+  "DerivedData",
+  "Pods",
+];
+
 export interface NativeLaunchObservations {
   step(event: NativeBuildStepEvent): void;
   runtime(output: {
@@ -436,7 +452,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
     if (closed || input.signal.aborted || !(await input.authorized()))
       throw new Error("NATIVE_TARGET_DENIED");
     const workspace = await deps.workspaces.get(input.workspaceId);
-    const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+    const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
     if (
       !workspace ||
       workspace.archivedAt ||
@@ -509,8 +525,15 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         !controller.signal.aborted &&
         !input.signal.aborted &&
         entries.get(entry.key) === entry;
-      const failObserver = () => {
-        void release(entry).catch(() => {});
+      const watchFailed = (error: unknown) => {
+        deps.logger?.warn(
+          {
+            code: "NATIVE_WATCH_UNAVAILABLE",
+            workspaceId: entry.workspaceId,
+            reason: error instanceof Error ? error.message.slice(0, 512) : "unknown",
+          },
+          "Native preview is running without source watching",
+        );
       };
       entries.set(entry.key, entry);
       failures.delete(entry.key);
@@ -701,7 +724,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
                     (error, events) => {
                       if (!active) return;
                       if (error) {
-                        failObserver();
+                        watchFailed(error);
                         return;
                       }
                       for (const event of events) {
@@ -709,25 +732,11 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
                         if (relative) listener({ path: relative, type: event.type });
                       }
                     },
-                    {
-                      ignore: [
-                        ".git",
-                        "node_modules",
-                        "build",
-                        ".gradle",
-                        ".amble",
-                        ".lyre",
-                        "output",
-                        "DerivedData",
-                        "Pods",
-                        ".expo",
-                      ],
-                    },
+                    // The observer resolves relative paths against the daemon's own folder.
+                    { ignore: UNWATCHED.map((name) => path.join(entry.root, name)) },
                   );
-                  // Preserve startup failure and retain cleanup until the existing observer confirms it.
-                  void pending.catch(() => {
-                    controller.abort();
-                  });
+                  // A preview that can't watch its source still runs; it only stops updating itself.
+                  void pending.catch(watchFailed);
                   return async () => {
                     active = false;
                     const subscription = await pending.catch(() => undefined);
@@ -925,7 +934,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         throw new Error("NATIVE_TARGET_DENIED");
       }
       const workspace = await deps.workspaces.get(input.workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       if (
         !workspace ||
         workspace.archivedAt ||
@@ -1021,7 +1030,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       if (closed || signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
       const revision = registryRevision;
       const workspace = await deps.workspaces.get(workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       const sourceRoot = workspace
         ? await canonicalRoot(workspace.cwd, () => !closed && !signal.aborted)
         : null;
@@ -1079,7 +1088,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       };
       if (!(await allowed())) throw new Error("NATIVE_TARGET_DENIED");
       const workspace = await deps.workspaces.get(input.workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
       const root = workspace
         ? await canonicalRoot(
             workspace.cwd,
@@ -1104,7 +1113,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         authorize: () => !closed && !input.signal.aborted && registryRevision === revision,
       });
       const current = await deps.workspaces.get(input.workspaceId);
-      const currentProject = current ? await deps.projects.get(current.projectId) : null;
+      const currentProject = current?.projectId ? await deps.projects.get(current.projectId) : null;
       const currentRoot = current
         ? await canonicalRoot(
             current.cwd,

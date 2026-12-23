@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -15,18 +16,30 @@ const foregroundMutedColorMapping = (theme: Theme) => ({
 export function LoadingState({
   accessibilityLabel,
   testID,
+  hideSpinner = false,
 }: {
   /** What the wait is for, announced by screen readers only. */
   accessibilityLabel?: string;
   testID?: string;
+  /**
+   * Preserves the centered container and testID without mounting a spinner when a persistent
+   * center host already owns the visible wait.
+   */
+  hideSpinner?: boolean;
 }) {
   return (
-    <View style={styles.container} testID={testID}>
-      <ThemedLoadingSpinner
-        size="small"
-        uniProps={foregroundMutedColorMapping}
-        accessibilityLabel={accessibilityLabel}
-      />
+    <View
+      style={styles.container}
+      testID={testID}
+      accessibilityLabel={hideSpinner ? accessibilityLabel : undefined}
+    >
+      {hideSpinner ? null : (
+        <ThemedLoadingSpinner
+          size="small"
+          uniProps={foregroundMutedColorMapping}
+          accessibilityLabel={accessibilityLabel}
+        />
+      )}
     </View>
   );
 }

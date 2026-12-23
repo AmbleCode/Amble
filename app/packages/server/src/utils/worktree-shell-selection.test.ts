@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -69,6 +71,7 @@ describe("worktree shell selection", () => {
       const { runWorktreeTeardownCommands } = await import("./worktree.js");
       await runWorktreeTeardownCommands({
         worktreePath,
+        projectConfigStore: createTestProjectConfigStore(),
         repoRootPath: worktreePath,
         branchName: "main",
       });
@@ -122,6 +125,7 @@ describe("worktree shell selection", () => {
       await runWorktreeSetupCommands({
         worktreePath,
         branchName: "main",
+        projectConfigStore: createTestProjectConfigStore(),
         runtimeEnv: {
           PASEO_SOURCE_CHECKOUT_PATH: worktreePath,
           PASEO_ROOT_PATH: worktreePath,

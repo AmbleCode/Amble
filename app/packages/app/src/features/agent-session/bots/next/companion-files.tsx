@@ -4,7 +4,7 @@
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { X } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
 import { Button } from "@/components/ui/button";
 import {
   createPaneFocusContextValue,

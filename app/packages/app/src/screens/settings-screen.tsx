@@ -1,19 +1,26 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Pressable, ScrollView, View, type PressableStateCallbackType } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  View,
+  type PressableStateCallbackType,
+  type ViewStyle,
+} from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useIsFocused, usePreventRemove } from "expo-router/react-navigation";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight, Plus, Server } from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Plus from "lucide-react-native/icons/plus";
+import Server from "lucide-react-native/icons/server";
+import { SearchField } from "@/components/ui/search-field";
 import { ComboboxTrigger, type ComboboxTriggerState } from "@/components/ui/combobox-trigger";
-import {
-  EditingTextInput as TextInput,
-  type EditingTextInputHandle,
-} from "@/components/ui/text-input";
+import { type EditingTextInputHandle } from "@/components/ui/text-input";
 import { SidebarHeaderRow } from "@/components/sidebar/sidebar-header-row";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { HostPicker as SharedHostPicker } from "@/components/hosts/host-picker";
@@ -23,7 +30,6 @@ import { AppearanceText as Text } from "@/appearance/text";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { useHostFeature } from "@/runtime/host-features";
 import { useAddHost } from "@/hosts/add-host";
-import { useSettingsContentPresented } from "@/navigation/settings-presentation";
 import { registerRouteLeaveGuard } from "@/navigation/route-leave-guard";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
 import { useAppSettings } from "@/hooks/use-settings";
@@ -34,7 +40,7 @@ import {
   resolveActiveHostServerId,
   type HostProfile,
 } from "@/types/host-connection";
-import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
+import { TitlebarDragSurface } from "@/components/desktop/titlebar-drag-surface";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { BackHeader } from "@/components/headers/back-header";
 import { PageLayout } from "@/components/page-layout";
@@ -74,6 +80,7 @@ import {
   SETTINGS_DESKTOP_SIDEBAR_WIDTH,
   useIsCompactFormFactor,
 } from "@/constants/layout";
+import { resolveLayoutValue } from "@/components/ui/control-sizing";
 import { density, densityIconSize } from "@/styles/density";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import {
@@ -100,6 +107,7 @@ import {
 } from "@/screens/settings/settings-catalog";
 import { isNative, isWeb } from "@/constants/platform";
 import type { AppLanguage } from "@/i18n/locales";
+import { retryLanguage } from "@/i18n/provider";
 
 const LazySettingsBody = lazy(() => import("@/screens/settings/settings-body"));
 const LazySettingsDetailActions = lazy(() =>
@@ -128,25 +136,18 @@ function SettingsBodyLoading() {
 
 const settingsBodyLoading = <SettingsBodyLoading />;
 
-function sidebarItemStyle({
-  hovered,
-  pressed,
-}: PressableStateCallbackType & { hovered?: boolean }) {
-  return [
+function makeSidebarItemStyle({
+  isCompact,
+  isSelected,
+}: {
+  isCompact: boolean;
+  isSelected: boolean;
+}) {
+  return ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
     sidebarStyles.item,
+    isCompact ? sidebarStyles.itemCompact : sidebarStyles.itemWide,
     Boolean(hovered) && sidebarStyles.itemHovered,
-    pressed && sidebarStyles.itemPressed,
-  ];
-}
-
-function selectedSidebarItemStyle({
-  hovered,
-  pressed,
-}: PressableStateCallbackType & { hovered?: boolean }) {
-  return [
-    sidebarStyles.item,
-    Boolean(hovered) && sidebarStyles.itemHovered,
-    sidebarStyles.itemSelected,
+    isSelected && sidebarStyles.itemSelected,
     pressed && sidebarStyles.itemPressed,
   ];
 }
@@ -158,13 +159,10 @@ function useSortedHosts(hosts: HostProfile[], localServerId: string | null): Hos
 interface SidebarSectionButtonProps {
   itemId: SettingsSectionSlug;
   label: string;
-  icon: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+  icon: ComponentType<{ size: number; color: string }>;
   isSelected: boolean;
   onSelect: (section: SettingsSectionSlug) => void;
 }
-
-// Lighter than lucide's default 2px stroke so the nav reads quieter than the content.
-const SIDEBAR_ICON_STROKE_WIDTH = 1.5;
 
 function SidebarSectionButton({
   itemId,
@@ -174,13 +172,22 @@ function SidebarSectionButton({
   onSelect,
 }: SidebarSectionButtonProps) {
   const { theme, rt } = useUnistyles();
+  const isCompact = useIsCompactFormFactor();
   const handlePress = useCallback(() => {
     onSelect(itemId);
   }, [onSelect, itemId]);
   const accessibilityState = useMemo(() => ({ selected: isSelected }), [isSelected]);
+  const itemStyle = useMemo(
+    () => makeSidebarItemStyle({ isCompact, isSelected }),
+    [isCompact, isSelected],
+  );
   const labelStyle = useMemo(
-    () => [sidebarStyles.label, isSelected && { color: theme.colors.foreground }],
-    [isSelected, theme.colors.foreground],
+    () => [
+      sidebarStyles.label,
+      isCompact ? sidebarStyles.labelCompact : sidebarStyles.labelWide,
+      isSelected && { color: theme.colors.foreground },
+    ],
+    [isCompact, isSelected, theme.colors.foreground],
   );
   return (
     <Pressable
@@ -189,12 +196,11 @@ function SidebarSectionButton({
       aria-current={isSelected ? "location" : undefined}
       onPress={handlePress}
       testID={`settings-section-${itemId}`}
-      style={isSelected ? selectedSidebarItemStyle : sidebarItemStyle}
+      style={itemStyle}
     >
       <IconComponent
         size={densityIconSize(rt, "md")}
         color={isSelected ? theme.colors.foreground : theme.colors.foregroundMuted}
-        strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
       />
       <Text style={labelStyle} numberOfLines={1}>
         {label}
@@ -206,7 +212,7 @@ function SidebarSectionButton({
 interface SidebarHostSectionButtonProps {
   itemId: HostSectionSlug;
   label: string;
-  icon: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+  icon: ComponentType<{ size: number; color: string }>;
   isSelected: boolean;
   onSelect: (section: HostSectionSlug) => void;
 }
@@ -219,13 +225,22 @@ function SidebarHostSectionButton({
   onSelect,
 }: SidebarHostSectionButtonProps) {
   const { theme, rt } = useUnistyles();
+  const isCompact = useIsCompactFormFactor();
   const handlePress = useCallback(() => {
     onSelect(itemId);
   }, [onSelect, itemId]);
   const accessibilityState = useMemo(() => ({ selected: isSelected }), [isSelected]);
+  const itemStyle = useMemo(
+    () => makeSidebarItemStyle({ isCompact, isSelected }),
+    [isCompact, isSelected],
+  );
   const labelStyle = useMemo(
-    () => [sidebarStyles.label, isSelected && { color: theme.colors.foreground }],
-    [isSelected, theme.colors.foreground],
+    () => [
+      sidebarStyles.label,
+      isCompact ? sidebarStyles.labelCompact : sidebarStyles.labelWide,
+      isSelected && { color: theme.colors.foreground },
+    ],
+    [isCompact, isSelected, theme.colors.foreground],
   );
   return (
     <Pressable
@@ -234,12 +249,11 @@ function SidebarHostSectionButton({
       aria-current={isSelected ? "location" : undefined}
       onPress={handlePress}
       testID={`settings-host-section-${itemId}`}
-      style={isSelected ? selectedSidebarItemStyle : sidebarItemStyle}
+      style={itemStyle}
     >
       <IconComponent
         size={densityIconSize(rt, "md")}
         color={isSelected ? theme.colors.foreground : theme.colors.foregroundMuted}
-        strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
       />
       <Text style={labelStyle} numberOfLines={1}>
         {label}
@@ -273,6 +287,7 @@ function HostPicker({
   layout,
 }: HostPickerProps) {
   const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<View | null>(null);
   const activeHost =
@@ -286,16 +301,17 @@ function HostPicker({
   const triggerStyle = useCallback(
     ({ hovered = false, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
       sidebarStyles.pickerTrigger,
+      isCompact ? sidebarStyles.pickerTriggerCompact : sidebarStyles.pickerTriggerWide,
       hovered && sidebarStyles.pickerTriggerHovered,
       pressed && sidebarStyles.itemPressed,
     ],
-    [],
+    [isCompact],
   );
   const renderTriggerContent = useCallback(
     ({ hovered, pressed }: ComboboxTriggerState) => {
       let backdrop: SurfaceBackdrop;
       if (pressed) {
-        backdrop = "surface2";
+        backdrop = "surfaceSidebarSelected";
       } else if (hovered) {
         backdrop = "surfaceSidebarHover";
       } else {
@@ -304,21 +320,21 @@ function HostPicker({
       return (
         <>
           {activeHost ? (
-            <HostStatusIcon
-              serverId={activeHost.serverId}
-              size="md"
-              density
-              strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
-              backdrop={backdrop}
-            />
+            <HostStatusIcon serverId={activeHost.serverId} size="md" density backdrop={backdrop} />
           ) : null}
-          <Text style={sidebarStyles.pickerTriggerLabel} numberOfLines={1}>
+          <Text
+            style={[
+              sidebarStyles.pickerTriggerLabel,
+              isCompact ? sidebarStyles.labelCompact : sidebarStyles.labelWide,
+            ]}
+            numberOfLines={1}
+          >
             {activeHost?.label ?? t("settings.groups.host")}
           </Text>
         </>
       );
     },
-    [activeHost, layout, t],
+    [activeHost, isCompact, layout, t],
   );
 
   return (
@@ -357,10 +373,32 @@ function HostPicker({
 
 /** A labelled group of sidebar rows. On compact layouts the rows sit together in one island. */
 function SidebarGroup({ label, children }: { label?: string; children: ReactNode }) {
+  const isCompact = useIsCompactFormFactor();
   return (
-    <View style={sidebarStyles.group}>
-      {label ? <Text style={sidebarStyles.groupLabel}>{label}</Text> : null}
-      <View style={sidebarStyles.island}>{children}</View>
+    <View
+      style={[
+        sidebarStyles.group,
+        isCompact ? sidebarStyles.groupCompact : sidebarStyles.groupWide,
+      ]}
+    >
+      {label ? (
+        <Text
+          style={[
+            sidebarStyles.groupLabel,
+            isCompact ? sidebarStyles.groupLabelCompact : sidebarStyles.groupLabelWide,
+          ]}
+        >
+          {label}
+        </Text>
+      ) : null}
+      <View
+        style={[
+          sidebarStyles.island,
+          isCompact ? sidebarStyles.islandCompact : sidebarStyles.islandWide,
+        ]}
+      >
+        {children}
+      </View>
     </View>
   );
 }
@@ -382,6 +420,11 @@ function SidebarSearchResultButton({
   onSelectHostSection,
   onSelectHost,
 }: SidebarSearchResultButtonProps) {
+  const isCompact = useIsCompactFormFactor();
+  const itemStyle = useMemo(
+    () => makeSidebarItemStyle({ isCompact, isSelected: false }),
+    [isCompact],
+  );
   // A row match names the matched row; a section match names the section.
   const primaryLabel = result.matchText ?? result.label;
   const handlePress = useCallback(() => {
@@ -398,7 +441,7 @@ function SidebarSearchResultButton({
       accessibilityLabel={primaryLabel}
       testID={`settings-search-result-${result.kind}-${result.id}`}
       onPress={handlePress}
-      style={sidebarItemStyle}
+      style={itemStyle}
     >
       <View style={sidebarStyles.searchResultIcon}>{leadingIcon}</View>
       <View style={sidebarStyles.searchResultText}>
@@ -428,6 +471,7 @@ function SidebarScopeHeader({
   testID: string;
 }) {
   const { theme } = useUnistyles();
+  const isCompact = useIsCompactFormFactor();
   const accessibilityState = useMemo(() => ({ expanded }), [expanded]);
   return (
     <Pressable
@@ -440,7 +484,14 @@ function SidebarScopeHeader({
       style={sidebarStyles.scopeHeader}
     >
       <View style={sidebarStyles.scopeHeaderCopy}>
-        <Text style={sidebarStyles.groupLabel}>{label}</Text>
+        <Text
+          style={[
+            sidebarStyles.groupLabel,
+            isCompact ? sidebarStyles.groupLabelCompact : sidebarStyles.groupLabelWide,
+          ]}
+        >
+          {label}
+        </Text>
       </View>
       <View
         style={[
@@ -520,7 +571,23 @@ function SettingsSidebar({
   const toggleDeviceScope = useCallback(() => setDeviceOpen((open) => !open), []);
   const toggleComputerScope = useCallback(() => setComputerOpen((open) => !open), []);
   const insets = useSafeAreaInsets();
+  const isCompact = useIsCompactFormFactor();
+  const groupLabelStyle = useMemo(
+    () => [
+      sidebarStyles.groupLabel,
+      isCompact ? sidebarStyles.groupLabelCompact : sidebarStyles.groupLabelWide,
+    ],
+    [isCompact],
+  );
   const isDesktop = layout === "desktop";
+  const actionItemStyle = useMemo(
+    () => makeSidebarItemStyle({ isCompact, isSelected: false }),
+    [isCompact],
+  );
+  const actionLabelStyle = useMemo(
+    () => [sidebarStyles.label, isCompact ? sidebarStyles.labelCompact : sidebarStyles.labelWide],
+    [isCompact],
+  );
   const sidebarScroll = useSettingsSidebarScroll(isDesktop);
   const outerContainerStyle = useMemo(
     () => [isDesktop ? sidebarStyles.desktopContainer : sidebarStyles.mobileContainer],
@@ -618,7 +685,6 @@ function SettingsSidebar({
             serverId={result.id}
             size="md"
             density
-            strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
             backdrop={layout === "mobile" ? "surface1" : "surfaceSidebar"}
           />
         );
@@ -691,7 +757,7 @@ function SettingsSidebar({
                     t(group.labelKey),
                     group.items.map((item) => t(item.labelKey)),
                   ) ? (
-                    <Text style={sidebarStyles.groupLabel}>{t(group.labelKey)}</Text>
+                    <Text style={groupLabelStyle}>{t(group.labelKey)}</Text>
                   ) : null}
                   <View style={sidebarStyles.island}>
                     {group.items.map((item) => (
@@ -717,14 +783,10 @@ function SettingsSidebar({
             accessibilityLabel={t("settings.addHost")}
             onPress={onAddHost}
             testID="settings-add-host"
-            style={sidebarItemStyle}
+            style={actionItemStyle}
           >
-            <Plus
-              size={densityIconSize(rt, "md")}
-              color={theme.colors.foregroundMuted}
-              strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
-            />
-            <Text style={sidebarStyles.label} numberOfLines={1}>
+            <Plus size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />
+            <Text style={actionLabelStyle} numberOfLines={1}>
               {t("settings.addHost")}
             </Text>
           </Pressable>
@@ -734,14 +796,10 @@ function SettingsSidebar({
               accessibilityLabel={t("settings.enableBuiltInDaemon")}
               onPress={enableBuiltInDaemonOption.onPress}
               testID="settings-enable-built-in-daemon"
-              style={sidebarItemStyle}
+              style={actionItemStyle}
             >
-              <Server
-                size={densityIconSize(rt, "md")}
-                color={theme.colors.foregroundMuted}
-                strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
-              />
-              <Text style={sidebarStyles.label} numberOfLines={1}>
+              <Server size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />
+              <Text style={actionLabelStyle} numberOfLines={1}>
                 {t("settings.enableBuiltInDaemon")}
               </Text>
             </Pressable>
@@ -779,16 +837,13 @@ function SettingsSidebar({
   const sidebarBody = (
     <>
       <View style={sidebarStyles.searchWrap}>
-        <TextInput
-          ref={searchInputRef}
-          initialValue=""
+        <SearchField
+          inputRef={searchInputRef}
+          value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder={t("settings.search.placeholder")}
-          accessibilityLabel={t("settings.search.placeholder")}
-          placeholderTextColor={theme.colors.foregroundMuted}
-          style={sidebarStyles.searchInput}
-          autoCapitalize="none"
-          autoCorrect={false}
+          clearAccessibilityLabel={t("shell.commandCenter.clearSearch")}
+          fullWidth
           testID="settings-search-input"
         />
       </View>
@@ -825,8 +880,7 @@ function SettingsSidebar({
     >
       {isDesktop ? (
         <View style={innerContainerStyle}>
-          <View style={sidebarStyles.sidebarDragArea}>
-            <TitlebarDragRegion />
+          <TitlebarDragSurface style={sidebarStyles.sidebarDragArea}>
             <WindowChromeSafeArea placement="below" />
             <SidebarHeaderRow
               icon={ArrowLeft}
@@ -834,7 +888,7 @@ function SettingsSidebar({
               onPress={onBackToWorkspace}
               testID="settings-back-to-workspace"
             />
-          </View>
+          </TitlebarDragSurface>
           <ScrollView
             style={sidebarStyles.scrollBody}
             showsVerticalScrollIndicator={false}
@@ -1034,11 +1088,16 @@ function nearestFocusable(
 
 export interface SettingsScreenProps {
   view: SettingsView;
+  onContentLayout: () => void;
   /** Opens the add-computer flow once per distinct value (from an `?addHost=` link). */
   openAddHostIntent?: string | null;
 }
 
-export default function SettingsScreen({ view, openAddHostIntent = null }: SettingsScreenProps) {
+export default function SettingsScreen({
+  view,
+  onContentLayout,
+  openAddHostIntent = null,
+}: SettingsScreenProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const { settings, isLoading: settingsLoading, updateSettings } = useAppSettings();
@@ -1059,7 +1118,6 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
   const hardwareKeyboardPresent = useHardwareKeyboardPresent();
   const watchCompanionAvailable = useMemo(() => watchCompanionModule() !== null, []);
   const isCompactLayout = useIsCompactFormFactor();
-  const onContentLayout = useSettingsContentPresented();
   const handleShellLayout = useCallback(() => {
     markSettingsShell();
     onContentLayout();
@@ -1179,9 +1237,13 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
 
   const handleLanguageChange = useCallback(
     (language: AppLanguage) => {
+      if (language === settings.language) {
+        retryLanguage(language);
+        return;
+      }
       void updateSettings({ language });
     },
-    [updateSettings],
+    [settings.language, updateSettings],
   );
 
   const handleHostAdded = useCallback(
@@ -1313,8 +1375,9 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
   }, [guardNavigation, isCompactLayout, router, view]);
 
   const handleBackToWorkspace = useCallback(() => {
-    guardNavigation(() => returnFromSettings({ kind: "root" }));
-  }, [guardNavigation]);
+    const canOpenSidebar = isCompactLayout && sortedHosts.length > 0;
+    guardNavigation(() => returnFromSettings({ kind: "root" }, { canOpenSidebar }));
+  }, [guardNavigation, isCompactLayout, sortedHosts.length]);
 
   // The header names the plugin; its tabs name the open settings screen.
   const wideContent =
@@ -1401,9 +1464,12 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
   // Mobile root: full-screen sidebar-as-list.
   if (isCompactLayout && view.kind === "root") {
     return (
-      <View style={styles.container} onLayout={handleShellLayout}>
+      <View style={[styles.container, COMPACT_ROOT_TOUCH_STYLE]} onLayout={handleShellLayout}>
         <BackHeader title={t("settings.title")} onBack={handleBackToWorkspace} />
-        <ScrollView style={styles.scrollView} contentContainerStyle={insetBottomStyle}>
+        <ScrollView
+          style={[styles.scrollView, COMPACT_ROOT_TOUCH_STYLE]}
+          contentContainerStyle={insetBottomStyle}
+        >
           <SettingsSidebar
             view={view}
             onSelectSection={handleSelectSection}
@@ -1461,8 +1527,6 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
 // ---------------------------------------------------------------------------
 
 const styles = StyleSheet.create((theme) => ({
-  diagnosticCheckRow: { flexWrap: "wrap", gap: theme.spacing[3] },
-  diagnosticCheckContent: { minWidth: 200 },
   loadingContainer: {
     flex: 1,
     backgroundColor: theme.colors.surface0,
@@ -1481,65 +1545,13 @@ const styles = StyleSheet.create((theme) => ({
   scrollView: {
     flex: 1,
   },
-  aboutValue: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-  },
-  aboutVersionMismatch: {
-    color: theme.colors.palette.amber[500],
-  },
-  aboutErrorText: {
-    color: theme.colors.palette.red[300],
-    fontSize: theme.fontSize.sm,
-    marginTop: theme.spacing[1],
-  },
-  aboutCommunity: {
-    marginTop: theme.spacing[4],
-  },
-  aboutUpdateActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-  },
-  aboutUpdateProgressTrack: {
-    marginTop: theme.spacing[2],
-    height: 4,
-    maxWidth: 260,
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.surface3,
-    overflow: "hidden",
-  },
-  aboutUpdateProgressFill: {
-    height: "100%",
-    borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.accent,
-  },
-  placeholder: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: theme.spacing[8],
-  },
-  placeholderText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-  },
-  confirmText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-  },
-  confirmActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-    marginTop: theme.spacing[4],
-  },
-  bypassControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-  },
 }));
+
+// Compact /settings root only scrolls vertically, so allow vertical browser
+// panning while leaving horizontal edge swipes to MobileGestureWrapper on web.
+const COMPACT_ROOT_TOUCH_STYLE = isWeb
+  ? ({ touchAction: "pan-y" } as unknown as ViewStyle)
+  : undefined;
 
 const desktopStyles = StyleSheet.create({
   row: {
@@ -1580,28 +1592,27 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   group: {
     marginVertical: theme.spacing[2],
     paddingHorizontal: theme.spacing[2],
-    gap: { xs: theme.spacing[1], md: theme.spacing[0.5] },
+  },
+  groupCompact: {
+    gap: theme.spacing[1],
+  },
+  groupWide: {
+    gap: theme.spacing[0.5],
   },
   groupLabel: {
     fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
-    color: theme.colors.foregroundMuted,
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[2] },
+    fontWeight: theme.fontWeight.normal,
+    color: theme.colors.foregroundExtraMuted,
     paddingVertical: theme.spacing[1],
+  },
+  groupLabelCompact: {
+    paddingHorizontal: theme.spacing[4],
+  },
+  groupLabelWide: {
+    paddingHorizontal: theme.spacing[2],
   },
   hostSectionGroup: { gap: { xs: theme.spacing[1], md: theme.spacing[0.5] } },
   searchWrap: { paddingHorizontal: theme.spacing[2], paddingTop: theme.spacing[2] },
-  searchInput: {
-    minHeight: 36,
-    paddingVertical: theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-  },
   searchEmpty: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
@@ -1630,7 +1641,6 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   scopeHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     minHeight: 36,
     borderRadius: theme.borderRadius.lg,
   },
@@ -1644,45 +1654,74 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   scopeChevronCollapsed: { transform: [{ rotate: "0deg" }] },
   scopeChevronExpanded: { transform: [{ rotate: "90deg" }] },
   island: {
-    gap: { xs: 2, md: theme.spacing[0.5] },
-    borderRadius: { xs: theme.borderRadius["2xl"], md: 0 },
     overflow: "hidden",
+  },
+  islandCompact: {
+    gap: 2,
+    borderRadius: theme.borderRadius["2xl"],
+  },
+  islandWide: {
+    gap: theme.spacing[0.5],
+    borderRadius: 0,
   },
   item: {
     flexDirection: "row",
     alignItems: "center",
-    gap: { xs: theme.spacing[3], md: theme.spacing[2] },
-    minHeight: { xs: 52, md: density.tightRowHeight.md },
     paddingVertical: theme.spacing[1],
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[2] },
-    borderRadius: { xs: 0, md: theme.borderRadius.lg },
-    backgroundColor: { xs: theme.colors.surface1, md: "transparent" },
+  },
+  itemCompact: {
+    gap: theme.spacing[3],
+    minHeight: 52,
+    paddingHorizontal: theme.spacing[4],
+    borderRadius: 0,
+    backgroundColor: theme.colors.surface1,
+  },
+  itemWide: {
+    gap: theme.spacing[2],
+    minHeight: resolveLayoutValue(density.tightRowHeight, { compactLayout: false }),
+    paddingHorizontal: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: "transparent",
   },
   itemHovered: {
     backgroundColor: theme.colors.surfaceSidebarHover,
   },
   itemSelected: {
-    backgroundColor: theme.colors.surfaceSidebarHover,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   // The workspace rows' pressed fill.
   itemPressed: {
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   label: {
-    fontSize: { xs: theme.fontSize.lg, md: theme.fontSize.base },
     color: theme.colors.foregroundMuted,
     fontWeight: theme.fontWeight.normal,
     flex: 1,
   },
+  labelCompact: {
+    fontSize: theme.fontSize.lg,
+  },
+  labelWide: {
+    fontSize: theme.fontSize.base,
+  },
   pickerTrigger: {
     flexDirection: "row",
     alignItems: "center",
-    gap: { xs: theme.spacing[3], md: theme.spacing[2] },
-    minHeight: { xs: 52, md: density.tightRowHeight.md },
     paddingVertical: theme.spacing[1],
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[2] },
-    borderRadius: { xs: 0, md: theme.borderRadius.lg },
-    backgroundColor: { xs: theme.colors.surface1, md: "transparent" },
+  },
+  pickerTriggerCompact: {
+    gap: theme.spacing[3],
+    minHeight: 52,
+    paddingHorizontal: theme.spacing[4],
+    borderRadius: 0,
+    backgroundColor: theme.colors.surface1,
+  },
+  pickerTriggerWide: {
+    gap: theme.spacing[2],
+    minHeight: resolveLayoutValue(density.tightRowHeight, { compactLayout: false }),
+    paddingHorizontal: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: "transparent",
   },
   pickerTriggerHovered: {
     backgroundColor: theme.colors.surfaceSidebarHover,
@@ -1690,7 +1729,6 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   pickerTriggerLabel: {
     flex: 1,
     minWidth: 0,
-    fontSize: { xs: theme.fontSize.lg, md: theme.fontSize.base },
     color: theme.colors.foreground,
     fontWeight: theme.fontWeight.normal,
   },

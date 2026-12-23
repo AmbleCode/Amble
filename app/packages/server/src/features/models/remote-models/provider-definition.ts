@@ -35,7 +35,6 @@ import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/rem
 /** The registry's provider contract shape, kept structural so this module stays independent. */
 export interface RemoteProviderContract {
   optionsSchema: ZodType<ProviderOptions>;
-  supportsExactMcpPreapproval: boolean;
 }
 
 /** The resolved-provider shape the registry consumes; only the fields a remote provider sets. */

@@ -19,12 +19,14 @@ import {
   submitGitCommandTrace,
 } from "./git-command-trace.js";
 import {
+  DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES,
   readRepositoryRootGitDir,
   readSafeBareRepositorySupport,
   resolveGitDiscovery,
 } from "./git-repository-discovery.js";
-import { spawnProcess } from "./spawn.js";
+import { spawnProcess, waitForSpawnedPid } from "./spawn.js";
 import { spawnOwnedGitProcess } from "./git-owned-process.js";
+import { gitCommandWritesWorkingTree, runGitWithoutFollowingLinks } from "./worktree-links.js";
 import type { OwnedPipedProcess } from "./project-process.js";
 import { terminateWithTreeKill, type ProcessTerminator } from "./tree-kill.js";
 import {
@@ -166,6 +168,7 @@ export interface GitCommandSubmissionMetric {
   args: string[];
   cwd: string;
   priority: GitProcessPriority;
+  provenance: string;
 }
 
 interface GitCommandMetricsState {
@@ -282,12 +285,13 @@ function submitGitCommandMetric(
   args: string[],
   cwd: string,
   priority: GitProcessPriority,
+  provenance = "unattributed",
 ): GitCommandMetricsState | null {
   const state = gitCommandMetricsState;
   if (!state) {
     return null;
   }
-  state.submissions.push({ args: [...args], cwd, priority });
+  state.submissions.push({ args: [...args], cwd, priority, provenance });
   state.submitted += 1;
   state.lastSubmittedAtMs = Date.now();
   return state;
@@ -376,6 +380,23 @@ function executeGitCommand<Output>(
   decode: (output: Buffer) => Output,
   submission: GitCommandSubmission,
 ): Promise<GitCommandResult<Output>> {
+  const submit = () => submitGitCommand(args, options, decode, submission);
+  // Git for Windows follows junctions, so commands that write files run with links taken out.
+  if (process.platform !== "win32" || !gitCommandWritesWorkingTree(args)) return submit();
+  const workTree = options.envOverlay?.GIT_WORK_TREE ?? options.env?.GIT_WORK_TREE;
+  return runGitWithoutFollowingLinks(
+    args,
+    { cwd: options.cwd, workTree, runGit: runGitCommand },
+    submit,
+  );
+}
+
+function submitGitCommand<Output>(
+  args: string[],
+  options: GitCommandOptions,
+  decode: (output: Buffer) => Output,
+  submission: GitCommandSubmission,
+): Promise<GitCommandResult<Output>> {
   const aborted = () =>
     Object.assign(new Error("Git command aborted"), {
       name: "AbortError",
@@ -386,7 +407,7 @@ function executeGitCommand<Output>(
   const priority = submission.priority ?? gitCommandPriority.getStore() ?? "normal";
   // Read at submission: the scheduler may start the process from another async context.
   const repositoryRootGitDir = readRepositoryRootGitDir(options.cwd);
-  const metricsState = submitGitCommandMetric(args, options.cwd, priority);
+  const metricsState = submitGitCommandMetric(args, options.cwd, priority, submission.provenance);
   const commandTrace = submitGitCommandTrace(args, options.cwd, {
     active: gitProcessScheduler.activeCount,
     pending: gitProcessScheduler.pendingCount,
@@ -569,7 +590,12 @@ function executeGitCommand<Output>(
             stdio: [options.input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
           });
         if (spawnedChild.pid !== undefined) spawnGitCommandTrace(commandTrace, spawnedChild.pid);
-        else spawnedChild.once("spawn", () => spawnGitCommandTrace(commandTrace, spawnedChild.pid));
+        else if (commandTrace) {
+          void waitForSpawnedPid(spawnedChild).then((pid) => {
+            if (pid !== null) spawnGitCommandTrace(commandTrace, pid);
+            return undefined;
+          });
+        }
         return spawnedChild;
       };
       try {
@@ -878,10 +904,7 @@ async function resolveGitLaunch(
   });
   return {
     configArgs: [
-      "-c",
-      "core.quotepath=false",
-      "-c",
-      "core.fsmonitor=false",
+      ...DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES.flatMap(([key, value]) => ["-c", `${key}=${value}`]),
       ...discovery.configArgs,
     ],
     envOverlay: discovery.envOverlay,
@@ -890,6 +913,18 @@ async function resolveGitLaunch(
 
 export const runGitCommand: RunGitCommand = (args, options) =>
   executeGitCommand(args, options, decodeUtf8, {});
+
+export function runGitWithLiteralPaths(
+  args: string[],
+  paths: readonly string[],
+  options: GitCommandOptions,
+): Promise<GitCommandResult> {
+  // Inherited literal mode would treat the prefix as part of the filename.
+  return runGitCommand([...args, "--", ...paths.map((literal) => `:(literal)${literal}`)], {
+    ...options,
+    envOverlay: { ...options.envOverlay, GIT_LITERAL_PATHSPECS: undefined },
+  });
+}
 
 function formatGitCommand(args: string[]): string {
   return ["git", ...args].join(" ");

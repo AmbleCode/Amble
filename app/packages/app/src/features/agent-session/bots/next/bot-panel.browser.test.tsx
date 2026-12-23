@@ -12,6 +12,7 @@ import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
 import { ballChoiceId, ballSeedColors, ORB_PALETTES } from "../pets/look/bot-look";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
+import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
 import { BotPanel } from "./bot-panel";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
@@ -20,6 +21,9 @@ const owners = vi.hoisted(() => ({
   confirm: vi.fn(async () => false),
   deleteSpecialist: vi.fn(async () => undefined),
   setSpaceAccess: vi.fn(async () => undefined),
+  /** Space access the computer holds for the Owner to approve, and what was asked of it. */
+  approvals: [] as unknown[],
+  approvalRequests: [] as unknown[],
   /** The chat archive and delete the panel's ports hand to their own owners. */
   archiveChat: vi.fn(),
   deleteChat: vi.fn(),
@@ -29,7 +33,6 @@ const owners = vi.hoisted(() => ({
 
 // A phone shows the chooser as a sheet.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   // Every name the settings tree imports must exist, drawn or not.
@@ -118,9 +121,6 @@ vi.mock("@/agent-profiles/internal/use-agent-profiles", async () => ({
   )),
   useAgentProfiles: () => ({ profiles: null, isSupported: false }),
 }));
-vi.mock("../model-picker", () => ({
-  BotsModelPicker: () => React.createElement("div", { "data-testid": "fake-model-picker" }),
-}));
 // The Bot's computer settings have their own suites; here, which Bot and chat they are given.
 vi.mock("../computer/settings-host", () => ({
   BotComputerSettingsHost: (props: { dot: Dot; chat: DotChat | null; section?: string }) =>
@@ -163,6 +163,8 @@ vi.mock("../device-store", () => ({
   },
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: owners.confirm }));
+// The computer's owner approvals, as the pending Space row reads and answers them.
+vi.mock("../host-capabilities", { spy: true });
 // The guarded removal and Space grants are Amble's own page actions.
 vi.mock("./bot-removal", () => ({
   framePageActions: () => ({
@@ -181,6 +183,10 @@ afterEach(async () => {
   owners.archiveChat.mockReset();
   owners.deleteChat.mockReset();
   owners.agents = [];
+  owners.approvals = [];
+  owners.approvalRequests = [];
+  vi.mocked(supportsBotsOwnerApprovals).mockReset();
+  vi.mocked(requestBotsOwnerApprovals).mockReset();
   store.changes = 0;
   vi.unstubAllGlobals();
 });
@@ -298,7 +304,7 @@ const remembering: Dot = {
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: opens all four settings pages and returns to the overview`, async () => {
+      it(`${mode} ${width}px: opens all five settings pages and returns to the overview`, async () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).not.toBeInTheDocument();
         await openPage("Profile");
@@ -312,9 +318,9 @@ describe("the Bot panel in the new layout", () => {
         await openPage("Sharing and work");
         await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
         await backToSettings();
-        await openPage("Runs on");
+        await openPage("Settings");
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
-        // An ordinary Bot chooses its model and profile in its composer.
+        // The model and profile are chosen in the composer.
         expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();
@@ -322,6 +328,26 @@ describe("the Bot panel in the new layout", () => {
         await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
       });
     }
+  }
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: a Space waiting for the Owner is answered on its row`, async () => {
+      owners.approvals = [{ id: "ap1", spaceGrant: { botId: "writer", spaceIds: ["notes"] } }];
+      const spaces = [{ id: "notes", name: "Notes", description: "" }];
+      vi.mocked(supportsBotsOwnerApprovals).mockReturnValue(true);
+      vi.mocked(requestBotsOwnerApprovals).mockImplementation(async (_serverId, request) => {
+        owners.approvalRequests.push(request);
+        if (request.action === "decide") owners.approvals = [];
+        return { approvals: owners.approvals } as never;
+      });
+      await mount({ data: device({ spaces }) }, width);
+      await openPage("Sharing and work");
+      await page.getByTestId("space-grant-approve").click();
+      await expect
+        .poll(() => owners.approvalRequests)
+        .toContainEqual({ action: "decide", approvalId: "ap1", decision: "approve" });
+      await expect.element(page.getByTestId("space-grant-pending")).not.toBeInTheDocument();
+    });
   }
 
   it("lists only the places a Bot with nothing sent yet has", async () => {

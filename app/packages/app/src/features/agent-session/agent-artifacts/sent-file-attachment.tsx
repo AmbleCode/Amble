@@ -1,34 +1,62 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AgentAttachment, UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
 import { AttachmentFrame, AttachmentLabel } from "@/components/attachment-pill";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { artifactOpenRequest, artifactOpensInTab } from "./file-tab-request";
 import { AgentArtifactUploadSheet, type UploadArtifact } from "./upload-viewer";
 
-/** The pill a sent message shows for an uploaded file, or null for any other attachment. */
-export function renderSentFileAttachment({
-  attachment,
+/** Sent uploads keep the same preview and authorization owners as Artifacts. */
+export function useSentUploadViewer({
   serverId,
   onOpenWorkspaceFile,
 }: {
-  attachment: AgentAttachment;
   serverId: string | undefined;
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
-  if (attachment.type !== "uploaded_file" || !serverId) return null;
-  return (
-    <SentFileAttachment
-      key={JSON.stringify([serverId, attachment.id, attachment.path])}
-      serverId={serverId}
-      attachment={attachment}
-      onOpenWorkspaceFile={onOpenWorkspaceFile}
-    />
+  // Keyed by host and upload, so a sheet never carries over to another computer or file.
+  const [viewed, setViewed] = useState<{ serverId: string; artifact: UploadArtifact } | null>(null);
+  const close = useCallback(() => setViewed(null), []);
+  const openArtifactInTab = useCallback(
+    (artifact: UploadArtifact) => {
+      onOpenWorkspaceFile?.(artifactOpenRequest(artifact));
+      setViewed(null);
+    },
+    [onOpenWorkspaceFile],
   );
+  const open = useCallback(
+    (attachment: UploadedFileAttachment) => {
+      if (!serverId) return;
+      const artifact: UploadArtifact = {
+        kind: "file",
+        id: attachment.id,
+        label: attachment.fileName,
+        mimeType: attachment.mimeType,
+        path: attachment.path,
+        byteSize: attachment.size,
+      };
+      if (onOpenWorkspaceFile && artifactOpensInTab(artifact)) openArtifactInTab(artifact);
+      else setViewed({ serverId, artifact });
+    },
+    [onOpenWorkspaceFile, openArtifactInTab, serverId],
+  );
+  const openViewedInTab = useCallback(() => {
+    if (viewed) openArtifactInTab(viewed.artifact);
+  }, [openArtifactInTab, viewed]);
+  const sheet =
+    viewed && viewed.serverId === serverId ? (
+      <AgentArtifactUploadSheet
+        key={JSON.stringify([viewed.serverId, viewed.artifact.id, viewed.artifact.path])}
+        serverId={viewed.serverId}
+        artifact={viewed.artifact}
+        onClose={close}
+        onOpenInTab={onOpenWorkspaceFile ? openViewedInTab : undefined}
+      />
+    ) : null;
+  return { open, sheet };
 }
 
-/** Sent uploads keep the same preview and authorization owners as Artifacts. */
 export function SentFileAttachment({
   serverId,
   attachment,
@@ -39,28 +67,9 @@ export function SentFileAttachment({
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const artifact = useMemo<UploadArtifact>(
-    () => ({
-      kind: "file",
-      id: attachment.id,
-      label: attachment.fileName,
-      mimeType: attachment.mimeType,
-      path: attachment.path,
-      byteSize: attachment.size,
-    }),
-    [attachment],
-  );
+  const { open, sheet } = useSentUploadViewer({ serverId, onOpenWorkspaceFile });
   const content = getAgentAttachmentPillContent(attachment, t);
-  const close = useCallback(() => setOpen(false), []);
-  const openInTab = useCallback(() => {
-    onOpenWorkspaceFile?.(artifactOpenRequest(artifact));
-    setOpen(false);
-  }, [artifact, onOpenWorkspaceFile]);
-  const openPreview = useCallback(() => {
-    if (onOpenWorkspaceFile && artifactOpensInTab(artifact)) openInTab();
-    else setOpen(true);
-  }, [artifact, onOpenWorkspaceFile, openInTab]);
+  const openPreview = useCallback(() => open(attachment), [attachment, open]);
   return (
     <>
       <AttachmentFrame
@@ -70,14 +79,7 @@ export function SentFileAttachment({
       >
         <AttachmentLabel icon={content.icon} title={content.title} subtitle={content.subtitle} />
       </AttachmentFrame>
-      {open ? (
-        <AgentArtifactUploadSheet
-          serverId={serverId}
-          artifact={artifact}
-          onClose={close}
-          onOpenInTab={onOpenWorkspaceFile ? openInTab : undefined}
-        />
-      ) : null}
+      {sheet}
     </>
   );
 }

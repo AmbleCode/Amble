@@ -12,7 +12,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { ReviewSection } from "./section";
 
-vi.mock("lucide-react-native", () => ({ ChevronDown: () => null, ChevronRight: () => null }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,

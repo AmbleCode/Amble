@@ -376,69 +376,6 @@
       "expectedLicense": "Apache-2.0"
     },
     {
-      "id": "computer-health",
-      "directory": "app/extensions/computer-health",
-      "version": "0.1.0",
-      "delivery": "candidate",
-      "requiredNotices": [
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt"
-      ],
-      "members": [
-        "LICENSE",
-        "README.md",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt",
-        "assets/icon.png",
-        "client/disks.ts",
-        "client/format.ts",
-        "client/sidebar.tsx",
-        "client/stats.tsx",
-        "index.client.tsx",
-        "index.server.ts",
-        "package.json",
-        "paseo-plugin.json",
-        "server/sampler.ts",
-        "server/vm-stat.ts",
-        "shared/stats.ts",
-        "tsconfig.json"
-      ],
-      "inspectionOnly": [],
-      "blockers": [],
-      "expectedLicense": "Apache-2.0"
-    },
-    {
-      "id": "git-history",
-      "directory": "app/extensions/git-history",
-      "version": "0.1.0",
-      "delivery": "candidate",
-      "requiredNotices": [
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt"
-      ],
-      "members": [
-        "LICENSE",
-        "README.md",
-        "THIRD_PARTY_NOTICES.md",
-        "assets/ICONS-LICENSE.txt",
-        "assets/icon.png",
-        "client/git-tree-panel.tsx",
-        "index.client.tsx",
-        "index.server.ts",
-        "package.json",
-        "paseo-plugin.json",
-        "server/git-tree.ts",
-        "server/workspace.ts",
-        "shared/git-tree.ts",
-        "tsconfig.json"
-      ],
-      "inspectionOnly": [],
-      "blockers": [],
-      "expectedLicense": "Apache-2.0"
-    },
-    {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
       "version": "0.1.1",
@@ -483,6 +420,7 @@
     }
   ],
   "authorRecipes": [
+    "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
     "app/plugin-examples/agent-tools",
     "app/plugin-examples/buttons",
@@ -507,6 +445,8 @@
     "app/plugin-examples/provider-acp-transformer",
     "app/plugin-examples/provider-direct",
     "app/plugin-examples/settings",
+    "app/plugin-examples/shortcuts",
+    "app/plugin-examples/sidebar-footer-icons",
     "app/plugin-examples/sidebar-views",
     "app/plugin-examples/timeline-items",
     "app/plugin-examples/translations",
@@ -543,6 +483,14 @@
     {
       "directory": "app/plugin-examples/research-mlflow",
       "reason": "Retired 2026-11-05: removed from the Extensions catalogue by owner decision. Source retained; no longer catalogued or packaged."
+    },
+    {
+      "directory": "app/extensions/computer-health",
+      "reason": "Retired 2026-12-21: the CPU, memory and disk row is built into Amble (Settings > Appearance > Sidebar and tabs, commit fc3cecc42). Source retained; no longer catalogued or packaged."
+    },
+    {
+      "directory": "app/extensions/git-history",
+      "reason": "Retired 2026-12-21: the Git history tab is built into Amble (Settings > Appearance > Sidebar and tabs, commit fc3cecc42). Source retained; no longer catalogued or packaged."
     }
   ],
   "externalOwners": [

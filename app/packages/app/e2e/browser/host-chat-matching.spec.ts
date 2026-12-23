@@ -37,8 +37,8 @@ test("host matches closes, reopens and new chats across signed-out devices", asy
   const device = await browser.newContext({ storageState, viewport: { width: 900, height: 900 } });
   try {
     const remote = await device.newPage();
-    await remote.route(/:(6767)\b/, (route) => route.abort());
-    await remote.routeWebSocket(/:(6767)\b/, (socket) => socket.close());
+    await remote.route(/:(6767|6777)\b/, (route) => route.abort());
+    await remote.routeWebSocket(/:(6767|6777)\b/, (socket) => socket.close());
     await remote.goto(page.url());
     await expect(tab(remote, first.id)).toBeVisible();
     await expect(tab(remote, second.id)).toBeVisible();

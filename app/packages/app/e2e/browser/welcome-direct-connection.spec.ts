@@ -6,8 +6,8 @@ async function openWelcome(page: Page) {
     localStorage.setItem("@paseo:e2e", "1");
     localStorage.setItem("@paseo:daemon-registry", JSON.stringify([]));
   });
-  await page.route(/:6767\b/, (route) => route.abort());
-  await page.routeWebSocket(/:6767\b/, async (webSocket) => {
+  await page.route(/:(6767|6777)\b/, (route) => route.abort());
+  await page.routeWebSocket(/:(6767|6777)\b/, async (webSocket) => {
     await webSocket.close({ code: 1008, reason: "Blocked developer daemon during e2e." });
   });
   await page.goto("/welcome");

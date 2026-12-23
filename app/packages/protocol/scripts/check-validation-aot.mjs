@@ -10,10 +10,13 @@ const fallbackTags = Object.entries({
   envelope: WSOutboundEnvelope,
   ...SessionOutboundMessageValidators,
 })
-  .filter(([, validator]) => validator.__aotFallback)
-  .map(
-    ([tag, validator]) => `${tag}: ${validator.__aotFailure ?? "Runtime reference unavailable"}`,
-  );
+  // Validators initialise on first use; parse once so each one resolves its schema references.
+  .map(([tag, validator]) => {
+    validator.safeParse(undefined);
+    return [tag, validator.safeParse];
+  })
+  .filter(([, parse]) => parse.__aotFallback)
+  .map(([tag, parse]) => `${tag}: ${parse.__aotFailure ?? "Runtime reference unavailable"}`);
 if (fallbackTags.length) {
   throw new Error(
     "Generated outbound validator is using the transient source-schema fallback: " +

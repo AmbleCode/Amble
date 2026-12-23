@@ -27,6 +27,9 @@ import { CommandCenterProvider } from "@/command-center/provider";
 import { MobilePanelsProvider } from "@/mobile-panels/provider";
 import { DiffDocumentWorkspaceCacheProvider } from "@/git/diff-document/workspace-cache";
 import { SheetPaneHostProvider, type SheetPaneHost } from "@/screens/workspace/sheet-pane";
+import { WorkspaceProvider, WorkspaceScreenModelProvider } from "@/workspace/context";
+import { workspaceRef } from "@/workspace/ref";
+import { createWorkspaceHostPort, createWorkspaceScreenModel } from "@/workspace/screen-model";
 
 const frameStyle = { padding: 16 };
 const streamStyle = { flex: 1, padding: 16 };
@@ -67,13 +70,17 @@ function GoalPanelProviders({
   children: ReactNode;
 }) {
   return (
-    <PaneProvider value={context}>
-      <PaneFocusProvider value={focusContext}>
-        <SheetPaneHostProvider value={SHEET_PANE_HOST}>
-          <DiffDocumentWorkspaceCacheProvider>{children}</DiffDocumentWorkspaceCacheProvider>
-        </SheetPaneHostProvider>
-      </PaneFocusProvider>
-    </PaneProvider>
+    <WorkspaceProvider workspace={WORKSPACE_REF}>
+      <WorkspaceScreenModelProvider model={WORKSPACE_MODEL}>
+        <PaneProvider value={context}>
+          <PaneFocusProvider value={focusContext}>
+            <SheetPaneHostProvider value={SHEET_PANE_HOST}>
+              <DiffDocumentWorkspaceCacheProvider>{children}</DiffDocumentWorkspaceCacheProvider>
+            </SheetPaneHostProvider>
+          </PaneFocusProvider>
+        </PaneProvider>
+      </WorkspaceScreenModelProvider>
+    </WorkspaceProvider>
   );
 }
 
@@ -82,11 +89,6 @@ const fixture = vi.hoisted(() => ({
   width: 1280,
   send: vi.fn(async (): Promise<void> => undefined),
 }));
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const { ChevronDown, ChevronUp, Pause, Play, Trash2 } = await import("lucide-react");
-  return { ...original, ChevronDown, ChevronUp, Pause, Play, Trash2 };
-});
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({ sendAgentMessage: fixture.send }),
@@ -216,7 +218,7 @@ vi.mock("@/panels/draft-panel-descriptor", async (importOriginal) => ({
 vi.mock("@/composer/workspace-diff-stat", () => ({ useWorkspaceHasDiffStat: () => false }));
 vi.mock("@/composer/diff-stat-pill", () => ({ WorkspaceDiffStatPill: () => null }));
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
-  renderSentFileAttachment: () => null,
+  useSentUploadViewer: () => ({ open: () => {}, sheet: null }),
   useAgentArtifactsAvailable: () => false,
   AgentArtifactsPill: () => null,
   AgentArtifactPreview: () => null,
@@ -300,10 +302,13 @@ function makeAgent(id: string, objective: string, parentAgentId: string | null =
   };
 }
 
+const WORKSPACE_REF = workspaceRef("host", "workspace");
+const WORKSPACE_MODEL = createWorkspaceScreenModel(
+  WORKSPACE_REF,
+  createWorkspaceHostPort({ onUserAction: () => {} }),
+);
+
 const SHEET_PANE_HOST: SheetPaneHost = {
-  workspaceKey: "host:workspace",
-  serverId: "host",
-  workspaceId: "workspace",
   isWorkspaceFocused: true,
   buildContent: () => {
     throw new Error("The goal panel builds no sheet pane content");
@@ -312,8 +317,7 @@ const SHEET_PANE_HOST: SheetPaneHost = {
 
 function createPaneContext(id: string): PaneContextValue {
   return {
-    serverId: "host",
-    workspaceId: "workspace",
+    workspace: WORKSPACE_REF,
     host: "main",
     tabId: "chat",
     target: { kind: "agent", agentId: id },

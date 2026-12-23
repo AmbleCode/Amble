@@ -11,10 +11,6 @@ const connection = vi.hoisted(() => ({ connected: true }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => connection.connected,
 }));
-vi.mock("lucide-react-native", async (original) => ({
-  ...(await original<Record<string, unknown>>()),
-  WifiOff: () => null,
-}));
 
 vi.mock("@/components/ui/button", () => ({
   Button: ({

@@ -43,13 +43,19 @@ export interface SidebarNavPreference {
   visible: boolean;
 }
 
-function shellRow(page: Page, key: SidebarNavKey): Locator {
+function shellRow(page: Page, key: string): Locator {
   // `:visible` rather than a plain testID: the shell keeps a compact copy of the
   // sidebar mounted, so the pinned row is the first visible match.
-  return page.locator(`[data-testid="${SHELL_ROW_TEST_IDS[key]}"]:visible`).first();
+  if (key in SHELL_ROW_TEST_IDS) {
+    return page
+      .locator(`[data-testid="${SHELL_ROW_TEST_IDS[key as SidebarNavKey]}"]:visible`)
+      .first();
+  }
+  const [, pluginId, itemId] = key.split(":");
+  return page.locator(`[data-testid="plugin-sidebar-${pluginId}-${itemId}"]:visible`).first();
 }
 
-function settingsRow(page: Page, key: SidebarNavKey): Locator {
+function settingsRow(page: Page, key: string): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
@@ -68,7 +74,9 @@ export async function seedSidebarNavPreferences(
 ): Promise<void> {
   await page.addInitScript(
     ({ key, sidebarNavItems }) => {
-      localStorage.setItem(key, JSON.stringify({ sidebarNavItems }));
+      const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+      if (settings.sidebarNavItems) return;
+      localStorage.setItem(key, JSON.stringify({ ...settings, sidebarNavItems }));
     },
     { key: APP_SETTINGS_KEY, sidebarNavItems: preferences },
   );
@@ -92,15 +100,14 @@ export async function seedSidebarFooterPreferences(
 export async function openSidebarNavSettings(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "sidebar");
-  await expect(page.getByTestId("sidebar-nav-section-header")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("sidebar-nav-section-footer")).toBeVisible();
+  await expect(page.getByTestId("sidebar-nav-section-footer")).toBeVisible({ timeout: 30_000 });
 }
 
 export async function leaveSettings(page: Page): Promise<void> {
   await clickSettingsBackToWorkspace(page);
 }
 
-export async function moveSidebarNavItemUp(page: Page, key: SidebarNavKey): Promise<void> {
+export async function moveSidebarNavItemUp(page: Page, key: string): Promise<void> {
   await settingsRow(page, key).getByRole("button", { name: "Move up", exact: true }).click();
 }
 
@@ -108,18 +115,21 @@ export async function setSidebarNavItemVisible(
   page: Page,
   key: "history" | "schedules",
   visible: boolean,
+  label = itemLabel(key),
 ): Promise<void> {
-  const toggle = settingsRow(page, key).getByRole("switch", {
-    name: itemLabel(key),
-    exact: true,
-  });
+  const toggle = label
+    ? settingsRow(page, key).getByRole("switch", {
+        name: label,
+        exact: true,
+      })
+    : settingsRow(page, key).getByTestId(`sidebar-nav-toggle-${key}`);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", String(visible));
 }
 
 export async function expectSidebarNavSettingsRow(
   page: Page,
-  expected: { key: SidebarNavKey; label: string; visible: boolean },
+  expected: { key: string; label: string; visible: boolean },
 ): Promise<void> {
   const row = settingsRow(page, expected.key);
   await expect(row).toBeVisible();
@@ -198,8 +208,15 @@ export async function expectSidebarOrder(page: Page, keys: SidebarNavKey[]): Pro
     .toEqual(keys);
 }
 
-export async function expectSidebarItemHidden(page: Page, key: SidebarNavKey): Promise<void> {
-  await expect(page.locator(`[data-testid="${SHELL_ROW_TEST_IDS[key]}"]:visible`)).toHaveCount(0);
+export async function expectSidebarItemHidden(page: Page, key: string): Promise<void> {
+  const testID =
+    key in SHELL_ROW_TEST_IDS
+      ? SHELL_ROW_TEST_IDS[key as SidebarNavKey]
+      : (() => {
+          const [, pluginId, itemId] = key.split(":");
+          return `plugin-sidebar-${pluginId}-${itemId}`;
+        })();
+  await expect(page.locator(`[data-testid="${testID}"]:visible`)).toHaveCount(0);
 }
 
 export async function expectStoredSidebarNav(

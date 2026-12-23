@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -14,6 +15,8 @@ describe("parseSidebarRowItems", () => {
       changeRequest: true,
       services: true,
       labels: true,
+      waitingCount: true,
+      heartbeats: true,
     });
   });
 

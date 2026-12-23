@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createDesktopAttachmentStore } from "./desktop-attachment-store";
 import { createFakeDesktopAttachmentBridge } from "./test-utils/fake-desktop-attachment-bridge";
@@ -110,5 +111,29 @@ describe("desktop attachment store", () => {
     expect(fake.releasedPreviewUrls).toEqual(["blob:test"]);
     expect(fake.deletedPaths).toEqual(["/managed/att_3.jpg"]);
     expect(fake.garbageCollections).toEqual([{ referencedIds: ["att_3"] }]);
+  });
+
+  it("finds an existing saved attachment without reading its bytes", async () => {
+    const fake = createFakeDesktopAttachmentBridge();
+    const store = createDesktopAttachmentStore(fake.bridge);
+
+    await expect(store.find?.({ id: "att_missing", mimeType: "image/png" })).resolves.toBeNull();
+
+    await store.save({
+      id: "att_saved",
+      mimeType: "image/png",
+      fileName: "saved.png",
+      source: { kind: "bytes", bytes: new Uint8Array([1, 2, 3, 4]) },
+    });
+
+    await expect(
+      store.find?.({ id: "att_saved", mimeType: "image/png", fileName: "saved.png" }),
+    ).resolves.toMatchObject({
+      id: "att_saved",
+      storageType: "desktop-file",
+      storageKey: "/managed/att_saved.png",
+      byteSize: 4,
+    });
+    expect(fake.readBase64Calls).toEqual([]);
   });
 });

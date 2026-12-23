@@ -16,7 +16,7 @@ import { readLocalCredential } from "./local-credential.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
 import { createAgentMcpSocketConfig } from "../features/agent-tools/agent-mcp-transport/index.js";
 
-// These tests drive the real `/mcp/agents` route mounted by createPaseoDaemon, not auth.ts alone.
+// These tests drive the real `/_internal/mcp/agents` route mounted by createPaseoDaemon, not auth.ts alone.
 const PASSWORD = "route-test-password";
 const LIST_TOOLS = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
 
@@ -31,7 +31,7 @@ async function post(
   query: string,
   authorization: string | null,
 ): Promise<{ status: number; body: string }> {
-  const response = await fetch(`http://127.0.0.1:${port}/mcp/agents${query}`, {
+  const response = await fetch(`http://127.0.0.1:${port}/_internal/mcp/agents${query}`, {
     method: "POST",
     headers: {
       Accept: "application/json, text/event-stream",
@@ -58,9 +58,7 @@ beforeAll(async () => {
     agentClients: createTestAgentClients(),
     auth: { password: hashDaemonPassword(PASSWORD) },
   });
-  const token = daemon.daemon.agentManager.getMcpAuthToken();
-  if (!token) throw new Error("test daemon exposes no MCP capability root");
-  rootToken = token;
+  rootToken = daemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
   agentA = await createAgent("route agent A");
   agentB = await createAgent("route agent B");
 }, 30_000);
@@ -70,7 +68,7 @@ afterAll(async () => {
   await rm(tempCwd, { recursive: true, force: true });
 });
 
-describe("/mcp/agents scoped capability (real route)", () => {
+describe("/_internal/mcp/agents scoped capability (real route)", () => {
   test("a caller-named URL accepts only the capability bound to that exact agent", async () => {
     const own = await post(
       daemon.port,
@@ -126,7 +124,7 @@ describe("/mcp/agents scoped capability (real route)", () => {
   });
 });
 
-describe("/mcp/agents without a daemon password (real route)", () => {
+describe("/_internal/mcp/agents without a daemon password (real route)", () => {
   let open: TestPaseoDaemon;
 
   beforeAll(async () => {
@@ -146,9 +144,9 @@ describe("/mcp/agents without a daemon password (real route)", () => {
   });
 });
 
-describe("/mcp/agents authenticates before parsing the body (real route)", () => {
+describe("/_internal/mcp/agents authenticates before parsing the body (real route)", () => {
   async function postRaw(authorization: string | null, body: string): Promise<number> {
-    const response = await fetch(`http://127.0.0.1:${daemon.port}/mcp/agents`, {
+    const response = await fetch(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`, {
       method: "POST",
       headers: {
         Accept: "application/json, text/event-stream",
@@ -173,7 +171,7 @@ describe("/mcp/agents authenticates before parsing the body (real route)", () =>
   });
 });
 
-describe("/mcp/agents over the local socket transport (real route)", () => {
+describe("/_internal/mcp/agents over the local socket transport (real route)", () => {
   let socketDaemon: {
     daemon: Awaited<ReturnType<typeof createPaseoDaemon>>;
     close(): Promise<void>;
@@ -211,7 +209,7 @@ describe("/mcp/agents over the local socket transport (real route)", () => {
       daemon: started,
       close: async () => void (await started.stop().catch(() => undefined)),
     };
-    socketRoot = socketDaemon.daemon.agentManager.getMcpAuthToken() ?? "";
+    socketRoot = socketDaemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
     const snapshot = await socketDaemon.daemon.agentManager.createAgent(
       { provider: "claude", cwd: tempCwd, title: "socket agent", modeId: "bypassPermissions" },
       undefined,
@@ -231,7 +229,7 @@ describe("/mcp/agents over the local socket transport (real route)", () => {
       const request = http.request(
         {
           socketPath,
-          path: `/mcp/agents?callerAgentId=${agentId}`,
+          path: `/_internal/mcp/agents?callerAgentId=${agentId}`,
           method: "POST",
           headers: {
             Authorization: authorization,

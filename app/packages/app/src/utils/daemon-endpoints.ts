@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   buildDaemonWebSocketUrl,
   buildRelayWebSocketUrl as buildSharedRelayWebSocketUrl,
@@ -35,6 +36,7 @@ export {
 export function buildRelayWebSocketUrl(params: {
   endpoint: string;
   serverId: string;
+  routeId?: string;
   useTls: boolean;
 }): string {
   return buildSharedRelayWebSocketUrl({ ...params, role: "client" });

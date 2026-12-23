@@ -1,10 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   CheckoutPrStatusResponse,
   CheckoutStatusResponse,
   SessionOutboundMessage,
 } from "@getpaseo/protocol/messages";
 import { isGitHubPullRequestStatusFacts } from "../../services/github-facts.js";
-import type { WorkspaceGitRuntimeSnapshot } from "../workspace-git-service.js";
+import type {
+  WorkspaceGitLocalSnapshot,
+  WorkspaceGitRuntimeSnapshot,
+} from "../workspace-git-service.js";
 
 type CheckoutPrStatusPayload = Extract<
   SessionOutboundMessage,
@@ -22,13 +26,14 @@ export function buildCheckoutStatusPayloadFromSnapshot({
 }: {
   cwd: string;
   requestId: string;
-  snapshot: WorkspaceGitRuntimeSnapshot;
+  snapshot: WorkspaceGitLocalSnapshot;
 }): CheckoutStatusResponse["payload"] {
   if (!snapshot.git.isGit) {
     return {
       cwd,
       isGit: false,
       repoRoot: null,
+      worktreeRelativeCwd: null,
       currentBranch: null,
       isDirty: null,
       baseRef: null,
@@ -58,6 +63,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
       isGit: true,
       repoRoot: snapshot.git.repoRoot,
       mainRepoRoot: snapshot.git.mainRepoRoot,
+      worktreeRelativeCwd: snapshot.git.worktreeRelativeCwd,
       currentBranch: snapshot.git.currentBranch ?? null,
       isDirty: snapshot.git.isDirty,
       baseRef: snapshot.git.baseRef,
@@ -87,6 +93,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
     isGit: true,
     repoRoot: snapshot.git.repoRoot,
     mainRepoRoot: snapshot.git.mainRepoRoot,
+    worktreeRelativeCwd: snapshot.git.worktreeRelativeCwd,
     currentBranch: snapshot.git.currentBranch ?? null,
     isDirty: snapshot.git.isDirty,
     baseRef: snapshot.git.baseRef ?? null,

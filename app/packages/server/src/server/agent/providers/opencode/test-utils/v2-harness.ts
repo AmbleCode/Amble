@@ -85,7 +85,7 @@ export class V2Harness {
   finishExecution(
     outcome: "succeeded" | "interrupted" | "failed" = "succeeded",
     publish = true,
-    error?: { type?: string; message: string; retryAfterMs?: number },
+    error?: { type?: string; message: string; status?: number; retryAfterMs?: number },
   ) {
     this.active = false;
     const now = this.tick();
@@ -120,6 +120,7 @@ export class V2Harness {
           error: {
             ...error,
             type: error?.type ?? "provider",
+            status: error?.status,
             message: error?.message ?? "OpenCode execution failed",
           },
         },

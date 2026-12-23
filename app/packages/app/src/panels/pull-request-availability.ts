@@ -1,4 +1,5 @@
-import { usePullRequestData } from "@/panels/pull-request";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { usePullRequestData } from "@/panels/pull-request/data";
 
 export function usePullRequestPanelAvailability(input: {
   serverId: string;

@@ -1,15 +1,14 @@
-import {
-  resolveKeyboardShortcut,
-  type ChordState,
-  type ParsedShortcutBinding,
-} from "@/keyboard/keyboard-shortcuts";
+import { createChordMatcher, whenMatchesPlatform, type EffectiveKeybinding } from "@/keyboard";
 import { registerFocusedShortcutHandler } from "@/keyboard/focused-shortcut-handler";
+
+const DISCONNECT = "paseo/remote-desktop.disconnect";
+const EXIT_FULLSCREEN = "paseo/remote-desktop.exit-fullscreen";
 
 /** Capture local viewer actions before either remote input adapter sees them. */
 export function attachDesktopShortcuts(
   element: HTMLElement,
   options: {
-    bindings: readonly ParsedShortcutBinding[];
+    bindings: readonly EffectiveKeybinding[];
     isMac: boolean;
     usesDesktopBindings: boolean;
     canAct: () => boolean;
@@ -19,21 +18,20 @@ export function attachDesktopShortcuts(
     exitFullscreen: () => void;
   },
 ): () => void {
+  const platform = { isMac: options.isMac, usesDesktopBindings: options.usesDesktopBindings };
   const fullscreenBindings = options.bindings.filter(
-    (binding) => binding.owner === "remote-desktop",
+    (binding) =>
+      (binding.actionId === DISCONNECT || binding.actionId === EXIT_FULLSCREEN) &&
+      whenMatchesPlatform(binding.when, platform),
   );
   const windowedBindings = fullscreenBindings.filter(
-    (binding) => binding.action !== "remote-desktop.exit-fullscreen",
+    (binding) => binding.actionId !== EXIT_FULLSCREEN,
   );
-  let chord: ChordState = { candidateIndices: [], step: 0, timeoutId: null };
+  const matcher = createChordMatcher();
   let requested = false;
   const consumedKeys = new Set<string>();
-  const resetChord = () => {
-    if (chord.timeoutId !== null) clearTimeout(chord.timeoutId);
-    chord = { candidateIndices: [], step: 0, timeoutId: null };
-  };
   const reset = () => {
-    resetChord();
+    matcher.reset();
     consumedKeys.clear();
   };
   const consume = (event: KeyboardEvent) => {
@@ -50,36 +48,27 @@ export function attachDesktopShortcuts(
       consume(event);
       return true;
     }
-    const result = resolveKeyboardShortcut({
+    const result = matcher.keyDown(
       event,
-      context: {
-        owner: "remote-desktop",
-        focusScope: "remote-desktop",
-        commandCenterOpen: false,
-        isMac: options.isMac,
-        usesDesktopBindings: options.usesDesktopBindings,
-      },
-      chordState: chord,
-      onChordReset: resetChord,
-      bindings: options.isFullscreen() ? fullscreenBindings : windowedBindings,
-    });
-    chord = result.nextChordState;
-    if (!result.match && !result.preventDefault) return false;
+      options.isFullscreen() ? fullscreenBindings : windowedBindings,
+      options.isMac,
+    );
+    if (result.kind === "none") return false;
+    const actionId = result.kind === "matched" ? result.binding.actionId : null;
     consume(event);
     consumedKeys.add(keyId(event));
     // Hidden gateway keyboards defer interpretation: consume matching input,
     // but never retain a partial action to complete when the viewer returns.
     const hasFocus = element.contains(document.activeElement);
-    const fullscreenExit =
-      options.isFullscreen() && result.match?.action !== "remote-desktop.disconnect";
+    const fullscreenExit = options.isFullscreen() && actionId !== DISCONNECT;
     if (!options.canAct() || (!hasFocus && !fullscreenExit)) {
-      resetChord();
+      matcher.reset();
       return true;
     }
-    if (!result.match || event.repeat || requested) return true;
+    if (!actionId || event.repeat || requested) return true;
     const focused = document.activeElement;
     if (focused instanceof HTMLElement) focused.blur();
-    if (result.match.action === "remote-desktop.disconnect") {
+    if (actionId === DISCONNECT) {
       requested = true;
       options.disconnect();
     } else {

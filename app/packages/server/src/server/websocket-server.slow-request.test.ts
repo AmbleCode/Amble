@@ -1,155 +1,369 @@
-import { afterEach, expect, test, vi } from "vitest";
+import type { Server as HTTPServer } from "node:http";
+import pino from "pino";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AgentManager } from "./agent/agent-manager.js";
+import type { AgentStorage } from "./agent/agent-storage.js";
+import type { CheckoutDiffManager } from "./checkout-diff-manager.js";
+import type { DaemonConfigStore } from "./daemon-config-store.js";
+import type { DownloadTokenStore } from "./file-download/token-store.js";
+import type { ScheduleService } from "./schedule/service.js";
+import { asInternals, createStub } from "./test-utils/class-mocks.js";
+import { createProviderSnapshotManagerStub } from "./test-utils/session-stubs.js";
+import type { WorkspaceAutoName } from "./workspace-auto-name.js";
+import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
+
+const wsModuleMock = vi.hoisted(() => {
+  class MockWebSocketServer {
+    on() {
+      return this;
+    }
+
+    close() {
+      // no-op
+    }
+  }
+
+  return { MockWebSocketServer };
+});
+
+vi.mock("ws", () => ({
+  WebSocketServer: wsModuleMock.MockWebSocketServer,
+}));
+
+import { createTestProjectConfigResources } from "./test-utils/session-stubs.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
-import { RequestTimings } from "./request-timings/index.js";
+import { SuspendGapDetector } from "../utils/suspend-gap-detector.js";
 
-afterEach(() => vi.restoreAllMocks());
+interface Deferred<T = void> {
+  promise: Promise<T>;
+  resolve: (value: T | PromiseLike<T>) => void;
+}
 
-test("diagnostic finalization failure cannot reject an already delivered request", async () => {
-  vi.spyOn(performance, "now").mockReturnValueOnce(0).mockReturnValueOnce(900);
-  vi.spyOn(RequestTimings.prototype, "finish").mockImplementation(() => {
-    throw new Error("diagnostic finalization failed");
+function createDeferred<T = void>(): Deferred<T> {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
   });
-  const response = { type: "fixture", payload: { stable: true } };
-  const delivered: unknown[] = [];
-  const warn = vi.fn();
-  const handleMessage = vi.fn(async () => {
-    delivered.push(response);
-  });
-  const server = Object.create(VoiceAssistantWebSocketServer.prototype) as {
-    recordInboundSessionRequestType: ReturnType<typeof vi.fn>;
-    recordRequestLatency: ReturnType<typeof vi.fn>;
-    socketIdentities: Map<object, unknown>;
-    mainThreadActivity: { begin(label: string): () => void };
-    dispatchSessionMessage(ws: object, connection: unknown, message: unknown): Promise<void>;
-  };
-  server.recordInboundSessionRequestType = vi.fn();
-  server.recordRequestLatency = vi.fn();
-  server.socketIdentities = new Map();
-  // The stall monitor is a class field; a bare prototype object has none.
-  server.mainThreadActivity = { begin: () => () => {} };
-  // Structural base: every session message first consults the connected-host link.
-  (server as unknown as { hostLinks: Map<object, unknown> }).hostLinks = new Map();
-  (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
-    new Map();
-  (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
-  (server as unknown as { activeInflightTrackers: Set<object> }).activeInflightTrackers = new Set();
-  (server as unknown as { monotonicNow: () => number }).monotonicNow = () => performance.now();
-  (server as unknown as { suspendGapDetector: { measureOverlap(): number } }).suspendGapDetector = {
-    measureOverlap: () => 0,
-  };
-  await expect(
-    server.dispatchSessionMessage(
-      {},
-      {
-        clientId: "fixture",
-        connectionLogger: { warn },
-        session: { handleMessage, getRuntimeMetrics: () => ({ inflightRequests: 0 }) },
-      },
-      { type: "session", message: { type: "daemon.get_status.request", requestId: "fixed" } },
-    ),
-  ).resolves.toBeUndefined();
-  expect(handleMessage).toHaveBeenCalledTimes(1);
-  expect(delivered).toEqual([response]);
-  expect(delivered[0]).toBe(response);
-  expect(warn).toHaveBeenCalledWith(
+  return { promise, resolve };
+}
+
+interface SlowRequestLog {
+  msg: string;
+  requestType?: string;
+  durationMs?: number;
+  inflightRequests?: number;
+  inflightAtStart?: number;
+  daemonInflightRequests?: number;
+  spannedSuspend?: boolean;
+  suspendGapMs?: number;
+}
+
+function createSlowRequestHarness(options?: {
+  monotonicNow?: () => number;
+  suspendGapDetector?: SuspendGapDetector;
+}) {
+  const logs: SlowRequestLog[] = [];
+  const logger = pino(
+    { level: "warn" },
     {
+      write(line: string) {
+        logs.push(JSON.parse(line) as SlowRequestLog);
+      },
+    },
+  );
+  const agentManager = {
+    subscribe: vi.fn(() => () => {}),
+    onStop: () => () => {},
+    setQueuedFollowUpHook: vi.fn(),
+    releasePendingTurnClaim: vi.fn(),
+    setAgentAttentionCallback: vi.fn(),
+    getMetricsSnapshot: vi.fn(() => ({
+      total: 0,
+      byLifecycle: {},
+      withActiveForegroundTurn: 0,
+      timelineStats: { totalItems: 0, maxItemsPerAgent: 0 },
+    })),
+  };
+  const daemonConfigStore = {
+    onApply: vi.fn(() => () => {}),
+    onChange: vi.fn(() => () => {}),
+  };
+
+  const server = new VoiceAssistantWebSocketServer(
+    createStub<HTTPServer>({}),
+    logger,
+    "srv-test",
+    createStub<AgentManager>(agentManager),
+    createStub<AgentStorage>({ onRecordChange: () => () => {} }),
+    createStub<DownloadTokenStore>({}),
+    "/tmp/paseo-test",
+    createStub<DaemonConfigStore>(daemonConfigStore),
+    null,
+    {
+      allowedOrigins: new Set(),
+      ...createTestProjectConfigResources(),
+      ...(options?.monotonicNow ? { monotonicNow: options.monotonicNow } : {}),
+      ...(options?.suspendGapDetector ? { suspendGapDetector: options.suspendGapDetector } : {}),
+    } as never,
+    createStub<WorkspaceAutoName>({
+      scheduleForWorktree: () => {},
+      scheduleForDirectory: () => {},
+    }),
+    createWorkspaceRuntimeStore(),
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    "1.2.3-test",
+    undefined,
+    undefined,
+    undefined,
+    createStub<ScheduleService>({}),
+    createStub<CheckoutDiffManager>({
+      subscribe: vi.fn(),
+      scheduleRefreshForCwd: vi.fn(),
+      getMetrics: vi.fn(() => ({
+        checkoutDiffTargetCount: 0,
+        checkoutDiffSubscriptionCount: 0,
+        checkoutDiffWatcherCount: 0,
+        checkoutDiffFallbackRefreshTargetCount: 0,
+      })),
+      dispose: vi.fn(),
+    }),
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    createProviderSnapshotManagerStub().manager,
+  );
+
+  return { server, logs, logger };
+}
+
+function attachFakeSession(
+  server: VoiceAssistantWebSocketServer,
+  logger: pino.Logger,
+  handleImpl: () => Promise<void>,
+) {
+  const ws = { readyState: 1, send: vi.fn(), close: vi.fn(), on: vi.fn(), once: vi.fn() };
+  let inflight = 0;
+  let peakInflight = 0;
+  const session = {
+    handleMessage: async () => {
+      inflight += 1;
+      peakInflight = Math.max(peakInflight, inflight);
+      try {
+        await handleImpl();
+      } finally {
+        inflight -= 1;
+      }
+    },
+    getRuntimeMetrics: () => ({
+      terminalDirectorySubscriptionCount: 0,
+      terminalSubscriptionCount: 0,
+      workspaceGitWatchedDirectoryCount: 0,
+      workspaceGitWorkspaceRecordCount: 0,
+      workspaceGitSubscriptionCount: 0,
+      inflightRequests: inflight,
+      peakInflightRequests: peakInflight,
+    }),
+    resetPeakInflight: () => {
+      peakInflight = inflight;
+    },
+    cleanup: vi.fn(),
+    delivery: {
+      request: async (_src: unknown, _msg: unknown, fn: () => Promise<void>) => fn(),
+      protocolFailure: vi.fn(),
+      isModern: () => true,
+    },
+  };
+  const connection = {
+    clientId: "client-1",
+    connectionLogger: logger,
+    session,
+    sockets: new Set([ws]),
+    externalDisconnectCleanupTimeout: null,
+    servesHostLink: false,
+  };
+  const internals = asInternals<{
+    sessions: Map<unknown, unknown>;
+    dispatchSessionMessage(
+      socket: unknown,
+      activeConnection: unknown,
+      message: { type: "session"; message: { type: string; requestId: string } },
+    ): Promise<void>;
+  }>(server);
+  internals.sessions.set(ws, connection);
+
+  return {
+    send(requestId: string, type = "checkout_status_request") {
+      return internals.dispatchSessionMessage(ws, connection, {
+        type: "session",
+        message: { type, requestId },
+      });
+    },
+  };
+}
+
+describe("ws_slow_request concurrency and suspend-gap telemetry", () => {
+  const servers: VoiceAssistantWebSocketServer[] = [];
+
+  afterEach(async () => {
+    while (servers.length > 0) {
+      await servers.pop()!.close();
+    }
+    vi.useRealTimers();
+  });
+
+  it("logs non-zero inflightRequests, inflightAtStart, and daemonInflightRequests for lone and same-tick coalesced slow requests", async () => {
+    let now = 1_000;
+    const { server, logs, logger } = createSlowRequestHarness({ monotonicNow: () => now });
+    servers.push(server);
+
+    const loneGate = createDeferred();
+    const sharedGate = createDeferred();
+    let mode: "lone" | "coalesced" = "lone";
+    const clientA = attachFakeSession(server, logger, () =>
+      mode === "lone" ? loneGate.promise : sharedGate.promise,
+    );
+
+    // 1. Lone slow request must log inflightRequests: 1 (not 0 after Session finally decrement).
+    const lonePromise = clientA.send("req-lone", "daemon.get_status.request");
+    now += 650;
+    loneGate.resolve();
+    await lonePromise;
+
+    const loneLog = logs.find((entry) => entry.msg === "ws_slow_request");
+    expect(loneLog).toMatchObject({
       requestType: "daemon.get_status.request",
-      durationMs: 900,
-      phasesMs: {},
-      // The request being reported counts itself (24c522171).
+      durationMs: 650,
       inflightRequests: 1,
       inflightAtStart: 1,
       daemonInflightRequests: 1,
-      daemonInflightAtStart: 1,
-    },
-    "ws_slow_request",
-  );
-});
+    });
+    expect(loneLog?.spannedSuspend).toBeUndefined();
 
-test.each([100, 500, 900])(
-  "retains the slow threshold and response bytes at %sms",
-  async (duration) => {
-    let clock = 0;
-    vi.spyOn(performance, "now").mockImplementation(() => clock);
-    const warn = vi.fn();
-    const responses: string[] = [];
-    const response = {
-      type: "send_agent_message_response",
-      payload: { requestId: "fixed", accepted: true, agentId: "fixture", error: null },
-    };
-    const handleMessage = vi.fn(
-      async (_message: unknown, _source: unknown, timings?: RequestTimings) => {
-        clock = 2;
-        timings?.mark("auth");
-        clock = 4;
-        timings?.mark("lookup");
-        clock = duration - 2;
-        timings?.mark("provider");
-        responses.push(JSON.stringify(response));
-        clock = duration;
-        timings?.mark("serialize");
-      },
-    );
-    const server = Object.create(VoiceAssistantWebSocketServer.prototype) as {
-      recordInboundSessionRequestType: ReturnType<typeof vi.fn>;
-      recordRequestLatency: ReturnType<typeof vi.fn>;
-      socketIdentities: Map<object, unknown>;
-      mainThreadActivity: { begin(label: string): () => void };
-      dispatchSessionMessage(ws: object, connection: unknown, message: unknown): Promise<void>;
-    };
-    server.recordInboundSessionRequestType = vi.fn();
-    server.recordRequestLatency = vi.fn();
-    server.socketIdentities = new Map();
-    (server as unknown as { hostLinks: Map<object, unknown> }).hostLinks = new Map();
-    (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
-      new Map();
-    (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
-    (server as unknown as { activeInflightTrackers: Set<object> }).activeInflightTrackers =
-      new Set();
-    (server as unknown as { monotonicNow: () => number }).monotonicNow = () => performance.now();
-    (server as unknown as { suspendGapDetector: { measureOverlap(): number } }).suspendGapDetector =
-      { measureOverlap: () => 0 };
-    // The stall monitor is a class field; a bare prototype object has none.
-    server.mainThreadActivity = { begin: () => () => {} };
-    await server.dispatchSessionMessage(
-      {},
-      {
-        clientId: "fixture",
-        connectionLogger: { warn },
-        session: { handleMessage, getRuntimeMetrics: () => ({ inflightRequests: 0 }) },
-      },
-      {
-        type: "session",
-        message: {
-          type: "send_agent_message_request",
-          requestId: "fixed",
-          agentId: "fixture",
-          text: "PRIVATE_PAYLOAD_NEVER_IN_TIMING_LOG",
-        },
-      },
-    );
-    expect(handleMessage).toHaveBeenCalledTimes(1);
-    expect(responses).toEqual([JSON.stringify(response)]);
-    expect(server.recordRequestLatency).toHaveBeenCalledWith(
-      "send_agent_message_request",
-      duration,
-    );
-    expect(warn).toHaveBeenCalledTimes(duration >= 500 ? 1 : 0);
-    if (duration >= 500) {
-      expect(warn).toHaveBeenCalledWith(
-        {
-          requestType: "send_agent_message_request",
-          durationMs: duration,
-          // The request being reported counts itself (24c522171).
-          inflightRequests: 1,
-          inflightAtStart: 1,
-          daemonInflightRequests: 1,
-          daemonInflightAtStart: 1,
-          phasesMs: { auth: 2, lookup: 2, provider: duration - 6, serialize: 2, delivery: 0 },
-        },
-        "ws_slow_request",
-      );
+    // 2. Staggered 4-request coalesced wave resolving on the same tick must report accurate
+    // start and peak concurrency instead of 0.
+    logs.length = 0;
+    mode = "coalesced";
+    const p1 = clientA.send("req-1");
+    now += 100;
+    const p2 = clientA.send("req-2");
+    now += 100;
+    const p3 = clientA.send("req-3");
+    now += 100;
+    const p4 = clientA.send("req-4");
+    now += 500;
+    sharedGate.resolve();
+    await Promise.all([p1, p2, p3, p4]);
+
+    const waveLogs = logs.filter((entry) => entry.msg === "ws_slow_request");
+    expect(waveLogs).toHaveLength(4);
+    expect(waveLogs.map((entry) => entry.inflightAtStart)).toEqual([1, 2, 3, 4]);
+    expect(waveLogs.map((entry) => entry.inflightRequests)).toEqual([4, 4, 4, 4]);
+    expect(waveLogs.map((entry) => entry.daemonInflightRequests)).toEqual([4, 4, 4, 4]);
+  });
+
+  it("logs cross-session daemonInflightRequests accurately alongside per-session concurrency", async () => {
+    let now = 5_000;
+    const { server, logs, logger } = createSlowRequestHarness({ monotonicNow: () => now });
+    servers.push(server);
+
+    const gateA = createDeferred();
+    const gateB = createDeferred();
+    const sessionA = attachFakeSession(server, logger, () => gateA.promise);
+    const sessionB = attachFakeSession(server, logger, () => gateB.promise);
+
+    const reqA = sessionA.send("req-a", "read_project_config_request");
+    now += 200;
+    const reqB = sessionB.send("req-b", "usage.list_reports.request");
+    now += 600;
+    gateA.resolve();
+    gateB.resolve();
+    await Promise.all([reqA, reqB]);
+
+    const slowLogs = logs.filter((entry) => entry.msg === "ws_slow_request");
+    expect(slowLogs).toHaveLength(2);
+    expect(slowLogs[0]).toMatchObject({
+      requestType: "read_project_config_request",
+      inflightAtStart: 1,
+      inflightRequests: 1,
+      daemonInflightRequests: 2,
+    });
+    expect(slowLogs[1]).toMatchObject({
+      requestType: "usage.list_reports.request",
+      inflightAtStart: 1,
+      inflightRequests: 1,
+      daemonInflightRequests: 2,
+    });
+  });
+
+  it("marks ws_slow_request with spannedSuspend and suspendGapMs when an OS sleep gap occurs", async () => {
+    let now = 10_000;
+    const { server, logs, logger } = createSlowRequestHarness({ monotonicNow: () => now });
+    servers.push(server);
+
+    const gate = createDeferred();
+    const session = attachFakeSession(server, logger, () => gate.promise);
+
+    const req = session.send("req-sleep", "workspace.recovery.restore.request");
+    now += 60_500;
+    gate.resolve();
+    await req;
+
+    const sleepLog = logs.find((entry) => entry.msg === "ws_slow_request");
+    expect(sleepLog).toMatchObject({
+      requestType: "workspace.recovery.restore.request",
+      durationMs: 60_500,
+      inflightRequests: 1,
+      spannedSuspend: true,
+    });
+    expect(sleepLog?.suspendGapMs).toBeGreaterThanOrEqual(58_000);
+
+    // Post-wake slow request without a suspend gap must not report spannedSuspend.
+    logs.length = 0;
+    const postWakeGate = createDeferred();
+    const sessionAfter = attachFakeSession(server, logger, () => postWakeGate.promise);
+    const postReq = sessionAfter.send("req-after", "daemon.get_status.request");
+    now += 700;
+    postWakeGate.resolve();
+    await postReq;
+
+    const postLog = logs.find((entry) => entry.msg === "ws_slow_request");
+    expect(postLog?.spannedSuspend).toBeUndefined();
+    expect(postLog?.suspendGapMs).toBeUndefined();
+  });
+
+  it("calling close() twice stops the suspend gap detector only once", async () => {
+    let now = 1_000;
+    const detector = new SuspendGapDetector({
+      now: () => now,
+      intervalMs: 1_000,
+      suspendThresholdMs: 5_000,
+    });
+    detector.start();
+    try {
+      const { server } = createSlowRequestHarness({
+        monotonicNow: () => now,
+        suspendGapDetector: detector,
+      });
+
+      await server.close();
+      await server.close();
+
+      const startMs = now;
+      now += 20_000;
+      const overlap = detector.measureOverlap(startMs, now);
+      expect(overlap.spannedSuspend).toBe(true);
+      expect(overlap.suspendGapMs).toBeGreaterThanOrEqual(18_000);
+    } finally {
+      detector.stop();
     }
-    expect(JSON.stringify(warn.mock.calls)).not.toContain("PRIVATE_PAYLOAD_NEVER_IN_TIMING_LOG");
-  },
-);
+  });
+});

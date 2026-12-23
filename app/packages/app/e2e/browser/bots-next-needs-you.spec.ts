@@ -16,8 +16,8 @@ interface PendingClient {
 
 async function seedBots(page: Page, serverId: string) {
   // This worker owns its isolated daemon. Keep installed and development hosts out of discovery.
-  await page.route(/:(6767|6768|6770)\b/, (route) => route.abort());
-  await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
+  await page.route(/:(6767|6768|6770|6777)\b/, (route) => route.abort());
+  await page.routeWebSocket(/:(6767|6768|6770|6777)\b/, (socket) => socket.close());
   await page.addInitScript(
     ({ serverId: host }) => {
       if (localStorage.getItem("amble.bots-next-needs-you.e2e")) return;

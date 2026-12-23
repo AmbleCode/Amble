@@ -35,11 +35,13 @@ export default async function paseoPlugin(input, options) {
     logPluginError("manifest", {}, error);
     throw error;
   }
-  // Borrowed inference keeps the same full caller catalog behind two native tools.
-  // The ordinary OpenCode presentation keeps individual tool definitions while the
-  // catalog fits under the provider's tool cap; a larger catalog would fail the
-  // request, so it resolves through amble_tools/amble_call instead.
-  const compactTools = options.compactTools ?? (manifest.tools?.length ?? 0) > MAX_INDIVIDUAL_TOOLS;
+  // Tools load on demand: the same permitted catalog sits behind amble_tools and amble_call,
+  // so each request carries two schemas instead of all of them. `fullToolList` brings back one
+  // definition per tool, unless the catalog is over the provider's tool cap.
+  const count = manifest.tools?.length ?? 0;
+  const compactTools =
+    options.compactTools ??
+    (count > MAX_INDIVIDUAL_TOOLS || (count > 0 && options.fullToolList !== true));
   const tools = compactTools ? createCompactTools(manifest.tools ?? [], input.client, request) : {};
   for (const definition of compactTools ? [] : (manifest.tools ?? [])) {
     tools[`amble_${definition.name}`] = {
@@ -76,7 +78,7 @@ export default async function paseoPlugin(input, options) {
         }
         return {
           title: definition.title,
-          output: formatToolResult(result),
+          ...formatToolResult(result),
           metadata: { paseoTool: definition.name },
         };
       },
@@ -160,6 +162,13 @@ function createCompactTools(manifest, client, request) {
           always: ["*"],
           metadata: {},
         });
+        // COMPAT: ask rules saved for the pre-Amble `paseo_*` names keep applying.
+        await context.ask({
+          permission: `paseo_${definition.name}`,
+          patterns: ["*"],
+          always: ["*"],
+          metadata: {},
+        });
         const result = await request(
           `${INTERNAL_PREFIX}/sessions/${encodeURIComponent(context.sessionID)}/tools/${encodeURIComponent(definition.name)}`,
           {
@@ -223,12 +232,22 @@ async function resolveSessionContext(
 }
 
 function formatToolResult(result) {
-  if (!Array.isArray(result.content)) return JSON.stringify(result, null, 2);
-  const text = result.content
-    .map((part) => (part?.type === "text" && typeof part.text === "string" ? part.text : null))
-    .filter((part) => part !== null)
-    .join("\n");
-  return text || JSON.stringify(result.structuredContent ?? result.content, null, 2);
+  if (!Array.isArray(result.content)) return { output: JSON.stringify(result, null, 2) };
+  const text = [];
+  const attachments = [];
+  for (const part of result.content) {
+    if (part?.type === "text" && typeof part.text === "string") text.push(part.text);
+    if (part?.type === "image") {
+      attachments.push({
+        type: "file",
+        mime: part.mimeType,
+        url: `data:${part.mimeType};base64,${part.data}`,
+      });
+    }
+  }
+  const output = text.join("\n");
+  if (attachments.length) return { output, attachments };
+  return { output: output || JSON.stringify(result.structuredContent ?? result.content, null, 2) };
 }
 
 function jsonSchemaObjectToZodShape(schema) {

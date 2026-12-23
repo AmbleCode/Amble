@@ -26,7 +26,6 @@ const closePanel = () => undefined;
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-svg", () => vi.importActual("react-native-svg"));
-vi.mock("lucide-react-native", () => vi.importActual("lucide-react-native"));
 vi.mock("react-native-unistyles", async () => {
   const React = await import("react");
   const { lightTheme, darkTheme } = await import("@/styles/theme");

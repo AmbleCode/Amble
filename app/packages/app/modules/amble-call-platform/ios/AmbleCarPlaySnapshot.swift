@@ -18,6 +18,8 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
     let hostName: String
     let detail: String?
+    /// A file:// URL of a PNG of the Bot's Pet, written by the phone. Absent: the orb or symbol.
+    let picture: String?
   }
 
   struct Chat: Codable {
@@ -35,6 +37,8 @@ struct AmbleCarPlaySnapshot: Codable {
     let canStopReply: Bool
     let activeBotName: String?
     let chatTitle: String?
+    /// The called Bot's Pet picture, as for `Bot.picture`.
+    let activePicture: String?
     /// True while the phone is placing the call, before the mic is listening.
     let starting: Bool?
     let errorTitleVariants: [String]?
@@ -61,7 +65,7 @@ struct AmbleCarPlaySnapshot: Codable {
     placeholder: "Loading…",
     voice: Voice(
       state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
-      starting: false, errorTitleVariants: []))
+      activePicture: nil, starting: false, errorTitleVariants: []))
 
   /// Decodes the JSON string from JavaScript, clamped to CarPlay's driving limits.
   static func decode(_ json: String) -> AmbleCarPlaySnapshot? {
@@ -82,6 +86,15 @@ struct AmbleCarPlaySnapshot: Codable {
     return !trimmed.isEmpty && trimmed.count <= 200 ? trimmed : nil
   }
 
+  /// Only a local PNG the phone wrote is drawn in the car; any other string is dropped.
+  private static func validPicture(_ value: String?) -> String? {
+    guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines),
+      value.count <= 500, value.lowercased().hasPrefix("file:///"),
+      value.lowercased().hasSuffix(".png"), URL(string: value)?.isFileURL == true
+    else { return nil }
+    return value
+  }
+
   private static func sanitized(_ raw: AmbleCarPlaySnapshot) -> AmbleCarPlaySnapshot {
     let hosts = raw.hosts.compactMap { host -> Host? in
       guard let id = validId(host.id) else { return nil }
@@ -97,7 +110,7 @@ struct AmbleCarPlaySnapshot: Codable {
       return Bot(
         id: id, name: name.isEmpty ? "Bot" : name, serverId: serverId, agentId: agentId,
         hostName: hostName.isEmpty ? "Computer" : hostName,
-        detail: clean(bot.detail ?? hostName))
+        detail: clean(bot.detail ?? hostName), picture: validPicture(bot.picture))
     }.prefix(12)
     func chats(_ rows: [Chat]) -> [Chat] {
       Array(
@@ -137,6 +150,7 @@ struct AmbleCarPlaySnapshot: Codable {
           let cleaned = clean(value)
           return cleaned.isEmpty ? nil : cleaned
         },
+        activePicture: validPicture(voice.activePicture),
         starting: voice.starting == true,
         errorTitleVariants: Array(errorTitles)))
   }

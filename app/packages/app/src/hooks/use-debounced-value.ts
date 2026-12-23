@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useState } from "react";
 
 /**
@@ -14,4 +15,23 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
   }, [value, delayMs]);
 
   return debounced;
+}
+
+/**
+ * Trails a trimmed search query by `delayMs` when non-empty, and clears immediately when
+ * `trimmed` becomes empty so backspacing to "" never leaves a stale query pending.
+ */
+export function useDebouncedSearchQuery(trimmed: string, delayMs: number): string {
+  const [debounced, setDebounced] = useState(trimmed);
+
+  useEffect(() => {
+    if (!trimmed) {
+      setDebounced("");
+      return;
+    }
+    const timer = setTimeout(() => setDebounced(trimmed), delayMs);
+    return () => clearTimeout(timer);
+  }, [trimmed, delayMs]);
+
+  return trimmed ? debounced : "";
 }

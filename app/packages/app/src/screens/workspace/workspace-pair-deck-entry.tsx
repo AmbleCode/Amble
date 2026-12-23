@@ -9,10 +9,13 @@ import {
   useWorkspace,
   useWorkspaceExists,
 } from "@/stores/session-store-hooks";
-import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
+import type { WorkspaceRef } from "@/workspace/ref";
+import type { WorkspaceScreenModel } from "@/workspace/screen-model";
+import { ShellLayoutFreezeBoundary } from "@/shell-layout/provider";
 import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
 import { WorkspaceScreen } from "./workspace-screen";
 import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
+import { WorkspaceCloseBesideProvider } from "./workspace-close-beside-context";
 import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import type { WorkspacePairSide } from "./workspace-pair-store";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
@@ -35,6 +38,7 @@ const paneSelectorStyle = (state: ToolbarLabelTriggerState) => [
 
 export function WorkspacePairDeckEntry({
   selection,
+  model,
   visible,
   focused,
   side,
@@ -46,7 +50,8 @@ export function WorkspacePairDeckEntry({
   recoveryRequested,
   onUnmountInactive,
 }: {
-  selection: ActiveWorkspaceSelection;
+  selection: WorkspaceRef;
+  model: WorkspaceScreenModel;
   visible: boolean;
   focused: boolean;
   side: WorkspacePairSide;
@@ -56,7 +61,7 @@ export function WorkspacePairDeckEntry({
   onFocus(side: WorkspacePairSide): void;
   onCloseBeside(): void;
   recoveryRequested: boolean;
-  onUnmountInactive(selection: ActiveWorkspaceSelection): void;
+  onUnmountInactive(selection: WorkspaceRef): void;
 }) {
   const hasHydratedWorkspaces = useHasHydratedWorkspaces(selection.serverId);
   const workspaceExists = useWorkspaceExists(selection.serverId, selection.workspaceId);
@@ -117,13 +122,17 @@ export function WorkspacePairDeckEntry({
             active={visible}
             testID={`workspace-deck-entry-${selection.serverId}:${selection.workspaceId}`}
           >
-            <WorkspaceScreen
-              serverId={selection.serverId}
-              workspaceId={selection.workspaceId}
-              isRouteVisible={visible}
-              isRouteFocused={focused}
-              recoveryRequested={focused && recoveryRequested}
-            />
+            <WorkspaceCloseBesideProvider value={side === "secondary" ? onCloseBeside : null}>
+              <ShellLayoutFreezeBoundary frozen={!visible}>
+                <WorkspaceScreen
+                  workspace={selection}
+                  model={model}
+                  isRouteVisible={visible}
+                  isFocused={focused}
+                  recoveryRequested={focused && recoveryRequested}
+                />
+              </ShellLayoutFreezeBoundary>
+            </WorkspaceCloseBesideProvider>
           </RetainedPanel>
         </WindowChromeRegion>
       </View>

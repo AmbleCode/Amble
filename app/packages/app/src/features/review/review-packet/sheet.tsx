@@ -4,18 +4,16 @@ import type { ReviewCheckReceipt } from "@getpaseo/protocol/project-review";
 import { AgentEngineeringRuntime } from "@/features/agent-learning/agent-engineering-runtime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import {
-  AppWindow,
-  Code2,
-  Download,
-  FileDiff,
-  FlaskConical,
-  History,
-  Image,
-  RefreshCw,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import Code2 from "lucide-react-native/icons/code-xml";
+import Download from "lucide-react-native/icons/download";
+import FileDiff from "lucide-react-native/icons/file-diff";
+import FlaskConical from "lucide-react-native/icons/flask-conical";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
+import Image from "lucide-react-native/icons/image";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
+import Terminal from "lucide-react-native/icons/terminal";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";

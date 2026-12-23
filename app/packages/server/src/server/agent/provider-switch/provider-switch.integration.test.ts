@@ -9,6 +9,7 @@ import { AgentManager, AgentProviderSwitchStartError } from "../agent-manager.js
 import { AgentStorage } from "../agent-storage.js";
 import { ensureAgentLoaded } from "../agent-loading.js";
 import { startAgentRun } from "../agent-prompt.js";
+import { buildProviderRegistry } from "../provider-registry.js";
 import {
   createStoredAgentTimeline,
   TimelineRewindSegmentBoundaryError,
@@ -271,17 +272,24 @@ function createHarness() {
   const storage = new AgentStorage(dir, logger);
   const claude = new FakeClient("claude");
   const codex = new FakeClient("codex");
+  const pi = new FakeClient("pi");
+  const definitions = buildProviderRegistry(logger);
   const manager = new AgentManager({
     logger,
     registry: storage,
     timeline,
-    clients: { claude, codex },
+    clients: { claude, codex, pi },
+    providerDefinitions: {
+      claude: definitions.claude,
+      codex: definitions.codex,
+      pi: definitions.pi,
+    },
   });
   onTestFinished(async () => {
     await manager.flush().catch(() => undefined);
     await timeline.close().catch(() => undefined);
   });
-  return { dir, cwd, logger, db, timeline, storage, claude, codex, manager };
+  return { dir, cwd, logger, db, timeline, storage, claude, codex, pi, manager };
 }
 
 async function runAndWaitIdle(
@@ -480,7 +488,11 @@ describe("AgentManager provider switching", () => {
 
   it("switches a closed agent directly from SQLite history without booting the old provider", async () => {
     const { cwd, manager, claude, codex } = createHarness();
-    const created = await manager.createAgent({ provider: "claude", cwd }, randomUUID(), {});
+    const created = await manager.createAgent(
+      { provider: "claude", cwd, providerOptions: { fast_mode: true } },
+      randomUUID(),
+      {},
+    );
     await runAndWaitIdle(manager, created.id, "Stored turn", "msg-1");
     await manager.closeAgent(created.id);
     expect(manager.getAgent(created.id)).toBeNull();
@@ -489,9 +501,11 @@ describe("AgentManager provider switching", () => {
       toProvider: "codex",
       prompt: "Continue on Codex",
       messageId: "msg-2",
+      providerOptions: { plan_mode: false },
     });
 
     expect(switched.agent.provider).toBe("codex");
+    expect(manager.getAgent(created.id)?.config.providerOptions).toEqual({ plan_mode: false });
     expect(claude.resumeCalls).toBe(0);
     expect(renderProviderPromptText(switched.handoffPrompt)).toContain("Stored turn");
     expect(codex.createdSessions).toHaveLength(1);

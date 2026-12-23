@@ -19,7 +19,6 @@ const nativeFixtureStyles = vi.hoisted(() => ({
     border: 0,
   } as const,
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostRuntimeClient: () => null,

@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
@@ -20,7 +20,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { EditingTextInput } from "@/components/ui/text-input";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useIntegrationConnections } from "@/desktop/hooks/use-integration-connections";
 import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
@@ -37,7 +36,6 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
-import { AccessOverview } from "./access-overview";
 import { ConnectedList } from "./connected-list";
 import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
 import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
@@ -84,7 +82,7 @@ import { useServiceConnections, type ServiceConnectionAttempt } from "./use-serv
 const MIN_CARD_WIDTH = 340;
 
 /** Same catalog search treatment as the Extensions list beside it. */
-const ConnectionSearchInput = withUnistyles(EditingTextInput, (theme) => ({
+const ConnectionSearchInput = withUnistyles(FormTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
   selectionColor: theme.colors.accent,
 }));
@@ -525,7 +523,10 @@ function AccountSignInCard({
         installed || waiting
           ? null
           : {
-              label: continueWith,
+              label:
+                connection.status === "needs_reauth"
+                  ? t("serviceConnections.actions.reconnect")
+                  : continueWith,
               onPress: onConnect,
               disabled: !canStartOAuthOnThisDevice || starting,
               loading: starting,
@@ -1846,13 +1847,6 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
 
   return (
     <View testID="service-connections-page">
-      <AllOnly view={view}>
-        <AccessOverview
-          serverId={serverId}
-          connections={supported && !isLoading && !isError && isConnected ? all : null}
-          agentApps={agentApps}
-        />
-      </AllOnly>
       {accountNotice ? accountState : null}
       <AppDirectory
         view={view}

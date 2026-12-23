@@ -1,12 +1,12 @@
 import { useCallback } from "react";
-import { Archive } from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
 import { Text, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import type { Theme } from "@/styles/theme";
 
@@ -16,10 +16,10 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 /** The Projects header's Archived icon, beside the display preferences trigger and Add project. */
 export function SidebarArchivedButton({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   const { t } = useTranslation();
-  const shortcutKeys = useShortcutKeys("show-archived");
+  const shortcutKeys = useShortcutKeys("paseo/command-center.archived");
   const handlePress = useCallback(() => {
     onBeforeNavigate();
-    useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived");
+    useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "archived" });
   }, [onBeforeNavigate]);
   const buttonStyle = useCallback(
     ({ hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [

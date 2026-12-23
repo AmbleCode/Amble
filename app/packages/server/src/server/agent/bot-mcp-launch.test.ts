@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { AgentManager } from "./agent-manager.js";
+import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import { declareExternalMcpServers } from "../../features/mcp/mcp-servers/index.js";
 import type { AgentLaunchContext, AgentSession, AgentSessionConfig } from "./agent-sdk-types.js";
 
@@ -17,8 +18,8 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     resolvePaseoToolPolicy: () => ({ enabled: true }),
     isRemoteModelProvider: () => false,
     appendSystemPrompt: "",
-    mcpBaseUrl: "http://localhost/mcp/agents",
-    mcpAuthToken: "fixture-token",
+    mcpBaseUrl: "http://localhost/_internal/mcp/agents",
+    mcpTokenRegistry: new AgentMcpTokenRegistry(),
     mcpSocketPath: null,
     closeUnregisteredSession: vi.fn(async (session: AgentSession) => session.close()),
   });
@@ -58,7 +59,7 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
   const prepared = await manager.prepareSessionConfig(original, "managed");
   expect(Object.keys(prepared.launchConfig.mcpServers ?? {})).toEqual(["amble"]);
   expect(prepared.launchConfig.mcpServers?.amble).toMatchObject({
-    url: "http://localhost/mcp/agents?callerAgentId=managed",
+    url: "http://localhost/_internal/mcp/agents?callerAgentId=managed",
   });
   expect(prepared.storedConfig.mcpServers).toEqual(original.mcpServers);
   const context: AgentLaunchContext = {};

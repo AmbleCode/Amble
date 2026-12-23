@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.segments
 
 import android.content.Context
@@ -9,6 +10,8 @@ import com.swmansion.enriched.markdown.renderer.Renderer
 import com.swmansion.enriched.markdown.spans.ImageSpan
 import com.swmansion.enriched.markdown.styles.BlockquoteStyle
 import com.swmansion.enriched.markdown.styles.StyleConfig
+import com.swmansion.enriched.markdown.utils.text.LocalImageAsyncLoader
+import com.swmansion.enriched.markdown.utils.text.LocalImageLoader
 
 sealed interface RenderedSegment {
   val signature: Long
@@ -68,11 +71,45 @@ object MarkdownSegmentRenderer {
     onLinkLongPress: ((String) -> Unit)?,
     blockquoteStyle: BlockquoteStyle? = null,
     onLatexError: LatexErrorReporter? = null,
+    measureOnly: Boolean = false,
+  ): List<RenderedSegment> =
+    render(
+      segments,
+      style,
+      context,
+      onLinkPress,
+      onLinkLongPress,
+      blockquoteStyle,
+      onLatexError,
+      measureOnly,
+      LocalImageLoader.defaultAsyncLoader,
+    )
+
+  internal fun render(
+    segments: List<MarkdownSegment>,
+    style: StyleConfig,
+    context: Context,
+    onLinkPress: ((String, String) -> Unit)?,
+    onLinkLongPress: ((String) -> Unit)?,
+    blockquoteStyle: BlockquoteStyle? = null,
+    onLatexError: LatexErrorReporter? = null,
+    measureOnly: Boolean = false,
+    localImageLoader: LocalImageAsyncLoader,
   ): List<RenderedSegment> =
     segments.map { segment ->
       when (segment) {
         is MarkdownSegment.Text -> {
-          renderTextSegment(segment.nodes, style, context, onLinkPress, onLinkLongPress, blockquoteStyle, onLatexError)
+          renderTextSegment(
+            segment.nodes,
+            style,
+            context,
+            onLinkPress,
+            onLinkLongPress,
+            blockquoteStyle,
+            onLatexError,
+            measureOnly,
+            localImageLoader,
+          )
         }
 
         is MarkdownSegment.Table -> {
@@ -111,8 +148,13 @@ object MarkdownSegmentRenderer {
     onLinkLongPress: ((String) -> Unit)?,
     blockquoteStyle: BlockquoteStyle?,
     onLatexError: LatexErrorReporter?,
+    measureOnly: Boolean = false,
+    localImageLoader: LocalImageAsyncLoader = LocalImageLoader.defaultAsyncLoader,
   ): RenderedSegment.Text {
-    val renderer = Renderer().apply { configure(style, context, onLatexError) }
+    val renderer =
+      Renderer().apply {
+        configure(style, context, onLatexError, measureOnly = measureOnly, localImageLoader = localImageLoader)
+      }
     val signature = SegmentSignature.signatureForNodes(nodes) xor SegmentSignature.TEXT_KIND_SALT
 
     val styledText =

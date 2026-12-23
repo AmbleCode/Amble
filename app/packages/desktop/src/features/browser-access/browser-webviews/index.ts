@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { webContents as allWebContents, type WebContents } from "electron";
-import { parseBrowserPartition, PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
+import {
+  getBrowserPartition,
+  parseBrowserPartition,
+  PASEO_BROWSER_PROFILE_PARTITION,
+} from "../../browser-partition.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
@@ -31,18 +35,21 @@ interface RegisteredBrowserWebContents extends BrowserWebContentsIdentity {
   once(event: "destroyed", listener: () => void): void;
 }
 
-interface AttachedBrowserRegistration {
+interface AttachedBrowserRegistration extends BrowserWorkspaceScope {
   browserId: string;
-  serverId: string;
-  workspaceId: string;
   webContentsId: number;
 }
 
 interface RegisterAttachedBrowserInput extends AttachedBrowserRegistration {
   sender: BrowserWebContentsIdentity;
-  profileSession: object;
-  isAllowedSession?: (session: object) => boolean;
   findWebContents(webContentsId: number): RegisteredBrowserWebContents | null;
+  /** The session main resolved for the guest itself. */
+  profileSession?: object;
+  isAllowedSession?: (session: object) => boolean;
+  /** Without `profileSession`, the partition the page named, checked against the guest. */
+  partition?: string;
+  sessionFromPartition?: (partition: string) => object;
+  isAllowedHostSession?: (session: object) => boolean;
 }
 
 export function isPaseoBrowserWebviewAttach(
@@ -60,10 +67,12 @@ export function isPaseoBrowserWebviewAttach(
   if (isAllowedPartition(input.partition)) {
     return true;
   }
-  return (
-    parseBrowserPartition(input.partition)?.route === "host" &&
-    (input.isAllowedHostPartition?.(input.partition) ?? false)
-  );
+  const parsed = parseBrowserPartition(input.partition);
+  if (!parsed) {
+    return false;
+  }
+  // A host-routed partition attaches only once main bound its session to the host proxy.
+  return parsed.route === "local" || (input.isAllowedHostPartition?.(input.partition) ?? false);
 }
 
 export function listRegisteredPaseoBrowserIds(): string[] {
@@ -83,24 +92,56 @@ export function preparePaseoBrowserWebContents(contents: RegisteredBrowserWebCon
   });
 }
 
+function isNamedPartitionGuest(
+  input: RegisterAttachedBrowserInput,
+  guest: RegisteredBrowserWebContents,
+): boolean {
+  const { partition, serverId } = input;
+  const parsed = parseBrowserPartition(partition);
+  if (!partition || !parsed || guest.session !== input.sessionFromPartition?.(partition)) {
+    return false;
+  }
+  if (parsed.route !== "host") {
+    return true;
+  }
+  return (
+    partition === getBrowserPartition({ kind: "host", serverId }, parsed.profileSlug) &&
+    (input.isAllowedHostSession?.(guest.session) ?? false)
+  );
+}
+
 export function registerAttachedPaseoBrowser(input: RegisterAttachedBrowserInput): boolean {
+  let { browserId, serverId, workspaceId } = input;
   const guest = input.findWebContents(input.webContentsId);
-  const sessionAllowed =
-    guest !== null &&
-    (guest.session === input.profileSession || (input.isAllowedSession?.(guest.session) ?? false));
-  if (!guest || guest.isDestroyed() || guest.hostWebContents !== input.sender || !sessionAllowed) {
+  if (!guest || guest.isDestroyed() || guest.hostWebContents !== input.sender) {
+    return false;
+  }
+  if (input.sessionFromPartition) {
+    browserId = browserId.trim();
+    serverId = serverId.trim();
+    workspaceId = workspaceId.trim();
+    if (!browserId || !serverId || !workspaceId) {
+      return false;
+    }
+    if (!isNamedPartitionGuest({ ...input, serverId }, guest)) {
+      return false;
+    }
+  } else if (
+    guest.session !== input.profileSession &&
+    !(input.isAllowedSession?.(guest.session) ?? false)
+  ) {
     return false;
   }
 
   browserRegistry.registerWebContents({
     webContentsId: input.webContentsId,
-    browserId: input.browserId,
+    browserId,
     hostWebContentsId: input.sender.id,
   });
   browserRegistry.registerWorkspace({
-    browserId: input.browserId,
-    serverId: input.serverId,
-    workspaceId: input.workspaceId,
+    browserId,
+    serverId,
+    workspaceId,
   });
   return true;
 }

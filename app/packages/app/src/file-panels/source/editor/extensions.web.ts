@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import {
   bracketMatching,
@@ -12,7 +13,8 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
-import { createCodeMirrorHighlightStyle, type HighlightStyle } from "@getpaseo/highlight";
+import type { HighlightStyle } from "@getpaseo/highlight/themes";
+import type { HighlightEngine } from "@/utils/highlight-cache";
 
 export interface EditorVisualTheme {
   colorScheme: "light" | "dark";
@@ -45,7 +47,11 @@ export function editorBaseExtensions(onSave: () => void) {
   ];
 }
 
-export function editorTheme(theme: EditorVisualTheme) {
+export function editorTheme(theme: EditorVisualTheme, highlightEngine: HighlightEngine | null) {
+  let highlightStyle = defaultHighlightStyle;
+  if (highlightEngine) {
+    highlightStyle = highlightEngine.createCodeMirrorHighlightStyle(theme.syntax);
+  }
   return [
     EditorView.theme(
       {
@@ -87,6 +93,6 @@ export function editorTheme(theme: EditorVisualTheme) {
       },
       { dark: theme.colorScheme === "dark" },
     ),
-    syntaxHighlighting(createCodeMirrorHighlightStyle(theme.syntax)),
+    syntaxHighlighting(highlightStyle),
   ];
 }

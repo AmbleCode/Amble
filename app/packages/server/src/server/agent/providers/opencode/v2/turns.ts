@@ -56,6 +56,7 @@ type TurnResolution =
 
 interface TurnFailure {
   error: string;
+  code?: string;
   limit?: ProviderLimitSignal;
 }
 
@@ -81,9 +82,15 @@ function isTurnFinalized(info: SessionInfo, turn: Turn): boolean {
 function readFailure(value: unknown, at?: number): TurnFailure | undefined {
   if (!value || typeof value !== "object") return undefined;
   const message: unknown = Reflect.get(value, "message");
-  if (typeof message !== "string" || message.length === 0) return undefined;
+  if (typeof message !== "string" || !message) return undefined;
+  const status: unknown = Reflect.get(value, "status");
+  const type: unknown = Reflect.get(value, "type");
+  let code: string | undefined;
+  if (typeof status === "number" && Number.isInteger(status) && status >= 400 && status <= 599)
+    code = String(status);
+  else if (typeof type === "string" && type) code = type;
   const limit = readOpenCodeSessionLimitSignal(value, at);
-  return { error: message, ...(limit ? { limit } : {}) };
+  return { error: message, ...(code ? { code } : {}), ...(limit ? { limit } : {}) };
 }
 
 /**
@@ -355,10 +362,11 @@ export class SessionTurns {
     const execution = this.execution;
     if (!execution) return null;
     if (execution.type === "session.execution.succeeded") return { outcome: "succeeded" };
-    if (execution.type === "session.execution.failed") {
-      const failure = readFailure(execution.data.error);
-      return { outcome: "failed", error: execution.data.error.message, ...failure };
-    }
+    if (execution.type === "session.execution.failed")
+      return {
+        outcome: "failed",
+        ...(readFailure(execution.data.error) ?? { error: execution.data.error.message }),
+      };
     if (
       execution.type === "session.execution.interrupted" &&
       (execution.data.reason !== "shutdown" || turn.requestDenied || turn.interruptRequested)
@@ -438,6 +446,7 @@ export class SessionTurns {
         provider: "opencode",
         turnId: turn.id,
         error: resolution.error,
+        ...(resolution.code ? { code: resolution.code } : {}),
         ...(resolution.limit ? { limit: resolution.limit } : {}),
       });
     }

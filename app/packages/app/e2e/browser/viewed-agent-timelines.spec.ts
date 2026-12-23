@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { buildHostAgentDetailRoute } from "@/utils/host-routes";
 import { test } from "../support/fixtures";
@@ -32,7 +33,7 @@ async function seedViewedTimelineScenario(
   options: { firstAgentModel?: string } = {},
 ): Promise<ViewedTimelineScenario> {
   const workspace = await seedWorkspace({ repoPrefix: "viewed-timelines-" });
-  const createAgent = (title: string, model = "ten-second-stream") =>
+  const createAgent = (title: string, model = "e2e-fast-stream") =>
     workspace.client.createAgent({
       provider: "mock",
       cwd: workspace.repoPath,
@@ -86,7 +87,7 @@ async function seedRestoredLayoutScenario(): Promise<RestoredLayoutScenario> {
             workspaceId: workspace.workspaceId,
             title,
             modeId: "load-test",
-            model: "ten-second-stream",
+            model: "e2e-fast-stream",
           });
           return { workspaceId: workspace.workspaceId, agentId: agent.id, title };
         }),
@@ -226,7 +227,7 @@ async function openFiveMoreChats(
         workspaceId: scenario.workspaceId,
         title: `Additional chat ${index + 1}`,
         modeId: "load-test",
-        model: "ten-second-stream",
+        model: "e2e-fast-stream",
       }),
     );
   }
@@ -507,7 +508,7 @@ test.describe("Viewed agent timelines", () => {
   }) => {
     test.setTimeout(150_000);
     const subscriptions = observeTimelineSubscriptions(page);
-    const scenario = await seedViewedTimelineScenario({ firstAgentModel: "one-minute-stream" });
+    const scenario = await seedViewedTimelineScenario({ firstAgentModel: "ten-second-stream" });
     try {
       await openAgent(page, scenario, scenario.firstAgentId);
       await startVisibleTurn(page, scenario, "Finish after this chat becomes hidden.");

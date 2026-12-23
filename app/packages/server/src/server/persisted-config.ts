@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
+import { cloudPreinstalledProviders } from "../features/providers/provider-setup/initial-defaults.js";
 import { readFile } from "node:fs/promises";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
@@ -10,9 +10,14 @@ import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
 import { OrchestrationConfigPatchSchema } from "@getpaseo/protocol/orchestration-config";
 import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
+import {
+  DEFAULT_DAEMON_LISTEN,
+  getDaemonConfigPath,
+  parseConfigText,
+} from "./daemon-config-layout.js";
 
+import { BUNDLED_FORMER_ACP_PROVIDERS } from "./agent/former-acp-providers.js";
 import {
   AgentProviderRuntimeSettingsMapSchema,
   migrateProviderSettings,
@@ -35,6 +40,7 @@ import {
 import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getpaseo/protocol/agent-profile";
 import { DirectoryPluginSourceSchema, PluginIdSchema } from "@getpaseo/protocol/plugin-config";
 import { TerminalProfileSchema } from "@getpaseo/protocol/terminal-profile";
+import { DaemonPermissionSchema } from "@getpaseo/protocol/daemon-permissions";
 import { PaseoServicePortAllocationSchema } from "@getpaseo/protocol/paseo-config-schema";
 
 import { withFailClosedExtensions } from "./daemon-config-extensions.js";
@@ -100,6 +106,9 @@ const WorktreesConfigSchema = z
   .object({
     root: z.string().min(1).optional(),
     servicePorts: ConfigServicePortAllocationSchema.optional(),
+    // ADR-0448, host-local. Absent means off / 15 / ask (see worktree-retention/settings.ts).
+    autoCleanup: z.boolean().optional(),
+    keepCount: z.number().int().positive().max(100_000).optional(),
   })
   .strict();
 
@@ -352,27 +361,18 @@ function normalizeLegacyExtends(entry: unknown): unknown {
   return normalized === extendsValue ? withParams : { ...withParams, extends: normalized };
 }
 
-// Catalog providers that moved from `extends: "acp"` to a bundled plugin with the same ID.
-const BUNDLED_FORMER_ACP_PROVIDERS = [
-  // COMPAT(gooseProvider): added in v0.17.0, remove after 2027-05-20 once legacy configs have migrated.
-  "goose",
-  // COMPAT(hermesProvider): added in v0.17.4, remove after 2027-05-23 once legacy configs have migrated.
-  "hermes",
-] as const;
-
 function normalizeAgentProviders(value: unknown): unknown {
   if (!isConfigRecord(value)) return value;
 
   let rawProviders: Record<string, unknown> = { ...value };
-  for (const providerId of BUNDLED_FORMER_ACP_PROVIDERS) {
+  for (const { id: providerId, defaultCommand } of BUNDLED_FORMER_ACP_PROVIDERS) {
     const entry = configRecord(rawProviders[providerId]);
     if (entry?.extends !== "acp") continue;
     const { extends: _base, description: _description, command, ...overrides } = entry;
     const usesDefaultCommand =
       Array.isArray(command) &&
-      command.length === 2 &&
-      command[0] === providerId &&
-      command[1] === "acp";
+      command.length === defaultCommand.length &&
+      command.every((arg, index) => arg === defaultCommand[index]);
     rawProviders[providerId] = {
       ...overrides,
       ...(command !== undefined && !usesDefaultCommand ? { command } : {}),
@@ -422,6 +422,59 @@ function normalizeAgentProviders(value: unknown): unknown {
     ...migrateProviderSettings(parsedLegacyEntries.data, [...BUILTIN_PROVIDER_IDS]),
   };
 }
+
+export const DaemonMcpServerAuthConfigSchema = z
+  .object({
+    bearerTokens: z
+      .boolean()
+      .optional()
+      .describe(
+        "Accept Bearer tokens created in Amble. Defaults to true. When this and oauth are both false, /mcp accepts requests without a token and grants them defaultPermissions.",
+      ),
+    oauth: z
+      .boolean()
+      .optional()
+      .describe(
+        "Accept OAuth 2.1 sign-ins, each approved by the owner from a connected device. Defaults to false.",
+      ),
+    defaultPermissions: z
+      .array(DaemonPermissionSchema)
+      .optional()
+      .describe(
+        "Permissions granted to every request while bearerTokens and oauth are both false.",
+      ),
+  })
+  .strict();
+
+export const DaemonMcpServerConfigSchema = z
+  .object({
+    enabled: z
+      .boolean()
+      .optional()
+      .describe("Serve Amble tools to outside MCP clients at /mcp. Defaults to false."),
+    tunnelProviderId: z
+      .string()
+      .min(1)
+      .nullable()
+      .optional()
+      .describe(
+        "Tunnel provider that adds a public HTTPS URL for the MCP Server. Requires auth.bearerTokens or auth.oauth to stay true. null means none.",
+      ),
+    publicUrl: z
+      .url()
+      .nullable()
+      .optional()
+      .describe(
+        "Your own URL for a reverse proxy or domain in front of the daemon. null means none.",
+      ),
+    auth: DaemonMcpServerAuthConfigSchema.optional().describe(
+      "Authentication settings for the MCP Server.",
+    ),
+  })
+  .strict();
+
+export type DaemonMcpServerAuthConfig = z.infer<typeof DaemonMcpServerAuthConfigSchema>;
+export type DaemonMcpServerConfig = z.infer<typeof DaemonMcpServerConfigSchema>;
 
 export const PersistedConfigSchema = z
   .object({
@@ -547,28 +600,18 @@ export const PersistedConfigSchema = z
           })
           .strict()
           .optional(),
-        // COMPAT(serviceProxyRemoved): added in v0.19.0, remove after 2027-06-01.
-        // Parsed and ignored so existing config.json files do not fail strict validation on boot.
         serviceProxy: z
           .object({
-            enabled: z
-              .boolean()
-              .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
-            listen: z
-              .string()
-              .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
+            enabled: z.boolean().optional().describe("Whether the local service proxy listens."),
+            listen: z.string().optional().describe("Address the service proxy listens on."),
             publicBaseUrl: z
               .url()
               .optional()
-              .describe("Deprecated and ignored. Removed in favor of tunnel providers."),
+              .describe("Base URL under which proxied services are published."),
           })
           .strict()
           .optional()
-          .describe(
-            "Deprecated and ignored. Removed in favor of tunnel providers such as Cloudflare Tunnel and Tailscale Funnel.",
-          ),
+          .describe("Local service proxy for workspace services."),
         // Absent means on (see daemon-config-store HOST_PREFERENCE_DEFAULTS).
         autoUpdateProviderClis: z.boolean().optional(),
         autoContextHandoff: z.boolean().optional(),
@@ -598,6 +641,9 @@ export const PersistedConfigSchema = z
         // Absent means no choice: only chats with a switching list wait, after it is spent.
         whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),
+        mcpServer: DaemonMcpServerConfigSchema.optional().describe(
+          "MCP Server: Amble's tools over HTTP at /mcp for clients outside Amble.",
+        ),
       }),
     )
       // Unknown settings from a newer host stay inert and lossless on downgrade, except keys
@@ -711,11 +757,10 @@ export type PersistedConfig = Omit<PersistedConfigSchemaOutput, "agents"> & {
   };
 };
 
-const CONFIG_FILENAME = "config.json";
 const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   version: 1,
   daemon: {
-    listen: `127.0.0.1:${DEFAULT_DAEMON_PORT}`,
+    listen: DEFAULT_DAEMON_LISTEN,
     cors: {
       allowedOrigins: ["https://app.amblecode.com", "https://app.lyrestudio.net"],
     },
@@ -746,7 +791,7 @@ interface LoggerLike {
 }
 
 export function getConfigPath(paseoHome: string): string {
-  return path.join(paseoHome, CONFIG_FILENAME);
+  return getDaemonConfigPath(paseoHome);
 }
 
 function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
@@ -843,6 +888,18 @@ function warnDiscardedSpeechKeys(
   }
 }
 
+/** A new home's configuration. An Amble Cloud computer starts with the agents its image ships with
+ * switched on, signed in or not: signing in is the person's first step there. */
+function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
+  const config = structuredClone(DEFAULT_PERSISTED_CONFIG);
+  // Parsed with the schema, so each entry is a full provider override (including `enabled`).
+  const providers = config.agents?.providers as z.infer<typeof ProviderOverridesSchema> | undefined;
+  for (const id of cloudPreinstalledProviders(env)) {
+    if (providers?.[id]) providers[id] = { ...providers[id], enabled: true };
+  }
+  return config;
+}
+
 export function loadPersistedConfig(
   paseoHome: string,
   logger?: LoggerLike,
@@ -853,12 +910,10 @@ export function loadPersistedConfig(
 
   if (!existsSync(configPath)) {
     try {
+      const fresh = newHomeConfig();
       const defaults = initialization?.desktopManaged
-        ? {
-            ...DEFAULT_PERSISTED_CONFIG,
-            daemon: { ...DEFAULT_PERSISTED_CONFIG.daemon, listen: desktopDaemonListen(paseoHome) },
-          }
-        : DEFAULT_PERSISTED_CONFIG;
+        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
+        : fresh;
       writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
       log?.info(`Initialized config file at ${configPath}`);
     } catch (err) {
@@ -878,7 +933,7 @@ export function loadPersistedConfig(
     });
   }
 
-  const config = parseConfigFile(configPath, raw, log);
+  const config = parsePersistedConfigFile(configPath, raw, log);
   log?.info(`Loaded from ${configPath}`);
   return config;
 }
@@ -902,7 +957,7 @@ export async function loadPersistedConfigAsync(
       );
     }
     try {
-      raw = JSON.stringify(DEFAULT_PERSISTED_CONFIG, null, 2) + "\n";
+      raw = JSON.stringify(newHomeConfig(), null, 2) + "\n";
       await writePrivateFileAtomic(configPath, raw);
       log?.info(`Initialized config file at ${configPath}`);
     } catch (initializationError) {
@@ -912,7 +967,7 @@ export async function loadPersistedConfigAsync(
       );
     }
   }
-  const config = parseConfigFile(configPath, raw, log);
+  const config = parsePersistedConfigFile(configPath, raw, log);
   log?.info(`Loaded from ${configPath}`);
   return config;
 }
@@ -931,10 +986,14 @@ export function readPersistedConfig(
       return options.defaultsIfMissing ? structuredClone(DEFAULT_PERSISTED_CONFIG) : {};
     throw error;
   }
-  return parseConfigFile(configPath, raw);
+  return parsePersistedConfigFile(configPath, raw);
 }
 
-function parseConfigFile(configPath: string, raw: string, logger?: LoggerLike): PersistedConfig {
+export function parsePersistedConfigFile(
+  configPath: string,
+  raw: string,
+  logger?: LoggerLike,
+): PersistedConfig {
   let parsed: unknown;
   try {
     parsed = parseConfigText(raw);
@@ -953,11 +1012,6 @@ function parseConfigFile(configPath: string, raw: string, logger?: LoggerLike): 
     throw new Error(`[Config] Invalid config in ${configPath}:\n${issues}`);
   }
   return result.data as PersistedConfig;
-}
-
-/** Editors such as Windows Notepad save UTF-8 with a byte order mark, which JSON.parse rejects. */
-function parseConfigText(raw: string): unknown {
-  return JSON.parse(raw.replace(/^\uFEFF/, ""));
 }
 
 function configPathParts(field: string): string[] {
