@@ -29,8 +29,11 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -47,6 +50,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -64,8 +70,11 @@ export const jaDelta = {
   botCostHistory: botCostHistoryResources["ja"],
   browserPush: browserPushResources["ja"],
   agentLimit: agentLimitResources.ja,
+  connectorOutcome: connectorOutcomeResources.ja,
+  queueReceipt: queueReceiptResources.ja,
   simulators: simulatorsResources.ja,
   worktreeDirectory: worktreeDirectoryResources.ja,
+  worktreeRetention: worktreeRetentionResources.ja,
   agentNotifications: agentNotificationsResources.ja,
   secureKeys: secureKeysResources.ja,
   agentReplyDelivery: agentReplyDeliveryResources.ja,
@@ -81,6 +90,9 @@ export const jaDelta = {
   appBadge: appBadgeResources.ja,
   desktopBackground: desktopBackgroundResources.ja,
   desktopKeyBar: desktopKeyBarResources.ja,
+  remoteAudioQuality: remoteAudioQualityResources.ja,
+  desktopCodec: desktopCodecResources.ja,
+  remoteDesktopSession: remoteDesktopSessionResources.ja,
   appBackground: appBackgroundResources.ja,
   recoveredDatabase: recoveredDatabaseResources.ja,
   shareIn: shareInResources["ja"],

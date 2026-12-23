@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const arLocalePorted = {
   computerUseBots: computerUseBotsResources["ar"],
   talkControl: talkControlResources["ar"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ar"],
+  desktopClipboardSync: desktopClipboardSyncResources["ar"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ar"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ar"],
   botsApprovalCard: botsApprovalCardResources["ar"],
   botsHandoffCard: botsHandoffCardResources["ar"],
   botsHandoffRules: botsHandoffRulesResources["ar"],
@@ -3930,7 +3934,7 @@ export const arLocalePorted = {
       providerUpdates: {
         title: "تحديثات أدوات CLI للمزوّدين",
         label: "تحديث أدوات CLI للمزوّدين تلقائيًا",
-        hint: "التحقق كل 5 ساعات وتثبيت التحديثات المدعومة من Amble على هذا الكمبيوتر. تبقى الجلسات الجارية وأوامر CLI المخصصة دون تغيير.",
+        hint: "يتم التحقق عند التشغيل ثم كل 5 ساعات. تنتقل أدوات CLI التي ثبّتها إلى الإصدارات الأحدث من المزوّد، وتنتقل نسخ Amble إلى الإصدارات المضمّنة في إصدار Amble لديك. تبقى المحادثات المفتوحة والأوامر المخصصة دون تغيير.",
         loading: "جارٍ تحميل إعداد التحديث لهذا الكمبيوتر…",
         saving: "جارٍ الحفظ…",
         offline: "اتصل بهذا الكمبيوتر لتغيير التحديثات التلقائية.",

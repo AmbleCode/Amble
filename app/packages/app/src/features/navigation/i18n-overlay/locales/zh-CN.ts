@@ -29,8 +29,11 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -47,6 +50,9 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -64,8 +70,11 @@ export const zhCNDelta = {
   botCostHistory: botCostHistoryResources["zh-CN"],
   browserPush: browserPushResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
+  connectorOutcome: connectorOutcomeResources["zh-CN"],
+  queueReceipt: queueReceiptResources["zh-CN"],
   simulators: simulatorsResources["zh-CN"],
   worktreeDirectory: worktreeDirectoryResources["zh-CN"],
+  worktreeRetention: worktreeRetentionResources["zh-CN"],
   agentNotifications: agentNotificationsResources["zh-CN"],
   secureKeys: secureKeysResources["zh-CN"],
   agentReplyDelivery: agentReplyDeliveryResources["zh-CN"],
@@ -81,6 +90,9 @@ export const zhCNDelta = {
   appBadge: appBadgeResources["zh-CN"],
   desktopBackground: desktopBackgroundResources["zh-CN"],
   desktopKeyBar: desktopKeyBarResources["zh-CN"],
+  remoteAudioQuality: remoteAudioQualityResources["zh-CN"],
+  desktopCodec: desktopCodecResources["zh-CN"],
+  remoteDesktopSession: remoteDesktopSessionResources["zh-CN"],
   appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],

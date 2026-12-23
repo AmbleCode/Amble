@@ -1,5 +1,5 @@
 import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import type {
   AgentPromptInput,
   AgentRunOptions,
@@ -9,6 +9,7 @@ import type { NotificationDelivery } from "../../../server/agent/system-notifica
 import {
   changeManagedGoalStatus,
   changeManagedGoalMode,
+  editManagedGoalObjective,
   reportManagedGoal,
   type ManagedGoal,
 } from "./state.js";
@@ -199,6 +200,21 @@ export class ManagedGoalController {
       throw new Error("AGENT_GOAL_JUDGE_UNAVAILABLE");
     await this.ports.validateJudge(agentId, command.settings, authority);
     this.current(agentId, identity);
+  }
+
+  async editObjective(agentId: string, edit: AgentGoalEdit, authorize: () => Promise<void>) {
+    await this.transition(agentId, async () => {
+      await authorize();
+      const agent = this.ports.read(agentId);
+      if (!agent?.state || !agent.available)
+        throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.UNAVAILABLE);
+      const state = editManagedGoalObjective(agentId, agent.state, edit);
+      if (state === agent.state) return;
+      this.cancelJudge(agentId);
+      await this.ports.write(agentId, state);
+      await authorize();
+      this.current(agentId, agent.identity);
+    });
   }
 
   async changeMode(agentId: string, change: AgentGoalModeChange, authorize: () => Promise<void>) {

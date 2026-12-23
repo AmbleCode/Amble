@@ -56,6 +56,7 @@ import {
 } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
+import { handlePreapprovedChatRequest } from "../features/safety/preapproved-chats/index.js";
 import { SharedQueueSession, sharedQueuePromptTarget } from "./session/shared-queue-session.js";
 import { ScreenAskSession } from "../features/screen-ask/index.js";
 import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
@@ -455,6 +456,7 @@ import {
 import {
   getScriptConfigs,
   isPaseoOwnedWorktreeCwd,
+  listPaseoWorktrees,
   isServiceScript,
   readPaseoConfig,
 } from "../utils/worktree.js";
@@ -681,9 +683,20 @@ import {
   handleCreatePaseoWorktreeRequest as handleCreateWorktreeRequest,
   handlePaseoWorktreeArchiveRequest as handleWorktreeArchiveRequest,
   handlePaseoWorktreeListRequest as handleWorktreeListRequest,
+  handleListManagedWorktreesRequest as handleListManagedWorktreesRequestMessage,
   handleWorkspaceSetupStatusRequest as handleWorkspaceSetupStatusRequestMessage,
   handleWorkspaceSetupRunRequest as handleWorkspaceSetupRunRequestMessage,
 } from "./worktree-session.js";
+import {
+  createAmbleOwnershipCheck,
+  createArchiveWorktreeRemover,
+  createWorktreeRetentionTrigger,
+  getWorktreeRetentionTrigger,
+  resolveWorktreeRetentionSettings,
+  runWorktreeCleanup,
+  setWorktreeRetentionTrigger,
+} from "./worktree-retention/index.js";
+import { listManagedWorktrees as listManagedWorktreesForSettings } from "./worktree-retention/list-managed.js";
 import {
   archiveByScope,
   resolveWorkspaceBackingPath,
@@ -742,9 +755,14 @@ import {
   FormDraftsSession,
   formDraftStoreFor,
 } from "../features/agent-session/form-drafts/index.js";
+import {
+  WatchCallsSession,
+  watchGrantRegistryFor,
+} from "../features/mobile-viewer/watch-calls/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
+import { disabledFeatureForRequest } from "../features/operator-policy/index.js";
 
 type ProviderSubagentManagerEvent = Extract<
   AgentManagerEvent,
@@ -1589,6 +1607,7 @@ export class Session {
   private registryMutationQueue: Promise<void> = Promise.resolve();
   private projectUpdateQueue: Promise<void> = Promise.resolve();
   private isCleanedUp = false;
+  private worktreeRetentionTrigger: ReturnType<typeof createWorktreeRetentionTrigger> | null = null;
   private gitToolsGeneration = 0;
 
   /**
@@ -2224,6 +2243,7 @@ export class Session {
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
+  private readonly watchCallsSession: WatchCallsSession;
   private readonly chatShellSession: ChatShellSession;
   private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
@@ -2487,6 +2507,7 @@ export class Session {
       clientId: this.clientId,
       sessionId: this.sessionId,
     });
+    this.installWorktreeRetention();
     this.workspaceFilesSession = new WorkspaceFilesSession({
       host: {
         emit: (msg, source) => this.emitForSource(msg, source),
@@ -2612,6 +2633,13 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
         !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.watchCallsSession = new WatchCallsSession({
+      registry: watchGrantRegistryFor(agentManager),
+      principal: () => this.principalId ?? "local",
+      allowed: () =>
+        !this.isCleanedUp && this.authorization.allowsInbound({ type: "watch.call.request" }),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.chatShellSession = new ChatShellSession({
@@ -4673,6 +4701,23 @@ export class Session {
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
     if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
+    if (disabledFeatureForRequest(msg.type)) {
+      const requestId = sessionRequestId(msg);
+      if (requestId)
+        this.emitForSource(
+          {
+            type: "rpc_error",
+            payload: {
+              requestId,
+              requestType: msg.type,
+              code: "FEATURE_DISABLED",
+              error: "FEATURE_DISABLED",
+            },
+          },
+          source,
+        );
+      return;
+    }
     let release: (() => void) | undefined;
     if (this.cloudRuntimeAdmission && !CLOUD_COMPLETES_EXISTING_WORK(msg)) {
       try {
@@ -5426,6 +5471,7 @@ export class Session {
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
       this.formDraftsSession.dispatch(msg, source) ??
+      this.watchCallsSession.dispatch(msg, source) ??
       this.chatShellSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
@@ -5696,6 +5742,7 @@ export class Session {
       workspaces: this.workspaceRegistry,
     });
     return (this.workspaceManagementSession = createWorkspaceManagementSession({
+      supportsDashboards: () => this.supports(CLIENT_CAPS.artifactDashboards),
       host: this.workspaceManagementHost,
       authority,
       boardAuthority: () => boardAuthority,
@@ -8016,6 +8063,7 @@ export class Session {
           msg.labels,
           msg.requestId,
           msg.goalModeChange,
+          msg.goalEdit,
         );
       case "project.rename.request":
         return this.handleProjectRenameRequest(msg.projectId, msg.customName, msg.requestId);
@@ -8184,6 +8232,12 @@ export class Session {
     source?: object,
   ): Promise<void> | undefined {
     switch (msg.type) {
+      case "approval.preapproved.request":
+        return handlePreapprovedChatRequest(msg, {
+          report: (agentId) => this.agentManager.preapprovedReport(agentId),
+          set: (agentId, enabled) => this.agentManager.setPreapprovedOnly(agentId, enabled),
+          emit: (message) => this.emit(message),
+        });
       case "set_agent_mode_request":
         return this.agentConfigSession.handleSetAgentModeRequest(msg);
       case "set_agent_model_request":
@@ -8373,6 +8427,8 @@ export class Session {
         return this.handlePaseoWorktreeListRequest(msg);
       case "paseo_worktree_archive_request":
         return this.handlePaseoWorktreeArchiveRequest(msg);
+      case "list_managed_worktrees_request":
+        return this.handleListManagedWorktreesRequest(msg);
       case "create_paseo_worktree_request":
         return this.handleCreatePaseoWorktreeRequest(msg);
       // COMPAT(desktopEditorBridge): added in v0.1.88, remove after 2026-12-03 once old clients no longer call daemon editor RPCs.
@@ -8622,6 +8678,7 @@ export class Session {
       case "checkout.history.write.request":
         return handleSidebarAndHistoryRequest(msg, {
           paseoHome: this.paseoHome,
+          listAgents: () => this.agentStorage.listAll(),
           emit: (message) => this.emit(message),
           workspaceDirectories: async () =>
             (await this.workspaceRegistry.listAll())
@@ -9140,6 +9197,7 @@ export class Session {
     labels: Record<string, string> | undefined,
     requestId: string,
     goalModeChange?: import("@getpaseo/protocol/agent-goal").AgentGoalModeChange,
+    goalEdit?: import("@getpaseo/protocol/agent-goal").AgentGoalEdit,
   ): Promise<void> {
     const requestSignal = this.delivery.requestSignal;
     this.sessionLogger.info(
@@ -9160,16 +9218,18 @@ export class Session {
           name,
           labels,
           goalModeChange,
-          assertCanChangeGoalMode: goalModeChange
-            ? async () => {
-                if (
-                  !this.authorization.allowsPermission("workspace.write") ||
-                  requestSignal.aborted ||
-                  this.isCleanedUp
-                )
-                  throw new Error("AGENT_GOAL_UNAVAILABLE");
-              }
-            : undefined,
+          goalEdit,
+          assertCanChangeGoalMode:
+            goalModeChange || goalEdit
+              ? async () => {
+                  if (
+                    !this.authorization.allowsPermission("workspace.write") ||
+                    requestSignal.aborted ||
+                    this.isCleanedUp
+                  )
+                    throw new Error("AGENT_GOAL_UNAVAILABLE");
+                }
+              : undefined,
         },
       );
 
@@ -9191,16 +9251,21 @@ export class Session {
         payload: { requestId, agentId, accepted: true, error: null },
       });
     } catch (error) {
-      if (goalModeChange) {
+      if (goalModeChange || goalEdit) {
         const message = error instanceof Error ? error.message : "";
         const code = [
           "AGENT_GOAL_CHANGED",
           "AGENT_GOAL_UNAVAILABLE",
           "AGENT_GOAL_MODE_UNSUPPORTED",
           "AGENT_GOAL_MODE_BUSY",
+          "AGENT_GOAL_EDIT_UNSUPPORTED",
+          "AGENT_GOAL_INVALID_OBJECTIVE",
+          "AGENT_GOAL_ALREADY_COMPLETE",
         ].includes(message)
           ? message
-          : "AGENT_GOAL_MODE_FAILED";
+          : goalEdit
+            ? "AGENT_GOAL_EDIT_FAILED"
+            : "AGENT_GOAL_MODE_FAILED";
         this.emit({
           type: "update_agent_response",
           payload: { requestId, agentId, accepted: false, error: code },
@@ -11488,41 +11553,163 @@ export class Session {
     );
   }
 
-  private async handlePaseoWorktreeArchiveRequest(
-    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  private async handleListManagedWorktreesRequest(
+    msg: Extract<SessionInboundMessage, { type: "list_managed_worktrees_request" }>,
   ): Promise<void> {
-    return handleWorktreeArchiveRequest(
+    return handleListManagedWorktreesRequestMessage(
       {
-        lifecycle: this.commandLifecycle,
-        paseoHome: this.paseoHome,
-        paseoWorktreesBaseRoot: this.worktreesRoot,
-        worktreeManagers: this.pluginRuntime,
-        workspaceArchiveOperations: this.workspaceArchiveOperations,
-        github: this.github,
-        workspaceGitService: this.workspaceGitService,
-        agentManager: this.agentManager,
-        agentStorage: this.agentStorage,
-        findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
-        getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
-        listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
-        hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
-        archiveWorkspaceRecord: (workspaceId, archivedAt) =>
-          this.archiveWorkspaceRecord(workspaceId, archivedAt),
         emit: (message) => this.emit(message),
-        emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,
-        markWorkspaceArchiving: (workspaceIds, archivingAt) =>
-          this.markWorkspaceArchiving(workspaceIds, archivingAt),
-        clearWorkspaceArchiving: (workspaceIds) => this.clearWorkspaceArchiving(workspaceIds),
-        killTerminalsForWorkspace: (workspaceId) =>
-          this.terminalController.killTerminalsForWorkspace(workspaceId),
-        assertWorkspaceAutomationAllowed: (workspaceId) =>
-          assertWorkspaceAutomationAllowedForWorkspace(this.workspaceRegistry, workspaceId),
-        isCheckoutUntrusted: (checkoutPath) =>
-          isCheckoutUntrusted(this.workspaceRegistry, checkoutPath),
-        sessionLogger: this.sessionLogger,
+        listManagedWorktrees: () => this.listManagedWorktreesForRetention({ measureSizes: true }),
       },
       msg,
     );
+  }
+
+  private buildArchiveDependencies() {
+    return {
+      lifecycle: this.commandLifecycle,
+      paseoHome: this.paseoHome,
+      paseoWorktreesBaseRoot: this.worktreesRoot,
+      worktreeManagers: this.pluginRuntime,
+      workspaceArchiveOperations: this.workspaceArchiveOperations,
+      github: this.github,
+      workspaceGitService: this.workspaceGitService,
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      findWorkspaceIdForCwd: (cwd: string) => this.findWorkspaceIdForCwd(cwd),
+      getWorkspace: (workspaceId: string) => this.workspaceRegistry.get(workspaceId),
+      listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+      hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
+      archiveWorkspaceRecord: (workspaceId: string, archivedAt: string) =>
+        this.archiveWorkspaceRecord(workspaceId, archivedAt),
+      emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,
+      markWorkspaceArchiving: (workspaceIds: Iterable<string>, archivingAt: string) =>
+        this.markWorkspaceArchiving(workspaceIds, archivingAt),
+      clearWorkspaceArchiving: (workspaceIds: Iterable<string>) =>
+        this.clearWorkspaceArchiving(workspaceIds),
+      killTerminalsForWorkspace: (workspaceId: string) =>
+        this.terminalController.killTerminalsForWorkspace(workspaceId),
+      assertWorkspaceAutomationAllowed: (workspaceId: string) =>
+        assertWorkspaceAutomationAllowedForWorkspace(this.workspaceRegistry, workspaceId),
+      isCheckoutUntrusted: (checkoutPath: string) =>
+        isCheckoutUntrusted(this.workspaceRegistry, checkoutPath),
+      sessionLogger: this.sessionLogger,
+    };
+  }
+
+  private async handlePaseoWorktreeArchiveRequest(
+    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  ): Promise<void> {
+    const dependencies = {
+      ...this.buildArchiveDependencies(),
+      emit: (message: SessionOutboundMessage) => this.emit(message),
+    };
+    if (!msg.onlyIfRemovable) return handleWorktreeArchiveRequest(dependencies, msg);
+    // Settings removal (ADR-0448): the same safety check as cleanup, never forced.
+    const blocker = msg.worktreePath
+      ? await this.findManagedWorktreeBlocker(msg.worktreePath)
+      : "No worktree was named.";
+    if (blocker) {
+      this.emit({
+        type: "paseo_worktree_archive_response",
+        payload: {
+          success: false,
+          removedAgents: [],
+          error: { code: "NOT_ALLOWED", message: blocker },
+          requestId: msg.requestId,
+        },
+      });
+      return;
+    }
+    return handleWorktreeArchiveRequest(
+      { ...dependencies, preserveUncommittedChanges: true },
+      { ...msg, scope: "worktree", force: false, confirmDiscardUncommittedChanges: undefined },
+    );
+  }
+
+  /** Why a worktree must stay, read fresh right before a removal; null when it may go. */
+  private async findManagedWorktreeBlocker(path: string): Promise<string | null> {
+    const matches = createRealpathAwarePathMatcher(path);
+    const entries = await this.listManagedWorktreesForRetention({ measureSizes: false });
+    const entry = entries.find((candidate) => matches(candidate.path));
+    if (!entry) return "This is not a worktree Amble manages.";
+    return entry.removable ? null : (entry.notRemovableReason ?? "The worktree was left in place.");
+  }
+
+  private async listManagedWorktreesForRetention(options: { measureSizes: boolean }) {
+    return listManagedWorktreesForSettings({
+      listWorkspaces: async () =>
+        (await this.workspaceRegistry.listActive())
+          .filter((workspace) => !workspace.archivedAt)
+          .map((workspace) => ({
+            workspaceId: workspace.workspaceId,
+            cwd: workspace.cwd,
+            worktreeRoot: workspace.worktreeRoot,
+            mainRepoRoot: workspace.mainRepoRoot,
+            title: workspace.title,
+            displayName: workspace.displayName,
+          })),
+      listWorktreesForRepo: (repoRoot) =>
+        listPaseoWorktrees({
+          cwd: repoRoot,
+          paseoHome: this.paseoHome,
+          worktreesRoot: this.worktreesRoot,
+        }),
+      // A chat that is saved but not loaded (after a restart) still owns its worktree.
+      listAgents: async () => [
+        ...this.agentManager.listAgents().map((agent) => ({
+          id: agent.id,
+          cwd: agent.cwd,
+          workspaceId: agent.workspaceId ?? null,
+          lifecycle: agent.lifecycle,
+        })),
+        ...(await this.agentStorage.listActive()).map((record) => ({
+          id: record.id,
+          cwd: record.cwd,
+          workspaceId: record.workspaceId ?? null,
+          lifecycle: "saved",
+        })),
+      ],
+      listTerminalCwds: () => this.terminalManager?.listDirectories() ?? [],
+      ...(options.measureSizes ? {} : { measureSize: async () => null }),
+    });
+  }
+
+  /**
+   * Automatic worktree cleanup (ADR-0448). Installs the daemon-wide trigger that runs after a
+   * worktree is created or archived. Off unless the person turned it on in Settings.
+   */
+  private installWorktreeRetention(): void {
+    const trigger = createWorktreeRetentionTrigger({
+      logger: this.sessionLogger,
+      run: () =>
+        runWorktreeCleanup({
+          getSettings: () => {
+            const config = this.daemonConfigStore.get();
+            return resolveWorktreeRetentionSettings({
+              autoCleanup: config.worktreeAutoCleanup,
+              keepCount: config.worktreeKeepCount,
+            });
+          },
+          listManagedWorktrees: async () =>
+            (await this.listManagedWorktreesForRetention({ measureSizes: false })).map((entry) => ({
+              path: entry.path,
+              lastUsedAt: entry.lastUsedAt ? Date.parse(entry.lastUsedAt) : null,
+              ownedByLiveChat: entry.ownedByLiveChat,
+              // Any other reason it cannot be removed keeps it out of cleanup.
+              isCwdOfRunningAgentOrTerminal: !entry.removable && !entry.ownedByLiveChat,
+            })),
+          isAmbleOwned: createAmbleOwnershipCheck({
+            paseoHome: this.paseoHome,
+            worktreesRoot: this.worktreesRoot,
+          }),
+          removeWorktree: createArchiveWorktreeRemover(() => this.buildArchiveDependencies()),
+          findBlocker: (path) => this.findManagedWorktreeBlocker(path),
+          logger: this.sessionLogger,
+        }),
+    });
+    this.worktreeRetentionTrigger = trigger;
+    setWorktreeRetentionTrigger(trigger);
   }
 
   private async listAllTerminals(): Promise<TerminalSession[]> {
@@ -17012,7 +17199,14 @@ export class Session {
   private async cleanupSessionOwners(): Promise<void> {
     this.sessionLogger.trace({}, "agent.session.lifecycle.cleanup");
     this.isCleanedUp = true;
+    if (
+      this.worktreeRetentionTrigger &&
+      getWorktreeRetentionTrigger() === this.worktreeRetentionTrigger
+    ) {
+      setWorktreeRetentionTrigger(null);
+    }
     this.botSession.dispose();
+    this.credentialPoolPort.dispose();
     this.imageValidation.abort();
     this.disposeRewindScope();
     this.reconcileAppIdleActors();
@@ -17180,6 +17374,7 @@ function sessionEventCategory(message: SessionOutboundMessage): SessionEventSubs
     case "agent.background_work.update":
     case "terminal_attention_required":
     case "plugin.notification":
+    case "provider.auth.changed":
     case "activity_log":
     case "hub.execution.agent.update":
     case "hub.execution.agent.stream":
@@ -17209,6 +17404,7 @@ function legacyWantsEvent(
     // Old apps parse outbound messages strictly and do not know this type.
     case "agent.background_work.update":
     case "plugin.notification":
+    case "provider.auth.changed":
     // Older apps poll usage instead; this event only reaches sources that ask for it.
     case "status.usage_report_changed":
       return false;

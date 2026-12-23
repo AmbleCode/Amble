@@ -1,5 +1,11 @@
-import { clipboard, desktopCapturer, systemPreferences } from "electron";
-import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
+import os from "node:os";
+import { clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
+import {
+  createElectronSyncClipboard,
+  type ElectronClipboardLike,
+  createNativeClipboardAdapter,
+  type NativeClipboardAdapter,
+} from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import { createAgentInput } from "./agent-input.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
@@ -13,9 +19,9 @@ import {
   type CaptureInputSink,
 } from "./capture-window.js";
 import { createElectronCaptureWindowFactory } from "./electron-capture-window.js";
-import { createWindowsInputSink } from "./input-windows.js";
+import { createWindowsInputSink, windowsPointerModes } from "./input-windows.js";
 import { createWindowsWindowSizeController } from "./window-size-windows.js";
-import { createMacInputSink } from "./input-macos.js";
+import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
@@ -73,11 +79,45 @@ export interface DesktopStreamHost {
   close(): Promise<void>;
 }
 
-/** Linux has no session-bound EIS input path yet; never select SendInput there. */
+/**
+ * Linux has no host-wide input sink: its only input is the session-bound EIS sink that a consented
+ * portal screen brings with it (virtual-display/linux-portal-input.ts). Never select SendInput there.
+ */
 export function createHostInputSink(platform: NodeJS.Platform): CaptureInputSink {
   if (platform === "darwin") return createMacInputSink();
   if (platform === "win32") return createWindowsInputSink();
   return unavailableInputSink();
+}
+
+function createHostClipboard(options: DesktopStreamHostOptions): NativeClipboardAdapter {
+  return createNativeClipboardAdapter(
+    options.clipboard ?? {
+      readText: () => clipboard.readText(),
+      writeText: (text) => clipboard.writeText(text),
+      ...createElectronSyncClipboard(
+        clipboard as unknown as ElectronClipboardLike,
+        (types) => new ClipboardItem(types),
+      ),
+    },
+  );
+}
+
+function applyClipboardCapabilities(
+  capabilities: StreamHostCapabilities,
+  options: DesktopStreamHostOptions,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): void {
+  capabilities.nativeClipboard =
+    nativeInputAllowed &&
+    (platform === "win32" || platform === "darwin") &&
+    options.capabilities?.nativeClipboard !== false;
+  const hostClipboard = createHostClipboard(options);
+  // Automatic sync needs concealed-item detection and PNG on this host; without both it is not offered.
+  capabilities.nativeClipboardSync =
+    capabilities.nativeClipboard === true &&
+    options.capabilities?.nativeClipboardSync !== false &&
+    Boolean(hostClipboard.readSync && hostClipboard.writePng);
 }
 
 function hostCapabilities(
@@ -87,6 +127,8 @@ function hostCapabilities(
 ): StreamHostCapabilities {
   const capabilities: StreamHostCapabilities = {
     ...(options.capabilities ?? {
+      // The list of encoders a viewer may request, not a claim about the GPU: Chromium
+      // picks its own encoder, which `measuredEncoder` reports once a stream has run.
       encoders: ["software"],
       softwareFallback: true,
       maxFrameRate: 120,
@@ -98,19 +140,34 @@ function hostCapabilities(
         : {}),
     }),
   };
-  capabilities.nativeClipboard =
-    nativeInputAllowed &&
-    (platform === "win32" || platform === "darwin") &&
-    options.capabilities?.nativeClipboard !== false;
+  applyClipboardCapabilities(capabilities, options, platform, nativeInputAllowed);
   if (!nativeInputAllowed) {
     delete capabilities.pointerSpace;
     delete capabilities.textInput;
   }
   capabilities.appDocumentLaunch = true;
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
+  // Linux advertises it only when a portal screen pipeline exists; each source still has to prove
+  // support, so a host with no consented portal screen never offers a live change.
+  if (platform === "linux" && options.portalPipeline?.supportsLiveBitrate)
+    capabilities.liveBitrateUpdate = true;
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
     capabilities.directInput = true;
+  // COMPAT(pointerModes): advertised only with native input and the direct channel that carries it.
+  applyPointerModes(capabilities, platform, nativeInputAllowed);
   return capabilities;
+}
+
+function applyPointerModes(
+  capabilities: StreamHostCapabilities,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): void {
+  if (nativeInputAllowed && platform === "win32")
+    capabilities.pointerModes = windowsPointerModes(os.release());
+  else if (nativeInputAllowed && platform === "darwin")
+    capabilities.pointerModes = [...MAC_POINTER_MODES];
+  else delete capabilities.pointerModes;
 }
 
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
@@ -134,6 +191,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
   const windowSizes = createWindowsWindowSizeController({ isHostLocked });
   const electronPipeline = new WindowCapturePipeline({
     windows: createElectronCaptureWindowFactory({
+      onEncoderMeasured: (kind) => engine.noteMeasuredEncoder(kind),
       onSecureDesktopSession: (id, session) => {
         if (session) ownerDesktops.set(id, session);
         else ownerDesktops.delete(id);
@@ -145,7 +203,10 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     screenTopology: options.registry,
   });
   const pipeline: StreamCapturePipeline = {
-    supportsLiveBitrate: (sourceId) => electronPipeline.supportsLiveBitrate(sourceId),
+    supportsLiveBitrate: (sourceId) =>
+      options.registry.resolveTarget(sourceId)?.portalLeaseId
+        ? options.portalPipeline?.supportsLiveBitrate?.(sourceId) === true
+        : electronPipeline.supportsLiveBitrate(sourceId),
     start: (request) => {
       const target = options.registry.resolveTarget(request.sourceId);
       if (!target) throw new Error("STREAM_SIBLING_DENIED");
@@ -184,7 +245,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     bitrateAllowed: (sourceId, allowLockedDesktop) =>
       (!isHostLocked() || (platform === "darwin" && allowLockedDesktop)) &&
       options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
-    clipboard: createNativeClipboardAdapter(options.clipboard ?? clipboard),
+    clipboard: createHostClipboard(options),
     // ADR-0165: agent keys and pointer. Native screens on Windows and macOS only, and never on a locked
     // host: the unattended setting is for a person working remotely, not for an agent at a lock screen.
     ...(nativeInputAllowed && (platform === "win32" || platform === "darwin")

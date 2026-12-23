@@ -121,6 +121,10 @@ describe("current -> previous release", () => {
     // input to the Amble Cloud desktop broker with it.
     "bot.bot-desktop.request":
       "COMPAT(botDesktopAct): server bot-isolation/desktop-broker-client.ts is the only sender",
+    // COMPAT(providerAuthHealth): the app subscribes to `provider.auth.changed` only when the host
+    // advertises features.credentialPool (session-context.tsx useProviderAuthHealthToasts).
+    "session.events.set_subscription.request":
+      "COMPAT(providerAuthHealth): app session-context.tsx subscribes only when the host advertises credentialPool",
     // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
     // host that does not advertise the feature.
     "schedule/create":
@@ -169,6 +173,20 @@ describe("current -> previous release", () => {
     // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
     "native.preview.control.request":
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
+    // COMPAT(nativeClipboardSync): PNG writes and the `sync`/`images`/`auto` fields are sent only
+    // when the session negotiated nativeClipboardSync (app whole-desktop/viewer.web.tsx); the host
+    // refuses them otherwise (server whole-desktop/service.ts nativeClipboard). The engine reply
+    // carries image/concealed/empty only for those sync reads.
+    "stream.desktop.clipboard.write.request":
+      "COMPAT(nativeClipboardSync): viewer.web.tsx needs session.nativeClipboardSync; service.ts nativeClipboard refuses extras without it",
+    "stream.engine.clipboard.response":
+      "COMPAT(nativeClipboardSync): image, concealed and empty results answer only sync reads, which need the capability",
+    // COMPAT(pointerModes): relative-mouse, pen and touch input events are sent only to a host whose
+    // capabilities list that mode in pointerModes (viewer host-pointer-modes.ts, engine sendInput).
+    "stream.desktop.native-input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
+    "stream.session.input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -262,10 +280,24 @@ describe("current -> previous release", () => {
     // which a 0.2.3 client cannot send.
     "native.preview.control.response":
       "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
+    // COMPAT(nativeClipboardSync): the image, concealed and empty results answer only sync reads,
+    // which are sent only after the host advertised nativeClipboardSync.
+    "stream.desktop.clipboard.read.response":
+      "COMPAT(nativeClipboardSync): image/concealed/empty answer only sync reads, which need the capability",
+    "stream.desktop.clipboard.write.response":
+      "COMPAT(nativeClipboardSync): shares the result schema; the new results answer only sync reads",
+    // COMPAT(pointerModes): the engine forwards these events only after the host advertised the mode.
+    "stream.engine.input.request":
+      "COMPAT(pointerModes): desktop engine.ts sendInput denies modes the host did not advertise",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only by a current client that opens the managed worktree list; an older host answers
+    // `unknown_schema`.
+    "list_managed_worktrees_request",
+    // Sent only by a current Watch companion call-grant client; an older host answers `unknown_schema`.
+    "watch.call.request",
     // Sent only when the host advertises features.externalBots.
     "external-bots.request",
     // COMPAT(crossHostComputer): sent only to a host that advertises features.crossHostComputer.
@@ -302,6 +334,10 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): sent only to a host that advertises features.botHandoffRecovery
     // (client rpc-settings-bot-tools.ts botHandoffRecovery).
     "bot.handoff-recovery.request",
+    // Pre-approved chats: an older host answers unknown_schema, so only a current client sends it.
+    "approval.preapproved.request",
+    // Approval rules: an older host answers unknown_schema, so only a current client sends it.
+    "approval.rules.request",
     // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
     "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
@@ -362,6 +398,12 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
+    "list_managed_worktrees_response",
+    // Answers watch.call.request, which 0.2.3 cannot send.
+    "watch.call.response",
+    // Pushed only to a session subscribed to provider.auth.changed, which needs credentialPool.
+    "provider.auth.changed",
     // Answers external-bots.request, which 0.2.3 cannot send.
     "external-bots.response",
     // COMPAT(crossHostComputer): sent only to a connection that registered to do the work.
@@ -380,6 +422,10 @@ describe("current -> previous release", () => {
     // COMPAT(botHandoffRecovery): answers only a request gated on features.botHandoffRecovery,
     // which an older client never sends.
     "bot.handoff-recovery.response",
+    // Answers approval.preapproved.request, which an older client never sends.
+    "approval.preapproved.response",
+    // Answers approval.rules.request, which an older client never sends.
+    "approval.rules.response",
     // COMPAT(sidebarStatsAndGitHistory): answers to requests an older client never sends.
     "checkout.history.read.response",
     "checkout.history.write.response",

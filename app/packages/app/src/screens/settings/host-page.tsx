@@ -55,6 +55,7 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
+import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
@@ -81,6 +82,7 @@ import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
 import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
+import { WorktreeRetentionSection } from "@/features/workspaces/worktree-retention/settings-section";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -406,6 +408,7 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
       <AgentSoftwareSection serverId={serverId}>
         {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
       </AgentSoftwareSection>
+      <ProviderUpdatesSettingsSection serverId={serverId} />
     </View>
   );
 }
@@ -534,6 +537,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       ) : null}
 
       <HostAgentRuntimeSection serverId={serverId} />
+      <WorktreeRetentionSection serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <View style={settingsStyles.card}>

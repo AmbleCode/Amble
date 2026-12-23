@@ -141,6 +141,9 @@ export const CLIENT_CAPS = {
   // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
   timelineProviderSwitches: "timeline_provider_switches",
   workspaceSetupObservation: "workspace_setup_observation",
+  // COMPAT(artifactDashboards): added in 0.2.8. The client reads dashboard artifacts; the host
+  // leaves them out for any other client. Remove once the supported client floor is >= 0.2.8.
+  artifactDashboards: "artifact_dashboards_v1",
   // COMPAT(usageNotFetched): added in 0.2.4. A usage list response reports a manual source nobody has
   // refreshed as `not_fetched`; 0.2.3 clients validate the status strictly and reject the value, so
   // the host sends them `unavailable` instead. Remove once the supported client floor is >= 0.2.4.

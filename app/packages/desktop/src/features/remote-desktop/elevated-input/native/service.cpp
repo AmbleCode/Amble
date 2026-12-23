@@ -24,6 +24,7 @@
 #include "crypto.h"
 #include "grants.h"
 #include "input_event.h"
+#include "sas_policy.h"
 #include "session.h"
 #include "target_policy.h"
 #include "wire.h"
@@ -235,11 +236,16 @@ class GrantStore {
   explicit GrantStore(const Storage& s) : storage_(s) {}
   // Re-reads the file whenever it changed, so lowering or removal takes effect at once.
   bool lookup(const Bytes& deviceKey, Level& level) {
+    uint8_t ignored = 0;
+    return lookup(deviceKey, level, ignored);
+  }
+  bool lookup(const Bytes& deviceKey, Level& level, uint8_t& caps) {
     std::lock_guard<std::mutex> lock(mutex_);
     reloadIfChanged();
     const Grant* g = list_.find(deviceKey);
     if (!g) return false;
     level = g->level;
+    caps = effectiveCaps(g->level, g->caps);
     return true;
   }
   void notePending(const Bytes& deviceKey) {
@@ -276,6 +282,61 @@ class GrantStore {
   bool loaded_ = false;
   ULONGLONG lastPending_ = 0;
 };
+
+// ---- secure attention sequence (service only; the worker never sees it) --------------------
+
+// The facts and the one send behind a SAS request. The decision itself is decideSas in
+// sas_policy.h. SendSAS must be called from the service (AsUser = FALSE), never the worker.
+SessionLock sessionLockState(DWORD sessionId) {
+  LPWSTR buffer = nullptr;
+  DWORD bytes = 0;
+  bool ok = false, levelOne = false, active = false;
+  uint32_t flags = 0xFFFFFFFFu;
+  if (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, sessionId, WTSSessionInfoEx, &buffer, &bytes) &&
+      buffer && bytes >= sizeof(WTSINFOEXW)) {
+    const auto* info = reinterpret_cast<WTSINFOEXW*>(buffer);
+    ok = true;
+    levelOne = info->Level == 1;
+    active = levelOne && info->Data.WTSInfoExLevel1.SessionState == WTSActive;
+    if (levelOne) flags = static_cast<uint32_t>(info->Data.WTSInfoExLevel1.SessionFlags);
+  }
+  if (buffer) WTSFreeMemory(buffer);
+  return lockStateFrom(ok, levelOne, active, flags);
+}
+
+uint32_t sasPolicyValue() {
+  DWORD value = 0, size = sizeof(value);
+  if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                   L"SoftwareSASGeneration", RRF_RT_REG_DWORD, nullptr, &value, &size) != ERROR_SUCCESS)
+    return kSasPolicyUnreadable;
+  return value;
+}
+
+bool callSendSas() {
+  // Loaded by name from System32 only, at the moment of use; nothing else is searched.
+  HMODULE module = LoadLibraryExW(L"sas.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+  if (!module) return false;
+  using SendSasFn = VOID(WINAPI*)(BOOL);
+  const auto send = reinterpret_cast<SendSasFn>(reinterpret_cast<void*>(GetProcAddress(module, "SendSAS")));
+  if (send) send(FALSE);
+  FreeLibrary(module);
+  return send != nullptr;
+}
+
+std::mutex g_sasMutex;
+SasLimiter g_sasLimiter;  // one for the whole service, so devices cannot add up
+
+// Returns the decision; sends only when it is Send.
+SasDecision handleSecureAttention(Level level, uint8_t caps, DWORD clientSession) {
+  std::lock_guard<std::mutex> lock(g_sasMutex);
+  // The certain check first, so a device without the capability reads no system state.
+  if (!(effectiveCaps(level, caps) & kCapSecureAttention)) return SasDecision::NotGranted;
+  const SasDecision decision =
+      decideSas(level, caps, sessionLockState(clientSession), sasPolicyValue(), GetTickCount64(), g_sasLimiter);
+  if (decision != SasDecision::Send) return decision;
+  if (!callSendSas()) debug(L"SendSAS unavailable");
+  return decision;
+}
 
 // ---- worker (in the console session) --------------------------------------------------------
 
@@ -427,6 +488,9 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
   env.serviceKey = context->identity.pub;
   env.signAsService = [context](const Bytes& t, Bytes& s) { return sign(context->identity, t, s); };
   env.lookupGrant = [context](const Bytes& key, Level& level) { return context->grants->lookup(key, level); };
+  env.lookupGrantCaps = [context](const Bytes& key, Level& level, uint8_t& caps) {
+    return context->grants->lookup(key, level, caps);
+  };
   env.noteRequest = [context](const Bytes& key) { context->grants->notePending(key); };
   env.makeEphemeral = [](KeyPair& k) { return generateKeyPair(k); };
   env.makeChallenge = [](Bytes& c) { c.resize(kChallenge); return randomBytes(c.data(), c.size()); };
@@ -464,7 +528,18 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
         writeAll(io, encodeFrame(kRefused, Bytes{kMalformed}));
         break;
       }
-      if (!worker.send(encodeWorkerMessage(static_cast<uint8_t>(result.level), parsed))) break;
+      if (parsed.kind == EventKind::Sas) {
+        // Handled here, in the service, from this frame's own grant read (result.caps).
+        // A device without the capability is refused; a locked session, a policy that does
+        // not allow it, or a request inside the rate limit is dropped.
+        if (handleSecureAttention(result.level, result.caps, clientSession) == SasDecision::NotGranted) {
+          writeAll(io, encodeFrame(kRefused, Bytes{kNotGranted}));
+          break;
+        }
+        continue;
+      }
+      const std::vector<uint8_t> message = encodeWorkerMessage(static_cast<uint8_t>(result.level), parsed);
+      if (message.empty() || !worker.send(message)) break;
     }
     if (result.close) break;
   }
@@ -906,7 +981,19 @@ int commandLine(int argc, wchar_t** argv) {
   if (verb == L"--list") {
     for (size_t i = 0; i < grants.entries.size(); ++i)
       std::cout << (i + 1) << "  " << enrollmentCode(grants.entries[i].deviceKey, identity.pub) << "  "
-                << levelName(grants.entries[i].level) << "\n";
+                << levelName(grants.entries[i].level)
+                << (effectiveCaps(grants.entries[i].level, grants.entries[i].caps) & kCapSecureAttention
+                        ? "  secure-attention"
+                        : "")
+                << "\n";
+    return 0;
+  }
+  if (verb == L"--drop-secure-attention" && argc == 3) {
+    // Dropping a capability is lowering: no approval, no prompt.
+    const int index = _wtoi(argv[2]);
+    if (index < 1 || static_cast<size_t>(index) > grants.entries.size()) { std::wcerr << L"No such entry.\n"; return 1; }
+    grants.entries[static_cast<size_t>(index - 1)].caps &= static_cast<uint8_t>(~kCapSecureAttention);
+    if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
     return 0;
   }
   if ((verb == L"--lower" && argc == 4) || (verb == L"--remove" && argc == 3)) {
@@ -923,18 +1010,22 @@ int commandLine(int argc, wchar_t** argv) {
         return 1;
       }
       grant.level = target;
+      grant.caps = effectiveCaps(target, grant.caps);  // standard keeps no capability
     }
     if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
     return 0;
   }
   if (verb != L"--enroll") {
-    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] | --list | --lower N LEVEL | --remove N\n";
+    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N\n";
     return 2;
   }
 
   Level level = Level::SecurityPrompts;
+  uint8_t wantedCaps = 0;
   for (int i = 2; i < argc; ++i) {
-    if (std::wstring(argv[i]) == L"--level" && i + 1 < argc) {
+    if (std::wstring(argv[i]) == L"--secure-attention") {
+      wantedCaps = kCapSecureAttention;
+    } else if (std::wstring(argv[i]) == L"--level" && i + 1 < argc) {
       std::wstring wide = argv[++i];
       if (!parseLevel(asciiOnly(wide), level)) { std::wcerr << L"Unknown level.\n"; return 2; }
     } else {
@@ -978,19 +1069,24 @@ int commandLine(int argc, wchar_t** argv) {
   if (!match) { std::cout << "No request has that code. Nothing was changed.\n"; return 1; }
   const std::string code = enrollmentCode(match->deviceKey, identity.pub);
   std::cout << "\nThis lets the device with code " << code << " answer Windows security prompts on this computer\n"
-            << "(" << levelName(level) << "). It stays until you lower or remove it.\n"
-            << "Press Enter to grant it, or Ctrl+C to cancel: ";
+            << "(" << levelName(level) << "). It stays until you lower or remove it.\n";
+  if (wantedCaps & kCapSecureAttention)
+    std::cout << "It can ALSO send Ctrl+Alt+Del (the secure attention sequence) to this computer while it is signed in\n"
+                 "and unlocked. Only grant that to a device you control.\n";
+  std::cout << "Press Enter to grant it, or Ctrl+C to cancel: ";
   std::getline(std::cin, typed);
   Grant* existing = nullptr;
   for (Grant& g : grants.entries) if (g.deviceKey == match->deviceKey) existing = &g;
   if (existing) {
     existing->level = level;
+    existing->caps = effectiveCaps(level, wantedCaps);  // exactly what was approved just now
   } else {
     if (grants.entries.size() >= kMaxGrants) { std::cout << "The grant list is full.\n"; return 1; }
-    grants.entries.push_back({match->deviceKey, level});
+    grants.entries.push_back({match->deviceKey, level, effectiveCaps(level, wantedCaps)});
   }
   if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
-  std::cout << "Granted " << levelName(level) << " to " << code << ".\n";
+  std::cout << "Granted " << levelName(level) << ((wantedCaps & kCapSecureAttention) ? " with Ctrl+Alt+Del" : "")
+            << " to " << code << ".\n";
   return 0;
 }
 
@@ -1002,7 +1098,7 @@ int wmain(int argc, wchar_t** argv) {
   SERVICE_TABLE_ENTRYW table[] = {{const_cast<LPWSTR>(kServiceName), serviceMain}, {nullptr, nullptr}};
   if (!StartServiceCtrlDispatcherW(table)) {
     std::wcerr << L"This program is the Amble elevated input service. It is started by Windows, not run by hand.\n"
-                  L"Administrator commands: --enroll, --list, --lower N LEVEL, --remove N\n";
+                  L"Administrator commands: --enroll, --list, --lower N LEVEL, --remove N, --drop-secure-attention N\n";
     return 1;
   }
   return 0;

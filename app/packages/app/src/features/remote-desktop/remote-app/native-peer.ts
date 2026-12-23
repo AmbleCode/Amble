@@ -2,6 +2,7 @@ import { z } from "zod";
 import { NATIVE_CONTROL_INPUT_SCRIPT } from "./native-input-script";
 import {
   nativeAudioSyncSource,
+  nativeOpusAnswerSource,
   nativeStatsReaderSource,
   nativeTrackJoinSource,
   SEPARATE_AUDIO_DECLARATION,
@@ -251,6 +252,12 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
   var iceServers = [];
   var pc = null;
   var separateAudioSyncGroup = ${nativeAudioSyncSource()};
+  var tuneOpusAnswer = ${nativeOpusAnswerSource()};
+  // Opus ceiling in kbps for the next answer; 0 answers the offer as given.
+  var audioKbps = 0;
+  window.ambleSetDesktopAudioKbps = function (value) {
+    audioKbps = desktopAudio && typeof value === "number" && value > 0 && value <= 510 ? Math.round(value) : 0;
+  };
   var joinSeparatedTracks = ${nativeTrackJoinSource()};
   var audioSeparated = false;
   var separateAudioDeclaration = ${JSON.stringify(`${SEPARATE_AUDIO_DECLARATION}\r\n`)};
@@ -361,7 +368,10 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
         audioSeparated = sdp !== signal.sdp;
         peer.setRemoteDescription({ type: "offer", sdp: sdp })
           .then(function () { return peer.createAnswer(); })
-          .then(function (answer) { return peer.setLocalDescription(answer); })
+          .then(function (answer) {
+            if (!audioKbps || !answer.sdp) return peer.setLocalDescription(answer);
+            return peer.setLocalDescription({ type: "answer", sdp: tuneOpusAnswer(answer.sdp, audioKbps) });
+          })
           .then(function () {
             var local = peer.localDescription;
             if (!local || !local.sdp) throw new Error("no local description");

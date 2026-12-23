@@ -4,7 +4,7 @@ import type { AgentTimelineItem } from "../agent-sdk-types.js";
 
 const MAX_COMMAND_CHARS = 200;
 
-function oneLine(text: string): string {
+export function oneLine(text: string): string {
   // The result goes inside a <paseo-system> block and inside backticks.
   const flat = text.replace(/[<>`]/g, "").replace(/\s+/g, " ").trim();
   return flat.length > MAX_COMMAND_CHARS ? `${flat.slice(0, MAX_COMMAND_CHARS)}…` : flat;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import type { ComponentType, Ref } from "react";
@@ -64,8 +65,11 @@ import {
   parseNativePeerMessage,
 } from "@/features/remote-desktop/remote-app/native";
 import {
+  describeAudioMetrics,
   readStreamQuality,
+  remoteAudioKbps,
   useRemoteViewingStatus,
+  type RemoteAudioQuality,
   type StreamQualityMetrics,
 } from "@/features/remote-desktop/remote-app";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
@@ -119,6 +123,7 @@ import {
   trackpadSensitivityScale,
   type TrackpadSensitivity,
 } from "./trackpad-sensitivity";
+import { i18n } from "@/i18n/i18next";
 
 const ThemedMore = withUnistyles(MoreHorizontal);
 const ThemedScan = withUnistyles(Scan);
@@ -149,19 +154,17 @@ const nativeClipboardAdapter = {
     await Clipboard.setStringAsync(text);
   },
 };
-const TEXT_FEEDBACK = {
-  queued: "Text sent; the draft is kept until you confirm it appeared remotely.",
-  invalid:
-    "Shorten the draft. Line breaks are allowed; tabs and control characters are not supported.",
-  unavailable:
-    "Text could not be confirmed. Your draft is kept; check the connection before sending again.",
-};
-const PLAYBACK_FEEDBACK = {
+const textFeedbackMessages = () => ({
+  queued: i18n.t("remoteDesktopSession.phone.textQueued"),
+  invalid: i18n.t("remoteDesktopSession.phone.textInvalid"),
+  unavailable: i18n.t("remoteDesktopSession.phone.textUnconfirmed"),
+});
+const playbackFeedbackMessages = () => ({
   fresh: "",
-  recovering: "Refreshing stalled video…",
-  exhausted: "Video remains stalled. Reconnect to try again.",
-  stalled: "Video is stalled; waiting to refresh playback.",
-};
+  recovering: i18n.t("remoteDesktopSession.phone.videoRecovering"),
+  exhausted: i18n.t("remoteDesktopSession.phone.videoExhausted"),
+  stalled: i18n.t("remoteDesktopSession.phone.videoStalled"),
+});
 
 function DesktopScreenOption({
   screen,
@@ -291,6 +294,13 @@ function nativeReportStatus(
 
 /** iPhone and Android use the paired host's desktop RPCs and native WebRTC page. */
 /* oxlint-disable complexity -- Each conditional corresponds to a visible session or permission state. */
+const AUDIO_QUALITY_CHOICES: readonly RemoteAudioQuality[] = [
+  "default",
+  "stereo",
+  "high",
+  "highest",
+];
+
 export function DesktopViewer({
   serverId,
   title,
@@ -339,11 +349,21 @@ export function DesktopViewer({
     setShowCompactStats,
     setShowKeyboardTools,
     setAudioMuted,
+    setAudioQuality,
     setSwapMouseButtons,
     setReverseScrolling,
   } = useDesktopViewerViewingPreferences(serverId);
-  const { fit, zoom, pointerMode, showStats, showCompactStats, showKeyboardTools, audioMuted } =
-    viewingPreference;
+  const {
+    fit,
+    zoom,
+    pointerMode,
+    showStats,
+    showCompactStats,
+    showKeyboardTools,
+    audioMuted,
+    audioQuality,
+  } = viewingPreference;
+  const { t } = useTranslation();
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
   // On by default on this touch device; "Show keyboard tools" turns the bar off and on.
@@ -858,7 +878,7 @@ export function DesktopViewer({
       )
         setReportFeedback({
           owner: pageOwner,
-          message: "Connection report copied to this device.",
+          message: i18n.t("remoteDesktopSession.phone.reportCopied"),
         });
     } catch {
       if (
@@ -869,7 +889,7 @@ export function DesktopViewer({
       )
         setReportFeedback({
           owner: pageOwner,
-          message: "Clipboard permission denied or unavailable on this device.",
+          message: i18n.t("remoteDesktopSession.phone.reportDenied"),
         });
     } finally {
       if (reportOperation.current === operation) {
@@ -983,12 +1003,12 @@ export function DesktopViewer({
       setTextPending(false);
       setError(message);
     };
-    failPage.current = () => fail("Desktop video could not load. Reconnect to try again.");
+    failPage.current = () => fail(i18n.t("remoteDesktopSession.phone.videoLoadFailed"));
     const inject = (signal: StreamSignal) => {
       if (pageLoaded.current && webViewRef.current)
         webViewRef.current.injectJavaScript(encodeNativePeerSignal(signal));
       else if (queuedSignals.length < MAX_PENDING_SIGNALS) queuedSignals.push(signal);
-      else fail("Too many desktop signals. Reconnect to try again.");
+      else fail(i18n.t("remoteDesktopSession.phone.tooManySignals"));
     };
     flushPage.current = () => {
       webViewRef.current?.injectJavaScript(encodeNativePeerIce(iceServers));
@@ -1006,7 +1026,7 @@ export function DesktopViewer({
       if (!currentId) return;
       if (answered) client.sendDesktopSignal(currentId, signal);
       else if (viewerCandidates.length < MAX_PENDING_CANDIDATES) viewerCandidates.push(signal);
-      else fail("Too many desktop candidates. Reconnect to try again.");
+      else fail(i18n.t("remoteDesktopSession.phone.tooManyCandidates"));
     };
     const handleInput = (inputEvent: StreamInputEvent) => {
       if (!currentId || !control || !ready || inputEvent.kind === "text") return;
@@ -1096,7 +1116,7 @@ export function DesktopViewer({
             else if (message.state === "disconnected") diagnostics.record("peer-disconnected");
             else diagnostics.record("peer-connected");
             if (message.state === "failed")
-              fail("The desktop connection ended. Reconnect to try again.");
+              fail(i18n.t("remoteDesktopSession.phone.connectionEnded"));
             else if (message.state === "disconnected") {
               peerConnected = false;
               previousStats = null;
@@ -1106,7 +1126,7 @@ export function DesktopViewer({
               setReconnecting(true);
               if (reconnectTimer === undefined)
                 reconnectTimer = setTimeout(
-                  () => fail("The desktop connection ended. Reconnect to try again."),
+                  () => fail(i18n.t("remoteDesktopSession.phone.connectionEnded")),
                   8000,
                 );
             } else {
@@ -1116,11 +1136,11 @@ export function DesktopViewer({
             }
             break;
           case "error":
-            fail("The desktop video is unavailable. Reconnect to try again.");
+            fail(i18n.t("remoteDesktopSession.phone.videoUnavailable"));
             break;
         }
       } catch {
-        fail("The desktop connection ended. Reconnect to try again.");
+        fail(i18n.t("remoteDesktopSession.phone.connectionEnded"));
       }
     };
     const start = async () => {
@@ -1134,24 +1154,21 @@ export function DesktopViewer({
         return;
       }
       if (!availability.available && availability.reason === "access-denied") {
-        fail("This device does not have access to the computer's whole desktop.");
+        fail(i18n.t("remoteDesktopSession.phone.noAccess"));
         return;
       }
       if (!availability.available) {
         if (availability.nativeHostState === "disconnected")
-          fail("Amble desktop capture is reconnecting on this computer. Reconnect in a moment.");
+          fail(i18n.t("remoteDesktopSession.phone.captureReconnecting"));
         else if (availability.nativeHostState === "no-screens")
-          fail("No desktop screen is available on this computer. Check its display and reconnect.");
+          fail(i18n.t("remoteDesktopSession.phone.noScreens"));
         else if (availability.reason === "platform-unsupported")
-          fail("This computer's operating system cannot serve remote desktop.");
-        else
-          fail("Open Amble on this computer to restore built-in desktop capture, then reconnect.");
+          fail(i18n.t("remoteDesktopSession.phone.osUnsupported"));
+        else fail(i18n.t("remoteDesktopSession.phone.openAmbleOnComputer"));
         return;
       }
       if (availability.protocol !== "native") {
-        fail(
-          "This phone needs Amble's built-in desktop capture. Open Amble on this computer and reconnect.",
-        );
+        fail(i18n.t("remoteDesktopSession.phone.needsBuiltInCapture"));
         return;
       }
       setScreens(availability.screens ?? []);
@@ -1162,7 +1179,7 @@ export function DesktopViewer({
         ? availability.screens?.find((screen) => screen.id === selectedScreenId)
         : availability.screens?.[0];
       if (!chosen) {
-        fail("The selected screen is no longer available. Choose another screen.");
+        fail(i18n.t("remoteDesktopSession.phone.screenGone"));
         return;
       }
       calibration = beginCalibration(
@@ -1182,13 +1199,13 @@ export function DesktopViewer({
         ),
       });
       if (opened.result.status !== "opened") {
-        let reason = "Desktop access is unavailable. Check this device's access and reconnect.";
+        let reason = i18n.t("remoteDesktopSession.phone.accessUnavailable");
         if (opened.result.code === "STREAM_DESKTOP_BUSY")
-          reason = "Another connection is using this desktop. Try again after they disconnect.";
+          reason = i18n.t("remoteDesktopSession.phone.busyLater");
         else if (opened.result.code === "STREAM_ACCESS_DENIED" && relayConnection) {
           reason = areInAppSubscriptionsEnabled()
-            ? "Desktop access through the relay requires Amble Premium or above and permission on this computer."
-            : "Desktop access through the relay is unavailable. Check this computer’s permissions, sign-in and remaining allowance.";
+            ? i18n.t("remoteDesktopSession.phone.relayNeedsPremium")
+            : i18n.t("remoteDesktopSession.phone.relayUnavailable");
           if (detectFreeDesktopOffNetworkDenial({ code: opened.result.code, serverId })) {
             fail(freeDesktopOffNetworkMessage());
             return;
@@ -1217,7 +1234,7 @@ export function DesktopViewer({
       }
       if (descriptor.protocol !== "native" || !descriptor.transport) {
         void client.stopDesktopSession(descriptor.sessionId).catch(() => undefined);
-        fail("This desktop session is not supported on this phone.");
+        fail(i18n.t("remoteDesktopSession.phone.sessionUnsupported"));
         return;
       }
       currentId = descriptor.sessionId;
@@ -1238,7 +1255,7 @@ export function DesktopViewer({
         const signal = message.payload.signal;
         if (signal.kind === "candidate" && !answered) {
           if (hostCandidates.length < MAX_PENDING_CANDIDATES) hostCandidates.push(signal);
-          else fail("Too many desktop candidates. Reconnect to try again.");
+          else fail(i18n.t("remoteDesktopSession.phone.tooManyCandidates"));
           return;
         }
         if (signal.kind === "offer") offerSeen = true;
@@ -1251,17 +1268,15 @@ export function DesktopViewer({
         diagnostics.record("host-ended");
         fail(
           message.payload.code === "STREAM_REVOKED"
-            ? "Desktop access ended. Check your connection and access, then reconnect."
-            : "The desktop session ended. Reconnect to try again.",
+            ? i18n.t("remoteDesktopSession.errors.accessEnded")
+            : i18n.t("remoteDesktopSession.phone.sessionEnded"),
         );
         onSessionEnded?.(message.payload.code);
       });
       client.connectDesktopSession(currentId, descriptor.transport);
     };
     setError("");
-    void start().catch(() =>
-      fail("The desktop connection could not start. Reconnect to try again."),
-    );
+    void start().catch(() => fail(i18n.t("remoteDesktopSession.phone.couldNotStart")));
     return () => {
       disposed = true;
       clearReconnect();
@@ -1312,6 +1327,9 @@ export function DesktopViewer({
     if (pageGeneration.current.owner !== pageOwner) return;
     pageLoaded.current = true;
     webViewRef.current?.injectJavaScript(
+      `window.ambleSetDesktopAudioKbps(${remoteAudioKbps(audioQualityRef.current)}); true;`,
+    );
+    webViewRef.current?.injectJavaScript(
       `window.ambleSetDesktopAudioActive(${JSON.stringify(audioActiveRef.current)}); true;`,
     );
     webViewRef.current?.injectJavaScript(
@@ -1354,15 +1372,24 @@ export function DesktopViewer({
     void takeControl().then((stopped) => stopped && setControl(true));
   }, [control, takeControl, watching]);
   const toggleAudioMuted = useCallback(() => setAudioMuted((value) => !value), [setAudioMuted]);
+  // The page reads this when it answers the host's offer, so a change applies to the next connection.
+  const audioQualityRef = useRef<RemoteAudioQuality>(audioQuality);
+  audioQualityRef.current = audioQuality;
+  useEffect(() => {
+    if (!pageLoaded.current) return;
+    webViewRef.current?.injectJavaScript(
+      `window.ambleSetDesktopAudioKbps(${remoteAudioKbps(audioQuality)}); true;`,
+    );
+  }, [audioQuality]);
   const toggleFit = useCallback(() => {
     setFit((value) => (value === "cover" ? "contain" : "cover"));
   }, [setFit]);
   const confirmStop = useCallback(async () => {
     const confirmed = await confirmDialog({
-      title: "Stop desktop viewing?",
-      message: "This ends the current screen sharing session.",
-      confirmLabel: "Stop desktop",
-      cancelLabel: "Keep viewing",
+      title: i18n.t("remoteDesktopSession.phone.stopTitle"),
+      message: i18n.t("remoteDesktopSession.phone.stopMessage"),
+      confirmLabel: i18n.t("remoteDesktopSession.phone.stopConfirm"),
+      cancelLabel: i18n.t("remoteDesktopSession.phone.stopCancel"),
       destructive: true,
     });
     if (confirmed) onStop();
@@ -1396,7 +1423,7 @@ export function DesktopViewer({
         revision,
       );
       setTextPending(false);
-      setTextFeedback(TEXT_FEEDBACK[outcome]);
+      setTextFeedback(textFeedbackMessages()[outcome]);
     },
     [client, sendInput],
   );
@@ -1429,7 +1456,7 @@ export function DesktopViewer({
   }, [editorRevision, pageOwner]);
   const typeDraft = useCallback(() => {
     if (!editor.current.awaitingFinal && editor.current.finalText === null) {
-      setTextFeedback("Finish editing the draft before typing it remotely.");
+      setTextFeedback(i18n.t("remoteDesktopSession.phone.textFinishEditing"));
       return;
     }
     if (!textAction.current.begin(textAdmission.current, editor.current.revision)) return;
@@ -1442,9 +1469,7 @@ export function DesktopViewer({
     if (!textPending) return;
     const timer = setTimeout(() => {
       cancelText();
-      setTextFeedback(
-        "Editing did not finish. Your draft is kept; close the keyboard and try again.",
-      );
+      setTextFeedback(i18n.t("remoteDesktopSession.phone.textEditTimeout"));
     }, 3000);
     return () => clearTimeout(timer);
   }, [textPending, cancelText]);
@@ -1599,6 +1624,21 @@ export function DesktopViewer({
             ) : (
               <DropdownMenuLabel>Host audio is unavailable in this stream.</DropdownMenuLabel>
             )}
+            {hasRemoteAudio ? (
+              <>
+                <DropdownMenuLabel>{t("remoteAudioQuality.title")}</DropdownMenuLabel>
+                {AUDIO_QUALITY_CHOICES.map((choice) => (
+                  <DropdownMenuItem
+                    key={choice}
+                    selected={audioQuality === choice}
+                    onSelect={audioQuality === choice ? undefined : () => setAudioQuality(choice)}
+                  >
+                    {t(`remoteAudioQuality.${choice}`)}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuLabel>{t("remoteAudioQuality.hint")}</DropdownMenuLabel>
+              </>
+            ) : null}
             <DropdownMenuSeparator />
           </>
         ) : null}
@@ -1644,9 +1684,16 @@ export function DesktopViewer({
         onSwipeLeft={onBack}
       >
         <View style={nativeStyles.headerRow} testID="whole-desktop-native-header-row">
-          <View style={nativeStyles.headerIdentity} accessibilityLabel={`Remote Desktop, ${title}`}>
+          <View
+            style={nativeStyles.headerIdentity}
+            accessibilityLabel={i18n.t("remoteDesktopSession.phone.headerLabel", {
+              computer: title,
+            })}
+          >
             <Text style={nativeStyles.headerTitle} numberOfLines={1} ellipsizeMode="tail">
-              {selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Remote Desktop"}
+              {selectedDisplay?.kind === "virtual"
+                ? i18n.t("remoteDesktopSession.viewer.titleVirtual")
+                : i18n.t("remoteDesktopSession.phone.headerRemoteDesktop")}
             </Text>
             <Text style={nativeStyles.headerSubtitle} numberOfLines={1} ellipsizeMode="tail">
               {title}
@@ -1664,10 +1711,10 @@ export function DesktopViewer({
               style={stopButtonStyles.button}
               leftIcon={stopIcon}
               onPress={confirmStop}
-              accessibilityLabel="Stop desktop"
+              accessibilityLabel={i18n.t("remoteDesktopSession.phone.stopDesktop")}
               testID="whole-desktop-native-stop"
             >
-              Stop
+              {i18n.t("remoteDesktopSession.phone.stop")}
             </Button>
             {desktopOptions}
           </View>
@@ -1675,11 +1722,15 @@ export function DesktopViewer({
         {consented && (
           <View style={nativeStyles.viewingControls} testID="whole-desktop-native-viewing-controls">
             <Button size="sm" variant="outline" onPress={toggleControl} disabled={!controlAllowed}>
-              {control ? "View only" : "Take control"}
+              {i18n.t(
+                control
+                  ? "remoteDesktopSession.viewer.modeViewOnly"
+                  : "remoteDesktopSession.viewer.takeControl",
+              )}
             </Button>
             {!controlAllowed ? (
               <Text style={nativeStyles.muted}>
-                The owner has allowed viewing only for this connection.
+                {i18n.t("remoteDesktopSession.viewer.viewOnlyByOwner")}
               </Text>
             ) : null}
             <View style={nativeStyles.zoomControls}>
@@ -1688,7 +1739,7 @@ export function DesktopViewer({
                 variant="ghost"
                 onPress={zoomOut}
                 disabled={zoom <= 1}
-                accessibilityLabel="Zoom out"
+                accessibilityLabel={i18n.t("remoteDesktopSession.viewer.zoomOut")}
                 leftIcon={Minus}
               />
               <View style={nativeStyles.zoomReadout}>
@@ -1701,7 +1752,7 @@ export function DesktopViewer({
                 variant="ghost"
                 onPress={zoomIn}
                 disabled={zoom >= 4}
-                accessibilityLabel="Zoom in"
+                accessibilityLabel={i18n.t("remoteDesktopSession.viewer.zoomIn")}
                 leftIcon={Plus}
               />
             </View>
@@ -1711,7 +1762,7 @@ export function DesktopViewer({
               onPress={enterFullscreen}
               leftIcon={Maximize}
               disabled={!connected || !client || Boolean(error)}
-              accessibilityLabel="Full screen"
+              accessibilityLabel={i18n.t("remoteDesktopSession.phone.fullScreen")}
             />
           </View>
         )}
@@ -1747,23 +1798,23 @@ export function DesktopViewer({
       )}
       {!consented && (
         <View style={nativeStyles.notice}>
-          <Text style={nativeStyles.text}>View the desktop on {title}?</Text>
-          <Text style={nativeStyles.muted}>
-            The remote computer will share the selected screen and, when supported and permitted,
-            system audio. The microphone is not shared. Your touch and keyboard input control the
-            computer when it allows control. Choose View only to stop sending input.
+          <Text style={nativeStyles.text}>
+            {i18n.t("remoteDesktopSession.phone.viewQuestion", { computer: title })}
           </Text>
+          <Text style={nativeStyles.muted}>{i18n.t("remoteDesktopSession.phone.viewExplain")}</Text>
           <Button size="md" variant="default" onPress={startViewing} disabled={!qualityReady}>
-            Start viewing
+            {i18n.t("remoteDesktopSession.consent.action")}
           </Button>
           {!qualityReady && (
-            <Text style={nativeStyles.muted}>Loading saved video preferences…</Text>
+            <Text style={nativeStyles.muted}>
+              {i18n.t("remoteDesktopSession.phone.loadingSaved")}
+            </Text>
           )}
         </View>
       )}
       {consented && (!connected || !client) && (
         <Text style={nativeStyles.text} accessibilityRole="alert">
-          Connect to this computer, then reconnect.
+          {i18n.t("remoteDesktopSession.phone.connectFirst")}
         </Text>
       )}
       {consented && connected && client && (
@@ -1804,7 +1855,9 @@ export function DesktopViewer({
               </Text>
             )}
             {!error && !live && (
-              <Text style={nativeStyles.stageText}>Connecting to the desktop…</Text>
+              <Text style={nativeStyles.stageText}>
+                {i18n.t("remoteDesktopSession.phone.connectingDesktop")}
+              </Text>
             )}
             {live && inputProtected && (
               <Text style={nativeStyles.stageText} accessibilityLiveRegion="polite">
@@ -1825,10 +1878,19 @@ export function DesktopViewer({
             />
           </View>
           {live && !fullscreenActive && (
-            <Text style={nativeStyles.liveStatus} accessibilityLabel="Screen sharing is active">
-              {reconnecting && "Reconnecting…"}
-              {!reconnecting && control && "Live · Control"}
-              {!reconnecting && !control && "Live · View only"}
+            <Text
+              style={nativeStyles.liveStatus}
+              accessibilityLabel={i18n.t("remoteDesktopSession.consent.sharingActive")}
+            >
+              {reconnecting && i18n.t("remoteDesktopSession.phone.reconnectingLive")}
+              {!reconnecting &&
+                i18n.t("remoteDesktopSession.viewer.statusLive", {
+                  mode: i18n.t(
+                    control
+                      ? "remoteDesktopSession.viewer.modeControl"
+                      : "remoteDesktopSession.viewer.modeViewOnly",
+                  ),
+                })}
             </Text>
           )}
           {live && showStats && !fullscreenActive && (
@@ -1848,15 +1910,16 @@ export function DesktopViewer({
                     metrics.route,
                     metrics.codec?.toUpperCase(),
                     metrics.decoder ? `${metrics.decoder} decoding` : null,
+                    describeAudioMetrics(metrics.audio),
                   ]
                     .filter(Boolean)
                     .join(" · ")
-                : "Performance data unavailable"}
+                : i18n.t("remoteDesktopSession.stats.unavailable")}
             </Text>
           )}
           {live && !reconnecting && playbackStatus !== "fresh" && (
             <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
-              {PLAYBACK_FEEDBACK[playbackStatus]}
+              {playbackFeedbackMessages()[playbackStatus]}
             </Text>
           )}
           {control && pointerMode === "trackpad" && (
@@ -1884,8 +1947,8 @@ export function DesktopViewer({
                 maxLength={256}
                 autoCorrect={false}
                 autoCapitalize="none"
-                placeholder="Text for remote computer"
-                accessibilityLabel="Text for remote computer"
+                placeholder={i18n.t("remoteDesktopSession.phone.textPlaceholder")}
+                accessibilityLabel={i18n.t("remoteDesktopSession.phone.textPlaceholder")}
                 style={nativeStyles.input}
               />
               <Button
@@ -1893,7 +1956,7 @@ export function DesktopViewer({
                 onPress={typeDraft}
                 disabled={!textInput || textPending || reconnecting || !draft}
               >
-                Type
+                {i18n.t("remoteDesktopSession.phone.type")}
               </Button>
               <Button
                 size="sm"
@@ -1901,17 +1964,24 @@ export function DesktopViewer({
                 onPress={clearDraft}
                 disabled={textPending || !draft}
                 leftIcon={X}
-                accessibilityLabel="Clear draft"
+                accessibilityLabel={i18n.t("remoteDesktopSession.phone.clearDraft")}
               />
-              <DesktopScrollButton label="Scroll up" icon={ArrowUp} steps={3} onScroll={scroll} />
               <DesktopScrollButton
-                label="Scroll down"
+                label={i18n.t("remoteDesktopSession.phone.scrollUp")}
+                icon={ArrowUp}
+                steps={3}
+                onScroll={scroll}
+              />
+              <DesktopScrollButton
+                label={i18n.t("remoteDesktopSession.phone.scrollDown")}
                 icon={ArrowDown}
                 steps={-3}
                 onScroll={scroll}
               />
               {!textInput && (
-                <Text style={nativeStyles.text}>This host does not support committed text.</Text>
+                <Text style={nativeStyles.text}>
+                  {i18n.t("remoteDesktopSession.phone.textUnsupported")}
+                </Text>
               )}
               {!!textFeedback && (
                 <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
