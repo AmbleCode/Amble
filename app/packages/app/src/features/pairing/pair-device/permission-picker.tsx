@@ -1,7 +1,7 @@
 // Choosing what one paired device may do: presets, a plain summary, then grouped rows with
 // levels. Design notes (patterns only, no code copied): Gitea's per-category No access / Read /
 // Write choice; Mantine's segmented control. The computer enforces every choice.
-import { ShieldAlert } from "lucide-react-native";
+import ShieldAlert from "lucide-react-native/icons/shield-alert";
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
