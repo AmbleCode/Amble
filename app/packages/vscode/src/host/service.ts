@@ -657,7 +657,8 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
           });
           if (c !== client) fail("AMBLE_HOST_STALE", "The connection changed.");
           for (const w of page.entries)
-            if (!projectId || w.projectId === projectId)
+            // A managed workspace belongs to no project, so there is nothing to list it under.
+            if (w.projectId !== null && (!projectId || w.projectId === projectId))
               result.push({
                 id: id(w.id),
                 projectId: id(w.projectId),
