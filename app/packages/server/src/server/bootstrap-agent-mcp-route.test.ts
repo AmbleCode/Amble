@@ -187,6 +187,8 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
         ? `\\\\.\\pipe\\paseo-mcp-route-${randomUUID()}`
         : path.join(os.tmpdir(), `paseo-mcp-route-${randomUUID()}.sock`);
     socketHome = await createTempDir("mcp-route-socket-home-", { cleanup: "manual" });
+    // The host takes the per-run secret the agent capabilities derive from, as the test daemon does.
+    socketRoot = randomUUID();
     const started = await createPaseoDaemon(
       {
         listen: process.platform === "win32" ? `pipe://${socketPath}` : `unix://${socketPath}`,
@@ -202,14 +204,13 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
         appBaseUrl: "https://app.lyrestudio.net",
       },
       pino({ level: "silent" }),
-      { builtinPlugins: new BuiltinPluginLoader(undefined, []) },
+      { builtinPlugins: new BuiltinPluginLoader(undefined, []), agentMcpAuthToken: socketRoot },
     );
     await started.start();
     socketDaemon = {
       daemon: started,
       close: async () => void (await started.stop().catch(() => undefined)),
     };
-    socketRoot = socketDaemon.ownerMcpAuthorization.replace(/^Bearer /u, "");
     const snapshot = await socketDaemon.daemon.agentManager.createAgent(
       { provider: "claude", cwd: tempCwd, title: "socket agent", modeId: "bypassPermissions" },
       undefined,
