@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
