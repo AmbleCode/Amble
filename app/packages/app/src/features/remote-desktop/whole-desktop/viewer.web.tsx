@@ -31,14 +31,16 @@ import {
   applyRemoteSignal,
   toStreamCandidate,
   startStreamQualityMonitor,
+  describeAudioMetrics,
   startPlaybackFreshnessMonitor,
   applyLocalStreamPlayback,
   type StreamQualityUpdate,
   type RemotePeer,
+  type RemoteAudioQuality,
   type DesktopPointerMode,
 } from "@/features/remote-desktop/remote-app";
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
-import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
+import { StreamDenialCodeSchema, type StreamPointerMode } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
 import {
   AgentDesktopWatchBar,
@@ -65,7 +67,8 @@ import { attachDesktopZoom } from "./zoom";
 import { registerDesktopFocusView } from "@/features/agent-session/view-focus";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import { createDesktopDiagnosticRecorder, type DesktopDiagnosticRecorder } from "./diagnostics";
-import { useDesktopClipboard } from "./clipboard";
+import { NATIVE_CLIPBOARD_IMAGE_MAX_BYTES } from "@getpaseo/protocol/native-clipboard-image";
+import { clipboardSyncMessage, useClipboardAutoSync, useDesktopClipboard } from "./clipboard";
 import {
   desktopQualityRequest,
   desktopFrameRateOptions,
@@ -90,17 +93,72 @@ import { createDesktopViewerGamepad } from "./gamepad-viewer";
 import type { GamepadController } from "../remote-app/gamepad-controller";
 import type { ElevatedInputStatus } from "../remote-app/elevated-input-controller";
 import { getDesktopHost } from "@/desktop/host";
+import { DesktopCodecOption } from "./codec-option";
 import { DesktopMouseOptions } from "./input-options";
+import {
+  attachCapturedMouse,
+  remoteScale,
+  type CapturedMouseState,
+  type LockableElement,
+} from "./captured-mouse";
+import { attachPenTouchInput } from "./pen-touch-input";
+import { pointerForwarding, sessionPointerModes } from "./host-pointer-modes";
+import { CapturedMouseHint, DesktopPointerModeOptions } from "./pointer-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
 import { useKeybindings, usesDesktopBindings } from "@/keyboard";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { getShortcutOs } from "@/utils/shortcut-platform";
+import { i18n } from "@/i18n/i18next";
 
 const webClipboard = {
   readText: () => navigator.clipboard.readText(),
   writeText: (text: string) => navigator.clipboard.writeText(text),
+  /**
+   * Images use the async Clipboard API's image/png. Browsers do not expose the platform's "hidden item"
+   * marks, so this adapter has no isConcealed and automatic sync only receives on this device.
+   */
+  async readPng(): Promise<Uint8Array | null> {
+    for (const item of await navigator.clipboard.read()) {
+      if (!item.types.includes("image/png")) continue;
+      const blob = await item.getType("image/png");
+      return blob.size > NATIVE_CLIPBOARD_IMAGE_MAX_BYTES
+        ? null
+        : new Uint8Array(await blob.arrayBuffer());
+    }
+    return null;
+  },
+  async writePng(png: Uint8Array): Promise<void> {
+    const blob = new Blob([png as BlobPart], { type: "image/png" });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  },
 };
+
+/** The automatic clipboard sync switch and its option, kept apart so the menu stays shallow. */
+function ClipboardSyncMenuItems({
+  sync,
+  t,
+}: {
+  sync: ReturnType<typeof useClipboardAutoSync>;
+  t: (key: string) => string;
+}) {
+  return (
+    <>
+      <DropdownMenuItem selected={sync.enabled} onSelect={sync.toggle}>
+        {t("desktopClipboardSync.toggle")}
+      </DropdownMenuItem>
+      {sync.enabled && (
+        <DropdownMenuItem
+          selected={sync.includeImages}
+          onSelect={() => sync.setIncludeImages(!sync.includeImages)}
+        >
+          {t("desktopClipboardSync.images")}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuLabel>{t("desktopClipboardSync.hint")}</DropdownMenuLabel>
+    </>
+  );
+}
 
 /** The switch wraps existing chrome; the viewed surface keeps every one of its inputs. */
 const switchChromeStyle = { width: "100%" } as const;
@@ -166,13 +224,12 @@ async function showAllowanceDenial(
 }
 
 function desktopErrorMessage(code: string, protocol: "native" | "rdp" | "vnc" | null): string {
-  if (code === "STREAM_DESKTOP_BUSY")
-    return "Another connection is using this desktop. Try again when they disconnect.";
+  if (code === "STREAM_DESKTOP_BUSY") return i18n.t("remoteDesktopSession.errors.busy");
   if (code === "STREAM_REVOKED" || code === "STREAM_ACCESS_DENIED")
-    return "Desktop access ended. Check your connection and access, then reconnect.";
+    return i18n.t("remoteDesktopSession.errors.accessEnded");
   if (code === "STREAM_UNAVAILABLE" && protocol === "native")
-    return "The desktop stream ended. Check Amble on the computer. Away from the same network, check its media relay or TURN setup, then reconnect.";
-  return "The connection ended. Check that this computer is online and desktop sharing is enabled.";
+    return i18n.t("remoteDesktopSession.errors.streamEnded");
+  return i18n.t("remoteDesktopSession.errors.connectionEnded");
 }
 
 function DesktopScreenOption({
@@ -192,7 +249,9 @@ function DesktopScreenOption({
       variant={selected ? "secondary" : "outline"}
       accessibilityRole="radio"
       accessibilityState={accessibilityState}
-      accessibilityLabel={`View screen ${screen.label}`}
+      accessibilityLabel={i18n.t("remoteDesktopSession.viewer.viewScreen", {
+        screen: screen.label,
+      })}
       onPress={choose}
     >
       {screen.label}
@@ -552,21 +611,33 @@ function DesktopPointerOptions({
   );
 }
 
+const AUDIO_QUALITY_CHOICES: readonly RemoteAudioQuality[] = [
+  "default",
+  "stereo",
+  "high",
+  "highest",
+];
+
 function DesktopAudioOptions({
   hasRemoteAudio,
   audioEnabled,
   muteWhenInactive,
+  audioQuality,
   onToggleAudio,
   onToggleMuteWhenInactive,
+  onChooseAudioQuality,
   feedback,
 }: {
   hasRemoteAudio: boolean;
   audioEnabled: boolean;
   muteWhenInactive: boolean;
+  audioQuality: RemoteAudioQuality;
   onToggleAudio(): void;
   onToggleMuteWhenInactive(): void;
+  onChooseAudioQuality(quality: RemoteAudioQuality): void;
   feedback?: string;
 }) {
+  const { t } = useTranslation();
   return hasRemoteAudio ? (
     <>
       <DropdownMenuLabel>
@@ -579,6 +650,17 @@ function DesktopAudioOptions({
       <DropdownMenuItem selected={muteWhenInactive} onSelect={onToggleMuteWhenInactive}>
         Mute stream when client is inactive
       </DropdownMenuItem>
+      <DropdownMenuLabel>{t("remoteAudioQuality.title")}</DropdownMenuLabel>
+      {AUDIO_QUALITY_CHOICES.map((choice) => (
+        <DropdownMenuItem
+          key={choice}
+          selected={audioQuality === choice}
+          onSelect={audioQuality === choice ? undefined : () => onChooseAudioQuality(choice)}
+        >
+          {t(`remoteAudioQuality.${choice}`)}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuLabel>{t("remoteAudioQuality.hint")}</DropdownMenuLabel>
     </>
   ) : (
     <>
@@ -617,44 +699,64 @@ function DesktopSignalOverlay({
 
 function desktopStatsText(quality: StreamQualityUpdate | null): string {
   const metrics = quality?.metrics;
-  if (quality?.availability !== "measured" || !metrics) return "Performance data unavailable";
+  if (quality?.availability !== "measured" || !metrics)
+    return i18n.t("remoteDesktopSession.stats.unavailable");
+  const stat = (key: string, value: number | string) =>
+    i18n.t(`remoteDesktopSession.stats.${key}`, { value });
   let frames: string | null = null;
   if (metrics.decodedFrames !== undefined) {
-    frames = `${metrics.decodedFrames} frames`;
+    frames = i18n.t("remoteDesktopSession.stats.frames", { decoded: metrics.decodedFrames });
     if (metrics.displayedFrames !== undefined)
-      frames = `${metrics.decodedFrames}/${metrics.displayedFrames} frames`;
+      frames = i18n.t("remoteDesktopSession.stats.framesShown", {
+        decoded: metrics.decodedFrames,
+        displayed: metrics.displayedFrames,
+      });
   }
-  const routeText = { relay: "Relayed path", direct: "Direct path" };
+  const routeText = {
+    relay: i18n.t("remoteDesktopSession.stats.relay"),
+    direct: i18n.t("remoteDesktopSession.stats.direct"),
+  };
   return [
     metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : null,
-    metrics.decodedFps !== undefined ? `${metrics.decodedFps} fps decode` : null,
-    metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
-    metrics.packetLossPercent !== undefined ? `${metrics.packetLossPercent}% loss` : null,
-    metrics.jitterMs !== undefined ? `${metrics.jitterMs} ms jitter` : null,
-    metrics.jitterBufferDelayMs !== undefined
-      ? `${metrics.jitterBufferDelayMs} ms in buffer`
-      : null,
-    metrics.roundTripTimeMs !== undefined ? `${metrics.roundTripTimeMs} ms round trip` : null,
-    metrics.meanDecodeMs !== undefined ? `${metrics.meanDecodeMs} ms decode` : null,
+    metrics.decodedFps !== undefined ? stat("fps", metrics.decodedFps) : null,
+    metrics.bitrateKbps !== undefined ? stat("kbps", metrics.bitrateKbps) : null,
+    metrics.packetLossPercent !== undefined ? stat("loss", metrics.packetLossPercent) : null,
+    metrics.jitterMs !== undefined ? stat("jitter", metrics.jitterMs) : null,
+    metrics.jitterBufferDelayMs !== undefined ? stat("buffer", metrics.jitterBufferDelayMs) : null,
+    metrics.roundTripTimeMs !== undefined ? stat("roundTrip", metrics.roundTripTimeMs) : null,
+    metrics.meanDecodeMs !== undefined ? stat("decode", metrics.meanDecodeMs) : null,
     frames,
     metrics.route ? routeText[metrics.route] : null,
     metrics.codec ? metrics.codec.toUpperCase() : null,
-    metrics.decoder ? `${metrics.decoder} decoding` : null,
+    metrics.decoder ? stat("decoder", metrics.decoder) : null,
+    describeAudioMetrics(metrics.audio),
+    ...hostEncoderFields(metrics),
   ]
     .filter(Boolean)
     .join(" · ");
 }
 
+/** What the host itself reports about its encoder; absent for a host that does not say. */
+function hostEncoderFields(metrics: NonNullable<StreamQualityUpdate["metrics"]>): string[] {
+  return [
+    metrics.encoder ? `host ${metrics.encoder} encoding` : null,
+    metrics.hostEncodeMs !== undefined ? `${metrics.hostEncodeMs} ms host encode` : null,
+    metrics.hostFps !== undefined ? `${metrics.hostFps} fps host` : null,
+  ].filter((field): field is string => field !== null);
+}
+
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
   switch (warning) {
     case "packet-loss":
-      return "Packet loss is affecting this stream.";
+      return i18n.t("remoteDesktopSession.warnings.packetLoss");
     case "high-jitter":
-      return "Network jitter is affecting this stream.";
+      return i18n.t("remoteDesktopSession.warnings.highJitter");
     case "high-latency":
-      return "This connection has a high round trip time. Input may feel slow.";
+      return i18n.t("remoteDesktopSession.warnings.highLatency");
     case "slow-decode":
-      return "This device is decoding this stream slowly.";
+      return i18n.t("remoteDesktopSession.warnings.slowDecode");
+    case "host-busy":
+      return "The computer is too busy to send full quality.";
     default:
       return null;
   }
@@ -735,9 +837,13 @@ function DesktopViewerForHost({
     setShowWarnings,
     setShowLocalCursor,
     setMuteWhenInactive,
+    setAudioQuality,
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setCapturedMouse,
+    setSendPenTouch,
+    setPreferModernCodecs,
     setSendGamepad,
     setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
@@ -752,7 +858,11 @@ function DesktopViewerForHost({
     showWarnings,
     showLocalCursor,
     muteWhenInactive,
+    audioQuality,
   } = viewingPreference;
+  // Read when the host's offer is answered, so a change applies to the next connection.
+  const audioQualityRef = useRef<RemoteAudioQuality>(audioQuality);
+  audioQualityRef.current = audioQuality;
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
   const [keyboardCaptureDenied, setKeyboardCaptureDenied] = useState(false);
@@ -760,6 +870,24 @@ function DesktopViewerForHost({
     setKeyboardCaptureDenied(false);
     setCaptureSystemShortcuts((value) => !value);
   }, [setCaptureSystemShortcuts]);
+  // COMPAT(pointerModes): what this host advertised for this session. Empty means absolute input only.
+  const [hostPointerModes, setHostPointerModes] = useState<readonly StreamPointerMode[]>([]);
+  const hostPointerModesRef = useRef<readonly StreamPointerMode[]>([]);
+  hostPointerModesRef.current = hostPointerModes;
+  const capturedMouseController = useRef<ReturnType<typeof attachCapturedMouse> | null>(null);
+  const [capturedState, setCapturedState] = useState<CapturedMouseState>({
+    armed: false,
+    captured: false,
+  });
+  const capturedMouseChoice = viewingPreference.capturedMouse;
+  useEffect(() => {
+    capturedMouseController.current?.setEnabled(
+      pointerForwarding(
+        { capturedMouse: capturedMouseChoice, sendPenTouch: false },
+        hostPointerModes,
+      ).relative,
+    );
+  }, [capturedMouseChoice, hostPointerModes]);
   const surface = useRef<View>(null);
   const root = useRef<View>(null);
   const stopOwnedSession = useRef<() => Promise<void>>(async () => {});
@@ -864,7 +992,7 @@ function DesktopViewerForHost({
       });
   }, [audioEnabled, playbackActive]);
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState("Connecting…");
+  const [state, setState] = useState(() => i18n.t("remoteDesktopSession.viewer.connecting"));
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
@@ -886,6 +1014,7 @@ function DesktopViewerForHost({
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
   const [nativeClipboardAvailable, setNativeClipboardAvailable] = useState(false);
+  const [nativeClipboardSyncAvailable, setNativeClipboardSyncAvailable] = useState(false);
   const [liveBitrateSupported, setLiveBitrateSupported] = useState(false);
   const diagnostics = useRef<{ owner: object; recorder: DesktopDiagnosticRecorder } | null>(null);
   const nativeSessionOwner = useRef<{
@@ -1028,12 +1157,12 @@ function DesktopViewerForHost({
   useEffect(() => {
     const node = surface.current as unknown as HTMLElement | null;
     if (!qualityReady) {
-      setState("Loading video preferences…");
+      setState(i18n.t("remoteDesktopSession.viewer.loadingPreferences"));
       setLive(false);
       return;
     }
     if (!client || !connected || !node) {
-      setState("Reconnecting to the computer…");
+      setState(i18n.t("remoteDesktopSession.viewer.reconnecting"));
       setLive(false);
       return;
     }
@@ -1079,6 +1208,7 @@ function DesktopViewerForHost({
       setQualityUpdate(null);
       setNativeSessionId(null);
       setNativeClipboardAvailable(false);
+      setNativeClipboardSyncAvailable(false);
       setHasRemoteAudio(false);
       setAudioEnabled(false);
       useRemoteViewingStatus.getState().stop(viewingKey);
@@ -1100,6 +1230,7 @@ function DesktopViewerForHost({
     setNativeSessionId(null);
     setLiveBitrateSupported(false);
     setNativeClipboardAvailable(false);
+    setNativeClipboardSyncAvailable(false);
     setScreens([]);
     const fail = (code: string) => {
       if (disposed || terminal || currentEffectOwner.current !== effectOwner) return;
@@ -1111,6 +1242,7 @@ function DesktopViewerForHost({
         reportSessionOwner.current.ended = true;
       setNativeSessionId(null);
       setNativeClipboardAvailable(false);
+      setNativeClipboardSyncAvailable(false);
       if (activeProtocol === "native")
         mediaPhase("viewer-failed", {
           code: StreamDenialCodeSchema.safeParse(code).success ? code : "STREAM_UNAVAILABLE",
@@ -1214,9 +1346,21 @@ function DesktopViewerForHost({
       setProtocol(session.protocol);
       if (session.protocol === "native") {
         nativeSessionOwner.current = { owner: effectOwner, client, sessionId: session.sessionId };
+        // Relative mouse, pen and touch ride the direct input channel only; without it the host is
+        // never sent them and keeps absolute input.
+        const modes = sessionPointerModes({
+          control,
+          directInput: session.directInput === true,
+          advertised: status.availability.pointerModes,
+        });
+        hostPointerModesRef.current = modes;
+        setHostPointerModes(modes);
         setLiveBitrateSupported(session.liveBitrateUpdate === true);
         setNativeSessionId(session.sessionId);
         setNativeClipboardAvailable(session.nativeClipboard === true);
+        setNativeClipboardSyncAvailable(
+          session.nativeClipboard === true && session.nativeClipboardSync === true,
+        );
         const video = document.createElement("video");
         video.autoplay = true;
         video.muted = true;
@@ -1307,10 +1451,18 @@ function DesktopViewerForHost({
         video.addEventListener("error", onVideoError);
         nativeVideo.current = video;
         node.appendChild(video);
-        zoomController.current = attachDesktopZoom(video, setZoom);
+        zoomController.current = attachDesktopZoom(
+          video,
+          setZoom,
+          // A pinch is the computer's own touch gesture while fingers are sent as touch.
+          () =>
+            pointerModeRef.current === "direct" &&
+            pointerForwarding(inputPreferenceRef.current, hostPointerModesRef.current).touch,
+        );
         zoomController.current.setScale(zoomRef.current);
         const peer: RemotePeer | null = (createNativePeer ?? createWebRtcPeer)(
           session.iceServers ?? [],
+          { preferModernCodecs: inputPreferenceRef.current.preferModernCodecs },
         );
         if (!peer) {
           zoomController.current?.dispose();
@@ -1457,8 +1609,13 @@ function DesktopViewerForHost({
         const sendNativeInput = (event: Parameters<typeof client.sendDesktopNativeInput>[1]) => {
           const ownedRelease =
             retiringInput &&
-            (event.kind === "key" || event.kind === "pointer") &&
-            event.down === false;
+            (event.kind === "key" || event.kind === "pointer" || event.kind === "pointer-relative"
+              ? event.down === false
+              : event.kind === "pen"
+                ? event.phase === "up" || event.phase === "cancel" || event.phase === "leave"
+                : event.kind === "touch"
+                  ? event.phase === "up" || event.phase === "cancel"
+                  : false);
           // A hidden panel refuses new input. Releases the viewer itself still owns
           // pass through the detach owner, so nothing is left held on the host.
           if (
@@ -1500,6 +1657,54 @@ function DesktopViewerForHost({
             inputDetachers.length > 0
           )
             return;
+          const inputLive = () =>
+            !disposed &&
+            !terminal &&
+            currentEffectOwner.current === effectOwner &&
+            control &&
+            liveReported &&
+            mediaConnected &&
+            panelActiveRef.current &&
+            clientActiveRef.current &&
+            !document.hidden;
+          // Registered before the absolute pointer path, so a pointer they claim never also reaches
+          // it. The captured mouse and the pen and touch capture each stand down on their own.
+          const captured = attachCapturedMouse({
+            element: video as unknown as LockableElement,
+            send: sendNativeInput,
+            active: inputLive,
+            scale: () => remoteScale(video, fitRef.current),
+            onChange: (next) => {
+              if (!disposed && currentEffectOwner.current === effectOwner) setCapturedState(next);
+            },
+          });
+          captured.setEnabled(
+            pointerForwarding(inputPreferenceRef.current, hostPointerModesRef.current).relative,
+          );
+          capturedMouseController.current = captured;
+          const penTouch = attachPenTouchInput({
+            element: video,
+            send: sendNativeInput,
+            active: inputLive,
+            modes: () => {
+              const forwarding = pointerForwarding(
+                inputPreferenceRef.current,
+                hostPointerModesRef.current,
+              );
+              return { pen: forwarding.pen, touch: forwarding.touch };
+            },
+            touchMode: () => pointerModeRef.current,
+            getFit: () => fitRef.current,
+          });
+          inputDetachers.push(
+            () => {
+              captured.detach();
+              if (capturedMouseController.current === captured)
+                capturedMouseController.current = null;
+              setCapturedState({ armed: false, captured: false });
+            },
+            () => penTouch.detach(),
+          );
           const pointer = attachDesktopPointerInput(
             video,
             sendNativeInput,
@@ -1560,7 +1765,11 @@ function DesktopViewerForHost({
           if (signalKind === "candidate") reportedFirstCandidate = true;
           if (reportSignal) mediaPhase("signal-received", { reason: signalKind });
           signalQueue = signalQueue
-            .then(() => applyRemoteSignal(peer, message.payload.signal))
+            .then(() =>
+              applyRemoteSignal(peer, message.payload.signal, {
+                audioQuality: audioQualityRef.current,
+              }),
+            )
             .then((answer) => {
               if (!disposed && !terminal && reportSignal)
                 mediaPhase("signal-applied", { reason: signalKind });
@@ -1820,6 +2029,27 @@ function DesktopViewerForHost({
       : null,
     webClipboard,
   );
+  const clipboardSync = useClipboardAutoSync(
+    client && nativeSessionId && protocol === "native"
+      ? {
+          client,
+          sessionId: nativeSessionId,
+          scope: effectOwner,
+          allowed:
+            ownsNativeSession &&
+            nativeClipboardAvailable &&
+            nativeClipboardSyncAvailable &&
+            live &&
+            panelActive &&
+            connected,
+          control,
+          focused: panelActive && clientActive,
+        }
+      : null,
+    webClipboard,
+    nativeClipboard.pending,
+  );
+  const clipboardSyncNote = clipboardSyncMessage(tElevated, clipboardSync.status);
   const bitrateControl = useDesktopBitrateControl({
     scope: effectOwner,
     client,
@@ -1877,6 +2107,18 @@ function DesktopViewerForHost({
   );
   // A tap on the bar moves focus off the video; give it back so a hardware keyboard keeps working.
   const returnFocusToVideo = useCallback(() => nativeVideo.current?.focus(), []);
+  // Ctrl+Alt+Del exists as a button only while the computer says this device holds it.
+  const secureAttentionGranted =
+    elevatedStatus?.capabilities?.includes("secure-attention") === true;
+  const secureAttention = useMemo(
+    () =>
+      secureAttentionGranted ? () => elevatedRef.current?.secureAttention() === true : undefined,
+    [secureAttentionGranted],
+  );
+  // Learns the capability for an enrolled device once the desktop is live and controlled.
+  useEffect(() => {
+    if (live && control) void elevatedRef.current?.probe();
+  }, [live, control]);
   const renderKeyBar = useCallback(
     ({ open, expanded }: KeyboardToolsLauncherState) => (
       <DesktopKeyBar
@@ -1887,9 +2129,17 @@ function DesktopViewerForHost({
         onOpenTools={open}
         onKeySent={returnFocusToVideo}
         hostPlatform={hostPlatform}
+        onSecureAttention={secureAttention}
       />
     ),
-    [keyboardAdmission, getKeyboardAdmission, sendKeyboardKey, returnFocusToVideo, hostPlatform],
+    [
+      keyboardAdmission,
+      getKeyboardAdmission,
+      sendKeyboardKey,
+      returnFocusToVideo,
+      hostPlatform,
+      secureAttention,
+    ],
   );
   const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
   const toggleKeyboardTools = useCallback(() => {
@@ -1942,12 +2192,11 @@ function DesktopViewerForHost({
     });
     void navigator.clipboard.writeText(report).then(
       () => {
-        if (visible()) setClipboardMessage("Connection report copied.");
+        if (visible()) setClipboardMessage(i18n.t("remoteDesktopSession.viewer.reportCopied"));
         return undefined;
       },
       () => {
-        if (visible())
-          setClipboardMessage("Clipboard permission denied. Connection report was not copied.");
+        if (visible()) setClipboardMessage(i18n.t("remoteDesktopSession.viewer.reportDenied"));
         return undefined;
       },
     );
@@ -2046,7 +2295,7 @@ function DesktopViewerForHost({
       setAudioEnabled(false);
       setAudioFeedback({
         owner: effectOwner,
-        message: "Audio playback was blocked on this device. Choose Play host audio to try again.",
+        message: i18n.t("remoteDesktopSession.viewer.audioBlocked"),
       });
     };
     if (next && video) {
@@ -2069,7 +2318,7 @@ function DesktopViewerForHost({
       protocol === "native" ? (
         <View style={styles.zoomControls}>
           <Button size="sm" variant="ghost" onPress={zoomOut} disabled={zoom <= 1}>
-            Zoom out
+            {i18n.t("remoteDesktopSession.viewer.zoomOut")}
           </Button>
           <View style={styles.zoomReadout}>
             <Text style={styles.zoomReadoutText} accessibilityLiveRegion="polite">
@@ -2077,7 +2326,7 @@ function DesktopViewerForHost({
             </Text>
           </View>
           <Button size="sm" variant="ghost" onPress={zoomIn} disabled={zoom >= 4}>
-            Zoom in
+            {i18n.t("remoteDesktopSession.viewer.zoomIn")}
           </Button>
         </View>
       ) : null,
@@ -2163,8 +2412,22 @@ function DesktopViewerForHost({
           onSwipeLeft={returnToAgent}
         >
           <RemotePreviewToolbar
-            title={`${title} · ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
-            status={live ? `Live · ${control ? "Control" : "View only"}` : "Not connected"}
+            title={`${title} · ${i18n.t(
+              selectedDisplay?.kind === "virtual"
+                ? "remoteDesktopSession.viewer.titleVirtual"
+                : "remoteDesktopSession.viewer.titleDesktop",
+            )}`}
+            status={
+              live
+                ? i18n.t("remoteDesktopSession.viewer.statusLive", {
+                    mode: i18n.t(
+                      control
+                        ? "remoteDesktopSession.viewer.modeControl"
+                        : "remoteDesktopSession.viewer.modeViewOnly",
+                    ),
+                  })
+                : i18n.t("remoteDesktopSession.viewer.statusNotConnected")
+            }
             live={live}
             onFullscreen={fullscreen}
             fullscreenActive={fullscreenActive}
@@ -2175,7 +2438,7 @@ function DesktopViewerForHost({
                   <View
                     style={styles.screenSwitches}
                     accessibilityRole="radiogroup"
-                    accessibilityLabel="Computer Screens"
+                    accessibilityLabel={i18n.t("remoteDesktopSession.viewer.screensLabel")}
                   >
                     {screens.map((screen) => (
                       <DesktopScreenOption
@@ -2194,16 +2457,20 @@ function DesktopViewerForHost({
                   disabled={!control && !controlAllowed}
                   accessibilityHint={
                     !controlAllowed
-                      ? "The owner has allowed viewing only for this connection."
+                      ? i18n.t("remoteDesktopSession.viewer.viewOnlyByOwner")
                       : undefined
                   }
                 >
-                  {control ? "View only" : "Take control"}
+                  {i18n.t(
+                    control
+                      ? "remoteDesktopSession.viewer.modeViewOnly"
+                      : "remoteDesktopSession.viewer.takeControl",
+                  )}
                 </Button>
                 {zoomActions}
               </>
             }
-            details={"Keyboard and mouse stay on the remote computer while the preview is focused."}
+            details={i18n.t("remoteDesktopSession.viewer.details")}
             optionPages={[
               {
                 id: "desktop-interaction",
@@ -2225,7 +2492,7 @@ function DesktopViewerForHost({
                     </DropdownMenuItem>
                     {!controlAllowed ? (
                       <Text style={styles.feedback}>
-                        The owner has allowed viewing only for this connection.
+                        {i18n.t("remoteDesktopSession.viewer.viewOnlyByOwner")}
                       </Text>
                     ) : null}
                     {protocol === "native" && control && (
@@ -2241,6 +2508,15 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {protocol === "native" && control && hostPointerModes.length > 0 && (
+                      <DesktopPointerModeOptions
+                        hostModes={hostPointerModes}
+                        capturedMouse={viewingPreference.capturedMouse}
+                        sendPenTouch={viewingPreference.sendPenTouch}
+                        setCapturedMouse={setCapturedMouse}
+                        setSendPenTouch={setSendPenTouch}
+                      />
+                    )}
                     {gamepadSupported && control && controlAllowed && (
                       <DropdownMenuItem
                         selected={viewingPreference.sendGamepad}
@@ -2269,13 +2545,12 @@ function DesktopViewerForHost({
                     </DropdownMenuItem>
                     {!desktopKeyboardLock() && (
                       <DropdownMenuLabel>
-                        This browser does not support system shortcut capture.
+                        {i18n.t("remoteDesktopSession.viewer.shortcutUnsupported")}
                       </DropdownMenuLabel>
                     )}
                     {keyboardCaptureDenied && (
                       <DropdownMenuLabel>
-                        System shortcut capture was denied. Check browser permissions, then turn
-                        this option off and on to retry.
+                        {i18n.t("remoteDesktopSession.viewer.shortcutDenied")}
                       </DropdownMenuLabel>
                     )}
                     <DropdownMenuLabel>
@@ -2288,25 +2563,33 @@ function DesktopViewerForHost({
                 id: "desktop-quality",
                 title: "Video quality",
                 content: (
-                  <DesktopQualityOptions
-                    preference={qualityPreference}
-                    protocol={protocol}
-                    fit={fit}
-                    resolution={resolution}
-                    frameRate={frameRate}
-                    supportsFrameRate={supportsFrameRate}
-                    supportsResolution={maxBitrateKbps !== null}
-                    videoPreference={videoPreference}
-                    supportsMotion={supportsMotion}
-                    refreshHz={
-                      screens.find((screen) => screen.id === screenId)?.refreshHz ??
-                      (screenId === undefined ? screens[0]?.refreshHz : undefined)
-                    }
-                    onVideoPreference={setVideoPreference}
-                    onToggleFit={toggleFit}
-                    onResolution={setResolution}
-                    onFrameRate={setFrameRate}
-                  />
+                  <>
+                    <DesktopQualityOptions
+                      preference={qualityPreference}
+                      protocol={protocol}
+                      fit={fit}
+                      resolution={resolution}
+                      frameRate={frameRate}
+                      supportsFrameRate={supportsFrameRate}
+                      supportsResolution={maxBitrateKbps !== null}
+                      videoPreference={videoPreference}
+                      supportsMotion={supportsMotion}
+                      refreshHz={
+                        screens.find((screen) => screen.id === screenId)?.refreshHz ??
+                        (screenId === undefined ? screens[0]?.refreshHz : undefined)
+                      }
+                      onVideoPreference={setVideoPreference}
+                      onToggleFit={toggleFit}
+                      onResolution={setResolution}
+                      onFrameRate={setFrameRate}
+                    />
+                    {protocol === "native" && (
+                      <DesktopCodecOption
+                        preferModernCodecs={viewingPreference.preferModernCodecs}
+                        setPreferModernCodecs={setPreferModernCodecs}
+                      />
+                    )}
+                  </>
                 ),
               },
               {
@@ -2349,8 +2632,10 @@ function DesktopViewerForHost({
                     hasRemoteAudio={hasRemoteAudio}
                     audioEnabled={audioEnabled}
                     muteWhenInactive={muteWhenInactive}
+                    audioQuality={audioQuality}
                     onToggleAudio={toggleAudio}
                     onToggleMuteWhenInactive={toggleMuteWhenInactive}
+                    onChooseAudioQuality={setAudioQuality}
                     feedback={
                       audioFeedback?.owner === effectOwner ? audioFeedback.message : undefined
                     }
@@ -2408,7 +2693,9 @@ function DesktopViewerForHost({
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubTrigger id="desktop-other">Other</DropdownMenuSubTrigger>
                 {canReturnToAgent ? (
-                  <DropdownMenuItem onSelect={returnToAgent}>Return to Agent</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={returnToAgent}>
+                    {i18n.t("remoteDesktopSession.viewer.returnToAgent")}
+                  </DropdownMenuItem>
                 ) : null}
                 {protocol === "native" && nativeClipboardAvailable && live && (
                   <>
@@ -2426,6 +2713,9 @@ function DesktopViewerForHost({
                     >
                       Copy remote clipboard
                     </DropdownMenuItem>
+                    {nativeClipboardSyncAvailable && control && (
+                      <ClipboardSyncMenuItems sync={clipboardSync} t={tElevated} />
+                    )}
                   </>
                 )}
               </>
@@ -2452,6 +2742,11 @@ function DesktopViewerForHost({
           {clipboardMessage}
         </Text>
       ) : null}
+      {clipboardSyncNote ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          {clipboardSyncNote}
+        </Text>
+      ) : null}
       {!fullscreenActive && nativeClipboard.message ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {nativeClipboard.message}
@@ -2459,8 +2754,7 @@ function DesktopViewerForHost({
       ) : null}
       {keyboardCaptureDenied && (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
-          System shortcut capture was denied. Check browser permissions, then retry from
-          Interaction.
+          {i18n.t("remoteDesktopSession.viewer.shortcutDenied")}
         </Text>
       )}
       {live && elevatedStatus?.phase === "enrolling" && elevatedStatus.code ? (
@@ -2500,10 +2794,11 @@ function DesktopViewerForHost({
         {showFullscreenHint && (
           <View style={styles.fullscreenHint} pointerEvents="none" testID="desktop-fullscreen-hint">
             <Text style={styles.fullscreenHintText} accessibilityLiveRegion="polite">
-              Press Esc or swipe inward from either edge to exit full screen
+              {i18n.t("remoteDesktopSession.viewer.fullscreenHint")}
             </Text>
           </View>
         )}
+        {protocol === "native" && control && <CapturedMouseHint state={capturedState} />}
         {live && (
           <DesktopSignalOverlay
             quality={qualityUpdate}
@@ -2522,7 +2817,11 @@ function DesktopViewerForHost({
         )}
         {!live && (
           <RemotePreviewNotice
-            title={errorCode ? "Desktop unavailable" : "Connecting to your computer"}
+            title={i18n.t(
+              errorCode
+                ? "remoteDesktopSession.viewer.unavailableTitle"
+                : "remoteDesktopSession.viewer.connectingTitle",
+            )}
             message={state}
             detail={errorCode || undefined}
             onRetry={errorCode ? reconnect : undefined}

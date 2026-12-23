@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const ruLocalePorted = {
   computerUseBots: computerUseBotsResources["ru"],
   talkControl: talkControlResources["ru"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ru"],
+  desktopClipboardSync: desktopClipboardSyncResources["ru"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ru"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ru"],
   botsApprovalCard: botsApprovalCardResources["ru"],
   botsHandoffCard: botsHandoffCardResources["ru"],
   botsHandoffRules: botsHandoffRulesResources["ru"],
@@ -3997,7 +4001,7 @@ export const ruLocalePorted = {
       providerUpdates: {
         title: "Обновления CLI провайдеров",
         label: "Автоматически обновлять CLI провайдеров",
-        hint: "Проверять каждые 5 часов и устанавливать поддерживаемые Amble обновления на этом компьютере. Запущенные сеансы и пользовательские команды CLI остаются без изменений.",
+        hint: "Проверка при включении, затем каждые 5 часов. Установленные вами CLI переходят на новые выпуски провайдера, а копии Amble — на версии из вашей сборки Amble. Открытые чаты и пользовательские команды не меняются.",
         loading: "Загрузка настройки обновлений этого компьютера…",
         saving: "Сохранение…",
         offline: "Подключитесь к этому компьютеру, чтобы изменить автоматические обновления.",

@@ -141,17 +141,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-21 for all ten locales: the button and hint on an expired connection now say
 // "Sign in again" (serviceConnections.actions.reconnect and serviceConnections.hints.needsReauth).
 // No other string changed.
+// Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
+// the choice moved under AI & agents (#692). No other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "475d9de12097b717a4194295c348e8f05b0e307af98eba210d47fa39b5147ae8",
-  en: "592d612fe4c2767dc70e2be81c38bab5c267769efedb294a676a5612f06e106b",
-  es: "0c859e3f6a6fb68c3c4959f0088534715f9b75149c8b14f6c9c354ffb8b353eb",
-  fr: "05e6e9d9a3b4cbfcef56dd6a4e17eb53e96cc32ff51984a23e5bf5a5bf6b8565",
-  ja: "629e214238eba7a44274f1d6c67a41798ffe847191e79fd159478e4dab401c46",
-  ko: "6a22d87f8ccdef345a2aa1d0d927cf6bfb94dc8dc9e2d9cd8a049b0a48ed0511",
-  "pt-BR": "fcae5b61db5f601df126db8424115a34783fb203e3f6417c334ec1d036f02611",
-  ru: "1d89ed9a6462babf92e38297fb01179b10837f41e053ac4463292a31689436d9",
-  "zh-CN": "e96e44c71ea6887dafc2b999fa91a2ff5bd0a0a49bc586a5935e91a319a57a03",
-  uk: "b73ef295280b1cc802878110939f73836e35aa1023fc5600140384dbdecede69",
+  ar: "c50a52f87deb3050560f72ee37e86d98539f3856651a7907ae851d1c72e503c9",
+  en: "3d4e831f4c8527a64e0f91faa5d4c6c7bedd08474adc758ec6dc4d7c1c002a9e",
+  es: "288799455b35e7a72d7eaf8654173eb111d3d130c4dfd5e1e25cfde4b84f2cc1",
+  fr: "4f368e4e734e31e121b82a02fb313377452f781264263430d285c5ad61e44c04",
+  ja: "b242df63c492a783dbfe8298e0666d64a7fb55eff1308be34ec5224724533d37",
+  ko: "786073e2fadcc0f75e6c5e77a4b46b5e91621b798a9f01ecaff62a5efc1c14e5",
+  "pt-BR": "251f9411c046edda9be585aa8915ab9a29df57abe7568f3a9d57dd88fea04e69",
+  ru: "5b9331c0ed03e401df0f387dc3f3e1bf662094fba9f8771c104effb6515c85a6",
+  "zh-CN": "267462fda85b3c67c1cbf103447a4b7b72a8349639db6edcad25b9feffc1f953",
+  uk: "bd08f3ef1f4ecfd74698b4944a7ef0ec0491f3db3efb51f4c544c255bfd72bfc",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -189,6 +191,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "remoteAudioQuality",
+  "desktopCodec",
+  // Remote desktop: wake, resume offers, viewer status, warnings and consent.
+  "remoteDesktopSession",
   "shareIn",
   "documentTools",
   "botsHeadings",
@@ -448,6 +454,16 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "failedReply.continueAction",
   "failedReply.continueMessage",
   "importSession.handoff.sources.grok",
+  "botCostHistory.thisWeekEstimate",
+  "botCostHistory.tokensAllBots",
+  "botCostHistory.tokensCache",
+  "botCostHistory.tokensCost",
+  "botCostHistory.tokensExport",
+  "botCostHistory.tokensNone",
+  "botCostHistory.tokensNote",
+  "botCostHistory.tokensSection",
+  "botCostHistory.tokensTotals",
+  "botCostHistory.tokensUnavailable",
   "botsCheckIns.eventChatModel",
   "botsCheckIns.eventCheckedBy",
   "botsCheckIns.eventHeldCondition",

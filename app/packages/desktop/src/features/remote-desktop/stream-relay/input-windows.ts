@@ -3,6 +3,7 @@ import {
   normalizeStreamText,
   type StreamInputEvent,
   type StreamInputOutcome,
+  type StreamPointerMode,
 } from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
@@ -46,6 +47,35 @@ export type WindowsInputCommand =
       sessionId?: string;
     }
   | { kind: "wheel"; dx: number; dy: number; sessionId?: string }
+  | {
+      kind: "mouse-relative";
+      action: "move" | "down" | "up";
+      dx: number;
+      dy: number;
+      button?: string;
+      sessionId?: string;
+    }
+  | {
+      kind: "pen";
+      phase: "hover" | "down" | "move" | "up" | "leave" | "cancel";
+      x: number;
+      y: number;
+      pressure: number;
+      tiltX: number;
+      tiltY: number;
+      barrel: boolean;
+      eraser: boolean;
+      sessionId?: string;
+    }
+  | {
+      kind: "touch";
+      phase: "down" | "move" | "up" | "cancel";
+      id: number;
+      x: number;
+      y: number;
+      pressure: number;
+      sessionId?: string;
+    }
   | { kind: "text"; text: string; units: number[]; sessionId?: string }
   | { kind: "bind"; sessionId: string; windowId: string }
   | { kind: "bind-screen"; sessionId: string; x: number; y: number; width: number; height: number }
@@ -230,6 +260,22 @@ export function windowsTextPlan(text: string): number[] {
   return plan;
 }
 
+/**
+ * Relative motion, pen and touch are whole-desktop input. A window-bound session has no screen
+ * rectangle to move across, so the host refuses them instead of guessing one; pen and touch are
+ * also refused once the helper reported that this Windows build cannot inject them.
+ */
+function pointerModeUsable(
+  event: StreamInputEvent,
+  screenSession: boolean,
+  unsupportedKinds: ReadonlySet<string>,
+): boolean {
+  if (event.kind !== "pointer-relative" && event.kind !== "pen" && event.kind !== "touch")
+    return true;
+  if (!screenSession) return false;
+  return !((event.kind === "pen" || event.kind === "touch") && unsupportedKinds.has(event.kind));
+}
+
 /** Pure mapping from the wire event to the helper's line protocol. */
 export function toWindowsInputCommand(
   event: StreamInputEvent,
@@ -272,6 +318,49 @@ export function toWindowsInputCommand(
     };
   }
   if (event.kind === "pointer") return toPointerCommand(event, options);
+  return toPointerModeCommand(event, options);
+}
+
+function toPointerModeCommand(
+  event: StreamInputEvent,
+  options?: { sessionId?: string },
+): WindowsInputCommand {
+  const sessionField = options?.sessionId ? { sessionId: options.sessionId } : {};
+  if (event.kind === "pointer-relative") {
+    return {
+      kind: "mouse-relative",
+      action: event.down === true ? "down" : event.down === false ? "up" : "move",
+      dx: event.dx,
+      dy: event.dy,
+      ...(event.down === undefined ? {} : { button: event.button ?? "left" }),
+      ...sessionField,
+    };
+  }
+  if (event.kind === "pen") {
+    return {
+      kind: "pen",
+      phase: event.phase,
+      x: event.x,
+      y: event.y,
+      pressure: event.pressure ?? 0,
+      tiltX: event.tiltX ?? 0,
+      tiltY: event.tiltY ?? 0,
+      barrel: event.barrel === true,
+      eraser: event.eraser === true,
+      ...sessionField,
+    };
+  }
+  if (event.kind === "touch") {
+    return {
+      kind: "touch",
+      phase: event.phase,
+      id: event.id,
+      x: event.x,
+      y: event.y,
+      pressure: event.pressure ?? 0,
+      ...sessionField,
+    };
+  }
   throw new TextInputRejected();
 }
 
@@ -319,6 +408,16 @@ public static class AmbleInput {
   [StructLayout(LayoutKind.Sequential)] public struct INPUT { public int type; public INPUTUNION u; }
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+  // Microsoft's documented synthetic pointer API (user32, Windows 10 1809 and later). Only the
+  // fields the injection needs are filled in; the structures follow winuser.h field for field.
+  [StructLayout(LayoutKind.Sequential)] public struct POINTER_INFO { public int pointerType; public uint pointerId; public uint frameId; public int pointerFlags; public IntPtr sourceDevice; public IntPtr hwndTarget; public POINT ptPixelLocation; public POINT ptHimetricLocation; public POINT ptPixelLocationRaw; public POINT ptHimetricLocationRaw; public uint dwTime; public uint historyCount; public int InputData; public uint dwKeyStates; public ulong PerformanceCount; public int ButtonChangeType; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINTER_TOUCH_INFO { public POINTER_INFO pointerInfo; public int touchFlags; public int touchMask; public RECT rcContact; public RECT rcContactRaw; public uint orientation; public uint pressure; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINTER_PEN_INFO { public POINTER_INFO pointerInfo; public int penFlags; public int penMask; public uint pressure; public uint rotation; public int tiltX; public int tiltY; }
+  [StructLayout(LayoutKind.Explicit)] public struct POINTER_TYPE_UNION { [FieldOffset(0)] public POINTER_TOUCH_INFO touchInfo; [FieldOffset(0)] public POINTER_PEN_INFO penInfo; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINTER_TYPE_INFO { public int type; public POINTER_TYPE_UNION u; }
+  [DllImport("user32.dll", SetLastError = true)] static extern IntPtr CreateSyntheticPointerDevice(int pointerType, uint maxCount, int mode);
+  [DllImport("user32.dll", SetLastError = true)] static extern bool InjectSyntheticPointerInput(IntPtr device, POINTER_TYPE_INFO[] info, uint count);
+  [DllImport("user32.dll")] static extern void DestroySyntheticPointerDevice(IntPtr device);
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -517,6 +616,145 @@ public static class AmbleInput {
     GetWindowThreadProcessId(hwnd, out ownProcess);
     return frontProcess != 0 && frontProcess == ownProcess;
   }
+  /** Relative motion: MOUSEEVENTF_MOVE without the absolute flag, so the pointer moves by this much. */
+  public static void MouseRelative(int dx, int dy) {
+    if (dx == 0 && dy == 0) return;
+    var input = new INPUT { type = 0 };
+    input.u.mi = new MOUSEINPUT { dx = dx, dy = dy, dwFlags = 0x0001 };
+    Send1(input);
+  }
+  const int PT_TOUCH = 2, PT_PEN = 3;
+  const int F_INRANGE = 0x2, F_INCONTACT = 0x4, F_FIRSTBUTTON = 0x10, F_CANCELED = 0x8000, F_DOWN = 0x10000, F_UPDATE = 0x20000, F_UP = 0x40000;
+  static IntPtr touchDevice = IntPtr.Zero, penDevice = IntPtr.Zero;
+  /** Unavailable (older Windows, or the call refused) is a clean false, never an injection failure. */
+  static bool Device(int type, ref IntPtr device) {
+    if (device != IntPtr.Zero) return true;
+    try { device = CreateSyntheticPointerDevice(type, type == PT_TOUCH ? 10u : 1u, 1); }
+    catch (EntryPointNotFoundException) { return false; }
+    catch (DllNotFoundException) { return false; }
+    return device != IntPtr.Zero;
+  }
+  public static bool PointersAvailable(bool touch) { return touch ? Device(PT_TOUCH, ref touchDevice) : Device(PT_PEN, ref penDevice); }
+  static void InjectOne(IntPtr device, POINTER_TYPE_INFO[] frame) {
+    if (!InjectSyntheticPointerInput(device, frame, (uint)frame.Length)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+  }
+  static POINTER_INFO Info(int type, uint id, int flags, int x, int y) {
+    var info = new POINTER_INFO { pointerType = type, pointerId = id, pointerFlags = flags };
+    info.ptPixelLocation = new POINT { X = x, Y = y };
+    return info;
+  }
+  // Touch contacts: viewer contact id to a Windows pointer id, per session. A frame always names every
+  // live contact, because Windows reads a missing one as lifted.
+  static readonly System.Collections.Generic.Dictionary<string, int> touchSlots = new System.Collections.Generic.Dictionary<string, int>();
+  static readonly int[] touchX = new int[10], touchY = new int[10], touchPressure = new int[10];
+  static readonly string[] touchOwner = new string[10];
+  static POINTER_TYPE_INFO TouchContact(int slot, int flags) {
+    var contact = new POINTER_TOUCH_INFO { touchMask = 0x1 | 0x2 | 0x4, orientation = 90, pressure = (uint)touchPressure[slot] };
+    contact.pointerInfo = Info(PT_TOUCH, (uint)slot, flags, touchX[slot], touchY[slot]);
+    contact.rcContact = new RECT { Left = touchX[slot] - 2, Top = touchY[slot] - 2, Right = touchX[slot] + 2, Bottom = touchY[slot] + 2 };
+    var entry = new POINTER_TYPE_INFO { type = PT_TOUCH };
+    entry.u.touchInfo = contact;
+    return entry;
+  }
+  static void TouchFrame(int changed, int changedFlags) {
+    var frame = new System.Collections.Generic.List<POINTER_TYPE_INFO>();
+    for (int slot = 0; slot < 10; slot++) {
+      if (touchOwner[slot] == null) continue;
+      frame.Add(TouchContact(slot, slot == changed ? changedFlags : (F_UPDATE | F_INRANGE | F_INCONTACT)));
+    }
+    if (frame.Count > 0) InjectOne(touchDevice, frame.ToArray());
+  }
+  /** One touch sample. False when injection is unavailable here; a full contact table drops the sample. */
+  public static bool Touch(string session, int id, string phase, int px, int py, int pressure) {
+    if (!Device(PT_TOUCH, ref touchDevice)) return false;
+    string key = session + "|" + id;
+    int slot;
+    bool known = touchSlots.TryGetValue(key, out slot);
+    if (phase == "down") {
+      if (known) return true;
+      slot = -1;
+      for (int i = 0; i < 10; i++) if (touchOwner[i] == null) { slot = i; break; }
+      if (slot < 0) return true;
+      touchSlots[key] = slot; touchOwner[slot] = session;
+      touchX[slot] = px; touchY[slot] = py; touchPressure[slot] = pressure;
+      TouchFrame(slot, F_DOWN | F_INRANGE | F_INCONTACT);
+      return true;
+    }
+    if (!known) return true;
+    touchX[slot] = px; touchY[slot] = py; touchPressure[slot] = pressure;
+    if (phase == "move") { TouchFrame(slot, F_UPDATE | F_INRANGE | F_INCONTACT); return true; }
+    // A lift or a cancel frees the slot first, so a failed injection cannot leave a contact owed forever.
+    TouchFrame(slot, phase == "cancel" ? (F_UP | F_CANCELED) : F_UP);
+    touchSlots.Remove(key); touchOwner[slot] = null;
+    return true;
+  }
+  // Pen: one synthetic pen. Its owner is the session that last entered range.
+  static string penOwner = null;
+  static bool penContact = false;
+  static void PenSend(int flags, int x, int y, int pressure, int tiltX, int tiltY, bool barrel, bool eraser) {
+    var pen = new POINTER_PEN_INFO { penMask = 0x1 | 0x4 | 0x8, pressure = (uint)pressure, tiltX = tiltX, tiltY = tiltY };
+    pen.penFlags = (barrel ? 0x1 : 0) | (eraser ? 0x2 | 0x4 : 0);
+    pen.pointerInfo = Info(PT_PEN, 0, flags, x, y);
+    var entry = new POINTER_TYPE_INFO { type = PT_PEN };
+    entry.u.penInfo = pen;
+    InjectOne(penDevice, new[] { entry });
+  }
+  public static bool Pen(string session, string phase, int px, int py, int pressure, int tiltX, int tiltY, bool barrel, bool eraser) {
+    if (!Device(PT_PEN, ref penDevice)) return false;
+    if (penOwner != null && penOwner != session) return true;
+    if (penOwner == null && (phase == "up" || phase == "leave" || phase == "cancel")) return true;
+    if (phase == "leave" || phase == "cancel") {
+      if (penContact) PenSend(F_UP | F_INRANGE | (phase == "cancel" ? F_CANCELED : 0), px, py, 0, tiltX, tiltY, barrel, eraser);
+      PenSend(F_UPDATE, px, py, 0, tiltX, tiltY, barrel, eraser);
+      penOwner = null; penContact = false;
+      return true;
+    }
+    penOwner = session;
+    if (phase == "down") {
+      PenSend(F_DOWN | F_INRANGE | F_INCONTACT | F_FIRSTBUTTON, px, py, pressure, tiltX, tiltY, barrel, eraser);
+      penContact = true;
+    } else if (phase == "up") {
+      if (penContact) PenSend(F_UP | F_INRANGE, px, py, 0, tiltX, tiltY, barrel, eraser);
+      penContact = false;
+    } else if (penContact) {
+      PenSend(F_UPDATE | F_INRANGE | F_INCONTACT | F_FIRSTBUTTON, px, py, pressure, tiltX, tiltY, barrel, eraser);
+    } else {
+      PenSend(F_UPDATE | F_INRANGE, px, py, 0, tiltX, tiltY, barrel, eraser);
+    }
+    return true;
+  }
+  /** Cancels every contact and the pen the session holds, or every session's when none is named. */
+  public static void ReleasePointers(string session) {
+    Exception refusal = null;
+    for (int slot = 0; slot < 10; slot++) {
+      if (touchOwner[slot] == null || (session != null && touchOwner[slot] != session)) continue;
+      try { TouchFrame(slot, F_UP | F_CANCELED); } catch (Exception error) { if (refusal == null) refusal = error; }
+      var owned = new System.Collections.Generic.List<string>();
+      foreach (var entry in touchSlots) if (entry.Value == slot) owned.Add(entry.Key);
+      foreach (var key in owned) touchSlots.Remove(key);
+      touchOwner[slot] = null;
+    }
+    if (penOwner != null && (session == null || penOwner == session)) {
+      try {
+        if (penContact) PenSend(F_UP | F_INRANGE | F_CANCELED, 0, 0, 0, 0, 0, false, false);
+        PenSend(F_UPDATE, 0, 0, 0, 0, 0, false, false);
+      } catch (Exception error) { if (refusal == null) refusal = error; }
+      penOwner = null; penContact = false;
+    }
+    if (session == null) {
+      if (touchDevice != IntPtr.Zero) { DestroySyntheticPointerDevice(touchDevice); touchDevice = IntPtr.Zero; }
+      if (penDevice != IntPtr.Zero) { DestroySyntheticPointerDevice(penDevice); penDevice = IntPtr.Zero; }
+    }
+    if (refusal != null) throw refusal;
+  }
+  /** Maps 0..16384 fractions into a screen rectangle; false when the rectangle or fractions are invalid. */
+  public static bool ScreenPoint(int left, int top, int width, int height, int x, int y, out int px, out int py) {
+    px = 0; py = 0;
+    if (width <= 0 || height <= 0 || x < 0 || x > 16384 || y < 0 || y > 16384) return false;
+    px = left + (int)Math.Round((double)x * (width - 1) / 16384.0);
+    py = top + (int)Math.Round((double)y * (height - 1) / 16384.0);
+    return true;
+  }
   public static bool ScreenMouse(int flags, int left, int top, int width, int height, int x, int y) {
     if (width <= 0 || height <= 0 || x < 0 || x > 16384 || y < 0 || y > 16384) return false;
     int px = left + (int)Math.Round((double)x * (width - 1) / 16384.0);
@@ -557,7 +795,7 @@ function Report-Protected($id, $value) {
 }
 # Pointer input lands on the window under the pointer; keys go to the foreground.
 function Protected-Target($kind) {
-  if ($kind -eq 'mouse' -or $kind -eq 'wheel') { return [AmbleInput]::ProtectedAtPointer() }
+  if (@('mouse', 'wheel', 'mouse-relative', 'pen', 'touch') -contains $kind) { return [AmbleInput]::ProtectedAtPointer() }
   return [AmbleInput]::ProtectedForeground()
 }
 function Button-Flags($button, $action) {
@@ -630,6 +868,8 @@ function Release-Owned($id) {
     $script:buttons.Remove($b)
     try { Lift-Button $b } catch { if (-not $refusal) { $refusal = $_ } }
   }
+  # Pen and touch contacts this session still holds are cancelled, never completed as a stroke or tap.
+  try { [AmbleInput]::ReleasePointers([string]$id) } catch { if (-not $refusal) { $refusal = $_ } }
   if ($refusal) { throw $refusal }
 }
 function Release-All {
@@ -645,7 +885,38 @@ function Release-All {
   foreach ($b in $buttons) {
     try { Lift-Button $b } catch { if (-not $refusal) { $refusal = $_ } }
   }
+  try { [AmbleInput]::ReleasePointers($null) } catch { if (-not $refusal) { $refusal = $_ } }
   if ($refusal) { throw $refusal }
+}
+# Relative motion has no point, so only the button ownership rule applies. False means the event
+# changes nothing: a release this session does not own must not lift a button another session holds.
+function Claim-Button($id, $button, $action) {
+  if ($action -eq 'down') {
+    if (-not $script:buttons.ContainsKey($button)) { $script:buttons[$button] = @() }
+    if ($script:buttons[$button] -notcontains $id) { $script:buttons[$button] += $id }
+    $script:owedButtons.Remove($button)
+    return $true
+  }
+  if ($action -eq 'up') {
+    $owners = if ($script:buttons.ContainsKey($button)) { $script:buttons[$button] } else { @() }
+    if ($owners -notcontains $id) { return $false }
+    if ($owners.Count -gt 1) {
+      $script:buttons[$button] = @($owners | Where-Object { $_ -ne $id })
+      return $false
+    }
+    $script:buttons.Remove($button)
+    $script:owedButtons[$button] = $true
+  }
+  return $true
+}
+# One notice per kind and per helper run when Windows cannot create the synthetic device, so the
+# host stops offering it without ending control.
+$script:unsupported = @{}
+function Report-Unsupported($kind) {
+  if (-not $script:unsupported.ContainsKey($kind)) {
+    $script:unsupported[$kind] = $true
+    [Console]::Out.WriteLine("unsupported $kind")
+  }
 }
 while ($true) {
   $line = [Console]::In.ReadLine()
@@ -705,6 +976,29 @@ while ($true) {
       $script:targets.Remove([string]$command.sessionId) | Out-Null
       Release-Owned ([string]$command.sessionId)
       $script:blocked.Remove([string]$command.sessionId)
+    } elseif ($command.kind -eq 'mouse-relative') {
+      # Relative motion belongs to a bound whole-desktop screen only.
+      if (-not ($target -is [array])) { continue }
+      $button = [string]$command.button
+      $action = [string]$command.action
+      $id = [string]$command.sessionId
+      if ($action -ne 'move' -and -not (Claim-Button $id $button $action)) { continue }
+      if ([int]$command.dx -ne 0 -or [int]$command.dy -ne 0) { [AmbleInput]::MouseRelative([int]$command.dx, [int]$command.dy) }
+      if ($action -ne 'move') { [AmbleInput]::MouseButton((Button-Flags $button $action)) }
+      if ($action -eq 'up' -and -not (Protected-Target 'mouse')) { $script:owedButtons.Remove($button) }
+      if ($action -ne 'up') { Report-Protected $id (Protected-Target 'mouse') }
+    } elseif ($command.kind -eq 'pen' -or $command.kind -eq 'touch') {
+      if (-not ($target -is [array])) { continue }
+      $id = [string]$command.sessionId
+      $px = 0; $py = 0
+      if (-not [AmbleInput]::ScreenPoint($target[0], $target[1], $target[2], $target[3], [int]$command.x, [int]$command.y, [ref]$px, [ref]$py)) { continue }
+      if ($command.kind -eq 'pen') {
+        $handled = [AmbleInput]::Pen($id, [string]$command.phase, $px, $py, [int]$command.pressure, [int]$command.tiltX, [int]$command.tiltY, [bool]$command.barrel, [bool]$command.eraser)
+      } else {
+        $handled = [AmbleInput]::Touch($id, [int]$command.id, [string]$command.phase, $px, $py, [int]$command.pressure)
+      }
+      if (-not $handled) { Report-Unsupported ([string]$command.kind); continue }
+      if (@('hover', 'move') -notcontains [string]$command.phase) { Report-Protected $id (Protected-Target 'mouse') }
     } elseif ($command.kind -eq 'mouse') {
       $button = [string]$command.button
       $action = [string]$command.action
@@ -747,9 +1041,9 @@ while ($true) {
     $expected = $false
     try {
       $clean = $_.Exception.Message -notlike '*partial input*'
-      $kinds = @('mouse', 'key', 'text', 'wheel', 'release', 'release-all', 'unbind')
+      $kinds = @('mouse', 'mouse-relative', 'pen', 'touch', 'key', 'text', 'wheel', 'release', 'release-all', 'unbind')
       if ($clean -and $kinds -contains $command.kind -and (Protected-Target $command.kind)) {
-        if (@('mouse', 'key', 'text', 'wheel') -contains $command.kind) {
+        if (@('mouse', 'mouse-relative', 'pen', 'touch', 'key', 'text', 'wheel') -contains $command.kind) {
           Report-Protected ([string]$command.sessionId) $true
         }
         $expected = $true
@@ -799,6 +1093,21 @@ function spawnWindowsHelper(): WindowsInputHelper {
   );
 }
 
+/** Windows 10 1809 (build 17763) is the first release with the synthetic pointer API. */
+const SYNTHETIC_POINTER_MIN_BUILD = 17763;
+
+/**
+ * The pointer modes this Windows host offers, from `os.release()` such as `10.0.19045`. Relative
+ * motion is plain SendInput and needs nothing newer. Pen and touch need the synthetic pointer API,
+ * so an older or unparseable release does not offer them; a release that parses but still cannot
+ * create the device is caught at run time by the helper's `unsupported` notice.
+ */
+export function windowsPointerModes(release: string): StreamPointerMode[] {
+  const match = /^10\.0\.(\d+)/.exec(release);
+  const build = match ? Number(match[1]) : 0;
+  return build >= SYNTHETIC_POINTER_MIN_BUILD ? ["relative", "pen", "touch"] : ["relative"];
+}
+
 /** Denies explicitly when the helper is unavailable; never silently accepts. */
 export function createWindowsInputSink(options?: WindowsInputSinkOptions): CaptureInputSink {
   const platform = options?.platform ?? process.platform;
@@ -808,6 +1117,8 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
   const screenSessions = new Set<string>();
   const unavailable = new Map<string, () => void>();
   const protectedNotices = new Map<string, (value: boolean) => void>();
+  /** Pen or touch the helper reported it cannot create here; those events are then refused. */
+  const unsupportedKinds = new Set<string>();
   const forgetHandlers = () => {
     unavailable.clear();
     protectedNotices.clear();
@@ -890,6 +1201,8 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
             const line = pendingOutput.slice(0, newline).trim();
             pendingOutput = pendingOutput.slice(newline + 1);
             if (line === "failed") injectionRefused(child);
+            const missing = /^unsupported (pen|touch)$/.exec(line);
+            if (missing) unsupportedKinds.add(missing[1]!);
             const notice = /^(blocked|clear) (.+)$/.exec(line);
             if (notice) protectedNotices.get(notice[2]!)?.(notice[1] === "blocked");
             newline = pendingOutput.indexOf("\n");
@@ -977,6 +1290,8 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
         event.kind === "key" &&
         ["vk:91", "vk:92"].includes(canonicalWindowsKey(event))
       )
+        return { status: "denied", code: "STREAM_INPUT_DENIED" };
+      if (!pointerModeUsable(event, screenSessions.has(sessionId), unsupportedKinds))
         return { status: "denied", code: "STREAM_INPUT_DENIED" };
       // Normalized pointer input needs a live window binding; without one the
       // host cannot know where the captured surface is on screen.

@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const ptBRLocalePorted = {
   computerUseBots: computerUseBotsResources["pt-BR"],
   talkControl: talkControlResources["pt-BR"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["pt-BR"],
+  desktopClipboardSync: desktopClipboardSyncResources["pt-BR"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["pt-BR"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["pt-BR"],
   botsApprovalCard: botsApprovalCardResources["pt-BR"],
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsHandoffRules: botsHandoffRulesResources["pt-BR"],
@@ -2818,7 +2822,7 @@ export const ptBRLocalePorted = {
       providerUpdates: {
         title: "Atualizações das CLIs dos provedores",
         label: "Atualizar automaticamente as CLIs dos provedores",
-        hint: "Verificar a cada 5 horas e instalar atualizações compatíveis com o Amble neste computador. As sessões em andamento e os comandos CLI personalizados permanecem inalterados.",
+        hint: "Verifica ao ser ativado e depois a cada 5 horas. As CLIs que você instalou passam para as versões mais novas do provedor; as cópias do Amble passam para as versões do seu build do Amble. Chats abertos e comandos personalizados não mudam.",
         loading: "Carregando a configuração de atualização deste computador…",
         saving: "Salvando…",
         offline: "Conecte-se a este computador para alterar as atualizações automáticas.",

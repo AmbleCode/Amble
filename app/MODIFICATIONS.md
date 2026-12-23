@@ -3415,8 +3415,6 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/dev-daemon.sh`
 - `scripts/emit-release-env.mjs`
 - `scripts/measure-relay-latency.ts`
-- `scripts/nightly-publish.mjs`
-- `scripts/nightly-publish.test.mjs`
 - `scripts/oxlint/paseo-plugin.mjs`
 - `scripts/oxlint/paseo-plugin.test.mjs`
 - `scripts/paseo-ios-simulator-service.mjs`

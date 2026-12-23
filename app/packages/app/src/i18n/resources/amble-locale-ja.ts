@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const jaLocalePorted = {
   computerUseBots: computerUseBotsResources["ja"],
   talkControl: talkControlResources["ja"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ja"],
+  desktopClipboardSync: desktopClipboardSyncResources["ja"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ja"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ja"],
   botsApprovalCard: botsApprovalCardResources["ja"],
   botsHandoffCard: botsHandoffCardResources["ja"],
   botsHandoffRules: botsHandoffRulesResources["ja"],
@@ -3964,7 +3968,7 @@ export const jaLocalePorted = {
       providerUpdates: {
         title: "プロバイダーCLIの更新",
         label: "プロバイダーCLIを自動更新する",
-        hint: "5時間ごとに確認し、このコンピューターにAmbleがサポートする更新をインストールします。実行中のセッションとカスタムCLIコマンドは変更されません。",
+        hint: "オンにした時と、その後5時間ごとに確認します。自分でインストールしたCLIはプロバイダーの新しいリリースに、Amble独自のコピーはお使いのAmbleビルドのバージョンに更新されます。開いているチャットとカスタムコマンドは変更されません。",
         loading: "このコンピューターの更新設定を読み込み中…",
         saving: "保存中…",
         offline: "自動更新を変更するには、このコンピューターに接続してください。",

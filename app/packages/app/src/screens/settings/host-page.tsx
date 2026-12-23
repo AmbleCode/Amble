@@ -61,6 +61,7 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
+import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
@@ -429,6 +430,7 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
       <AgentSoftwareSection serverId={serverId}>
         {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
       </AgentSoftwareSection>
+      <ProviderUpdatesSettingsSection serverId={serverId} />
     </View>
   );
 }

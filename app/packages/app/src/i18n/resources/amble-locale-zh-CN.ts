@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const zhCNLocalePorted = {
   computerUseBots: computerUseBotsResources["zh-CN"],
   talkControl: talkControlResources["zh-CN"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["zh-CN"],
+  desktopClipboardSync: desktopClipboardSyncResources["zh-CN"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["zh-CN"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["zh-CN"],
   botsApprovalCard: botsApprovalCardResources["zh-CN"],
   botsHandoffCard: botsHandoffCardResources["zh-CN"],
   botsHandoffRules: botsHandoffRulesResources["zh-CN"],
@@ -3802,7 +3806,7 @@ export const zhCNLocalePorted = {
       providerUpdates: {
         title: "提供商 CLI 更新",
         label: "自动更新提供商 CLI",
-        hint: "每 5 小时检查并在此计算机上安装 Amble 支持的更新。正在运行的会话和自定义 CLI 命令保持不变。",
+        hint: "开启时检查一次，之后每 5 小时检查。你自行安装的 CLI 会更新到提供商的新版本；Amble 自带的副本会更新到当前 Amble 版本内置的版本。已打开的聊天和自定义命令保持不变。",
         loading: "正在加载此计算机的更新设置…",
         saving: "正在保存…",
         offline: "连接到此计算机以更改自动更新设置。",

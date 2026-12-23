@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -61,7 +63,9 @@ export const frLocalePorted = {
   computerUseBots: computerUseBotsResources["fr"],
   talkControl: talkControlResources["fr"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["fr"],
+  desktopClipboardSync: desktopClipboardSyncResources["fr"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["fr"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["fr"],
   botsApprovalCard: botsApprovalCardResources["fr"],
   botsHandoffCard: botsHandoffCardResources["fr"],
   botsHandoffRules: botsHandoffRulesResources["fr"],
@@ -3338,7 +3342,7 @@ export const frLocalePorted = {
       providerUpdates: {
         title: "Mises à jour des CLI des fournisseurs",
         label: "Mettre à jour automatiquement les CLI des fournisseurs",
-        hint: "Vérifier toutes les 5 heures et installer les mises à jour prises en charge par Amble sur cet ordinateur. Les sessions en cours et les commandes CLI personnalisées restent inchangées.",
+        hint: "Vérifie à l’activation, puis toutes les 5 heures. Les CLI que vous avez installées passent aux nouvelles versions du fournisseur ; les copies d’Amble passent aux versions incluses dans votre version d’Amble. Les discussions ouvertes et les commandes personnalisées ne changent pas.",
         loading: "Chargement du réglage de mise à jour de cet ordinateur…",
         saving: "Enregistrement…",
         offline: "Connectez-vous à cet ordinateur pour modifier les mises à jour automatiques.",
