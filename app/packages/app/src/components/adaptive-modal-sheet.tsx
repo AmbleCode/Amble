@@ -702,6 +702,12 @@ export interface AdaptiveModalSheetProps {
    * from `onKeyDown` to claim the key. Escape closes the sheet unless the body lists it and claims it.
    */
   keyboard?: SheetKeyboard;
+  /**
+   * Pass `container` for a sheet that opens without the user asking, such as a prompt from another
+   * device. The desktop card then takes focus itself instead of its first button, so keys typed
+   * for the screen beneath cannot press Close.
+   */
+  initialFocus?: "first-control" | "container";
   /** Tint the whole sheet, edge to edge, with a soft wash of the accent. */
   ambientTint?: boolean;
 }
@@ -832,6 +838,7 @@ function AdaptiveModalSheetPresentation({
   bodyStyle,
   contextBridge = null,
   keyboard,
+  initialFocus,
   ambientTint,
 }: AdaptiveModalSheetProps) {
   const { t } = useTranslation();
@@ -1005,6 +1012,7 @@ function AdaptiveModalSheetPresentation({
     active: presentationVisible,
     layer: modalLayer,
     onKeyDown: handleOverlayKeyDown,
+    initialFocus,
   });
 
   useEffect(() => {

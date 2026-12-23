@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createMockIdleAgent } from "./archive-tab";
@@ -58,6 +59,17 @@ export async function warmCommandCenterRows(page: Page) {
       timeout: 15_000,
     })
     .toBe(0);
+  // The rows on screen now. A row the list mounts later is virtualization, not a re-render.
+  return await page.evaluate(() =>
+    Object.fromEntries(
+      Array.from(document.querySelectorAll('[data-testid^="command-center-workspace-"]'), (row) => [
+        `CommandCenterResultRow:workspace:${row
+          .getAttribute("data-testid")
+          ?.slice("command-center-workspace-".length)}`,
+        true,
+      ]),
+    ),
+  );
 }
 
 // Runs in the page: resets the render profile and counts row renders over two frames and 300ms.
@@ -72,7 +84,11 @@ async function countRowRendersOverQuietPeriod() {
   ).length;
 }
 
-export async function expectOnlyCommandCenterRowRendered(page: Page, resultId: string) {
+export async function expectOnlyCommandCenterRowRendered(
+  page: Page,
+  resultId: string,
+  mountedRows: Record<string, boolean>,
+) {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
@@ -86,7 +102,8 @@ export async function expectOnlyCommandCenterRowRendered(page: Page, resultId: s
       ),
     ),
   );
-  expect(renders).toEqual({ [`CommandCenterResultRow:${resultId}`]: { render: 1 } });
+  const rerendered = Object.fromEntries(Object.entries(renders).filter(([id]) => mountedRows[id]));
+  expect(rerendered).toEqual({ [`CommandCenterResultRow:${resultId}`]: { render: 1 } });
 }
 
 const WORKSPACE_ROWS =

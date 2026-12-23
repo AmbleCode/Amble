@@ -41,6 +41,7 @@ import {
 } from "../features/workspaces/workspace-management/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
 import type { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
+import { notifyWorktreeChanged } from "./worktree-retention/trigger.js";
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
@@ -77,6 +78,8 @@ export interface ArchiveDependencies {
   // break a same-cwd tie in favor of the worktree-kind record when archiving by
   // path (no explicit workspaceId).
   listActiveWorkspaces: () => Promise<ActiveWorkspaceRef[]>;
+  // True when the registry holds records the list above cannot include.
+  hasSkippedWorkspaceRecords: () => Promise<boolean>;
   archiveWorkspaceRecord: (workspaceId: string, archivedAt: string) => Promise<void>;
   emitWorkspaceUpdatesForWorkspaceIds: (workspaceIds: Iterable<string>) => Promise<void>;
   markWorkspaceArchiving: (workspaceIds: Iterable<string>, archivingAt: string) => void;
@@ -204,7 +207,12 @@ export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,
 ): Promise<ArchiveResult> {
-  return runWithGitCommandPriority("high", () => archiveByScopeWithPriority(dependencies, request));
+  const result = await runWithGitCommandPriority("high", () =>
+    archiveByScopeWithPriority(dependencies, request),
+  );
+  // ADR-0448: a single best-effort call; it never throws and never fails the archive.
+  notifyWorktreeChanged("archived");
+  return result;
 }
 
 async function archiveByScopeWithPriority(
@@ -694,6 +702,15 @@ async function maybeRemoveDirectory(
     throw error;
   }
 
+  // A record the list cannot include may still use this directory. Asked before listing, so a
+  // registry that only becomes readable in between cannot pass an empty list as complete.
+  if (await dependencies.hasSkippedWorkspaceRecords()) {
+    dependencies.sessionLogger?.warn(
+      { targetPath: backing.path, requestId: request.requestId },
+      "Worktree directory retained: the workspace registry has records that could not be read",
+    );
+    return { removedDirectory: false };
+  }
   const remainingActive = await dependencies.listActiveWorkspaces();
   if (
     !(await isDirectoryUnreferenced(

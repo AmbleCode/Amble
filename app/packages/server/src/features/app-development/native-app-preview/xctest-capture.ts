@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { IosCaptureOperations } from "./ios-capture.js";
+import type { IosHelperElements } from "./screen-elements.js";
 
 const MAX_RESPONSE_BYTES = 16 * 1024;
 const TIMEOUT_MS = 3_000;
@@ -111,5 +112,55 @@ export function preferHelperFrames(
       }
       return operations.screenshot(requested, options);
     },
+  };
+}
+
+/** Reads the running helper's accessibility tree; rejects when it cannot answer. */
+export type XCTestElementSource = (signal: AbortSignal) => Promise<IosHelperElements>;
+
+const ELEMENTS_TIMEOUT_MS = 8_000;
+const MAX_ELEMENTS_BYTES = 512 * 1024;
+
+export function createXCTestElements(options: {
+  filesystem: Pick<XCTestCaptureFilesystem, "read" | "writeAtomic">;
+  token: string;
+  signal: AbortSignal;
+  busy(): boolean;
+  timeoutMs?: number;
+  pollMs?: number;
+}): XCTestElementSource {
+  const { filesystem, token } = options;
+  const timeoutMs = options.timeoutMs ?? ELEMENTS_TIMEOUT_MS;
+  const pollMs = options.pollMs ?? POLL_MS;
+  let sequence = 0;
+  let queue: Promise<unknown> = Promise.resolve();
+  const exchange = async (signal: AbortSignal): Promise<IosHelperElements> => {
+    const unavailable = () => signal.aborted || options.signal.aborted;
+    if (unavailable()) throw new Error("IOS_XCTEST_ELEMENTS_CANCELLED");
+    if (options.busy()) throw new Error("IOS_XCTEST_ELEMENTS_BUSY");
+    const current = ++sequence;
+    await filesystem.writeAtomic(
+      "elements-request.json",
+      JSON.stringify({ token, sequence: current }),
+    );
+    const deadline = Date.now() + timeoutMs;
+    while (!unavailable()) {
+      const raw = await filesystem
+        .read("elements-response.json", MAX_ELEMENTS_BYTES)
+        .catch((error: NodeJS.ErrnoException) => {
+          if (error.code === "ENOENT") return undefined;
+          throw error;
+        });
+      if (raw !== undefined && answers(raw, token, current))
+        return JSON.parse(raw) as IosHelperElements;
+      if (Date.now() >= deadline) throw new Error("IOS_XCTEST_ELEMENTS_TIMEOUT");
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+    }
+    throw new Error("IOS_XCTEST_ELEMENTS_CANCELLED");
+  };
+  return (signal) => {
+    const next = queue.then(() => exchange(signal));
+    queue = next.catch(() => {});
+    return next;
   };
 }
