@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import type { ArtifactsPorts } from "./client";
+import { Dashboard, useDashboard } from "./dashboard";
 import {
   artifactDownload,
   artifactKindLabel,
@@ -209,10 +210,12 @@ function VersionButton({
 }
 
 function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: ArtifactVersion }) {
+  const blocks = useDashboard(version.content);
   if (version.content.length === 0) {
     return <Text style={styles.message}>This version is empty.</Text>;
   }
-  if (kind === "markdown" || kind === "diagram") {
+  if (kind === "dashboard" && blocks) return <Dashboard blocks={blocks} />;
+  if (kind === "markdown" || kind === "diagram" || kind === "dashboard") {
     return <MarkdownRenderer text={version.content} selectable remoteImages="block" />;
   }
   return (
