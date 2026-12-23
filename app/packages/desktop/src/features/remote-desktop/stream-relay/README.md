@@ -508,7 +508,7 @@ same message shape carries both directions. The viewer half lives in
 
 - The native (Android/iOS) decoder surface for `remote-app`; the base viewer
   fails closed there. Electron/web renders the WebRTC track in the Studio tab.
-- Linux native whole-desktop capture and input. macOS input source and package
+- Linux physical screens and committed text (see Linux host status). macOS input source and package
   hook are implemented; installed permission/control evidence is pending.
 - Extension scaffold (`lyre.remote-desktop` manifest; discovery/catalog entries
   are deferred pending an owner packaging decision — see
@@ -560,3 +560,72 @@ falls back to Electron on failure. Only PNG data crosses to clients.
 The local native check extracted and decoded the actual GitHub Desktop and Unity
 logos. This is icon evidence, not installed remote-stream acceptance; see the
 [implementation record](../../../../../../../docs/implementation/quick-access-apps-20260930.md).
+
+## Linux host status (2026-12-22, unproven on a real desktop)
+
+Nothing in this section has run on a Linux desktop. The author's machine is Windows. Every
+result below comes from unit tests with fake child processes and pipes (TypeScript), plus the
+existing Python and C helper tests that the earlier portal work ran in WSL, which has no
+compositor or portal. A passing test here is not evidence that a Wayland or X11 session works.
+Licence rule for all Linux work: Moonlight, Sunshine and Apollo (GPLv3) are read for behaviour
+only; nothing is copied or translated. Sources are the freedesktop ScreenCast and RemoteDesktop
+portal documents, the libei/EIS documents, the W3C UI Events `code` table and the Linux input
+ABI numbers. The only libraries are PipeWire and libei (both MIT, used by separate helper
+processes; see `virtual-display/portal-helpers-NOTICE.md`). No new dependency was added.
+
+| Piece                                                                         | State                                                                                                                                                                                                       | Where                                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Virtual screen through the ScreenCast `VIRTUAL` source (GNOME/KDE on Wayland) | Built, gated. Off unless the host is qualified or `LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` (spelling as in the code). Automatic mode only. Not accepted on a real GNOME or KDE session.                       | `virtual-display/linux-gnome.ts`, `linux-gnome-portal.py` |
+| Hyprland virtual screen                                                       | Built, unavailable in production (exact capture and input not qualified).                                                                                                                                   | `virtual-display/linux-hyprland.ts`                       |
+| Frames from PipeWire into WebRTC                                              | Built: bounded RGBA frame pipe, first-frame timeout, ACK per renderer generation. Throughput on real hardware unmeasured.                                                                                   | `linux-portal-media.c`, `linux-portal-frame*.ts`          |
+| Pointer and keyboard through the RemoteDesktop portal and EIS                 | Built for the portal virtual screen: one control session bound to one lease, 12-byte `LEI1` commands to a libei helper, readiness rechecked per event, held keys released on unbind. Never uinput or XTest. | `linux-portal-input.ts`, `linux-portal-eis.c`             |
+| Physical screens                                                              | Missing. Helper layer exists (`monitor` argument, `sourceType: "monitor"`) but nothing opens or registers a physical portal screen, and no capability is advertised. ADR-0154 stays deferred.               | see Decisions                                             |
+| Committed text (`textInput`)                                                  | Missing on purpose: EIS carries keys, not text, so text needs a layout-aware keysym path. Linux rejects the event.                                                                                          | `encodePortalInput`                                       |
+| System audio                                                                  | Missing (`canCaptureSystemAudio` is Windows and macOS only).                                                                                                                                                | `system-audio.ts`                                         |
+| Direct input over the media peer, native clipboard, agent input, stills       | Not advertised on Linux.                                                                                                                                                                                    | `desktop-stream-host.ts`                                  |
+| Live bitrate                                                                  | Added in this change for the portal virtual screen only.                                                                                                                                                    | below                                                     |
+
+### What this change adds
+
+- Physical key codes. `linux-portal-keys.ts` maps `KeyboardEvent.code` to evdev numbers (letters,
+  digits, F1-F24, numpad, left and right modifiers, navigation, `IntlBackslash`, `ContextMenu`).
+  A placed code wins over the layout-dependent key name; an unplaced code falls back to the name
+  table and is never guessed. A key-up that omits the code releases the key its key-down pressed,
+  so a right Shift cannot stay down. Before this, only a small US-layout name table existed.
+- Live bitrate for the portal screen. The capture page already changes the sender ceiling for
+  Electron screens. The same path now serves a portal screen, but only while its lease is the live
+  one: `WindowCapturePipeline.supportsLiveBitrate` requires `authorizePortalLease`, `updateBitrate`
+  rechecks the lease before and after the change, and the Linux owner answers `supportsLiveBitrate`
+  only for its live source. The host advertises `liveBitrateUpdate` on Linux only when a portal
+  pipeline that implements the check is present; Windows and macOS are unchanged. The 8 Mbps relay
+  cap and 50 Mbps direct cap still apply (they live in the capture page, not here).
+- Tests: key table and key-up pairing (`linux-portal-input.test.ts`), lease authorization and
+  revocation for bitrate (`capture-window.test.ts`), live-owner routing (`linux-gnome.test.ts`),
+  host capability and routing (`desktop-stream-host.test.ts`).
+
+### Decisions needed
+
+1. Physical screens. Recommended: the ADR-0154 wiring plan, GNOME on Wayland first. It needs an
+   additive `physicalPortal` capability and `stream.desktop.physical.open|close` messages in
+   `packages/protocol`, owner-only routing in `packages/server` (including the pinned
+   authorization matrix) and a "Share this screen" action in the app. That is a cross-package
+   change that cannot be accepted without a real GNOME session, so it was not started here and no
+   inert half-option was shipped. Rejected alternatives stay as in ADR-0154: switching the virtual
+   bridge to `MONITOR` (wrong ownership), X11 capture with XTest (no consent, global injection), a
+   bundled VNC or RDP server (GPL candidates).
+2. X11 hosts. Recommended: stay unavailable. X11 has no per-session consent and its only input
+   path is global injection, which ADR-0154 forbids. Wayland through the portals is the one path.
+3. Compositors beyond GNOME and KDE. Recommended: unavailable until each has its own adapter and
+   acceptance run (Hyprland has one, not qualified).
+4. uinput. Recommended: never. It needs root or a udev rule and bypasses the portal consent.
+5. Text input. Recommended: keep rejected until a keysym-based path is designed; typing ASCII
+   through a fixed US key table would send the wrong characters on other layouts.
+6. Restore tokens. Recommended: do not use them, so portal consent never becomes a standing grant.
+
+### Acceptance still required on a real Linux desktop
+
+GNOME Wayland packaged build: consent prompt, changing pixels, click, drag, scroll, every key row
+above (including right-hand modifiers and numpad), view-only denial, reconnect, revoke, a live
+bitrate change on a direct and a relayed connection, then the same on KDE Plasma Wayland.
+Until then the virtual screen stays behind its qualification flag and nothing is advertised by
+default.

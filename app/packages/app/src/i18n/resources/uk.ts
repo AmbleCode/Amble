@@ -50,6 +50,7 @@ import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
+import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
@@ -133,6 +134,7 @@ const ukBase = {
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
   remoteAudioQuality: remoteAudioQualityResources.uk,
+  remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],

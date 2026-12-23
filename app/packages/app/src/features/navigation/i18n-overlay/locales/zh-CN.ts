@@ -48,6 +48,7 @@ import { desktopBackgroundResources } from "@/i18n/resources/desktop-background"
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -83,6 +84,7 @@ export const zhCNDelta = {
   desktopBackground: desktopBackgroundResources["zh-CN"],
   desktopKeyBar: desktopKeyBarResources["zh-CN"],
   remoteAudioQuality: remoteAudioQualityResources["zh-CN"],
+  remoteDesktopSession: remoteDesktopSessionResources["zh-CN"],
   appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],

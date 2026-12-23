@@ -2,6 +2,54 @@
 
 # Whole desktop
 
+## Session experience: wake, resume, link, command, strings — 2026-12-22
+
+ADR 0450 tier 1. Behaviour is otherwise unchanged. Code is in `session-experience/`. Nothing here
+adds a network capability or a permission.
+
+**What is wired**
+
+- **Wake this computer.** On the remote desktop screen, when the computer is not connected and a wake
+  route exists (the build allows wake, this client can send a LAN packet, and the cached host wake grant
+  is allowed with at least one target), the chooser shows **Wake this computer**. It calls the existing
+  host-wake trigger (`useHostWakeAction`), then waits up to 90 s for the screen's own connection state
+  (`wake-connect.ts`), with a short status: sending, waiting, connected, or did not connect. A typed
+  denial (sign in, not set up, unavailable, send failed) shows its own message. Nothing is sent until the
+  person taps. Plain browsers cannot send UDP, so the action is hidden there; native apps and the desktop
+  app can. No saved grant, no action.
+- **Resume.** The last screen opened on each computer is remembered as a pointer (`resume-intent.ts`) and
+  offered as **Resume** above the chooser while it is fresh and still listed by the host. A tap runs the
+  ordinary open path, so consent, view/control grants and the control lease are checked again; nothing
+  takes control by itself. Memory only, like `native-session-store`: lasts 5 minutes on iOS, Android and
+  the desktop app, 2 minutes in a browser tab, forgotten on restart, at most 16 computers. It is a
+  new session, not a continuation of the old one; the 8 s ICE grace in the web viewer and the
+  retained-session behaviour of `resume.native.ts` are unchanged (`resume.ts` still returns false on web).
+- **Deep link.** `amble://h/<computer>/remote-desktop` and `amble://h/<computer>/remote-desktop/<screen>`
+  (`lyre://` and the other accepted schemes work the same). Parsed strictly in
+  `protocol/src/internal-link.ts`: no query or fragment, plain ids only (`A-Z a-z 0-9 . _ : ~ @ -`, up
+  to 200 characters), at most one screen. It opens the existing `/remote-desktop` route with `serverId`
+  and, if named, `screenId` and no `open` parameter, so the screen shows the computer's chooser and
+  offers the screen for one tap. It never starts a session, takes control or grants anything. Mobile
+  enters through `+native-intent.tsx`; the desktop app through its existing internal link path.
+- **CLI.** `amble remote-desktop list` shows saved computers; `amble remote-desktop open <computer>
+[--screen <id>]` launches Amble Desktop on that link and prints what it did, including that nothing was
+  started. The app does every permission check; the CLI only builds the link.
+- **Strings.** The viewers' status, errors, warnings, stats, consent prompt, wake and resume text are
+  in `i18n/resources/remote-desktop-session.ts` for all ten locales (namespace `remoteDesktopSession`).
+
+**Not done or not proven**
+
+- Not device-tested: native wake sends, a real sleep and wake, and the runtime reconnecting soon enough
+  inside the 90 s wait (it has its own retry timing).
+- Resume does not continue a media session and is not stored across restarts or between browser tabs.
+- The CLI cannot list a computer's screens (that needs the host's live availability); pass `--screen`
+  from the app's screen id if known.
+- Still English: the Display, Video quality, Bitrate, Audio and Interaction menus and their labels,
+  the phone's Back / Return to Agent button text, and the LAN-only and iPhone notices in `policy.ts`.
+  Those are shared with settings screens other work is changing.
+- The Windows-only `amble://` handler registration (installer) is the app's existing one; it was not
+  re-verified on an installed build.
+
 ## Docked key bar — 2026-12-06
 
 On phone and small-tablet widths, and on touch-first devices, the viewer docks the terminal's

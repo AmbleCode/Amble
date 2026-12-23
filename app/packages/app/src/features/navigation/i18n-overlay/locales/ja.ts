@@ -48,6 +48,7 @@ import { desktopBackgroundResources } from "@/i18n/resources/desktop-background"
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -83,6 +84,7 @@ export const jaDelta = {
   desktopBackground: desktopBackgroundResources.ja,
   desktopKeyBar: desktopKeyBarResources.ja,
   remoteAudioQuality: remoteAudioQualityResources.ja,
+  remoteDesktopSession: remoteDesktopSessionResources.ja,
   appBackground: appBackgroundResources.ja,
   recoveredDatabase: recoveredDatabaseResources.ja,
   shareIn: shareInResources["ja"],
