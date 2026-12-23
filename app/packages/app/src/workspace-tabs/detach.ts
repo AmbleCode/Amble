@@ -369,12 +369,13 @@ export async function receiveReattachedWorkspaceTabs(input: {
   const key = buildWorkspaceTabPersistenceKey(input);
   // The sending window wrote this record in another renderer; storage writes reach this window
   // asynchronously, so give a slow one a moment before treating the transfer as missing.
+  if (!key) throw new Error("Missing panel return transfer");
   let raw = localStorage.getItem(transferKey(input.token));
-  for (let attempt = 0; key && !raw && attempt < 40; attempt += 1) {
+  for (let attempt = 0; !raw && attempt < 40; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 100));
     raw = localStorage.getItem(transferKey(input.token));
   }
-  if (!key || !raw) throw new Error("Missing panel return transfer");
+  if (!raw) throw new Error("Missing panel return transfer");
   const { transfers } = ReturnSchema.parse(JSON.parse(raw));
   if (
     transfers.some(
