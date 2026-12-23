@@ -60,6 +60,7 @@ export const BUILTIN_TOOL_METADATA = {
   preview_start: { group: "browser", scope: "agent", permission: "workspace.write" },
   preview_stop: { group: "browser", scope: "agent", permission: "workspace.write" },
   preview_screenshot: { group: "browser", scope: "agent", permission: "workspace.read" },
+  preview_elements: { group: "browser", scope: "agent", permission: "workspace.read" },
   preview_tap: { group: "browser", scope: "agent", permission: "workspace.write" },
   preview_swipe: { group: "browser", scope: "agent", permission: "workspace.write" },
   preview_type: { group: "browser", scope: "agent", permission: "workspace.write" },

@@ -40,7 +40,9 @@ test(
       const client = new Client({ name: "bot-capabilities", version: "0" });
       await client.connect(
         new StreamableHTTPClientTransport(
-          new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${agentId}`),
+          new URL(
+            `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`,
+          ),
           {
             requestInit: {
               headers: { Authorization: `Bearer ${deriveAgentMcpCapability(token, agentId)}` },

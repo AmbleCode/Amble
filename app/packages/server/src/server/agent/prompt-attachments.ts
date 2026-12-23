@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
+import { shortAttachmentPath } from "./attachment-short-path.js";
 import { getForgeDefinitionOrNeutral } from "@getpaseo/protocol/forge-manifest";
 import type {
   AgentAttachment,
@@ -77,6 +78,12 @@ export async function resolveAgentPrompt(input: {
   for (const attachment of input.attachments ?? []) {
     if (isUploadedImageAttachment(attachment)) {
       uploadedImageAttachments.push(attachment);
+    } else if (attachment.type === "uploaded_file") {
+      // The model sees a short path to the same bytes; Amble keeps the original for itself.
+      remainingAttachments.push({
+        ...attachment,
+        path: await shortAttachmentPath(attachment.path),
+      });
     } else {
       remainingAttachments.push(attachment);
     }

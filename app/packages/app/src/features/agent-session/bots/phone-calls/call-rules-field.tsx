@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/stores/session-store";
 import { FormTextInput } from "@/components/ui/form-field";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
-import { PaneInset, PaneNote } from "../settings/pane-fields";
+import { PaneInset } from "../settings/pane-fields";
 
 const MAX_RULES = 10;
 const NO_RULES: readonly string[] = [];
@@ -42,7 +42,6 @@ export function CallRulesField({
   return (
     <SettingsSection title={t("Call me when")} testID="bot-settings-call-rules">
       <SettingsCard>
-        <PaneNote>{t("You can also just tell the Bot in chat.")}</PaneNote>
         {rules.map((rule) => (
           <CallRuleRow key={rule} rule={rule} rules={rules} onChange={onChange} />
         ))}

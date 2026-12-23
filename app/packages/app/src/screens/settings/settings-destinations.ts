@@ -75,6 +75,7 @@ export const HOST_SETTINGS_ACTIONS = {
   integrations: "hostAdministration",
   experiments: "devicePreferences",
   "remote-desktop": "computerRecovery",
+  simulators: "hostAdministration",
   voice: "hostAdministration",
   "agent-profiles": "hostAdministration",
 } as const satisfies Record<HostSectionSlug, SettingsAction>;

@@ -485,9 +485,17 @@ relaunching the app. Multi-byte Unicode is validated against the bounded
 16 KiB input envelope before dispatch. Encoded video consumes pre-keyframe
 deltas until a fresh keyframe and PNG capture remains independent.
 
-The host's public XCTest API applies a drag when it completes; incremental
-in-app drag requires a lower-level HID backend. `idb_companion` was evaluated
-and is not bundled or launched. See
+The host's public XCTest API applies a drag when it completes. Owner decision
+(2026-12-21): iPhone and iPad drags follow the pointer live through
+`live-touch.ts`, a small helper compiled on first use with the user's own Xcode
+(`live-touch-source.ts`, adapted from serve-sim, Apache-2.0). It reaches Apple's
+private CoreSimulator and SimulatorKit frameworks, so it is off the path whenever it
+cannot run: the first gesture after launch, a compile or start failure, a rotated
+screen, a CarPlay or watch preview, and any simulator Xcode's Device Hub has taken
+input over (`com.apple.coredevice.dtuhidd.active` is 1) all use XCTest as before.
+The simulator ignores touches unless something is attached to its display, so the
+helper registers empty screen callbacks; it never reads the framebuffer. `idb_companion`
+was evaluated and is not bundled or launched. See
 [remote-ios-simulator.md](../../../../../../docs/remote-ios-simulator.md) for the
 pinned `serve-sim` and `sim-remote` references, licenses and remaining real-host
 validation.

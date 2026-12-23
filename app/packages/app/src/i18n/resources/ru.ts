@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,13 @@ import { pluginSettings } from "./plugin-settings";
 
 export const ru: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ru"],
+  mcpServer: mcpServer["ru"],
+  tunnels: {
+    unavailable: "Недоступно",
+    loadingProviders: "Проверка провайдеров туннелей...",
+    noProviders: "Нет доступных провайдеров туннелей.",
+    retry: "Повторить",
+  },
   publicLinks: publicLinkResources["ru"],
   heldQueue: heldQueueResources.ru,
   pluginCombobox: {
@@ -210,6 +218,7 @@ export const ru: TranslationResources = {
     attachments: {
       addImage: "Добавить изображение",
       pasteImage: "Вставить изображение",
+      showPastedText: "Показать в поле ввода",
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
@@ -1358,6 +1367,8 @@ export const ru: TranslationResources = {
       delete: "Удалить",
       deleteTitle: "Удалить метку «{{name}}»?",
       deleteMessage_one: "Метка будет снята с {{count}} рабочего пространства на этом хосте.",
+      deleteMessage_few: "Метка будет снята с {{count}} рабочих пространств на этом хосте.",
+      deleteMessage_many: "Метка будет снята с {{count}} рабочих пространств на этом хосте.",
       deleteMessage_other: "Метка будет снята с {{count}} рабочих пространств на этом хосте.",
       offline: "Этот хост не в сети.",
       updateHost: "Обновите этот хост для управления метками.",
@@ -1988,6 +1999,8 @@ export const ru: TranslationResources = {
             empty: "Недавних проектов не найдено",
             lastUsed: "Последнее использование {{time}}",
             addSelected_one: "Добавить {{count}} проект",
+            addSelected_few: "Добавить {{count}} проекта",
+            addSelected_many: "Добавить {{count}} проектов",
             addSelected_other: "Добавить проекты: {{count}}",
             adding: "Добавляем…",
             addFailed: "Не удалось добавить эту папку",

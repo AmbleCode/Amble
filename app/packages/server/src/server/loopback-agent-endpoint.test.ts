@@ -74,7 +74,7 @@ describe("createLoopbackAgentEndpoint", () => {
       target: { type: "tcp", host: "127.0.0.1", port: 6767 },
       dedicated: false,
     });
-    expect(endpoint.getMcpBaseUrl()).toBe("http://127.0.0.1:6767/mcp/agents");
+    expect(endpoint.getMcpBaseUrl()).toBe("http://127.0.0.1:6767/_internal/mcp/agents");
     expect(endpoint.getTerminalActivityUrl()).toBe("http://127.0.0.1:6767/api/terminal-activity");
 
     await endpoint.stop();
@@ -146,7 +146,7 @@ describe("createLoopbackAgentEndpoint", () => {
           {
             host: "127.0.0.1",
             port: started.target.port,
-            path: "/mcp/agents",
+            path: "/_internal/mcp/agents",
             method: "POST",
             headers: {
               host: `attacker.invalid:${started.target.port}`,

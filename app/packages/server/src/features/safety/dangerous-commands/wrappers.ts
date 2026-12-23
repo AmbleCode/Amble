@@ -14,8 +14,8 @@ export interface Resolved {
   args: string[];
   /** Literal scripts handed to another interpreter. They are classified as commands. */
   carried: string[];
-  /** Command word lists run by the carrier (find -exec). */
-  carriedWords: string[][];
+  /** Where in `args` the commands run by the carrier sit (find -exec), as [start, end). */
+  carriedSpans: [number, number][];
   /** Text handed to an interpreter as source (`python -c`). Searched, not parsed as shell. */
   interpreterSource: string[];
   /** A shell or remote shell that reads its commands from standard input. */
@@ -415,7 +415,7 @@ function emptyResolved(
     program,
     args,
     carried,
-    carriedWords: [],
+    carriedSpans: [],
     interpreterSource: [],
     readsStdin: false,
     viaXargs: false,
@@ -423,6 +423,21 @@ function emptyResolved(
     findDelete: false,
     ...flags,
   };
+}
+
+/** Walks backwards so each -exec knows its terminator without searching forward for it. */
+function addFindCarriers(resolved: Resolved): void {
+  const { args, carriedSpans } = resolved;
+  let end = args.length;
+  for (let i = args.length - 1; i >= 0; i -= 1) {
+    const arg = args[i]!;
+    if (arg === ";" || arg === "+") end = i;
+    else if (arg === "-delete") resolved.findDelete = true;
+    else if (["-exec", "-execdir", "-ok", "-okdir"].includes(arg) && end > i + 1) {
+      carriedSpans.push([i + 1, end]);
+    }
+  }
+  carriedSpans.reverse();
 }
 
 function addCarriers(resolved: Resolved): void {
@@ -448,15 +463,7 @@ function addCarriers(resolved: Resolved): void {
     return;
   }
   if (program === "find") {
-    for (let i = 0; i < args.length; i += 1) {
-      const arg = args[i]!;
-      if (arg === "-delete") resolved.findDelete = true;
-      if (["-exec", "-execdir", "-ok", "-okdir"].includes(arg)) {
-        const end = args.findIndex((value, at) => at > i && (value === ";" || value === "+"));
-        const command = args.slice(i + 1, end === -1 ? args.length : end);
-        if (command.length) resolved.carriedWords.push(command);
-      }
-    }
+    addFindCarriers(resolved);
     return;
   }
   if (INTERPRETERS.test(program)) {

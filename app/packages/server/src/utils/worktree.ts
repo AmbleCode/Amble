@@ -38,6 +38,7 @@ import {
   writePaseoWorktreeMetadata,
   writePaseoWorktreeRuntimeMetadata,
 } from "./worktree-metadata.js";
+import { withWorktreeLinksRemoved, WorktreeLinkError } from "./worktree-links.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
@@ -1741,8 +1742,14 @@ async function removeCleanWorktree(
   if (!(await pathExists(worktreePath))) return;
   if (!cwd) throw new Error("The worktree repository could not be located.");
   const options = { cwd, timeout: 120_000, envOverlay: { LC_ALL: "C" } };
+  const gitRemove = (args: string[]) =>
+    withWorktreeLinksRemoved(
+      worktreePath,
+      () => runGitCommand(["worktree", "remove", ...args, worktreePath], options),
+      { runGit: executeGitCommand, beforeUnlink: () => assertCleanWorktree(worktreePath) },
+    );
   try {
-    await runGitCommand(["worktree", "remove", worktreePath], options);
+    await gitRemove([]);
   } catch (error) {
     if (
       !(error instanceof Error) ||
@@ -1765,7 +1772,7 @@ async function removeCleanWorktree(
     // before using Git's submodule removal path, without a recursive fallback.
     await assertNoNestedLinkedWorktrees(worktreePath);
     await assertCleanWorktree(worktreePath);
-    await runGitCommand(["worktree", "remove", "--force", worktreePath], options);
+    await gitRemove(["--force"]);
   }
 }
 
@@ -1811,10 +1818,19 @@ async function removeRegisteredWorktree({
   try {
     const args = ["worktree", "remove", worktreePath];
     if (!preserveUncommittedChanges) args.push("--force");
-    await runGitCommand(args, { cwd, timeout: 120_000, signal, beforeSpawn: assertCurrent });
+    await withWorktreeLinksRemoved(
+      worktreePath,
+      () => runGitCommand(args, { cwd, timeout: 120_000, signal, beforeSpawn: assertCurrent }),
+      {
+        runGit: executeGitCommand,
+        beforeUnlink: preserveUncommittedChanges
+          ? () => assertCleanWorktree(worktreePath)
+          : undefined,
+      },
+    );
     return preserveUncommittedChanges === true;
   } catch (error) {
-    if (preserveUncommittedChanges) throw error;
+    if (preserveUncommittedChanges || error instanceof WorktreeLinkError) throw error;
     // `git worktree remove` fails if the admin dir is already gone (e.g. a
     // prior archive attempt removed it before the working tree could be
     // fully cleaned up), or if the repo root has moved. Fall through to the
@@ -1897,16 +1913,22 @@ async function prepareAndTryPluginWorktreeRemove(options: {
   if (!effectiveManagerPluginId || !worktreeManagers) {
     return false;
   }
-  const removedByPlugin = await worktreeManagers.removeWorktree(
-    {
-      repoRoot: cwd,
-      path: resolvedWorktree,
-      branch,
-      reason: removeReason,
-      force,
-      untrusted,
-    },
-    { preferredPluginId: effectiveManagerPluginId, signal },
+  // A manager may run Git itself, so it gets the same link-free worktree.
+  const removedByPlugin = await withWorktreeLinksRemoved(
+    resolvedWorktree,
+    () =>
+      worktreeManagers.removeWorktree(
+        {
+          repoRoot: cwd,
+          path: resolvedWorktree,
+          branch,
+          reason: removeReason,
+          force,
+          untrusted,
+        },
+        { preferredPluginId: effectiveManagerPluginId, signal },
+      ),
+    { runGit: executeGitCommand },
   );
   if (removedByPlugin === null) {
     return false;
