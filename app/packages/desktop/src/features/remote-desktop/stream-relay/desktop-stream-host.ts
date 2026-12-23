@@ -101,6 +101,24 @@ function createHostClipboard(options: DesktopStreamHostOptions): NativeClipboard
   );
 }
 
+function applyClipboardCapabilities(
+  capabilities: StreamHostCapabilities,
+  options: DesktopStreamHostOptions,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): void {
+  capabilities.nativeClipboard =
+    nativeInputAllowed &&
+    (platform === "win32" || platform === "darwin") &&
+    options.capabilities?.nativeClipboard !== false;
+  const hostClipboard = createHostClipboard(options);
+  // Automatic sync needs concealed-item detection and PNG on this host; without both it is not offered.
+  capabilities.nativeClipboardSync =
+    capabilities.nativeClipboard === true &&
+    options.capabilities?.nativeClipboardSync !== false &&
+    Boolean(hostClipboard.readSync && hostClipboard.writePng);
+}
+
 function hostCapabilities(
   options: DesktopStreamHostOptions,
   platform: NodeJS.Platform,
@@ -119,16 +137,7 @@ function hostCapabilities(
         : {}),
     }),
   };
-  capabilities.nativeClipboard =
-    nativeInputAllowed &&
-    (platform === "win32" || platform === "darwin") &&
-    options.capabilities?.nativeClipboard !== false;
-  const hostClipboard = createHostClipboard(options);
-  // Automatic sync needs concealed-item detection and PNG on this host; without both it is not offered.
-  capabilities.nativeClipboardSync =
-    capabilities.nativeClipboard === true &&
-    options.capabilities?.nativeClipboardSync !== false &&
-    Boolean(hostClipboard.readSync && hostClipboard.writePng);
+  applyClipboardCapabilities(capabilities, options, platform, nativeInputAllowed);
   if (!nativeInputAllowed) {
     delete capabilities.pointerSpace;
     delete capabilities.textInput;
