@@ -374,7 +374,11 @@ import {
   ScreenAskTargetsRequestSchema,
   ScreenAskTargetsResponseSchema,
 } from "./screen-ask.js";
-import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
+import {
+  ProviderAuthChangedMessageSchema,
+  ProviderPoolRequestSchema,
+  ProviderPoolResponseSchema,
+} from "./credential-pool.js";
 import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
 import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
@@ -1116,6 +1120,10 @@ import {
   DangerousCommandPolicySetRequestSchema,
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
+import {
+  ToolApprovalRulesRequestSchema,
+  ToolApprovalRulesResponseSchema,
+} from "./tool-approval-rules.js";
 import {
   SandboxToolsGetRequestSchema,
   SandboxToolsGetResponseSchema,
@@ -5578,6 +5586,8 @@ export const SessionEventSubscriptionSchema = z.enum([
   "agent.background_work.update",
   "terminal_attention_required",
   "plugin.notification",
+  // Computer managers only: a signed-in account stopped working or works again.
+  "provider.auth.changed",
   "status.server_info",
   "status.daemon_config_changed",
   "status.plugin_catalog_changed",
@@ -6242,6 +6252,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  ToolApprovalRulesRequestSchema,
   SandboxToolsGetRequestSchema,
   SandboxToolsSetRequestSchema,
   AgentProtectionsGetRequestSchema,
@@ -11841,6 +11852,7 @@ type SessionOutboundMessageOptions = [
   typeof ScreenAskResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
+  typeof ProviderAuthChangedMessageSchema,
   typeof BotPagesSessionResponseSchema,
   typeof BotsSessionResponseSchema,
   typeof BotPetsSessionResponseSchema,
@@ -12223,6 +12235,7 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof ToolApprovalRulesResponseSchema,
   typeof SandboxToolsGetResponseSchema,
   typeof SandboxToolsSetResponseSchema,
   typeof AgentProtectionsGetResponseSchema,
@@ -12537,6 +12550,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ScreenAskResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
+  ProviderAuthChangedMessageSchema,
   BotPagesSessionResponseSchema,
   BotsSessionResponseSchema,
   BotPetsSessionResponseSchema,
@@ -12920,6 +12934,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  ToolApprovalRulesResponseSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetResponseSchema,
   AgentProtectionsGetResponseSchema,

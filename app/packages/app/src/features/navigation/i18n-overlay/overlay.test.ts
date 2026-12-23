@@ -189,6 +189,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "heldQueue",
   // A Send now whose answer was lost and could not be settled.
   "queueReceipt",
+  // The retry row's closing wording names its attempts and the time waited.
+  "failedReply.retry.reconnectedAfter",
+  "failedReply.retry.gaveUp",
+  "failedReply.retry.stoppedAfter",
   "voicePreview",
   "appBadge",
   "desktopBackground",

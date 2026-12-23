@@ -24,6 +24,13 @@ import {
   type FollowOutcome,
   type Notice,
 } from "./internal/following.js";
+import type { CheckReceipts } from "./internal/check-receipts.js";
+export {
+  buildCheckReceipts,
+  currentTurnStart,
+  markSharedWorkspace,
+  type CheckReceipts,
+} from "./internal/check-receipts.js";
 import { createReportTracker, type ReportTracker } from "./internal/report-tracker.js";
 export { createJsonFinishSubscriptionStore } from "./internal/json-store.js";
 
@@ -86,6 +93,8 @@ interface Dependencies extends FinishObservation {
   replyDelivery?(): AgentMessageBehavior;
   /** How long a child with pending work is followed before its last reply is reported. */
   followLimitMs?: number;
+  /** The checks a local child ran in its latest turn, so the parent need not run them again. */
+  checkReceipts?(agentId: string): Promise<CheckReceipts | null>;
 }
 export interface FinishRegistration {
   /** The prompt was accepted. Replaces preceding registrations for this pair. */
@@ -179,7 +188,9 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
       pending,
       decision,
       decide,
-      reportTracker: createReportTracker({ remote: Boolean(records[0]!.serverId) }),
+      reportTracker: createReportTracker({
+        remote: Boolean(records[0]!.serverId),
+      }),
     };
     const group = watches.get(key(records[0]!)) ?? new Set<Watch>();
     group.add(watch);
@@ -260,7 +271,10 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
   /** A subscription whose prompt is still queued waits for it, as it did before the restart. */
   function restore(records: FinishSubscription[]): void {
     const accepted: FinishSubscription[] = [];
-    const queued: Array<{ record: FinishSubscription; dispatched: Promise<unknown> }> = [];
+    const queued: Array<{
+      record: FinishSubscription;
+      dispatched: Promise<unknown>;
+    }> = [];
     for (const record of records) {
       if (record.undeliveredReason) {
         attach([record], false);
@@ -330,6 +344,23 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
     if (result.status === "permission") return "needs permission";
     return result.reason ?? "finished";
   }
+  /** A child that ended its turn reports what it checked. Never blocks or changes the notice. */
+  async function receiptsFor(
+    record: FinishSubscription,
+    reason: FinishNotificationReason,
+  ): Promise<CheckReceipts | null> {
+    if (!deps.checkReceipts || (reason !== "finished" && reason !== "errored")) return null;
+    if (record.serverId && record.serverId !== deps.serverId) return null;
+    try {
+      return await deps.checkReceipts(record.childAgentId);
+    } catch (error) {
+      deps.logger.warn(
+        { err: error, agentId: record.childAgentId },
+        "Could not read the child's checks",
+      );
+      return null;
+    }
+  }
   /** Interim notices repeat, so each is its own message. */
   function noticeId(
     record: FinishSubscription,
@@ -354,6 +385,7 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
       if (signal.aborted) return;
       if (request && permissions.has(request.id)) continue;
       const title = result?.final?.title ?? record.childAgentId;
+      const checks = await receiptsFor(record, reason);
       const receipt = await deps.messages().enqueue({
         recipientId: record.callerAgentId,
         // A restart can observe the same outcome again while its notice is still queued.
@@ -370,6 +402,7 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
           pendingWork: notice.pendingWork,
           followLimit: notice.followLimit,
           undeliveredMessageId: record.undeliveredReason ? record.messageId : undefined,
+          checks,
         }),
         source: {
           kind: "agent-notification",
@@ -629,7 +662,10 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
     recipientClosed: (messageId, reason) =>
       serialize(async () => {
         if (closed) return;
-        const matchedWatches: Array<{ watch: Watch; record: FinishSubscription }> = [];
+        const matchedWatches: Array<{
+          watch: Watch;
+          record: FinishSubscription;
+        }> = [];
         for (const group of watches.values()) {
           for (const watch of group) {
             if (!watch.pending) continue;
@@ -641,7 +677,10 @@ export function createFinishSubscriptions(deps: Dependencies): FinishSubscriptio
         }
         if (matchedWatches.length) {
           for (const { watch, record } of matchedWatches) {
-            const updated: FinishSubscription = { ...record, undeliveredReason: reason };
+            const updated: FinishSubscription = {
+              ...record,
+              undeliveredReason: reason,
+            };
             try {
               await deps.store.put(updated);
             } catch (error) {

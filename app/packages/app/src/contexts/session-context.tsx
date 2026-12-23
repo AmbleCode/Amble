@@ -54,6 +54,7 @@ import {
 } from "@/utils/agent-initialization";
 import { derivePendingPermissionKey } from "@/utils/agent-snapshots";
 import { useToast } from "@/contexts/toast-context";
+import { useProviderAuthHealthToasts } from "@/features/providers/credential-pool/auth-health-toast";
 import { toErrorMessage } from "@/utils/error-messages";
 import { showProviderNoticeToast } from "@/utils/provider-notice-toast";
 import { applyCheckoutStatusUpdateFromEvent } from "@/git/checkout-status-cache";
@@ -151,6 +152,8 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
     useHostFeature(serverId, "pluginNotifications") ||
     client.getLastServerInfoMessage()?.features?.pluginNotifications === true;
   const toast = useToast();
+  const supportsCredentialPool = useHostFeature(serverId, "credentialPool");
+  useProviderAuthHealthToasts(client, supportsCredentialPool);
 
   // Zustand store actions
   const setIsPlayingAudio = useSessionStore((state) => state.setIsPlayingAudio);
