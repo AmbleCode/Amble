@@ -26,6 +26,8 @@ export const BotsSkillGrantsSchema = z.strictObject({
           .string()
           .regex(/^[a-f0-9]{64}$/u)
           .optional(),
+        /** Words that offer this skill when a chat's first message holds one. None: offered every turn. */
+        triggers: z.array(z.string().min(2).max(80)).max(20).optional(),
       }),
     )
     .max(2048),
@@ -82,3 +84,27 @@ export const storedGrantKey = (row: { skillId: string; projectId: string | null 
 
 export const skillGrantKey = (skill: { id: string; projectId?: string | null }) =>
   JSON.stringify([skill.projectId ?? null, skill.id]);
+
+const normalizeText = (text: string) => text.replace(/\s+/gu, " ").trim();
+
+/** Trims, drops empty, short or repeated keywords (case-insensitive) and refuses an oversized list. */
+export function cleanSkillTriggers(raw: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const triggers: string[] = [];
+  for (const value of raw) {
+    const trigger = normalizeText(value);
+    const key = trigger.toLowerCase();
+    if (trigger.length < 2 || seen.has(key)) continue;
+    if (trigger.length > 80) throw new BotsKnowledgeError("BOT_KNOWLEDGE_INVALID");
+    seen.add(key);
+    triggers.push(trigger);
+  }
+  if (triggers.length > 20) throw new BotsKnowledgeError("BOT_KNOWLEDGE_INVALID");
+  return triggers;
+}
+
+/** True when the first message holds one of the keywords (case-insensitive phrase match). */
+export function triggersMatch(triggers: readonly string[], firstMessage: string): boolean {
+  const message = normalizeText(firstMessage).toLowerCase();
+  return !!message && triggers.some((trigger) => message.includes(trigger.toLowerCase()));
+}

@@ -6,7 +6,8 @@ import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { SettingsScrollProvider } from "./settings/settings-scroll";
 import ProjectsScreen from "./projects-screen";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { localProjectIcons, localIconKey, projectIconDataUri } from "@/projects/local-icon-store";
+import { readIconUpload } from "@/projects/icon-choice";
+import { localProjectIcons, projectIconDataUri } from "@/projects/local-icon-store";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const QueryWrapper = ({ children }: { children: React.ReactNode }) => (
@@ -137,92 +138,42 @@ afterEach(() => {
 const scrollController = { scrollToSection: fixture.scrollToSection };
 
 test.each([390, 1280])(
-  "Developer Projects retains the list and personal icons without host controls at %ipx",
+  "Developer Projects retains the list without host controls or a row menu at %ipx",
   async (width) => {
     await page.viewport(width, 844);
     fixture.mode = "dark";
-    fixture.localServerId = "host";
-    await localProjectIcons.set("host", "project", null);
-    const iconBytes = new Uint8Array(
-      await (
-        await fetch(new URL("../../assets/images/favicon-light.png", import.meta.url))
-      ).arrayBuffer(),
-    );
-    fixture.pickFiles.mockResolvedValue([
-      { fileName: "personal.png", readBytes: async () => iconBytes },
-    ]);
     const view = render(<ProjectsScreen serverId="host" />, { wrapper: QueryWrapper });
     await expect.element(page.getByText("Example project", { exact: true })).toBeVisible();
     expect(view.queryByTestId("settings-projects-workspaces")).toBeNull();
     expect(view.queryByTestId("host-page-auto-archive-merged-workspaces-switch")).toBeNull();
     expect(view.getByTestId("project-row-sample").getAttribute("aria-disabled")).toBe("true");
-    await page.getByRole("button", { name: "Icon for Example project" }).click();
-    await expect
-      .element(page.getByText("App icon on this computer", { exact: true }))
-      .toBeVisible();
-    await page.getByText("Choose app icon…", { exact: true }).click();
-    await waitFor(() =>
-      expect(localProjectIcons.getSnapshot()[localIconKey("host", "project")]).toBeDefined(),
-    );
-    expect(fixture.patchConfig).not.toHaveBeenCalled();
-    expect(fixture.setProjectIcon).not.toHaveBeenCalled();
+    expect(view.queryByRole("button", { name: "Icon for Example project" })).toBeNull();
   },
 );
 
-test("Projects chooses, displays and resets a personal icon without mutating its remote host", async () => {
+test("Projects displays the icon chosen for a project on this computer", async () => {
   await page.viewport(1280, 900);
   document.body.style.backgroundColor = darkTheme.colors.surface0;
   document.body.style.padding = "24px";
-  await localProjectIcons.set("host", "project", null);
   const bytes = new Uint8Array(
     await (
       await fetch(new URL("../../assets/images/favicon-light.png", import.meta.url))
     ).arrayBuffer(),
   );
-  fixture.pickFiles.mockResolvedValue([{ fileName: "icon.png", readBytes: async () => bytes }]);
+  const icon = readIconUpload(bytes);
+  await localProjectIcons.set("host", "project", icon);
   const view = render(
     <SettingsScrollProvider value={scrollController}>
       <ProjectsScreen canManageHost serverId="host" />
     </SettingsScrollProvider>,
     { wrapper: QueryWrapper },
   );
-  await page.getByRole("button", { name: "Icon for Example project" }).click();
-  await page.getByText("Choose app icon…", { exact: true }).click();
-  await waitFor(() =>
-    expect(localProjectIcons.getSnapshot()[localIconKey("host", "project")]).toBeDefined(),
-  );
-  const chosen = projectIconDataUri(
-    localProjectIcons.getSnapshot()[localIconKey("host", "project")],
-  );
   await expect
     .poll(() => view.container.querySelector<HTMLImageElement>("img")?.naturalWidth ?? 0)
     .toBeGreaterThan(0);
-  expect(view.container.querySelector("img")?.src).toBe(chosen);
-  expect(fixture.setProjectIcon).not.toHaveBeenCalled();
-  await page.getByRole("button", { name: "Icon for Example project" }).click();
-  await expect.element(page.getByText("Use original icon", { exact: true })).toBeVisible();
-  // Reanimated schedules its entering keyframe after placement; let both frames commit.
-  await new Promise<void>((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-  );
-  await Promise.all(document.getAnimations().map((animation) => animation.finished));
-  await expect
-    .poll(() => document.getAnimations().some((animation) => animation.playState === "running"))
-    .toBe(false);
-  await expect
-    .poll(() => {
-      const menu = document.querySelector('[data-testid="project-icon-menu"]');
-      return menu ? getComputedStyle(menu).opacity : "0";
-    })
-    .toBe("1");
-  await page.screenshot({
-    path: "../../../../../output/viewer-ui-20261003/icon-projects-menu.png",
-  });
-  await page.getByText("Use original icon", { exact: true }).click();
-  await waitFor(() =>
-    expect(localProjectIcons.getSnapshot()[localIconKey("host", "project")]).toBeUndefined(),
-  );
-  expect(view.container.querySelector("img")).toBeNull();
+  expect(view.container.querySelector("img")?.src).toBe(projectIconDataUri(icon));
+  await localProjectIcons.set("host", "project", null);
+  await waitFor(() => expect(view.container.querySelector("img")).toBeNull());
   expect(fixture.setProjectIcon).not.toHaveBeenCalled();
 });
 

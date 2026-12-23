@@ -1704,7 +1704,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -1904,7 +1904,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2010,7 +2010,7 @@ test(
       const mcp = new Client({ name: "batching-agent", version: "1" });
       await mcp.connect(
         new StreamableHTTPClientTransport(
-          new URL(`http://127.0.0.1:${host.port}/mcp/agents?callerAgentId=${agentId}`),
+          new URL(`http://127.0.0.1:${host.port}/_internal/mcp/agents?callerAgentId=${agentId}`),
           { requestInit: { headers: { Authorization: host.mcpAuthorization(agentId) } } },
         ),
       );
@@ -2171,9 +2171,14 @@ test(
     const mcp = new Client({ name: "human-mode-send", version: "1" });
     cleanup.push(() => mcp.close());
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`), {
-        requestInit: { headers: { Authorization: `Bearer ${readLocalCredential(a.paseoHome)!}` } },
-      }),
+      new StreamableHTTPClientTransport(
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents`),
+        {
+          requestInit: {
+            headers: { Authorization: `Bearer ${readLocalCredential(a.paseoHome)!}` },
+          },
+        },
+      ),
     );
     const response = await mcp.callTool({
       name: "send_agent_prompt",
@@ -2267,7 +2272,7 @@ test(
     const mcp = new Client({ name: "durable-remote-parent", version: "1" });
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2342,7 +2347,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2407,7 +2412,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2493,7 +2498,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2578,7 +2583,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2644,7 +2649,7 @@ test.each(["removed", "disabled"] as const)(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -2977,7 +2982,7 @@ test.each([false, true])(
     const mcp = new Client({ name: "closed-target-caller", version: "1" });
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -3239,7 +3244,7 @@ test(
     cleanup.push(() => mcp.close());
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(`http://127.0.0.1:${a.port}/_internal/mcp/agents?callerAgentId=${parent.id}`),
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );

@@ -144,3 +144,14 @@ describe("person-level facts (Owner only)", () => {
     }
   });
 });
+
+test("instructions for every Bot are delivered apart from the facts", async () => {
+  const people = createPersonMemory({ persistence: memoryStore().persistence });
+  await people.execute(OWNER, save("f1", "Our sales sheet is Q4 Pipeline."));
+  await people.execute(OWNER, save("every-bot-instructions", "Answer in French."));
+  expect(await people.instructionsText(async () => true)).toBe(
+    "Instructions the owner gives every Bot:\n\nAnswer in French.",
+  );
+  expect(await people.snapshotText(async () => true)).not.toContain("French");
+  expect(await people.instructionsText(async () => false)).toBe("");
+});
