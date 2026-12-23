@@ -268,13 +268,19 @@ export function createLinuxGnomeVirtualDisplay(options: LinuxGnomeOptions): Nati
     options.onUnavailable?.(current.lease.ownedId);
   };
 
+  /** The one live owner this source id names, or null; every bitrate and start check uses it. */
+  const liveOwnerFor = (sourceId: string): PortalOwner | null =>
+    owner && sourceId === owner.lease.screenId && childLive(owner.child) ? owner : null;
+
   const portalPipeline: StreamCapturePipeline = {
+    supportsLiveBitrate: (sourceId) => liveOwnerFor(sourceId) !== null,
     start(request) {
-      const current = owner;
-      if (!current || request.sourceId !== current.lease.screenId || !childLive(current.child))
-        throw new Error("STREAM_UNAVAILABLE");
+      const current = liveOwnerFor(request.sourceId);
+      if (!current) throw new Error("STREAM_UNAVAILABLE");
       const pipeline = new WindowCapturePipeline({
         windows: {
+          // The portal frames feed the same capture page, so its sender-ceiling path applies.
+          liveBitrateUpdate: true,
           create: () =>
             createElectronCaptureWindowFactory().create({ portalFrames: current.frames }),
         },

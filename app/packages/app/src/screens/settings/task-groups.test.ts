@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { normalizeHostSectionSlug } from "@/utils/host-routes";
 import {
   SETTINGS_SECTION_SLUGS,
   normalizeSettingsSectionSlug,
@@ -96,13 +97,16 @@ describe("settings task groups", () => {
     expect(work[0]).toBe("projects");
     expect(work).not.toContain("agents");
     expect(work).not.toContain("metadata");
-    // Skills is an AI & agents tab; MCP tools and Amble Tools are part of Tools & prompts.
+    // Skills is an AI & agents tab; Amble Tools is part of Tools & prompts. MCP has its own row,
+    // right after Tools & prompts.
     expect(work).not.toContain("skills");
-    expect(work).not.toContain("mcp");
     expect(work).not.toContain("amble-tools");
     expect(work).toContain("tools");
+    expect(work.indexOf("mcp")).toBe(work.indexOf("tools") + 1);
     expect(hostRailSlug("amble-tools")).toBe("tools");
-    expect(hostRailSlug("mcp")).toBe("tools");
+    expect(hostRailSlug("mcp")).toBe("mcp");
+    // Paseo's slug for its MCP Server tab opens the MCP row.
+    expect(normalizeHostSectionSlug("mcp-server")).toBe("mcp");
   });
 
   it("lists Voice and Pair a device with the computer, not the device rail", () => {

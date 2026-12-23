@@ -4,7 +4,7 @@ The `preview_*` tools let an agent see and drive the app preview in its own work
 `browser_*` lets it drive a page.
 
 - `tools.ts` registers `preview_list`, `preview_start`, `preview_stop`, `preview_screenshot`,
-  `preview_tap`, `preview_swipe`, `preview_type`, `preview_press_button`, `preview_rotate` and
+  `preview_tap`, `preview_elements`, `preview_swipe`, `preview_type`, `preview_press_button`, `preview_rotate` and
   `preview_logs`.
 - `service.ts` checks authority and drives the existing native preview host.
 
