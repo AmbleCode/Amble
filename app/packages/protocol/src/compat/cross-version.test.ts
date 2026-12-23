@@ -169,6 +169,12 @@ describe("current -> previous release", () => {
     // features.nativePreviewHostDevices; older native preview tabs keep inspect/start as before.
     "native.preview.control.request":
       "COMPAT(nativePreviewHostDevices): app native-host-targets.ts gates devices on features.nativePreviewHostDevices",
+    // COMPAT(pointerModes): relative-mouse, pen and touch input events are sent only to a host whose
+    // capabilities list that mode in pointerModes (viewer host-pointer-modes.ts, engine sendInput).
+    "stream.desktop.native-input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
+    "stream.session.input.request":
+      "COMPAT(pointerModes): app host-pointer-modes.ts sends the modes only to a host that advertises them",
   };
   const GATED_OUTBOUND = {
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
@@ -262,6 +268,9 @@ describe("current -> previous release", () => {
     // which a 0.2.3 client cannot send.
     "native.preview.control.response":
       "COMPAT(nativePreviewHostDevices): host answers devices only after a devices request, which a 0.2.3 client cannot make",
+    // COMPAT(pointerModes): the engine forwards these events only after the host advertised the mode.
+    "stream.engine.input.request":
+      "COMPAT(pointerModes): desktop engine.ts sendInput denies modes the host did not advertise",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.

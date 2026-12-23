@@ -1916,3 +1916,15 @@ input. Existing grants, source selection, control, revocation, Stop, Reconnect,
 App/Agent return and preference owners remain in force. Saved gateway viewers are
 excluded. See the [view-focus guide](../view-focus/README.md) and
 [implementation/validation record](../../../../../../../docs/implementation/agent-view-focus-20261016.md).
+
+## Captured mouse, pen and touch (ADR 0450 tier 1)
+
+Wired, all default OFF and shown in the existing input options only when the host advertises the mode:
+
+- Protocol: `pointer-relative`, `pen` and `touch` input events (strict, bounded; relative deltas within +/-2048, pressure 0..1024, touch ids 0..9). The host lists `pointerModes` (`relative`, `pen`, `touch`) in its capabilities and in desktop availability, and only with direct input. An old host does not list them, so the viewer keeps sending absolute pointer events. Old peers ignore the unknown field.
+- Viewer: captured mouse uses the browser Pointer Lock API. It releases on Esc, on Ctrl+Alt+Shift+M, on blur, on a hidden tab, on view-only and on losing the control lease. Pen and touch use Pointer Events; touch is forwarded only in direct-touch mode (trackpad mode is unchanged) and pinch zoom is off while it is.
+- Host, Windows: relative motion through `SendInput` (`MOUSEEVENTF_MOVE`, no absolute flag). Pen and touch through `CreateSyntheticPointerDevice` / `InjectSyntheticPointerInput` (Windows 10 1809, build 17763, or later; older builds advertise relative only). Whole-desktop sessions only. Contacts are cancelled when the session ends or the lease is lost.
+- Host, macOS: relative motion through `CGEvent` deltas. Pen and touch are off and refused; they are not advertised.
+- Limits: the host allows 500 motion events per second per session (presses and lifts are never counted); the viewer sends at most 200 relative and 240 pen/touch motion events per second. Permission is re-checked on every event.
+
+Unproven (not run here): no real pen or touch hardware; no real Windows `SendInput`, pen or touch injection (the helper is tested against a stubbed OS class, and the native struct sizes are checked only against my own reading of the documented layout); the Swift helper was not compiled or run; Pointer Lock `unadjustedMovement` and movement aggregation were not tried in real browsers; Windows pointer acceleration settings still apply to relative motion; the phone/native viewer is unchanged; browser (`*.browser.test.tsx`) tests were not run; the app node tests ran through a custom vitest config because the app package config needs built workspace packages.

@@ -137,6 +137,8 @@ export function encodePortalInput(
     bytes.writeInt16LE(event.dy, 10);
     return bytes;
   }
+  // Relative motion, pen and touch are not part of the portal pipe's command set.
+  if (event.kind !== "key") return null;
   // A placed physical code wins; an unplaced one falls back to the key name and is never guessed.
   const code =
     (event.down === false && event.code === undefined ? pressed?.get(event.key) : undefined) ??
