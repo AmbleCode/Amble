@@ -121,8 +121,8 @@ describe("Sidebar interaction surfaces", () => {
   it("derives Light and Dark page hover and selection states", () => {
     expectWithin(lightTheme.colors.surfaceHover, "#f3f3f4", 2);
     expectWithin(lightTheme.colors.surfaceSelected, "#e9e9eb", 2);
-    expectWithin(darkTheme.colors.surfaceHover, "#222423", 1);
-    expectWithin(darkTheme.colors.surfaceSelected, "#2b2d2c", 1);
+    expectWithin(darkTheme.colors.surfaceHover, "#1f2021", 1);
+    expectWithin(darkTheme.colors.surfaceSelected, "#28292a", 1);
   });
 });
 
