@@ -27,7 +27,7 @@ function add<T>(set: Set<T>, listener: T): () => void {
 }
 
 function notify<T>(set: Set<(value: T) => void>, value: T): void {
-  for (const listener of [...set]) {
+  for (const listener of Array.from(set)) {
     try {
       listener(value);
     } catch {
