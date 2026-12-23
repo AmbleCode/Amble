@@ -33,7 +33,8 @@ The sidebar keeps update progress and the verified result visible. Its UI retent
 map and source validation limits are in the
 [progress record](../../../../../../docs/implementation/cli-update-progress-20261018.md).
 
-Overview also offers **Automatically update provider CLIs**, an owner-only boolean
+Each computer's **Settings > AI & agents > Providers** page offers **Automatically update
+provider CLIs** (its only place in the app; Overview no longer shows it), an owner-only boolean
 saved as `daemon.autoUpdateProviderClis`, defaulting to true (owner decision 2026-11-16; an
 explicit false is kept). It is a host preference in `daemon-config-store.ts`, so it is
 reported, patched and reloaded there. Its optional mutable
@@ -64,6 +65,9 @@ It uses two paths, chosen per installation:
   the pinned recipe queue with download verification and rollback. The pin only moves
   forward. OpenCode v1 (managed or system) stays on its fixed legacy recipe and never moves to
   v2 automatically.
+
+So the setting keeps Amble's own copies at the build's pin. Moving them to the provider's newest
+release is approved (ADR-0446 decision 3, 2026-12-22) and not built yet.
 
 Missing, disabled and custom installations are left out. An available update waits while the
 CLI has a loaded session, including one of a custom provider that extends it, and is listed as

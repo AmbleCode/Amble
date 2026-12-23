@@ -12,6 +12,7 @@ import type {
   RecipientClosureReason,
 } from "../agent-messages/index.js";
 import { HostObservationError } from "../host-operations/index.js";
+import type { CheckReceipts } from "./internal/check-receipts.js";
 import {
   formatSubscriptionNotificationBody,
   subscriptionNotificationEvents,
@@ -32,6 +33,12 @@ export {
   createSqliteAgentSubscriptionStore,
   migrateLegacyFinishSubscriptions,
 } from "./internal/sqlite-store.js";
+export {
+  buildCheckReceipts,
+  currentTurnStart,
+  markSharedWorkspace,
+  type CheckReceipts,
+} from "./internal/check-receipts.js";
 export { createMemoryAgentSubscriptionStore } from "./internal/memory-store.js";
 export { createSubscriptionObservation } from "./internal/observation.js";
 export { PERMISSION_NOTICE_GRACE_MS } from "./internal/observation-buffer.js";
@@ -136,6 +143,8 @@ export interface AgentSubscriptionsDependencies extends SubscriptionObservation 
   callerIsActive(agentId: string): Promise<boolean>;
   /** The host's "Subagent replies" setting, read at each delivery. Absent: steer. */
   replyDelivery?(): AgentMessageBehavior;
+  /** The checks a local child ran in its latest turn, so the parent need not run them again. */
+  checkReceipts?(agentId: string): Promise<CheckReceipts | null>;
   serverId: string;
   logger: Logger;
   paseoHome?: string;
@@ -524,6 +533,29 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
     }
   }
 
+  /** A child that ended its turn reports what it checked. Never blocks or changes the notice. */
+  async function receiptsFor(input: {
+    watch?: Watch;
+    targetAgentId: string;
+    targetServerId: string | null;
+    reason: SubscriptionNotificationReason;
+  }): Promise<CheckReceipts | null> {
+    if (!deps.checkReceipts || (input.reason !== "finished" && input.reason !== "errored")) {
+      return null;
+    }
+    if (input.watch?.record.peer === true) return null;
+    if (input.targetServerId && input.targetServerId !== deps.serverId) return null;
+    try {
+      return await deps.checkReceipts(input.targetAgentId);
+    } catch (error) {
+      deps.logger.warn(
+        { err: error, agentId: input.targetAgentId },
+        "Could not read the child's checks",
+      );
+      return null;
+    }
+  }
+
   async function deliverNotification(input: {
     watch?: Watch;
     subscriberAgentId: string;
@@ -543,6 +575,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
     const serverId = input.targetServerId ?? deps.serverId;
     if (input.watch) input.watch.activeDeliveries += 1;
     try {
+      const checks = await receiptsFor(input);
       const receipt = await deps.messages().enqueue({
         recipientId: input.subscriberAgentId,
         messageId: input.messageId,
@@ -556,6 +589,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
           permissionRequest: input.permissionRequest,
           undeliveredMessageId: input.undeliveredMessageId,
           peer: input.watch?.record.peer === true,
+          checks,
         }),
         source: {
           kind: "agent-notification",

@@ -7,6 +7,12 @@ import { readFileSync } from "node:fs";
 import { app, autoUpdater as electronAutoUpdater, BrowserWindow } from "electron";
 import { UUID } from "builder-util-runtime";
 import log from "electron-log/main";
+import {
+  assessStateCompatibility,
+  parseStateRelease,
+  readSavedStateFacts,
+} from "@getpaseo/server/state-compat";
+import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
 import { ambleUpdateUnavailableReason, lazyUpdater } from "./amble-update-policy.js";
 import { withAmbleUpdateFeeds } from "./host-presence/update-feeds/index.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
@@ -412,6 +418,17 @@ const appUpdateService = createAppUpdateService({
   bucket: async (version) => rolloutBucket(await getStagingUserId(), version),
   pacing: appUpdatePacing,
   updateMode: async () => (await getDesktopSettingsStore().get()).updates.mode,
+  checkSavedState: async (info) => {
+    try {
+      const report = assessStateCompatibility(
+        await readSavedStateFacts(path.join(resolvePaseoHome(process.env), "paseo.db")),
+        parseStateRelease(info.stateSchema),
+      );
+      return { compatible: report.compatible, reason: report.reason };
+    } catch {
+      return { compatible: true, reason: "Saved state could not be checked." };
+    }
+  },
   onDownloadProgress: broadcastDownloadProgress,
   reportSettingsError: (error) => {
     console.warn(

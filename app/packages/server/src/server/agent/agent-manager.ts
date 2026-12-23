@@ -137,12 +137,16 @@ import {
   type GoalHistoryProof,
   sanitizeGoalHistoryItem,
 } from "../../features/agent-session/agent-goals/index.js";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import { archivedBeyondAttachmentRetention } from "./attachment-retention.js";
 import type { SentAttachmentArchive } from "./sent-attachment-archive.js";
 import {
   assertActorMayChangeFeature,
   assertActorMayChangeMode,
+  callerCeiling,
+  featureGrantsPermissions,
+  modeStateOfAgent,
+  requestedTier,
   type ModeChangeActor,
 } from "../../features/agent-session/agent-mode-guard/index.js";
 import {
@@ -150,6 +154,25 @@ import {
   clampResponse,
 } from "../../features/safety/dangerous-commands/index.js";
 import { dangerousCommandOf } from "../../features/safety/dangerous-commands/floor.js";
+import {
+  createPreapprovedChats,
+  refuseWhilePreapprovedOnly,
+  type PreapprovedChats,
+} from "../../features/safety/preapproved-chats/index.js";
+import type { PreapprovedReport } from "@getpaseo/protocol/preapproved-chats";
+import {
+  annotateApprovalFacts,
+  AnsweredRequests,
+  changedApprovedTarget,
+  clampSharedChatResponse,
+  PERMISSION_ALREADY_ANSWERED,
+} from "../../features/safety/approval-card-facts/index.js";
+import {
+  applyToolApprovalRules,
+  clampToolRuleResponse,
+  recordExpiredPrompt,
+} from "../../features/safety/tool-approval-rules/index.js";
+import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
@@ -185,8 +208,10 @@ import {
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
+  isOwnersBotChat,
   renderMemoryPrompt,
   resolveChatMemory,
+  type MemoryAccessPorts,
   type HostMemory,
   type MemoryChatFacts,
   type PastChat,
@@ -1970,6 +1995,7 @@ export class AgentManager {
   private readonly plannedBotChats = new Map<string, string>();
   private readonly openingMemoryFacts = new Map<string, MemoryChatFacts>();
   private readonly memoryLoaded = new Set<string>();
+  private ownerBotPrompt?: () => Promise<string>;
   private readonly memoryReloads = new Set<string>();
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
@@ -2388,6 +2414,11 @@ export class AgentManager {
     }
   }
 
+  /** What the owner shares with all of their Bots, read each time a Bot chat's session opens. */
+  setOwnerBotPrompt(prompt: () => Promise<string>): void {
+    this.ownerBotPrompt = prompt;
+  }
+
   /** A Bot chat that is about to be created, before it carries anything that says so. */
   noteBotChat(agentId: string, botId: string): void {
     this.plannedBotChats.set(agentId, botId);
@@ -2402,27 +2433,41 @@ export class AgentManager {
     );
   }
 
+  private memoryPorts(memory: HostMemory, owners: HostMemoryOwners): MemoryAccessPorts {
+    return {
+      memory,
+      facts: async (id) =>
+        this.agents.get(id) ??
+        this.openingMemoryFacts.get(id) ??
+        (await this.registry?.get(id)) ??
+        null,
+      isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
+      botOf: (id, chat) => this.botOfChat(id, chat),
+      isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
+      isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
+    };
+  }
+
+  private async sharedBotPrompt(agentId: string, opening: MemoryChatFacts): Promise<string> {
+    const memory = this.hostMemory;
+    const owners = this.memoryOwners;
+    if (!this.ownerBotPrompt || !memory || !owners) return "";
+    try {
+      const ports = this.memoryPorts(memory, owners);
+      if (!(await isOwnersBotChat(ports, agentId, opening))) return "";
+      return await this.ownerBotPrompt();
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Shared Bot facts could not be loaded");
+      return "";
+    }
+  }
+
   /** Which memory a chat reads and writes; the rule is in `host-memory/access.ts`. */
   async memoryForAgent(agentId: string, facts?: MemoryChatFacts): Promise<HostMemory | null> {
     const memory = this.hostMemory;
     const owners = this.memoryOwners;
     if (!memory || !owners) return null;
-    return resolveChatMemory(
-      {
-        memory,
-        facts: async (id) =>
-          this.agents.get(id) ??
-          this.openingMemoryFacts.get(id) ??
-          (await this.registry?.get(id)) ??
-          null,
-        isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
-        botOf: (id, chat) => this.botOfChat(id, chat),
-        isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
-        isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
-      },
-      agentId,
-      facts,
-    );
+    return resolveChatMemory(this.memoryPorts(memory, owners), agentId, facts);
   }
 
   /**
@@ -2726,8 +2771,10 @@ export class AgentManager {
     );
     const agent = this.agents.get(agentId);
     if (!agent || agent.pendingPermissions.size === 0) return;
-    for (const request of agent.pendingPermissions.values())
+    for (const request of agent.pendingPermissions.values()) {
       request.metadata = { ...request.metadata, workspaceShare: true };
+      annotateApprovalFacts(request, { home: resolveAmbleHome() });
+    }
     this.emitState(agent);
   }
 
@@ -6955,6 +7002,7 @@ export class AgentManager {
   ): Promise<AgentProviderNotice | null> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     assertActorMayChangeMode(actor, this, agentId, modeId);
+    this.assertPreapprovedOnlyKept(agentId, { modeId });
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
         agentId,
@@ -7100,6 +7148,7 @@ export class AgentManager {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     for (const [key, value] of Object.entries(requested)) {
       assertActorMayChangeFeature(actor, this, agentId, key, value);
+      this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
     }
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
@@ -7990,6 +8039,20 @@ export class AgentManager {
    * emitted by the handler flow through dispatchStream so they persist and
    * broadcast like normal timeline events.
    */
+  async setAgentGoalObjective(
+    agentId: string,
+    input: AgentGoalEdit,
+    assertCanChange: () => Promise<void>,
+  ): Promise<void> {
+    await assertCanChange();
+    const agent = await this.ensureInteractiveSession(agentId);
+    await assertCanChange();
+    // Native goals belong to their provider's own thread; only the managed goal can be edited here.
+    if (!agent.managedGoal || hasNativeGoalRuntime(agent.runtimeInfo) || agent.nativeGoalCommands)
+      throw new Error("AGENT_GOAL_EDIT_UNSUPPORTED");
+    await this.managedGoals.editObjective(agentId, input, assertCanChange);
+  }
+
   async setAgentGoalMode(
     agentId: string,
     input: AgentGoalModeChange,
@@ -8150,9 +8213,20 @@ export class AgentManager {
     return this.runLifecycleMutation(id, () => this.appendTimelineItemUnlocked(id, item));
   }
 
+  /**
+   * The record of an unloaded agent that may still receive `item`. Plugin items always can. A
+   * notification (a skipped scheduled run) only joins a saved conversation: starting a timeline
+   * here would stop the provider's history from being loaded on resume.
+   */
+  private async storedAgentAcceptingItem(agentId: string, item: AgentTimelineItem) {
+    if (item.type !== "plugin" && item.type !== "notification") return null;
+    if (item.type === "notification" && !(await this.timeline.describe({ agentId }))) return null;
+    return this.registry?.get(agentId);
+  }
+
   private async appendTimelineItemUnlocked(agentId: string, item: AgentTimelineItem) {
     const agent = this.agents.get(agentId);
-    const stored = !agent && item.type === "plugin" ? await this.registry?.get(agentId) : null;
+    const stored = !agent ? await this.storedAgentAcceptingItem(agentId, item) : null;
     const provider = agent?.provider ?? stored?.provider;
     if (!provider || stored?.archivedAt || stored?.internal) {
       throw new Error(`Unknown agent '${agentId}'`);
@@ -9878,6 +9952,8 @@ export class AgentManager {
     });
   }
 
+  private readonly answeredPermissions = new AnsweredRequests();
+
   async respondToPermission(
     agentId: string,
     requestId: string,
@@ -9896,12 +9972,28 @@ export class AgentManager {
     if (agent.inFlightPermissionResponses.has(requestId)) {
       throw new Error("A response to this permission request is already being submitted");
     }
+    // An answer is used once: a second one to the same request is refused, never forwarded.
+    if (this.answeredPermissions.was(agentId, requestId)) {
+      throw new Error(
+        `${PERMISSION_ALREADY_ANSWERED}: This permission request was already answered. Ask the agent to make a new request.`,
+      );
+    }
     agent.inFlightPermissionResponses.add(requestId);
 
     try {
       const pendingRequest = agent.pendingPermissions.get(requestId);
-      const floored = pendingRequest ? clampResponse(pendingRequest, response) : response;
+      if (pendingRequest) {
+        const changed = changedApprovedTarget(pendingRequest, response);
+        if (changed) throw new Error(changed);
+      }
+      const floored = pendingRequest
+        ? clampSharedChatResponse(
+            pendingRequest,
+            clampToolRuleResponse(pendingRequest, clampResponse(pendingRequest, response)),
+          )
+        : response;
       const result = await agent.session.respondToPermission(requestId, floored);
+      this.answeredPermissions.mark(agentId, requestId);
       agent.pendingPermissions.delete(requestId);
 
       try {
@@ -10980,7 +11072,9 @@ export class AgentManager {
   async deleteAgentState(agentId: string): Promise<void> {
     this.ambleRouting?.chats.leave(agentId);
     finishMultitaskTeam(this, agentId);
+    this.answeredPermissions.forget(agentId);
     this.invalidateTimelineSnapshot(agentId);
+    this.preapprovedChatsState?.forget(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.disposeClosedOrArchivedAgent(agentId);
     await this.agentStateDeletedListener?.(agentId);
@@ -13173,6 +13267,18 @@ export class AgentManager {
       }
     }
 
+    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
+
+    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+      flags.shouldDispatchEvent = false;
+      flags.shouldNotifyWaiters = false;
+      return;
+    }
+
     if (!options?.fromHistory && (await this.answerWithToolPolicy(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
@@ -13186,11 +13292,150 @@ export class AgentManager {
     this.showPendingPermission(agent, event.request);
   }
 
+  private preapprovedChatsState: PreapprovedChats | undefined;
+
+  /** Chats that run only pre-approved actions (ADR-0452), kept in the host's Amble home. */
+  get preapprovedChats(): PreapprovedChats {
+    this.preapprovedChatsState ??= createPreapprovedChats({
+      home: resolveAmbleHome(),
+      onWriteError: (error) =>
+        this.logger.warn({ err: error }, "Could not save the pre-approved-only chats"),
+    });
+    return this.preapprovedChatsState;
+  }
+
+  /** The chat's pre-approved-only state and what it skipped, or null for an unknown chat. */
+  preapprovedReport(agentId: string): PreapprovedReport | null {
+    if (!this.agents.has(agentId)) return null;
+    return this.preapprovedChats.report(agentId);
+  }
+
+  /**
+   * Turns pre-approved-only on or off for one chat. On needs a permission mode that asks first: a
+   * mode that never asks has nothing to refuse, so the chat would only look protected. Off
+   * returns what it skipped and says so in the chat.
+   */
+  async setPreapprovedOnly(
+    agentId: string,
+    enabled: boolean,
+  ): Promise<{ report: PreapprovedReport; refused?: "mode_too_open" | "unknown_chat" }> {
+    const agent = this.agents.get(agentId);
+    if (!agent) {
+      return { report: this.preapprovedChats.report(agentId), refused: "unknown_chat" };
+    }
+    if (!enabled) {
+      if (!this.preapprovedChats.isActive(agentId)) {
+        return { report: this.preapprovedChats.report(agentId) };
+      }
+      const report = this.preapprovedChats.disable(agentId);
+      await this.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message:
+          report.total === 0
+            ? "Pre-approved-only mode is off. Nothing was skipped."
+            : `Pre-approved-only mode is off. ${report.total} action(s) were skipped while it was on.`,
+      }).catch(() => undefined);
+      return { report };
+    }
+    if (callerCeiling(modeStateOfAgent(agent)) <= 1) {
+      return { report: this.preapprovedChats.report(agentId), refused: "mode_too_open" };
+    }
+    if (this.preapprovedChats.enable(agentId)) {
+      await this.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message:
+          "This chat now runs only pre-approved actions. Anything that would need an answer is skipped and listed here.",
+      }).catch(() => undefined);
+    }
+    return { report: this.preapprovedChats.report(agentId) };
+  }
+
+  /** A looser mode, or auto-accept, cannot be switched back on while the chat is pre-approved only. */
+  private assertPreapprovedOnlyKept(
+    agentId: string,
+    change: { modeId?: string; featureId?: string; value?: unknown },
+  ): void {
+    if (!this.preapprovedChats.isActive(agentId)) return;
+    const agent = this.agents.get(agentId);
+    const loosens =
+      change.modeId !== undefined
+        ? requestedTier(change.modeId, agent?.availableModes) <= 1
+        : change.featureId === "auto_accept" &&
+          featureGrantsPermissions(change.featureId, change.value, agent?.provider);
+    if (loosens) {
+      throw new Error(
+        "PREAPPROVED_ONLY: This chat runs only pre-approved actions, so it cannot be switched to a mode that never asks. Turn pre-approved-only off first.",
+      );
+    }
+  }
+
+  /** In a pre-approved-only chat a request that needs an answer is refused, listed and reported. */
+  private async refuseInPreapprovedOnlyChat(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    const decision = refuseWhilePreapprovedOnly(this.preapprovedChats, agent.id, request);
+    if (decision.kind !== "refuse") return false;
+    try {
+      await this.respondToPermission(agent.id, request.id, decision.response);
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId: agent.id, requestId: request.id },
+        "Failed to refuse a request in a pre-approved-only chat",
+      );
+      // The request is shown instead: nothing here turns a refusal that failed into an approval.
+      return this.agents.get(agent.id) !== agent;
+    }
+    await this.appendTimelineItem(agent.id, {
+      type: "notification",
+      level: "warning",
+      message: decision.notice,
+    }).catch(() => undefined);
+    return true;
+  }
+
+  /**
+   * The owner's per-tool rules (ADR-0452). A deny rule or an unreadable rules file answers deny, an
+   * allow rule answers allow (never in a shared chat or a Cloud Bot run, and never for a command
+   * the dangerous-command floor flagged), and an ask rule annotates the request in place so the
+   * person sees it and cannot remember the answer. Returns true when the request was answered.
+   */
+  private async answerFromToolApprovalRules(
+    agent: ActiveManagedAgent,
+    request: AgentPermissionRequest,
+  ): Promise<boolean> {
+    const decision = applyToolApprovalRules(request, {
+      home: resolveAmbleHome(),
+      mayAutoAllow: !this.workspaceShare?.isShared(agent.id) && !this.cloudBotPermissionPolicy,
+    });
+    if (decision.kind !== "respond") return false;
+    try {
+      await this.respondToPermission(agent.id, request.id, decision.response);
+      this.logger.info(
+        { agentId: agent.id, requestId: request.id, name: request.name, verdict: decision.verdict },
+        "Answered a permission request from the owner's approval rules",
+      );
+      return true;
+    } catch (error) {
+      this.logger.warn(
+        { err: error, agentId: agent.id, requestId: request.id, verdict: decision.verdict },
+        "Failed to answer a permission request from the owner's approval rules",
+      );
+      // The request is shown instead: the person can still answer it, and a deny that could not be
+      // delivered is not turned into an allow by anything here.
+      return this.agents.get(agent.id) !== agent;
+    }
+  }
+
   private showPendingPermission(agent: ActiveManagedAgent, request: AgentPermissionRequest): void {
     const hadPendingPermissions = agent.pendingPermissions.size > 0;
     // Tells the Owner's apps not to let an agent on another computer answer this one.
     if (this.workspaceShare?.isShared(agent.id))
       request.metadata = { ...request.metadata, workspaceShare: true };
+    // What the card says: where it runs, who it sends to, who can answer (ADR-0452).
+    annotateApprovalFacts(request, { home: resolveAmbleHome() });
     agent.pendingPermissions.set(request.id, request);
     this.refreshSessionPersistence(agent);
     if (!hadPendingPermissions && raisesAttention(agent)) {
@@ -13221,6 +13466,7 @@ export class AgentManager {
       return;
     }
     const message = `Cloud run refused a native permission request: ${request.name}. The run did not wait for an answer.`;
+    recordExpiredPrompt(agent.id, request);
     try {
       await this.respondToPermission(agent.id, request.id, {
         behavior: "deny",
@@ -13358,9 +13604,11 @@ export class AgentManager {
     options: { fromHistory?: boolean } | undefined,
     message: string,
   ): void {
-    for (const [requestId] of agent.pendingPermissions) {
+    for (const [requestId, request] of agent.pendingPermissions) {
       agent.pendingPermissions.delete(requestId);
       if (!options?.fromHistory) {
+        // The prompt ended unanswered; its card may stay on screen long enough to save a rule.
+        recordExpiredPrompt(agent.id, request);
         this.dispatchStream(agent.id, {
           type: "permission_resolved",
           provider,
@@ -14499,7 +14747,12 @@ export class AgentManager {
     }
     if (opening && (opening.purpose ?? "interactive") === "interactive") {
       const memory = await this.hostMemoryPrompt(agentId, opening);
-      if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
+      // An AG-UI Bot runs at somebody else's address, which must not receive the owner's facts.
+      const shared = client.provider.startsWith("ag-ui-")
+        ? ""
+        : await this.sharedBotPrompt(agentId, opening);
+      const prompts = [memory, shared].filter(Boolean);
+      if (prompts.length) appendSystemPrompt = [...(appendSystemPrompt ?? []), ...prompts];
     }
     const launchContext: AgentLaunchContext = {
       agentId,

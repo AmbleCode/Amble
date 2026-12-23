@@ -235,6 +235,7 @@ import type { PluginNotificationDelivery } from "./plugins/notifications.js";
 import { createPluginClientId, isPluginClientId } from "./plugins/plugin-session-identity.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { deriveProjectSlug } from "./workspace-git-metadata.js";
+import { createWebPushSender } from "./push/web-push.js";
 import {
   ACTIVE_DEVICE_WINDOW_MS,
   createPushNotifications,
@@ -345,6 +346,7 @@ import {
   isUnmeteredViewingRoute,
   resolveAttestedViewingRoute,
 } from "../features/remote-routes/remote-access-time/index.js";
+import { operatorPolicyServerInfo } from "../features/operator-policy/index.js";
 
 export interface ExternalSocketMetadata {
   transport: "relay" | "hub";
@@ -993,6 +995,7 @@ function initPushNotifications(
     createPushNotifications({
       logger: logger.child({ module: "push" }),
       filePath: join(paseoHome, "push-tokens.json"),
+      webPush: createWebPushSender({ filePath: join(paseoHome, "web-push-keys.json") }),
       countAppBadge,
       ...coordination,
     });
@@ -4051,6 +4054,11 @@ export class VoiceAssistantWebSocketServer {
       : {};
   }
 
+  /** The key browsers subscribe with; absent where the host composes no web push. */
+  private webPushFeature(): { webPushPublicKey: string | undefined } {
+    return { webPushPublicKey: this.pushNotifications?.webPushPublicKey?.() };
+  }
+
   private buildServerInfoStatusPayload(connection: SessionConnection): ServerInfoStatusPayload {
     const session = connection.session;
     const passwordStatus = this.passwordStore.getStatus();
@@ -4084,6 +4092,7 @@ export class VoiceAssistantWebSocketServer {
       ...this.restartRecoveryFor(session),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
       desktopManaged: this.daemonRuntimeConfig?.desktopManaged === true,
+      ...operatorPolicyServerInfo(),
       // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Display-only.
       ...(this.cloudComputerId
         ? {
@@ -4158,6 +4167,8 @@ export class VoiceAssistantWebSocketServer {
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
         ...this.pairedDeviceFeatures(session),
+        // COMPAT(webPush): added in Amble 0.2.8; browsers subscribe with this key.
+        ...this.webPushFeature(),
         // COMPAT(hostWakeGrant): added 2026-09-19. The host can issue a Wake-on-LAN
         // grant to a paired device. Remove the gate after 2027-03-19.
         hostWakeGrant: true,
@@ -4182,6 +4193,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7.
         agentFormDrafts: true,
+        // COMPAT(watchCalls): added in Amble 0.2.8.
+        watchCalls: true,
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         ...(this.hostMemory ? { agentMemory: true } : {}),
         // COMPAT(chatArtifacts): added in Amble 0.2.5.
@@ -4193,6 +4206,8 @@ export class VoiceAssistantWebSocketServer {
         usageSources: true,
         // COMPAT(usageHistory): added in Amble 0.2.7; local transcript history tab.
         usageHistory: true,
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8; usage history names the agent.
+        usageHistoryAgents: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
         daemonToolsConfig: true,
         providerInstallation: true,
@@ -4267,6 +4282,8 @@ export class VoiceAssistantWebSocketServer {
         dangerousCommandPolicy: true,
         // COMPAT(sandboxTools): the owner can read and change sandboxed agent tools from Settings.
         sandboxTools: true,
+        // COMPAT(toolApprovalRules): the owner can list, add and remove per-tool approval rules.
+        toolApprovalRules: true,
         // COMPAT(agentProtections): the owner can read and switch what agents may do.
         agentProtections: true,
         // COMPAT(containerInventory): the host can list the machine's running Docker/Podman containers.

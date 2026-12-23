@@ -88,7 +88,7 @@ import AudioLines from "lucide-react-native/icons/audio-lines";
 import ImageIcon from "lucide-react-native/icons/image";
 import ClipboardPaste from "lucide-react-native/icons/clipboard-paste";
 import Paperclip from "lucide-react-native/icons/paperclip";
-import History from "lucide-react-native/icons/history";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
 import Timer from "lucide-react-native/icons/timer";
 import Camera from "lucide-react-native/icons/camera";
 import Video from "lucide-react-native/icons/video";

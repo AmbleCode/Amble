@@ -214,6 +214,7 @@ import {
   AgentFormDraftSetRequestSchema,
   AgentFormDraftSetResponseSchema,
 } from "./agent-form-drafts.js";
+import { WatchCallRequestSchema, WatchCallResponseSchema } from "./watch-calls.js";
 import {
   ChatArtifactsDeleteRequestSchema,
   ChatArtifactsDeleteResponseSchema,
@@ -374,7 +375,11 @@ import {
   ScreenAskTargetsRequestSchema,
   ScreenAskTargetsResponseSchema,
 } from "./screen-ask.js";
-import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
+import {
+  ProviderAuthChangedMessageSchema,
+  ProviderPoolRequestSchema,
+  ProviderPoolResponseSchema,
+} from "./credential-pool.js";
 import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
 import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
@@ -959,6 +964,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(worktreeDirectory): added in 0.2.7. Where new worktrees go, with placeholders;
     // absent on older hosts, which create them under the default root.
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -1044,6 +1052,9 @@ export const MutableDaemonConfigPatchSchema = z
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -1111,6 +1122,14 @@ import {
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
 import {
+  PreapprovedChatRequestSchema,
+  PreapprovedChatResponseSchema,
+} from "./preapproved-chats.js";
+import {
+  ToolApprovalRulesRequestSchema,
+  ToolApprovalRulesResponseSchema,
+} from "./tool-approval-rules.js";
+import {
   SandboxToolsGetRequestSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetRequestSchema,
@@ -1136,7 +1155,7 @@ import {
   FileGitStatusUpdateSchema,
   FileGitStatusEndedSchema,
 } from "./file-git-status.js";
-import { AgentGoalModeChangeSchema } from "./agent-goal.js";
+import { AgentGoalEditSchema, AgentGoalModeChangeSchema } from "./agent-goal.js";
 import { ManagerRequestSchema, ManagerResponseSchema, ManagerSupportSchema } from "./manager.js";
 import {
   ManagerPeerManagementRequestSchema,
@@ -2601,6 +2620,7 @@ export const UpdateAgentRequestMessageSchema = z.object({
   name: z.string().optional(),
   labels: z.record(z.string(), z.string()).optional(),
   goalModeChange: AgentGoalModeChangeSchema.optional(),
+  goalEdit: AgentGoalEditSchema.optional(),
   requestId: z.string(),
 });
 
@@ -4873,6 +4893,36 @@ export const DirectorySuggestionsRequestSchema = z.object({
   requestId: z.string(),
 });
 
+// ADR-0448: worktrees Amble manages, listed for Settings > Worktrees. Removal reuses
+// paseo_worktree_archive_request with scope "worktree".
+export const ManagedWorktreeEntrySchema = z.object({
+  path: z.string(),
+  repoName: z.string(),
+  branch: z.string().nullable(),
+  ownerAgentId: z.string().nullable(),
+  ownerWorkspaceId: z.string().nullable(),
+  ownerTitle: z.string().nullable(),
+  ownedByLiveChat: z.boolean(),
+  lastUsedAt: z.string().nullable(),
+  sizeBytes: z.number().nullable(),
+  removable: z.boolean(),
+  notRemovableReason: z.string().nullable(),
+});
+
+export const ListManagedWorktreesRequestSchema = z.object({
+  type: z.literal("list_managed_worktrees_request"),
+  requestId: z.string(),
+});
+
+export const ListManagedWorktreesResponseSchema = z.object({
+  type: z.literal("list_managed_worktrees_response"),
+  payload: z.object({
+    requestId: z.string(),
+    worktrees: z.array(ManagedWorktreeEntrySchema),
+    error: z.string().nullable(),
+  }),
+});
+
 export const PaseoWorktreeListRequestSchema = z.object({
   type: z.literal("paseo_worktree_list_request"),
   cwd: z.string().optional(),
@@ -4898,6 +4948,9 @@ export const PaseoWorktreeArchiveRequestSchema = z.object({
   // Amble-owned. Omitted/unknown values default to "workspace" for old-client safety.
   scope: z.enum(["workspace", "worktree"]).optional().default("workspace"),
   force: z.boolean().optional(),
+  // ADR-0448: remove only if the host's worktree safety check passes. Only sent to hosts that
+  // answer list_managed_worktrees_request.
+  onlyIfRemovable: z.boolean().optional(),
   // COMPAT(worktreeDiskDeletion): added in v0.1.97, ignored as of v0.1.97
   // (disk removal derived from scope + last-reference + ownership); field
   // retained for wire parse-compat, drop when floor >= v0.1.97.
@@ -5650,6 +5703,8 @@ export const SessionEventSubscriptionSchema = z.enum([
   "agent.background_work.update",
   "terminal_attention_required",
   "plugin.notification",
+  // Computer managers only: a signed-in account stopped working or works again.
+  "provider.auth.changed",
   "status.server_info",
   "status.daemon_config_changed",
   "status.plugin_catalog_changed",
@@ -6213,6 +6268,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SidebarSyncExchangeRequestSchema,
   HostAppsListRequestSchema,
   PaseoWorktreeListRequestSchema,
+  ListManagedWorktreesRequestSchema,
   PaseoWorktreeArchiveRequestSchema,
   CreatePaseoWorktreeRequestSchema,
   WorkspaceSetupStatusRequestSchema,
@@ -6294,6 +6350,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
   AgentFormDraftSetRequestSchema,
+  WatchCallRequestSchema,
   ChatShellRunRequestSchema,
   ChatArtifactsListRequestSchema,
   ChatArtifactsDeleteRequestSchema,
@@ -6318,6 +6375,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  PreapprovedChatRequestSchema,
+  ToolApprovalRulesRequestSchema,
   SandboxToolsGetRequestSchema,
   SandboxToolsSetRequestSchema,
   AgentProtectionsGetRequestSchema,
@@ -6699,6 +6758,9 @@ export const ServerInfoStatusPayloadSchema = z
       .optional(),
     // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
     desktopManaged: z.boolean().optional(),
+    // COMPAT(operatorFeaturePolicy): optional list of controls the host operator turned off.
+    // Older hosts omit it and clients show every control.
+    disabledFeatures: z.array(z.string()).optional(),
     // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Present only
     // when this daemon is a Amble Cloud VM; display-only, grants no authority.
     cloudComputer: z
@@ -7024,6 +7086,8 @@ export const ServerInfoStatusPayloadSchema = z
         botConnectionsV2: z.boolean().optional(),
         // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
         botAccess: z.boolean().optional(),
+        // COMPAT(botApprovalDefaults, ADR-0444): optional; absent hosts offer no per-kind setting.
+        botApprovalDefaults: z.boolean().optional(),
         botResponsibilities: z.boolean().optional(),
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
@@ -7307,6 +7371,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(sandboxTools): added 2026-12-15; remove the gate after 2027-06-15. Older hosts
         // have no read/write RPC, so clients show no sandbox section there.
         sandboxTools: z.boolean().optional(),
+        // COMPAT(toolApprovalRules): added 2026-12-22; remove the gate after 2027-06-22. Older
+        // hosts have no approval.rules RPC, so clients show no rules editor there.
+        toolApprovalRules: z.boolean().optional(),
         // COMPAT(agentProtections): added 2026-12-07; remove the gate after 2027-06-07. Older
         // hosts have no read/write RPC, so clients show no switches there.
         agentProtections: z.boolean().optional(),
@@ -7317,6 +7384,12 @@ export const ServerInfoStatusPayloadSchema = z
         usageSources: z.boolean().optional(),
         // COMPAT(usageHistory): added in 0.2.7; the client sends usage.history.get only when advertised.
         usageHistory: z.boolean().optional(),
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8, remove gate after 2027-12-21.
+        usageHistoryAgents: z.boolean().optional(),
+        // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
+        webPushPublicKey: z.string().optional(),
+        // COMPAT(botEventConditions): added in Amble 0.2.8, remove gate after 2027-12-21.
+        botEventConditions: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
@@ -7403,6 +7476,9 @@ export const ServerInfoStatusPayloadSchema = z
         messageReactions: z.boolean().optional(),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7. The host keeps unsent Bot form input.
         agentFormDrafts: z.boolean().optional(),
+        // COMPAT(watchCalls): added in Amble 0.2.8. The host answers watch.call.request for an
+        // Apple Watch that holds its own limited device (toggle `watch.calls`).
+        watchCalls: z.boolean().optional(),
         // COMPAT(chatShell): added in Amble 0.2.7, remove gate once the host floor includes it.
         // The host runs `!command` from the chat box (agent.shell.run.request).
         chatShell: z.boolean().optional(),
@@ -12029,6 +12105,7 @@ type SessionOutboundMessageOptions = [
   typeof ScreenAskResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
+  typeof ProviderAuthChangedMessageSchema,
   typeof BotPagesSessionResponseSchema,
   typeof BotsSessionResponseSchema,
   typeof BotPetsSessionResponseSchema,
@@ -12303,6 +12380,7 @@ type SessionOutboundMessageOptions = [
   typeof SidebarSyncExchangeResponseSchema,
   typeof HostAppsListResponseSchema,
   typeof PaseoWorktreeListResponseSchema,
+  typeof ListManagedWorktreesResponseSchema,
   typeof PaseoWorktreeArchiveResponseSchema,
   typeof CreatePaseoWorktreeResponseSchema,
   typeof FileExplorerResponseSchema,
@@ -12385,6 +12463,7 @@ type SessionOutboundMessageOptions = [
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
   typeof AgentFormDraftSetResponseSchema,
+  typeof WatchCallResponseSchema,
   typeof ChatShellRunResponseSchema,
   typeof ChatArtifactsListResponseSchema,
   typeof ChatArtifactsDeleteResponseSchema,
@@ -12415,6 +12494,8 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof PreapprovedChatResponseSchema,
+  typeof ToolApprovalRulesResponseSchema,
   typeof SandboxToolsGetResponseSchema,
   typeof SandboxToolsSetResponseSchema,
   typeof AgentProtectionsGetResponseSchema,
@@ -12729,6 +12810,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ScreenAskResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
+  ProviderAuthChangedMessageSchema,
   BotPagesSessionResponseSchema,
   BotsSessionResponseSchema,
   BotPetsSessionResponseSchema,
@@ -13004,6 +13086,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SidebarSyncExchangeResponseSchema,
   HostAppsListResponseSchema,
   PaseoWorktreeListResponseSchema,
+  ListManagedWorktreesResponseSchema,
   PaseoWorktreeArchiveResponseSchema,
   CreatePaseoWorktreeResponseSchema,
   FileExplorerResponseSchema,
@@ -13086,6 +13169,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,
   AgentFormDraftSetResponseSchema,
+  WatchCallResponseSchema,
   ChatShellRunResponseSchema,
   ChatArtifactsListResponseSchema,
   ChatArtifactsDeleteResponseSchema,
@@ -13116,6 +13200,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  PreapprovedChatResponseSchema,
+  ToolApprovalRulesResponseSchema,
   SandboxToolsGetResponseSchema,
   SandboxToolsSetResponseSchema,
   AgentProtectionsGetResponseSchema,
@@ -13730,6 +13816,9 @@ export type HostAppsListRequest = z.infer<typeof HostAppsListRequestSchema>;
 export type HostAppsListResponse = z.infer<typeof HostAppsListResponseSchema>;
 export type PaseoWorktreeListRequest = z.infer<typeof PaseoWorktreeListRequestSchema>;
 export type PaseoWorktreeListResponse = z.infer<typeof PaseoWorktreeListResponseSchema>;
+export type ManagedWorktreeEntry = z.infer<typeof ManagedWorktreeEntrySchema>;
+export type ListManagedWorktreesRequest = z.infer<typeof ListManagedWorktreesRequestSchema>;
+export type ListManagedWorktreesResponse = z.infer<typeof ListManagedWorktreesResponseSchema>;
 export type PaseoWorktreeArchiveRequest = z.infer<typeof PaseoWorktreeArchiveRequestSchema>;
 export type PaseoWorktreeArchiveResponse = z.infer<typeof PaseoWorktreeArchiveResponseSchema>;
 export type WorkspaceSetupStatusRequest = z.infer<typeof WorkspaceSetupStatusRequestSchema>;

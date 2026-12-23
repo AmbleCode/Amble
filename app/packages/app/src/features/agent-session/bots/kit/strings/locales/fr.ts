@@ -58,6 +58,8 @@ export const fr: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Le Bot n'a pas pu être créé. Réessayez.",
 
   "Needs you": "Besoin de vous",
+  Now: "Maintenant",
+  "Mark done": "Marquer comme terminé",
   "Approvals and questions": "Approbations et questions",
   "Nothing needs you": "Rien ne demande votre attention",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -353,6 +355,8 @@ export const fr: Readonly<Record<Source, string>> = {
     "Les profils sont indisponibles tant que cet ordinateur ne se connecte pas et ne prend pas en charge les profils Amble.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Vos modifications de Bots n'ont pas encore pu être enregistrées. Vos brouillons sont conservés. Réessayez dans un instant.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "La conversation d’origine n’est pas disponible. Reconnectez son ordinateur et réessayez.",
   "Loading…": "Chargement…",
   "Unnamed bot": "Bot sans nom",
   Back: "Retour",
@@ -391,6 +395,8 @@ export const fr: Readonly<Record<Source, string>> = {
   "Back to chat": "Retour à la discussion",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} vous attendent",
   "That is not part of Amble's Bots.": "Cela ne fait pas partie des Bots d'Amble.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "Un lien a placé ce texte dans la zone. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.",
   Show: "Afficher",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Impossible d'afficher ce Bot sur cet appareil. DOTS_ROSTER_UNSAVED",
@@ -639,6 +645,37 @@ export const fr: Readonly<Record<Source, string>> = {
     "Ajoutez un message après @{0}. Rien n'a été envoyé. DOTS_MENTION_EMPTY",
   Templates: "Modèles",
   "Browse templates": "Parcourir les modèles",
+  "Answers questions about your business data and shows where each number came from.":
+    "Répond aux questions sur les données de votre entreprise et indique d'où vient chaque chiffre.",
+  "Market Watch": "Veille du marché",
+  "What it needs": "Ce qu'il lui faut",
+  "Try asking": "Essayez de demander",
+  "Use template": "Utiliser le modèle",
+  "Search templates": "Rechercher des modèles",
+  "Give it the files or the app that hold your data.":
+    "Donnez-lui les fichiers ou l'application qui contiennent vos données.",
+  "Tell it which competitors, markets and sources matter.":
+    "Indiquez-lui les concurrents, marchés et sources qui comptent.",
+  "Give it your calendar, tasks or messages.":
+    "Donnez-lui votre agenda, vos tâches ou vos messages.",
+  "Tell it which meeting, or give it your calendar.":
+    "Indiquez-lui la réunion, ou donnez-lui votre agenda.",
+  "Give it the work to report on.": "Donnez-lui le travail à rapporter.",
+  "Give it a question. Web access helps.": "Posez-lui une question. L'accès au web aide.",
+  "What were our sales last quarter?": "Quelles ont été nos ventes le trimestre dernier ?",
+  "Which products are growing and which are shrinking?":
+    "Quels produits progressent et lesquels reculent ?",
+  "What did our competitors announce this week?": "Qu'ont annoncé nos concurrents cette semaine ?",
+  "What changed in our market this month?": "Qu'est-ce qui a changé sur notre marché ce mois-ci ?",
+  "Plan my day.": "Planifie ma journée.",
+  "What can wait until tomorrow?": "Qu'est-ce qui peut attendre demain ?",
+  "Brief me for my next meeting.": "Prépare-moi pour ma prochaine réunion.",
+  "What should I ask in this meeting?": "Que devrais-je demander pendant cette réunion ?",
+  "Draft my weekly update.": "Rédige mon point hebdomadaire.",
+  "What is blocked right now?": "Qu'est-ce qui est bloqué en ce moment ?",
+  "Compare the main options and cite sources.":
+    "Compare les principales options et cite les sources.",
+  "What is the evidence for this claim?": "Quelles preuves appuient cette affirmation ?",
   "Change template": "Changer de modèle",
   "Start from scratch": "Partir de zéro",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -658,6 +695,13 @@ export const fr: Readonly<Record<Source, string>> = {
     "Rédige un point d'avancement clair à partir du travail que vous avez partagé.",
   "Researches a question across sources and returns cited findings.":
     "Recherche une question dans plusieurs sources et renvoie des conclusions citées.",
+  "Outside agent": "Agent externe",
+  "Connected. Create the Bot to use it.": "Connecté. Créez le Bot pour l’utiliser.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "Un lien demande à connecter cette adresse. Rien n’est envoyé avant votre confirmation.",
+  "This address is not encrypted.": "Cette adresse n’est pas chiffrée.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "Seul le propriétaire peut connecter un agent externe, sur un ordinateur à jour.",
   "{0}: keywords": "{0} : mots-clés",
   "Only when the first message has one. Blank: always.":
     "Seulement si le premier message en contient un. Vide : toujours.",

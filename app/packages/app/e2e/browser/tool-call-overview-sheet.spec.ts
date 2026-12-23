@@ -485,6 +485,16 @@ async function toggleAndMeasureTool(badge: Locator) {
   }).toPass({ timeout: 15_000 });
   await waitForTimelineGeometryToSettle(badge.page());
   await expect(badge).toBeVisible();
+  // The recording below lives on this element. A reloaded transcript can still replace it, which
+  // would leave the poll reading a fresh element with no frames, so measure only once the same
+  // element has stayed mounted for a moment.
+  await expect(async () => {
+    await badge.evaluate((node) => {
+      (node as HTMLElement).dataset.mountProbe = "1";
+    });
+    await badge.page().waitForTimeout(500);
+    expect(await badge.evaluate((node) => (node as HTMLElement).dataset.mountProbe)).toBe("1");
+  }).toPass({ timeout: 15_000 });
   await badge.evaluate((node) => {
     // Inline groups own a bounded viewport; opened turns use the chat viewport.
     const container =
@@ -516,7 +526,8 @@ async function toggleAndMeasureTool(badge: Locator) {
   await expect
     .poll(() =>
       badge.evaluate(
-        (node) => (node as HTMLElement & { disclosureFrames: unknown[] }).disclosureFrames.length,
+        (node) =>
+          (node as HTMLElement & { disclosureFrames?: unknown[] }).disclosureFrames?.length ?? -1,
       ),
     )
     .toBe(20);

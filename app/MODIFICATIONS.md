@@ -1534,6 +1534,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-settings/internal/provider-refresh.tsx`
 - `packages/app/src/provider-usage/copy.ts`
+- `packages/app/src/push-notifications/index.web.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.ts`
 - `packages/app/src/review/comment-sheet.tsx`
@@ -2035,6 +2036,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/open.ts`
 - `packages/cli/src/commands/permit/allow.ts`
 - `packages/cli/src/commands/permit/deny.ts`
+- `packages/cli/src/commands/permit/index.ts`
 - `packages/cli/src/commands/permit/permit-response.test.ts`
 - `packages/cli/src/commands/plugin/index.test.ts`
 - `packages/cli/src/commands/plugin/index.ts`
@@ -2046,6 +2048,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/project/index.ts`
 - `packages/cli/src/commands/project/project.test.ts`
 - `packages/cli/src/commands/project/rename.ts`
+- `packages/cli/src/commands/provider/index.ts`
 - `packages/cli/src/commands/schedule/index.ts`
 - `packages/cli/src/commands/schedule/inspect.ts`
 - `packages/cli/src/commands/schedule/logs.ts`
@@ -2624,8 +2627,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/hooks.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.test.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.test.ts`
+- `packages/server/src/server/agent/providers/claude/model-discovery.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
 - `packages/server/src/server/agent/providers/claude/models.test.ts`
+- `packages/server/src/server/agent/providers/claude/models.ts`
 - `packages/server/src/server/agent/providers/claude/options.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
@@ -3338,6 +3344,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/linear/server/issues.ts`
 - `plugin-examples/linear/server/linear.ts`
 - `plugin-examples/markdown-panel/README.md`
+- `plugin-examples/markdown-panel/package-lock.json`
 - `plugin-examples/markdown-panel/package.json`
 - `plugin-examples/media-stream/README.md`
 - `plugin-examples/modal-ui/README.md`
@@ -3410,8 +3417,6 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/dev-daemon.sh`
 - `scripts/emit-release-env.mjs`
 - `scripts/measure-relay-latency.ts`
-- `scripts/nightly-publish.mjs`
-- `scripts/nightly-publish.test.mjs`
 - `scripts/oxlint/paseo-plugin.mjs`
 - `scripts/oxlint/paseo-plugin.test.mjs`
 - `scripts/paseo-ios-simulator-service.mjs`

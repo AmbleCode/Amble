@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
@@ -312,7 +313,11 @@ import {
   isRestartRecoveryPending,
   resolveRestartRecoveryPrompt,
   describeCutOffStep,
+  EffectFenceStore,
+  reconcileUncertain,
+  setEffectFences,
   withCutOffStep,
+  withFenceNote,
   RESTART_RECOVERY_PROMPT,
 } from "./agent/restart-recovery/index.js";
 import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
@@ -323,9 +328,12 @@ import { createChangeRequestWatches } from "./agent/change-request-watches/index
 import { createIdleRuntimeCleanup } from "./agent/idle-runtime-cleanup/index.js";
 import {
   agentSubscriptionsSchema,
+  buildCheckReceipts,
   createAgentSubscriptions,
   createSqliteAgentSubscriptionStore,
   createSubscriptionObservation,
+  currentTurnStart,
+  markSharedWorkspace,
 } from "./agent/agent-subscriptions/index.js";
 import {
   agentMessageQueueSchema,
@@ -677,6 +685,7 @@ import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
 import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
+import { initOperatorPolicy } from "../features/operator-policy/index.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -1141,6 +1150,7 @@ export async function createPaseoDaemon(
       );
     });
     await mkdir(config.paseoHome, { recursive: true });
+    await initOperatorPolicy();
     // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
     await migrateLegacyBotsData(config.paseoHome, logger);
     // The recovery itself reports no time; the daemon notes when it learned of it.
@@ -1362,6 +1372,9 @@ async function assemblePaseoDaemon({
       },
     },
   });
+  // Declared before the broker: a headless browser host registers during startup and announces
+  // itself on a timer, which can run long before the server below is created.
+  let wsServer: VoiceAssistantWebSocketServer | null = null;
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     resolveParentAgentId: (agentId) =>
@@ -1596,7 +1609,6 @@ async function assemblePaseoDaemon({
   daemonConfigStore.onFieldChange("app.baseUrl", (value) => {
     appBaseUrl = typeof value === "string" ? value : "https://app.amblecode.com";
   });
-  let wsServer: VoiceAssistantWebSocketServer | null = null;
   let previewRtcSessions: PreviewRtcSessions | null = null;
   // The installer reads its own activation back in the same tick, so it gets the synchronous patch.
   const providerInstallation = new HostProviderInstallation({
@@ -1825,6 +1837,7 @@ async function assemblePaseoDaemon({
       downloadTokenStore.revokeForPrincipal(principalId);
       streamRelayHost?.revokeDevice(principalId);
       directPreviewHost?.revokeDirectOwnerSessions(principalId);
+      watchGrantRegistryFor(agentManager).revokeAll(principalId);
     }
     wsServer?.updatePrincipalPermissions(principalId, permissions);
   });
@@ -3246,6 +3259,26 @@ async function assemblePaseoDaemon({
     paseoHome: config.paseoHome,
     replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
     logger,
+    checkReceipts: async (agentId) => {
+      const child = agentManager.getAgent(agentId);
+      if (!child) return null;
+      const rows = await agentManager.getTimeline(agentId);
+      const receipts = buildCheckReceipts(rows, currentTurnStart(rows));
+      if (!receipts) return null;
+      // Two children of one parent in one workspace: no check judged the files as both left them.
+      const parentId = getParentAgentIdFromLabels(child.labels);
+      const shared =
+        parentId !== null &&
+        agentManager
+          .listAgents()
+          .some(
+            (other) =>
+              other.id !== agentId &&
+              other.cwd === child.cwd &&
+              getParentAgentIdFromLabels(other.labels) === parentId,
+          );
+      return shared ? markSharedWorkspace(receipts) : receipts;
+    },
     messages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
       return wsServer.agentMessages;
@@ -3615,6 +3648,7 @@ async function assemblePaseoDaemon({
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    ownerSharedPrompt,
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
@@ -3622,6 +3656,7 @@ async function assemblePaseoDaemon({
     config,
     logger,
     daemonConfigStore,
+    assertNewWork: () => assertCloudNewWork(),
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -3658,11 +3693,11 @@ async function assemblePaseoDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   // Recovery runs after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.
   // Only occurrences before recovery count as downtime. Later slots wait for plugin startup.
   await scheduleService.recover();
-
   ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   const contextHandoffAuthority = new ContextHandoffAuthority({
@@ -4967,6 +5002,9 @@ async function assemblePaseoDaemon({
 
   logger.info({ elapsed: elapsed() }, "Bootstrap complete, ready to start listening");
 
+  // Calls a restart cut off are fenced here, and the Claude tool hook reads the same store.
+  const effectFences = new EffectFenceStore(path.join(config.paseoHome, "restart-fences"));
+  setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
     enabled: () => daemonConfigStore.get().resumeOnStartup !== false,
@@ -5000,12 +5038,21 @@ async function assemblePaseoDaemon({
       },
     }),
     // Read live so a resume prompt changed after startup applies to the next recovery.
-    prompt: async (id) =>
-      withCutOffStep(
-        resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt),
+    prompt: async (id) => {
+      const rows = await agentManager.getTimeline(id).catch(() => []);
+      const configured = resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt);
+      // Fence what the restart cut off before the agent can repeat it (effect-fence.ts).
+      const record = await agentStorage.get(id).catch(() => null);
+      const fenced = await reconcileUncertain(rows, record?.cwd ?? process.cwd()).catch(() => []);
+      await effectFences.replace(id, fenced).catch((error) => {
+        logger.warn({ err: error, agentId: id }, "Could not record the restart effect fence");
+      });
+      return withFenceNote(
+        withCutOffStep(configured, RESTART_RECOVERY_PROMPT, describeCutOffStep(rows)),
         RESTART_RECOVERY_PROMPT,
-        describeCutOffStep(await agentManager.getTimeline(id).catch(() => [])),
-      ),
+        fenced,
+      );
+    },
     continue: createRestartRecoveryContinuation({
       getRecord: (id) => agentStorage.get(id),
       manager: agentManager,

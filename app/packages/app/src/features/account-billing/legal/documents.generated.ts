@@ -24,8 +24,8 @@ export const legalManifest = {
     {
       file: "third-party-notices.txt",
       source: "scripts/build-legal-notices.mjs",
-      sha256: "2572c80d37b56ed09af0042d8f9b359ab465ab959cae42d63386aee7173c3b1a",
-      bytes: 2901336,
+      sha256: "0536ebd68be443913f557b2f37b1c46a15339794c8ae17bc4fdd2860587cf03d",
+      bytes: 2907052,
     },
     {
       file: "Orca-LICENSE.txt",
@@ -79,15 +79,15 @@ export const legalManifest = {
     {
       file: "third-party-notices.generated.txt",
       source: "legal/third-party-notices.generated.txt",
-      sha256: "c5ee6bedeb059c93bef51c11d1293247a71d6c538a8e18b77240a472e1b96056",
+      sha256: "f958f3d9951a4be3ad39f06e82e6dc3e45a0bd52d870321f49f4ace892b6ad9e",
       bytes: 2306132,
     },
   ],
   inputs: [
     {
       source: "legal/third-party-notices.txt",
-      sha256: "7f1ba4932bc9fd52a41d38127987ad4e283497c482c1796cbb813050bcf3d7ae",
-      bytes: 281732,
+      sha256: "4996452a2e347bcffe585dbbe6da998081acc8ca8dee86da492cf245a19839b0",
+      bytes: 287448,
     },
     {
       source: "legal/licenses/paseo-relay.txt",
@@ -653,7 +653,7 @@ export const legalManifest = {
     },
     {
       source: "legal/third-party-notices.generated.txt",
-      sha256: "c5ee6bedeb059c93bef51c11d1293247a71d6c538a8e18b77240a472e1b96056",
+      sha256: "f958f3d9951a4be3ad39f06e82e6dc3e45a0bd52d870321f49f4ace892b6ad9e",
       bytes: 2306132,
     },
     {

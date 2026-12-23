@@ -107,6 +107,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { capAssistantMessageForRender, getUtf8ByteLength } from "./assistant-message-render-limit";
 import { getTurnDurationLabel } from "./assistant-turn-footer-label";
 import { getCompactionMarkerLabel } from "./message-compaction-label";
+import { parseGuestEnvelope } from "@/features/conversations/workspace-share/guest-envelope";
 import { PlanCard } from "./plan-card";
 import { ToolCallDetailsContent } from "./tool-call-details";
 import { useToolCallSheet } from "./tool-call-sheet";
@@ -288,7 +289,31 @@ function shouldStopDetailWheelPropagation(detailRoot: HTMLElement, event: WheelE
   return canScrollHorizontally;
 }
 
+function useGuestMessage(message: string): {
+  guestSender: string | undefined;
+  shownMessage: string;
+} {
+  const guest = useMemo(() => parseGuestEnvelope(message), [message]);
+  return { guestSender: guest?.sender, shownMessage: guest?.text ?? message };
+}
+
+function GuestName({ sender }: { sender: string | undefined }) {
+  if (!sender) return null;
+  return (
+    <Text style={userMessageStylesheet.guestName} testID="user-message-guest-name">
+      {sender}
+    </Text>
+  );
+}
+
 const userMessageStylesheet = StyleSheet.create((theme) => ({
+  guestName: {
+    alignSelf: "flex-end",
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginBottom: theme.spacing[1],
+  },
   container: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -572,6 +597,8 @@ export const UserMessage = memo(function UserMessage({
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
+  // A guest's message reaches the agent wrapped; the owner sees the guest's name and own words.
+  const { guestSender, shownMessage } = useGuestMessage(message);
   const {
     taskPrompt,
     quoted,
@@ -582,7 +609,7 @@ export const UserMessage = memo(function UserMessage({
     hostImages,
     hasAttachments,
     hasContent,
-  } = useUserMessageContent({ message, images, inlineImages, storedAttachments });
+  } = useUserMessageContent({ message: shownMessage, images, inlineImages, storedAttachments });
   const [attachmentLineWidth, setAttachmentLineWidth] = useState<number | null>(null);
   const handleColumnLayout = useCallback((event: LayoutChangeEvent) => {
     setAttachmentLineWidth(event.nativeEvent.layout.width);
@@ -605,7 +632,7 @@ export const UserMessage = memo(function UserMessage({
 
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
-  const getMessageContent = useCallback(() => message, [message]);
+  const getMessageContent = useCallback(() => shownMessage, [shownMessage]);
   const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
     (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
@@ -651,6 +678,7 @@ export const UserMessage = memo(function UserMessage({
     >
       <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
+        <GuestName sender={guestSender} />
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
             <UserMessageAttachments
@@ -2038,6 +2066,8 @@ interface ExpandableBadgeProps {
   renderDetails?: () => ReactNode;
   isLoading?: boolean;
   isError?: boolean;
+  /** Amber, not red: the call failed but may already have happened. */
+  isWarning?: boolean;
   isLastInSequence?: boolean;
   disableOuterSpacing?: boolean;
   borderlessWhenExpanded?: boolean;
@@ -2133,17 +2163,23 @@ const LUCIDE_CHEVRON_NUDGE_LEFT: ViewStyle = { marginLeft: -4 };
 
 function renderExpandableBadgeIcon({
   isError,
+  isWarning,
   isActive,
   ThemedIcon,
 }: {
   isError: boolean;
+  isWarning: boolean | undefined;
   isActive: boolean;
   ThemedIcon: ComponentType<{ size?: number; uniProps?: typeof foregroundColorMapping }> | null;
 }): ReactNode {
   if (isError) {
     return (
       <View style={LUCIDE_TOOL_ICON_NUDGE_LEFT}>
-        <ThemedTriangleAlertIcon size={12} opacity={0.8} uniProps={destructiveColorMapping} />
+        <ThemedTriangleAlertIcon
+          size={12}
+          opacity={0.8}
+          uniProps={isWarning ? warningColorMapping : destructiveColorMapping}
+        />
       </View>
     );
   }
@@ -2216,6 +2252,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   renderDetails,
   isLoading = false,
   isError = false,
+  isWarning,
   isLastInSequence = false,
   disableOuterSpacing,
   borderlessWhenExpanded = false,
@@ -2326,7 +2363,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   );
 
   const ThemedIcon = useMemo(() => (icon ? withUnistyles(icon) : null), [icon]);
-  const iconNode = renderExpandableBadgeIcon({ isError, isActive, ThemedIcon });
+  const iconNode = renderExpandableBadgeIcon({ isError, isWarning, isActive, ThemedIcon });
   const iconSlotNode = renderExpandableBadgeIconSlot({
     showChevron: isInteractive && isActive,
     chevronStyle,
@@ -2402,6 +2439,7 @@ function areExpandableBadgePropsEqual(previous: ExpandableBadgeProps, next: Expa
   if (previous.style !== next.style) return false;
   if (previous.isLoading !== next.isLoading) return false;
   if (previous.isError !== next.isError) return false;
+  if (previous.isWarning !== next.isWarning) return false;
   if (previous.isLastInSequence !== next.isLastInSequence) return false;
   if (previous.disableOuterSpacing !== next.disableOuterSpacing) return false;
   if (previous.borderlessWhenExpanded !== next.borderlessWhenExpanded) return false;
@@ -2599,7 +2637,9 @@ export const ToolCall = memo(function ToolCall({
     <ExpandableBadge
       testID="tool-call-badge"
       label={presentation.displayName}
-      secondaryLabel={presentation.summary}
+      secondaryLabel={
+        [presentation.outcomeLabel, presentation.summary].filter(Boolean).join(" · ") || undefined
+      }
       icon={presentation.icon}
       isExpanded={shouldRenderInline && isExpanded}
       onToggle={presentation.canOpenDetails ? handleToggle : undefined}
@@ -2607,6 +2647,7 @@ export const ToolCall = memo(function ToolCall({
       renderDetails={presentation.canOpenDetails && shouldRenderInline ? renderDetails : undefined}
       isLoading={status === "running" || status === "executing"}
       isError={status === "failed"}
+      isWarning={presentation.outcomeLabel !== undefined}
       isLastInSequence={isLastInSequence}
       disableOuterSpacing={disableOuterSpacing}
     />

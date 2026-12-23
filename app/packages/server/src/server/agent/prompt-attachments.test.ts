@@ -220,6 +220,36 @@ describe("resolveAgentPrompt uploaded images", () => {
     return home;
   }
 
+  // Based on Hermes Agent 9245d67c8 (MIT): the model sees a short path to the same bytes.
+  it("gives a non-image uploaded file a short path to the same bytes in the prompt (hermes-conduit)", async () => {
+    const home = await makeHome();
+    const id = "upload_11111111-1111-1111-1111-111111111111";
+    await mkdir(join(home, "uploads", id), { recursive: true });
+    const original = join(home, "uploads", id, "quarterly-report-with-a-long-name.pdf");
+    await writeFile(original, "pdf-bytes");
+    const resolved = await resolveAgentPrompt({
+      paseoHome: home,
+      text: "read this",
+      attachments: [
+        {
+          type: "uploaded_file",
+          id,
+          fileName: "quarterly-report-with-a-long-name.pdf",
+          mimeType: "application/pdf",
+          size: 9,
+          path: original,
+        },
+      ],
+    });
+    const blocks = resolved.prompt as Array<{ type: string; path?: string }>;
+    const file = blocks.find((block) => block.type === "uploaded_file");
+    expect(file?.path).toBeDefined();
+    expect(file!.path!.length).toBeLessThan(original.length);
+    expect(file!.path!.endsWith(".pdf")).toBe(true);
+    expect(await readFile(file!.path!, "utf8")).toBe("pdf-bytes");
+    expect(await readFile(original, "utf8")).toBe("pdf-bytes");
+  });
+
   it("resolves uploaded_file attachments with role='image' inside paseoHome/uploads into native image prompt blocks while keeping plain uploaded_file attachments intact", async () => {
     const home = await makeHome();
     const rawBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

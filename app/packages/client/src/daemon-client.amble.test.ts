@@ -397,6 +397,42 @@ test("goal workflow SDK preserves correlation and exposes denial without combini
   expect(mock.sent).toHaveLength(count);
 });
 
+test("goal edit rides update_agent_request and refuses mixing with other updates", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "goal-edit",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen();
+  await connected;
+  const goalEdit = {
+    threadId: "agent",
+    goalId: "g",
+    expectedObjective: "Ship",
+    objective: "Ship it",
+  };
+  const updating = client.updateAgent("agent", { goalEdit });
+  const request = parseSentFrame(mock.sent.at(-1)!) as { requestId: string };
+  expect(request).toMatchObject({ type: "update_agent_request", agentId: "agent", goalEdit });
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "update_agent_response",
+      payload: { requestId: request.requestId, agentId: "agent", accepted: true, error: null },
+    }),
+  );
+  await expect(updating).resolves.toBeUndefined();
+  const count = mock.sent.length;
+  await expect(client.updateAgent("agent", { name: "Mixed", goalEdit })).rejects.toThrow(
+    "AGENT_GOAL_MODE_UNSUPPORTED",
+  );
+  expect(mock.sent).toHaveLength(count);
+});
+
 test("native clipboard refuses disconnected and connecting calls without delayed sends; ordinary RPC queue remains", async () => {
   const mock = createMockTransport();
   const client = new DaemonClient({

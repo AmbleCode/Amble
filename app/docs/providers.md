@@ -19,11 +19,11 @@ executable resolution and applies `agents.providers.<provider-id>.command` and `
 connecting. Register the provider's icon with the plugin rather than adding it to the app's
 provider icon map. You do not need a core manifest entry or provider factory.
 
-| Provider     | Transport                                  | Setup and limitations                                    |
-| ------------ | ------------------------------------------ | -------------------------------------------------------- |
-| Antigravity  | ACP over the installed `agy acp` CLI       | Antigravity   |
-| Mistral Vibe | ACP over the installed `vibe-acp` command  | Mistral Vibe |
-| Muse Code    | MSP over one `muse serve` host per session | Muse Code       |
+| Provider     | Transport                                  | Setup and limitations |
+| ------------ | ------------------------------------------ | --------------------- |
+| Antigravity  | ACP over the installed `agy acp` CLI       | Antigravity           |
+| Mistral Vibe | ACP over the installed `vibe-acp` command  | Mistral Vibe          |
+| Muse Code    | MSP over one `muse serve` host per session | Muse Code             |
 
 ## Provider-native session options
 
@@ -142,7 +142,7 @@ Core direct providers: `claude` (in `providers/claude/agent.ts`), `codex` (`code
 
 Claude first-party model metadata lives in `packages/server/src/server/agent/providers/claude/model-manifest.ts`. When adding or updating a Claude model, update that manifest only; the model picker thinking options and Claude-specific feature gates are derived from the manifest. Do not add model-specific Claude capability lists in feature code.
 
-Keep the curated Claude catalog: `supportedModels()` has historically omitted older versions and carries less metadata. Discovery is only an opt-in visibility gate, not a replacement catalog or an entitlement guarantee. Claude Code v2.1.197 added `resolvedModel` to disambiguate alias rows; a bare family alias does not establish access to a particular version. Explicit user-configured models must remain selectable when discovery fails or omits them.
+Keep the curated Claude catalog: `supportedModels()` omits older versions and carries less metadata. Discovery adds to it and never removes from it, except that `requiresDiscovery` entries stay hidden until advertised. A model the installed Claude Code reports under an unlisted id is offered at once, with a label from its id and the reported effort levels. It has no context window until a session reports one (a `[1m]` id is 1M), and no Off, Ultra Code or fast mode, which the manifest gates. The default for new agents stays a manifest choice. The `opus`, `sonnet`, `haiku` and `fable` aliases attach to the model Claude Code resolves them to. A manifest entry is still worth adding for each release, to supply the metadata discovery does not carry. Explicit user-configured models must remain selectable when discovery fails or omits them.
 
 Amble tools are not implemented as MCP tools internally. They live in a shared tool catalog under `packages/server/src/server/agent/tools/`; MCP is only the fallback adapter. The daemon resolves `agents.providers.<provider>.paseoTools` by the exact provider ID. The catalog policy belongs to the caller: it filters the tools exposed to the current agent. When that agent calls `create_agent`, the child receives the policy for the child provider ID; the caller's policy is not inherited.
 
