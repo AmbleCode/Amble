@@ -139,7 +139,7 @@ function GoalObjectiveEditor({
   return (
     <View style={styles.editor} testID="agent-goal-editor">
       <FormTextInput
-        value={draft}
+        initialValue={draft}
         onChangeText={setDraft}
         multiline
         editable={!saving}
