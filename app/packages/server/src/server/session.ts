@@ -455,6 +455,7 @@ import {
 import {
   getScriptConfigs,
   isPaseoOwnedWorktreeCwd,
+  listPaseoWorktrees,
   isServiceScript,
   readPaseoConfig,
 } from "../utils/worktree.js";
@@ -681,9 +682,20 @@ import {
   handleCreatePaseoWorktreeRequest as handleCreateWorktreeRequest,
   handlePaseoWorktreeArchiveRequest as handleWorktreeArchiveRequest,
   handlePaseoWorktreeListRequest as handleWorktreeListRequest,
+  handleListManagedWorktreesRequest as handleListManagedWorktreesRequestMessage,
   handleWorkspaceSetupStatusRequest as handleWorkspaceSetupStatusRequestMessage,
   handleWorkspaceSetupRunRequest as handleWorkspaceSetupRunRequestMessage,
 } from "./worktree-session.js";
+import {
+  createAmbleOwnershipCheck,
+  createArchiveWorktreeRemover,
+  createWorktreeRetentionTrigger,
+  getWorktreeRetentionTrigger,
+  resolveWorktreeRetentionSettings,
+  runWorktreeCleanup,
+  setWorktreeRetentionTrigger,
+} from "./worktree-retention/index.js";
+import { listManagedWorktrees as listManagedWorktreesForSettings } from "./worktree-retention/list-managed.js";
 import {
   archiveByScope,
   resolveWorkspaceBackingPath,
@@ -1593,6 +1605,7 @@ export class Session {
   private registryMutationQueue: Promise<void> = Promise.resolve();
   private projectUpdateQueue: Promise<void> = Promise.resolve();
   private isCleanedUp = false;
+  private worktreeRetentionTrigger: ReturnType<typeof createWorktreeRetentionTrigger> | null = null;
   private gitToolsGeneration = 0;
 
   /**
@@ -2492,6 +2505,7 @@ export class Session {
       clientId: this.clientId,
       sessionId: this.sessionId,
     });
+    this.installWorktreeRetention();
     this.workspaceFilesSession = new WorkspaceFilesSession({
       host: {
         emit: (msg, source) => this.emitForSource(msg, source),
@@ -5709,6 +5723,7 @@ export class Session {
       workspaces: this.workspaceRegistry,
     });
     return (this.workspaceManagementSession = createWorkspaceManagementSession({
+      supportsDashboards: () => this.supports(CLIENT_CAPS.artifactDashboards),
       host: this.workspaceManagementHost,
       authority,
       boardAuthority: () => boardAuthority,
@@ -8386,6 +8401,8 @@ export class Session {
         return this.handlePaseoWorktreeListRequest(msg);
       case "paseo_worktree_archive_request":
         return this.handlePaseoWorktreeArchiveRequest(msg);
+      case "list_managed_worktrees_request":
+        return this.handleListManagedWorktreesRequest(msg);
       case "create_paseo_worktree_request":
         return this.handleCreatePaseoWorktreeRequest(msg);
       // COMPAT(desktopEditorBridge): added in v0.1.88, remove after 2026-12-03 once old clients no longer call daemon editor RPCs.
@@ -11502,41 +11519,163 @@ export class Session {
     );
   }
 
-  private async handlePaseoWorktreeArchiveRequest(
-    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  private async handleListManagedWorktreesRequest(
+    msg: Extract<SessionInboundMessage, { type: "list_managed_worktrees_request" }>,
   ): Promise<void> {
-    return handleWorktreeArchiveRequest(
+    return handleListManagedWorktreesRequestMessage(
       {
-        lifecycle: this.commandLifecycle,
-        paseoHome: this.paseoHome,
-        paseoWorktreesBaseRoot: this.worktreesRoot,
-        worktreeManagers: this.pluginRuntime,
-        workspaceArchiveOperations: this.workspaceArchiveOperations,
-        github: this.github,
-        workspaceGitService: this.workspaceGitService,
-        agentManager: this.agentManager,
-        agentStorage: this.agentStorage,
-        findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
-        getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
-        listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
-        hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
-        archiveWorkspaceRecord: (workspaceId, archivedAt) =>
-          this.archiveWorkspaceRecord(workspaceId, archivedAt),
         emit: (message) => this.emit(message),
-        emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,
-        markWorkspaceArchiving: (workspaceIds, archivingAt) =>
-          this.markWorkspaceArchiving(workspaceIds, archivingAt),
-        clearWorkspaceArchiving: (workspaceIds) => this.clearWorkspaceArchiving(workspaceIds),
-        killTerminalsForWorkspace: (workspaceId) =>
-          this.terminalController.killTerminalsForWorkspace(workspaceId),
-        assertWorkspaceAutomationAllowed: (workspaceId) =>
-          assertWorkspaceAutomationAllowedForWorkspace(this.workspaceRegistry, workspaceId),
-        isCheckoutUntrusted: (checkoutPath) =>
-          isCheckoutUntrusted(this.workspaceRegistry, checkoutPath),
-        sessionLogger: this.sessionLogger,
+        listManagedWorktrees: () => this.listManagedWorktreesForRetention({ measureSizes: true }),
       },
       msg,
     );
+  }
+
+  private buildArchiveDependencies() {
+    return {
+      lifecycle: this.commandLifecycle,
+      paseoHome: this.paseoHome,
+      paseoWorktreesBaseRoot: this.worktreesRoot,
+      worktreeManagers: this.pluginRuntime,
+      workspaceArchiveOperations: this.workspaceArchiveOperations,
+      github: this.github,
+      workspaceGitService: this.workspaceGitService,
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      findWorkspaceIdForCwd: (cwd: string) => this.findWorkspaceIdForCwd(cwd),
+      getWorkspace: (workspaceId: string) => this.workspaceRegistry.get(workspaceId),
+      listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
+      hasSkippedWorkspaceRecords: () => this.hasSkippedWorkspaceRecords(),
+      archiveWorkspaceRecord: (workspaceId: string, archivedAt: string) =>
+        this.archiveWorkspaceRecord(workspaceId, archivedAt),
+      emitWorkspaceUpdatesForWorkspaceIds: this.publishWorkspaceArchiveUpdates,
+      markWorkspaceArchiving: (workspaceIds: Iterable<string>, archivingAt: string) =>
+        this.markWorkspaceArchiving(workspaceIds, archivingAt),
+      clearWorkspaceArchiving: (workspaceIds: Iterable<string>) =>
+        this.clearWorkspaceArchiving(workspaceIds),
+      killTerminalsForWorkspace: (workspaceId: string) =>
+        this.terminalController.killTerminalsForWorkspace(workspaceId),
+      assertWorkspaceAutomationAllowed: (workspaceId: string) =>
+        assertWorkspaceAutomationAllowedForWorkspace(this.workspaceRegistry, workspaceId),
+      isCheckoutUntrusted: (checkoutPath: string) =>
+        isCheckoutUntrusted(this.workspaceRegistry, checkoutPath),
+      sessionLogger: this.sessionLogger,
+    };
+  }
+
+  private async handlePaseoWorktreeArchiveRequest(
+    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  ): Promise<void> {
+    const dependencies = {
+      ...this.buildArchiveDependencies(),
+      emit: (message: SessionOutboundMessage) => this.emit(message),
+    };
+    if (!msg.onlyIfRemovable) return handleWorktreeArchiveRequest(dependencies, msg);
+    // Settings removal (ADR-0448): the same safety check as cleanup, never forced.
+    const blocker = msg.worktreePath
+      ? await this.findManagedWorktreeBlocker(msg.worktreePath)
+      : "No worktree was named.";
+    if (blocker) {
+      this.emit({
+        type: "paseo_worktree_archive_response",
+        payload: {
+          success: false,
+          removedAgents: [],
+          error: { code: "NOT_ALLOWED", message: blocker },
+          requestId: msg.requestId,
+        },
+      });
+      return;
+    }
+    return handleWorktreeArchiveRequest(
+      { ...dependencies, preserveUncommittedChanges: true },
+      { ...msg, scope: "worktree", force: false, confirmDiscardUncommittedChanges: undefined },
+    );
+  }
+
+  /** Why a worktree must stay, read fresh right before a removal; null when it may go. */
+  private async findManagedWorktreeBlocker(path: string): Promise<string | null> {
+    const matches = createRealpathAwarePathMatcher(path);
+    const entries = await this.listManagedWorktreesForRetention({ measureSizes: false });
+    const entry = entries.find((candidate) => matches(candidate.path));
+    if (!entry) return "This is not a worktree Amble manages.";
+    return entry.removable ? null : (entry.notRemovableReason ?? "The worktree was left in place.");
+  }
+
+  private async listManagedWorktreesForRetention(options: { measureSizes: boolean }) {
+    return listManagedWorktreesForSettings({
+      listWorkspaces: async () =>
+        (await this.workspaceRegistry.listActive())
+          .filter((workspace) => !workspace.archivedAt)
+          .map((workspace) => ({
+            workspaceId: workspace.workspaceId,
+            cwd: workspace.cwd,
+            worktreeRoot: workspace.worktreeRoot,
+            mainRepoRoot: workspace.mainRepoRoot,
+            title: workspace.title,
+            displayName: workspace.displayName,
+          })),
+      listWorktreesForRepo: (repoRoot) =>
+        listPaseoWorktrees({
+          cwd: repoRoot,
+          paseoHome: this.paseoHome,
+          worktreesRoot: this.worktreesRoot,
+        }),
+      // A chat that is saved but not loaded (after a restart) still owns its worktree.
+      listAgents: async () => [
+        ...this.agentManager.listAgents().map((agent) => ({
+          id: agent.id,
+          cwd: agent.cwd,
+          workspaceId: agent.workspaceId ?? null,
+          lifecycle: agent.lifecycle,
+        })),
+        ...(await this.agentStorage.listActive()).map((record) => ({
+          id: record.id,
+          cwd: record.cwd,
+          workspaceId: record.workspaceId ?? null,
+          lifecycle: "saved",
+        })),
+      ],
+      listTerminalCwds: () => this.terminalManager?.listDirectories() ?? [],
+      ...(options.measureSizes ? {} : { measureSize: async () => null }),
+    });
+  }
+
+  /**
+   * Automatic worktree cleanup (ADR-0448). Installs the daemon-wide trigger that runs after a
+   * worktree is created or archived. Off unless the person turned it on in Settings.
+   */
+  private installWorktreeRetention(): void {
+    const trigger = createWorktreeRetentionTrigger({
+      logger: this.sessionLogger,
+      run: () =>
+        runWorktreeCleanup({
+          getSettings: () => {
+            const config = this.daemonConfigStore.get();
+            return resolveWorktreeRetentionSettings({
+              autoCleanup: config.worktreeAutoCleanup,
+              keepCount: config.worktreeKeepCount,
+            });
+          },
+          listManagedWorktrees: async () =>
+            (await this.listManagedWorktreesForRetention({ measureSizes: false })).map((entry) => ({
+              path: entry.path,
+              lastUsedAt: entry.lastUsedAt ? Date.parse(entry.lastUsedAt) : null,
+              ownedByLiveChat: entry.ownedByLiveChat,
+              // Any other reason it cannot be removed keeps it out of cleanup.
+              isCwdOfRunningAgentOrTerminal: !entry.removable && !entry.ownedByLiveChat,
+            })),
+          isAmbleOwned: createAmbleOwnershipCheck({
+            paseoHome: this.paseoHome,
+            worktreesRoot: this.worktreesRoot,
+          }),
+          removeWorktree: createArchiveWorktreeRemover(() => this.buildArchiveDependencies()),
+          findBlocker: (path) => this.findManagedWorktreeBlocker(path),
+          logger: this.sessionLogger,
+        }),
+    });
+    this.worktreeRetentionTrigger = trigger;
+    setWorktreeRetentionTrigger(trigger);
   }
 
   private async listAllTerminals(): Promise<TerminalSession[]> {
@@ -17026,6 +17165,12 @@ export class Session {
   private async cleanupSessionOwners(): Promise<void> {
     this.sessionLogger.trace({}, "agent.session.lifecycle.cleanup");
     this.isCleanedUp = true;
+    if (
+      this.worktreeRetentionTrigger &&
+      getWorktreeRetentionTrigger() === this.worktreeRetentionTrigger
+    ) {
+      setWorktreeRetentionTrigger(null);
+    }
     this.botSession.dispose();
     this.imageValidation.abort();
     this.disposeRewindScope();

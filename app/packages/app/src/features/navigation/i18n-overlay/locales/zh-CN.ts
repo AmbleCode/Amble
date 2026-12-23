@@ -31,6 +31,7 @@ import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -69,6 +70,7 @@ export const zhCNDelta = {
   agentLimit: agentLimitResources["zh-CN"],
   simulators: simulatorsResources["zh-CN"],
   worktreeDirectory: worktreeDirectoryResources["zh-CN"],
+  worktreeRetention: worktreeRetentionResources["zh-CN"],
   agentNotifications: agentNotificationsResources["zh-CN"],
   secureKeys: secureKeysResources["zh-CN"],
   agentReplyDelivery: agentReplyDeliveryResources["zh-CN"],
