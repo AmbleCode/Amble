@@ -236,22 +236,20 @@ function EveryBotInstructions({
   return (
     <SettingsSection title={label} testID="every-bot-instructions">
       <View style={styles.editor}>
-        <Field
-          label={label}
-          hint={t("botsPersonMemory.everyHint", {
+        <Text style={settingsStyles.rowHint}>
+          {t("botsPersonMemory.everyHint", {
             defaultValue: "Every Bot on this computer follows these in new conversations.",
           })}
-        >
-          <FormTextInput
-            accessibilityLabel={label}
-            initialValue={saved}
-            onChangeText={setText}
-            maxLength={MAX_FACT}
-            multiline
-            style={styles.input}
-            testID="every-bot-instructions-input"
-          />
-        </Field>
+        </Text>
+        <FormTextInput
+          accessibilityLabel={label}
+          initialValue={saved}
+          onChangeText={setText}
+          maxLength={MAX_FACT}
+          multiline
+          style={styles.input}
+          testID="every-bot-instructions-input"
+        />
         <View style={styles.actions}>
           <Button
             size="sm"
