@@ -164,6 +164,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
     width,
     height,
     resizable,
+    mergesQuickAccess,
     footerRowWidth,
     footerControlSize,
   } = solved;
@@ -176,6 +177,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
       height,
       insets,
       resizable,
+      mergesQuickAccess,
       footerRowWidth,
       footerControlSize,
     }),
@@ -187,6 +189,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
       height,
       insets,
       resizable,
+      mergesQuickAccess,
       footerRowWidth,
       footerControlSize,
     ],

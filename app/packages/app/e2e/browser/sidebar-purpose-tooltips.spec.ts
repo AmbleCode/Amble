@@ -25,7 +25,7 @@ for (const experienceMode of ["developer"] as const) {
     test(`sidebar purposes and disabled shortcut in ${experienceMode}, ${theme}`, async ({
       page,
     }, testInfo) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.setViewportSize({ width: 1000, height: 900 });
       // The Projects heading is drawn once there is a project to head.
       const seeded = await seedWorkspace({ repoPrefix: "sidebar-purposes-" });
       await gotoAppShell(page);
@@ -64,17 +64,17 @@ for (const experienceMode of ["developer"] as const) {
       await expect(page.getByTestId("sidebar-account")).toBeVisible();
       await page.keyboard.press("Escape");
 
-      for (const width of [1440, 390, 320]) {
+      for (const width of [1000, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
         // A wide window navigates from the Quick Access rail, a phone from its sidebar rows.
         const navigation =
-          width === 1440
+          width === 1000
             ? page.getByTestId("quick-access-bar")
             : page.locator('[role="navigation"][aria-label="Main navigation"]:visible').first();
         if (width === 390) await openCompactSidebar(page);
         await expect(navigation).toBeVisible();
         await expect(navigation.getByTestId("sidebar-customize")).toHaveCount(0);
-        if (width < 1440) {
+        if (width < 1000) {
           await expect
             .poll(async () => (await page.getByTestId("agent-list-panel").boundingBox())?.x)
             .toBe(0);

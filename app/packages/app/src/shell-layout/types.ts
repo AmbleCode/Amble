@@ -81,6 +81,11 @@ export interface RegionGeometry {
 
 export interface LeadingRegionGeometry extends RegionGeometry {
   readonly resizable: boolean;
+  /**
+   * The docked sidebar lists the Quick Access destinations itself, so the icon bar is not drawn
+   * and takes no width.
+   */
+  readonly mergesQuickAccess: boolean;
   /** Inner width available to the footer icon line after insets and divider border. */
   readonly footerRowWidth: number;
   readonly footerControlSize: number;
