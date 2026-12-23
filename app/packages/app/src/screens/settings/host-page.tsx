@@ -82,6 +82,7 @@ import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
 import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
+import { WorktreeRetentionSection } from "@/features/workspaces/worktree-retention/settings-section";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -536,6 +537,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       ) : null}
 
       <HostAgentRuntimeSection serverId={serverId} />
+      <WorktreeRetentionSection serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <View style={settingsStyles.card}>

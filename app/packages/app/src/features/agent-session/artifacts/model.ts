@@ -6,6 +6,7 @@ export const ARTIFACT_KIND_FILTERS = [
   { value: "html", label: "HTML" },
   { value: "image", label: "Image" },
   { value: "diagram", label: "Diagram" },
+  { value: "dashboard", label: "Dashboard" },
 ] as const satisfies readonly { value: ArtifactKind | "all"; label: string }[];
 
 export type ArtifactKindFilter = ArtifactKind | "all";
