@@ -821,9 +821,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.1.1",
+    "releaseTag": "craft-anything-v0.1.2",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
       "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
