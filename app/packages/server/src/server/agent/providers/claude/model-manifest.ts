@@ -241,15 +241,11 @@ function getDefaultThinkingOptionId(model: ClaudeModelManifestEntry): ClaudeEffo
 }
 
 function buildThinkingOptions(
-  effortLevels: readonly ClaudeEffortLevel[] | undefined,
+  effortLevels: readonly ClaudeEffortLevel[],
   supportsThinkingDisabled: boolean,
   defaultThinkingOptionId: ClaudeEffortLevel,
   independentUltracode: boolean,
-): AgentSelectOption[] | undefined {
-  if (!effortLevels) {
-    return undefined;
-  }
-
+): AgentSelectOption[] {
   return [
     ...(supportsThinkingDisabled ? [{ id: CLAUDE_DISABLED_THINKING_OPTION_ID, label: "Off" }] : []),
     ...effortLevels.map((id) => ({
@@ -286,12 +282,6 @@ export function getClaudeManifestModels(
 
   const definitions: AgentModelDefinition[] = [];
   for (const model of availableModels) {
-    const thinkingOptions = buildThinkingOptions(
-      model.effortLevels,
-      model.supportsThinkingDisabled === true,
-      getDefaultThinkingOptionId(model),
-      supportsIndependentClaudeUltracode(claudeCodeVersion),
-    );
     const definition: AgentModelDefinition = {
       provider: "claude",
       id: model.id,
@@ -310,8 +300,13 @@ export function getClaudeManifestModels(
     if (model.contextWindowMaxTokens !== undefined) {
       definition.contextWindowMaxTokens = model.contextWindowMaxTokens;
     }
-    if (thinkingOptions) {
-      definition.thinkingOptions = thinkingOptions;
+    if (model.effortLevels) {
+      definition.thinkingOptions = buildThinkingOptions(
+        model.effortLevels,
+        model.supportsThinkingDisabled === true,
+        getDefaultThinkingOptionId(model),
+        supportsIndependentClaudeUltracode(claudeCodeVersion),
+      );
       definition.defaultThinkingOptionId = getDefaultThinkingOptionId(model);
     }
     definitions.push(definition);
@@ -429,6 +424,10 @@ export function claudeManifestModelSupportsFastMode(modelId: string | null | und
 }
 
 export function claudeManifestModelSupportsUltracode(modelId: string | null | undefined): boolean {
+  return supportsExtraHighEffort(modelId);
+}
+
+function supportsExtraHighEffort(modelId: string | null | undefined): boolean {
   const normalized = normalizeClaudeRuntimeModelId(modelId);
   const model: ClaudeModelManifestEntry | undefined = CLAUDE_MODEL_MANIFEST.find(
     (candidate) => candidate.id === normalized,
@@ -523,12 +522,11 @@ export function normalizeClaudeRuntimeModelId(value: string | null | undefined):
   );
 }
 
-export function getClaudeCustomModelThinkingOptions(): AgentSelectOption[] {
-  return CLAUDE_EFFORT_LEVELS.standard.map((id) => {
-    const option: AgentSelectOption = { id, label: CLAUDE_EFFORT_LABELS[id] };
-    if (id === CLAUDE_DEFAULT_THINKING_OPTION_ID) option.isDefault = true;
-    return option;
-  });
+export function getClaudeCustomModelThinkingOptions(modelId: string): AgentSelectOption[] {
+  const levels = supportsExtraHighEffort(modelId)
+    ? CLAUDE_EFFORT_LEVELS.xhigh
+    : CLAUDE_EFFORT_LEVELS.standard;
+  return buildThinkingOptions(levels, false, CLAUDE_DEFAULT_THINKING_OPTION_ID, true);
 }
 
 function normalizeSingleSegmentClaudeModelId(

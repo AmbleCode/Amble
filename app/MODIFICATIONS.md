@@ -1897,6 +1897,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/metrics.test.ts`
 - `packages/server/src/server/agent/providers/claude/metrics.ts`
 - `packages/server/src/server/agent/providers/claude/model-manifest.ts`
+- `packages/server/src/server/agent/providers/claude/models.test.ts`
 - `packages/server/src/server/agent/providers/claude/query.ts`
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
