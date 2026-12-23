@@ -253,7 +253,7 @@ function useSharePanel(serverId: string, agentId: string, onClose?: () => void) 
     now,
     actions,
     mode,
-    shownMode: share ? share.mode : mode,
+    shownMode: share ? (share.mode ?? "send") : mode,
     duration,
     viewOnlySupported,
     setMode,
