@@ -204,6 +204,10 @@ import {
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
 import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
+import {
+  createAddonWebProfiles,
+  type AddonWebProfiles,
+} from "./features/plugin-inventory/addon-web/capabilities.js";
 import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
 import {
   clearPaseoBrowserProfile,
@@ -1020,9 +1024,11 @@ app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGue
 // Isolated add-on interfaces (Amble DAW) run in their own web views; see plugin-inventory/addon-web.
 // The server that answers their pages is created with the app protocol, further down.
 let addonWebResponder: (url: URL) => Promise<Response> | null = () => null;
+let addonWebProfiles: AddonWebProfiles | null = null;
 const addonWebGuests = setupAddonWebGuests({
   scheme: APP_SCHEME,
   respond: (url) => addonWebResponder(url),
+  profiles: () => addonWebProfiles,
   warn: (message) => log.warn(message),
   guestPreloadPath: path.join(
     __dirname,
@@ -1779,7 +1785,33 @@ async function bootstrap(): Promise<void> {
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
     pluginFolder,
   });
+  addonWebProfiles = createAddonWebProfiles({
+    pluginFolder,
+    grantsFile: path.join(resolvePaseoHome(process.env), "addon-web-grants.json"),
+    warn: (message) => log.warn(message),
+    consent: async (_id, name, wanted) => {
+      const lines = [
+        wanted.isolated
+          ? "• Run its own page with shared memory (needed for real-time audio)."
+          : "",
+        wanted.scriptEval ? "• Run scripts that the plugin or its agents generate." : "",
+        wanted.midi ? "• Use your MIDI devices." : "",
+        "It cannot use the network or read your files, and it keeps its own storage.",
+      ].filter(Boolean);
+      const { response } = await dialog.showMessageBox({
+        type: "question",
+        buttons: ["Allow", "Don't allow"],
+        defaultId: 1,
+        cancelId: 1,
+        title: "Plugin permissions",
+        message: `Allow ${name} to open its own interface?`,
+        detail: lines.join("\n"),
+      });
+      return response === 0;
+    },
+  });
   const addonWeb = createAddonWebServer({
+    profiles: addonWebProfiles,
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,

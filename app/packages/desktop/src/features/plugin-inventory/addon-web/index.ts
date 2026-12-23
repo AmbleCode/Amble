@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { newestAddonDownload } from "../addon-runtime/index.js";
+import {
+  addonWebIdForHost,
+  type AddonWebProfile,
+  type AddonWebProfiles,
+} from "./capabilities.js";
 
 /**
  * Whole web interfaces that an add-on ships, shown in a frame inside its panel.
@@ -18,27 +23,16 @@ export const ADDON_WEB_STATUS_PREFIX = "/addon-web-status/";
 // Registered in packages/protocol/src/errors.ts.
 export const ADDON_WEB_FILE_DAMAGED = "ADDON_WEB_FILE_DAMAGED";
 
-/** How one add-on's interface is served. */
-export interface AddonWebProfile {
-  /** The host name of its private origin. */
-  host: string;
-  /**
-   * Shown in its own web view, cross-origin isolated (`SharedArrayBuffer`), instead of a frame in
-   * the app page. The app page cannot be isolated without breaking its own https images and fonts.
-   */
-  isolated?: boolean;
-  /** Owner-approved (2026-12-22): the add-on's scripting runs agent-written code in a worker. */
-  allowEval?: boolean;
-}
-
-/** Add-on id -> how it is served. Anything else on `paseo://addon-*` answers 404. */
-export const ADDON_WEB_SERVED: Readonly<Record<string, AddonWebProfile>> = {
+/** Add-ons the desktop always serves, as a frame in the app page. Any other plugin must declare `webApp`. */
+export const ADDON_WEB_BUILT_IN: Readonly<Record<string, { host: string }>> = {
   "video-editor": { host: "addon-video-editor" },
-  "amble-daw": { host: "addon-amble-daw", isolated: true, allowEval: true },
 };
 
+export type { AddonWebCapabilities, AddonWebProfile, AddonWebProfiles } from "./capabilities.js";
+
+/** Frame sources for the built-in add-ons; plugins that declare `webApp` run in their own web view. */
 export function addonWebFrameSources(scheme: string): string[] {
-  return Object.values(ADDON_WEB_SERVED).map((profile) => `${scheme}://${profile.host}`);
+  return Object.values(ADDON_WEB_BUILT_IN).map((profile) => `${scheme}://${profile.host}`);
 }
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -64,11 +58,11 @@ const TYPES: Readonly<Record<string, string>> = {
 
 export function addonWebContentPolicy(
   ancestors: readonly string[],
-  profile: Pick<AddonWebProfile, "allowEval"> = {},
+  profile: Partial<Pick<AddonWebProfile, "scriptEval">> = {},
 ): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'wasm-unsafe-eval'${profile.allowEval ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'wasm-unsafe-eval'${profile.scriptEval ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
@@ -104,16 +98,11 @@ export function createAddonWebServer(input: {
   pluginFolder?: (addon: string) => Promise<string | null>;
   /** Who may frame these pages, for example `paseo:` in the packaged app. */
   ancestors: readonly string[];
+  /** Approved capabilities of plugins that declare `webApp`. Without it only built-in add-ons are served. */
+  profiles?: AddonWebProfiles;
   warn?: (message: string) => void;
 }): AddonWebServer {
   const warn = input.warn ?? ((message: string) => console.warn(message));
-  const policies = new Map(
-    Object.entries(ADDON_WEB_SERVED).map(([id, profile]) => [
-      id,
-      addonWebContentPolicy(input.ancestors, profile),
-    ]),
-  );
-
   async function interfaceDirectory(
     addon: string,
   ): Promise<{ root: string; files: Record<string, ManifestEntry> } | null> {
@@ -140,6 +129,9 @@ export function createAddonWebServer(input: {
   }
 
   async function file(addon: string, pathname: string): Promise<Response> {
+    const builtIn = Object.hasOwn(ADDON_WEB_BUILT_IN, addon);
+    const profile = builtIn ? null : ((await input.profiles?.resolve(addon)) ?? null);
+    if (!builtIn && !profile) return notFound();
     const directory = await interfaceDirectory(addon);
     if (!directory) return notFound();
     let name: string;
@@ -169,11 +161,11 @@ export function createAddonWebServer(input: {
     }
     const headers: Record<string, string> = {
       "Content-Type": type,
-      "Content-Security-Policy": policies.get(addon) ?? addonWebContentPolicy(input.ancestors),
+      "Content-Security-Policy": addonWebContentPolicy(input.ancestors, profile ?? {}),
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-cache",
     };
-    if (ADDON_WEB_SERVED[addon]?.isolated) {
+    if (profile?.isolated) {
       // Cross-origin isolation, so the page may use SharedArrayBuffer. Everything it loads is its own.
       headers["Cross-Origin-Opener-Policy"] = "same-origin";
       headers["Cross-Origin-Embedder-Policy"] = "require-corp";
@@ -183,22 +175,22 @@ export function createAddonWebServer(input: {
   }
 
   async function status(addon: string): Promise<Response> {
-    const host = ADDON_WEB_SERVED[addon]?.host;
+    const host = ADDON_WEB_BUILT_IN[addon]?.host ?? `addon-${addon}`;
     const directory = await interfaceDirectory(addon);
     return Response.json({ addon, origin: `paseo://${host}`, installed: directory !== null });
   }
 
   return {
     respond(url) {
-      const addon = Object.keys(ADDON_WEB_SERVED).find(
-        (id) => ADDON_WEB_SERVED[id]?.host === url.host,
-      );
+      const addon =
+        Object.keys(ADDON_WEB_BUILT_IN).find((id) => ADDON_WEB_BUILT_IN[id]?.host === url.host) ??
+        addonWebIdForHost(url.host);
       // Everything on an add-on origin is answered here: the app's own files are never served there.
       if (addon) return file(addon, url.pathname);
       if (url.host.startsWith("addon-")) return Promise.resolve(notFound());
       if (!url.pathname.startsWith(ADDON_WEB_STATUS_PREFIX)) return null;
       const id = url.pathname.slice(ADDON_WEB_STATUS_PREFIX.length);
-      return Object.hasOwn(ADDON_WEB_SERVED, id) ? status(id) : Promise.resolve(notFound());
+      return Object.hasOwn(ADDON_WEB_BUILT_IN, id) ? status(id) : Promise.resolve(notFound());
     },
   };
 }
