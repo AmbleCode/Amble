@@ -13,6 +13,7 @@ import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-worksp
 import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
 import { WorkspaceScreen } from "./workspace-screen";
 import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
+import { WorkspaceCloseBesideProvider } from "./workspace-close-beside-context";
 import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import type { WorkspacePairSide } from "./workspace-pair-store";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
@@ -117,13 +118,15 @@ export function WorkspacePairDeckEntry({
             active={visible}
             testID={`workspace-deck-entry-${selection.serverId}:${selection.workspaceId}`}
           >
-            <WorkspaceScreen
-              serverId={selection.serverId}
-              workspaceId={selection.workspaceId}
-              isRouteVisible={visible}
-              isRouteFocused={focused}
-              recoveryRequested={focused && recoveryRequested}
-            />
+            <WorkspaceCloseBesideProvider value={side === "secondary" ? onCloseBeside : null}>
+              <WorkspaceScreen
+                serverId={selection.serverId}
+                workspaceId={selection.workspaceId}
+                isRouteVisible={visible}
+                isRouteFocused={focused}
+                recoveryRequested={focused && recoveryRequested}
+              />
+            </WorkspaceCloseBesideProvider>
           </RetainedPanel>
         </WindowChromeRegion>
       </View>

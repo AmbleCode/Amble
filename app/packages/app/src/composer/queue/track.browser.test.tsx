@@ -190,3 +190,15 @@ test("reorderable queued rows show their drag handles without hovering", async (
     },
   );
 });
+
+test("the queue list scrolls without showing a scrollbar", async () => {
+  await withQueue({ imageId: "shot", second: "Second queued" }, async () => {
+    const list = page.getByRole("list").element() as HTMLElement;
+    let scroller: HTMLElement | null = list;
+    while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    expect(scroller).not.toBeNull();
+    expect(getComputedStyle(scroller!).scrollbarWidth).toBe("none");
+  });
+});

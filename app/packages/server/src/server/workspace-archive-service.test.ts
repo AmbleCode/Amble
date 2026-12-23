@@ -6,7 +6,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmdirSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -215,6 +217,7 @@ function createArchiveDeps(input: ArchiveDepsInput): ArchiveTestDependencies {
     killTerminalsForWorkspace: vi.fn(async () => {}),
     assertWorkspaceAutomationAllowed: async () => {},
     isCheckoutUntrusted: async () => false,
+    hasSkippedWorkspaceRecords: async () => false,
     sessionLogger: createLogger(),
     activeWorkspaces: active,
     archivedAgentIds,
@@ -234,6 +237,135 @@ function assertArchiveResult(
 }
 
 describe("archiveByScope", () => {
+  test.each(["workspace", "worktree"] as const)(
+    "%s archive keeps a worktree directory a skipped registry record may still use",
+    async (kind) => {
+      const { tempDir, repoDir } = createGitRepo();
+      const paseoHome = path.join(tempDir, ".paseo");
+      const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "shared-with-skipped");
+      const timestamp = "2026-01-01T00:00:00.000Z";
+      const saved = createPersistedWorkspaceRecord({
+        workspaceId: "readable",
+        projectId: "project",
+        cwd: worktree.worktreePath,
+        kind: "worktree",
+        displayName: "readable",
+        worktreeRoot: worktree.worktreePath,
+        mainRepoRoot: repoDir,
+        isPaseoOwnedWorktree: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      const file = path.join(tempDir, "workspaces.json");
+      // The second record shares the directory but no longer matches the schema.
+      writeFileSync(
+        file,
+        JSON.stringify([saved, { ...saved, workspaceId: "skipped", kind: "unknown-kind" }]),
+      );
+      const registry = new FileBackedWorkspaceRegistry(file, createLogger());
+      const deps: ArchiveDependencies = {
+        ...createArchiveDeps({ paseoHome, activeWorkspaces: [] }),
+        listActiveWorkspaces: () => registry.listActive(),
+        getWorkspace: (workspaceId) => registry.get(workspaceId),
+        archiveWorkspaceRecord: async (workspaceId, archivedAt) => {
+          await registry.archive(workspaceId, archivedAt);
+        },
+        hasSkippedWorkspaceRecords: () => registry.hasSkippedRecords(),
+      };
+
+      const result = await archiveByScope(deps, {
+        scope:
+          kind === "workspace"
+            ? { kind, workspaceId: "readable" }
+            : { kind, targetPath: worktree.worktreePath },
+        requestId: "request",
+        force: true,
+      });
+
+      assertArchiveResult(result, {
+        archivedWorkspaceIds: ["readable"],
+        removedDirectory: false,
+      });
+      expect(existsSync(worktree.worktreePath)).toBe(true);
+    },
+  );
+
+  test.each([
+    ["workspace", "not yet replaced"],
+    ["worktree", "not yet replaced"],
+    ["workspace", "replaced before a restart"],
+    ["worktree", "replaced before a restart"],
+    ["worktree", "unreadable only while listing"],
+  ] as const)(
+    "%s archive keeps a worktree directory when the whole registry was lost, %s",
+    async (kind, state) => {
+      const { tempDir, repoDir } = createGitRepo();
+      const paseoHome = path.join(tempDir, ".paseo");
+      const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "shared-with-lost");
+      const timestamp = "2026-01-01T00:00:00.000Z";
+      const record = createPersistedWorkspaceRecord({
+        workspaceId: "readable",
+        projectId: "project",
+        cwd: worktree.worktreePath,
+        kind: "worktree",
+        displayName: "readable",
+        worktreeRoot: worktree.worktreePath,
+        mainRepoRoot: repoDir,
+        isPaseoOwnedWorktree: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      const file = path.join(tempDir, "workspaces.json");
+      if (state === "unreadable only while listing") mkdirSync(file);
+      else writeFileSync(file, "[{");
+      let registry = new FileBackedWorkspaceRegistry(file, createLogger());
+      if (state === "replaced before a restart") {
+        await registry.upsert(record);
+        registry = new FileBackedWorkspaceRegistry(file, createLogger());
+      }
+      // Set once directory removal has begun, so the file recovers on the final listing.
+      let removing = false;
+      const deps: ArchiveDependencies = {
+        ...createArchiveDeps({ paseoHome, activeWorkspaces: [] }),
+        isCheckoutUntrusted: async () => {
+          removing = true;
+          return false;
+        },
+        listActiveWorkspaces: async () => {
+          const active = await registry.listActive();
+          if (
+            state === "unreadable only while listing" &&
+            removing &&
+            statSync(file).isDirectory()
+          ) {
+            rmdirSync(file);
+            writeFileSync(file, JSON.stringify([record]));
+          }
+          return active;
+        },
+        getWorkspace: (workspaceId) => registry.get(workspaceId),
+        archiveWorkspaceRecord: async (workspaceId, archivedAt) => {
+          await registry.archive(workspaceId, archivedAt);
+        },
+        hasSkippedWorkspaceRecords: () => registry.hasSkippedRecords(),
+      };
+      // A workspace scope needs a record to name; before the file is replaced there is none.
+      if (kind === "workspace" && state === "not yet replaced") await registry.upsert(record);
+
+      const result = await archiveByScope(deps, {
+        scope:
+          kind === "workspace"
+            ? { kind, workspaceId: "readable" }
+            : { kind, targetPath: worktree.worktreePath },
+        requestId: "request",
+        force: true,
+      });
+
+      expect(result.removedDirectory).toBe(false);
+      expect(existsSync(worktree.worktreePath)).toBe(true);
+    },
+  );
+
   test.each(["workspace", "worktree"] as const)(
     "%s archive preserves a restored external worktree despite its marker",
     async (kind) => {

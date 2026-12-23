@@ -1,0 +1,183 @@
+// New Bot's templates: a searchable list, and each template's page with what the Bot does, what it
+// still needs and what to ask it. Adapted from OpenBot's template library and details
+// (CopilotKit, MIT).
+import { Check, ChevronRight } from "lucide-react-native";
+import { useState } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { useBotsStrings } from "../kit/strings";
+import { Button } from "../kit/compat/heroui/button";
+import {
+  Icon,
+  PressRow,
+  Rows,
+  Screen,
+  ScrollScreen,
+  SearchField,
+  SheetTitle,
+  Text,
+} from "../kit/components";
+import { BOT_TEMPLATES, botTemplate, type BotTemplate } from "./bot-templates";
+
+function TemplateRow({
+  template,
+  chosen,
+  onPress,
+}: {
+  template: BotTemplate;
+  chosen: boolean;
+  onPress(): void;
+}) {
+  const { t } = useBotsStrings();
+  return (
+    <PressRow
+      accessibilityRole="button"
+      accessibilityLabel={`${t(template.templateName)}. ${t(template.summary)}`}
+      accessibilityState={{ selected: chosen }}
+      onPress={onPress}
+      style={styles.row}
+      testID={`bot-template-${template.id}`}
+    >
+      <View style={styles.rowText}>
+        <Text variant="label">{t(template.templateName)}</Text>
+        <Text variant="caption" tone="muted">
+          {t(template.summary)}
+        </Text>
+      </View>
+      <Icon icon={chosen ? Check : ChevronRight} size={16} color="foreground" />
+    </PressRow>
+  );
+}
+
+function Header({ title, onBack }: { title: string; onBack(): void }) {
+  const { t } = useBotsStrings();
+  return (
+    <View style={styles.header}>
+      <Button size="sm" variant="ghost" onPress={onBack} testID="bot-template-back">
+        {t("Back")}
+      </Button>
+      <Text variant="heading" accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
+  );
+}
+
+function Part({ title, lines }: { title: string; lines: readonly string[] }) {
+  return (
+    <View style={styles.part}>
+      <Text variant="label" accessibilityRole="header">
+        {title}
+      </Text>
+      {lines.map((line) => (
+        <Text key={line} variant="caption" tone="muted">
+          {line}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+function TemplateDetails({
+  template,
+  onBack,
+  onUse,
+}: {
+  template: BotTemplate;
+  onBack(): void;
+  onUse(template: BotTemplate): void;
+}) {
+  const { t } = useBotsStrings();
+  return (
+    <Screen>
+      <SheetTitle title={t("New Bot")} />
+      <ScrollScreen className="gap-5">
+        <Header title={t(template.templateName)} onBack={onBack} />
+        <View style={styles.part} testID="bot-template-details">
+          <Part title={t("What it does")} lines={[t(template.summary)]} />
+        </View>
+        <Part title={t("What it needs")} lines={[t(template.needs)]} />
+        <Part title={t("Try asking")} lines={template.examples.map((example) => t(example))} />
+        <Button onPress={() => onUse(template)} testID="bot-template-use">
+          {t("Use template")}
+        </Button>
+      </ScrollScreen>
+    </Screen>
+  );
+}
+
+export function TemplateLibrary({
+  chosenId,
+  onUse,
+  onBlank,
+  onBack,
+}: {
+  chosenId: string | null;
+  onUse(template: BotTemplate): void;
+  onBlank(): void;
+  onBack(): void;
+}) {
+  const { t } = useBotsStrings();
+  const [query, setQuery] = useState("");
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const viewing = botTemplate(viewingId);
+  if (viewing) {
+    return <TemplateDetails template={viewing} onBack={() => setViewingId(null)} onUse={onUse} />;
+  }
+  const words = query.trim().toLocaleLowerCase();
+  const shown = BOT_TEMPLATES.filter((template) =>
+    `${t(template.templateName)} ${t(template.summary)}`.toLocaleLowerCase().includes(words),
+  );
+  return (
+    <Screen>
+      <SheetTitle title={t("New Bot")} />
+      <ScrollScreen className="gap-5">
+        <Header title={t("Templates")} onBack={onBack} />
+        <Text variant="caption" tone="muted">
+          {t(
+            "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.",
+          )}
+        </Text>
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search templates"
+          testID="bot-template-search"
+        />
+        {shown.length ? (
+          <Rows testID="bot-template-list">
+            {shown.map((template) => (
+              <TemplateRow
+                key={template.id}
+                template={template}
+                chosen={template.id === chosenId}
+                onPress={() => setViewingId(template.id)}
+              />
+            ))}
+          </Rows>
+        ) : (
+          <Text variant="caption" tone="muted">
+            {t("No matches")}
+          </Text>
+        )}
+        <Button variant="outline" onPress={onBlank} testID="bot-template-blank">
+          {t("Start from scratch")}
+        </Button>
+      </ScrollScreen>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  header: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  part: { gap: theme.spacing[1] },
+  rowText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  row: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[3],
+  },
+}));
