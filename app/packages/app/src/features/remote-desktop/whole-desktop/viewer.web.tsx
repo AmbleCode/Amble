@@ -31,10 +31,12 @@ import {
   applyRemoteSignal,
   toStreamCandidate,
   startStreamQualityMonitor,
+  describeAudioMetrics,
   startPlaybackFreshnessMonitor,
   applyLocalStreamPlayback,
   type StreamQualityUpdate,
   type RemotePeer,
+  type RemoteAudioQuality,
   type DesktopPointerMode,
 } from "@/features/remote-desktop/remote-app";
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
@@ -566,21 +568,33 @@ function DesktopPointerOptions({
   );
 }
 
+const AUDIO_QUALITY_CHOICES: readonly RemoteAudioQuality[] = [
+  "default",
+  "stereo",
+  "high",
+  "highest",
+];
+
 function DesktopAudioOptions({
   hasRemoteAudio,
   audioEnabled,
   muteWhenInactive,
+  audioQuality,
   onToggleAudio,
   onToggleMuteWhenInactive,
+  onChooseAudioQuality,
   feedback,
 }: {
   hasRemoteAudio: boolean;
   audioEnabled: boolean;
   muteWhenInactive: boolean;
+  audioQuality: RemoteAudioQuality;
   onToggleAudio(): void;
   onToggleMuteWhenInactive(): void;
+  onChooseAudioQuality(quality: RemoteAudioQuality): void;
   feedback?: string;
 }) {
+  const { t } = useTranslation();
   return hasRemoteAudio ? (
     <>
       <DropdownMenuLabel>
@@ -593,6 +607,17 @@ function DesktopAudioOptions({
       <DropdownMenuItem selected={muteWhenInactive} onSelect={onToggleMuteWhenInactive}>
         Mute stream when client is inactive
       </DropdownMenuItem>
+      <DropdownMenuLabel>{t("remoteAudioQuality.title")}</DropdownMenuLabel>
+      {AUDIO_QUALITY_CHOICES.map((choice) => (
+        <DropdownMenuItem
+          key={choice}
+          selected={audioQuality === choice}
+          onSelect={audioQuality === choice ? undefined : () => onChooseAudioQuality(choice)}
+        >
+          {t(`remoteAudioQuality.${choice}`)}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuLabel>{t("remoteAudioQuality.hint")}</DropdownMenuLabel>
     </>
   ) : (
     <>
@@ -661,6 +686,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
     metrics.route ? routeText[metrics.route] : null,
     metrics.codec ? metrics.codec.toUpperCase() : null,
     metrics.decoder ? stat("decoder", metrics.decoder) : null,
+    describeAudioMetrics(metrics.audio),
     ...hostEncoderFields(metrics),
   ]
     .filter(Boolean)
@@ -768,6 +794,7 @@ function DesktopViewerForHost({
     setShowWarnings,
     setShowLocalCursor,
     setMuteWhenInactive,
+    setAudioQuality,
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
@@ -788,7 +815,11 @@ function DesktopViewerForHost({
     showWarnings,
     showLocalCursor,
     muteWhenInactive,
+    audioQuality,
   } = viewingPreference;
+  // Read when the host's offer is answered, so a change applies to the next connection.
+  const audioQualityRef = useRef<RemoteAudioQuality>(audioQuality);
+  audioQualityRef.current = audioQuality;
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
   const [keyboardCaptureDenied, setKeyboardCaptureDenied] = useState(false);
@@ -1684,7 +1715,11 @@ function DesktopViewerForHost({
           if (signalKind === "candidate") reportedFirstCandidate = true;
           if (reportSignal) mediaPhase("signal-received", { reason: signalKind });
           signalQueue = signalQueue
-            .then(() => applyRemoteSignal(peer, message.payload.signal))
+            .then(() =>
+              applyRemoteSignal(peer, message.payload.signal, {
+                audioQuality: audioQualityRef.current,
+              }),
+            )
             .then((answer) => {
               if (!disposed && !terminal && reportSignal)
                 mediaPhase("signal-applied", { reason: signalKind });
@@ -2530,8 +2565,10 @@ function DesktopViewerForHost({
                     hasRemoteAudio={hasRemoteAudio}
                     audioEnabled={audioEnabled}
                     muteWhenInactive={muteWhenInactive}
+                    audioQuality={audioQuality}
                     onToggleAudio={toggleAudio}
                     onToggleMuteWhenInactive={toggleMuteWhenInactive}
+                    onChooseAudioQuality={setAudioQuality}
                     feedback={
                       audioFeedback?.owner === effectOwner ? audioFeedback.message : undefined
                     }

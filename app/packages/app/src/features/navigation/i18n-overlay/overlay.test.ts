@@ -191,6 +191,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "remoteAudioQuality",
   "desktopCodec",
   // Remote desktop: wake, resume offers, viewer status, warnings and consent.
   "remoteDesktopSession",
