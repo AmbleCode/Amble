@@ -38,7 +38,7 @@ export function resolveConfiguredClaudeModel(model: AgentModelDefinition): Agent
       ? { ...model, thinkingOptions: manifestModel.thinkingOptions }
       : model;
   }
-  return { ...model, thinkingOptions: getClaudeCustomModelThinkingOptions() };
+  return { ...model, thinkingOptions: getClaudeCustomModelThinkingOptions(model.id) };
 }
 
 export function findClaudeModel(

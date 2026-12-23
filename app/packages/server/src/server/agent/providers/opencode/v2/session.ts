@@ -205,9 +205,7 @@ export class OpenCodeV2Session implements AgentSession {
       signal: this.abort.signal,
       logger: this.logger,
       sessionIdleTime: () => this.info.time.idle,
-      updateInfo: (next) => {
-        this.info = next;
-      },
+      refreshInfo: (isCurrent) => this.refreshInfo(isCurrent),
       emit: (event) => this.emit(event),
       reconcile: async () => {
         await this.reconcile();
@@ -461,7 +459,7 @@ export class OpenCodeV2Session implements AgentSession {
   }
   async getRuntimeInfo() {
     await this.reconnectIfExited();
-    this.info = await this.client.session.get({ sessionID: this.id });
+    await this.refreshInfo();
     return {
       provider: "opencode",
       sessionId: this.id,
@@ -470,6 +468,22 @@ export class OpenCodeV2Session implements AgentSession {
       thinkingOptionId: this.info.model?.variant ?? null,
     };
   }
+  private modeRevision = 0;
+
+  // A read started before a mode switch can finish after it, especially while paging history.
+  private async refreshInfo(isCurrent?: () => boolean) {
+    const revision = this.modeRevision;
+    const info = await this.client.session.get(
+      { sessionID: this.id },
+      { signal: this.abort.signal },
+    );
+    if (revision !== this.modeRevision || (isCurrent && !isCurrent())) return info;
+    const previous = this.info.agent;
+    this.info = info;
+    if (info.agent && info.agent !== previous) this.publishMode(info.agent);
+    return info;
+  }
+
   async getAvailableModes() {
     return this.modes;
   }
@@ -482,6 +496,10 @@ export class OpenCodeV2Session implements AgentSession {
     await this.safety?.assertSelection(this.client, { ...this.config, modeId });
     await this.client.session.switchAgent({ sessionID: this.id, agent: modeId });
     this.info.agent = modeId;
+    this.publishMode(modeId);
+  }
+  private publishMode(modeId: string) {
+    this.modeRevision++;
     this.config.modeId = modeId;
     this.emit({
       type: "mode_changed",
@@ -545,7 +563,7 @@ export class OpenCodeV2Session implements AgentSession {
     const nextModel = modelRef(`${model.providerID}/${model.id}`, variant);
     await this.client.session.switchModel({ sessionID: this.id, model: nextModel });
     this.config.thinkingOptionId = nextModel.variant;
-    this.info = await this.client.session.get({ sessionID: this.id });
+    await this.refreshInfo();
     this.emit({
       type: "thinking_option_changed",
       provider: "opencode",
@@ -658,11 +676,10 @@ export class OpenCodeV2Session implements AgentSession {
     if (deniesOwnRequest) this.turns.requestDenied();
   }
   private async reconcileSnapshot() {
-    const [info, synced] = await Promise.all([
-      this.client.session.get({ sessionID: this.id }),
+    const [, synced] = await Promise.all([
+      this.refreshInfo(),
       syncTailMessages(this.client, this.id, this.history, { signal: this.abort.signal }),
     ]);
-    this.info = info;
     if (this.initialBackgroundSeed && synced.startIndex < synced.history.length) {
       this.initialBackgroundSeed = [
         ...this.initialBackgroundSeed,
