@@ -14,6 +14,7 @@ import type {
   CreatePaseoWorktreeResult,
 } from "../paseo-worktree-service.js";
 import { toWireError, type WireError } from "../wire-error.js";
+import { notifyWorktreeChanged } from "../worktree-retention/trigger.js";
 import type { WorkspaceGitService, WorkspaceGitWorktreeInfo } from "../workspace-git-service.js";
 
 export interface ListPaseoWorktreesCommandDependencies {
@@ -78,6 +79,8 @@ export async function createPaseoWorktreeCommand<Result extends CreatePaseoWorkt
       paseoHome: input.paseoHome ?? dependencies.paseoHome,
       worktreesRoot: input.worktreesRoot ?? dependencies.worktreesRoot,
     });
+    // ADR-0448: a single best-effort call; it never throws and never fails the create.
+    notifyWorktreeChanged("created");
     return { ok: true, createdWorktree };
   } catch (error) {
     return {

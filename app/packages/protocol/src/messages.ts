@@ -959,6 +959,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(worktreeDirectory): added in 0.2.7. Where new worktrees go, with placeholders;
     // absent on older hosts, which create them under the default root.
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
@@ -1044,6 +1047,9 @@ export const MutableDaemonConfigPatchSchema = z
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
     worktreeDirectory: z.string().max(1024).optional(),
+    // COMPAT(worktreeRetention): ADR-0448. Presence advertises the settings; absent hosts never clean up.
+    worktreeAutoCleanup: z.boolean().optional(),
+    worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
@@ -4768,6 +4774,36 @@ export const DirectorySuggestionsRequestSchema = z.object({
   requestId: z.string(),
 });
 
+// ADR-0448: worktrees Amble manages, listed for Settings > Worktrees. Removal reuses
+// paseo_worktree_archive_request with scope "worktree".
+export const ManagedWorktreeEntrySchema = z.object({
+  path: z.string(),
+  repoName: z.string(),
+  branch: z.string().nullable(),
+  ownerAgentId: z.string().nullable(),
+  ownerWorkspaceId: z.string().nullable(),
+  ownerTitle: z.string().nullable(),
+  ownedByLiveChat: z.boolean(),
+  lastUsedAt: z.string().nullable(),
+  sizeBytes: z.number().nullable(),
+  removable: z.boolean(),
+  notRemovableReason: z.string().nullable(),
+});
+
+export const ListManagedWorktreesRequestSchema = z.object({
+  type: z.literal("list_managed_worktrees_request"),
+  requestId: z.string(),
+});
+
+export const ListManagedWorktreesResponseSchema = z.object({
+  type: z.literal("list_managed_worktrees_response"),
+  payload: z.object({
+    requestId: z.string(),
+    worktrees: z.array(ManagedWorktreeEntrySchema),
+    error: z.string().nullable(),
+  }),
+});
+
 export const PaseoWorktreeListRequestSchema = z.object({
   type: z.literal("paseo_worktree_list_request"),
   cwd: z.string().optional(),
@@ -4793,6 +4829,9 @@ export const PaseoWorktreeArchiveRequestSchema = z.object({
   // Amble-owned. Omitted/unknown values default to "workspace" for old-client safety.
   scope: z.enum(["workspace", "worktree"]).optional().default("workspace"),
   force: z.boolean().optional(),
+  // ADR-0448: remove only if the host's worktree safety check passes. Only sent to hosts that
+  // answer list_managed_worktrees_request.
+  onlyIfRemovable: z.boolean().optional(),
   // COMPAT(worktreeDiskDeletion): added in v0.1.97, ignored as of v0.1.97
   // (disk removal derived from scope + last-reference + ownership); field
   // retained for wire parse-compat, drop when floor >= v0.1.97.
@@ -6097,6 +6136,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SidebarSyncExchangeRequestSchema,
   HostAppsListRequestSchema,
   PaseoWorktreeListRequestSchema,
+  ListManagedWorktreesRequestSchema,
   PaseoWorktreeArchiveRequestSchema,
   CreatePaseoWorktreeRequestSchema,
   WorkspaceSetupStatusRequestSchema,
@@ -12070,6 +12110,7 @@ type SessionOutboundMessageOptions = [
   typeof SidebarSyncExchangeResponseSchema,
   typeof HostAppsListResponseSchema,
   typeof PaseoWorktreeListResponseSchema,
+  typeof ListManagedWorktreesResponseSchema,
   typeof PaseoWorktreeArchiveResponseSchema,
   typeof CreatePaseoWorktreeResponseSchema,
   typeof FileExplorerResponseSchema,
@@ -12766,6 +12807,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SidebarSyncExchangeResponseSchema,
   HostAppsListResponseSchema,
   PaseoWorktreeListResponseSchema,
+  ListManagedWorktreesResponseSchema,
   PaseoWorktreeArchiveResponseSchema,
   CreatePaseoWorktreeResponseSchema,
   FileExplorerResponseSchema,
@@ -13486,6 +13528,9 @@ export type HostAppsListRequest = z.infer<typeof HostAppsListRequestSchema>;
 export type HostAppsListResponse = z.infer<typeof HostAppsListResponseSchema>;
 export type PaseoWorktreeListRequest = z.infer<typeof PaseoWorktreeListRequestSchema>;
 export type PaseoWorktreeListResponse = z.infer<typeof PaseoWorktreeListResponseSchema>;
+export type ManagedWorktreeEntry = z.infer<typeof ManagedWorktreeEntrySchema>;
+export type ListManagedWorktreesRequest = z.infer<typeof ListManagedWorktreesRequestSchema>;
+export type ListManagedWorktreesResponse = z.infer<typeof ListManagedWorktreesResponseSchema>;
 export type PaseoWorktreeArchiveRequest = z.infer<typeof PaseoWorktreeArchiveRequestSchema>;
 export type PaseoWorktreeArchiveResponse = z.infer<typeof PaseoWorktreeArchiveResponseSchema>;
 export type WorkspaceSetupStatusRequest = z.infer<typeof WorkspaceSetupStatusRequestSchema>;
