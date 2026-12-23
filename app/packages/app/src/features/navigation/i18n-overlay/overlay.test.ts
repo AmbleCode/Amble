@@ -171,6 +171,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // A Send now whose answer was lost and could not be settled.
+  "queueReceipt",
   "voicePreview",
   "appBadge",
   "desktopBackground",
