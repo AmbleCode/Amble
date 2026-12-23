@@ -211,6 +211,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "worktreeRetention.list.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
+    "toolApprovalRules.title",
     "agentProtections.title",
     "settings.hostSections.webAccess.label",
     "browserAgentAccess.label",
