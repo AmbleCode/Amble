@@ -15,7 +15,7 @@ remain with that owner; export metadata cannot change them. The full-message dis
 exact initial prompt being sent. Opening, reviewing or switching tabs sends nothing.
 
 The parser supports text, ChatGPT `mapping` exports (the `current_node` branch, or an unambiguous
-single branch), Claude `chat_messages`, and generic role/content `messages`. These are bounded
+single branch), Claude `chat_messages`, Grok `conversation`/`responses` rows, and generic role/content `messages`. These are bounded
 formats covered by fixtures, rather than a guarantee for every vendor export revision. Ambiguous,
 broken or cyclic ChatGPT branches are rejected. Images, files, tool/system output and alternate
 branches are omitted with a visible explanation; unsupported conversations are counted. There is

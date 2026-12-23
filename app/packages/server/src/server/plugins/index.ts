@@ -55,7 +55,7 @@ import type {
   PluginUsageSourceMetadata,
 } from "./plugin-process-protocol.js";
 import type { RegisteredTunnelProvider, TunnelManager } from "../tunnels/index.js";
-import { readPluginProviderIcon } from "./provider-icon.js";
+import { readPluginListIcon, readPluginProviderIcon } from "./provider-icon.js";
 import {
   type AgentUsageLookup,
   type ListUsageReportsOptions,
@@ -585,7 +585,7 @@ export class PluginService {
           item.category = manifest.category;
           item.name = manifest.name;
           item.description = manifest.description;
-          item.icon = manifest.icon;
+          item.icon = await readPluginListIcon(source.path, manifest.icon);
           item.media = manifest.media;
         }
         item.installation = await this.managedSources

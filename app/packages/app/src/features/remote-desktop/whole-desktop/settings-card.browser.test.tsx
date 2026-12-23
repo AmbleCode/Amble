@@ -1,9 +1,21 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+// The elevated-input setting asks which daemon is local; these screens have no query client.
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => false,
+}));
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 vi.mock("@/projects/host-projects", () => ({
@@ -238,7 +250,7 @@ for (const scheme of ["light", "dark"] as const) {
       try {
         await act(async () =>
           root.render(
-            <>
+            <QueryClientProvider client={new QueryClient()}>
               <div style={titleStyle}>{title}</div>
               <DesktopSettings serverId="host" showSummary>
                 <HostRemoteAccessPolicy
@@ -249,7 +261,7 @@ for (const scheme of ["light", "dark"] as const) {
                 />
               </DesktopSettings>
               <RemoteDesktopSection serverId="host" />
-            </>,
+            </QueryClientProvider>,
           ),
         );
         await expect
@@ -310,7 +322,13 @@ test("an absent sharing flag cannot claim a disconnected screen is sharing", asy
   document.body.append(container);
   const root = createRoot(container);
   try {
-    await act(async () => root.render(<DesktopSettings serverId="host" showSummary />));
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <DesktopSettings serverId="host" showSummary />
+        </QueryClientProvider>,
+      ),
+    );
     await expect
       .element(page.getByTestId("remote-desktop-summary"))
       .toHaveTextContent("Screen sharing disconnected");

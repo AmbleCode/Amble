@@ -10,4 +10,4 @@ The folder keeps what Plugins and the workspace still use:
 - `public-addons.ts`, `release-downloads.ts`, `transport*.ts`: published versions and downloads.
 - `installed-state.ts`, `use-installed-extensions.ts`, `plugin-version.ts`: what is installed
   on the selected computer.
-- `vscodium-*`: the VSCodium IDE panel and its availability.
+- `vscodium-*`: the VSCodium IDE panel, its download and removal controls and its availability.

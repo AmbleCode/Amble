@@ -31,6 +31,14 @@ on:
         description: Update Microsoft Marketplace after publication when AMBLE_VSCODE_RELEASE_READY is true
         type: boolean
         default: true
+      update_web:
+        description: Publish the hosted web app after publication
+        type: boolean
+        default: true
+      update_docker:
+        description: Publish the container images after publication
+        type: boolean
+        default: true
       build_windows:
         description: Build Windows in Actions (disable when validating the unsigned local Windows candidate)
         type: boolean
@@ -44,13 +52,13 @@ on:
         type: string
         default: ''
       sign_windows:
-        description: Sign the Windows build with Microsoft Artifact Signing; off keeps the unsigned Windows build
+        description: Sign the Windows build with Microsoft Artifact Signing. Signed installs refuse an unsigned update, so leave this on to publish
         type: boolean
-        default: false
+        default: true
       require_windows_signed:
         description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -554,3 +562,28 @@ jobs:
       contents: read
       id-token: write
     secrets: inherit
+
+  web:
+    needs: [verify, release-checks, publish]
+    if: >-
+      always() && !cancelled() && inputs.publish && inputs.update_web &&
+      needs.verify.result == 'success' && needs.release-checks.result == 'success' &&
+      needs.publish.result == 'success'
+    uses: ./.github/workflows/deploy-web-app.yml
+    with:
+      deploy: true
+    secrets: inherit
+
+  docker:
+    needs: [verify, release-checks, publish]
+    if: >-
+      always() && !cancelled() && inputs.publish && inputs.update_docker &&
+      needs.verify.result == 'success' && needs.release-checks.result == 'success' &&
+      needs.publish.result == 'success'
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ needs.verify.outputs.version }}
+      publish: true
+    permissions:
+      contents: read
+      packages: write

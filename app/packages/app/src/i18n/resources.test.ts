@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import { ar } from "@/features/navigation/i18n-overlay/locales/ar";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
@@ -22,6 +23,8 @@ function flattenKeys(value: unknown, prefix = ""): string[] {
 }
 
 const pluralSuffixPattern = /_(zero|one|two|few|many|other)$/;
+// Forms a language adds beyond the English pair.
+const extraPluralSuffixPattern = /_(zero|two|few|many)$/;
 const arabicPluralSuffixes = ["zero", "one", "two", "few", "many", "other"] as const;
 const arabicProviderUsagePluralKeys = [
   "providerUsage.duration.days",
@@ -39,7 +42,9 @@ function canonicalKeys(value: unknown): string[] {
     ...new Set(
       keys.map((key) => {
         const baseKey = key.replace(pluralSuffixPattern, "");
-        return baseKey !== key && keySet.has(baseKey) ? baseKey : key;
+        if (baseKey !== key && keySet.has(baseKey)) return baseKey;
+        const extra = extraPluralSuffixPattern.test(key) && keySet.has(`${baseKey}_other`);
+        return extra ? `${baseKey}_other` : key;
       }),
     ),
   ].sort();
@@ -185,6 +190,34 @@ describe("translation resources", () => {
     for (const key of arabicProviderUsagePluralKeys) {
       for (const suffix of arabicPluralSuffixes) {
         expect(arabicStrings[`${key}_${suffix}`]).toBeTypeOf("string");
+      }
+    }
+  });
+
+  it("resolves all Arabic and Russian plural forms for project and label counts", async () => {
+    const i18n = createInstance();
+    await i18n.init({
+      compatibilityJSON: "v4",
+      fallbackLng: "en",
+      resources: {
+        en: { translation: en },
+        ar: { translation: ar },
+        ru: { translation: ru },
+      },
+    });
+    const keys = [
+      "workspaceLabels.manage.deleteMessage",
+      "onboarding.setup.steps.projects.suggestions.addSelected",
+    ] as const;
+    const english = i18n.getFixedT("en");
+    const arabic = i18n.getFixedT("ar");
+    const russian = i18n.getFixedT("ru");
+    for (const key of keys) {
+      for (let count = 0; count <= 120; count++) {
+        expect(arabic(key, { count }), `ar ${key} ${count}`).not.toBe(english(key, { count }));
+        expect(arabic(key, { count }), `ar ${key} ${count}`).toMatch(/[\u0600-\u06FF]/);
+        expect(russian(key, { count }), `ru ${key} ${count}`).not.toBe(english(key, { count }));
+        expect(russian(key, { count }), `ru ${key} ${count}`).toMatch(/[\u0400-\u04FF]/);
       }
     }
   });

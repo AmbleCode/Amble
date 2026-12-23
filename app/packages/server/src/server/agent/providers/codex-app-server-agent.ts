@@ -2878,16 +2878,34 @@ const CodexEventThreadRolledBackNotificationSchema = z
   })
   .passthrough();
 
+// Codex serializes unit variants as strings and data-bearing variants as
+// single-key objects. Only the variant name belongs in the public error code.
+function codexTurnErrorCode(info: unknown): string | undefined {
+  if (typeof info === "string") return info || undefined;
+  if (!isRecord(info)) return undefined;
+  const keys = Object.keys(info);
+  return keys.length === 1 ? keys[0] : undefined;
+}
+
 type ParsedCodexNotification =
   | { kind: "thread_started"; threadId: string }
   | { kind: "turn_started"; turnId: string; threadId: string | null }
   | { kind: "model_rerouted"; threadId: string; turnId: string; modelId: string }
+  | {
+      kind: "hook_completed";
+      threadId: string;
+      turnId: string | null;
+      eventName: string;
+      status: string;
+      entries: Array<{ kind: string; text: string }>;
+    }
   | {
       kind: "turn_completed";
       status: string;
       errorMessage: string | null;
       /** The raw provider error object, when the turn failed. */
       error?: unknown;
+      errorCode?: string;
       threadId: string | null;
       turnId: string | null;
     }
@@ -3067,6 +3085,36 @@ const CodexNotificationSchema = z.union([
     }),
   ),
   z
+    .object({
+      method: z.literal("hook/completed"),
+      params: z.object({
+        threadId: z.string(),
+        turnId: z.string().nullish(),
+        run: z.object({
+          eventName: z.string(),
+          status: z.string(),
+          entries: z.array(z.object({ kind: z.string(), text: z.string() })),
+        }),
+      }),
+    })
+    .transform(
+      ({ params }): ParsedCodexNotification => ({
+        kind: "hook_completed",
+        threadId: params.threadId,
+        turnId: params.turnId ?? null,
+        eventName: params.run.eventName,
+        status: params.run.status,
+        entries: params.run.entries,
+      }),
+    ),
+  z.object({ method: z.literal("hook/completed"), params: z.unknown() }).transform(
+    ({ method, params }): ParsedCodexNotification => ({
+      kind: "invalid_payload",
+      method,
+      params,
+    }),
+  ),
+  z
     .object({ method: z.literal("thread/started"), params: ThreadStartedNotificationSchema })
     .transform(
       ({ params }): ParsedCodexNotification => ({
@@ -3103,6 +3151,7 @@ const CodexNotificationSchema = z.union([
         status: params.turn.status,
         errorMessage: params.turn.error?.message ?? null,
         error: params.turn.error ?? null,
+        errorCode: codexTurnErrorCode(params.turn.error?.codexErrorInfo),
         threadId: params.threadId ?? null,
         turnId: params.turn.id ?? null,
       }),
@@ -8824,7 +8873,8 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (method !== "hook/started" && method !== "hook/completed") return false;
     if (!this.closed && this.runtimeInspection.observeCodexHook(params, this.currentThreadId))
       this.publishRuntimeInspection();
-    return true;
+    // A completed hook can also reject the prompt, which the turn handling reports.
+    return method === "hook/started";
   }
 
   private async processNotification(method: string, params: unknown): Promise<void> {
@@ -8874,6 +8924,10 @@ export class CodexAppServerAgentSession implements AgentSession {
     }
     const parsed = CodexNotificationSchema.parse({ method, params });
     this.traceParsedNotification(method, params, parsed);
+    if (parsed.kind === "hook_completed") {
+      this.handleHookCompletedNotification(parsed);
+      return;
+    }
     const route = this.resolveCodexThreadRoute(getCodexNotificationThreadId(parsed));
     if (route.kind === "pending_sub_agent") {
       this.bufferPendingSubAgentNotification(route.threadId, parsed);
@@ -9718,6 +9772,34 @@ export class CodexAppServerAgentSession implements AgentSession {
     return !turnId || !this.currentTurnId || turnId === this.currentTurnId;
   }
 
+  private handleHookCompletedNotification(
+    parsed: Extract<ParsedCodexNotification, { kind: "hook_completed" }>,
+  ): void {
+    const rejected = parsed.status === "blocked" || parsed.status === "stopped";
+    if (parsed.eventName !== "userPromptSubmit" || !rejected) return;
+
+    const targetsCurrentThread = parsed.threadId === this.currentThreadId;
+    const targetsCurrentTurn = this.currentTurnId !== null && parsed.turnId === this.currentTurnId;
+    if (!targetsCurrentThread || !targetsCurrentTurn) return;
+
+    const feedback = parsed.entries
+      .filter(
+        (entry) => entry.kind === "feedback" || entry.kind === "stop" || entry.kind === "error",
+      )
+      .map((entry) => entry.text.trim())
+      .filter((text) => text.length > 0)
+      .join("\n\n");
+    this.emitEvent({
+      type: "timeline",
+      provider: CODEX_PROVIDER,
+      item: {
+        type: "notification",
+        level: "error",
+        message: feedback || "Prompt rejected by a UserPromptSubmit hook.",
+      },
+    });
+  }
+
   private handleTurnCompletedNotification(
     parsed: Extract<ParsedCodexNotification, { kind: "turn_completed" }>,
   ): void {
@@ -9756,7 +9838,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (parsed.status === "failed") {
       const error = parsed.errorMessage ?? "Codex turn failed";
       this.settleStreamRetry({ status: "failed", error });
-      this.emitCodexTurnFailed(error, parsed.error);
+      this.emitCodexTurnFailed(error, parsed.error, parsed.errorCode);
     } else if (parsed.status === "interrupted") {
       this.finishInterruptedTurn();
       return;
@@ -9807,13 +9889,15 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.resetTurnTrackingState();
   }
 
-  private emitCodexTurnFailed(error: string, raw: unknown): void {
+  private emitCodexTurnFailed(error: string, raw: unknown, code?: string): void {
     const limit = readCodexLimitSignal(raw);
-    if (limit) {
-      this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error, limit });
-      return;
-    }
-    this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error });
+    this.emitEvent({
+      type: "turn_failed",
+      provider: CODEX_PROVIDER,
+      error,
+      ...(code ? { code } : {}),
+      ...(limit ? { limit } : {}),
+    });
   }
 
   private handleTurnErrorNotification(

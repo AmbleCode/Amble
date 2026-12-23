@@ -282,7 +282,10 @@ function getMimeType(filename: string): string {
 function matchesPattern(filename: string, pattern: string): boolean {
   if (pattern.includes("*")) {
     // Convert glob pattern to regex
-    const regexPattern = pattern.replace(/\./g, "\\.").replace(/\*/g, ".*");
+    const regexPattern = pattern
+      .split("*")
+      .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+      .join(".*");
     return new RegExp(`^${regexPattern}$`).test(filename);
   }
   return filename === pattern;

@@ -93,7 +93,7 @@ beforeAll(async () => {
   mcp = new Client({ name: "secure-key-entry-test", version: "1.0.0" });
   await mcp.connect(
     new StreamableHTTPClientTransport(
-      new URL(`http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`),
+      new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`),
       { requestInit: { headers: { Authorization: daemon.mcpAuthorization(agentId) } } },
     ),
   );

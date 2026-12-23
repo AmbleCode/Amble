@@ -1,0 +1,12 @@
+# Response headers for the hosted browser client. Keep `Cache-Control: no-store`
+# on pairing and invitation routes.
+#
+# CSP is report-only: it documents the intended policy without risking a live
+# client. Promote it to an enforcing header only after the live surface check
+# passes with a reporting endpoint configured.
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:* https://*.supabase.co https://relay.amblecode.com wss://relay.amblecode.com https://relay.lyrestudio.net wss://relay.lyrestudio.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cache-Control: no-store
