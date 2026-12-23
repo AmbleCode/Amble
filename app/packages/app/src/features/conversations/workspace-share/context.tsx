@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { useUnistyles } from "react-native-unistyles";
+import { withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { Link2 } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -11,6 +12,10 @@ import { InviteSheet } from "./invite-sheet";
 import { formatShareTime, ownerBanner, shareForChat } from "./model";
 import { sharedChatStyles as styles } from "./styles";
 import { useOwnerShares } from "./use-owner-shares";
+
+const ThemedLink2 = withUnistyles(Link2);
+const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const destructiveIconMapping = (theme: Theme) => ({ color: theme.colors.destructive });
 
 const InviteActionContext = createContext<(() => void) | null>(null);
 
@@ -67,7 +72,6 @@ function OwnerBanner({
   onManage: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const { theme } = useUnistyles();
   const banner = ownerBanner(share, now);
   const warning = banner.tone === "warning";
   const live = share.state !== "ended";
@@ -76,10 +80,7 @@ function OwnerBanner({
   return (
     <View style={styles.banner} testID="shared-chat-banner">
       <View style={styles.bannerRow}>
-        <Link2
-          size={16}
-          color={warning ? theme.colors.destructive : theme.colors.foregroundMuted}
-        />
+        <ThemedLink2 size={16} uniProps={warning ? destructiveIconMapping : mutedIconMapping} />
         <Text
           style={[styles.bannerText, warning && styles.bannerWarning]}
           accessibilityRole={warning ? "alert" : undefined}

@@ -312,6 +312,23 @@ function shouldStopDetailWheelPropagation(detailRoot: HTMLElement, event: WheelE
   return canScrollHorizontally;
 }
 
+function useGuestMessage(message: string): {
+  guestSender: string | undefined;
+  shownMessage: string;
+} {
+  const guest = useMemo(() => parseGuestEnvelope(message), [message]);
+  return { guestSender: guest?.sender, shownMessage: guest?.text ?? message };
+}
+
+function GuestName({ sender }: { sender: string | undefined }) {
+  if (!sender) return null;
+  return (
+    <Text style={userMessageStylesheet.guestName} testID="user-message-guest-name">
+      {sender}
+    </Text>
+  );
+}
+
 const userMessageStylesheet = StyleSheet.create((theme) => ({
   guestName: {
     alignSelf: "flex-end",
@@ -699,8 +716,7 @@ export const UserMessage = memo(function UserMessage({
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   // A guest's message reaches the agent wrapped; the owner sees the guest's name and own words.
-  const guest = useMemo(() => parseGuestEnvelope(message), [message]);
-  const shownMessage = guest ? guest.text : message;
+  const { guestSender, shownMessage } = useGuestMessage(message);
   const taskPrompt = useMemo(() => parseTaskModePrompt(shownMessage), [shownMessage]);
   const quoted = useMemo(() => parseQuotedMessage(taskPrompt.text), [taskPrompt.text]);
   const bodyText = quoted ? quoted.message : taskPrompt.text;
@@ -780,11 +796,7 @@ export const UserMessage = memo(function UserMessage({
     >
       <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
-        {guest ? (
-          <Text style={userMessageStylesheet.guestName} testID="user-message-guest-name">
-            {guest.sender}
-          </Text>
-        ) : null}
+        <GuestName sender={guestSender} />
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
             <UserMessageImages
