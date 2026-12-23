@@ -123,7 +123,8 @@ vi.mock("@/stores/session-store", () => ({
   }),
 }));
 vi.mock("@/stores/session-store-hooks", () => ({ useWorkspaceFields: () => null }));
-vi.mock("@/stores/panel-store", () => {
+vi.mock("@/stores/panel-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/panel-store")>();
   const state = {
     explorerSortOption: "name",
     explorerShowHiddenFiles: false,
@@ -133,6 +134,7 @@ vi.mock("@/stores/panel-store", () => {
     setExpandedPathsForWorkspace: () => {},
   };
   return {
+    ...actual,
     usePanelStore: Object.assign((select: (value: typeof state) => unknown) => select(state), {
       getState: () => state,
     }),

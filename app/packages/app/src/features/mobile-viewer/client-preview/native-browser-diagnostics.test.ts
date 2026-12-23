@@ -5,7 +5,10 @@ import type { NativePreviewDiagnostic } from "@getpaseo/client/native-preview";
 // Exercise ordinary platform/browser/owner/SDK/web factory composition. The
 // shared encrypted transport is the existing unit fixture, not real E2EE.
 vi.mock("./native-channel", () => import("./native-channel.web"));
-vi.mock("@/desktop/host", () => ({ getDesktopHost: () => null }));
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
+  getDesktopHost: () => null,
+}));
 const fixture = vi.hoisted(() => ({
   wrongBinding: false,
   deny: false,

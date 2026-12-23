@@ -35,7 +35,8 @@ vi.mock("@/runtime/host-runtime", () => ({
     repairAccountConnection: fixture.repair,
   }),
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () =>
     fixture.desktop ? { remoteOwner: { enrollAccount: async () => ({}) } } : null,
 }));
