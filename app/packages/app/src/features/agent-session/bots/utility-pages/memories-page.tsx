@@ -8,6 +8,7 @@ import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SearchField } from "@/components/ui/search-field";
 import { settingsStyles } from "@/styles/settings";
 import { DotMascot } from "../mascot";
 import type { Dot, DotsData } from "../model";
@@ -15,6 +16,7 @@ import { botAgentLinks } from "./activity-model";
 import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { AgentMemoryControls } from "@/features/knowledge-and-memory/agent-memory";
+import { matchesMemorySearch } from "../person-memory/model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "../person-memory/panel";
 import { BotsStandingIntents } from "../standing-intents/panel";
 
@@ -131,14 +133,20 @@ function MemoriesGrid({
   active,
   openMemories,
   loadMemories,
+  query,
 }: {
   data: DotsData;
   active: boolean;
   openMemories(dotId: string): void;
   loadMemories?: BotsMemoryLoader;
+  query: string;
 }) {
   const { t } = useTranslation();
   const { memories, state, refresh } = useBotMemories(data, active, loadMemories);
+  const shown = memories.filter(({ dotId, memory }) => {
+    const botName = data.dots.find((dot) => dot.id === dotId)?.name ?? "";
+    return matchesMemorySearch(query, memory.title, memory.text, botName);
+  });
   const trailing = useMemo(
     () => (
       <Button
@@ -160,6 +168,8 @@ function MemoriesGrid({
     note = t("Some computers are offline, so their memories are not shown.");
   else if (state === "ready" && !memories.length)
     note = t("No saved memories yet. Open a bot below to add one.");
+  else if (memories.length && !shown.length)
+    note = t("botsPersonMemory.noMatch", { defaultValue: "No memories match your search." });
   return (
     <SettingsSection title={t("Memories")} trailing={trailing}>
       {note ? (
@@ -169,9 +179,9 @@ function MemoriesGrid({
           </View>
         </View>
       ) : null}
-      {memories.length ? (
+      {shown.length ? (
         <View style={styles.grid} testID="bot-memories-grid">
-          {memories.map((entry) => (
+          {shown.map((entry) => (
             <MemoryCard
               key={`${entry.dotId}:${entry.memory.id}`}
               entry={entry}
@@ -278,6 +288,8 @@ export function BotsMemoriesPage({
 }) {
   const { t } = useTranslation();
   const removed = data.removedDots ?? [];
+  const [query, setQuery] = useState("");
+  const search = t("botsPersonMemory.search", { defaultValue: "Search memories" });
   const serverIds = useMemo(
     () => [...new Set(botAgentLinks(data).map((link) => link.serverId))],
     [data],
@@ -298,6 +310,19 @@ export function BotsMemoriesPage({
   );
   return (
     <View testID="bot-memories-page">
+      <View style={styles.search}>
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder={search}
+          clearAccessibilityLabel={t("botsPersonMemory.clearSearch", {
+            defaultValue: "Clear search",
+          })}
+          fullWidth
+          clearOnEscape
+          testID="bot-memories-search"
+        />
+      </View>
       {personFacts
         ? serverIds.map((serverId) => (
             <View key={serverId}>
@@ -306,6 +331,7 @@ export function BotsMemoriesPage({
                 computerName={serverIds.length > 1 ? computerNameOf(serverId) : null}
                 port={personFacts}
                 active={active}
+                query={query}
               />
               <BotsStandingIntents
                 serverId={serverId}
@@ -328,6 +354,7 @@ export function BotsMemoriesPage({
         active={active}
         openMemories={openMemories}
         loadMemories={loadMemories}
+        query={query}
       />
       <SettingsSection title={t("Previous bots")}>
         <View style={settingsStyles.card}>
@@ -364,6 +391,7 @@ export function BotsMemoriesPage({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  search: { marginBottom: theme.spacing[4] },
   row: { gap: theme.spacing[3] },
   text: { flex: 1, minWidth: 0 },
   footerName: { flex: 1, minWidth: 0, marginTop: 0 },

@@ -10,6 +10,7 @@ import {
   type QuietHours,
 } from "@getpaseo/protocol/notification-preferences";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { BrowserPushSection } from "@/components/settings/browser-push-section";
 import {
   collectNotificationPlugins,
   hasConnectedHostMissingPushPreferences,
@@ -321,6 +322,7 @@ export function NotificationsSection({
         </View>
       </SettingsSection>
 
+      <BrowserPushSection />
       {showSystem ? <DesktopNotificationsSection /> : null}
     </View>
   );

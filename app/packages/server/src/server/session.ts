@@ -5149,11 +5149,18 @@ export class Session {
     return this.authorization.deviceToggles() !== null;
   }
 
-  /** A limited device gets terminal output and the files it opens, by their own toggles. */
+  /**
+   * A limited device gets terminal output and the files it opens, by their own toggles. For any
+   * other device they need workspace.read now: a subscription made before that was taken away
+   * stays open, and binary frames pass no other permission check.
+   */
   private maySeeBinary(frame: Uint8Array): boolean {
     const toggles = this.authorization.deviceToggles();
-    if (!toggles) return true;
     const kind = decodeBinaryFrame(frame)?.kind;
+    if (!toggles) {
+      if (kind !== "terminal" && kind !== "file_transfer") return true;
+      return this.authorization.allowsPermission("workspace.read");
+    }
     if (kind === "terminal") return toggles.has("terminal");
     return kind === "file_transfer" && toggles.has("files.read");
   }

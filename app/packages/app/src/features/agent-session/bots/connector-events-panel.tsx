@@ -9,9 +9,16 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
-import type { ConnectorEventLog, ConnectorEventRule } from "@getpaseo/protocol/bot-knowledge";
+import type {
+  BotKnowledgeResult,
+  ConnectorEventLog,
+  ConnectorEventModel,
+  ConnectorEventRule,
+} from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsRow } from "@/components/settings";
+import { useHostFeature } from "@/runtime/host-features";
+import { ConditionModelRow } from "./connector-condition-model";
 import { PaneInset, PaneNote, PaneText } from "./settings/pane-fields";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
 
@@ -23,14 +30,137 @@ interface Draft {
   senders: string;
   words: string;
   delivery: "notice" | "wake";
+  condition: string;
+  conditionModel: ConnectorEventModel | null;
 }
+type TestResults = Extract<BotKnowledgeResult, { type: "connector-test" }>["results"];
 
 const NEW_DRAFT: Draft = {
   source: "email",
   senders: "",
   words: "",
   delivery: "notice",
+  condition: "",
+  conditionModel: null,
 };
+const HELD_KEY = {
+  condition: "botsCheckIns.eventHeldCondition",
+  unchecked: "botsCheckIns.eventUnchecked",
+  limit: "botsCheckIns.eventHeldLimit",
+  filters: "botsCheckIns.eventTestFilters",
+} as const;
+const splitList = (text: string) =>
+  text
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+function TestOutcome({ results }: { results: TestResults }) {
+  const { t } = useTranslation();
+  return (
+    <PaneInset>
+      {results.length === 0 ? (
+        <Text style={styles.hint}>{t("botsCheckIns.eventTestNone")}</Text>
+      ) : (
+        results.map((result) => (
+          <Text key={`${result.at}:${result.headline}`} style={styles.hint}>
+            {result.headline} ·{" "}
+            {t(result.wouldWake ? "botsCheckIns.eventTestWake" : "botsCheckIns.eventTestSkip")}
+            {result.detail ? ` · ${t(HELD_KEY[result.detail])}` : ""}
+            {result.reason ? ` · ${result.reason}` : ""}
+          </Text>
+        ))
+      )}
+    </PaneInset>
+  );
+}
+
+/** "Only if" and Test for the rule being edited. Nothing is delivered by a test. */
+function ConditionFields({
+  enabled,
+  serverId,
+  agentId,
+  draft,
+  onChange,
+}: {
+  enabled: boolean;
+  serverId: string;
+  agentId: string;
+  draft: Draft;
+  onChange(patch: Partial<Draft>): void;
+}) {
+  const { t } = useTranslation();
+  const [results, setResults] = useState<TestResults | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const test = useCallback(async () => {
+    setTesting(true);
+    setFailed(false);
+    setResults(null);
+    try {
+      const result = await requestBotsKnowledge(serverId, {
+        action: "connector_test",
+        agentId,
+        source: draft.source,
+        senders: splitList(draft.senders),
+        words: splitList(draft.words),
+        condition: draft.condition,
+        conditionModel: draft.conditionModel,
+      });
+      if (result.type === "connector-test") setResults(result.results);
+    } catch {
+      setFailed(true);
+    } finally {
+      setTesting(false);
+    }
+  }, [agentId, draft, serverId]);
+  const changeCondition = useCallback((condition: string) => onChange({ condition }), [onChange]);
+  const changeModel = useCallback(
+    (conditionModel: ConnectorEventModel | null) => onChange({ conditionModel }),
+    [onChange],
+  );
+  if (!enabled) return null;
+  return (
+    <>
+      <PaneText
+        label={t("botsCheckIns.eventOnlyIf")}
+        initialValue={draft.condition}
+        onChangeText={changeCondition}
+        placeholder={t("botsCheckIns.eventOnlyIfHint")}
+        testID="bot-event-condition-row"
+        inputTestID="bot-event-condition"
+      />
+      {draft.condition.trim() ? (
+        <ConditionModelRow
+          serverId={serverId}
+          agentId={agentId}
+          value={draft.conditionModel}
+          onChange={changeModel}
+        />
+      ) : null}
+      <PaneInset>
+        <Button
+          size="sm"
+          variant="outline"
+          style={styles.start}
+          disabled={testing}
+          onPress={() => void test()}
+          testID="bot-event-test"
+        >
+          {t("botsCheckIns.eventTest")}
+        </Button>
+      </PaneInset>
+      {failed ? (
+        <PaneInset>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t("botsCheckIns.eventTestFailed")}
+          </Text>
+        </PaneInset>
+      ) : null}
+      {results ? <TestOutcome results={results} /> : null}
+    </>
+  );
+}
 
 function RecentEvents({ events }: { events: ConnectorEventLog[] }) {
   const { t } = useTranslation();
@@ -46,6 +176,7 @@ function RecentEvents({ events }: { events: ConnectorEventLog[] }) {
               <Text key={event.id} style={styles.hint}>
                 {event.source} · {event.headline}
                 {event.sender ? ` · ${event.sender}` : ""} · {event.outcome}
+                {event.detail ? ` · ${t(HELD_KEY[event.detail])}` : ""}
               </Text>
             ))
           )}
@@ -73,6 +204,8 @@ export function BotConnectorEvents({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const supported = Boolean(serverId) && supportsBotsKnowledge(serverId!);
+  // An older host would drop the condition and wake on everything, so it isn't offered there.
+  const conditions = useHostFeature(serverId, "botEventConditions") === true;
 
   const load = useCallback(async () => {
     if (!serverId || !agentId || !supported) return;
@@ -105,19 +238,17 @@ export function BotConnectorEvents({
     setBusy(true);
     setError("");
     try {
-      const split = (text: string) =>
-        text
-          .split(",")
-          .map((part) => part.trim())
-          .filter(Boolean);
       const result = await requestBotsKnowledge(serverId, {
         action: "connector_save",
         agentId,
         ...(draft.ruleId ? { ruleId: draft.ruleId } : {}),
         source: draft.source,
-        senders: split(draft.senders),
-        words: split(draft.words),
+        senders: splitList(draft.senders),
+        words: splitList(draft.words),
         delivery: draft.delivery,
+        // An older host drops this.
+        condition: draft.condition,
+        conditionModel: draft.conditionModel,
         enabled: true,
       });
       if (result.type === "connector-rule")
@@ -160,6 +291,8 @@ export function BotConnectorEvents({
       senders: rule.senders.join(", "),
       words: rule.words.join(", "),
       delivery: rule.delivery,
+      condition: rule.condition ?? "",
+      conditionModel: rule.conditionModel ?? null,
     });
   }, []);
 
@@ -213,7 +346,7 @@ export function BotConnectorEvents({
           {rules.map((rule) => (
             <SettingsRow
               key={rule.id}
-              label={[rule.source, rule.senders.join(", "), rule.words.join(", ")]
+              label={[rule.source, rule.senders.join(", "), rule.words.join(", "), rule.condition]
                 .filter(Boolean)
                 .join(" · ")}
               hint={rule.delivery === "wake" ? t("Turn") : t("Notice")}
@@ -266,6 +399,13 @@ export function BotConnectorEvents({
               placeholder={t("Words that must all appear (optional)")}
               testID="bot-event-words-row"
               inputTestID="bot-event-words"
+            />
+            <ConditionFields
+              enabled={conditions}
+              serverId={serverId}
+              agentId={agentId}
+              draft={draft}
+              onChange={(patch) => setDraft({ ...draft, ...patch })}
             />
             <PaneInset>
               <View style={styles.row}>
@@ -344,6 +484,7 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  start: { alignSelf: "flex-start" },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",

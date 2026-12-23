@@ -15,6 +15,16 @@ import {
   type StreamIceServer,
   type StreamSignal,
 } from "@getpaseo/protocol/remote-desktop";
+import {
+  isElevatedMessageText,
+  parseElevatedViewerMessage,
+  type ElevatedViewerMessage,
+} from "@getpaseo/protocol/desktop-elevated-channel";
+import {
+  isGamepadMessageText,
+  parseGamepadViewerMessage,
+  type GamepadViewerMessage,
+} from "@getpaseo/protocol/desktop-gamepad-channel";
 import type {
   CaptureWindowChannel,
   CaptureWindowFactory,
@@ -812,6 +822,11 @@ async function start() {
         if (typeof event.data === "string" && event.data.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH})
           ipcRenderer.send("lyre:capture.input", event.data);
       };
+      // COMPAT(elevatedChannel): elevated-input messages for the viewer, sent as they are.
+      ipcRenderer.on("lyre:capture.elevated", (_event, text) => {
+        if (input.readyState === "open" && typeof text === "string" && text.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH})
+          input.send(text);
+      });
     }
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
@@ -948,6 +963,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
       let iceServers: readonly StreamIceServer[] = [];
       let directInput = false;
       const inputListeners = new Set<(event: StreamInputEvent) => void>();
+      const elevatedListeners = new Set<(message: ElevatedViewerMessage) => void>();
+      const gamepadListeners = new Set<(message: GamepadViewerMessage) => void>();
       const listeners = new Map<CaptureWindowChannel, Set<() => void>>();
       const occurred = new Set<CaptureWindowChannel>();
       const signalListeners = new Set<(signal: StreamSignal) => void>();
@@ -1248,6 +1265,20 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           inputCount = 0;
         }
         if (++inputCount > MAX_DIRECT_INPUT_PER_SECOND) return;
+        // COMPAT(elevatedChannel): same channel, same gate and rate limit; the
+        // prefix test keeps ordinary input from paying for a second parse.
+        if (isElevatedMessageText(payload)) {
+          const elevated = parseElevatedViewerMessage(payload);
+          if (elevated) for (const listener of Array.from(elevatedListeners)) listener(elevated);
+          return;
+        }
+        // COMPAT(gamepadChannel): same gate and rate limit; a host with no gamepad
+        // listener drops these, exactly as an older host's input schema would.
+        if (isGamepadMessageText(payload)) {
+          const gamepad = parseGamepadViewerMessage(payload);
+          if (gamepad) for (const listener of Array.from(gamepadListeners)) listener(gamepad);
+          return;
+        }
         const parsed = directInputEvent(payload);
         if (!parsed) return;
         for (const listener of Array.from(inputListeners)) listener(parsed);
@@ -1415,6 +1446,23 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         onInput: (listener: (event: StreamInputEvent) => void) => {
           inputListeners.add(listener);
           return () => inputListeners.delete(listener);
+        },
+        onElevated: (listener: (message: ElevatedViewerMessage) => void) => {
+          elevatedListeners.add(listener);
+          return () => elevatedListeners.delete(listener);
+        },
+        onGamepad: (listener: (message: GamepadViewerMessage) => void) => {
+          gamepadListeners.add(listener);
+          return () => gamepadListeners.delete(listener);
+        },
+        // Same page-side relay as the elevated messages: it sends the text as it is.
+        sendGamepad: (text: string) => {
+          if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)
+            captureWindow.webContents.send("lyre:capture.elevated", text);
+        },
+        sendElevated: (text: string) => {
+          if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)
+            captureWindow.webContents.send("lyre:capture.elevated", text);
         },
         setIceServers: (next: readonly StreamIceServer[]) => {
           iceServers = next.map((server) => ({

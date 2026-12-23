@@ -1362,6 +1362,9 @@ async function assemblePaseoDaemon({
       },
     },
   });
+  // Declared before the broker: a headless browser host registers during startup and announces
+  // itself on a timer, which can run long before the server below is created.
+  let wsServer: VoiceAssistantWebSocketServer | null = null;
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     resolveParentAgentId: (agentId) =>
@@ -1596,7 +1599,6 @@ async function assemblePaseoDaemon({
   daemonConfigStore.onFieldChange("app.baseUrl", (value) => {
     appBaseUrl = typeof value === "string" ? value : "https://app.amblecode.com";
   });
-  let wsServer: VoiceAssistantWebSocketServer | null = null;
   let previewRtcSessions: PreviewRtcSessions | null = null;
   // The installer reads its own activation back in the same tick, so it gets the synchronous patch.
   const providerInstallation = new HostProviderInstallation({
@@ -3615,6 +3617,7 @@ async function assemblePaseoDaemon({
     botsAgentSetups,
     botsCapabilities,
     disposeBotsParity,
+    ownerSharedPrompt,
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
@@ -3622,6 +3625,7 @@ async function assemblePaseoDaemon({
     config,
     logger,
     daemonConfigStore,
+    assertNewWork: () => assertCloudNewWork(),
     orchestrationSkills,
     browserToolsPolicy,
     browserToolsBroker,
@@ -3658,11 +3662,11 @@ async function assemblePaseoDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   // Recovery runs after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.
   // Only occurrences before recovery count as downtime. Later slots wait for plugin startup.
   await scheduleService.recover();
-
   ingestConnectorEvent = assignConnectorEventIngest;
   shareBotChats.bind(isBotChat);
   const contextHandoffAuthority = new ContextHandoffAuthority({

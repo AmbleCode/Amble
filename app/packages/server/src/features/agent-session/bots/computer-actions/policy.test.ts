@@ -34,6 +34,7 @@ function fixture(
   options: {
     snapshot?: string;
     standing?: import("../computer-policy/standing.js").BotsComputerStandingAnswers;
+    asksKind?: (kind: string) => Promise<boolean>;
   } = {},
 ) {
   let state: BotsComputerState | null = null;
@@ -113,6 +114,7 @@ function fixture(
     store,
     approvals: { prepare: (input) => ownerApprovals.prepare(input) },
     standing: options.standing,
+    asksKind: options.asksKind,
     audit: async (event) => {
       events.push(event);
     },
@@ -771,6 +773,48 @@ describe("always-ask kinds and the credential hand-off (ADR-0160)", () => {
     expect(await f.code(f.run({ action: "click", snapshotId, ref: "@e1" }))).toBe("ok");
     expect(f.sent).toContain("click");
     expect(await f.ownerApprovals.listPending()).toEqual([]);
+  });
+
+  it("a kind set to ask every time waits past a saved answer and offers only once", async () => {
+    const standing = new BotsComputerStandingAnswers(
+      { load: async () => null, save: async () => {} },
+      () => 1_000,
+    );
+    await standing.grant("conversation", {
+      agentId: "agent",
+      host: "192.168.1.20",
+      verb: "click",
+      kind: "delete",
+      policyRevision: 1,
+    });
+    const f = fixture(policyOf({ rules: [] }), {
+      snapshot: '- button "Delete account" [ref=@e1]',
+      standing,
+      asksKind: async (kind) => kind === "delete",
+    });
+    await f.grant();
+    f.setTab("http://192.168.1.20/");
+    const snapshotId = await f.snapshotId();
+    expect(await f.code(f.run({ action: "click", snapshotId, ref: "@e1" }))).toBe(
+      "BOT_COMPUTER_APPROVAL_REQUIRED",
+    );
+    expect(f.sent).not.toContain("click");
+    const [row] = await f.ownerApprovals.listPending();
+    expect(row!.answers ?? ["once"]).toEqual(["once"]);
+  });
+
+  it("Everything else set to ask every time holds a click that would otherwise run", async () => {
+    const f = fixture(policyOf({ rules: [] }), {
+      snapshot: '- button "Next" [ref=@e1]',
+      asksKind: async (kind) => kind === "other",
+    });
+    await f.grant();
+    f.setTab("https://a.example/");
+    const snapshotId = await f.snapshotId();
+    expect(await f.code(f.run({ action: "click", snapshotId, ref: "@e1" }))).toBe(
+      "BOT_COMPUTER_APPROVAL_REQUIRED",
+    );
+    expect(f.sent).not.toContain("click");
   });
 
   it("Allow for this conversation is kept by the Owner's decision and skips the next ask", async () => {

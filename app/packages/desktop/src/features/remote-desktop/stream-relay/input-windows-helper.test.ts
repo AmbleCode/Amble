@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   WINDOWS_INPUT_HELPER_SCRIPT,
   WINDOWS_PHYSICAL_KEYS,
@@ -101,6 +101,9 @@ function runHelper(commands: object[]): string[] {
 }
 
 const screen = { kind: "bind-screen", sessionId: "s1", x: 0, y: 0, width: 1920, height: 1080 };
+
+// Each case starts a real PowerShell process, which takes several seconds when the whole suite runs in parallel.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe.skipIf(!windows)("authored Windows helper, executed with a stubbed OS", () => {
   it("a character with no virtual key is typed on the press, not again on release", () => {

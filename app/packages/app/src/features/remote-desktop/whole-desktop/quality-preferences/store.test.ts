@@ -79,6 +79,7 @@ test("all viewing choices survive a device restart and stay isolated by host", a
     captureSystemShortcuts: true,
     swapMouseButtons: true,
     reverseScrolling: true,
+    sendGamepad: false,
     showStats: true,
     showCompactStats: false,
     showKeyboardTools: true,
