@@ -22,7 +22,6 @@ import { isPlatform } from "../test-utils/platform.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { FileObserver } from "../server/file-explorer/observer.js";
 import {
-  PASEO_CONFIG_FILE_NAME,
   PaseoConfigSchema,
   PaseoConfigRawSchema,
   getWorktreeSetupCommands,
@@ -30,6 +29,7 @@ import {
   getWorktreeTeardownTimeoutMs,
 } from "./worktree.js";
 import {
+  PASEO_CONFIG_FILE_NAME,
   ProjectConfigStore,
   type ProjectConfigFileObserver,
   statPaseoConfigPath,

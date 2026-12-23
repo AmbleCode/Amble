@@ -11,6 +11,7 @@ import {
 import { MAX_SCRIPT_METADATA_BYTES } from "./metadata.js";
 import { readBoundedExplorerFileSync } from "../../../server/file-explorer/service.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 
 const roots: string[] = [];
 function project(files: Record<string, string>): string {
@@ -23,6 +24,10 @@ function project(files: Record<string, string>): string {
   return root;
 }
 const pkg = (value: unknown) => JSON.stringify(value);
+const setupOptions = (repoRoot: string) => ({
+  repoRoot,
+  projectConfigStore: createTestProjectConfigStore(),
+});
 afterEach(() => {
   for (const root of roots.splice(0)) removeTempDirSync(root);
 });
@@ -137,7 +142,7 @@ describe("project script discovery", () => {
     if (!result.ok) return;
     expect([...getScriptConfigs(result.config).keys()].sort()).toEqual(["build", "dev", "web"]);
     expect(result.config?.scripts?.dev?.command).toBe("my-dev");
-    expect(await getWorktreeSetupCommands(root)).toEqual(["explicit-only"]);
+    expect(await getWorktreeSetupCommands(setupOptions(root))).toEqual(["explicit-only"]);
     expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
   });
 
@@ -154,7 +159,7 @@ describe("project script discovery", () => {
     expect(discoverProjectScripts(root).start).toBeDefined();
     writeFileSync(path.join(root, "package.json"), pkg({ scripts: { dev: "new" } }));
     expect(discoverProjectScripts(root)).toEqual({ dev: { command: "npm run dev" } });
-    expect(await getWorktreeSetupCommands(root)).toEqual([]);
+    expect(await getWorktreeSetupCommands(setupOptions(root))).toEqual([]);
   });
 
   it("links declared nested workspace scripts in their own directories with inherited package manager", () => {

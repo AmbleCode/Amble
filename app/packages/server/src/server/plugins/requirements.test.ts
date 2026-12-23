@@ -10,6 +10,8 @@ import { PluginService } from "./index.js";
 import { ManagedPluginSources } from "./managed-source.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
+const MIGRATION_URL = "https://www.amblecode.com/docs/troubleshooting.html#plugin-migration";
+
 const roots: string[] = [];
 const services: PluginService[] = [];
 async function directory() {
@@ -90,7 +92,7 @@ it("marks pre-0.8 plugins failed on startup and recovers after migration and rel
   expect(await service.listPlugins()).toEqual([
     expect.objectContaining({
       status: "failed",
-      error: expect.stringContaining("https://paseo.sh/docs/plugins/migration"),
+      error: expect.stringContaining("targets the foundation before 0.8"),
     }),
   ]);
   await writePlugin(root, ">=0.8.0");
@@ -106,9 +108,7 @@ it("still requires entry migration when an old plugin adds a compatible requirem
   await rm(path.join(root, "index.client.ts"));
   await writeFile(path.join(root, "index.ts"), "export default () => () => {};");
   const { service } = await host();
-  await expect(service.installDirectory({ path: root })).rejects.toThrow(
-    "https://paseo.sh/docs/plugins/migration",
-  );
+  await expect(service.installDirectory({ path: root })).rejects.toThrow(MIGRATION_URL);
 });
 
 it("rejects Git install and update before build commands, preserving the running revision", async () => {
