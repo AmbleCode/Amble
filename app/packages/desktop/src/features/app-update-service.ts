@@ -40,6 +40,8 @@ export interface RuntimeUpdateInfo {
   releaseNotes?: unknown;
   releaseDate?: unknown;
   rolloutHours?: unknown;
+  /** Optional: the saved-data stores this release can read, declared in its update feed. */
+  stateSchema?: unknown;
 }
 
 export interface RuntimeDownloadProgressInfo {
@@ -116,6 +118,12 @@ export interface AppUpdateServiceDeps {
   bucket(version: string): Promise<number>;
   pacing: AppUpdatePacing;
   updateMode?: () => DesktopUpdateMode | Promise<DesktopUpdateMode>;
+  /**
+   * Read-only check of the saved data against the update, before anything is installed. Only a
+   * definite "this update cannot read your saved data" answer stops the install; an update that
+   * declares nothing, or data that cannot be read, never does.
+   */
+  checkSavedState?: (info: RuntimeUpdateInfo) => Promise<{ compatible: boolean; reason: string }>;
   onDownloadProgress?(progress: AppUpdateDownloadProgress | null): void;
   reportSettingsError?(error: unknown): void;
   reportCheckError?(error: unknown): void;
@@ -737,6 +745,17 @@ export function createAppUpdateService(deps: AppUpdateServiceDeps): AppUpdateSer
     const readyVersion = cachedUpdateInfo.version;
     if (signal?.aborted) {
       return buildDeferredInstallResult(currentVersion);
+    }
+
+    const savedState = await deps.checkSavedState?.(cachedUpdateInfo);
+    if (savedState && !savedState.compatible) {
+      deps.reportInstallError?.(savedState.reason);
+      return {
+        installed: false,
+        version: currentVersion,
+        message: `Update not installed. ${savedState.reason} Your saved data was not changed.`,
+        errorMessage: savedState.reason,
+      };
     }
 
     try {

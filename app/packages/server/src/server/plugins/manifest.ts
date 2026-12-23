@@ -65,6 +65,15 @@ const PluginManifestSchema = z.object({
   // Unknown requirement keys are dropped with a warning in readPluginManifest.
   requirements: PluginRequirementsSchema.strip().optional(),
   build: z.array(PluginBuildCommandSchema).min(1).optional(),
+  // Whole web interface the plugin serves from `editor-web/`. Declared, never granted: the desktop
+  // asks the person to approve exactly these capabilities before the page loads.
+  webApp: z
+    .strictObject({
+      isolated: z.boolean().optional(),
+      scriptEval: z.boolean().optional(),
+      midi: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 const KNOWN_REQUIREMENT_KEYS = new Set(Object.keys(PluginRequirementsSchema.shape));

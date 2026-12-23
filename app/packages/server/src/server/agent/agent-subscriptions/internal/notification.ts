@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPermissionRequest } from "../../agent-sdk-types.js";
+import { checkReceiptLines, type CheckReceipts } from "./check-receipts.js";
 
 export type SubscriptionNotificationReason =
   | "host removed"
@@ -40,6 +41,8 @@ interface SubscriptionNotificationBodyInput {
   peer?: boolean;
   /** Set when a queued prompt was dropped before delivery because the target was archived or deleted. */
   undeliveredMessageId?: string;
+  /** The checks the child ran and the files it changed, read from its own tool results. */
+  checks?: CheckReceipts | null;
 }
 
 function formatUndeliveredNotificationBody(
@@ -132,6 +135,9 @@ export function formatSubscriptionNotificationBody(
     }
     sections.push(`<agent-response>\n${lastAssistantMessage}\n</agent-response>`);
   }
+  const checkLines = checkReceiptLines(params.checks);
+  if (checkLines.length > 0)
+    sections.push(`<agent-checks>\n${checkLines.join("\n")}\n</agent-checks>`);
 
   return sections.join("\n\n");
 }

@@ -299,15 +299,15 @@ test('an add-on with its own repository is never written from here', (t) => {
 test('a version already offered to apps is refused, and so is an unreadable feed', async (t) => {
   const { root } = fixture(t);
   const answer = (body) => ({ ok: true, status: 200, json: async () => body });
-  const world = (feed, tags, latest) => async (url) => {
-    if (url.endsWith('addons.json')) return answer({ addons: feed });
+  // The retired AmbleCode/extensions feed is no longer read; asking for it must fail the test.
+  const world = (_retiredFeed, tags, latest) => async (url) => {
+    if (url.endsWith('addons.json')) throw new Error('the retired add-on feed must not be read');
     if (url.endsWith('/releases/latest')) return answer({ assets: [{ name: 'amble-extensions.json', browser_download_url: 'manifest' }] });
     if (url === 'manifest') return answer({ extensions: latest });
     return answer(tags.map((tag_name) => ({ tag_name })));
   };
   await assert.doesNotReject(assertNewer(root, 'demo', '0.2.0', world([], ['demo-v0.1.0', 'other-v9.0.0'], [])));
   await assert.rejects(assertNewer(root, 'demo', '0.1.0', world([], [], [])), /already offered/);
-  await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([{ id: 'demo', version: '0.2.0' }], [], [])), /already offered/);
   await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([], ['demo-v0.3.0'], [])), /already offered/);
   await assert.rejects(assertNewer(root, 'demo', '0.2.0', world([], [], [{ id: 'demo', version: '0.2.0' }])), /already offered/);
   await assert.rejects(assertNewer(root, 'demo', '0.2.0', async () => ({ ok: false, status: 503 })), /Could not read/);

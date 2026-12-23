@@ -2036,6 +2036,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/open.ts`
 - `packages/cli/src/commands/permit/allow.ts`
 - `packages/cli/src/commands/permit/deny.ts`
+- `packages/cli/src/commands/permit/index.ts`
 - `packages/cli/src/commands/permit/permit-response.test.ts`
 - `packages/cli/src/commands/plugin/index.test.ts`
 - `packages/cli/src/commands/plugin/index.ts`

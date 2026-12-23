@@ -142,6 +142,8 @@ import type {
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
   PaseoWorktreeListResponse,
+  ManagedWorktreeEntry,
+  ListManagedWorktreesResponse,
   PaseoWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
@@ -6966,6 +6968,20 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** Worktrees Amble manages on this host, for Settings. Remove one with archivePaseoWorktree with onlyIfRemovable. */
+  async listManagedWorktrees(requestId?: string): Promise<{ worktrees: ManagedWorktreeEntry[] }> {
+    const payload: ListManagedWorktreesResponse["payload"] =
+      await this.sendCorrelatedSessionRequest({
+        requestId,
+        message: { type: "list_managed_worktrees_request" },
+        responseType: "list_managed_worktrees_response",
+      });
+    if (payload.error) {
+      throw new Error(payload.error);
+    }
+    return { worktrees: payload.worktrees };
+  }
+
   async archivePaseoWorktree(
     input: {
       worktreePath?: string;
@@ -6976,6 +6992,7 @@ export class DaemonClientCore extends AmbleClientHost {
       confirmDiscardUncommittedChanges?: true;
       uncommittedChangesFingerprint?: string;
       force?: boolean;
+      onlyIfRemovable?: boolean;
     },
     requestId?: string,
   ): Promise<PaseoWorktreeArchivePayload> {
@@ -6995,6 +7012,7 @@ export class DaemonClientCore extends AmbleClientHost {
           ? { uncommittedChangesFingerprint: input.uncommittedChangesFingerprint }
           : {}),
         ...(input.force ? { force: true } : {}),
+        ...(input.onlyIfRemovable ? { onlyIfRemovable: true } : {}),
       },
       responseType: "paseo_worktree_archive_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,

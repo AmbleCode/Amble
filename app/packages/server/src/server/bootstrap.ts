@@ -323,9 +323,12 @@ import { createChangeRequestWatches } from "./agent/change-request-watches/index
 import { createIdleRuntimeCleanup } from "./agent/idle-runtime-cleanup/index.js";
 import {
   agentSubscriptionsSchema,
+  buildCheckReceipts,
   createAgentSubscriptions,
   createSqliteAgentSubscriptionStore,
   createSubscriptionObservation,
+  currentTurnStart,
+  markSharedWorkspace,
 } from "./agent/agent-subscriptions/index.js";
 import {
   agentMessageQueueSchema,
@@ -3248,6 +3251,26 @@ async function assemblePaseoDaemon({
     paseoHome: config.paseoHome,
     replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
     logger,
+    checkReceipts: async (agentId) => {
+      const child = agentManager.getAgent(agentId);
+      if (!child) return null;
+      const rows = await agentManager.getTimeline(agentId);
+      const receipts = buildCheckReceipts(rows, currentTurnStart(rows));
+      if (!receipts) return null;
+      // Two children of one parent in one workspace: no check judged the files as both left them.
+      const parentId = getParentAgentIdFromLabels(child.labels);
+      const shared =
+        parentId !== null &&
+        agentManager
+          .listAgents()
+          .some(
+            (other) =>
+              other.id !== agentId &&
+              other.cwd === child.cwd &&
+              getParentAgentIdFromLabels(other.labels) === parentId,
+          );
+      return shared ? markSharedWorkspace(receipts) : receipts;
+    },
     messages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
       return wsServer.agentMessages;
