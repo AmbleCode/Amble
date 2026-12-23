@@ -31,6 +31,7 @@ import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -47,6 +48,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
@@ -68,6 +70,7 @@ export const esDelta = {
   agentLimit: agentLimitResources.es,
   simulators: simulatorsResources.es,
   worktreeDirectory: worktreeDirectoryResources.es,
+  worktreeRetention: worktreeRetentionResources.es,
   agentNotifications: agentNotificationsResources.es,
   secureKeys: secureKeysResources.es,
   agentReplyDelivery: agentReplyDeliveryResources.es,
@@ -83,6 +86,7 @@ export const esDelta = {
   appBadge: appBadgeResources.es,
   desktopBackground: desktopBackgroundResources.es,
   desktopKeyBar: desktopKeyBarResources.es,
+  remoteAudioQuality: remoteAudioQualityResources.es,
   desktopCodec: desktopCodecResources.es,
   remoteDesktopSession: remoteDesktopSessionResources.es,
   appBackground: appBackgroundResources.es,

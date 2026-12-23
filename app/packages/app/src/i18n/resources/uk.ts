@@ -4,6 +4,7 @@ import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
@@ -33,6 +34,7 @@ import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
 import { worktreeDirectoryResources } from "./worktree-directory";
+import { worktreeRetentionResources } from "./worktree-retention";
 import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
@@ -50,6 +52,7 @@ import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
+import { remoteAudioQualityResources } from "./remote-audio-quality";
 import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
@@ -134,6 +137,7 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  remoteAudioQuality: remoteAudioQualityResources.uk,
   desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
@@ -183,6 +187,7 @@ const ukBase = {
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
+  worktreeRetention: worktreeRetentionResources.uk,
   agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
@@ -200,6 +205,7 @@ const ukBase = {
   computerUseBots: computerUseBotsResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
+  desktopClipboardSync: desktopClipboardSyncResources["uk"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
