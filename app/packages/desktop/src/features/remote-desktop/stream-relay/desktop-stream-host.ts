@@ -119,12 +119,20 @@ function hostCapabilities(
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
     capabilities.directInput = true;
   // COMPAT(pointerModes): advertised only with native input and the direct channel that carries it.
+  applyPointerModes(capabilities, platform, nativeInputAllowed);
+  return capabilities;
+}
+
+function applyPointerModes(
+  capabilities: StreamHostCapabilities,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): void {
   if (nativeInputAllowed && platform === "win32")
     capabilities.pointerModes = windowsPointerModes(os.release());
   else if (nativeInputAllowed && platform === "darwin")
     capabilities.pointerModes = [...MAC_POINTER_MODES];
   else delete capabilities.pointerModes;
-  return capabilities;
 }
 
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
