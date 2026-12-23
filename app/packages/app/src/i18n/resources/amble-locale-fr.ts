@@ -12,6 +12,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -72,6 +73,7 @@ export const frLocalePorted = {
   botsStanding: botsStandingResources["fr"],
   workspaceCleanup: workspaceCleanupResources["fr"],
   botsPets: botsPetsResources["fr"],
+  deviceAccess: deviceAccessResources["fr"],
   elevatedInput: elevatedInputResources["fr"],
   gamepad: gamepadInputResources["fr"],
   chatHistory: chatHistoryResources["fr"],

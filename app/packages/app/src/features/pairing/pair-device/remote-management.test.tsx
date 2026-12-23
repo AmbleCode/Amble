@@ -377,9 +377,9 @@ it("lets an updated host list the permissions it can grant and receive the chose
     await view.findByText("No devices paired yet");
     act(() => requestAddDevice());
     // The host's list is shown as it came, including a name this app does not know yet.
-    await waitFor(() => expect(view.getByTestId("access-cell-future.thing")).toBeTruthy());
-    expect(view.queryByTestId("access-cell-publish.manage")).toBeNull();
-    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    await waitFor(() => expect(view.getByTestId("permission-unknown")).toBeTruthy());
+    expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
+    fireEvent.click(view.getByTestId("permission-workspace-view"));
     fireEvent.change(view.getByRole("textbox", { name: "Full Access device name" }), {
       target: { value: "Laptop" },
     });

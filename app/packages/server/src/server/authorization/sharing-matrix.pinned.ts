@@ -1390,7 +1390,6 @@ export const APPROVED_INBOUND = {
     "host.wake.grant.request",
     "file.download.request",
     "stream.desktop.connect.request",
-    "stream.desktop.input.request",
     "stream.desktop.signal.request",
     "stream.desktop.status.request",
     "stream.desktop.open.request",

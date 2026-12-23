@@ -12,6 +12,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -72,6 +73,7 @@ export const zhCNLocalePorted = {
   botsStanding: botsStandingResources["zh-CN"],
   workspaceCleanup: workspaceCleanupResources["zh-CN"],
   botsPets: botsPetsResources["zh-CN"],
+  deviceAccess: deviceAccessResources["zh-CN"],
   elevatedInput: elevatedInputResources["zh-CN"],
   gamepad: gamepadInputResources["zh-CN"],
   chatHistory: chatHistoryResources["zh-CN"],

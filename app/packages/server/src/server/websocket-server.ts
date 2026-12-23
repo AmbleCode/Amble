@@ -27,6 +27,7 @@ import {
   RequestTimings,
   tracksRequestPhases,
 } from "./request-timings/index.js";
+import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
 import { withoutPermissionsManage } from "@getpaseo/protocol/permissions-manage-compat";
 import {
   FrameTransport,
@@ -193,6 +194,20 @@ import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
 import type { WorkspaceArchiveFactory } from "./workspace-archive/index.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
+
+/**
+ * COMPAT(permissionsManage, desktopControl): older clients reject the whole message over a
+ * permission name they do not know, so each name is left out for a client that cannot read it.
+ */
+function permissionsForClient(session: {
+  supports(capability: string): boolean;
+  getPermissions(): readonly string[];
+}) {
+  let message = { permissions: [...session.getPermissions()] };
+  if (!session.supports(CLIENT_CAPS.permissionsManage)) message = withoutPermissionsManage(message);
+  if (!session.supports(CLIENT_CAPS.desktopControl)) message = withoutDesktopControl(message);
+  return message.permissions as DaemonPermission[];
+}
 
 function resolveWorkspaceArchiveOperations(
   operations: WorkspaceArchiveOperations | undefined,
@@ -4083,9 +4098,7 @@ export class VoiceAssistantWebSocketServer {
       ...(machineKind ? { machineKind } : {}),
       sourceId: session.getHostSourceId(),
       // COMPAT(permissionsManage): older clients reject the whole message over an unknown name.
-      permissions: session.supports(CLIENT_CAPS.permissionsManage)
-        ? session.getPermissions()
-        : withoutPermissionsManage({ permissions: session.getPermissions() }).permissions,
+      permissions: permissionsForClient(session),
       ...this.authenticatedRoutes?.(),
       ...this.storageDiagnosticsFor(session),
       ...this.recoveredDatabaseFor(session),
@@ -4218,6 +4231,8 @@ export class VoiceAssistantWebSocketServer {
         diffSubscription: true,
         // COMPAT(permissionsManage): added in v0.2.7.
         permissionsManage: true,
+        // COMPAT(desktopControl): added in v0.2.8.
+        desktopControl: true,
         // COMPAT(diffReview): added in Amble 0.1.8, remove gate when the daemon floor includes it.
         diffReview: true,
         // COMPAT(checkoutComparisonBase): added in Amble 0.1.8, remove gate when the daemon floor includes it.

@@ -350,16 +350,10 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
 
   it("applies the built-in Viewer template to the draft and saves exactly its permissions", async () => {
     const view = await openIpadEditor();
-    expect(view.getByRole("checkbox", { name: "Change files" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
-    fireEvent.click(view.getByRole("button", { name: "Viewer" }));
-    expect(view.getByRole("checkbox", { name: "Change files" }).getAttribute("aria-checked")).toBe(
-      "false",
-    );
-    expect(view.getByRole("checkbox", { name: "See settings" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
+    expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
+    fireEvent.click(view.getAllByRole("button", { name: "Viewer" })[0]!);
+    expect(view.getByTestId("permission-chip-workspace").textContent).not.toContain("Edit");
+    expect(view.getByTestId("permission-chip-settings").textContent).toContain("View");
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
@@ -373,7 +367,7 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
 
   it("applies the built-in Full access template with every permission this host grants", async () => {
     const view = await openIpadEditor();
-    fireEvent.click(view.getByRole("button", { name: "Full access" }));
+    fireEvent.click(view.getAllByRole("button", { name: "Full access" })[0]!);
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
@@ -389,7 +383,7 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
     const view = renderPage();
     await openRow(view, "ipad");
     expect(view.queryByRole("button", { name: "Save changes" })).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "Viewer" }));
+    fireEvent.click(view.getAllByRole("button", { name: "Viewer" })[0]!);
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
@@ -403,7 +397,7 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
 
   it("saves the current draft under a new name and shows it as the active template", async () => {
     const view = await openIpadEditor();
-    fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+    fireEvent.click(view.getByTestId("permission-publish-switch"));
     fireEvent.click(view.getByRole("button", { name: "Save current as template…" }));
     fireEvent.change(view.getByPlaceholderText("Template name"), {
       target: { value: "Sharing reviewers" },
@@ -427,9 +421,7 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
     expect(useAccessTemplates.getState().templates).toHaveLength(0);
     expect(view.queryByRole("button", { name: "Spare" })).toBeNull();
     // The held permissions were never touched by saving or deleting a template.
-    expect(view.getByRole("checkbox", { name: "Change files" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
+    expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
   });
 
   it("deleting the applied template reverts the label to Custom without changing the draft", async () => {
@@ -438,9 +430,7 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
     expect(view.getByRole("button", { name: "Template: Exact match" })).toBeTruthy();
     fireEvent.click(view.getByRole("button", { name: "Delete Exact match" }));
     expect(view.getByRole("button", { name: "Template: Custom" })).toBeTruthy();
-    expect(view.getByRole("checkbox", { name: "Change files" }).getAttribute("aria-checked")).toBe(
-      "true",
-    );
+    expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({

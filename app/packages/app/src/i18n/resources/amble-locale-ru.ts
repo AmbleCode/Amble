@@ -12,6 +12,7 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -72,6 +73,7 @@ export const ruLocalePorted = {
   botsStanding: botsStandingResources["ru"],
   workspaceCleanup: workspaceCleanupResources["ru"],
   botsPets: botsPetsResources["ru"],
+  deviceAccess: deviceAccessResources["ru"],
   elevatedInput: elevatedInputResources["ru"],
   gamepad: gamepadInputResources["ru"],
   chatHistory: chatHistoryResources["ru"],

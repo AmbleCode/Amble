@@ -24,6 +24,9 @@ export const CLIENT_CAPS = {
   // COMPAT(permissionsManage): hosts leave `permissions.manage` out of permission lists for
   // clients that do not advertise this. Added in v0.2.7; retain while older peers are supported.
   permissionsManage: "permissions_manage_v1",
+  // COMPAT(desktopControl): hosts leave `desktop.control` out of permission lists for clients
+  // that do not advertise this. Added in v0.2.8; retain while older peers are supported.
+  desktopControl: "desktop_control_v1",
   // COMPAT(botPetsChanged, ADR-0189): the host sends `bot.pets.changed` only to clients that
   // understand it. Retain while older peers are supported.
   botPetsChanged: "bot_pets_changed_v1",

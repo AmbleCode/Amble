@@ -1617,6 +1617,7 @@ test("advertises client capabilities in hello", async () => {
       chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,
+      desktop_control_v1: true,
       agent_active_turn_behaviors: true,
       all_providers: true,
       selective_agent_timeline: true,
