@@ -346,6 +346,7 @@ import {
   isUnmeteredViewingRoute,
   resolveAttestedViewingRoute,
 } from "../features/remote-routes/remote-access-time/index.js";
+import { operatorPolicyServerInfo } from "../features/operator-policy/index.js";
 
 export interface ExternalSocketMetadata {
   transport: "relay" | "hub";
@@ -4091,6 +4092,7 @@ export class VoiceAssistantWebSocketServer {
       ...this.restartRecoveryFor(session),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
       desktopManaged: this.daemonRuntimeConfig?.desktopManaged === true,
+      ...operatorPolicyServerInfo(),
       // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Display-only.
       ...(this.cloudComputerId
         ? {
@@ -4191,6 +4193,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentFormDrafts): added in Amble 0.2.7.
         agentFormDrafts: true,
+        // COMPAT(watchCalls): added in Amble 0.2.8.
+        watchCalls: true,
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         ...(this.hostMemory ? { agentMemory: true } : {}),
         // COMPAT(chatArtifacts): added in Amble 0.2.5.

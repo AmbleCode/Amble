@@ -107,6 +107,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { capAssistantMessageForRender, getUtf8ByteLength } from "./assistant-message-render-limit";
 import { getTurnDurationLabel } from "./assistant-turn-footer-label";
 import { getCompactionMarkerLabel } from "./message-compaction-label";
+import { parseGuestEnvelope } from "@/features/conversations/workspace-share/guest-envelope";
 import { PlanCard } from "./plan-card";
 import { ToolCallDetailsContent } from "./tool-call-details";
 import { useToolCallSheet } from "./tool-call-sheet";
@@ -288,7 +289,31 @@ function shouldStopDetailWheelPropagation(detailRoot: HTMLElement, event: WheelE
   return canScrollHorizontally;
 }
 
+function useGuestMessage(message: string): {
+  guestSender: string | undefined;
+  shownMessage: string;
+} {
+  const guest = useMemo(() => parseGuestEnvelope(message), [message]);
+  return { guestSender: guest?.sender, shownMessage: guest?.text ?? message };
+}
+
+function GuestName({ sender }: { sender: string | undefined }) {
+  if (!sender) return null;
+  return (
+    <Text style={userMessageStylesheet.guestName} testID="user-message-guest-name">
+      {sender}
+    </Text>
+  );
+}
+
 const userMessageStylesheet = StyleSheet.create((theme) => ({
+  guestName: {
+    alignSelf: "flex-end",
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginBottom: theme.spacing[1],
+  },
   container: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -572,6 +597,8 @@ export const UserMessage = memo(function UserMessage({
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
+  // A guest's message reaches the agent wrapped; the owner sees the guest's name and own words.
+  const { guestSender, shownMessage } = useGuestMessage(message);
   const {
     taskPrompt,
     quoted,
@@ -582,7 +609,7 @@ export const UserMessage = memo(function UserMessage({
     hostImages,
     hasAttachments,
     hasContent,
-  } = useUserMessageContent({ message, images, inlineImages, storedAttachments });
+  } = useUserMessageContent({ message: shownMessage, images, inlineImages, storedAttachments });
   const [attachmentLineWidth, setAttachmentLineWidth] = useState<number | null>(null);
   const handleColumnLayout = useCallback((event: LayoutChangeEvent) => {
     setAttachmentLineWidth(event.nativeEvent.layout.width);
@@ -605,7 +632,7 @@ export const UserMessage = memo(function UserMessage({
 
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
-  const getMessageContent = useCallback(() => message, [message]);
+  const getMessageContent = useCallback(() => shownMessage, [shownMessage]);
   const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
     (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
@@ -651,6 +678,7 @@ export const UserMessage = memo(function UserMessage({
     >
       <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
+        <GuestName sender={guestSender} />
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
             <UserMessageAttachments

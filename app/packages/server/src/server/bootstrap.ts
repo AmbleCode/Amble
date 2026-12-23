@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
@@ -684,6 +685,7 @@ import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
 import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
+import { initOperatorPolicy } from "../features/operator-policy/index.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -1148,6 +1150,7 @@ export async function createPaseoDaemon(
       );
     });
     await mkdir(config.paseoHome, { recursive: true });
+    await initOperatorPolicy();
     // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
     await migrateLegacyBotsData(config.paseoHome, logger);
     // The recovery itself reports no time; the daemon notes when it learned of it.
@@ -1834,6 +1837,7 @@ async function assemblePaseoDaemon({
       downloadTokenStore.revokeForPrincipal(principalId);
       streamRelayHost?.revokeDevice(principalId);
       directPreviewHost?.revokeDirectOwnerSessions(principalId);
+      watchGrantRegistryFor(agentManager).revokeAll(principalId);
     }
     wsServer?.updatePrincipalPermissions(principalId, permissions);
   });
