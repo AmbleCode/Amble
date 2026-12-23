@@ -44,11 +44,23 @@ export function createBotsComputerHost(ports: BotsComputerHostPorts) {
       ? (result.bindings.find((item) => item.agentId === agentId) ?? null)
       : null;
   };
-  const scope: BotsComputerPorts["scope"] = async (access, agentId) => {
+  /**
+   * The Bot this conversation belongs to. A Pages binding wins; most Bot chats have none (neither
+   * the app nor `create_bot` makes one), so this computer's own record of the Bot stands in with
+   * revision 0. Access is still checked on every call, and a grant stays an explicit Owner act.
+   */
+  const identity = async (access: BotsComputerAccess, agentId: string) => {
     const bound = await binding(access, agentId);
+    if (bound) return { dotId: bound.dotId, revision: bound.revision };
+    if (!(await access.authorize()) || !(await ports.authorizeAgent(agentId))) return null;
+    const dotId = await ports.recordedDotId(agentId);
+    return dotId ? { dotId, revision: 0 } : null;
+  };
+  const scope: BotsComputerPorts["scope"] = async (access, agentId) => {
+    const bound = await identity(access, agentId);
     const canonical = await ports.agentScope(agentId);
     if (!bound || !canonical) return null;
-    const current = await binding(access, agentId);
+    const current = await identity(access, agentId);
     if (!current || current.revision !== bound.revision || current.dotId !== bound.dotId)
       return null;
     return { ...canonical, dotId: bound.dotId, bindingRevision: bound.revision };
@@ -84,7 +96,10 @@ export function createBotsComputerHost(ports: BotsComputerHostPorts) {
       { ownerId: "owner", actor: "owner", authorize: async () => true },
       { action: "list_bindings" },
     );
-    return result.type === "bindings" && result.bindings.some((item) => item.agentId === agentId);
+    if (result.type === "bindings" && result.bindings.some((item) => item.agentId === agentId))
+      return true;
+    // A Bot chat without a Pages binding is still a Bot's.
+    return (await ports.recordedDotId(agentId).catch(() => null)) !== null;
   };
   const tools: BotsComputerToolPort = {
     service,

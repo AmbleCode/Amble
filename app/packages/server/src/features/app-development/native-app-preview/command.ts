@@ -24,6 +24,8 @@ export interface NativeCommandOptions {
   signal: AbortSignal;
   timeoutMs: number;
   maxOutputBytes?: number;
+  /** A compiler may print any amount: past the limit, stop keeping it instead of failing. */
+  discardExcessOutput?: boolean;
   /** Internal bounded parser input. Observers cannot affect process ownership. */
   onOutput?(output: { stream: "stdout" | "stderr"; chunk: Uint8Array }): void;
 }
@@ -111,11 +113,11 @@ export async function runNativeBinaryCommand(
       if (failure) return;
       const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       count += bytes.byteLength;
-      if (count > limit) {
+      if (count > limit && !options.discardExcessOutput) {
         fail("NATIVE_COMMAND_OUTPUT_LIMIT");
         return;
       }
-      destination.push(Buffer.from(bytes));
+      if (count <= limit) destination.push(Buffer.from(bytes));
       try {
         options.onOutput?.({ stream, chunk: Uint8Array.from(bytes) });
       } catch {

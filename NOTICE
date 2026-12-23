@@ -16,6 +16,15 @@ Herdr v0.9.5 (https://github.com/herdrdev/herdr), licensed under the Apache Lice
 Version 2.0. Adapted and copied files are listed in
 app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md.
 
+Rakazo
+Copyright 2026 Rakazo contributors
+
+This product includes modules adapted from Rakazo (https://github.com/elie222/rakazo),
+licensed under the Apache License, Version 2.0. Adapted source files and their READMEs
+say so; they are under app/packages/server/src/features/. The licence text is in
+legal/licenses/rakazo-Apache-2.0.txt and Rakazo's NOTICE file is kept in
+legal/licenses/rakazo-NOTICE.txt.
+
 Sim Studio
 Copyright 2026 Sim Studio
 
@@ -35,6 +44,15 @@ model from https://github.com/herdrdev/herdr (v0.9.5 or later), licensed under
 the Apache License, Version 2.0. Amble's implementation is a separate process
 holder and socket protocol, not a copy of Herdr's file-descriptor handoff.
 The licence text is in legal/licenses/herdr-Apache-2.0.txt.
+
+serve-sim (live iOS Simulator touch)
+Copyright EvanBacon and serve-sim contributors
+
+The iOS preview's live-touch helper (app/packages/server/src/features/app-development/
+native-app-preview/live-touch-source.ts) is adapted from HIDInjector.swift in
+https://github.com/EvanBacon/serve-sim, licensed under the Apache License, Version 2.0.
+It was reduced to one finger's press, move and release and changed to attach a display
+the way a viewer does. The licence text is in LICENSES/Apache-2.0.txt.
 
 Other third-party components remain under their own licences. See
 legal/third-party-notices.txt and legal/licenses/.

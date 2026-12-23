@@ -55,6 +55,7 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
+import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
@@ -406,6 +407,7 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
       <AgentSoftwareSection serverId={serverId}>
         {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
       </AgentSoftwareSection>
+      <ProviderUpdatesSettingsSection serverId={serverId} />
     </View>
   );
 }
@@ -851,7 +853,7 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("settings.host.daemon.update.title")}</Text>
           <Text style={settingsStyles.rowHint}>
-            {desktopManaged
+            {desktopManaged && !supportsSelfUpdate
               ? t("settings.host.daemon.update.desktopManagedHint")
               : t("settings.host.daemon.update.hint")}
           </Text>
@@ -860,7 +862,9 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
           variant="outline"
           leftIcon={updateIcon}
           onPress={handleUpdate}
-          disabled={desktopManaged || isUpdating || !daemonClient || !isConnected}
+          disabled={
+            (desktopManaged && !supportsSelfUpdate) || isUpdating || !daemonClient || !isConnected
+          }
           testID="host-page-update-button"
         >
           {buttonLabel}
