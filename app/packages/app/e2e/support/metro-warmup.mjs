@@ -19,9 +19,17 @@ const SETTINGS_BODY_CHUNK = "packages/app/src/screens/settings/settings-body";
  * @param {string} bundle
  */
 function asyncChunkUrls(bundle) {
-  return [...bundle.matchAll(/"((?:\/|\\\\)[^"]*?\.bundle\?[^"]*)"/g)].map((match) =>
-    String(JSON.parse(`"${match[1]}"`)).replaceAll("\\", "/"),
-  );
+  return [...bundle.matchAll(/"((?:\/|\\\\)[^"]*?\.bundle\?[^"]*)"/g)]
+    .filter((match) => !inComment(bundle, match.index))
+    .map((match) => String(JSON.parse(`"${match[1]}"`)).replaceAll("\\", "/"));
+}
+
+// A dev bundle keeps comments. Expo's own docs name an example URL ("/foobar.bundle?...") in one,
+// and it is not a chunk the app can load, so only URLs in code count.
+// Modified by Amble: skip URLs that sit on a comment line.
+function inComment(bundle, index) {
+  const start = bundle.lastIndexOf("\n", index) + 1;
+  return /^\s*(?:\*|\/\/|\/\*)/.test(bundle.slice(start, index));
 }
 
 /**
