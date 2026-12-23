@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPermissionRequest } from "../../agent-sdk-types.js";
 import type { PendingWork } from "../index.js";
+import { checkReceiptLines, type CheckReceipts } from "./check-receipts.js";
 export type FinishNotificationReason =
   | "host unreachable"
   | "host removed"
@@ -53,6 +54,8 @@ interface FinishNotificationBodyInput {
   followLimit?: true;
   /** Set when the queued prompt was cleared before delivery. */
   undeliveredMessageId?: string;
+  /** The checks the child ran and the files it changed, read from its own tool results. */
+  checks?: CheckReceipts | null;
 }
 
 export function formatFinishNotificationBody(params: FinishNotificationBodyInput): string {
@@ -80,7 +83,9 @@ export function formatFinishNotificationBody(params: FinishNotificationBodyInput
   if (params.serverId) sections.push(`Server: ${params.serverId}`);
   if (params.pendingWork?.length)
     sections.push(
-      `It still has ${params.pendingWork.map((work) => PENDING_WORK_DESCRIPTIONS[work]).join(", ")}. You will be notified again when it settles, errors, or needs permission.`,
+      `It still has ${params.pendingWork
+        .map((work) => PENDING_WORK_DESCRIPTIONS[work])
+        .join(", ")}. You will be notified again when it settles, errors, or needs permission.`,
     );
   if (params.followLimit)
     sections.push(
@@ -112,9 +117,15 @@ export function formatFinishNotificationBody(params: FinishNotificationBodyInput
   if (lastAssistantMessage) {
     if (lastAssistantMessage.length > FINISH_NOTIFICATION_MESSAGE_LIMIT) {
       const omitted = lastAssistantMessage.length - FINISH_NOTIFICATION_MESSAGE_LIMIT;
-      lastAssistantMessage = `${lastAssistantMessage.slice(0, FINISH_NOTIFICATION_MESSAGE_LIMIT)}\n[truncated ${omitted} chars; use get_agent_activity for the full response]`;
+      lastAssistantMessage = `${lastAssistantMessage.slice(
+        0,
+        FINISH_NOTIFICATION_MESSAGE_LIMIT,
+      )}\n[truncated ${omitted} chars; use get_agent_activity for the full response]`;
     }
     sections.push(`<agent-response>\n${lastAssistantMessage}\n</agent-response>`);
   }
+  const checkLines = checkReceiptLines(params.checks);
+  if (checkLines.length > 0)
+    sections.push(`<agent-checks>\n${checkLines.join("\n")}\n</agent-checks>`);
   return sections.join("\n\n");
 }
