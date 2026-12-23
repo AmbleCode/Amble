@@ -4806,9 +4806,7 @@ async function assemblePaseoDaemon({
       const configured = resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt);
       // Fence what the restart cut off before the agent can repeat it (effect-fence.ts).
       const record = await agentStorage.get(id).catch(() => null);
-      const fenced = await reconcileUncertain(rows, record?.cwd ?? process.cwd()).catch(
-        () => [],
-      );
+      const fenced = await reconcileUncertain(rows, record?.cwd ?? process.cwd()).catch(() => []);
       await effectFences.replace(id, fenced).catch((error) => {
         logger.warn({ err: error, agentId: id }, "Could not record the restart effect fence");
       });
