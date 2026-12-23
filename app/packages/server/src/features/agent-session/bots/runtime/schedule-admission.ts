@@ -22,3 +22,19 @@ export function createBotsScheduleAdmission(ports: {
     return ports.isBusy(agentId) ? "defer" : "run";
   };
 }
+
+/** The Owner's Bots pause alone: a busy chat or a usage hold does not count. */
+export function createBotsSwitchedOffRead(
+  runtime: Pick<BotsRuntimeService, "isBotAgent" | "assertAgentAllowed">,
+) {
+  return async (agentId: string): Promise<boolean> => {
+    if (!(await runtime.isBotAgent(agentId))) return false;
+    try {
+      await runtime.assertAgentAllowed(agentId);
+      return false;
+    } catch {
+      // Paused, or the saved state cannot be read: either way, do not hold silence against it.
+      return true;
+    }
+  };
+}

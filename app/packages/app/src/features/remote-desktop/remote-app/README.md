@@ -110,6 +110,18 @@ ships with the app ([ADR-0030](../../../../../../../docs/adr/0030-remote-desktop
   into one stream for playback. The wire offer is unchanged. Their answer adds
   `a=x-amble-separate-audio`, which tells the host it can ask this viewer to
   show frames immediately in a session with audio.
+  The same answer can carry an audio quality (`tuneOpusAnswer`). The host's
+  Opus sender takes its stereo and bitrate limits from the viewer's answer, not
+  from its own offer: with the answer untouched Electron 44 sends Opus coded as
+  mono near 32 kbps. "Stereo", "High" and "Highest" add
+  `stereo=1;sprop-stereo=1;maxaveragebitrate=` 64, 128 and 256 kbps to the
+  Opus line of the answer; "Standard" (the default) adds nothing. It is a
+  viewer-side choice per host, read when the offer is answered, so a change
+  applies to the next connection, and a host from an earlier release honours it
+  the same way. The stats overlay reads the inbound audio stream
+  (`sanitizeInboundAudioStats`, `describeAudioMetrics`) and shows codec,
+  bitrate and loss when the engine reports them. Surround (5.1/7.1) is not
+  offered: Electron 44 offers only stereo Opus, so it cannot be carried.
 - `viewer.tsx` — base fallback for platforms without a viewer implementation;
   fails closed with a fixed message.
 - `status.ts` — the shared status union both viewers use.

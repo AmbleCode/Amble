@@ -139,13 +139,24 @@ test("cancelling a legacy subscriber during a shared revision does not revive it
   });
 }, 30_000);
 
+function latestLines(updates: CheckoutDiffSnapshotPayload[], path: string) {
+  return updates.at(-1)?.files.find((file) => file.path === path)?.hunks[0]?.lines;
+}
+
 test("legacy subscribers are not re-sent a snapshot that did not change", async () => {
   await withCheckout(async ({ cwd, manager }) => {
     await writeFile(join(cwd, ".gitignore"), "*.log\n");
     await writeFile(join(cwd, "x.ts"), "const value = 1;\n");
     let revisions = 0;
+    // The same comparison the legacy adapter opens, so a revision seen here has reached it too.
     const modern = await manager.streams.subscribe(
-      { cwd, base: { kind: "rev", rev: "HEAD" }, head: { kind: "worktree" } },
+      {
+        cwd,
+        base: { kind: "rev", rev: "HEAD" },
+        head: { kind: "worktree" },
+        mergeBase: false,
+        review: true,
+      },
       async (frame) => {
         if (frame.opcode === DiffOpcode.End) revisions++;
       },
@@ -158,6 +169,7 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
     try {
       expect(legacy.initial.files.map((file) => file.path)).toEqual([".gitignore", "x.ts"]);
       await waitForSubscriberCount(manager, 2);
+      expect(manager.getMetrics().checkoutDiffTargetCount).toBe(1);
       const before = revisions;
       await writeFile(join(cwd, "app.log"), "ignored\n");
       await writeFile(join(cwd, "README"), "base\n");
@@ -166,24 +178,9 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       await expect.poll(() => revisions, { timeout: 10_000 }).toBeGreaterThan(before);
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
-      // A refresh still in flight when the edit lands can deliver the snapshot that holds the
-      // edit in more than one piece, so wait for the update that carries it.
-      const addedLines = () =>
-        updates.flatMap(
-          (update) =>
-            update.files
-              .find((file) => file.path === "x.ts")
-              ?.hunks.flatMap((hunk) => hunk.lines) ?? [],
-        );
       await expect
-        .poll(
-          () =>
-            addedLines().some((line) => line.type === "add" && line.content === "const value = 2;"),
-          {
-            timeout: 10_000,
-          },
-        )
-        .toBe(true);
+        .poll(() => latestLines(updates, "x.ts"), { timeout: 10_000 })
+        .toContainEqual(expect.objectContaining({ type: "add", content: "const value = 2;" }));
     } finally {
       await legacy.unsubscribe();
       await modern.release();

@@ -67,6 +67,8 @@ export function attachAgentStoragePersistence(
   return unsubscribe;
 }
 
+const LEGACY_AGENT_MCP_PATHNAMES = new Set(["/_internal/mcp/agents", "/mcp/agents"]);
+
 /**
  * A persisted host-injected agent endpoint is not a saved user connection. Strip only the
  * legacy names and the exact internal route; anything else stays subject to review.
@@ -80,7 +82,8 @@ function stripLegacyInternalMcpServers(
     if (!isAmbleMcpServerName(name) || server.type !== "http") continue;
     try {
       const url = new URL(server.url);
-      if (url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId"))
+      // The route moved to /_internal/mcp/agents; saved records may hold either.
+      if (LEGACY_AGENT_MCP_PATHNAMES.has(url.pathname) && url.searchParams.has("callerAgentId"))
         delete next[name];
     } catch {
       // Malformed URLs stay for the review path to refuse.

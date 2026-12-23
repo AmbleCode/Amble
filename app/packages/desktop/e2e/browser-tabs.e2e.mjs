@@ -431,7 +431,7 @@ async function callBrowserTool(client, name, args = {}) {
 async function connectBrowserToolClient(daemonPort, callerAgentId) {
   const transport = new StreamableHTTPClientTransport(
     new URL(
-      `http://127.0.0.1:${daemonPort}/mcp/agents?callerAgentId=${encodeURIComponent(callerAgentId)}`,
+      `http://127.0.0.1:${daemonPort}/_internal/mcp/agents?callerAgentId=${encodeURIComponent(callerAgentId)}`,
     ),
   );
   return connectMcpClient(transport);
@@ -713,7 +713,7 @@ async function verifyLocalUploadContainment({ client, targetUrl, workspaceDir, r
 async function createCallerAgent(daemonPort, paseoHome, workspaceId = workspaceIds[0]) {
   const localCredential = fs.readFileSync(path.join(paseoHome, "local-credential"), "utf8").trim();
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${daemonPort}/mcp/agents`),
+    new URL(`http://127.0.0.1:${daemonPort}/_internal/mcp/agents`),
     { requestInit: { headers: { Authorization: `Bearer ${localCredential}` } } },
   );
   const client = await connectMcpClient(transport);
