@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SessionMessageInfo } from "@opencode/client";
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -28,15 +27,12 @@ import {
   loadOpenCodeBridgePluginArtifact,
   materializeOpenCodeV2Plugin,
 } from "./bridge.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(
-    temporaryDirectories
-      .splice(0)
-      .map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(temporaryDirectories.splice(0).map((directory) => removeTempDir(directory)));
 });
 
 function createCatalog(): PaseoToolCatalog {
@@ -82,7 +78,7 @@ function readPluginOptions(env: Record<string, string>): {
 
 describe("OpenCodeBridge", () => {
   test("discovers only the requested session's catalog and retains global discovery", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-discovery-"));
+    const paseoHome = await createTempDir("paseo-opencode-discovery-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     const catalog = createCatalog();
@@ -132,7 +128,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("registers and executes session-only tools without exposing them to other sessions", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-session-tools-"));
+    const paseoHome = await createTempDir("paseo-opencode-session-tools-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     const builtin = createCatalog();
@@ -239,7 +235,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("advertises agent-scoped schemas that execute through both bridge plugins", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-manifest-"));
+    const paseoHome = await createTempDir("paseo-opencode-manifest-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const logger = createTestLogger();
     const clients = createTestAgentClients();
@@ -414,7 +410,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("loads packaged bundle bytes without invoking source compilation", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-artifact-"));
+    const root = await createTempDir("paseo-opencode-artifact-", { cleanup: "manual" });
     temporaryDirectories.push(root);
     const moduleUrl = pathToFileURL(path.join(root, "bridge.js")).href;
     const bundle = Buffer.from("export default async () => ({})");
@@ -449,7 +445,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("builds the unbound tool manifest when OpenCode first requests it", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const builds: string[] = [];
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
@@ -486,7 +482,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("serves authenticated session context and caller-scoped tools", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const catalog = createCatalog();
     const executedInputs: unknown[] = [];
@@ -627,7 +623,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin filters caller tools and inherits child session bindings", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-scope-"));
+    const paseoHome = await createTempDir("paseo-opencode-v2-scope-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const catalog = createCatalog();
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
@@ -721,7 +717,7 @@ describe("OpenCodeBridge", () => {
   test.each(["approve", "deny", "revoke"] as const)(
     "v2 ordinary tool %s uses the native approval and current caller grants",
     async (decision) => {
-      const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-v2-approval-"));
+      const paseoHome = await createTempDir("amble-v2-approval-", { cleanup: "manual" });
       temporaryDirectories.push(paseoHome);
       const catalog = createCatalog();
       const executed = vi.spyOn(catalog, "executeTool");
@@ -795,7 +791,7 @@ describe("OpenCodeBridge", () => {
   );
 
   test("v2 compact artifact preserves bounded discovery, live caller grants and native approval", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-v2-compact-"));
+    const paseoHome = await createTempDir("amble-v2-compact-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const base = createCatalog();
     const catalog: PaseoToolCatalog = {
@@ -918,7 +914,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin preserves sanitized create_agent validation errors from the daemon", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-errors-"));
+    const paseoHome = await createTempDir("paseo-opencode-v2-errors-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const logger = createTestLogger();
     const providerSnapshotManager = new ProviderSnapshotManager({ logger });
@@ -988,7 +984,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("OpenCode plugins return the screenshot and its text", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-image-"));
+    const paseoHome = await createTempDir("paseo-opencode-v2-image-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -1065,7 +1061,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 structured output validates values and clears its tool on ordinary turns", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-structured-"));
+    const root = await createTempDir("paseo-opencode-v2-structured-", { cleanup: "manual" });
     temporaryDirectories.push(root);
     const pluginUrl = await materializeOpenCodeV2Plugin(root);
     const module: {
@@ -1139,7 +1135,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("packages the v2 bridge as a directory with a server entry point", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-package-"));
+    const paseoHome = await createTempDir("paseo-opencode-v2-package-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
@@ -1174,7 +1170,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("runs a session's MCP tools with their structured results and stops them on disconnect", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-mcp-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-mcp-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
@@ -1235,7 +1231,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("returns actionable 4xx responses for invalid bridge requests", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-errors-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-errors-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
@@ -1328,7 +1324,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("reports live session bindings and manifest size on the internal status route", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-bridge-status-"));
+    const paseoHome = await createTempDir("amble-bridge-status-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
@@ -1365,7 +1361,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("preserves user OpenCode config while installing one content-addressed plugin", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-config-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-config-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     await bridge.start();
@@ -1393,7 +1389,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("does not forward private exceptions to response stream error consumers", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-stream-errors-"));
+    const paseoHome = await createTempDir("paseo-opencode-stream-errors-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const logger = createTestLogger();
     vi.spyOn(logger, "child").mockReturnValue(logger);
@@ -1429,7 +1425,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("keeps internal exceptions and malformed request content out of HTTP errors", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-opencode-bridge-errors-"));
+    const paseoHome = await createTempDir("paseo-opencode-bridge-errors-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const catalog = createCatalog();
     catalog.executeTool = vi.fn(async () => {
@@ -1484,7 +1480,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("reports validation failures without exposing values, unknown keys, or custom messages", async () => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-bridge-validation-"));
+    const paseoHome = await createTempDir("amble-bridge-validation-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const catalog = createCatalog();
     catalog.executeTool = async (_name, input) => {

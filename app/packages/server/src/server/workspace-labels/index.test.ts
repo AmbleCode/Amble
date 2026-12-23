@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -10,6 +9,7 @@ import {
 } from "../workspace-registry.js";
 import { createWorkspaceLabelService, type WorkspaceLabelService } from "./index.js";
 import { writeJsonFileAtomic } from "../atomic-file.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function transactionPhase(transaction: unknown): string | undefined {
   return typeof transaction === "object" && transaction !== null && "phase" in transaction
@@ -23,7 +23,7 @@ describe("workspace labels", () => {
   let labels: WorkspaceLabelService;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-labels-"));
+    paseoHome = await createTempDir("paseo-labels-", { cleanup: "manual" });
     registry = new FileBackedWorkspaceRegistry(
       join(paseoHome, "projects", "workspaces.json"),
       createTestLogger(),
@@ -43,7 +43,7 @@ describe("workspace labels", () => {
   });
 
   afterEach(async () => {
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("starts with an unsupported saved color and keeps the label editable", async () => {

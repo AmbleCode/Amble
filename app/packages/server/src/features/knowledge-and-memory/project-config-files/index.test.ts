@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,18 +7,19 @@ import {
   PROJECT_CONFIG_FILE_NAMES,
   resolveProjectConfigFilePath,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 describe("project config files", () => {
   let root: string;
   let warn: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "project-config-files-"));
+    root = createTempDirSync("project-config-files-", { cleanup: "manual" });
     warn = vi.fn();
   });
 
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
 
   it("orders the names amble.json, lyre.json, paseo.json", () => {

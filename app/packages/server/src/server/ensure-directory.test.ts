@@ -1,19 +1,19 @@
-import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { ensureDirectory, type EnsureDirectoryFileSystem } from "./ensure-directory.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("ensureDirectory", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "paseo-ensure-directory-"));
+    directory = await createTempDir("paseo-ensure-directory-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   test("creates a missing nested directory", async () => {

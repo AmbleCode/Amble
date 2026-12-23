@@ -24,8 +24,7 @@ import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 import { Buffer } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
@@ -48,6 +47,7 @@ import {
 import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
 import { ConnectionOfferSchema } from "@getpaseo/protocol/connection-offer";
 import { WSOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const nodeMajor = Number((process.versions.node ?? "0").split(".")[0] ?? "0");
 // This repository has no relay service. Set PASEO_RELAY_E2E_PORT to a relay running locally.
@@ -1591,7 +1591,7 @@ async function waitForCapturedLog(
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
       });
-      workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-relay-download-"));
+      workspaceDir = await createTempDir("paseo-relay-download-", { cleanup: "manual" });
       await writeFile(path.join(workspaceDir, fileName), source);
       const offerUrl = await getPairingOfferUrl({
         paseoHome: daemon.paseoHome,
@@ -1631,7 +1631,7 @@ async function waitForCapturedLog(
       await daemon?.close();
       await stopRelay();
       if (workspaceDir) {
-        await rm(workspaceDir, { recursive: true, force: true });
+        await removeTempDir(workspaceDir);
       }
     }
   }, 90000);

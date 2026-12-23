@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
 import { expect, test } from "vitest";
@@ -17,9 +15,10 @@ import { FileBackedWorkspaceRegistry } from "../../../workspace-registry.js";
 import { WorkspaceScriptRuntimeStore } from "../../../workspace-script-runtime-store.js";
 import { createTerminalManager } from "../../../../terminal/terminal-manager.js";
 import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("bridge preserves tool failure messages and classifies invalid requests as client errors", async () => {
-  const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-7045-"));
+  const paseoHome = await createTempDir("paseo-7045-", { cleanup: "manual" });
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const agentManager = new AgentManager({ logger });
@@ -194,6 +193,6 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     await bridge.close();
     await scheduleService.stop();
     await providerSnapshotManager.shutdown();
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   }
 });

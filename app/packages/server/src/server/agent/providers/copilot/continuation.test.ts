@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { ACPAgentClient } from "../acp-agent.js";
@@ -21,6 +20,7 @@ import {
   createCopilotContinuationResolver,
   copilotNativeFailure,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("Copilot account failures distinguish usage exhaustion from rate limits without exposing native details", () => {
   expect(copilotNativeFailure("429 rate limit private-secret").message).toContain("rate limit");
@@ -38,10 +38,10 @@ test("Copilot account failures distinguish usage exhaustion from rate limits wit
 const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(tmpdir(), "amble-copilot-account-")));
+  const root = await realpath(await createTempDir("amble-copilot-account-", { cleanup: "manual" }));
   roots.push(root);
   const home = path.join(root, "origin"),
     selected = path.join(root, "selected"),

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -7,6 +7,7 @@ import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-11-04T08:00:00.000Z";
 const UPDATED_AT = "2026-11-04T09:00:00.000Z";
@@ -76,7 +77,7 @@ test.each([false, true])(
       await observer?.close().catch(() => undefined);
       await actor?.close().catch(() => undefined);
       await daemon?.close().catch(() => undefined);
-      for (const target of fixture.cleanupPaths) rmSync(target, { recursive: true, force: true });
+      for (const target of fixture.cleanupPaths) removeTempDirSync(target);
     }
   },
 );

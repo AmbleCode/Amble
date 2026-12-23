@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
@@ -15,6 +14,7 @@ import {
   OpenCodeProviderOptionsSchema,
 } from "./providers/opencode/options.js";
 import { buildProviderRegistry } from "./provider-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const hubPolicy = {
   preapproved: [{ kind: "mcp" as const, server: "hub", tool: "finish_execution" }],
@@ -230,7 +230,7 @@ describe("configured provider options", () => {
   test.each(["options", "params"] as const)(
     "Pi imports read sessionDir from config %s",
     async (key) => {
-      const dir = mkdtempSync(join(tmpdir(), "provider-options-import-"));
+      const dir = createTempDirSync("provider-options-import-", { cleanup: "manual" });
       try {
         const file = join(dir, "native.jsonl");
         writeFileSync(
@@ -251,7 +251,7 @@ describe("configured provider options", () => {
         });
         expect(sessions.map((session) => session.providerHandleId)).toEqual([file]);
       } finally {
-        rmSync(dir, { recursive: true, force: true });
+        removeTempDirSync(dir);
       }
     },
   );

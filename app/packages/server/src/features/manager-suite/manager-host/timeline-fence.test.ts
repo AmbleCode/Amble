@@ -1,11 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 /**
  * Amble's queued-read model is what the manager-suite fences rely on: a write called before the
@@ -19,7 +18,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
  * but `describe` is queued too, so it is the read that carries this test.
  */
 async function withManager<T>(run: (manager: AgentManager, cwd: string) => Promise<T>): Promise<T> {
-  const directory = await mkdtemp(join(tmpdir(), "amble-manager-fence-"));
+  const directory = await createTempDir("amble-manager-fence-", { cleanup: "manual" });
   const logger = createTestLogger();
   const manager = new AgentManager({
     clients: createTestAgentClients(),
@@ -30,7 +29,7 @@ async function withManager<T>(run: (manager: AgentManager, cwd: string) => Promi
     return await run(manager, directory);
   } finally {
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }
 

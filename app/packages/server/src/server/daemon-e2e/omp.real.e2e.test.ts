@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -22,6 +21,7 @@ import {
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const execFileAsync = promisify(execFile);
 const TIMEOUT_MS = 300_000;
@@ -61,7 +61,7 @@ function createOfflineOmpHome(
   options: { baseUrl?: string; askTimeoutSeconds?: number } = {},
 ): string {
   const baseUrl = options.baseUrl ?? "http://127.0.0.1:9/v1";
-  const home = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-offline-"));
+  const home = createTempDirSync("paseo-real-omp-offline-", { cleanup: "manual" });
   roots.add(home);
   const agentDir = path.join(home, ".omp", "agent");
   mkdirSync(agentDir, { recursive: true });
@@ -95,9 +95,9 @@ function createOfflineOmpHome(
 }
 
 async function createHarness(options: { ompHome?: string } = {}): Promise<Harness> {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-"));
-  const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-home-"));
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-static-"));
+  const cwd = createTempDirSync("paseo-real-omp-", { cleanup: "manual" });
+  const paseoHomeRoot = createTempDirSync("paseo-real-omp-home-", { cleanup: "manual" });
+  const workDir = createTempDirSync("paseo-real-omp-static-", { cleanup: "manual" });
   for (const root of [cwd, paseoHomeRoot, workDir]) roots.add(root);
   const logger = pino({ level: process.env.OMP_E2E_LOG_LEVEL ?? "silent" });
   const daemon = await createTestPaseoDaemon({
@@ -244,7 +244,7 @@ async function closeHarness(harness: Harness): Promise<void> {
   await harness.client.close().catch(() => undefined);
   await harness.daemon.close().catch(() => undefined);
   for (const root of [harness.cwd, harness.paseoHomeRoot, harness.workDir]) {
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
     roots.delete(root);
   }
 }
@@ -365,7 +365,7 @@ async function waitForProviderSubagent(
 
 beforeAll(preflight, 15_000);
 afterEach(() => {
-  for (const root of roots) rmSync(root, { recursive: true, force: true });
+  for (const root of roots) removeTempDirSync(root);
   roots.clear();
 });
 

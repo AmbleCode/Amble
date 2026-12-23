@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -10,6 +9,7 @@ import {
   migrateLegacyFinishSubscriptions,
   type LegacyUndeliveredNotice,
 } from "./sqlite-store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 describe("SQLite agent subscription store", () => {
   const cleanups: Array<() => Promise<void> | void> = [];
@@ -21,7 +21,7 @@ describe("SQLite agent subscription store", () => {
   });
 
   async function openStore() {
-    const dir = await mkdtemp(join(tmpdir(), "agent-subscriptions-sqlite-"));
+    const dir = await createTempDir("agent-subscriptions-sqlite-", { cleanup: "manual" });
     const dbPath = join(dir, "paseo.db");
     const logger = createTestLogger();
     const db: DaemonDatabase = openDaemonDatabase({
@@ -30,7 +30,7 @@ describe("SQLite agent subscription store", () => {
       logger,
     });
     // Register dir removal before db.close() so toReversed() closes SQLite before unlinking on Windows.
-    cleanups.push(() => rm(dir, { recursive: true, force: true }));
+    cleanups.push(() => removeTempDir(dir));
     cleanups.push(() => {
       try {
         db.close();

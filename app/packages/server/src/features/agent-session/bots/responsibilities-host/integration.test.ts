@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { expect, onTestFailed, onTestFinished, test, vi } from "vitest";
@@ -33,12 +33,13 @@ import { durableLocalOwnerTurn } from "../../agent-local-owner-admission/index.j
 import type { BotsOwnerAccess } from "../session/index.js";
 import { createBotsResponsibilitiesHost } from "./index.js";
 import { FileBotsConnectionsPersistence, BotsConnectionsService } from "../connections/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 /** Offline integration: real host owners and private stores, scripted client only.
  * Source-enabled cases use a scripted transport, never an external account.
  * No scheduler start(), daemon, listener or provider transport. */
 async function integrationFixture(localOwner = false, connectedSources = false) {
-  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-integration-"));
+  const home = await createTempDir("amble-bot-host-integration-", { cleanup: "manual" });
   const logger = createTestLogger();
   const cwd = join(home, "workspace");
   await mkdir(cwd);
@@ -162,7 +163,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
       !basename(home).startsWith("amble-bot-host-integration-")
     )
       throw new Error("Invalid temporary integration target");
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const timestamp = new Date().toISOString();
   const workspaces = new FileBackedWorkspaceRegistry(join(home, "workspaces.json"), logger);

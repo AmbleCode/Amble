@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
@@ -12,11 +11,12 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import type { AgentClient, AgentSessionConfig } from "../agent/agent-sdk-types.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const claudeInstalled = await isCommandAvailable("claude");
 
 test("the configuration example saves Codex options and injects launch-only MCP servers while preserving other configuration", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-config-example-"));
+  const directory = await createTempDir("paseo-config-example-", { cleanup: "manual" });
   const launches: AgentSessionConfig[] = [];
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.14.0-beta.1",
@@ -76,12 +76,12 @@ test("the configuration example saves Codex options and injects launch-only MCP 
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("Claude sends the current plugin system prompt after refreshing a session", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-claude-append-"));
+  const directory = await createTempDir("paseo-claude-append-", { cleanup: "manual" });
   const pluginId = "claude-append-test";
   const requests: { markers: string[]; hasPriorTurn: boolean }[] = [];
   const model = "claude-haiku-4-5-20251001";
@@ -159,7 +159,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
   } finally {
     await client?.close();
     await daemon?.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
@@ -167,8 +167,8 @@ test("Claude sends the current plugin system prompt after refreshing a session",
 test.skipIf(!claudeInstalled)(
   "Claude reuses its recorded plugin prompt until the plugin prompt changes",
   async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-claude-append-"));
-    const homeRoot = await mkdtemp(path.join(tmpdir(), "paseo-claude-append-home-"));
+    const directory = await createTempDir("paseo-claude-append-", { cleanup: "manual" });
+    const homeRoot = await createTempDir("paseo-claude-append-home-", { cleanup: "manual" });
     const configDir = path.join(directory, "claude");
     const pluginId = "claude-append-test";
     const requests: { markers: string[]; hasPriorTurn: boolean }[] = [];
@@ -354,16 +354,16 @@ test.skipIf(!claudeInstalled)(
       await daemon?.close();
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      await rm(directory, { recursive: true, force: true });
-      await rm(homeRoot, { recursive: true, force: true });
-      for (const workDir of workDirs) await rm(workDir, { recursive: true, force: true });
+      await removeTempDir(directory);
+      await removeTempDir(homeRoot);
+      for (const workDir of workDirs) await removeTempDir(workDir);
     }
   },
   90_000,
 );
 
 test("session-open entrypoint contributions are optional and rederived for existing agents", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-entrypoint-hook-"));
+  const directory = await createTempDir("paseo-entrypoint-hook-", { cleanup: "manual" });
   const launches: { provider: string; env?: Record<string, string> }[] = [];
   function recordingProvider(provider: "claude" | "codex"): AgentClient {
     const inner = createTestAgentClient(provider);
@@ -426,12 +426,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("a create hook reads launch-wrap support for a plugin provider that never connected", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-launch-wrap-snapshot-"));
+  const directory = await createTempDir("paseo-launch-wrap-snapshot-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.14.0-beta.2",
     agentClients: { codex: createTestAgentClient("codex") },
@@ -486,6 +486,6 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

@@ -1,7 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, request as httpRequest, type Server } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { Client as McpClient, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
@@ -20,6 +18,7 @@ import {
 } from "./http-server.js";
 import { OAuthServer } from "./oauth.js";
 import { mcpServerSchema } from "./schema.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const ORIGIN = "https://abc.tunnel.example";
 const REDIRECT = "https://app.example/callback";
@@ -56,7 +55,7 @@ describe("MCP Server routes", () => {
   let base: string;
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-http-"));
+    home = await createTempDir("paseo-mcp-http-", { cleanup: "manual" });
     enabled = true;
     auth = { bearerTokens: true, oauth: false, defaultPermissions: [] };
     origin = ORIGIN;
@@ -96,7 +95,7 @@ describe("MCP Server routes", () => {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
     database.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   async function listTools(headers: Record<string, string> = {}): Promise<string[]> {

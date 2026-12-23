@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { isPlatform } from "../test-utils/platform.js";
@@ -26,6 +25,7 @@ import {
   writeTerminalCleanupRecord,
   type TerminalWorkerRecord,
 } from "./terminal-worker-record.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Real throwaway processes stand in for workers and terminal programs, so every signal the
 // reaper sends lands on a process this test started. Nothing here uses invented pids.
@@ -180,7 +180,7 @@ async function unreadableUntilReleased(
 }
 
 function makeHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), "tw-reaper-"));
+  const home = createTempDirSync("tw-reaper-", { cleanup: "manual" });
   temporaryDirs.push(home);
   return home;
 }
@@ -221,7 +221,7 @@ afterEach(async () => {
     if (isAlive(pid)) process.kill(pid, "SIGKILL");
   }
   for (const dir of temporaryDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 

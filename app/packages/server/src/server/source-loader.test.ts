@@ -1,19 +1,19 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { sourceLoaderExecArgv } from "./source-loader.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 const tempDir = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-local-daemon-"));
+  const dir = createTempDirSync("paseo-local-daemon-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 };
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 describe("sourceLoaderExecArgv", () => {

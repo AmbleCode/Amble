@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 
@@ -13,6 +12,7 @@ import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.j
 import { createAgentCommand } from "./create.js";
 import { ForegroundPromptStart } from "../agent-run-state.js";
 import type { ManagedAgent } from "../agent-manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 const forgedLabels = {
@@ -42,7 +42,7 @@ async function removeRealAgentManagerWorkdir({
   await Promise.all(agentManager.listAgents().map((agent) => agentManager.closeAgent(agent.id)));
   await agentManager.flushForShutdown();
   await storage.flush();
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 }
 
 // Creates a worktree directory under repoRoot and reports it back as a fresh
@@ -385,7 +385,7 @@ test("mcp create accepts provider-only internal input and leaves model undefined
 });
 
 test("session create stamps the requested workspaceId when no worktree setup runs", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-test-"));
+  const workdir = createTempDirSync("create-agent-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
 
@@ -415,7 +415,7 @@ test("session create stamps the requested workspaceId when no worktree setup run
 });
 
 test("mcp create stamps the new worktree's workspaceId, not the parent's", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-test-"));
+  const workdir = createTempDirSync("create-agent-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
   const providerSnapshotManager = createProviderSnapshotManagerStub().manager;
@@ -464,7 +464,7 @@ test("mcp create stamps the new worktree's workspaceId, not the parent's", async
 });
 
 test("mcp create exposes the created worktree before dispatching the initial prompt", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-worktree-callback-test-"));
+  const workdir = createTempDirSync("create-agent-worktree-callback-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
   const createdWorktree = await fakeWorktreeCreator({
@@ -515,7 +515,7 @@ test("mcp create exposes the created worktree before dispatching the initial pro
 });
 
 test("session create keeps the prompt title after the initial prompt settles", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-title-test-"));
+  const workdir = createTempDirSync("create-agent-title-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
   const title = "Implement auth retries with backoff";
@@ -552,7 +552,7 @@ test("session create keeps the prompt title after the initial prompt settles", a
 });
 
 test("session create keeps an explicit title after the initial prompt settles", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-explicit-title-test-"));
+  const workdir = createTempDirSync("create-agent-explicit-title-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
   const title = "Explicit override";
@@ -992,7 +992,7 @@ test.each([
 );
 
 test("session create records inline images on the first user message", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "create-agent-inline-image-test-"));
+  const workdir = createTempDirSync("create-agent-inline-image-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
   const imageBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

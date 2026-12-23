@@ -12,19 +12,19 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { EventEmitter, once } from "node:events";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { z } from "zod";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 test.each(["React Native", "native"])(
@@ -81,8 +81,8 @@ test.each(["React Native", "native"])(
 );
 
 test("plugin handlers create workspaces and agents through their Paseo API", async () => {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-api-plugin-"));
-  const workspaceDirectory = await mkdtemp(path.join(tmpdir(), "paseo-api-workspace-"));
+  const pluginDirectory = await createTempDir("paseo-api-plugin-", { cleanup: "manual" });
+  const workspaceDirectory = await createTempDir("paseo-api-workspace-", { cleanup: "manual" });
   roots.push(pluginDirectory, workspaceDirectory);
   await writeFile(
     path.join(pluginDirectory, "paseo-plugin.json"),
@@ -259,7 +259,7 @@ export default function contribute(server: PluginServerContext) {
 }, 60_000);
 
 test("password-protected config reload preserves startup auth and session construction does not read config", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-protected-config-reload-"));
+  const home = await createTempDir("paseo-protected-config-reload-", { cleanup: "manual" });
   roots.push(home);
   const password = "synthetic-audit-password";
   const config = loadConfig(home, { env: { PASEO_PASSWORD: password, PASEO_RELAY_ENABLED: "0" } });
@@ -310,8 +310,8 @@ test("password-protected config reload preserves startup auth and session constr
 }, 60_000);
 
 test("daemon config reload enables and disables configured plugins without restarting", async () => {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-reload-plugin-"));
-  const paseoHomeRoot = await mkdtemp(path.join(tmpdir(), "paseo-reload-home-"));
+  const pluginDirectory = await createTempDir("paseo-reload-plugin-", { cleanup: "manual" });
+  const paseoHomeRoot = await createTempDir("paseo-reload-home-", { cleanup: "manual" });
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   roots.push(pluginDirectory, paseoHomeRoot);
   await writeFile(
@@ -425,8 +425,10 @@ async function readReconnectingPluginState(client: DaemonClient) {
 }
 
 test("plugin host APIs and observations recover after repeated daemon-side socket closes", async () => {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-reconnecting-plugin-"));
-  const workspaceDirectory = await mkdtemp(path.join(tmpdir(), "paseo-reconnecting-workspace-"));
+  const pluginDirectory = await createTempDir("paseo-reconnecting-plugin-", { cleanup: "manual" });
+  const workspaceDirectory = await createTempDir("paseo-reconnecting-workspace-", {
+    cleanup: "manual",
+  });
   roots.push(pluginDirectory, workspaceDirectory);
   await writeFile(
     path.join(pluginDirectory, "paseo-plugin.json"),
@@ -580,7 +582,7 @@ export default function contribute(server: PluginServerContext) {
 }, 60_000);
 
 test("keeps reload and enable responsive while compiling a real plugin", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-responsive-plugin-"));
+  const directory = await createTempDir("paseo-responsive-plugin-", { cleanup: "manual" });
   roots.push(directory);
   const { stdout, stderr } = await promisify(execFile)(
     process.execPath,

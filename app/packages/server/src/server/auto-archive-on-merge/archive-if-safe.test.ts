@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Logger } from "pino";
 import pino from "pino";
@@ -18,6 +17,7 @@ import type { WorkspaceGitRuntimeSnapshot } from "../workspace-git-service.js";
 import { createWorktree, type WorktreeConfig } from "../../utils/worktree.js";
 import type { ForgeService } from "../../../services/forge-service.js";
 import type { StoredAgentRecord } from "../agent/agent-storage.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CWD = "/tmp/paseo/worktrees/repo/branch";
 const PASEO_HOME = "/tmp/paseo";
@@ -177,7 +177,7 @@ async function runArchiveIfSafe(
 const cleanupPaths: string[] = [];
 
 function createGitRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "archive-if-safe-"));
+  const tempDir = createTempDirSync("archive-if-safe-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
@@ -355,7 +355,7 @@ function createRealOutcomeHarness(input: {
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 

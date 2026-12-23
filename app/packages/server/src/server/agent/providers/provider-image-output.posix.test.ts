@@ -1,15 +1,8 @@
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import os from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { existsSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let materializeProviderImage: typeof import("./provider-image-output.js").materializeProviderImage;
 
@@ -18,7 +11,7 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
   let testHome: string | null = null;
 
   beforeEach(async () => {
-    testHome = mkdtempSync(path.join(os.tmpdir(), "paseo-provider-images-posix-"));
+    testHome = createTempDirSync("paseo-provider-images-posix-", { cleanup: "manual" });
     process.env.PASEO_HOME = testHome;
     vi.resetModules();
     ({ materializeProviderImage } = await import("./provider-image-output.js"));
@@ -31,7 +24,7 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
       process.env.PASEO_HOME = originalPaseoHome;
     }
     if (testHome) {
-      rmSync(testHome, { recursive: true, force: true });
+      removeTempDirSync(testHome);
       testHome = null;
     }
   });
@@ -55,7 +48,7 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
     const image = { data: "c3ltbGluayByZWdyZXNzaW9u", mimeType: "image/png" };
     const first = await materializeProviderImage(image);
     const dir = path.dirname(first.path);
-    const target = mkdtempSync(path.join(os.tmpdir(), "paseo-image-symlink-test-"));
+    const target = createTempDirSync("paseo-image-symlink-test-", { cleanup: "manual" });
     const targetFile = path.join(target, path.basename(first.path));
     try {
       rmSync(dir, { recursive: true });
@@ -65,7 +58,7 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
       await expect(materializeProviderImage(image)).rejects.toThrow();
       expect(readFileSync(targetFile, "utf8")).toBe("symlink target");
     } finally {
-      rmSync(target, { recursive: true, force: true });
+      removeTempDirSync(target);
     }
   });
 });

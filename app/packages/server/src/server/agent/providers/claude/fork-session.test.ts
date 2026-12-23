@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { expect, test, vi } from "vitest";
@@ -9,9 +8,10 @@ import { ClaudeAgentClient } from "./agent.js";
 import { createClaudeContinuationResolver } from "./continuation.js";
 import type { ClaudeQueryFactory } from "./query.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("native SDK rewind forks in the original account home and rebinds cross-account history and query", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-claude-fork-"));
+  const root = await createTempDir("amble-claude-fork-", { cleanup: "manual" });
   try {
     const cwd = path.join(root, "project"),
       home = path.join(root, "work"),
@@ -107,6 +107,6 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
       await session.close();
     }
   } finally {
-    await rm(root, { force: true, recursive: true });
+    await removeTempDir(root);
   }
 });

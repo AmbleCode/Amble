@@ -1,18 +1,17 @@
-import { mkdtemp, realpath, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { realpath } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { TerminalSession } from "../../../terminal/terminal.js";
 import { createRemoteTerminalHost, createRemoteTerminalTools } from "./terminal-tools.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function fixture() {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "amble-remote-terminal-")));
+  const cwd = await realpath(await createTempDir("amble-remote-terminal-", { cleanup: "manual" }));
   roots.push(cwd);
   const sessions = new Map<string, TerminalSession>();
   const send = vi.fn();
@@ -343,7 +342,7 @@ test("terminal keys use the owned program input mode and literal text stays lite
 });
 
 test("Viewer principals can read and explain workspace terminals but cannot type or create", async () => {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "amble-remote-viewer-")));
+  const cwd = await realpath(await createTempDir("amble-remote-viewer-", { cleanup: "manual" }));
   roots.push(cwd);
   const explain = {
     terminalId: "viewer-term",

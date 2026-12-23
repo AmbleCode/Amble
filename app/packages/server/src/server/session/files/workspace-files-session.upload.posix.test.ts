@@ -1,6 +1,5 @@
 // POSIX-only: symlink fixtures
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { describe, expect, test } from "vitest";
@@ -12,11 +11,12 @@ import { FileObserver } from "../../file-explorer/observer.js";
 import { DownloadTokenStore } from "../../file-download/token-store.js";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { isPlatform } from "../../../test-utils/platform.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe.skipIf(isPlatform("win32"))("WorkspaceFilesSession upload downloads (POSIX)", () => {
   test("refuses a symlink inside the uploads root that resolves outside it", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "paseo-upload-token-"));
-    const outside = await mkdtemp(path.join(os.tmpdir(), "paseo-upload-outside-"));
+    const home = await createTempDir("paseo-upload-token-", { cleanup: "manual" });
+    const outside = await createTempDir("paseo-upload-outside-", { cleanup: "manual" });
     try {
       const uploadsRoot = path.join(home, "uploads", "upload-a");
       await mkdir(uploadsRoot, { recursive: true });
@@ -54,8 +54,8 @@ describe.skipIf(isPlatform("win32"))("WorkspaceFilesSession upload downloads (PO
       expect(message.payload.token).toBeNull();
       expect(message.payload.error).toContain("Access outside of workspace is not allowed");
     } finally {
-      await rm(home, { recursive: true, force: true });
-      await rm(outside, { recursive: true, force: true });
+      await removeTempDir(home);
+      await removeTempDir(outside);
     }
   });
 });

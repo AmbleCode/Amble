@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
@@ -10,12 +7,13 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "../client-preview/index.js";
 import type { PreviewAuthCapturedIntent } from "@getpaseo/protocol/preview-authentication";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("host auth admission preserves old leases and fences exact viewer/document/target ownership", async () => {
   const realNow = Date.now;
   let simulatedNow: number | undefined;
   const clock = vi.spyOn(Date, "now").mockImplementation(() => simulatedNow ?? realNow());
-  const home = await mkdtemp(path.join(tmpdir(), "amble-auth-host-"));
+  const home = await createTempDir("amble-auth-host-", { cleanup: "manual" });
   const target = { workspaceId: "project", scriptName: "web" };
   let intent: PreviewAuthCapturedIntent | null = {
     providerId: "google",
@@ -256,6 +254,6 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     await host.close();
     clock.mockRestore();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

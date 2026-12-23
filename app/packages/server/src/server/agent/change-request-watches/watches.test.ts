@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   countedBackgroundWork,
@@ -21,6 +21,7 @@ import type {
   ChangeRequestSnapshot,
   ChangeRequestSource,
 } from "../../../services/change-request-source.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const url = "https://github.com/owner/repo/pull/42";
 const gitlabUrl = "https://gitlab.com/org/sub/app/-/merge_requests/9";
@@ -196,7 +197,7 @@ test("subscribes to a GitHub Enterprise pull request without API rate limiting",
   } finally {
     await h.close();
     github.dispose();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -257,7 +258,7 @@ test("lists and stops each agent's subscription through the background work regi
     expect(h.backgroundWork.list("first")).toEqual([]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -310,7 +311,7 @@ test.each([false, true])(
       ]);
     } finally {
       await h.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   },
 );
@@ -351,7 +352,7 @@ test("shares one observation and preserves a fixed digest window for a later sub
     expect(h.turns.every(({ prompt }) => prompt.includes("#issuecomment-101"))).toBe(true);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -377,7 +378,7 @@ test("can withdraw a terminal digest after its observation has stopped", async (
     await expect(h.watches.unsubscribe("second", url)).resolves.toMatchObject({ removed: false });
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -417,7 +418,7 @@ test.each([0, 32_000])(
       expect(h.turns).toEqual([]);
     } finally {
       await h.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   },
 );
@@ -438,7 +439,7 @@ test("retains the current observation as the last subscriber leaves and a new on
     expect(h.observations.get(url)).toBe(observer);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -484,7 +485,7 @@ test("flushes buffered digests on graceful close, keeps durable baseline, and av
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -525,7 +526,7 @@ test("flushes terminal merge/close digests on graceful close without losing or d
     );
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -580,7 +581,7 @@ test("recovers buffered open and terminal digests after a crash mid-window witho
     expect(h.turns).toEqual([]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -640,7 +641,7 @@ test("deduplicates a recovered digest when a crash happened after enqueue and be
     expect(saved[0]?.pendingDigest).toBeUndefined();
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -675,7 +676,7 @@ test("does not repeat a digest after restart when dispatch completed before clea
     expect(saved[0]?.pendingDigest).toBeUndefined();
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -709,7 +710,7 @@ test("does not restore a withdrawn close update after restart when the handoff r
     expect(await messageStore.listByRecipient("first")).toHaveLength(1);
 
     // Restore the stale pre-handoff file on disk (as left by a failed atomic write).
-    await rm(file, { recursive: true, force: true });
+    await removeTempDir(file);
     await rename(backup, file);
 
     await expect(h.watches.unsubscribe("first", url)).resolves.toEqual({ url, removed: true });
@@ -726,7 +727,7 @@ test("does not restore a withdrawn close update after restart when the handoff r
   } finally {
     vi.useRealTimers();
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -774,7 +775,7 @@ test("does not restore a close update withdrawn after startup when the startup r
     expect(await messageStore.listByRecipient("first")).toHaveLength(1);
 
     // Restore the stale file on disk so unsubscribe can durably clear both copies.
-    await rm(file, { recursive: true, force: true });
+    await removeTempDir(file);
     await rename(backup, file);
     await expect(h.watches.unsubscribe("first", url)).resolves.toEqual({ url, removed: true });
     expect(await messageStore.listByRecipient("first")).toEqual([]);
@@ -790,7 +791,7 @@ test("does not restore a close update withdrawn after startup when the startup r
   } finally {
     vi.useRealTimers();
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -823,7 +824,7 @@ test("preserves a prior subscriber's close update when the PR reopens and a late
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -856,7 +857,7 @@ test("does not deliver withdrawn or archived pending digests after a crash", asy
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -884,7 +885,7 @@ test("retains pending digests on disk if message enqueue fails during close and 
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -946,7 +947,7 @@ test("retries a failed pending digest for an unsupported forge once the message 
     });
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -996,7 +997,7 @@ test("wakes the owner once for an edited summary and preserves revisions across 
     expect(h.turns[0]!.prompt).toContain(`Updated comment: ${comment.url}`);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1034,7 +1035,7 @@ test("reconciles legacy ID-only baselines once without replaying every old comme
     expect(h.turns).toHaveLength(1);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1065,7 +1066,7 @@ test("recovers active watches even when pruning archived watchers cannot be writ
     expect(await readFile(backup, "utf8")).toBe(stored);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1132,7 +1133,7 @@ test("persists forge ids, restores legacy GitHub watches without probing, and pr
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1181,7 +1182,7 @@ test("watches multiple forges concurrently with forge-native descriptions and cu
     ]);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1267,7 +1268,7 @@ test("wakes once when remaining pending checks settle with prior failures and su
     expect(h.turns[3]!.prompt).toContain(`${gitlabUrl}#note_50`);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1346,7 +1347,7 @@ test("ignores mid-run passing checks while another check remains pending", async
     expect(h.turns[1]!.prompt).toContain("Checks settled with failures on aaa.");
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
@@ -1423,6 +1424,6 @@ test("does not add a redundant settled-with-failures line when the last pending 
     expect(h.turns).toHaveLength(3);
   } finally {
     await h.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

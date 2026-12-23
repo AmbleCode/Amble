@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -10,6 +10,7 @@ import {
   type RemotePublicationPorts,
 } from "./remote-publication.js";
 import { resolveGitCommandEnvironment, runGitCommand } from "../../../utils/run-git-command.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const fixtureParent = fileURLToPath(
   new URL(
@@ -27,7 +28,7 @@ afterEach(async () => {
     const relative = path.relative(fixtureParent, retained.root);
     if (!relative || relative.startsWith("..") || path.isAbsolute(relative))
       throw new Error("FIXTURE_CLEANUP_SCOPE");
-    await rm(retained.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(retained.root);
   }
 });
 

@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import net from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { scheduler } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +11,7 @@ import { spawnWorkspaceScript } from "./worktree-bootstrap.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface TcpServerHandle {
   port: number;
@@ -22,7 +22,7 @@ function createWorkspaceRepo(options?: {
   branchName?: string;
   paseoConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-health-monitor-")));
+  const tempDir = realpathSync(createTempDirSync("script-health-monitor-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", options?.branchName ?? "main"], {
@@ -48,7 +48,7 @@ function createWorkspaceRepo(options?: {
     tempDir,
     repoDir,
     cleanup: () => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     },
   };
 }

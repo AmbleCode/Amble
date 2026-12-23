@@ -3,12 +3,12 @@ import { ProviderInstaller } from "./installer.js";
 import { HostProviderInstallation } from "./service.js";
 import type { ProviderInstallationHost } from "./types.js";
 import { createProviderInstallationHost } from "./host.js";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ProviderInstallations } from "../../../server/agent/provider-installation/provider-installations.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each([
   ["1.18.29", "1.18.30", true],
@@ -48,7 +48,7 @@ test.each([
 );
 
 test("OpenCode updates inspect the newly selected managed executable and stop offering the old version", async () => {
-  const destination = await mkdtemp(path.join(tmpdir(), "opencode-update-"));
+  const destination = await createTempDir("opencode-update-", { cleanup: "manual" });
   const managed = path.join(destination, "opencode-abcdef");
   const system = path.join(destination, "system-opencode.exe");
   const command = [path.join(managed, "opencode.exe")];
@@ -118,7 +118,7 @@ test("OpenCode updates inspect the newly selected managed executable and stop of
     );
   } finally {
     await service.close();
-    await rm(destination, { recursive: true, force: true });
+    await removeTempDir(destination);
   }
 });
 
@@ -397,7 +397,7 @@ test.each([
 ])(
   "Update reinstalls a desktop-installed Claude copy that %s, without the CLI's updater",
   async (_case, programExists) => {
-    const base = await mkdtemp(path.join(tmpdir(), "claude-update-"));
+    const base = await createTempDir("claude-update-", { cleanup: "manual" });
     const paseoHome = path.join(base, "home");
     const desktop = path.join(base, "user-data", "provider-tools", "claude-abcdef");
     const next = path.join(paseoHome, "provider-tools", "claude-ghijkl");
@@ -472,7 +472,7 @@ test.each([
       expect(client.installation.checkForUpdates).not.toHaveBeenCalled();
     } finally {
       await service.close();
-      await rm(base, { recursive: true, force: true });
+      await removeTempDir(base);
     }
   },
 );

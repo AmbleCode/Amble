@@ -1,15 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import pino, { type Logger } from "pino";
@@ -55,6 +46,7 @@ import {
   assertWorkspaceAutomationAllowedForWorkspace,
   WorkspaceAutomationBlockedError,
 } from "./workspace-automation-gate.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface LegacyCreateWorktreeTestOptions {
   branchName: string;
@@ -477,7 +469,7 @@ describe("create-agent worktree setup boundary", () => {
         }),
       );
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -729,7 +721,7 @@ describe("create-agent worktree setup boundary", () => {
       expect(trusted.workspace.untrustedSource).toBeUndefined();
       expect(readFileSync(setupMarker, "utf8")).toContain("trusted-branch");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });
@@ -758,7 +750,9 @@ function createArchiveWorkspaceRecordMutator(
 }
 
 function createGitRepo(options?: { paseoConfig?: Record<string, unknown> }) {
-  const tempDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "worktree-session-test-")));
+  const tempDir = realpathSync.native(
+    createTempDirSync("worktree-session-test-", { cleanup: "manual" }),
+  );
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
@@ -813,12 +807,14 @@ describe("runWorktreeSetupInBackground", () => {
     await stopSetup?.();
     stopSetup = undefined;
     for (const target of cleanupPaths.splice(0)) {
-      rmSync(target, { recursive: true, force: true });
+      removeTempDirSync(target);
     }
   });
 
   function startSubdirectorySetup(command: string) {
-    const tempDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "worktree-setup-test-")));
+    const tempDir = realpathSync.native(
+      createTempDirSync("worktree-setup-test-", { cleanup: "manual" }),
+    );
     cleanupPaths.push(tempDir);
     const repoDir = path.join(tempDir, "source");
     const sourceWorkspaceCwd = path.join(repoDir, "packages", "app");
@@ -1562,7 +1558,7 @@ describe("runWorktreeSetupInBackground", () => {
   });
 
   test("run setup clears the block and starts the existing setup runtime once", async () => {
-    const tempDir = mkdtempSync(path.join(tmpdir(), "workspace-setup-run-"));
+    const tempDir = createTempDirSync("workspace-setup-run-", { cleanup: "manual" });
     cleanupPaths.push(tempDir);
     execFileSync("git", ["init", "-b", "fork-branch"], { cwd: tempDir, stdio: "ignore" });
     const setupMarker = path.join(tempDir, "setup-ran");
@@ -1643,7 +1639,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
 
   afterEach(() => {
     for (const target of cleanupPaths.splice(0)) {
-      rmSync(target, { recursive: true, force: true });
+      removeTempDirSync(target);
     }
   });
 
@@ -1762,7 +1758,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
       );
       expect(response?.payload.error).toBeNull();
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -1848,7 +1844,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
         realpathSync.native(repoDir),
       );
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -1886,7 +1882,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
       expect(response?.payload.error).toBe('action "checkout" requires refName or checkoutSource');
       expect(response?.payload.errorCode).toBe("missing_checkout_target");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -1925,7 +1921,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
       expect(response?.payload.error).toBe("Unknown branch: missing-branch");
       expect(response?.payload.errorCode).toBe("unknown_branch");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });
@@ -1935,7 +1931,7 @@ describe("handlePaseoWorktreeArchiveRequest worktree scope", () => {
 
   afterEach(() => {
     for (const target of cleanupPaths.splice(0)) {
-      rmSync(target, { recursive: true, force: true });
+      removeTempDirSync(target);
     }
   });
 

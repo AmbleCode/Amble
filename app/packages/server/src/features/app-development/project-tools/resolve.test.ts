@@ -1,15 +1,15 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, mkdir, writeFile, rm, symlink, realpath } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, symlink, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveExplorerLaunchTarget } from "../../../server/file-explorer/service.js";
 import { resolveProjectToolDocument, type ProjectToolDocumentPorts } from "./resolve.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function setup() {
-  const temp = await mkdtemp(join(tmpdir(), "amble-project-tools-"));
+  const temp = await createTempDir("amble-project-tools-", { cleanup: "manual" });
   roots.push(temp);
   const root = await realpath(temp);
   const repo = join(root, "repo");

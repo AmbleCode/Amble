@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ChannelPromptBroker, type ChannelPromptSurface } from "../channel-prompts/index.js";
 import { createSlackPromptApps, SLACK_PROMPT_APP_CODES } from "./prompt-apps.js";
@@ -11,6 +10,7 @@ import type {
   SlackHostTransport,
   SlackInboundJob,
 } from "./types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const endpoint = "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack";
 const config: SlackAgentConnectionConfig = {
@@ -59,11 +59,11 @@ describe("Slack prompt apps", () => {
   let directory: string;
   const diagnostics: string[] = [];
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "amble-slack-prompts-"));
+    directory = await createTempDir("amble-slack-prompts-", { cleanup: "manual" });
     diagnostics.length = 0;
   });
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const connections = async () => [
     {
@@ -179,10 +179,10 @@ describe("Slack prompt apps", () => {
 describe("Slack agent turn loop with prompts", () => {
   let directory: string;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "amble-slack-turn-"));
+    directory = await createTempDir("amble-slack-turn-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("registers the turn with the broker while the agent runs, and ends it afterwards", async () => {

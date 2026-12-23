@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { homedir } from "node:os";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -12,6 +10,7 @@ import {
   createPersistedWorkspaceRecord,
 } from "../workspace-registry.js";
 import { backfillWorkspaceIdForLegacyAgents } from "./backfill-workspace-id.migration.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function workspaceRecord(
   cwd: string,
@@ -36,7 +35,7 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   let workspaceRegistry: FileBackedWorkspaceRegistry;
 
   beforeEach(async () => {
-    home = mkdtempSync(path.join(tmpdir(), "paseo-backfill-"));
+    home = createTempDirSync("paseo-backfill-", { cleanup: "manual" });
     agentStorage = new AgentStorage(path.join(home, "agents"), createTestLogger());
     await agentStorage.initialize();
     workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -47,7 +46,7 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   });
 
   afterEach(() => {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   async function seedLegacyAgent(

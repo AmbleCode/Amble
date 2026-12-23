@@ -7,6 +7,7 @@ import { afterEach, beforeAll, expect, test } from "vitest";
 import type { ImageInputStagingOwner } from "../features/file-previews/image-input/index.js";
 import { pngCrc } from "../features/file-previews/image-input/preflight.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Linux has no private image-input helper: startup still succeeds and staging denies.
 const supported =
@@ -34,7 +35,7 @@ beforeAll(() => {
 afterEach(async () => {
   await daemon?.close();
   daemon = undefined;
-  for (const home of homes.splice(0)) fs.rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 // The helpers refuse linked and short-name paths, which a temporary folder may use.

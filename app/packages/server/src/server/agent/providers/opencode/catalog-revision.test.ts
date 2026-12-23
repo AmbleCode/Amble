@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import path from "node:path";
 import { openCodeCatalogRevision } from "./catalog-revision.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "oc-revision-"));
+  const root = await createTempDir("oc-revision-", { cleanup: "manual" });
   roots.push(root);
   const env = {
     OPENCODE_TEST_HOME: root,

@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -21,6 +19,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const capabilities = {
   supportsStreaming: true,
@@ -62,7 +61,7 @@ async function fixture(
     instructionDelivery?: Record<string, { status: string }>;
   } = {},
 ) {
-  const cwd = mkdtempSync(join(tmpdir(), "amble-provider-continuation-"));
+  const cwd = createTempDirSync("amble-provider-continuation-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(cwd, "agents"), logger);
   const creates: { provider: string; config: AgentSessionConfig }[] = [];
@@ -306,7 +305,7 @@ async function fixture(
     for (const active of manager.listAgents()) await manager.closeAgent(active.id);
     await manager.flushForShutdown();
     await storage.flush();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   });
   const notices = async () =>
     (await manager.getTimeline(agent.id)).flatMap((item) =>

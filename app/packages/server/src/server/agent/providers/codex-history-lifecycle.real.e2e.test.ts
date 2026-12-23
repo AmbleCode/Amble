@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
@@ -9,6 +8,7 @@ import { CodexAppServerClient } from "./codex/app-server-transport.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerAgentClient, CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import type { AgentSession } from "../agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function readNativeThreadPath(threadId: string): Promise<string> {
   const client = new CodexAppServerClient(
@@ -32,7 +32,7 @@ async function readNativeThreadPath(threadId: string): Promise<string> {
 test.runIf(process.env.PASEO_NATIVE_ARCHIVE_QA === "1").each([true, false])(
   "Codex history releases its process and leaves native archive unchanged (native archived: %s)",
   async (nativeArchived) => {
-    const cwd = await mkdtemp(path.join(tmpdir(), "codex-history-lifecycle-"));
+    const cwd = await createTempDir("codex-history-lifecycle-", { cleanup: "manual" });
     const logger = createTestLogger();
     const provider = new CodexAppServerAgentClient(logger);
     const spawned: ChildProcessWithoutNullStreams[] = [];
@@ -112,7 +112,7 @@ test.runIf(process.env.PASEO_NATIVE_ARCHIVE_QA === "1").each([true, false])(
     } finally {
       await history?.close();
       await active?.close();
-      await rm(cwd, { recursive: true, force: true });
+      await removeTempDir(cwd);
     }
   },
   120_000,

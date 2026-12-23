@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -16,6 +15,7 @@ import { resolveInitialOrchestrationConfig } from "./orchestration-config.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import type { PersistedConfig } from "./persisted-config.js";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function usageEnabled(persisted: PersistedConfig): boolean {
   return persisted.daemon?.usage?.enabled !== false;
@@ -118,12 +118,12 @@ describe("DaemonConfigStore", () => {
 
   afterEach(() => {
     for (const dir of tempDirs) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   test("preview idle defaults, patches and persists additively", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "amble-preview-idle-config-"));
+    const paseoHome = createTempDirSync("amble-preview-idle-config-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, reloadableConfig({ version: 1 }));
     expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 30 });
@@ -144,7 +144,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("host-record reads parse the config file only when it changes", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "amble-config-read-cache-"));
+    const paseoHome = createTempDirSync("amble-config-read-cache-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const loads: string[] = [];
     const logger = {
@@ -171,7 +171,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("overlapping MCP Server updates each apply to the result of the one before", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -200,7 +200,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a hand-written MCP Server config with every default spelled out loads", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const mcpServer = {
       enabled: false,
@@ -217,7 +217,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists relay state and emits its field change", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -239,7 +239,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists the relay protected security requirement independently of relay enablement", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(
       paseoHome,
@@ -274,7 +274,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("reload defaults requireProtectedSecurity to true when omitted and applies explicit false", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     writeFileSync(
       path.join(paseoHome, "config.json"),
@@ -313,7 +313,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch round-trips agent profiles through the strictly-parsed persisted config", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -359,7 +359,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("preserves stored profile systemPrompt when omitted by an older client and clears on empty string", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -421,7 +421,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a profile written with featureValues is stored as options, and the config API answers with both", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -464,7 +464,7 @@ describe("DaemonConfigStore", () => {
   });
 
   function storeWithProfile(): { store: DaemonConfigStore; paseoHome: string } {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -617,7 +617,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a profile stored with featureValues loads as options", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -652,7 +652,7 @@ describe("DaemonConfigStore", () => {
     }));
 
     function storeWithLegacyProfiles(agentProfiles: unknown[] = legacyProfiles): DaemonConfigStore {
-      const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+      const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
       tempDirs.push(paseoHome);
       return new DaemonConfigStore(paseoHome, {
         relay: { enabled: false },
@@ -734,7 +734,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch replaces the whole agent profile list rather than merging entries", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -758,7 +758,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("rolls back config when a field transition fails", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -784,7 +784,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("rolls back live owners when a later transactional owner fails", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, {
       relay: { enabled: false },
@@ -816,7 +816,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("reports chat performance preferences and persists their patches", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const initial = {
       relay: { enabled: false },
@@ -866,7 +866,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("rejects relay patches when a launch override owns the setting", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(
       paseoHome,
@@ -890,7 +890,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("unrelated patches do not persist a one-launch relay override", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const persisted = loadPersistedConfig(paseoHome);
     writeFileSync(
@@ -922,7 +922,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("unrelated patches persist only requested file intent", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const before = loadPersistedConfig(paseoHome);
     const store = new DaemonConfigStore(
@@ -962,7 +962,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists provider enabled flags into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const initial = loadPersistedConfig(paseoHome);
@@ -1018,7 +1018,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists provider Paseo-tool policy without changing availability", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     writeFileSync(
       path.join(paseoHome, "config.json"),
@@ -1060,7 +1060,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch removes provider entries from config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const configPath = path.join(paseoHome, "config.json");
@@ -1114,7 +1114,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch removes the providers object when the last provider is deleted", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const configPath = path.join(paseoHome, "config.json");
@@ -1159,7 +1159,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch removes deleted providers from metadata generation", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const configPath = path.join(paseoHome, "config.json");
@@ -1224,7 +1224,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists provider removal when in-memory config is already clean", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const configPath = path.join(paseoHome, "config.json");
@@ -1274,7 +1274,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists append system prompt into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1300,7 +1300,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists browser tools opt-in into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1323,7 +1323,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists provider additional models into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1367,7 +1367,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists shown models in order without repeats, and an empty list clears them", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1400,7 +1400,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists daemon append system prompt into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1426,7 +1426,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists enable terminal agent hooks into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1449,7 +1449,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists metadata generation providers into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1485,7 +1485,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists clearing metadata generation providers into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const configPath = path.join(paseoHome, "config.json");
@@ -1526,7 +1526,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists and clears host metadata generation instructions without clobbering providers", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1592,7 +1592,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists the host idle runtime cleanup opt-out for the next daemon start", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     writeFileSync(
       path.join(paseoHome, "config.json"),
@@ -1638,7 +1638,7 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists custom ACP provider overrides into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-store-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
 
     const store = new DaemonConfigStore(
@@ -1682,7 +1682,7 @@ describe("DaemonConfigStore reload", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
-    for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+    for (const dir of tempDirs) removeTempDirSync(dir);
   });
 
   function createReloadableStore(
@@ -1691,7 +1691,7 @@ describe("DaemonConfigStore reload", () => {
       initialPersisted?: PersistedConfig;
     } = {},
   ) {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-reload-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-reload-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     if (options.initialPersisted) {
       writeFileSync(
@@ -2128,11 +2128,11 @@ describe("DaemonConfigStore speech settings", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
-    for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+    for (const dir of tempDirs) removeTempDirSync(dir);
   });
 
   function createSpeechStore(initialPersisted?: unknown, env: NodeJS.ProcessEnv = {}) {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-speech-"));
+    const paseoHome = createTempDirSync("paseo-daemon-config-speech-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     if (initialPersisted) {
       writeFileSync(
@@ -2387,7 +2387,7 @@ describe("DaemonConfigStore speech settings", () => {
 });
 
 test("usage policy persists across restart and live reload", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "usage-policy-"));
+  const paseoHome = createTempDirSync("usage-policy-", { cleanup: "manual" });
   try {
     const initial = reloadableConfig({});
     const store = new DaemonConfigStore(paseoHome, initial, undefined, {
@@ -2410,17 +2410,17 @@ test("usage policy persists across restart and live reload", async () => {
     await store.reload();
     expect(store.get().usage).toEqual({ enabled: true });
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    removeTempDirSync(paseoHome);
   }
 });
 
 describe("model orchestration settings", () => {
   const homes: string[] = [];
   afterEach(() => {
-    for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+    for (const home of homes.splice(0)) removeTempDirSync(home);
   });
 
-  function setup(home = mkdtempSync(path.join(tmpdir(), "paseo-orchestration-"))) {
+  function setup(home = createTempDirSync("paseo-orchestration-", { cleanup: "manual" })) {
     homes.push(home);
     const initial = {
       ...reloadableConfig(loadPersistedConfig(home)),
@@ -2519,11 +2519,11 @@ describe("model orchestration settings", () => {
 describe("agent limit on disk", () => {
   const dirs: string[] = [];
   afterEach(() => {
-    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+    for (const dir of dirs.splice(0)) removeTempDirSync(dir);
   });
 
   function start(saved?: number) {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-agent-limit-"));
+    const home = createTempDirSync("amble-agent-limit-", { cleanup: "manual" });
     dirs.push(home);
     const file = path.join(home, "config.json");
     if (saved !== undefined) {

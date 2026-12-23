@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +13,7 @@ import {
   type AddonDownloadRequest,
   type AddonPluginPort,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BASE = "https://github.com/AmbleCode/amble-releases/releases/download/design-v0.1.0/";
 
@@ -43,10 +43,10 @@ function requestFor(bytes: Buffer, overrides: Partial<AddonDownloadRequest> = {}
 describe("installAddonDownload", () => {
   let home: string;
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "addon-download-"));
+    home = await createTempDir("addon-download-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   function port(id = "amble-design") {
@@ -182,10 +182,10 @@ describe("installAddonDownload", () => {
 describe("installAddonDownload updates", () => {
   let home: string;
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "addon-update-"));
+    home = await createTempDir("addon-update-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   const UPDATE_BASE =
@@ -294,12 +294,12 @@ describe("installAddonDownload updates a bundled add-on", () => {
   let home: string;
   let bundledRoot: string;
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "addon-bundled-home-"));
-    bundledRoot = await mkdtemp(path.join(tmpdir(), "addon-bundled-root-"));
+    home = await createTempDir("addon-bundled-home-", { cleanup: "manual" });
+    bundledRoot = await createTempDir("addon-bundled-root-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await rm(home, { recursive: true, force: true });
-    await rm(bundledRoot, { recursive: true, force: true });
+    await removeTempDir(home);
+    await removeTempDir(bundledRoot);
   });
 
   const BUNDLED_BASE =

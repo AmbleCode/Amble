@@ -7,9 +7,6 @@ import {
   createTestCreationService,
   createTestProjectConfigResources,
 } from "./test-utils/session-stubs.js";
-import os from "node:os";
-import path from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Session } from "./session.js";
@@ -19,6 +16,7 @@ import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
 import { createProviderSnapshotManagerStub } from "./test-utils/session-stubs.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface SessionInternals {
   archiveAgentForClose(agentId: string): Promise<{ archivedAt: string }>;
@@ -37,7 +35,7 @@ describe("snapshot mutation ownership boundary", () => {
 
   test("daemon live mutations write one durable snapshot through the manager-owned path", async () => {
     const daemonHandle = await createTestPaseoDaemon();
-    const cwd = mkdtempSync(path.join(os.tmpdir(), "snapshot-owner-live-"));
+    const cwd = createTempDirSync("snapshot-owner-live-", { cleanup: "manual" });
 
     try {
       const snapshot = await daemonHandle.daemon.agentManager.createAgent(
@@ -61,7 +59,7 @@ describe("snapshot mutation ownership boundary", () => {
       const persisted = await daemonHandle.daemon.agentStorage.get(snapshot.id);
       expect(persisted?.config?.model).toBe("gpt-5.4-mini");
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
       await daemonHandle.close();
     }
   });

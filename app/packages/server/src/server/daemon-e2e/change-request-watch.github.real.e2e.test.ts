@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -10,6 +10,7 @@ import { parseAgentMessages } from "../agent/agent-messages/index.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { githubWatchFixture } from "./test-utils/github-watch-fixture.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 const subscribe = "subscribe_change_request";
 const unsubscribe = "unsubscribe_change_request";
@@ -132,7 +133,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
       context?.cleanup(),
       github?.close(),
     ]);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
     for (const result of cleanup) {
       if (result.status === "rejected") throw result.reason;
     }

@@ -1,19 +1,19 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createRestartLoopGuard } from "./restart-loop-guard.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 function make() {
-  const dir = mkdtempSync(path.join(tmpdir(), "restart-loop-"));
+  const dir = createTempDirSync("restart-loop-", { cleanup: "manual" });
   dirs.push(dir);
   const clock = { t: 1_000_000 };
   const file = path.join(dir, "loop.json");
   return { clock, file, guard: createRestartLoopGuard({ file, now: () => clock.t }) };
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 describe("restart-loop guard", () => {

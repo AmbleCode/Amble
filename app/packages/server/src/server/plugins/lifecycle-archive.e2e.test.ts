@@ -1,13 +1,14 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("closing and archiving agents publish their distinct lifecycle hooks once", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-archive-hooks-"));
+  const directory = await createTempDir("paseo-archive-hooks-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -72,12 +73,12 @@ test("closing and archiving agents publish their distinct lifecycle hooks once",
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);
 
 test("daemon shutdown lets agent close hooks finish before stopping plugins", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-close-hook-shutdown-"));
+  const directory = await createTempDir("paseo-close-hook-shutdown-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -110,6 +111,6 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

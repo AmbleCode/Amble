@@ -1,11 +1,12 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import { createFileObserver, type FileChange } from "../index.js";
 import { createNativeChangesBackend } from "./native-changes.js";
 import { createObserverPaths } from "./paths.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function createHarness() {
   const root = resolve(tmpdir(), "paseo-observer-changes");
@@ -79,7 +80,7 @@ test("the changes-only watcher fails the observation when the platform watcher e
 });
 
 test("a changes-precision subscription reports a real write without scanning the tree", async () => {
-  const root = await mkdtemp(join(tmpdir(), "paseo-observer-changes-real-"));
+  const root = await createTempDir("paseo-observer-changes-real-", { cleanup: "manual" });
   const observer = createFileObserver();
   const written = join(root, "written.txt");
   let seen = false;
@@ -106,6 +107,6 @@ test("a changes-precision subscription reports a real write without scanning the
     await subscription.unsubscribe();
   } finally {
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

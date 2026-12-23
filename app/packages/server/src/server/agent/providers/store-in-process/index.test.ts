@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { RemoteContextStore } from "../../../../features/models/remote-models/index.js";
@@ -10,15 +9,16 @@ import {
   type StoreInProcessRuntime,
   type StoreRecipient,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const clients: StoreInProcessAgentClient[] = [];
 afterEach(async () => {
   await Promise.all(clients.splice(0).map((agentClient) => agentClient.shutdown()));
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function project() {
-  const root = await mkdtemp(join(tmpdir(), "amble-store-provider-"));
+  const root = await createTempDir("amble-store-provider-", { cleanup: "manual" });
   roots.push(root);
   await writeFile(join(root, "main.ts"), "export const value = 1;\n");
   return root;

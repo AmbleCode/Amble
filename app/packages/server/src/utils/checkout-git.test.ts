@@ -14,7 +14,6 @@ import {
 } from "fs";
 import { join } from "path";
 import { win32 } from "node:path";
-import { tmpdir } from "os";
 import pino from "pino";
 import { base64EncryptedWireByteLength, maxSecuredPlaintextByteLength } from "@getpaseo/relay";
 import {
@@ -99,6 +98,7 @@ import {
   readPaseoWorktreeMetadata,
   writePaseoWorktreeMetadata,
 } from "./worktree-metadata.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 let templateRepoRoot: string | null = null;
 let templateRepoDir: string | null = null;
@@ -107,7 +107,9 @@ let templateInitialHeadSha: string | null = null;
 
 function getTemplateRepoDir(): string {
   if (templateRepoDir) return templateRepoDir;
-  templateRepoRoot = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-git-template-")));
+  templateRepoRoot = realpathSync.native(
+    createTempDirSync("checkout-git-template-", { cleanup: "manual" }),
+  );
   templateRepoDir = join(templateRepoRoot, "repo");
   mkdirSync(templateRepoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: templateRepoDir });
@@ -144,7 +146,7 @@ function getTemplateRemoteDir(): string {
 
 afterAll(() => {
   if (templateRepoRoot) {
-    rmSync(templateRepoRoot, { recursive: true, force: true });
+    removeTempDirSync(templateRepoRoot);
     templateRepoRoot = null;
     templateRepoDir = null;
     templateRemoteDir = null;
@@ -153,7 +155,9 @@ afterAll(() => {
 });
 
 function initRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-git-test-")));
+  const tempDir = realpathSync.native(
+    createTempDirSync("checkout-git-test-", { cleanup: "manual" }),
+  );
   const repoDir = join(tempDir, "repo");
   cpSync(getTemplateRepoDir(), repoDir, { recursive: true });
   return { tempDir, repoDir };
@@ -341,7 +345,7 @@ describe("checkout git utilities", () => {
   afterEach(() => {
     __resetCheckoutShortstatCacheForTests();
     __resetPullRequestStatusCacheForTests();
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   it("rejects changing the base of a local checkout without creating metadata", async () => {
@@ -548,7 +552,7 @@ describe("checkout git utilities", () => {
       await expect(getCheckoutStatus(nonGitDir, { logger })).resolves.toEqual({ isGit: false });
       expect(records).toEqual([]);
     } finally {
-      rmSync(nonGitDir, { recursive: true, force: true });
+      removeTempDirSync(nonGitDir);
     }
   });
 
@@ -5089,7 +5093,7 @@ describe("discardChanges", () => {
         .trim();
       expect(status).toBe("");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -5104,12 +5108,14 @@ describe("discardChanges", () => {
       expect(existsSync(join(repoDir, "renamed.txt"))).toBe(false);
       expect(execFileSync("git", ["status", "--porcelain"], { cwd: repoDir }).toString()).toBe("");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
   it("unstages and removes files in a repository with an unborn HEAD", async () => {
-    const tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-git-unborn-")));
+    const tempDir = realpathSync.native(
+      createTempDirSync("checkout-git-unborn-", { cleanup: "manual" }),
+    );
     const repoDir = join(tempDir, "repo");
     mkdirSync(repoDir, { recursive: true });
     try {
@@ -5122,7 +5128,7 @@ describe("discardChanges", () => {
       expect(existsSync(join(repoDir, "new.txt"))).toBe(false);
       expect(execFileSync("git", ["status", "--porcelain"], { cwd: repoDir }).toString()).toBe("");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -5148,7 +5154,7 @@ describe("discardChanges", () => {
         "?? outside.txt\n",
       );
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -5159,7 +5165,7 @@ describe("discardChanges", () => {
       await discardChanges(repoDir, ["file.txt"]);
       expect(readTextFile(join(repoDir, "file.txt"))).toBe("hello\n");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -5172,7 +5178,7 @@ describe("discardChanges", () => {
       expect(readTextFile(join(repoDir, "file.txt"))).toBe("hello\n");
       expect(readFileSync(join(repoDir, "other.txt"), "utf8")).toBe("keep\n");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -5193,7 +5199,7 @@ describe("discardChanges", () => {
       expect(readTextFile(join(repoDir, "foo[ab].txt"))).toBe("literal original\n");
       expect(readTextFile(join(repoDir, "fooa.txt"))).toBe("sibling changed\n");
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });

@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { test, expect, beforeAll, afterAll } from "vitest";
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { tmpdir, homedir } from "node:os";
+import { homedir } from "node:os";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -28,6 +28,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent/agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const openaiApiKey = process.env.OPENAI_API_KEY ?? null;
 
@@ -67,7 +68,7 @@ const hasAnySpeech = hasLocalSpeech || Boolean(openaiApiKey);
 const speechTest = hasAnySpeech ? test : test.skip;
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-client-"));
+  return createTempDirSync("daemon-client-", { cleanup: "manual" });
 }
 
 /**
@@ -357,7 +358,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
 }, 60_000);
 
 test("DaemonClient delivers uploaded image attachments to plugin providers without leaking uploadedImage metadata", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-plugin-img-e2e-"));
+  const root = createTempDirSync("paseo-plugin-img-e2e-", { cleanup: "manual" });
   const pluginDir = path.join(root, "plugin");
   const promptLogPath = path.join(root, "received-prompts.jsonl");
   const providerId = "vision-plugin-provider";
@@ -571,7 +572,7 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 }, 60_000);
 
@@ -648,7 +649,7 @@ test("listing commands after importing archived history does not call the provid
         recordListCommands(await codex.resumeSession(...args), "resumed"),
     },
   });
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-archived-commands-"));
+  const root = createTempDirSync("paseo-archived-commands-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const workDir = path.join(root, "static");
   mkdirSync(cwd);
@@ -688,7 +689,7 @@ test("listing commands after importing archived history does not call the provid
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 
@@ -980,7 +981,7 @@ test("DaemonClient rejects a replacement prompt when cancellation is not acknowl
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);
 
@@ -1002,7 +1003,7 @@ test("DaemonClient rejects Stop when cancellation is not acknowledged", async ()
   } finally {
     await client.close();
     await daemon.close();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30_000);
 
@@ -1257,7 +1258,7 @@ test("handles session actions", async () => {
   });
 
   await ctx.client.deleteAgent(randomUUID());
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 30000);
 
 test("archives agents and excludes them from default listings", async () => {
@@ -1280,7 +1281,7 @@ test("archives agents and excludes them from default listings", async () => {
     });
     expect(withArchived.entries.some((entry) => entry.agent.id === created.id)).toBe(true);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
@@ -1325,7 +1326,7 @@ test("interrupts a running agent before archiving", async () => {
     });
     expect(runningAgents.entries.some((entry) => entry.agent.id === created.id)).toBe(false);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 60000);
 
@@ -1348,7 +1349,7 @@ test("send_agent_message auto-unarchives archived agents", async () => {
     expect(refreshed).not.toBeNull();
     expect(refreshed?.agent.archivedAt).toBeNull();
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);
 
@@ -1362,7 +1363,7 @@ test("send_agent_message leaves an archived agent archived when its directory is
       },
     });
     const archived = await ctx.client.archiveAgent(created.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
 
     await expect(ctx.client.sendMessage(created.id, "hello")).rejects.toThrow(
       "Working directory does not exist",
@@ -1371,7 +1372,7 @@ test("send_agent_message leaves an archived agent archived when its directory is
     const afterSend = await ctx.client.fetchAgent({ agentId: created.id });
     expect(afterSend?.agent.archivedAt).toBe(archived.archivedAt);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
@@ -1391,7 +1392,7 @@ test("refresh_agent auto-unarchives archived agents", async () => {
     expect(refreshed).not.toBeNull();
     expect(refreshed?.agent.archivedAt).toBeNull();
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 120000);
 
@@ -1423,7 +1424,7 @@ test("refresh_agent rebuilds a live agent even when it has no persistence handle
     expect(client.closeCalls).toBe(1);
   } finally {
     await localCtx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -1453,7 +1454,7 @@ test("refresh_agent rejects when persisted session resume fails", async () => {
     expect(client.resumeSessionCalls).toBe(1);
   } finally {
     await localCtx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -1483,7 +1484,7 @@ test("resume_agent auto-unarchives archived agents", async () => {
       await ctx.client.deleteAgent(resumed.id);
     }
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);
 
@@ -1547,7 +1548,7 @@ test("resume_agent rehydrates the newest private MCP config from a redacted pers
     expect(JSON.stringify(resumedNewest)).not.toContain(bearerB);
   } finally {
     await localCtx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -1579,7 +1580,7 @@ test("resume_agent keeps the workspace of the agent it matches", async () => {
     expect(resumed.workspaceId).toBe(workspaceId);
   } finally {
     await localCtx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -1625,7 +1626,7 @@ test("resume_agent restores archive state when an MCP-capable provider returns a
     expect(provider.replacement.closed).toBe(true);
   } finally {
     await localCtx.cleanup();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
@@ -1661,14 +1662,14 @@ test("update_agent persists unloaded title and labels across auto-unarchive", as
     expect(unarchived?.agent.title).toBe("Pinned Title");
     expect(unarchived?.agent.labels).toMatchObject({ lane: "phase-1a" });
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);
 
 test("returns home-scoped directory suggestions", async () => {
   const insideHomeDir = mkdtempSync(path.join(homedir(), "paseo-dir-suggestion-"));
   const rootBrowseDir = mkdtempSync(path.join(homedir(), "000-paseo-root-browse-"));
-  const outsideHomeDir = mkdtempSync(path.join(tmpdir(), "paseo-dir-suggestion-outside-"));
+  const outsideHomeDir = createTempDirSync("paseo-dir-suggestion-outside-", { cleanup: "manual" });
 
   try {
     const insideQuery = path.basename(insideHomeDir);
@@ -1698,14 +1699,14 @@ test("returns home-scoped directory suggestions", async () => {
     expect(outsideResult.error).toBeNull();
     expect(outsideResult.directories).not.toContain(outsideHomeDir);
   } finally {
-    rmSync(insideHomeDir, { recursive: true, force: true });
-    rmSync(rootBrowseDir, { recursive: true, force: true });
-    rmSync(outsideHomeDir, { recursive: true, force: true });
+    removeTempDirSync(insideHomeDir);
+    removeTempDirSync(rootBrowseDir);
+    removeTempDirSync(outsideHomeDir);
   }
 }, 30000);
 
 test("returns typed relative suggestions within a requested directory", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-workspace-suggestion-"));
+  const cwd = createTempDirSync("paseo-workspace-suggestion-", { cleanup: "manual" });
   const target = path.join(cwd, "src", "components", "message-renderer.tsx");
 
   try {
@@ -1724,12 +1725,12 @@ test("returns typed relative suggestions within a requested directory", async ()
     expect(result.directories).toEqual([]);
     expect(result.entries).toEqual([{ path: "src/components/message-renderer.tsx", kind: "file" }]);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
 test("finds workspace files inside the OpenCode directory", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-opencode-suggestion-"));
+  const cwd = createTempDirSync("paseo-opencode-suggestion-", { cleanup: "manual" });
   const target = path.join(
     cwd,
     ".opencode",
@@ -1760,12 +1761,12 @@ test("finds workspace files inside the OpenCode directory", async () => {
       },
     ]);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
 test("opens an exact gitignored workspace path without offering it as a suggestion", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-gitignored-suggestion-"));
+  const cwd = createTempDirSync("paseo-gitignored-suggestion-", { cleanup: "manual" });
   const target = path.join(cwd, "generated", "notes.md");
 
   try {
@@ -1796,7 +1797,7 @@ test("opens an exact gitignored workspace path without offering it as a suggesti
     expect(discoveryResult.error).toBeNull();
     expect(discoveryResult.entries).toEqual([{ path: "notes.md", kind: "file" }]);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
@@ -2116,7 +2117,7 @@ test("creates agent and exercises lifecycle", async () => {
     await ctx.client.deleteAgent(resumed.id);
   }
 
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 300000);
 
 test("handles permission flow", async () => {
@@ -2195,7 +2196,7 @@ test("handles permission flow", async () => {
     await permissionResolvedPromise.catch(() => {});
     await permissionEvents.release();
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 180000);
 
@@ -2217,7 +2218,7 @@ test("exposes raw session events for reachable screens", async () => {
   expect(timeline.entries.length).toBeGreaterThan(0);
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 120000);
 
 speechTest(
@@ -2368,7 +2369,7 @@ speechTest(
     } finally {
       await Promise.allSettled([transcription, errorSignal]);
       await ctx.client.setVoiceMode(false);
-      rmSync(voiceCwd, { recursive: true, force: true });
+      removeTempDirSync(voiceCwd);
     }
   },
   90_000,
@@ -2579,5 +2580,5 @@ test("supports git and file operations", async () => {
   expect(body).toBe(downloadContents);
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 120000);

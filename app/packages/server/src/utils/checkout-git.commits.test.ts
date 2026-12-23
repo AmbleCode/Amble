@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
+import { mkdirSync, realpathSync, writeFileSync } from "fs";
 import { join } from "path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -10,17 +10,20 @@ import {
   getCheckoutDiff,
 } from "./checkout-git.js";
 import { writePaseoWorktreeMetadata } from "./worktree-metadata.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeTempDir(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-commits-test-")));
+  const dir = realpathSync.native(
+    createTempDirSync("checkout-commits-test-", { cleanup: "manual" }),
+  );
   tempDirs.push(dir);
   return dir;
 }

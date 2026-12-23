@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
@@ -8,6 +5,7 @@ import type { PairingFaults } from "../client-identity/snapshot.js";
 import { PairingSnapshot, closeTestSnapshots, enrollTest } from "../client-identity/testing.js";
 import { createAccountHostBinding } from "./runtime.js";
 import { AccountAccessStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const ACCOUNT = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
 const key = Buffer.alloc(32, 7).toString("base64");
@@ -16,7 +14,7 @@ const bindings: Array<ReturnType<typeof createAccountHostBinding>> = [];
 afterEach(() => {
   for (const binding of bindings.splice(0)) binding.close();
   closeTestSnapshots();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 /** One host process over a saved home, wired as bootstrap wires it. */
@@ -38,7 +36,7 @@ function start(root: string, faults: PairingFaults = {}) {
 }
 
 function hostWithAccountDevice() {
-  const root = mkdtempSync(join(tmpdir(), "amble-sign-out-"));
+  const root = createTempDirSync("amble-sign-out-", { cleanup: "manual" });
   roots.push(root);
   const host = start(root);
   const enroll = () =>

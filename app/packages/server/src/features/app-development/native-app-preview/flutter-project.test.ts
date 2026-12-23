@@ -1,9 +1,9 @@
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, mkdir, writeFile, realpath } from "node:fs/promises";
+import { mkdir, writeFile, realpath } from "node:fs/promises";
 import { afterEach, expect, test } from "vitest";
 import { inspectFlutterProject, readFlutterFile } from "./flutter-project.js";
 import { removeFlutterFixture } from "./flutter-test-fixture.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -12,7 +12,7 @@ afterEach(async () => {
 async function fixture(
   pubspec = "name: sample\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  assets:\n    - assets/\n",
 ) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-flutter-project-")));
+  const root = await realpath(await createTempDir("amble-flutter-project-", { cleanup: "manual" }));
   roots.push(root);
   await mkdir(path.join(root, "lib"));
   await writeFile(path.join(root, "lib/main.dart"), "void main() {}\n");

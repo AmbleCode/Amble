@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { ChatRoutingState } from "./chat-state.js";
@@ -8,6 +7,7 @@ import { AmbleRoutingCoordinator } from "./coordinator.js";
 import { RoutingListStore } from "./list-store.js";
 import { createRoutingPolicy, type RoutingConnection } from "./policy.js";
 import { RoutingUsageStore, modelScopeKey } from "./usage-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const connections: Record<string, RoutingConnection> = {
   "gpt-login": {
@@ -37,10 +37,10 @@ const connections: Record<string, RoutingConnection> = {
 let home: string;
 let clock: number;
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "amble-routing-coordinator-"));
+  home = createTempDirSync("amble-routing-coordinator-", { cleanup: "manual" });
   clock = Date.UTC(2026, 9, 27, 19, 0, 0); // 2:00 PM in Chicago
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 function build(
   overrides: Record<string, Partial<RoutingConnection>> = {},

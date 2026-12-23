@@ -1,12 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { ClaudeAgentClient } from "./agent.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("the real SDK passes the user's settings file contents alongside Paseo flags", async () => {
-  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-settings-argv-"));
+  const cwd = await createTempDir("paseo-claude-settings-argv-", { cleanup: "manual" });
   const capturePath = path.join(cwd, "argv.json");
   const binaryPath = path.join(cwd, "capture.mjs");
   const settingsPath = path.join(cwd, "settings.json");
@@ -41,6 +42,6 @@ test("the real SDK passes the user's settings file contents alongside Paseo flag
     expect(settingsIndex).toBeGreaterThanOrEqual(0);
     expect(JSON.parse(argv[settingsIndex + 1]!)).toEqual({ ...userSettings, fastMode: false });
   } finally {
-    await fs.rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });

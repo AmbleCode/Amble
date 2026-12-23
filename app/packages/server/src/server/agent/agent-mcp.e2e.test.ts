@@ -2,11 +2,10 @@
 import { EventEmitter } from "node:events";
 import http from "node:http";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { describe, expect, test } from "vitest";
 import { experimental_createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -35,6 +34,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 interface StructuredContent {
   [key: string]: unknown;
@@ -126,8 +126,8 @@ interface OfflineDaemon {
 }
 
 async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<OfflineDaemon> {
-  const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-  const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
+  const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+  const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
   // Startup writes that stop() does not await can still land while the home is being removed.
   const removeOptions = { recursive: true, force: true, maxRetries: 3, retryDelay: 100 };
   const removeDirectories = async () => {
@@ -369,9 +369,9 @@ async function waitForAgentFinish(options: { client: McpClient; agentId: string 
 
 describe("agent MCP end-to-end (offline)", () => {
   test("create_agent runs initial prompt and affects filesystem", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
@@ -434,15 +434,15 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("create_workspace with local isolation adopts only an existing directory", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-local-workspace-"));
+    const root = await createTempDir("paseo-local-workspace-", { cleanup: "manual" });
     const missingPath = path.join(root, "does-not-exist");
     const filePath = path.join(root, "regular-file");
     await writeFile(filePath, "not a directory\n", "utf8");
@@ -462,9 +462,9 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("password-protected daemon authorizes the agent MCP via the capability token", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
@@ -532,16 +532,16 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client?.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("create_agent auto-injects paseo MCP by default and can be disabled", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
@@ -565,9 +565,11 @@ describe("agent MCP end-to-end (offline)", () => {
       readLocalCredential(paseoHome)!,
     );
 
-    const disabledPaseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-disabled-"));
-    const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-disabled-"));
-    const disabledAgentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-disabled-"));
+    const disabledPaseoHome = await createTempDir("paseo-home-disabled-", { cleanup: "manual" });
+    const disabledStaticDir = await createTempDir("paseo-static-disabled-", { cleanup: "manual" });
+    const disabledAgentCwd = await createTempDir("paseo-agent-cwd-disabled-", {
+      cleanup: "manual",
+    });
     const disabledPort = await getAvailablePort();
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
     const disabledDaemonConfig: PaseoDaemonConfig = {
@@ -648,15 +650,15 @@ describe("agent MCP end-to-end (offline)", () => {
       await rm(disabledAgentCwd, TEMP_DIR_RM_OPTIONS);
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("update_agent and set_agent_mode change settings on a closed agent (#12952)", async () => {
     const daemon = await createTestPaseoDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-closed-"));
+    const agentCwd = await createTempDir("paseo-agent-cwd-closed-", { cleanup: "manual" });
     const client = await createMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       readLocalCredential(daemon.paseoHome)!,
@@ -709,7 +711,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
   test("tool settings saved by a client change the agent's MCP catalog without a restart", async () => {
     const daemon = await createTestPaseoDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-tools-"));
+    const agentCwd = await createTempDir("paseo-agent-cwd-tools-", { cleanup: "manual" });
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
     const client = await createMcpClient(mcpUrl, readLocalCredential(daemon.paseoHome)!);
     const settingsClient = new DaemonClient({
@@ -767,9 +769,9 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("create_agent injects a loopback MCP URL when the daemon listens on all interfaces", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
@@ -823,18 +825,18 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test.skipIf(process.platform === "win32")(
     "Unix-socket daemon serves MCP and terminal activity on a dedicated loopback endpoint and closes it on stop",
     async () => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-u-"));
-      const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+      const paseoHome = await createTempDir("paseo-u-", { cleanup: "manual" });
+      const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+      const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
       const socketPath = path.join(paseoHome, "d.sock");
       const recorder: LaunchRecorder = { recordedLaunches: [] };
 
@@ -988,9 +990,9 @@ describe("agent MCP end-to-end (offline)", () => {
         }
         await mcpClient?.close().catch(() => undefined);
         await daemon.stop();
-        await rm(paseoHome, { recursive: true, force: true });
-        await rm(staticDir, { recursive: true, force: true });
-        await rm(agentCwd, { recursive: true, force: true });
+        await removeTempDir(paseoHome);
+        await removeTempDir(staticDir);
+        await removeTempDir(agentCwd);
       }
 
       // After daemon.stop(), the dedicated loopback listener is closed.
@@ -1011,9 +1013,9 @@ describe("agent MCP end-to-end (offline)", () => {
   );
 
   test("create_agent with background initialPrompt reflects running state once the first turn starts", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
@@ -1066,9 +1068,9 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
@@ -1191,9 +1193,9 @@ describe("agent MCP end-to-end (offline)", () => {
       }
     }
 
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
@@ -1237,16 +1239,16 @@ describe("agent MCP end-to-end (offline)", () => {
     } finally {
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-      await rm(agentCwd, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
+      await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("workspace creation owns async setup and terminal bootstrap before agent attachment", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const repoRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-worktree-repo-"));
+    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+    const repoRoot = await createTempDir("paseo-worktree-repo-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
@@ -1352,10 +1354,10 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
+      await removeTempDir(paseoHome);
+      await removeTempDir(staticDir);
       // On Windows a just-stopped process can hold the folder for a moment.
-      await rm(repoRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      await removeTempDir(repoRoot);
     }
   }, 60_000);
 });
@@ -1404,7 +1406,7 @@ describe("agent MCP protocol negotiation", () => {
 
   test("agent tools resolve 7-char shortId returned by list_agents over HTTP MCP (#8556)", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-shortid-"));
+    const agentCwd = await createTempDir("paseo-mcp-shortid-", { cleanup: "manual" });
     try {
       const created = await daemon.client.callTool({
         name: "create_agent",
@@ -1632,9 +1634,9 @@ describe("voice-only speak MCP delivery", () => {
   ])(
     "delivers only speak on voice enable under $name and rejects unsupported providers",
     async ({ mcpEnabled, mcpInjectIntoAgents, providerOverrides }) => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-home-"));
-      const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-static-"));
-      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-cwd-"));
+      const paseoHome = await createTempDir("paseo-voice-home-", { cleanup: "manual" });
+      const staticDir = await createTempDir("paseo-voice-static-", { cleanup: "manual" });
+      const agentCwd = await createTempDir("paseo-voice-cwd-", { cleanup: "manual" });
       const port = await getAvailablePort();
       const spokenTexts: string[] = [];
       const claudeLaunches: AgentSessionConfig[] = [];
@@ -1752,9 +1754,9 @@ describe("voice-only speak MCP delivery", () => {
       } finally {
         await wsClient.close();
         await daemon.stop();
-        await rm(paseoHome, { recursive: true, force: true });
-        await rm(staticDir, { recursive: true, force: true });
-        await rm(agentCwd, { recursive: true, force: true });
+        await removeTempDir(paseoHome);
+        await removeTempDir(staticDir);
+        await removeTempDir(agentCwd);
       }
     },
     30_000,
@@ -1982,7 +1984,7 @@ describe("queued send_agent_prompt closure notifications", () => {
   }, 30_000);
 
   test("restored queued subscription delivers closed notice when target is archived after daemon restart", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-queued-restart-"));
+    const paseoHomeRoot = await createTempDir("paseo-queued-restart-", { cleanup: "manual" });
     let targetId = "";
     let messageId = "";
     const first = await openQueuedDaemon({
@@ -2037,7 +2039,7 @@ describe("queued send_agent_prompt closure notifications", () => {
   }, 30_000);
 
   test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and paseo.db recreation", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-archive-ids-restart-"));
+    const paseoHomeRoot = await createTempDir("paseo-archive-ids-restart-", { cleanup: "manual" });
     let idleTargetId = "";
     let heldTargetId = "";
     let otherTargetId = "";

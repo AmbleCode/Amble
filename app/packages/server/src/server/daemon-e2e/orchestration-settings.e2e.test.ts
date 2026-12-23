@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { loadConfig } from "../config.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("the model orchestration switch and choices are saved by the running computer", async () => {
   const artifactRoot = path.resolve(".artifacts");
@@ -45,6 +46,6 @@ test("the model orchestration switch and choices are saved by the running comput
   } finally {
     await client?.close();
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 });

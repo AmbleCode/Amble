@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, onTestFinished, test } from "vitest";
 import {
@@ -14,6 +13,7 @@ import {
   type CommandResult,
   type NpmGlobalPaseoInstall,
 } from "./npm-global-cli.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface TestLogger {
   errors: Array<{ obj: object; msg?: string }>;
@@ -111,8 +111,8 @@ async function runUpdate(input: {
 
 describe("DaemonSelfUpdater", () => {
   test("probes and updates the running install's prefix when npm defaults elsewhere", async () => {
-    const prefix = mkdtempSync(path.join(tmpdir(), "custom npm prefix "));
-    onTestFinished(() => rmSync(prefix, { recursive: true, force: true }));
+    const prefix = createTempDirSync("custom npm prefix ", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(prefix));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
     const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
     mkdirSync(packagePath, { recursive: true });
@@ -152,8 +152,8 @@ describe("DaemonSelfUpdater", () => {
   });
 
   test("keeps a Nightly install on npm's nightly dist-tag and a Stable one on latest", async () => {
-    const prefix = mkdtempSync(path.join(tmpdir(), "paseo-npm-prefix-"));
-    onTestFinished(() => rmSync(prefix, { recursive: true, force: true }));
+    const prefix = createTempDirSync("paseo-npm-prefix-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(prefix));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
     const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
     mkdirSync(packagePath, { recursive: true });

@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pino } from "pino";
 import { afterEach, describe, expect, test } from "vitest";
@@ -12,6 +11,7 @@ import {
   type WorkspaceGitService,
 } from "../../workspace-git-service.js";
 import { createGitMutationService } from "./git-mutation-service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // The production module reads only WorkspaceGitService.{validateBranchRef,getSnapshot,
 // hasLocalBranch,invalidateForge}. The fake below implements exactly that slice as an
@@ -93,7 +93,7 @@ function buildService(gitOptions: FakeGitOptions = {}) {
 const tempRepos: string[] = [];
 
 function initRepo(extraBranch?: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "git-mutation-")));
+  const dir = realpathSync(createTempDirSync("git-mutation-", { cleanup: "manual" }));
   tempRepos.push(dir);
   const run = (...args: string[]) => execFileSync("git", args, { cwd: dir, stdio: "pipe" });
   run("init", "-b", "main");
@@ -115,7 +115,7 @@ function headBranch(dir: string): string {
 // A clone whose local branch tracks origin/main. Upstream inheritance only shows up
 // against a real remote, so these fixtures cross the git boundary like the happy paths above.
 function initClonedRepo(): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "git-mutation-clone-")));
+  const root = realpathSync(createTempDirSync("git-mutation-clone-", { cleanup: "manual" }));
   tempRepos.push(root);
   const remote = join(root, "remote.git");
   const seed = join(root, "seed");
@@ -153,7 +153,7 @@ afterEach(() => {
   while (tempRepos.length > 0) {
     const dir = tempRepos.pop();
     if (dir) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   }
 });

@@ -1,16 +1,16 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("changing thinking then mode preserves a foreground Claude command", async () => {
   const logger = pino({ level: "silent" });
-  const cwd = await mkdtemp(path.join(tmpdir(), "claude-settings-mid-turn-"));
+  const cwd = await createTempDir("claude-settings-mid-turn-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     logger,
     agentClients: { claude: new ClaudeAgentClient({ logger }) },
@@ -55,6 +55,6 @@ test("changing thinking then mode preserves a foreground Claude command", async 
   } finally {
     await client.close();
     await daemon.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 180_000);

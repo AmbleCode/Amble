@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -6,11 +7,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { resolveBundledSkillsDir, resolveSkillTargets } from "./paths.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 describe("orchestration skill paths", () => {
@@ -24,7 +26,7 @@ describe("orchestration skill paths", () => {
   });
 
   it("finds the catalog beside the actual emitted server layout", async () => {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-built-skills-"));
+    const packageRoot = await createTempDir("paseo-built-skills-", { cleanup: "manual" });
     roots.push(packageRoot);
     const catalog = path.join(packageRoot, "dist", "server", "skills");
     await mkdir(catalog, { recursive: true });

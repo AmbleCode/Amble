@@ -1,14 +1,12 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createChatPlatformTransportFactory } from "./index.js";
 import type { ChannelDelivery } from "../../features/chat-agents/channel-agent/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Exercise the installed Chat and Telegram adapters together. Only the HTTP
 // boundary is simulated; no credential or Telegram account is used.
 it("polls, routes, replies and cancels through the actual Telegram SDK", async () => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-telegram-sdk-"));
+  const directory = createTempDirSync("amble-telegram-sdk-", { cleanup: "manual" });
   const requests: { method: string; body: Record<string, unknown> }[] = [];
   let delivered = false;
   let pollAborted = false;
@@ -93,7 +91,7 @@ it("polls, routes, replies and cancels through the actual Telegram SDK", async (
   } finally {
     await transport.stop();
     vi.unstubAllGlobals();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
   expect(pollAborted).toBe(true);
   expect(transport.status().state).toBe("disabled");
@@ -102,7 +100,7 @@ it("polls, routes, replies and cancels through the actual Telegram SDK", async (
 // A transient poll failure is retried by the SDK, which
 // reports no recovery. A quiet bot must not stay "failed" after the API is back.
 it("reports polling failure, then recovers to online without any inbound message", async () => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-telegram-recover-"));
+  const directory = createTempDirSync("amble-telegram-recover-", { cleanup: "manual" });
   let failedOnce = false;
   let polls = 0;
   const http = vi.fn<typeof fetch>(async (input, init) => {
@@ -157,14 +155,14 @@ it("reports polling failure, then recovers to online without any inbound message
   } finally {
     await transport.stop();
     vi.unstubAllGlobals();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
 // During a host drain getUpdates stops (the pending long-poll is aborted and
 // no further poll acknowledges anything), while sending keeps working for admitted work.
 it("stops polling on stopInbound and keeps sending", async () => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-telegram-stop-inbound-"));
+  const directory = createTempDirSync("amble-telegram-stop-inbound-", { cleanup: "manual" });
   const methods: string[] = [];
   let pollAborted = false;
   const http = vi.fn<typeof fetch>(async (input, init) => {
@@ -219,6 +217,6 @@ it("stops polling on stopInbound and keeps sending", async () => {
   } finally {
     await transport.stop();
     vi.unstubAllGlobals();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });

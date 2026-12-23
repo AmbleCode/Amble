@@ -1,22 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, onTestFinished } from "vitest";
-import {
-  mkdtempSync,
-  writeFileSync,
-  rmSync,
-  mkdirSync,
-  symlinkSync,
-  readdirSync,
-  readlinkSync,
-} from "fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "os";
+import { writeFileSync, mkdirSync, symlinkSync, readdirSync, readlinkSync } from "fs";
 import path from "path";
 import { execFileSync } from "node:child_process";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 // Use gpt-5.4-mini with low thinking preset for faster test execution
@@ -105,9 +96,7 @@ describe("checkout discard", () => {
         }
       } finally {
         // afterEach shuts down the daemon and its repository observers first.
-        onTestFinished(() =>
-          rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
-        );
+        onTestFinished(() => removeTempDir(cwd));
       }
     },
   );
@@ -152,7 +141,7 @@ describe("file explorer", () => {
           expect(response.entries).toEqual([entry]);
         }
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -193,7 +182,7 @@ describe("file explorer", () => {
       expect(control.error).toBeNull();
       expect(control.entries).toEqual([{ path: "visible.txt", kind: "file" }]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -258,7 +247,7 @@ describe("file explorer", () => {
       expect(new TextDecoder().decode(final.bytes)).toBe("second payload\n");
       expect(readdirSync(cwd)).toEqual([fileName]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -300,7 +289,7 @@ describe("file explorer", () => {
           ),
         );
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -402,7 +391,7 @@ describe("file explorer", () => {
         [".notes.txt", "notes.txt", copiedDirectoryName].sort(),
       );
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -410,7 +399,7 @@ describe("file explorer", () => {
     "keeps whitespace in existing file names distinct",
     async () => {
       const cwd = tmpCwd();
-      onTestFinished(() => rm(cwd, { recursive: true, force: true }));
+      onTestFinished(() => removeTempDir(cwd));
       writeFileSync(path.join(cwd, "notes.txt"), "original");
       writeFileSync(path.join(cwd, " notes.txt"), "draft");
       writeFileSync(path.join(cwd, "notes.txt "), "copy");
@@ -462,7 +451,7 @@ describe("file explorer", () => {
       }
       expect(readdirSync(outside)).toEqual(["secret.txt"]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -497,7 +486,7 @@ describe("file explorer", () => {
       });
       expect(readdirSync(outside)).toEqual(["secret.txt"]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -566,7 +555,7 @@ describe("file explorer", () => {
         const survivingAlias = await ctx.client.readFile(cwd, "template copy/alias.txt");
         expect(new TextDecoder().decode(survivingAlias.bytes)).toBe("copy payload\n");
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -590,7 +579,7 @@ describe("file explorer", () => {
         const copy = await ctx.client.readFile(cwd, "alias copy.txt");
         expect(new TextDecoder().decode(copy.bytes)).toBe("absolute target payload\n");
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -640,7 +629,7 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 
   test("reads file contents", async () => {
@@ -672,7 +661,7 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 
   test("returns error for non-existent path", async () => {
@@ -694,16 +683,14 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 });
 
 describe("commit file diffs", () => {
   test.each([".", "apps/web"])("opens committed files from %s workspaces", async (relativePath) => {
     const cwd = tmpCwd();
-    onTestFinished(() =>
-      rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
-    );
+    onTestFinished(() => removeTempDirSync(cwd));
     const workspace = path.join(cwd, relativePath);
     const filePath = "apps/web/notes.txt";
     function git(args: string[]): string {

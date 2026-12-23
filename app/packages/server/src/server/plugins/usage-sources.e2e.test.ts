@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createServer } from "node:http";
@@ -31,6 +30,7 @@ import { BuiltinPluginLoader, resolveBuiltinPluginsRoot } from "./builtin/index.
 import { OpenCodeV2AgentClient } from "../agent/providers/opencode/v2/agent.js";
 import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const fixtureRoot = fileURLToPath(new URL("./test-fixtures/", import.meta.url));
 const subprocessDirectory = fileURLToPath(
@@ -214,7 +214,7 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
 }, 60_000);
 
 test("a packaged daemon serves usage from external built-in resources", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-asar-"));
+  const root = await createTempDir("paseo-builtin-asar-", { cleanup: "manual" });
   const packagePath = path.join("node_modules", "@getpaseo", "server", "dist", "server");
   const resourceRoot = path.join(root, "builtin-plugins");
   // An archive is a file, so the external compiler cannot traverse paths beneath it.
@@ -283,12 +283,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("built-in sources deduplicate cross-harness accounts and fall back without session wiring", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-cross-harness-"));
+  const root = await createTempDir("usage-cross-harness-", { cleanup: "manual" });
   const home = path.join(root, "home");
   const plugins = path.join(root, "plugins");
   const codexHome = path.join(home, ".codex");
@@ -457,13 +457,13 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("a killed discovery subprocess logs kimi once and produces no provider card", async () => {
   const { default: pino } = await import("pino");
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-crash-"));
+  const root = await createTempDir("usage-crash-", { cleanup: "manual" });
   const log = path.join(root, "daemon.log");
   const destination = pino.destination({ dest: log, sync: true });
   const daemon = await createTestPaseoDaemon({
@@ -505,12 +505,12 @@ export default function contribute(server) {
     await client.close();
     await daemon.close();
     destination.end();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("a plugin's manual usage source is fetched only when a client refreshes it", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-manual-"));
+  const root = await createTempDir("usage-manual-", { cleanup: "manual" });
   const fetchLog = path.join(root, "fetches.log");
   const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -559,14 +559,14 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test.each(["builtin", "directory"])(
   "%s usage plugins reach the environment proxy",
   async (mode) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "usage-proxy-"));
+    const root = await createTempDir("usage-proxy-", { cleanup: "manual" });
     const tunnels: string[] = [];
     const proxy = createServer();
     proxy.on("connect", (request, socket) => {
@@ -643,14 +643,14 @@ dns.lookup = function(host, ...args) {
     } finally {
       proxy.closeAllConnections();
       await new Promise<void>((resolve) => proxy.close(() => resolve()));
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   120_000,
 );
 
 test("resolves a plugin provider launch for cold usage discovery", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-usage-launch-"));
+  const root = await createTempDir("paseo-usage-launch-", { cleanup: "manual" });
   const directory = path.join(root, "launch-source");
   await mkdir(directory, { recursive: true });
   await writeFile(
@@ -700,12 +700,12 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("OpenCode v2 agent resolves Codex opencode.db, OpenCode Go, and MiniMax usage across model switches", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-opencode-v2-agent-"));
+  const root = await createTempDir("usage-opencode-v2-agent-", { cleanup: "manual" });
   const home = path.join(root, "home");
   const dataHome = path.join(home, ".local", "share");
   const openCodeDir = path.join(dataHome, "opencode");
@@ -966,7 +966,7 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -974,7 +974,7 @@ test("#3589: host usage lists each enabled custom provider with strict source sc
   for (const name of API_HOST_ENV) vi.stubEnv(name, undefined);
   vi.stubEnv("GITHUB_TOKEN", "shell-github-secret");
   vi.stubEnv("OPENAI_API_KEY", "shell-openai-secret");
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-provider-env-"));
+  const root = await createTempDir("usage-provider-env-", { cleanup: "manual" });
   const home = path.join(root, "home");
   const scopeLogPath = path.join(root, "scopes.ndjson");
   const dir = (name: string) => path.join(root, name);
@@ -1252,13 +1252,13 @@ export default function contribute(server) {
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("#3589: a provider whose agents talk to another API host has no login in the host list", async () => {
   vi.stubEnv("ANTHROPIC_BASE_URL", "https://llm-proxy.example");
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-provider-host-"));
+  const root = await createTempDir("usage-provider-host-", { cleanup: "manual" });
   await json(path.join(root, "claude-work", ".credentials.json"), {
     claudeAiOauth: { accessToken: "fixture-work" },
   });
@@ -1290,13 +1290,13 @@ test("#3589: a provider whose agents talk to another API host has no login in th
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("#3589: an empty default store and disabled built-in provider do not hide configured accounts", async () => {
   for (const name of API_HOST_ENV) vi.stubEnv(name, undefined);
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-empty-default-"));
+  const root = await createTempDir("usage-empty-default-", { cleanup: "manual" });
   const providerOverrides: Record<string, ProviderOverride> = { claude: { enabled: false } };
   for (let i = 0; i < 5; i++) {
     const configDir = path.join(root, `account-${i}`);
@@ -1336,12 +1336,12 @@ test("#3589: an empty default store and disabled built-in provider do not hide c
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("live Claude and Codex rate-limit observations push status.usage_report_changed without polling", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-live-usage-push-"));
+  const root = await createTempDir("paseo-live-usage-push-", { cleanup: "manual" });
   const workspaceDir = path.join(root, "workspace");
   await mkdir(workspaceDir, { recursive: true });
   const pluginDir = path.join(root, "live-usage-fixture");
@@ -1580,13 +1580,13 @@ export default function contribute(server) {
     await feed?.release().catch(() => undefined);
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("#11529: stock claude and codex with harmless flags keep local usage while isolating flags and wrappers stay suppressed", async () => {
   for (const name of API_HOST_ENV) vi.stubEnv(name, undefined);
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-chrome-flag-"));
+  const root = await createTempDir("usage-chrome-flag-", { cleanup: "manual" });
   const home = path.join(root, "home");
   vi.stubEnv("HOME", home);
   vi.stubEnv("CLAUDE_CONFIG_DIR", undefined);
@@ -1644,13 +1644,13 @@ test("#11529: stock claude and codex with harmless flags keep local usage while 
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
 test("documented custom provider configurations discover identical usage accounts including tilde Pi dirs", async () => {
   for (const name of API_HOST_ENV) vi.stubEnv(name, undefined);
-  const root = await mkdtemp(path.join(os.tmpdir(), "usage-documented-configs-"));
+  const root = await createTempDir("usage-documented-configs-", { cleanup: "manual" });
   const home = path.join(root, "home");
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
@@ -1811,6 +1811,6 @@ test("documented custom provider configurations discover identical usage account
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

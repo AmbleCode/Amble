@@ -1,12 +1,13 @@
-import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { mkdir, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 
 import { findCheckoutMatchingWorkspace } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("the first matching directory wins, even through a symlink and ahead of a literal match", async () => {
-  const root = await mkdtemp(join(tmpdir(), "checkout-"));
+  const root = await createTempDir("checkout-", { cleanup: "manual" });
   try {
     const cwd = join(root, "project");
     const alias = join(root, "alias");
@@ -22,7 +23,7 @@ test("the first matching directory wins, even through a symlink and ahead of a l
       }),
     ).toBe(first);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -67,7 +68,7 @@ test("repeated directories and checkout roots share one lookup per scan", async 
 test.skipIf(process.platform !== "linux")(
   "a saved alias beyond the native symlink limit still wins",
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "checkout-"));
+    const root = await createTempDir("checkout-", { cleanup: "manual" });
     try {
       let direct = root;
       let alias = root;
@@ -85,7 +86,7 @@ test.skipIf(process.platform !== "linux")(
         }),
       ).toBe(first);
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );

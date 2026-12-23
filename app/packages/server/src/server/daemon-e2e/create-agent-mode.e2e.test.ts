@@ -1,11 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("an attended MCP caller can discover and supply a cross-provider child mode", async () => {
   const artifacts = path.join(process.cwd(), ".artifacts");
@@ -67,7 +68,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   } finally {
     await mcp.close();
     await ctx.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30_000);
 
@@ -225,7 +226,7 @@ test("constrained callers create Antigravity agents only within their mode ceili
   } finally {
     await Promise.all(clients.map((client) => client.close()));
     await ctx.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -342,6 +343,6 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     await Promise.all(clients.map((client) => client.close()));
     await ctx1?.cleanup();
     await ctx2?.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

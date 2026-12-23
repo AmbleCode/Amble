@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { realpathSync, writeFileSync } from "node:fs";
 import path, { resolve } from "node:path";
 import pino from "pino";
 import { WorkspaceGitServiceImpl } from "../workspace-git-service.js";
 import { expect, test } from "vitest";
 import { createNoGitWorkspaceRuntimeSnapshot } from "../test-utils/workspace-git-service-stub.js";
 import { createWorkspaceRuntimeStore } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("retains, replaces, and removes snapshots by resolved workspace directory", () => {
   const store = createWorkspaceRuntimeStore();
@@ -52,7 +52,7 @@ test("markStale flags a cwd for re-hydration without erasing the displayed snaps
 });
 
 test("retains refreshed Git changes without a workspace subscription", async () => {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-runtime-store-")));
+  const root = realpathSync(createTempDirSync("paseo-runtime-store-", { cleanup: "manual" }));
   const repo = path.join(root, "repo");
   let now = Date.now();
   const service = new WorkspaceGitServiceImpl({
@@ -97,6 +97,6 @@ test("retains refreshed Git changes without a workspace subscription", async () 
     expect(store.get(repo)?.git.diffStat).toEqual({ additions: 3, deletions: 0 });
   } finally {
     await service.dispose();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });

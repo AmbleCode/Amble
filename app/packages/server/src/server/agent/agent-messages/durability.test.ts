@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { access, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
@@ -18,14 +17,15 @@ import {
   type AgentMessageDelivery,
   type AgentMessageQueueStore,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const planner: ModeChangeActor = { kind: "agent", callerAgentId: "planner" };
 const owner: ModeChangeActor = { kind: "owner-connection" };
 const peer = { kind: "agent-message" as const, agentId: "worker" };
 
 async function createHome(): Promise<string> {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-queue-durability-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const paseoHome = await createTempDir("paseo-queue-durability-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(paseoHome));
   return paseoHome;
 }
 

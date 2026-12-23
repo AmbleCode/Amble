@@ -1,26 +1,15 @@
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  readFile,
-  rm,
-  writeFile,
-  symlink,
-} from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readdir, realpath, readFile, rm, writeFile, symlink } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { stageXCTestSource, XCTEST_SOURCE_FILES } from "./xctest-source.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
-afterEach(async () =>
-  Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))),
-);
+afterEach(async () => Promise.all(roots.splice(0).map((root) => removeTempDir(root))));
 
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-build-"));
+  const root = await createTempDir("amble-xctest-build-", { cleanup: "manual" });
   roots.push(root);
   const source = path.join(root, "source");
   await mkdir(path.join(source, "AmblePreview.xcodeproj", "xcshareddata", "xcschemes"), {

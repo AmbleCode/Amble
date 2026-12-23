@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -14,6 +13,7 @@ import { CheckoutReadSession } from "./checkout-read-session.js";
 import { writePaseoWorktreeMetadata } from "./worktree-metadata.js";
 import { createWorktree } from "./worktree.js";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "./run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function git(cwd: string, ...args: string[]): void {
   execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
@@ -27,7 +27,7 @@ describe("getCheckoutIdentity", () => {
   let plainDir: string;
 
   beforeEach(() => {
-    tempDir = realpathSync(mkdtempSync(join(tmpdir(), "checkout-identity-")));
+    tempDir = realpathSync(createTempDirSync("checkout-identity-", { cleanup: "manual" }));
     paseoHome = join(tempDir, "paseo-home");
     repoDir = join(tempDir, "repo");
     linkedDir = join(tempDir, "linked");
@@ -46,7 +46,7 @@ describe("getCheckoutIdentity", () => {
   });
 
   afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDirSync(tempDir);
   });
 
   it("reports the same identity as the full status for a checkout, linked and Paseo worktrees and a plain folder", async () => {

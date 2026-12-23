@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import type {
   ConnectedBuildAction,
   ConnectedBuildRequest,
@@ -9,10 +8,11 @@ import type {
 import type { FileObserverCallback } from "../../../server/file-observer/index.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import { createConnectedBuildService, createConnectedBuildSession } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("original-source connected watch ownership", () => {
   it("uses a host-assigned subscription, denies another source and tears down on disconnect", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-watch-session-"));
+    const directory = await createTempDir("amble-watch-session-", { cleanup: "manual" });
     const root = path.join(directory, "project");
     await mkdir(root);
     let change: FileObserverCallback = () => {};
@@ -109,7 +109,7 @@ describe("original-source connected watch ownership", () => {
       await session.dispose();
       await delivery.close();
       await service.close();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
   it("does not route new live commits through legacy sessions", async () => {

@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
@@ -17,6 +15,7 @@ import type { CreateAgentOptions } from "./test-utils/index.js";
 import type { CreateAgentWorktreeTarget } from "./messages.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { createTempDirSync, removeTempDir } from "../test-utils/temp-dir.js";
 
 let ctx: DaemonTestContext;
 const tempRoots: string[] = [];
@@ -28,12 +27,12 @@ beforeEach(async () => {
 afterEach(async () => {
   await ctx.cleanup();
   for (const tempRoot of tempRoots.splice(0)) {
-    await rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await removeTempDir(tempRoot);
   }
 });
 
 function createGitRepo(): string {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "create-agent-worktree-"));
+  const tempRoot = createTempDirSync("create-agent-worktree-", { cleanup: "manual" });
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });

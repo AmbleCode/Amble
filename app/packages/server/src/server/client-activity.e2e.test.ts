@@ -1,6 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -18,6 +16,7 @@ import {
   type PushPayload,
 } from "./push/index.js";
 import { PRESENCE_THRESHOLD_MS } from "./agent-attention-policy.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 class RecordingPushNotificationSender implements PushNotificationSender {
   readonly sent: PushPayload[] = [];
@@ -724,7 +723,7 @@ describe("client activity tracking", () => {
 
     test("pushes error attention when clients are stale and filters per registered token preferences while preserving sidebar attention state", async () => {
       await daemon.close();
-      const home = mkdtempSync(path.join(tmpdir(), "paseo-e2e-push-prefs-"));
+      const home = createTempDirSync("paseo-e2e-push-prefs-", { cleanup: "manual" });
       try {
         const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
         const realPushNotifications = createPushNotifications({
@@ -836,7 +835,7 @@ describe("client activity tracking", () => {
           attentionReason: "error",
         });
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     }, 120000);
   });

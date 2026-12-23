@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { ForegroundPromptStart } from "../agent/agent-run-state.js";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -23,6 +21,7 @@ import {
   type ScheduleServiceOptions,
 } from "./service.js";
 import { ScheduleStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function gate() {
   let resolve!: () => void;
@@ -53,7 +52,7 @@ async function fixture(
     disposition?: "steered" | "out_of_band";
   } = {},
 ) {
-  const directory = await mkdtemp(join(tmpdir(), "amble-schedule-cancel-"));
+  const directory = await createTempDir("amble-schedule-cancel-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(directory, "agents"), logger);
   const listeners = new Set<(event: AgentStreamEvent) => void>();
@@ -247,7 +246,7 @@ async function fixture(
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
     await storage.flush();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   return {
     service,

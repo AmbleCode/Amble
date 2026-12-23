@@ -1,16 +1,14 @@
 import express from "express";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createViewerAppControl } from "./viewer-app-control.js";
 import { createPreviewOwnerRoutes } from "./owner-routes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("trusted owner selection validates exact input, persists choices and rejects stale writes without inviting", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-viewer-routes-"));
+  const home = await createTempDir("amble-viewer-routes-", { cleanup: "manual" });
   const host = new PrivatePreviewHost({
     home,
     pairings: new PairingSnapshot(home),
@@ -83,6 +81,6 @@ test("trusted owner selection validates exact input, persists choices and reject
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await host.close();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

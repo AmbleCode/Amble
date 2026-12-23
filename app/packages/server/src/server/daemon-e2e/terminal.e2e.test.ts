@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Terminal as HeadlessTerminal } from "@xterm/headless";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
 import path from "path";
 import { WebSocket } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -18,11 +16,12 @@ import {
   type TerminalStreamFrame,
 } from "@getpaseo/protocol/terminal-stream-protocol";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type RawSessionEnvelope = Extract<WSOutboundMessage, { type: "session" }>;
 
 function tmpCwd(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "daemon-terminal-e2e-"));
+  const dir = createTempDirSync("daemon-terminal-e2e-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }
@@ -850,7 +849,7 @@ afterEach(async () => {
   // Stopping the daemon ends its terminals; their directories can only be removed after that.
   await ctx.cleanup();
   for (const dir of tempDirs) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(dir);
   }
 }, 60000);
 

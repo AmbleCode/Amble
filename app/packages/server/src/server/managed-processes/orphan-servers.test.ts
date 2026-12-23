@@ -1,6 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -16,6 +15,7 @@ import {
 } from "./managed-processes.js";
 import { captureProcessIdentity } from "../../test-utils/capture-process-identity.js";
 import { waitForProcessExit } from "../../test-utils/process-probe.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const SERVE = ["serve", "--hostname", "127.0.0.1", "--port", "0"];
 const OWNER = { provider: "opencode", kind: "helper-server" };
@@ -24,12 +24,12 @@ let home: string;
 const fakeServers: number[] = [];
 
 beforeEach(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "amble-orphan-servers-"));
+  home = await createTempDir("amble-orphan-servers-", { cleanup: "manual" });
 });
 
 afterEach(async () => {
   for (const pid of fakeServers.splice(0)) if (isAlive(pid)) process.kill(pid, "SIGKILL");
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 describe("leftover servers behind a launcher", () => {

@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import { mkdtemp, rm, mkdir, writeFile, readdir, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile, readdir, symlink } from "node:fs/promises";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -9,9 +8,10 @@ import { AgentStorage, parseStoredAgentRecord } from "../agent-storage.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { readPersistedConfig } from "../../persisted-config.js";
 import { createRestartRecovery } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("recovery saves intent before normalization, clears before dispatch, and resumes each agent independently", async () => {
-  const root = await mkdtemp(join(tmpdir(), "restart-recovery-"));
+  const root = await createTempDir("restart-recovery-", { cleanup: "manual" });
   try {
     const storage = new AgentStorage(root, createTestLogger());
     for (const [id, lastStatus] of [
@@ -58,12 +58,12 @@ test("recovery saves intent before normalization, clears before dispatch, and re
     stopped.abort();
     await expect(recovery.waitForResume("stuck", stopped.signal)).rejects.toBeDefined();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("opt-out consumes pending recovery and excludes archived, private, owned and archived-workspace agents", async () => {
-  const root = await mkdtemp(join(tmpdir(), "restart-recovery-"));
+  const root = await createTempDir("restart-recovery-", { cleanup: "manual" });
   try {
     const storage = new AgentStorage(root, createTestLogger());
     for (const extra of [
@@ -104,12 +104,12 @@ test("opt-out consumes pending recovery and excludes archived, private, owned an
     expect(dispatched).toEqual([]);
     expect((await storage.listAll()).every((record) => !record.resumeOnStartup)).toBe(true);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("startup recovery rewrites only records whose recovery state changes", async () => {
-  const root = await mkdtemp(join(tmpdir(), "restart-recovery-"));
+  const root = await createTempDir("restart-recovery-", { cleanup: "manual" });
   try {
     const storage = new AgentStorage(root, createTestLogger());
     for (const extra of [
@@ -159,7 +159,7 @@ test("startup recovery rewrites only records whose recovery state changes", asyn
     expect(dispatched.sort()).toEqual(["pending-closed", "running"]);
     expect((await storage.get("pending-closed"))?.resumeOnStartup).toBe(false);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -170,7 +170,7 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
   test.skipIf(seeder === "shell" && !bashAvailable)(
     `${seeder} seed never dispatches copied running or pending agents and excludes automation`,
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "inert-seed-"));
+      const root = await createTempDir("inert-seed-", { cleanup: "manual" });
       try {
         const source = join(root, "source");
         const targetRoot = join(root, "target");
@@ -258,14 +258,14 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
         const unchangedSource = new AgentStorage(join(root, "source-records"), createTestLogger());
         expect((await unchangedSource.get("live"))?.lastStatus).toBe("running");
       } finally {
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
 }
 
 test("seeding skips an existing home without reading invalid source config", async () => {
-  const root = await mkdtemp(join(tmpdir(), "seed-skip-"));
+  const root = await createTempDir("seed-skip-", { cleanup: "manual" });
   try {
     const source = join(root, "source");
     const targetRoot = join(root, "target");
@@ -286,6 +286,6 @@ test("seeding skips an existing home without reading invalid source config", asy
     });
     expect(await readdir(target)).toEqual(["keep.json"]);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

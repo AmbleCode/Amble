@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import type { ChildProcess } from "node:child_process";
@@ -18,6 +17,7 @@ import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import * as spawnUtils from "../../../../utils/spawn.js";
 import { ClaudeAgentClient } from "./agent.js";
 import type { ClaudeQueryInput } from "./query.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 function createQueryMock(events: unknown[]): Query {
   let index = 0;
@@ -410,7 +410,7 @@ describe("Claude spawn override", () => {
   });
 
   test("starts Claude Code behind the session's launch wrap", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "claude-launch-wrap-"));
+    const root = await createTempDir("claude-launch-wrap-", { cleanup: "manual" });
     const launcher = path.join(root, "launcher.mjs");
     await writeFile(launcher, "process.stdout.write(JSON.stringify(process.argv.slice(2)));\n");
     let capturedOptions: Options | undefined;
@@ -450,7 +450,7 @@ describe("Claude spawn override", () => {
       ]);
     } finally {
       await session.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 });

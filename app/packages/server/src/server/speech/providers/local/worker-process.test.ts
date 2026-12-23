@@ -1,7 +1,6 @@
 import { EventEmitter, once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
-import { readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
@@ -11,6 +10,7 @@ import { parsePcm16MonoWav } from "../../audio.js";
 import type { TurnDetectionSession } from "../../turn-detection-provider.js";
 import { SherpaSileroTurnDetectionProvider } from "./sherpa/silero-vad-provider.js";
 import { LocalSpeechWorkerClient, WorkerBackedTurnDetectionProvider } from "./worker-client.js";
+import { createTempDirSync, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
@@ -18,7 +18,7 @@ afterEach(async () => {
   for (const dir of tempDirs.splice(0)) {
     // Windows may briefly retain directory handles while a child process exits;
     // async rm honors retryDelay backoff whereas rmSync retries with zero delay.
-    await rm(dir, { recursive: true, force: true, maxRetries: 30, retryDelay: 100 });
+    await removeTempDir(dir);
   }
 });
 
@@ -58,7 +58,7 @@ async function waitForPidExit(pid: number, timeoutMs = 5000): Promise<void> {
 describe("Local speech worker process (real sherpa-onnx-node)", () => {
   it("loads Silero VAD and detects speech under a non-ASCII modelsDir without mutating parent cwd", async () => {
     const parentCwdBefore = process.cwd();
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-non-ascii-vad-"));
+    const root = createTempDirSync("paseo-non-ascii-vad-", { cleanup: "manual" });
     tempDirs.push(root);
 
     // Intentionally leave modelsDir uncreated so the worker must create it before chdir.
@@ -117,7 +117,7 @@ describe("Local speech worker process (real sherpa-onnx-node)", () => {
 
   it("loads bundled Silero VAD fallback when cwd is a non-ASCII directory", async () => {
     const prevCwd = process.cwd();
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-bundled-vad-"));
+    const root = createTempDirSync("paseo-bundled-vad-", { cleanup: "manual" });
     tempDirs.push(root);
     const nonAsciiCwd = path.join(root, "한글사용자", "models");
     mkdirSync(nonAsciiCwd, { recursive: true });

@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { experimental_createMCPClient } from "ai";
@@ -7,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // A real daemon, real client protocol and the real agent MCP endpoint; only the model is fake.
 const APP_JSON = `${JSON.stringify({ expo: { name: "Demo" } }, null, 2)}\n`;
@@ -54,7 +54,7 @@ async function card(agentId: string) {
 }
 
 beforeAll(async () => {
-  project = await mkdtemp(join(tmpdir(), "amble-publish-setup-e2e-"));
+  project = await createTempDir("amble-publish-setup-e2e-", { cleanup: "manual" });
   await writeFile(join(project, "app.json"), APP_JSON);
   const hold = new Promise<void>((resolve) => {
     releaseTurns = resolve;
@@ -76,7 +76,7 @@ afterAll(async () => {
   releaseTurns?.();
   await client?.close();
   await daemon?.close();
-  await rm(project, { recursive: true, force: true });
+  await removeTempDir(project);
 });
 
 describe("publish setup over a running daemon", () => {

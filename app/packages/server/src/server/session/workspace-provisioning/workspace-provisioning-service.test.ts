@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import os from "node:os";
 import path from "node:path";
-import { mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { mkdirSync, statSync, symlinkSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -33,6 +32,7 @@ import {
   WorkspaceProvisioningError,
   type WorkspaceProvisioningService,
 } from "./workspace-provisioning-service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Real file-backed registries + a fake git-service port (the only dependency that
 // shells out to git in production). No module mocks — the service is exercised
@@ -106,7 +106,7 @@ function gitService() {
 }
 
 beforeEach(async () => {
-  tmpDir = mkdtempSync(path.join(os.tmpdir(), "workspace-provisioning-"));
+  tmpDir = createTempDirSync("workspace-provisioning-", { cleanup: "manual" });
   gitRoots = new Set();
   gitBranches = new Map();
   checkoutFailure = null;
@@ -132,7 +132,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  rmSync(tmpDir, { recursive: true, force: true });
+  removeTempDirSync(tmpDir);
 });
 
 test("a workspace created during a base change records the new base", async () => {
@@ -1260,7 +1260,7 @@ test("re-opening an active worktree workspace keeps its placement while the dire
   gitBranches.set(repo, "feature/away");
   const created = await provisioning.findOrCreateWorkspaceForDirectory(repo);
   expect(created).toMatchObject({ kind: "local_checkout", branch: "feature/away" });
-  rmSync(repo, { recursive: true, force: true });
+  removeTempDirSync(repo);
   gitRoots.delete(repo);
 
   const reopened = await provisioning.findOrCreateWorkspaceForDirectory(repo);
@@ -1287,7 +1287,7 @@ test("a directory that goes away while the git read is in flight keeps its place
     logger,
     workspaceGitService: createNoopWorkspaceGitService({
       getCheckout: async (cwd: string) => {
-        rmSync(repo, { recursive: true, force: true });
+        removeTempDirSync(repo);
         return {
           cwd,
           isGit: false,

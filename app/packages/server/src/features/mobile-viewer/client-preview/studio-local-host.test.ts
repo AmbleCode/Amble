@@ -1,19 +1,19 @@
 import { EventEmitter } from "node:events";
 import { createServer } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 async function removeFixtureHome(home: string) {
   if (!path.resolve(home).startsWith(path.resolve(tmpdir()) + path.sep))
     throw new Error("Unexpected fixture home");
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 }
 
 test("Studio local authority stays on IPC, its exact target, and its live principal", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-studio-local-host-"));
+  const home = await createTempDir("amble-studio-local-host-", { cleanup: "manual" });
   const target = { workspaceId: "project-a", scriptName: "web" };
   const principalId = "studio-local:owner-a";
   let active = true;

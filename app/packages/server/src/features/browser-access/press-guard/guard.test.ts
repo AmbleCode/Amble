@@ -1,8 +1,7 @@
 // Cases adapted from hermes-conduit-desktop (test/sharedBrowserGuard.test.ts), commit
 // cc86cae54b124c5a0247ee65d67c8853e690e04e, Copyright (c) 2026 Eric, MIT.
 // See legal/licenses/hermes-conduit-desktop-cc86cae-MIT.txt.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
@@ -14,6 +13,7 @@ import { PressGuardBook } from "./book.js";
 import { BrowserPressGuard } from "./guard.js";
 import { PressPrompts } from "./prompts.js";
 import { heldKind, wordKind } from "./rules.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const AGENT = "agent-1";
@@ -103,7 +103,7 @@ describe("the hold", () => {
     payload && !payload.ok ? payload.error.message : null;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "press-guard-"));
+    directory = await createTempDir("press-guard-", { cleanup: "manual" });
     book = new PressGuardBook(directory);
     await book.load();
     cards = [];
@@ -120,7 +120,7 @@ describe("the hold", () => {
   });
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("asks nothing of an agent in a mode that skips prompts, unless the owner chose to", async () => {

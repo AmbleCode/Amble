@@ -1,21 +1,21 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
 import type { GitReplayState, GitReplayPreview } from "@getpaseo/protocol/git-replay";
 import { GitToolsService } from "./index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { assertDeveloperHistoricalSourceAccess } from "../../../server/file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { root: string; service: GitToolsService }[] = [];
 afterEach(async () => {
   for (const fixture of fixtures.splice(0)) {
     await fixture.service.dispose();
-    await rm(fixture.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(fixture.root);
   }
 });
 test("public service composes durable private plan and guards destructive/stale operations without changing Git", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-replay-service-"));
+  const root = await createTempDir("amble-replay-service-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const home = path.join(root, "private");
   await mkdir(cwd);
