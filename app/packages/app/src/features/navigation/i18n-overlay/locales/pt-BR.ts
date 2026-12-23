@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
+import { toolApprovalRulesResources } from "@/i18n/resources/tool-approval-rules";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -83,6 +84,7 @@ export const ptBRDelta = {
   sharedChat: sharedChatResources["pt-BR"],
   dangerousCommands: dangerousCommandsResources["pt-BR"],
   sandboxTools: sandboxToolsResources["pt-BR"],
+  toolApprovalRules: toolApprovalRulesResources["pt-BR"],
   agentProtections: agentProtectionsResources["pt-BR"],
   agentMemory: agentMemoryResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],
