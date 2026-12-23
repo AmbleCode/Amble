@@ -4,6 +4,10 @@ import {
   currentFloorPolicy,
   isFlooredBash,
 } from "../../../../features/safety/dangerous-commands/index.js";
+import {
+  createEffectFencePreToolUseHook,
+  currentEffectFences,
+} from "../../restart-recovery/index.js";
 import { setImmediate } from "node:timers/promises";
 import {
   ClaudeRewindCoverage,
@@ -7002,6 +7006,8 @@ class ClaudeAgentSession implements AgentSession {
   private buildSubagentEffortHooks(): NonNullable<ClaudeOptions["hooks"]> {
     const idleRuntimeState = this.idleRuntimeState;
     const floorHook = createFloorPreToolUseHook(currentFloorPolicy);
+    // A call a restart cut off may already have run: an identical repeat goes to the person.
+    const fenceHook = createEffectFencePreToolUseHook(() => this.agentId, currentEffectFences);
     const observe = async (input: unknown): Promise<Record<string, never>> => {
       await this.fileCoverage().observe(input);
       idleRuntimeState.observeHook(input);
@@ -7020,7 +7026,11 @@ class ClaudeAgentSession implements AgentSession {
     // SubagentStart carries no effort (documented as absent for lifecycle hooks), so the value
     // lands on the child's first tool use. SubagentStop covers a child that used no tools.
     return {
-      PreToolUse: [{ hooks: [observe] }, { matcher: "Bash", hooks: [floorHook] }],
+      PreToolUse: [
+        { hooks: [observe] },
+        { matcher: "Bash", hooks: [floorHook] },
+        { hooks: [fenceHook] },
+      ],
       PostToolUse: [{ hooks: [observe] }],
       PostToolUseFailure: [{ hooks: [observe] }],
       Stop: [{ hooks: [observe] }],
