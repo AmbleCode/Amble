@@ -427,6 +427,8 @@ export interface DaemonServerInfo {
   permissions?: ServerInfoStatusPayload["permissions"];
   capabilities?: ServerCapabilities;
   features?: ServerInfoStatusPayload["features"];
+  /** Controls the host operator turned off (`server_info.disabledFeatures`). */
+  disabledFeatures?: ServerInfoStatusPayload["disabledFeatures"];
   /** The verified host entitlement tier the daemon advertises, when known. */
   hostTier?: ServerInfoStatusPayload["hostTier"];
   /** Present only when the daemon reports it is a Amble Cloud VM (display-only). */
@@ -460,6 +462,7 @@ export function toDaemonServerInfo(serverInfo: ServerInfoStatusPayload): DaemonS
     ...(serverInfo.permissions ? { permissions: serverInfo.permissions } : {}),
     ...(serverInfo.capabilities ? { capabilities: serverInfo.capabilities } : {}),
     ...(serverInfo.features ? { features: serverInfo.features } : {}),
+    ...(serverInfo.disabledFeatures ? { disabledFeatures: serverInfo.disabledFeatures } : {}),
     ...(serverInfo.hostTier ? { hostTier: serverInfo.hostTier } : {}),
     ...(serverInfo.cloudComputer ? { cloudComputer: serverInfo.cloudComputer } : {}),
     ...(serverInfo.recoveredDatabase ? { recoveredDatabase: serverInfo.recoveredDatabase } : {}),

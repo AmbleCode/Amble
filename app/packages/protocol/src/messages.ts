@@ -6634,6 +6634,9 @@ export const ServerInfoStatusPayloadSchema = z
       .optional(),
     // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
     desktopManaged: z.boolean().optional(),
+    // COMPAT(operatorFeaturePolicy): optional list of controls the host operator turned off.
+    // Older hosts omit it and clients show every control.
+    disabledFeatures: z.array(z.string()).optional(),
     // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Present only
     // when this daemon is a Amble Cloud VM; display-only, grants no authority.
     cloudComputer: z
