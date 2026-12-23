@@ -4552,8 +4552,8 @@ a5f1759e0e16dac97826c93eedcdc9a802dcd4bf92f3d361b645fd54f7854ec9  app/packages/s
 03c9948ecec5e6616167779ef57b8b5ed6183036b35111d5a7cdc5c106baa993  app/packages/server/src/server/git-metadata-event-rules.test.ts
 7cffc9acde8cbd54c7d04db0c9424e109fda877f2bc1c7331bdcf05312272c88  app/packages/server/src/server/git-metadata-event-rules.ts
 7126ef52666bd4cc78e04c8ca24a63ca190e5fbbf8c9655ab4a201d97127ecec  app/packages/server/src/server/git-observation-paths.ts
-98b3c71c9e9ea0133d15b88e0c7c9b456fc3f4248ea84c6791973bcf87d50ca8  app/packages/server/src/server/host-machine-kind.test.ts
-9cd3e02c2dc940b5ae016f8a081ceefe93fd88ee0edbc27c7e1bf7e4a956009b  app/packages/server/src/server/host-machine-kind.ts
+b16e149610beb9ed906678c5741fb46654f7a06596e13b7717b9e9fb892dcfb9  app/packages/server/src/server/host-machine-kind.test.ts
+5ff8949b43c718f4afa593014492b72dbf7cec4d5725ea763e88f08a56fd4a2f  app/packages/server/src/server/host-machine-kind.ts
 c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/server/src/server/hostnames.test.ts
 2c11d24f5d047b7b86f21c2f1e15482be97ad4c96f1cd3de3a37fe7c85479e2b  app/packages/server/src/server/hostnames.ts
 0736cdabcea532d9e58a6753f922ec40cd29f3afa3e2c8eae6d654bc431248a0  app/packages/server/src/server/hub/execution-controller.test.ts
