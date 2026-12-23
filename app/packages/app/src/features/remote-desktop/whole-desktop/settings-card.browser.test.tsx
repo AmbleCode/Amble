@@ -6,6 +6,11 @@ import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
 // The voice microphone has its own tests; it needs the app's settings and query providers.
+// The elevated-input setting asks which daemon is local; these screens have no query client.
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => false,
+}));
 vi.mock("@/features/remote-desktop/agent-voice", () => ({
   AgentVoiceOverlay: () => null,
   AgentVoiceSettingRow: () => null,
