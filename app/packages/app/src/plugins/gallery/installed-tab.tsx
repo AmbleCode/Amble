@@ -21,7 +21,7 @@ import { settingsStyles } from "@/styles/settings";
 import { usePluginActions } from "./actions";
 import { listingAuthor, listingAuthorAvatar, installedListingId, listingText } from "./listing";
 import { updatePlugins, usePluginOperation } from "./operations";
-import { PluginRow } from "./plugin-row";
+import { hostIcon, PluginRow } from "./plugin-row";
 import { usePluginUpdates, usePrefetchPluginListing } from "./queries";
 import { buildPluginPageRoute } from "./routes";
 
@@ -133,7 +133,7 @@ function UpdateRow({
   return (
     <PluginRow
       name={name}
-      icon={listing?.icon}
+      icon={listing?.icon ?? hostIcon(plugin.icon)}
       installedId={plugin.id}
       description={installedPluginDescription(plugin, listing, i18n.language)}
       meta={current && target ? `${current} → ${target}` : target}
@@ -198,7 +198,7 @@ function InstalledRow({
   return (
     <PluginRow
       name={name}
-      icon={listing?.icon}
+      icon={listing?.icon ?? hostIcon(plugin.icon)}
       installedId={plugin.id}
       badge={badge}
       description={installedPluginDescription(plugin, listing, i18n.language)}

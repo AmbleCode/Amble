@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import {
@@ -80,7 +81,8 @@ export class DaemonSelfUpdateSessionController {
         previousVersion,
         newVersion: result.newVersion,
       });
-      if (!result.success) {
+      // Amble Desktop installs and relaunches the whole app, so the daemon must not restart itself.
+      if (!result.success || result.restartHandledByDesktop) {
         return;
       }
 

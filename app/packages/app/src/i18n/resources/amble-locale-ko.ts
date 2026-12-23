@@ -2,6 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -9,8 +12,11 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -27,6 +33,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -56,16 +63,22 @@ export const koLocalePorted = {
   computerUseBots: computerUseBotsResources["ko"],
   talkControl: talkControlResources["ko"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ko"],
+  desktopClipboardSync: desktopClipboardSyncResources["ko"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ko"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ko"],
   botsApprovalCard: botsApprovalCardResources["ko"],
   botsHandoffCard: botsHandoffCardResources["ko"],
   botsHandoffRules: botsHandoffRulesResources["ko"],
   botsStanding: botsStandingResources["ko"],
   workspaceCleanup: workspaceCleanupResources["ko"],
   botsPets: botsPetsResources["ko"],
+  elevatedInput: elevatedInputResources["ko"],
+  gamepad: gamepadInputResources["ko"],
   chatHistory: chatHistoryResources["ko"],
   attachmentReader: attachmentReaderResources["ko"],
   botsPersonMemory: botsPersonMemoryResources["ko"],
   botsCheckIns: botsCheckInsResources["ko"],
+  botsMorningBrief: botsMorningBriefResources["ko"],
   botsReviewDelegate: botsReviewDelegateResources["ko"],
   chatExport: chatExportResources["ko"],
   quotes: quotesResources["ko"],
@@ -81,6 +94,7 @@ export const koLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ko"],
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
+  botsMoveData: botsMoveDataResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,
@@ -1781,6 +1795,7 @@ export const koLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -3931,7 +3946,7 @@ export const koLocalePorted = {
       providerUpdates: {
         title: "공급자 CLI 업데이트",
         label: "공급자 CLI 자동 업데이트",
-        hint: "5시간마다 확인하여 이 컴퓨터에 Amble가 지원하는 업데이트를 설치합니다. 실행 중인 세션과 사용자 지정 CLI 명령은 변경되지 않습니다.",
+        hint: "켤 때와 이후 5시간마다 확인합니다. 직접 설치한 CLI는 공급자의 새 릴리스로, Amble 자체 사본은 사용 중인 Amble 빌드의 버전으로 업데이트됩니다. 열린 채팅과 사용자 지정 명령은 변경되지 않습니다.",
         loading: "이 컴퓨터의 업데이트 설정을 불러오는 중…",
         saving: "저장 중…",
         offline: "자동 업데이트를 변경하려면 이 컴퓨터에 연결하세요.",
@@ -4475,7 +4490,7 @@ export const koLocalePorted = {
         description: "Read GitHub issue and pull-request discussions from links you share.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
+          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. To let Bots open issues and comment after you approve each one, set Issues to read and write. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
       },
       notion: {
         description: "Read Notion project briefs and reference pages from links you share.",

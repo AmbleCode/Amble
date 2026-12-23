@@ -120,6 +120,23 @@ describe("desktop key bar rows", () => {
     }
   });
 
+  test("Ctrl+Alt+Del exists only when the computer granted it, in a row of its own", () => {
+    for (const availableWidth of [0, 320, 390, 820]) {
+      const input = { availableWidth, fontScale: 1, canToggleKeyboard: true };
+      const without = resolveDesktopKeyBarRows(input);
+      expect(without.flat().some((control) => control.type === "secureAttention")).toBe(false);
+      expect(
+        resolveDesktopKeyBarRows({ ...input, secureAttention: false })
+          .flat()
+          .some((control) => control.type === "secureAttention"),
+      ).toBe(false);
+      const granted = resolveDesktopKeyBarRows({ ...input, secureAttention: true });
+      // Every other key keeps its row and place; only one row is added.
+      expect(ids(granted.slice(0, -1))).toEqual(ids(without));
+      expect(ids(granted.slice(-1))).toEqual([["desktop-key-secure-attention"]]);
+    }
+  });
+
   test("every control has a distinct id that cannot collide with the terminal's", () => {
     for (const availableWidth of [390, 320, 820]) {
       const rows = resolveDesktopKeyBarRows({

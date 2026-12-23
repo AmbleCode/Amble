@@ -63,6 +63,7 @@ async function fixture(
     readonly id: string;
     turnId?: string;
     getIdleRuntimeReleaseSafety?: AgentSession["getIdleRuntimeReleaseSafety"];
+    getAccountFailoverTurnSafety?: AgentSession["getAccountFailoverTurnSafety"];
     constructor(
       readonly provider: string,
       readonly config: AgentSessionConfig,
@@ -659,6 +660,14 @@ test("provider-owned background work prevents automatic runtime replacement", as
   f.sessions[0].getIdleRuntimeReleaseSafety = async () => "busy";
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.resumes).toEqual([]);
+});
+
+test("background work on the exhausted account does not block replacement once the turn ended", async () => {
+  const f = await fixture();
+  f.sessions[0].getIdleRuntimeReleaseSafety = async () => "busy";
+  f.sessions[0].getAccountFailoverTurnSafety = async () => "safe";
+  await f.manager.runAgent(f.agent.id, "Finish");
+  expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
 });
 
 test("subagents stranded on the exhausted account do not block automatic replacement", async () => {

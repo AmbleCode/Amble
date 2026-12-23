@@ -337,6 +337,7 @@ describe("Session Manager prompt admission", () => {
         cleanupCreatedWorktreeAfterFailedAgentCreate: vi.fn(),
       },
       botsCreation: {
+        assertChat: () => {},
         prepare: async () => ({ agentId: undefined, admit: async () => {} }),
       },
       filesystem: { isDirectory: async () => true },
