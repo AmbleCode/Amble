@@ -102,6 +102,9 @@ const WorktreesConfigSchema = z
   .object({
     root: z.string().min(1).optional(),
     servicePorts: ConfigServicePortAllocationSchema.optional(),
+    // ADR-0448, host-local. Absent means off / 15 / ask (see worktree-retention/settings.ts).
+    autoCleanup: z.boolean().optional(),
+    keepCount: z.number().int().positive().max(100_000).optional(),
   })
   .strict();
 
