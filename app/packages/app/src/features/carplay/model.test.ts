@@ -365,8 +365,12 @@ describe("CarPlay interruption and disconnect recovery", () => {
     );
     expect(states).toEqual(["listening", "processing", "responding", "listening"]);
     // Stop is offered only while the reply plays, and Stop returns the loop to listening.
-    const playing = buildCarPlaySnapshot(input({ voice: voice({ active: true, phase: "playing" }) }));
-    const stopped = buildCarPlaySnapshot(input({ voice: voice({ active: true, phase: "listening" }) }));
+    const playing = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "playing" }) }),
+    );
+    const stopped = buildCarPlaySnapshot(
+      input({ voice: voice({ active: true, phase: "listening" }) }),
+    );
     expect([playing.voice.canStopReply, stopped.voice.canStopReply]).toEqual([true, false]);
   });
 });
