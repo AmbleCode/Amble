@@ -98,6 +98,7 @@ import { buildEffectiveBindings } from "@/keyboard/keyboard-shortcuts";
 import { useKeyboardShortcutOverrides } from "@/hooks/use-keyboard-shortcut-overrides";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { getShortcutOs } from "@/utils/shortcut-platform";
+import { i18n } from "@/i18n/i18next";
 
 const webClipboard = {
   readText: () => navigator.clipboard.readText(),
@@ -168,13 +169,12 @@ async function showAllowanceDenial(
 }
 
 function desktopErrorMessage(code: string, protocol: "native" | "rdp" | "vnc" | null): string {
-  if (code === "STREAM_DESKTOP_BUSY")
-    return "Another connection is using this desktop. Try again when they disconnect.";
+  if (code === "STREAM_DESKTOP_BUSY") return i18n.t("remoteDesktopSession.errors.busy");
   if (code === "STREAM_REVOKED" || code === "STREAM_ACCESS_DENIED")
-    return "Desktop access ended. Check your connection and access, then reconnect.";
+    return i18n.t("remoteDesktopSession.errors.accessEnded");
   if (code === "STREAM_UNAVAILABLE" && protocol === "native")
-    return "The desktop stream ended. Check Amble on the computer. Away from the same network, check its media relay or TURN setup, then reconnect.";
-  return "The connection ended. Check that this computer is online and desktop sharing is enabled.";
+    return i18n.t("remoteDesktopSession.errors.streamEnded");
+  return i18n.t("remoteDesktopSession.errors.connectionEnded");
 }
 
 function DesktopScreenOption({
@@ -194,7 +194,9 @@ function DesktopScreenOption({
       variant={selected ? "secondary" : "outline"}
       accessibilityRole="radio"
       accessibilityState={accessibilityState}
-      accessibilityLabel={`View screen ${screen.label}`}
+      accessibilityLabel={i18n.t("remoteDesktopSession.viewer.viewScreen", {
+        screen: screen.label,
+      })}
       onPress={choose}
     >
       {screen.label}
@@ -619,29 +621,36 @@ function DesktopSignalOverlay({
 
 function desktopStatsText(quality: StreamQualityUpdate | null): string {
   const metrics = quality?.metrics;
-  if (quality?.availability !== "measured" || !metrics) return "Performance data unavailable";
+  if (quality?.availability !== "measured" || !metrics)
+    return i18n.t("remoteDesktopSession.stats.unavailable");
+  const stat = (key: string, value: number | string) =>
+    i18n.t(`remoteDesktopSession.stats.${key}`, { value });
   let frames: string | null = null;
   if (metrics.decodedFrames !== undefined) {
-    frames = `${metrics.decodedFrames} frames`;
+    frames = i18n.t("remoteDesktopSession.stats.frames", { decoded: metrics.decodedFrames });
     if (metrics.displayedFrames !== undefined)
-      frames = `${metrics.decodedFrames}/${metrics.displayedFrames} frames`;
+      frames = i18n.t("remoteDesktopSession.stats.framesShown", {
+        decoded: metrics.decodedFrames,
+        displayed: metrics.displayedFrames,
+      });
   }
-  const routeText = { relay: "Relayed path", direct: "Direct path" };
+  const routeText = {
+    relay: i18n.t("remoteDesktopSession.stats.relay"),
+    direct: i18n.t("remoteDesktopSession.stats.direct"),
+  };
   return [
     metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : null,
-    metrics.decodedFps !== undefined ? `${metrics.decodedFps} fps decode` : null,
-    metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
-    metrics.packetLossPercent !== undefined ? `${metrics.packetLossPercent}% loss` : null,
-    metrics.jitterMs !== undefined ? `${metrics.jitterMs} ms jitter` : null,
-    metrics.jitterBufferDelayMs !== undefined
-      ? `${metrics.jitterBufferDelayMs} ms in buffer`
-      : null,
-    metrics.roundTripTimeMs !== undefined ? `${metrics.roundTripTimeMs} ms round trip` : null,
-    metrics.meanDecodeMs !== undefined ? `${metrics.meanDecodeMs} ms decode` : null,
+    metrics.decodedFps !== undefined ? stat("fps", metrics.decodedFps) : null,
+    metrics.bitrateKbps !== undefined ? stat("kbps", metrics.bitrateKbps) : null,
+    metrics.packetLossPercent !== undefined ? stat("loss", metrics.packetLossPercent) : null,
+    metrics.jitterMs !== undefined ? stat("jitter", metrics.jitterMs) : null,
+    metrics.jitterBufferDelayMs !== undefined ? stat("buffer", metrics.jitterBufferDelayMs) : null,
+    metrics.roundTripTimeMs !== undefined ? stat("roundTrip", metrics.roundTripTimeMs) : null,
+    metrics.meanDecodeMs !== undefined ? stat("decode", metrics.meanDecodeMs) : null,
     frames,
     metrics.route ? routeText[metrics.route] : null,
     metrics.codec ? metrics.codec.toUpperCase() : null,
-    metrics.decoder ? `${metrics.decoder} decoding` : null,
+    metrics.decoder ? stat("decoder", metrics.decoder) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -650,13 +659,13 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
   switch (warning) {
     case "packet-loss":
-      return "Packet loss is affecting this stream.";
+      return i18n.t("remoteDesktopSession.warnings.packetLoss");
     case "high-jitter":
-      return "Network jitter is affecting this stream.";
+      return i18n.t("remoteDesktopSession.warnings.highJitter");
     case "high-latency":
-      return "This connection has a high round trip time. Input may feel slow.";
+      return i18n.t("remoteDesktopSession.warnings.highLatency");
     case "slow-decode":
-      return "This device is decoding this stream slowly.";
+      return i18n.t("remoteDesktopSession.warnings.slowDecode");
     default:
       return null;
   }
@@ -866,7 +875,7 @@ function DesktopViewerForHost({
       });
   }, [audioEnabled, playbackActive]);
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState("Connecting…");
+  const [state, setState] = useState(() => i18n.t("remoteDesktopSession.viewer.connecting"));
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
@@ -1030,12 +1039,12 @@ function DesktopViewerForHost({
   useEffect(() => {
     const node = surface.current as unknown as HTMLElement | null;
     if (!qualityReady) {
-      setState("Loading video preferences…");
+      setState(i18n.t("remoteDesktopSession.viewer.loadingPreferences"));
       setLive(false);
       return;
     }
     if (!client || !connected || !node) {
-      setState("Reconnecting to the computer…");
+      setState(i18n.t("remoteDesktopSession.viewer.reconnecting"));
       setLive(false);
       return;
     }
@@ -1944,12 +1953,11 @@ function DesktopViewerForHost({
     });
     void navigator.clipboard.writeText(report).then(
       () => {
-        if (visible()) setClipboardMessage("Connection report copied.");
+        if (visible()) setClipboardMessage(i18n.t("remoteDesktopSession.viewer.reportCopied"));
         return undefined;
       },
       () => {
-        if (visible())
-          setClipboardMessage("Clipboard permission denied. Connection report was not copied.");
+        if (visible()) setClipboardMessage(i18n.t("remoteDesktopSession.viewer.reportDenied"));
         return undefined;
       },
     );
@@ -2048,7 +2056,7 @@ function DesktopViewerForHost({
       setAudioEnabled(false);
       setAudioFeedback({
         owner: effectOwner,
-        message: "Audio playback was blocked on this device. Choose Play host audio to try again.",
+        message: i18n.t("remoteDesktopSession.viewer.audioBlocked"),
       });
     };
     if (next && video) {
@@ -2071,7 +2079,7 @@ function DesktopViewerForHost({
       protocol === "native" ? (
         <View style={styles.zoomControls}>
           <Button size="sm" variant="ghost" onPress={zoomOut} disabled={zoom <= 1}>
-            Zoom out
+            {i18n.t("remoteDesktopSession.viewer.zoomOut")}
           </Button>
           <View style={styles.zoomReadout}>
             <Text style={styles.zoomReadoutText} accessibilityLiveRegion="polite">
@@ -2079,7 +2087,7 @@ function DesktopViewerForHost({
             </Text>
           </View>
           <Button size="sm" variant="ghost" onPress={zoomIn} disabled={zoom >= 4}>
-            Zoom in
+            {i18n.t("remoteDesktopSession.viewer.zoomIn")}
           </Button>
         </View>
       ) : null,
@@ -2169,8 +2177,22 @@ function DesktopViewerForHost({
           onSwipeLeft={returnToAgent}
         >
           <RemotePreviewToolbar
-            title={`${title} · ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
-            status={live ? `Live · ${control ? "Control" : "View only"}` : "Not connected"}
+            title={`${title} · ${i18n.t(
+              selectedDisplay?.kind === "virtual"
+                ? "remoteDesktopSession.viewer.titleVirtual"
+                : "remoteDesktopSession.viewer.titleDesktop",
+            )}`}
+            status={
+              live
+                ? i18n.t("remoteDesktopSession.viewer.statusLive", {
+                    mode: i18n.t(
+                      control
+                        ? "remoteDesktopSession.viewer.modeControl"
+                        : "remoteDesktopSession.viewer.modeViewOnly",
+                    ),
+                  })
+                : i18n.t("remoteDesktopSession.viewer.statusNotConnected")
+            }
             live={live}
             onFullscreen={fullscreen}
             fullscreenActive={fullscreenActive}
@@ -2181,7 +2203,7 @@ function DesktopViewerForHost({
                   <View
                     style={styles.screenSwitches}
                     accessibilityRole="radiogroup"
-                    accessibilityLabel="Computer Screens"
+                    accessibilityLabel={i18n.t("remoteDesktopSession.viewer.screensLabel")}
                   >
                     {screens.map((screen) => (
                       <DesktopScreenOption
@@ -2200,16 +2222,20 @@ function DesktopViewerForHost({
                   disabled={!control && !controlAllowed}
                   accessibilityHint={
                     !controlAllowed
-                      ? "The owner has allowed viewing only for this connection."
+                      ? i18n.t("remoteDesktopSession.viewer.viewOnlyByOwner")
                       : undefined
                   }
                 >
-                  {control ? "View only" : "Take control"}
+                  {i18n.t(
+                    control
+                      ? "remoteDesktopSession.viewer.modeViewOnly"
+                      : "remoteDesktopSession.viewer.takeControl",
+                  )}
                 </Button>
                 {zoomActions}
               </>
             }
-            details={"Keyboard and mouse stay on the remote computer while the preview is focused."}
+            details={i18n.t("remoteDesktopSession.viewer.details")}
             optionPages={[
               {
                 id: "desktop-interaction",
@@ -2231,7 +2257,7 @@ function DesktopViewerForHost({
                     </DropdownMenuItem>
                     {!controlAllowed ? (
                       <Text style={styles.feedback}>
-                        The owner has allowed viewing only for this connection.
+                        {i18n.t("remoteDesktopSession.viewer.viewOnlyByOwner")}
                       </Text>
                     ) : null}
                     {protocol === "native" && control && (
@@ -2275,13 +2301,12 @@ function DesktopViewerForHost({
                     </DropdownMenuItem>
                     {!desktopKeyboardLock() && (
                       <DropdownMenuLabel>
-                        This browser does not support system shortcut capture.
+                        {i18n.t("remoteDesktopSession.viewer.shortcutUnsupported")}
                       </DropdownMenuLabel>
                     )}
                     {keyboardCaptureDenied && (
                       <DropdownMenuLabel>
-                        System shortcut capture was denied. Check browser permissions, then turn
-                        this option off and on to retry.
+                        {i18n.t("remoteDesktopSession.viewer.shortcutDenied")}
                       </DropdownMenuLabel>
                     )}
                     <DropdownMenuLabel>
@@ -2414,7 +2439,9 @@ function DesktopViewerForHost({
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubTrigger id="desktop-other">Other</DropdownMenuSubTrigger>
                 {canReturnToAgent ? (
-                  <DropdownMenuItem onSelect={returnToAgent}>Return to Agent</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={returnToAgent}>
+                    {i18n.t("remoteDesktopSession.viewer.returnToAgent")}
+                  </DropdownMenuItem>
                 ) : null}
                 {protocol === "native" && nativeClipboardAvailable && live && (
                   <>
@@ -2465,8 +2492,7 @@ function DesktopViewerForHost({
       ) : null}
       {keyboardCaptureDenied && (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
-          System shortcut capture was denied. Check browser permissions, then retry from
-          Interaction.
+          {i18n.t("remoteDesktopSession.viewer.shortcutDenied")}
         </Text>
       )}
       {live && elevatedStatus?.phase === "enrolling" && elevatedStatus.code ? (
@@ -2506,7 +2532,7 @@ function DesktopViewerForHost({
         {showFullscreenHint && (
           <View style={styles.fullscreenHint} pointerEvents="none" testID="desktop-fullscreen-hint">
             <Text style={styles.fullscreenHintText} accessibilityLiveRegion="polite">
-              Press Esc or swipe inward from either edge to exit full screen
+              {i18n.t("remoteDesktopSession.viewer.fullscreenHint")}
             </Text>
           </View>
         )}
@@ -2528,7 +2554,11 @@ function DesktopViewerForHost({
         )}
         {!live && (
           <RemotePreviewNotice
-            title={errorCode ? "Desktop unavailable" : "Connecting to your computer"}
+            title={i18n.t(
+              errorCode
+                ? "remoteDesktopSession.viewer.unavailableTitle"
+                : "remoteDesktopSession.viewer.connectingTitle",
+            )}
             message={state}
             detail={errorCode || undefined}
             onRetry={errorCode ? reconnect : undefined}
