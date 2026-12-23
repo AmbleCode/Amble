@@ -159,6 +159,20 @@ vi.mock("@/components/ui/text-input", () => {
   }
   return { EditingTextInput: MockTextInput };
 });
+vi.mock("@/components/ui/form-field", () => ({
+  FormTextInput: ({
+    testID,
+    onChangeText,
+  }: {
+    testID?: string;
+    onChangeText?: (text: string) => void;
+  }) => (
+    <textarea
+      data-testid={testID}
+      onChange={(event) => onChangeText?.(event.currentTarget.value)}
+    />
+  ),
+}));
 
 beforeEach(() => {
   releaseToolsRecovery.clear();
