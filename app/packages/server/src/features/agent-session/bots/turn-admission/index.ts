@@ -5,8 +5,6 @@ import {
   type BotsLearningService,
 } from "../learning/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
-import type { BotsPlaybook } from "../knowledge/playbooks.js";
-import { matchPlaybooks, playbookContext } from "../knowledge/playbooks.js";
 import type { BotsPagesService } from "../pages/index.js";
 
 /** Internal owner lookup reveals no content and does not expand the agent's tools. */
@@ -87,10 +85,15 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   /** Host-only lookup. Ordinary Bot membership never implies knowledge tool access. */
   deliveryEnabled(agentId: string): Promise<boolean>;
   learning: Pick<BotsLearningService, "prepareTurn">;
-  /** Installed skills the Owner switched on for this Bot. Read fresh each turn; failures add nothing. */
-  grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
-  /** Playbooks kept for this Bot, matched once against its first message. Failures add nothing. */
-  playbooks?(agentId: string): Promise<BotsPlaybook[]>;
+  /**
+   * Installed skills the Owner switched on for this Bot. Read fresh each turn; failures add nothing.
+   * `firstMessage` is the chat's first message on its first turn and null after, so a skill set up
+   * with keywords is offered only when that message holds one.
+   */
+  grantedSkills?(
+    agentId: string,
+    firstMessage: string | null,
+  ): Promise<{ id: string; name: string; content: string }[]>;
   /** The Bot's "call me when" rules, already worded. Read fresh each turn; failures add nothing. */
   callRules?(agentId: string): Promise<string | null>;
   /** Called once, after a chat's first message is admitted. Must not block the turn. */
@@ -101,7 +104,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   diagnostic(code: string): void;
 }) {
   const active = new Map<string, ActiveTurn>();
-  const playbookSeen = new Set<string>();
+  const skillsFirstTurnSeen = new Set<string>();
   const firstTurnSeen = new Set<string>();
   let disposed = false;
   const denied = () => {
@@ -170,23 +173,19 @@ export function createBotsTurnAdmission<Prompt>(ports: {
         }
         if (ports.grantedSkills) {
           // Fail closed: a skill that cannot be read is simply not offered; the turn still runs.
-          const granted = await ports.grantedSkills(agentId).catch(() => []);
+          const first = skillsFirstTurnSeen.has(agentId)
+            ? null
+            : promptTextOf(prompt, ports.promptText);
+          const granted = await ports.grantedSkills(agentId, first).catch(() => []);
           const skillContext = botsGrantedSkillContext(granted);
           context = joinContext(context, skillContext);
         }
         if (ports.callRules)
           context = joinContext(context, await ports.callRules(agentId).catch(() => null));
-        if (ports.playbooks && !playbookSeen.has(agentId)) {
-          // Fail open for the turn: unreadable playbooks simply add nothing. Match only once.
-          const available = await ports.playbooks(agentId).catch(() => []);
-          const selected = matchPlaybooks(available, promptTextOf(prompt, ports.promptText));
-          const guides = playbookContext(selected);
-          context = joinContext(context, guides);
-        }
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");
-        if (ports.playbooks) playbookSeen.add(agentId);
+        if (ports.grantedSkills) skillsFirstTurnSeen.add(agentId);
         noteFirstMessage(agentId, prompt);
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
@@ -202,7 +201,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
       disposed = true;
       for (const turn of active.values()) turn.retire();
       active.clear();
-      playbookSeen.clear();
+      skillsFirstTurnSeen.clear();
       firstTurnSeen.clear();
     },
   };

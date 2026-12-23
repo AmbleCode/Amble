@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   buttonPageId,
   type ResolvedPluginButtonBehavior as PluginButtonBehavior,
@@ -325,7 +326,7 @@ function ButtonControl({ view }: { view: ButtonView }) {
   );
   return (
     <MenuRoot compactMode="sheet" open={entry.open} onOpenChange={setOpen}>
-      <Tooltip enabledOnMobile={false}>
+      <Tooltip enabledOnDesktop={!entry.open} enabledOnMobile={false}>
         <TooltipTrigger asChild>{trigger}</TooltipTrigger>
         <TooltipContent>
           <Text style={styles.tooltipLabel}>{button.title}</Text>

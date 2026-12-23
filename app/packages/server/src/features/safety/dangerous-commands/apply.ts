@@ -11,7 +11,11 @@ export function applyDangerousCommandFloor(request: AgentPermissionRequest): voi
     const command = shellCommandOf(request);
     if (command === null) return;
     const verdict = assessCommand(command, currentFloorPolicy());
-    if (verdict) Object.assign(request, annotateRequest(request, verdict));
+    if (!verdict) return;
+    const annotated = annotateRequest(request, verdict);
+    Object.assign(request, annotated);
+    // Object.assign cannot remove a key the floor dropped.
+    if (!("suggestions" in annotated)) delete request.suggestions;
   } catch {
     // A classifier fault must not drop or hide a permission request.
   }

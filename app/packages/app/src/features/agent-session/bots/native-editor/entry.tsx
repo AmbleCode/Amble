@@ -65,7 +65,7 @@ const style = document.createElement("style");
 style.textContent = `${documentEditorCss}
 html, body { margin: 0; padding: 0; background: var(--dots-surface); color: var(--dots-foreground); }
 body { padding: 4px; box-sizing: border-box; }
-.lyre-dots-document button { min-width: 44px; min-height: 44px; touch-action: manipulation; }
+.amble-dots-document button { min-width: 44px; min-height: 44px; touch-action: manipulation; }
 .bot-source { box-sizing: border-box; width: 100%; min-height: 360px; resize: vertical; background: var(--dots-surface); color: var(--dots-foreground); border: 1px solid var(--dots-border); padding: 8px; font-family: var(--dots-mono-family); font-size: var(--dots-font-size); line-height: 1.6; }
 .bot-source-reason { font-family: var(--dots-font-family); font-size: var(--dots-small-size); color: var(--dots-muted); }
 `;

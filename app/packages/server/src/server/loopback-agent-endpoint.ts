@@ -71,7 +71,7 @@ export function createAgentMcpBaseUrl(listenTarget: ListenTarget | null): string
     return null;
   }
   return new URL(
-    "/mcp/agents",
+    "/_internal/mcp/agents",
     `http://${formatHostForHttpUrl(loopbackTarget.host)}:${loopbackTarget.port}`,
   ).toString();
 }
@@ -89,7 +89,7 @@ export function createTerminalActivityUrl(listenTarget: ListenTarget | null): st
 
 interface LoopbackAgentEndpointOptions {
   /**
-   * Amble: authenticates /mcp/agents before any body is read. The main listener does this in
+   * Amble: authenticates /_internal/mcp/agents before any body is read. The main listener does this in
    * middleware, so a dedicated server without it would serve agent tools to any local process.
    */
   authorizeAgentMcpRequest: express.RequestHandler;
@@ -153,12 +153,12 @@ export function createLoopbackAgentEndpoint(
       }
       next();
     });
-    internalApp.use("/mcp/agents", options.authorizeAgentMcpRequest);
+    internalApp.use("/_internal/mcp/agents", options.authorizeAgentMcpRequest);
     internalApp.use(express.json());
 
-    internalApp.post("/mcp/agents", options.handleAgentMcpRequest);
-    internalApp.get("/mcp/agents", options.handleAgentMcpRequest);
-    internalApp.delete("/mcp/agents", options.handleAgentMcpRequest);
+    internalApp.post("/_internal/mcp/agents", options.handleAgentMcpRequest);
+    internalApp.get("/_internal/mcp/agents", options.handleAgentMcpRequest);
+    internalApp.delete("/_internal/mcp/agents", options.handleAgentMcpRequest);
     internalApp.post("/api/terminal-activity", options.handleTerminalActivityRequest);
 
     const server = createHTTPServer(internalApp);

@@ -291,3 +291,33 @@ describe("BindingGenerations", () => {
     expect(generations.isCurrent("s2", 1)).toBe(false);
   });
 });
+
+describe("InputOwnership, relative buttons", () => {
+  const press = (
+    down: boolean,
+    button: "left" | "right" = "left",
+  ): StreamInputEvent & {
+    kind: "pointer-relative";
+  } => ({ kind: "pointer-relative", dx: 0, dy: 0, button, down });
+
+  test("a relative release moves nothing and goes out only for the last owner", () => {
+    const ledger = new InputOwnership();
+    ledger.applyPointer("s1", press(true), true);
+    ledger.applyPointer("s2", press(true), true);
+    expect(ledger.applyPointer("s1", press(false), false)).toEqual({
+      kind: "suppress",
+      event: press(false),
+    });
+    expect(ledger.applyPointer("s2", press(false), false)).toEqual({
+      kind: "forward",
+      event: press(false),
+    });
+  });
+
+  test("ending a session lifts its relative button with a zero-movement release", () => {
+    const ledger = new InputOwnership();
+    ledger.applyPointer("s1", press(true, "right"), true);
+    expect(ledger.releasesFor("s1")).toEqual([press(false, "right")]);
+    expect(ledger.releasesFor("s1")).toEqual([]);
+  });
+});

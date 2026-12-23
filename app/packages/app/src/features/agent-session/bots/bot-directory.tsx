@@ -1,4 +1,4 @@
-// The Bot directory on Bots Home: titles and counts of what each Bot keeps, for
+// The Bot directory in Settings > Bots: titles and counts of what each Bot keeps, for
 // the person. Memory text, research briefs, proposal content and secret values are
 // never read or shown; finding an entry grants nothing. No Conduit code is used.
 import { useCallback, useEffect, useMemo, useState } from "react";

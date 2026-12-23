@@ -12,7 +12,13 @@ export const GENERATED_PATH =
   "src/features/remote-desktop/remote-app/native-page-helpers.generated.ts";
 const feature = "src/features/remote-desktop/remote-app/";
 const selection = {
-  "signals.ts": ["sanitizeInboundVideoStats", "separateAudioSyncGroup", "joinSeparatedTracks"],
+  "signals.ts": [
+    "sanitizeInboundVideoStats",
+    "sanitizeInboundAudioStats",
+    "separateAudioSyncGroup",
+    "joinSeparatedTracks",
+    "tuneOpusAnswer",
+  ],
   "wheel-steps.ts": ["createWheelStepper"],
   "playback-freshness.ts": ["readFreshnessSample", "nextFreshnessState", "createFreshnessDriver"],
   "pointer-mode.ts": ["createTrackpadPointer"],
@@ -79,6 +85,8 @@ ${compiled.createFreshnessDriver}
     NATIVE_STATS_SANITIZER_SOURCE: `(${compiled.sanitizeInboundVideoStats})`,
     NATIVE_FRESHNESS_FACTORY_SOURCE: freshness,
     NATIVE_TRACKPAD_POINTER_SOURCE: `var createTrackpadPointer = ${compiled.createTrackpadPointer};`,
+    NATIVE_AUDIO_STATS_SANITIZER_SOURCE: `(${compiled.sanitizeInboundAudioStats})`,
+    NATIVE_OPUS_ANSWER_SOURCE: `(${compiled.tuneOpusAnswer})`,
     NATIVE_AUDIO_SYNC_SOURCE: `(${compiled.separateAudioSyncGroup})`,
     NATIVE_TRACK_JOIN_SOURCE: `(${compiled.joinSeparatedTracks})`,
     NATIVE_WHEEL_STEPPER_SOURCE: `var createWheelStepper = ${compiled.createWheelStepper};`,

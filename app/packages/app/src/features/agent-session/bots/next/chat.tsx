@@ -54,7 +54,6 @@ import { BotFace, Text } from "../kit/components";
 import { BotCallButton } from "./call-button";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
-import { chatToOpen } from "../bot-dock/data";
 import { validBotsSource } from "../composer-source";
 import { useChatComputerMove } from "../computer-move/controller";
 import { prepareDotChat } from "../handoff";
@@ -75,6 +74,7 @@ import { botIsOffline, botStatusOf, type BotStatus, type BotWaiting } from "./bo
 import { useChatBuckets } from "./use-agent-buckets";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
+import { lastChatOf, useRememberLastChat } from "./last-chat";
 import { ChatHeaderTools, useChatExport } from "./chat-tools";
 import { coordinatedProject } from "../project-board/model";
 import type { BotsCompanionRequest } from "../computer/companion-view";
@@ -193,15 +193,6 @@ function useChatCompanion(data: DotsData, dot: Dot, selection: BotsConversationS
   };
 }
 
-/** The Bot's newest chat the canonical agent panel can open, when its computer knows the workspace. */
-function savedChat(data: DotsData, dotId: string): DotChat | undefined {
-  return chatToOpen(
-    data.chats.filter((chat) => chat.dotId === dotId && chat.agentId && chat.serverId),
-    dotId,
-    null,
-  );
-}
-
 /** The saved chat behind a selection, once its computer has linked it. */
 function linkedChatOf(data: DotsData, selection: BotsConversationSelection): DotChat | null {
   const target = selection.target;
@@ -219,7 +210,7 @@ function linkedChatOf(data: DotsData, selection: BotsConversationSelection): Dot
 }
 
 function selectionOf(data: DotsData, dotId: string): BotsConversationSelection | null {
-  return selectionOfChat(savedChat(data, dotId));
+  return selectionOfChat(lastChatOf(data, dotId) ?? undefined);
 }
 
 /** The canonical panel's selection for `chat`, when it runs on a computer the app knows. */
@@ -478,8 +469,8 @@ function useChatExtras({
     dot,
     shownDraftId: selection?.draftId ?? null,
     linkedChat,
-    // A Coordinator stays on its project's computer.
-    enabled: !coordinator,
+    // A Coordinator moves like any Bot: its room follows the computer of its newest chat.
+    enabled: true,
     showChat,
   });
   return { linkedChat, chatExport, coordinator, coordinated, move };
@@ -657,6 +648,7 @@ export function BotsChat({
   useEffect(() => {
     onShownChat?.(dot.id, shownDraftId);
   }, [dot.id, onShownChat, shownDraftId]);
+  useRememberLastChat(repository, data, dot.id, shownDraftId);
   const bucketOf = useChatBuckets();
   const waiting = useWaiting(Boolean(hostId) && !loading);
   const source = data.taskSources?.[dot.id] ?? "";

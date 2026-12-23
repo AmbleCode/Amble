@@ -62,6 +62,25 @@ import {
 } from "./tunnels.js";
 export * from "./tunnels.js";
 import {
+  McpServerAccessChangedSchema,
+  McpServerAccessListRequestSchema,
+  McpServerAccessListResponseSchema,
+  McpServerApprovalCodesCreateRequestSchema,
+  McpServerApprovalCodesCreateResponseSchema,
+  McpServerApprovalsDecideRequestSchema,
+  McpServerApprovalsDecideResponseSchema,
+  McpServerConfigureRequestSchema,
+  McpServerConfigureResponseSchema,
+  McpServerCredentialsRevokeRequestSchema,
+  McpServerCredentialsRevokeResponseSchema,
+  McpServerGetStatusRequestSchema,
+  McpServerGetStatusResponseSchema,
+  McpServerStatusChangedSchema,
+  McpServerTokensCreateRequestSchema,
+  McpServerTokensCreateResponseSchema,
+} from "./mcp-server.js";
+export * from "./mcp-server.js";
+import {
   PluginRegistryIdSchema,
   PluginRegistryIdentitySchema,
   PluginListingDetailSchema,
@@ -5888,6 +5907,13 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   TunnelExposuresListRequestSchema,
   TunnelExposureOpenRequestSchema,
   TunnelExposureCloseRequestSchema,
+  McpServerGetStatusRequestSchema,
+  McpServerConfigureRequestSchema,
+  McpServerAccessListRequestSchema,
+  McpServerTokensCreateRequestSchema,
+  McpServerCredentialsRevokeRequestSchema,
+  McpServerApprovalsDecideRequestSchema,
+  McpServerApprovalCodesCreateRequestSchema,
   NetworkTunnelCreateTicketRequestSchema,
 
   BrowserHostRegisterRequestSchema,
@@ -6632,6 +6658,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativePreviewHostDevices): added 2026-12-15. Gate the connected-host device
         // inventory action; remove after 2027-12-15 when the supported old-host floor has it.
         nativePreviewHostDevices: z.boolean().optional(),
+        // COMPAT(nativeSimulators): added 2026-12-21. Gates the simulator list and power
+        // actions; remove after 2027-12-21 when the supported old-host floor has them.
+        nativeSimulators: z.boolean().optional(),
         // COMPAT(nativeProjectSetup): added 2026-10-01. Gate Expo preparation and
         // extended inspection; remove after 2027-10-01 when the host floor supports it.
         nativeProjectSetup: z.boolean().optional(),
@@ -6797,6 +6826,15 @@ export const ServerInfoStatusPayloadSchema = z
         botCapabilityDefaults: z.boolean().optional(),
         // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
         botTracking: z.boolean().optional(),
+        // COMPAT(botMorningBrief): added in 0.2.8. This computer adds what is waiting across the
+        // person's Bots to a "Morning brief" schedule. Absent hosts show no morning brief.
+        botMorningBrief: z.boolean().optional(),
+        // COMPAT(botChiefOfStaff): added in 0.2.8. A morning brief can leave Bots out. Absent hosts
+        // show no list of covered Bots.
+        botChiefOfStaff: z.boolean().optional(),
+        // COMPAT(botChiefOfStaffLooks): added in 0.2.8. Looks between briefs also get what is
+        // waiting. Absent hosts offer no looks.
+        botChiefOfStaffLooks: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
         // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
@@ -6873,6 +6911,8 @@ export const ServerInfoStatusPayloadSchema = z
         botConnectionsV2: z.boolean().optional(),
         // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
         botAccess: z.boolean().optional(),
+        // COMPAT(botApprovalDefaults, ADR-0444): optional; absent hosts offer no per-kind setting.
+        botApprovalDefaults: z.boolean().optional(),
         botResponsibilities: z.boolean().optional(),
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
@@ -7166,6 +7206,12 @@ export const ServerInfoStatusPayloadSchema = z
         usageSources: z.boolean().optional(),
         // COMPAT(usageHistory): added in 0.2.7; the client sends usage.history.get only when advertised.
         usageHistory: z.boolean().optional(),
+        // COMPAT(usageHistoryAgents): added in Amble 0.2.8, remove gate after 2027-12-21.
+        usageHistoryAgents: z.boolean().optional(),
+        // COMPAT(webPush): added in Amble 0.2.8. The host's public key for browser push.
+        webPushPublicKey: z.string().optional(),
+        // COMPAT(botEventConditions): added in Amble 0.2.8, remove gate after 2027-12-21.
+        botEventConditions: z.boolean().optional(),
         // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
         usageReportStreaming: z.boolean().optional(),
         // COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
@@ -7403,6 +7449,10 @@ export const ServerInfoStatusPayloadSchema = z
         pluginNotifications: z.boolean().optional(),
         // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
         tunnelProviders: z.boolean().optional(),
+        // COMPAT(mcpServer): added in v0.21.4, remove gate after 2027-06-14.
+        mcpServer: z.boolean().optional(),
+        // COMPAT(mcpServerOAuth): added in v0.21.4, remove gate after 2027-06-14.
+        mcpServerOAuth: z.boolean().optional(),
         // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
         // Daemons with tunnelProviders but not this flag neither report a script's tunnel
         // nor close it when the service stops.
@@ -11813,6 +11863,15 @@ type SessionOutboundMessageOptions = [
   typeof TunnelExposureChangedSchema,
   typeof TunnelExposureOpenResponseSchema,
   typeof TunnelExposureCloseResponseSchema,
+  typeof McpServerGetStatusResponseSchema,
+  typeof McpServerStatusChangedSchema,
+  typeof McpServerConfigureResponseSchema,
+  typeof McpServerAccessListResponseSchema,
+  typeof McpServerAccessChangedSchema,
+  typeof McpServerTokensCreateResponseSchema,
+  typeof McpServerCredentialsRevokeResponseSchema,
+  typeof McpServerApprovalsDecideResponseSchema,
+  typeof McpServerApprovalCodesCreateResponseSchema,
   typeof NetworkTunnelCreateTicketResponseSchema,
   typeof BrowserHostRegisterResponseSchema,
   typeof SubscriptionReleaseResponseSchema,
@@ -12500,6 +12559,15 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   TunnelExposureChangedSchema,
   TunnelExposureOpenResponseSchema,
   TunnelExposureCloseResponseSchema,
+  McpServerGetStatusResponseSchema,
+  McpServerStatusChangedSchema,
+  McpServerConfigureResponseSchema,
+  McpServerAccessListResponseSchema,
+  McpServerAccessChangedSchema,
+  McpServerTokensCreateResponseSchema,
+  McpServerCredentialsRevokeResponseSchema,
+  McpServerApprovalsDecideResponseSchema,
+  McpServerApprovalCodesCreateResponseSchema,
   NetworkTunnelCreateTicketResponseSchema,
 
   BrowserHostRegisterResponseSchema,
