@@ -52,9 +52,7 @@ test("editors retain trustedProxies help and describe the serviceProxy fields", 
   expect(daemon.trustedProxies.description).toBe(
     'Express trusted proxy setting for X-Forwarded-* headers. Defaults to ["loopback"]. Use true only when the final trusted proxy overwrites client-supplied forwarded headers.',
   );
-  expect(daemon.serviceProxy.description).toBe(
-    "Local service proxy for workspace services.",
-  );
+  expect(daemon.serviceProxy.description).toBe("Local service proxy for workspace services.");
   expect(daemon.serviceProxy.properties.enabled.description).toBe(
     "Whether the local service proxy listens.",
   );
