@@ -2,6 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -9,8 +12,11 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -27,6 +33,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -56,16 +63,22 @@ export const arLocalePorted = {
   computerUseBots: computerUseBotsResources["ar"],
   talkControl: talkControlResources["ar"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ar"],
+  desktopClipboardSync: desktopClipboardSyncResources["ar"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ar"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ar"],
   botsApprovalCard: botsApprovalCardResources["ar"],
   botsHandoffCard: botsHandoffCardResources["ar"],
   botsHandoffRules: botsHandoffRulesResources["ar"],
   botsStanding: botsStandingResources["ar"],
   workspaceCleanup: workspaceCleanupResources["ar"],
   botsPets: botsPetsResources["ar"],
+  elevatedInput: elevatedInputResources["ar"],
+  gamepad: gamepadInputResources["ar"],
   chatHistory: chatHistoryResources["ar"],
   attachmentReader: attachmentReaderResources["ar"],
   botsPersonMemory: botsPersonMemoryResources["ar"],
   botsCheckIns: botsCheckInsResources["ar"],
+  botsMorningBrief: botsMorningBriefResources["ar"],
   botsReviewDelegate: botsReviewDelegateResources["ar"],
   chatExport: chatExportResources["ar"],
   quotes: quotesResources["ar"],
@@ -81,6 +94,7 @@ export const arLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ar"],
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
+  botsMoveData: botsMoveDataResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
   botsTracking: botsTrackingResources["ar"],
   botCheckpoints: botsHermesResources["ar"].checkpoints,
@@ -1765,6 +1779,7 @@ export const arLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -3919,7 +3934,7 @@ export const arLocalePorted = {
       providerUpdates: {
         title: "تحديثات أدوات CLI للمزوّدين",
         label: "تحديث أدوات CLI للمزوّدين تلقائيًا",
-        hint: "التحقق كل 5 ساعات وتثبيت التحديثات المدعومة من Amble على هذا الكمبيوتر. تبقى الجلسات الجارية وأوامر CLI المخصصة دون تغيير.",
+        hint: "يتم التحقق عند التشغيل ثم كل 5 ساعات. تنتقل أدوات CLI التي ثبّتها إلى الإصدارات الأحدث من المزوّد، وتنتقل نسخ Amble إلى الإصدارات المضمّنة في إصدار Amble لديك. تبقى المحادثات المفتوحة والأوامر المخصصة دون تغيير.",
         loading: "جارٍ تحميل إعداد التحديث لهذا الكمبيوتر…",
         saving: "جارٍ الحفظ…",
         offline: "اتصل بهذا الكمبيوتر لتغيير التحديثات التلقائية.",
@@ -4444,7 +4459,7 @@ export const arLocalePorted = {
         description: "Read GitHub issue and pull-request discussions from links you share.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
+          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. To let Bots open issues and comment after you approve each one, set Issues to read and write. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
       },
       notion: {
         description: "Read Notion project briefs and reference pages from links you share.",

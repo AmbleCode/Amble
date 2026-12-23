@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,13 @@ import { pluginSettings } from "./plugin-settings";
 
 export const ko: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ko"],
+  mcpServer: mcpServer["ko"],
+  tunnels: {
+    unavailable: "사용할 수 없음",
+    loadingProviders: "터널 공급자 확인 중...",
+    noProviders: "사용 가능한 터널 공급자가 없습니다.",
+    retry: "다시 시도",
+  },
   publicLinks: publicLinkResources["ko"],
   heldQueue: heldQueueResources.ko,
   pluginCombobox: {
@@ -209,6 +217,7 @@ export const ko: TranslationResources = {
     attachments: {
       addImage: "이미지 추가",
       pasteImage: "이미지 붙여넣기",
+      showPastedText: "입력란에 표시",
       addFile: "파일 업로드",
       addIssueOrPr: "이슈 또는 PR 추가",
       addIssueOrPr_mr: "이슈 또는 MR 추가",

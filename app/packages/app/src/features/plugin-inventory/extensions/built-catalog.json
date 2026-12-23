@@ -905,57 +905,5 @@
     "version": "0.1.0",
     "directory": "extensions/code-safety",
     "releaseTag": "code-safety-v0.1.0"
-  },
-  {
-    "category": "plugin",
-    "license": "Apache-2.0",
-    "status": "source",
-    "demoUnavailable": "No demo available yet",
-    "id": "computer-health",
-    "name": "Computer Health",
-    "summary": "CPU, memory and disk use of the computer your agents run on, in the sidebar.",
-    "overview": [
-      "A line at the bottom of the sidebar shows how busy the computer running your agents is. Press it for short graphs and space used per disk."
-    ],
-    "dataAccess": [
-      "Reads CPU, memory and disk figures, the computer's name and its uptime on that computer. No network requests."
-    ],
-    "credits": [
-      "Adapted from host-monitor in a31521424/paseo-kit (Apache-2.0, Copyright (c) 2026-present banbxio). See the package's THIRD_PARTY_NOTICES.md."
-    ],
-    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
-    "requirements": ["Requires Amble 0.2.7 or later on the computer running the agents."],
-    "setup": [
-      "Choose Install from this entry and enable the plugin. The readout appears at the bottom of the sidebar."
-    ],
-    "version": "0.1.0",
-    "directory": "extensions/computer-health",
-    "releaseTag": "computer-health-v0.1.0"
-  },
-  {
-    "category": "plugin",
-    "license": "Apache-2.0",
-    "status": "source",
-    "demoUnavailable": "No demo available yet",
-    "id": "git-history",
-    "name": "Git History",
-    "summary": "The project's commit graph in a workspace tab, with diffs and branch actions.",
-    "overview": [
-      "Open Git History in a workspace to see its branches and commits as a graph, read what each commit changed, compare two commits, and check out, create, merge, pull or push branches."
-    ],
-    "dataAccess": [
-      "Runs git in open workspaces on the computer running your agents. Pull and push contact the repository's remotes."
-    ],
-    "credits": [
-      "Adapted from ZFhuang/paseo-git-tree (MIT, Copyright (c) 2025 Zifeng Huang). See the package's THIRD_PARTY_NOTICES.md."
-    ],
-    "reason": "New in 0.2.7. The download appears once the plugin release is published; installed-build acceptance is pending.",
-    "requirements": ["Requires Amble 0.2.7 or later and git on the computer running the agents."],
-    "setup": [
-      "Choose Install from this entry and enable the plugin. Open Git History from a workspace's new-tab menu."
-    ],
-    "version": "0.1.0",
-    "directory": "extensions/git-history",
-    "releaseTag": "git-history-v0.1.0"
   }
 ]

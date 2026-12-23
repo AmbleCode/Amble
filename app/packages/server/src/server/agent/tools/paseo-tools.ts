@@ -526,7 +526,10 @@ export interface PaseoToolHostDependencies {
   listActiveWorkspaces?: ArchiveDependencies["listActiveWorkspaces"];
   archiveWorkspaceRecord?: ArchiveDependencies["archiveWorkspaceRecord"];
   emitWorkspaceUpdatesForWorkspaceIds?: ArchiveDependencies["emitWorkspaceUpdatesForWorkspaceIds"];
-  workspaceRegistry?: Pick<WorkspaceRegistry, "get" | "listActive" | "upsert" | "update">;
+  workspaceRegistry?: Pick<
+    WorkspaceRegistry,
+    "get" | "listActive" | "hasSkippedRecords" | "upsert" | "update"
+  >;
   projectRegistry?: Pick<ProjectRegistry, "get" | "list">;
   createDirectoryWorkspace?: (
     cwd: string,
@@ -5338,6 +5341,7 @@ function createToolCatalog(
           ? (routed.models ?? [])
           : await providerSnapshotManager.listModels({
               provider,
+              cwd: resolveCallerAgent()?.cwd,
               wait: true,
             });
       return {
@@ -5977,6 +5981,8 @@ function archiveWorktreeDependencies(
       ? { getWorkspace: (workspaceId: string) => options.workspaceRegistry!.get(workspaceId) }
       : {}),
     listActiveWorkspaces: options.listActiveWorkspaces,
+    hasSkippedWorkspaceRecords: async () =>
+      (await options.workspaceRegistry?.hasSkippedRecords?.()) ?? false,
     archiveWorkspaceRecord: options.archiveWorkspaceRecord,
     emitWorkspaceUpdatesForWorkspaceIds: options.emitWorkspaceUpdatesForWorkspaceIds,
     markWorkspaceArchiving: options.markWorkspaceArchiving,
