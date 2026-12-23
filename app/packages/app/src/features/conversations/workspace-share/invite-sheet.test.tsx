@@ -30,7 +30,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("lucide-react-native", () => {
   const icon = () => null;
-  return { ChevronDown: icon, ChevronRight: icon, Eye: icon, MessageSquare: icon };
+  return { ChevronDown: icon, ChevronRight: icon, Eye: icon, Link2: icon, MessageSquare: icon, Monitor: icon };
 });
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
 vi.mock("@/contexts/toast-context", () => {
