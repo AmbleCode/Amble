@@ -2727,8 +2727,8 @@ bf66a7f2d6a509dba19aa6d544b31d83860b6e77e75d00849b3caa5f97d435d7  app/packages/c
 9fe5e774a8f454005787115351da6141357ee8884ef9c8e869ee140d5844b22d  app/packages/client/src/sync/collection-reducer.ts
 a8b3e37bf73cd9f61208ca8870898f31006671fb35bc9b1861c6ecc73d046cc9  app/packages/client/src/sync/index.ts
 b2fb37b24c7f38a4547a2ae2e6b8a62e30899f07f707712957d2b263f4000a61  app/packages/client/src/sync/reducer.ts
-a57c68c3f8eacbe819e1724e63fc15b997de3908efccd01a8236596df1e86acb  app/packages/client/src/sync/registry.ts
-14a02a75fba22ba04668ff4968a0528ec1829fcd8dab30f0c8014cf74ee4e633  app/packages/client/src/sync/sync.test.ts
+53e4e44c2c49e4b60495c133348d7228b6c4474282d1520314e75ec4b660acc5  app/packages/client/src/sync/registry.ts
+e2f675e21f415ef13c79cdf65a2465d33fefcb71a836aae89f5d59132f585dd9  app/packages/client/src/sync/sync.test.ts
 017ca4930c86867117331d56ec797b228bade6e4bb4d96cae654874c5d6b4975  app/packages/client/src/terminal-stream-router.test.ts
 89c252c364c177a3b853f217ccdfe2863a6db6c3adbf87eacd56b18a6cab8570  app/packages/client/src/terminal-stream-router.ts
 7e89e265906ed360fb1de771075bd791873da6bdea8250a320b29f86d64b3117  app/packages/client/src/terminals/index.test.ts
