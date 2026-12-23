@@ -6,12 +6,14 @@ import {
   parseElevatedHostMessage,
   type ElevatedHostMessage,
 } from "@getpaseo/protocol/desktop-elevated-channel";
+import { parseHostStats, type HostStats } from "@getpaseo/protocol/desktop-host-stats";
 import {
   DIRECT_INPUT_CHANNEL,
   parseInputProtectedNotice,
   type StreamIceServer,
   type StreamSignal,
 } from "@getpaseo/protocol/remote-desktop";
+import { offeredVideoFamilies, orderAnswerCodecs } from "./codec-preference";
 import {
   NATIVE_AUDIO_STATS_SANITIZER_SOURCE,
   NATIVE_AUDIO_SYNC_SOURCE,
@@ -96,6 +98,13 @@ export interface RemoteInboundVideoStats {
   codec?: RemoteVideoCodec;
   decoder?: RemoteVideoEngineKind;
   encoder?: RemoteVideoEngineKind;
+  /**
+   * What the host itself reports about its encoder over the input channel
+   * (`HostStats`). Absent for a host or session that does not send it.
+   */
+  hostEncodeMs?: number;
+  hostFps?: number;
+  hostLimited?: "none" | "cpu" | "bandwidth" | "other";
 }
 
 /**
@@ -166,6 +175,8 @@ export interface RemotePeer {
    */
   sendElevated?(text: string): boolean;
   setElevatedHandler?(handler: (message: ElevatedHostMessage) => void): void;
+  /** The host's latest encoder report, or null before the first one. */
+  readonly hostStats?: HostStats | null;
   /**
    * COMPAT(gamepadChannel): gamepad messages on that same channel. A peer
    * without them leaves these out and the viewer never offers gamepads.
@@ -242,7 +253,11 @@ export function sanitizeInboundVideoStats(report: RemoteStatsLike): RemoteInboun
     )
       return undefined;
     const text = implementation.toLowerCase();
-    if (/(hardware|nvenc|nvidia|rtx|qsv|vaapi|videotoolbox|mediafoundation|\bamf\b)/.test(text))
+    if (
+      /(hardware|nvenc|nvidia|rtx|qsv|vaapi|videotoolbox|mediafoundation|d3d11|dxva|\bamf\b)/.test(
+        text,
+      )
+    )
       return "hardware";
     if (/(software|libvpx|libaom|openh264|x264|ffmpeg)/.test(text)) return "software";
     return undefined;
@@ -344,6 +359,24 @@ export function sanitizeInboundVideoStats(report: RemoteStatsLike): RemoteInboun
     for (const inbound of result) inbound.encoder = encoder as RemoteVideoEngineKind;
   }
   return result.slice(0, 4);
+}
+
+/**
+ * Adds what the host itself reported about its encoder. A kind the viewer measured
+ * from its own outbound stats is kept; the host's word fills the gap.
+ */
+export function withHostStats(
+  inbound: RemoteInboundVideoStats[],
+  stats: HostStats | null,
+): RemoteInboundVideoStats[] {
+  if (!stats) return inbound;
+  return inbound.map((item) => ({
+    ...item,
+    ...(item.encoder === undefined && stats.encoder ? { encoder: stats.encoder } : {}),
+    ...(stats.encodeMs !== undefined ? { hostEncodeMs: stats.encodeMs } : {}),
+    ...(stats.fps !== undefined ? { hostFps: stats.fps } : {}),
+    ...(stats.limited ? { hostLimited: stats.limited } : {}),
+  }));
 }
 
 /**
@@ -614,7 +647,10 @@ export function joinSeparatedTracks<
  * LAN-direct peer by default; host-configured STUN/TURN servers are passed
  * through so media can traverse NAT when the operator provides them.
  */
-export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): RemotePeer | null {
+export function createWebRtcPeer(
+  iceServers: readonly StreamIceServer[] = [],
+  options: { preferModernCodecs?: boolean } = {},
+): RemotePeer | null {
   if (typeof RTCPeerConnection === "undefined") return null;
   const peer = new RTCPeerConnection({
     iceServers: iceServers.map((server) => ({
@@ -629,6 +665,7 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
   let inputChannel: RTCDataChannel | null = null;
   let onInputProtected: ((value: boolean) => void) | null = null;
   let onElevated: ((message: ElevatedHostMessage) => void) | null = null;
+  let hostStats: HostStats | null = null;
   let onGamepad: ((message: GamepadHostMessage) => void) | null = null;
   peer.ondatachannel = (event) => {
     if (event.channel.label !== DIRECT_INPUT_CHANNEL) return;
@@ -638,11 +675,16 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
       if (value !== null) onInputProtected?.(value);
       const elevated = parseElevatedHostMessage(message.data);
       if (elevated) onElevated?.(elevated);
+      const stats = parseHostStats(message.data);
+      if (stats) hostStats = stats;
       const gamepad = parseGamepadHostMessage(message.data);
       if (gamepad) onGamepad?.(gamepad);
     });
   };
   return {
+    get hostStats() {
+      return hostStats;
+    },
     setInputProtectedHandler: (handler) => {
       onInputProtected = handler;
     },
@@ -686,7 +728,23 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
       audioSeparated = sdp !== description.sdp;
       return peer.setRemoteDescription({ type: "offer", sdp });
     },
-    createAnswer: () => peer.createAnswer(),
+    createAnswer: () => {
+      // An optional preference must never stop the viewer from answering.
+      try {
+        const order = orderAnswerCodecs(
+          RTCRtpReceiver.getCapabilities?.("video")?.codecs,
+          offeredVideoFamilies(peer.remoteDescription?.sdp),
+          options.preferModernCodecs === true,
+        );
+        const video = order
+          ? peer.getTransceivers().find((item) => item.receiver.track.kind === "video")
+          : undefined;
+        if (order && video) video.setCodecPreferences(order);
+      } catch {
+        // Unsupported codec preferences retain the default negotiation.
+      }
+      return peer.createAnswer();
+    },
     setLocalDescription: (description) => peer.setLocalDescription(description),
     addIceCandidate: (candidate) => peer.addIceCandidate(candidate),
     get localDescription() {
@@ -726,7 +784,10 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
     },
     getStats: async () => {
       const report = await peer.getStats();
-      return [...sanitizeInboundVideoStats(report), ...sanitizeInboundAudioStats(report)];
+      return [
+        ...withHostStats(sanitizeInboundVideoStats(report), hostStats),
+        ...sanitizeInboundAudioStats(report),
+      ];
     },
     close: () => peer.close(),
   };

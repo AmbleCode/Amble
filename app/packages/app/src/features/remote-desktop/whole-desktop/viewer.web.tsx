@@ -92,6 +92,7 @@ import { createDesktopViewerGamepad } from "./gamepad-viewer";
 import type { GamepadController } from "../remote-app/gamepad-controller";
 import type { ElevatedInputStatus } from "../remote-app/elevated-input-controller";
 import { getDesktopHost } from "@/desktop/host";
+import { DesktopCodecOption } from "./codec-option";
 import { DesktopMouseOptions } from "./input-options";
 import { attachDesktopKeyboardCapture, desktopKeyboardLock } from "./keyboard-capture";
 import { attachDesktopShortcuts } from "./keyboard-shortcuts";
@@ -677,9 +678,19 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
     metrics.codec ? metrics.codec.toUpperCase() : null,
     metrics.decoder ? stat("decoder", metrics.decoder) : null,
     describeAudioMetrics(metrics.audio),
+    ...hostEncoderFields(metrics),
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+/** What the host itself reports about its encoder; absent for a host that does not say. */
+function hostEncoderFields(metrics: NonNullable<StreamQualityUpdate["metrics"]>): string[] {
+  return [
+    metrics.encoder ? `host ${metrics.encoder} encoding` : null,
+    metrics.hostEncodeMs !== undefined ? `${metrics.hostEncodeMs} ms host encode` : null,
+    metrics.hostFps !== undefined ? `${metrics.hostFps} fps host` : null,
+  ].filter((field): field is string => field !== null);
 }
 
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
@@ -692,6 +703,8 @@ function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined)
       return i18n.t("remoteDesktopSession.warnings.highLatency");
     case "slow-decode":
       return i18n.t("remoteDesktopSession.warnings.slowDecode");
+    case "host-busy":
+      return "The computer is too busy to send full quality.";
     default:
       return null;
   }
@@ -776,6 +789,7 @@ function DesktopViewerForHost({
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setPreferModernCodecs,
     setSendGamepad,
     setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
@@ -1353,6 +1367,7 @@ function DesktopViewerForHost({
         zoomController.current.setScale(zoomRef.current);
         const peer: RemotePeer | null = (createNativePeer ?? createWebRtcPeer)(
           session.iceServers ?? [],
+          { preferModernCodecs: inputPreferenceRef.current.preferModernCodecs },
         );
         if (!peer) {
           zoomController.current?.dispose();
@@ -2374,25 +2389,33 @@ function DesktopViewerForHost({
                 id: "desktop-quality",
                 title: "Video quality",
                 content: (
-                  <DesktopQualityOptions
-                    preference={qualityPreference}
-                    protocol={protocol}
-                    fit={fit}
-                    resolution={resolution}
-                    frameRate={frameRate}
-                    supportsFrameRate={supportsFrameRate}
-                    supportsResolution={maxBitrateKbps !== null}
-                    videoPreference={videoPreference}
-                    supportsMotion={supportsMotion}
-                    refreshHz={
-                      screens.find((screen) => screen.id === screenId)?.refreshHz ??
-                      (screenId === undefined ? screens[0]?.refreshHz : undefined)
-                    }
-                    onVideoPreference={setVideoPreference}
-                    onToggleFit={toggleFit}
-                    onResolution={setResolution}
-                    onFrameRate={setFrameRate}
-                  />
+                  <>
+                    <DesktopQualityOptions
+                      preference={qualityPreference}
+                      protocol={protocol}
+                      fit={fit}
+                      resolution={resolution}
+                      frameRate={frameRate}
+                      supportsFrameRate={supportsFrameRate}
+                      supportsResolution={maxBitrateKbps !== null}
+                      videoPreference={videoPreference}
+                      supportsMotion={supportsMotion}
+                      refreshHz={
+                        screens.find((screen) => screen.id === screenId)?.refreshHz ??
+                        (screenId === undefined ? screens[0]?.refreshHz : undefined)
+                      }
+                      onVideoPreference={setVideoPreference}
+                      onToggleFit={toggleFit}
+                      onResolution={setResolution}
+                      onFrameRate={setFrameRate}
+                    />
+                    {protocol === "native" && (
+                      <DesktopCodecOption
+                        preferModernCodecs={viewingPreference.preferModernCodecs}
+                        setPreferModernCodecs={setPreferModernCodecs}
+                      />
+                    )}
+                  </>
                 ),
               },
               {
