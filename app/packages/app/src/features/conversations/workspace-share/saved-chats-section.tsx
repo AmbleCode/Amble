@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
-import { useOpenJoinedChat } from "./intake";
+import { takePendingLink, useOpenJoinedChat } from "./intake";
 import { JoinSharedChatModal } from "./join-modal";
 import { SavedChatRow } from "./saved-chat-row";
 import { sharedChatStyles as shared } from "./styles";
@@ -18,9 +18,15 @@ export function SharedChatsSettingsSection() {
   const { t } = useTranslation();
   const { chats, loaded, reload, remove } = useSavedSharedChats();
   const openChat = useOpenJoinedChat();
-  const [joinOpen, setJoinOpen] = useState(false);
+  // A pasted link opens the join dialog with it filled in.
+  const [arrival] = useState(takePendingLink);
+  const [joinOpen, setJoinOpen] = useState(arrival !== null);
+  const [joinLink, setJoinLink] = useState(arrival ?? "");
   const openJoin = useCallback(() => setJoinOpen(true), []);
-  const closeJoin = useCallback(() => setJoinOpen(false), []);
+  const closeJoin = useCallback(() => {
+    setJoinOpen(false);
+    setJoinLink("");
+  }, []);
   const joined = useCallback(
     (chat: Parameters<typeof openChat>[0]) => {
       setJoinOpen(false);
@@ -49,7 +55,7 @@ export function SharedChatsSettingsSection() {
       <Button variant="outline" onPress={openJoin} testID="settings-shared-chats-join">
         {t("sharedChat.joinOption")}
       </Button>
-      <JoinSharedChatModal visible={joinOpen} onClose={closeJoin} onJoined={joined} />
+      <JoinSharedChatModal visible={joinOpen} initialLink={joinLink} onClose={closeJoin} onJoined={joined} />
     </SettingsSection>
   );
 }
