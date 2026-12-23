@@ -279,7 +279,11 @@ export function Setting({
     ) : undefined;
   const failureCodeHint = useMemo(
     () => (
-      <Text selectable style={settingsStyles.diagnosticCode} testID="dangerous-command-failure-code">
+      <Text
+        selectable
+        style={settingsStyles.diagnosticCode}
+        testID="dangerous-command-failure-code"
+      >
         {diagnostic}
       </Text>
     ),
