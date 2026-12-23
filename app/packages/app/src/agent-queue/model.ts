@@ -14,6 +14,14 @@ import {
   optimisticRemoveAgentQueueItem,
 } from "./overlays";
 
+/** Thrown before a queue command is sent: nothing reached the host. */
+export class AgentQueueHostDisconnectedError extends Error {
+  constructor() {
+    super("Host disconnected");
+    this.name = "AgentQueueHostDisconnectedError";
+  }
+}
+
 type AgentQueueClient = SyncClient &
   Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem" | "moveAgentQueueItem">;
 
@@ -80,7 +88,7 @@ export function createAgentQueueModel({
 
   const connected = (): AgentQueueClient => {
     const client = host.getClient();
-    if (!client?.getLastServerInfoMessage()) throw new Error("Host disconnected");
+    if (!client?.getLastServerInfoMessage()) throw new AgentQueueHostDisconnectedError();
     return client;
   };
 

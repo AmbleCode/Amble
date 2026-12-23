@@ -84,6 +84,9 @@ const deviceListBase = {
       filesWriteHint: "Edit files in your projects. Edited scripts run, so this is full control.",
       terminal: "Terminals",
       terminalHint: "Open and type in terminals. This is full control.",
+      watchCalls: "Apple Watch calls",
+      watchCallsHint:
+        "Let an Apple Watch place calls on its own and ask this computer for a call grant, call memory and start receipts. Needs See chats.",
       unknown: "Nothing this version knows about",
       fullTitle: "Full control of this computer",
       fullBody:
@@ -312,6 +315,9 @@ const deviceListBase = {
       filesWriteHint: "تعديل الملفات في مشاريعك. النصوص البرمجية المعدلة تعمل، لذا هذا تحكم كامل.",
       terminal: "الطرفيات",
       terminalHint: "فتح الطرفيات والكتابة فيها. هذا تحكم كامل.",
+      watchCalls: "مكالمات Apple Watch",
+      watchCallsHint:
+        "السماح لساعة Apple Watch بإجراء مكالمات بمفردها وطلب إذن مكالمة وذاكرة المكالمة وإيصالات البدء من هذا الكمبيوتر. تتطلب خيار رؤية المحادثات.",
       unknown: "لا شيء يعرفه هذا الإصدار",
       fullTitle: "تحكم كامل بهذا الكمبيوتر",
       fullBody:
@@ -537,6 +543,9 @@ const deviceListBase = {
         "Editar archivos de tus proyectos. Los scripts editados se ejecutan, así que esto es control total.",
       terminal: "Terminales",
       terminalHint: "Abrir terminales y escribir en ellas. Esto es control total.",
+      watchCalls: "Llamadas del Apple Watch",
+      watchCallsHint:
+        "Permite que un Apple Watch haga llamadas por sí solo y pida a este equipo un permiso de llamada, memoria de la llamada y recibos de inicio. Requiere Ver chats.",
       unknown: "Nada que esta versión conozca",
       fullTitle: "Control total de este equipo",
       fullBody:
@@ -778,6 +787,9 @@ const deviceListBase = {
         "Modifier les fichiers de vos projets. Les scripts modifiés s’exécutent, c’est donc un contrôle total.",
       terminal: "Terminaux",
       terminalHint: "Ouvrir des terminaux et y écrire. C’est un contrôle total.",
+      watchCalls: "Appels de l’Apple Watch",
+      watchCallsHint:
+        "Permet à une Apple Watch de passer des appels seule et de demander à cet ordinateur une autorisation d’appel, la mémoire de l’appel et des accusés de démarrage. Nécessite Voir les discussions.",
       unknown: "Rien que cette version connaisse",
       fullTitle: "Contrôle total de cet ordinateur",
       fullBody:
@@ -1016,6 +1028,9 @@ const deviceListBase = {
         "プロジェクト内のファイルを編集できます。編集したスクリプトは実行されるため、これは完全な制御です。",
       terminal: "ターミナル",
       terminalHint: "ターミナルを開いて入力できます。これは完全な制御です。",
+      watchCalls: "Apple Watch の通話",
+      watchCallsHint:
+        "Apple Watch が単独で通話し、このコンピュータに通話の許可、通話メモリ、開始の受領を求められるようにします。「チャットを見る」が必要です。",
       unknown: "このバージョンが認識できる項目はありません",
       fullTitle: "このコンピュータの完全な制御",
       fullBody:
@@ -1254,6 +1269,9 @@ const deviceListBase = {
         "프로젝트의 파일을 편집합니다. 편집한 스크립트가 실행되므로 이는 완전한 제어입니다.",
       terminal: "터미널",
       terminalHint: "터미널을 열고 입력합니다. 이는 완전한 제어입니다.",
+      watchCalls: "Apple Watch 통화",
+      watchCallsHint:
+        "Apple Watch가 단독으로 통화하고 이 컴퓨터에 통화 허가, 통화 메모리, 시작 영수증을 요청할 수 있게 합니다. 채팅 보기가 필요합니다.",
       unknown: "이 버전이 아는 항목 없음",
       fullTitle: "이 컴퓨터 완전 제어",
       fullBody:
@@ -1483,6 +1501,9 @@ const deviceListBase = {
         "Editar arquivos dos seus projetos. Scripts editados são executados, então isso é controle total.",
       terminal: "Terminais",
       terminalHint: "Abrir terminais e digitar neles. Isso é controle total.",
+      watchCalls: "Chamadas do Apple Watch",
+      watchCallsHint:
+        "Permite que um Apple Watch faça chamadas sozinho e peça a este computador uma permissão de chamada, memória da chamada e recibos de início. Requer Ver chats.",
       unknown: "Nada que esta versão conheça",
       fullTitle: "Controle total deste computador",
       fullBody:
@@ -1718,6 +1739,9 @@ const deviceListBase = {
         "Редактирование файлов в ваших проектах. Изменённые скрипты запускаются, поэтому это полный контроль.",
       terminal: "Терминалы",
       terminalHint: "Открытие терминалов и ввод в них. Это полный контроль.",
+      watchCalls: "Звонки с Apple Watch",
+      watchCallsHint:
+        "Позволяет Apple Watch самостоятельно звонить и запрашивать у этого компьютера разрешение на звонок, память звонка и подтверждения запуска. Требуется «Просмотр чатов».",
       unknown: "Ничего из известного этой версии",
       fullTitle: "Полный контроль над этим компьютером",
       fullBody:
@@ -1954,6 +1978,9 @@ const deviceListBase = {
         "Редагування файлів у ваших проєктах. Змінені скрипти запускаються, тож це повний контроль.",
       terminal: "Термінали",
       terminalHint: "Відкриття терміналів і введення в них. Це повний контроль.",
+      watchCalls: "Дзвінки з Apple Watch",
+      watchCallsHint:
+        "Дозволяє Apple Watch самостійно телефонувати й запитувати в цього комп’ютера дозвіл на дзвінок, пам’ять дзвінка та підтвердження запуску. Потрібен «Перегляд чатів».",
       unknown: "Нічого з відомого цій версії",
       fullTitle: "Повний контроль над цим комп’ютером",
       fullBody:
@@ -2188,6 +2215,9 @@ const deviceListBase = {
       filesWriteHint: "编辑项目中的文件。编辑后的脚本会运行，因此这等于完全控制。",
       terminal: "终端",
       terminalHint: "打开终端并输入。这等于完全控制。",
+      watchCalls: "Apple Watch 通话",
+      watchCallsHint:
+        "允许 Apple Watch 独立通话，并向这台电脑请求通话授权、通话记忆和启动回执。需要先开启“查看聊天”。",
       unknown: "此版本无法识别",
       fullTitle: "完全控制此电脑",
       fullBody: "开启 {{names}} 后，无论其他项是否关闭，此设备都能访问这台电脑上的一切。",

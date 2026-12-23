@@ -115,7 +115,11 @@ enum CarPlayBrowseTemplateFactory {
     jobs.tabTitle = CarPlayHomeTab.jobs.title
     jobs.tabImage = symbolImage(CarPlayHomeTab.jobs.symbol)
     let voice = tab(.voice)
-    let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
+    // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
+    // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
+    voice.emptyViewTitleVariants = ["No computers or Bots"]
+    voice.emptyViewSubtitleVariants = ["Add a computer in Amble on your iPhone."]
+    let tabs =CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
       switch tab {
       case .talk: return talk
       case .chats: return chats
@@ -130,6 +134,7 @@ enum CarPlayBrowseTemplateFactory {
   /// The Talk tab: New voice call and the chat Listen continues, then the shortcuts hint.
   static func talkSections(
     continuing chat: AmbleCarPlaySnapshot.Chat?,
+    bots: [AmbleCarPlaySnapshot.Bot] = [],
     handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
     var items = [newVoiceCallItem(handlers: handlers)]
@@ -137,7 +142,7 @@ enum CarPlayBrowseTemplateFactory {
       let item = CPListItem(
         text: chat.title,
         detailText: "Continue",
-        image: symbolImage("bubble.left.fill")
+        image: botPicture(for: chat.botId, in: bots) ?? symbolImage("bubble.left.fill")
       )
       item.handler = { _, completion in
         CarPlayMainThread.run {
@@ -220,7 +225,7 @@ enum CarPlayBrowseTemplateFactory {
     if !chats.pinnedChats.isEmpty {
       sections.append(
         CPListSection(
-          items: chatItems(chats.pinnedChats, attachedChatID: attachedChatID, handlers: handlers),
+          items: chatItems(chats.pinnedChats, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
           header: "Pinned",
           sectionIndexTitle: nil
         ))
@@ -228,7 +233,7 @@ enum CarPlayBrowseTemplateFactory {
     if !chats.recentChats.isEmpty {
       sections.append(
         CPListSection(
-          items: chatItems(chats.recentChats, attachedChatID: attachedChatID, handlers: handlers),
+          items: chatItems(chats.recentChats, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
           header: "Recent",
           sectionIndexTitle: nil
         ))
@@ -241,8 +246,22 @@ enum CarPlayBrowseTemplateFactory {
     return sections
   }
 
+  /// A Bot's Pet picture for a list row, or nil so the row keeps its symbol.
+  static func botPicture(for botId: String, in bots: [AmbleCarPlaySnapshot.Bot]) -> UIImage? {
+    guard let bot = bots.first(where: { $0.id == botId }) else { return nil }
+    return botPicture(bot)
+  }
+
+  static func botPicture(_ bot: AmbleCarPlaySnapshot.Bot) -> UIImage? {
+    bot.picture
+      .flatMap { URL(string: $0) }
+      .flatMap { CarPlayVoicePicture.at($0) }
+      .flatMap(CarPlayVoiceArtwork.listPicture)
+  }
+
   private static func chatItems(
     _ rows: [AmbleCarPlaySnapshot.Chat],
+    bots: [AmbleCarPlaySnapshot.Bot],
     attachedChatID: String?,
     handlers: CarPlayBrowseHandlers
   ) -> [CPListItem] {
@@ -250,7 +269,7 @@ enum CarPlayBrowseTemplateFactory {
       let item = CPListItem(
         text: row.title,
         detailText: row.detail?.isEmpty == false ? row.detail : nil,
-        image: symbolImage("bubble.left.fill")
+        image: botPicture(for: row.botId, in: bots) ?? symbolImage("bubble.left.fill")
       )
       if row.id == attachedChatID {
         item.isPlaying = true
@@ -316,6 +335,7 @@ enum CarPlayBrowseTemplateFactory {
               title: bot.name,
               detail: bot.detail ?? bot.hostName,
               symbol: "person.crop.circle.fill",
+              picture: botPicture(bot),
               isSelected: bot.id == selectedBotId
             ) { handlers.selectBot(bot.id) }
           },
@@ -342,13 +362,14 @@ enum CarPlayBrowseTemplateFactory {
     title: String,
     detail: String?,
     symbol: String,
+    picture: UIImage? = nil,
     isSelected: Bool,
     select: @escaping () -> Void
   ) -> CPListItem {
     let item = CPListItem(
       text: title,
       detailText: detail,
-      image: symbolImage(symbol),
+      image: picture ?? symbolImage(symbol),
       accessoryImage: isSelected ? symbolImage("checkmark") : nil,
       accessoryType: .none
     )

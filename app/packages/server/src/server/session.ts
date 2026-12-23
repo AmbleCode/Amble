@@ -56,6 +56,7 @@ import {
 } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
+import { handlePreapprovedChatRequest } from "../features/safety/preapproved-chats/index.js";
 import { SharedQueueSession, sharedQueuePromptTarget } from "./session/shared-queue-session.js";
 import { ScreenAskSession } from "../features/screen-ask/index.js";
 import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
@@ -754,9 +755,14 @@ import {
   FormDraftsSession,
   formDraftStoreFor,
 } from "../features/agent-session/form-drafts/index.js";
+import {
+  WatchCallsSession,
+  watchGrantRegistryFor,
+} from "../features/mobile-viewer/watch-calls/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
+import { disabledFeatureForRequest } from "../features/operator-policy/index.js";
 
 type ProviderSubagentManagerEvent = Extract<
   AgentManagerEvent,
@@ -2237,6 +2243,7 @@ export class Session {
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
+  private readonly watchCallsSession: WatchCallsSession;
   private readonly chatShellSession: ChatShellSession;
   private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
@@ -2626,6 +2633,13 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
         !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.watchCallsSession = new WatchCallsSession({
+      registry: watchGrantRegistryFor(agentManager),
+      principal: () => this.principalId ?? "local",
+      allowed: () =>
+        !this.isCleanedUp && this.authorization.allowsInbound({ type: "watch.call.request" }),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.chatShellSession = new ChatShellSession({
@@ -4687,6 +4701,23 @@ export class Session {
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
     if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
+    if (disabledFeatureForRequest(msg.type)) {
+      const requestId = sessionRequestId(msg);
+      if (requestId)
+        this.emitForSource(
+          {
+            type: "rpc_error",
+            payload: {
+              requestId,
+              requestType: msg.type,
+              code: "FEATURE_DISABLED",
+              error: "FEATURE_DISABLED",
+            },
+          },
+          source,
+        );
+      return;
+    }
     let release: (() => void) | undefined;
     if (this.cloudRuntimeAdmission && !CLOUD_COMPLETES_EXISTING_WORK(msg)) {
       try {
@@ -5440,6 +5471,7 @@ export class Session {
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
       this.formDraftsSession.dispatch(msg, source) ??
+      this.watchCallsSession.dispatch(msg, source) ??
       this.chatShellSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
@@ -8031,6 +8063,7 @@ export class Session {
           msg.labels,
           msg.requestId,
           msg.goalModeChange,
+          msg.goalEdit,
         );
       case "project.rename.request":
         return this.handleProjectRenameRequest(msg.projectId, msg.customName, msg.requestId);
@@ -8199,6 +8232,12 @@ export class Session {
     source?: object,
   ): Promise<void> | undefined {
     switch (msg.type) {
+      case "approval.preapproved.request":
+        return handlePreapprovedChatRequest(msg, {
+          report: (agentId) => this.agentManager.preapprovedReport(agentId),
+          set: (agentId, enabled) => this.agentManager.setPreapprovedOnly(agentId, enabled),
+          emit: (message) => this.emit(message),
+        });
       case "set_agent_mode_request":
         return this.agentConfigSession.handleSetAgentModeRequest(msg);
       case "set_agent_model_request":
@@ -9158,6 +9197,7 @@ export class Session {
     labels: Record<string, string> | undefined,
     requestId: string,
     goalModeChange?: import("@getpaseo/protocol/agent-goal").AgentGoalModeChange,
+    goalEdit?: import("@getpaseo/protocol/agent-goal").AgentGoalEdit,
   ): Promise<void> {
     const requestSignal = this.delivery.requestSignal;
     this.sessionLogger.info(
@@ -9178,16 +9218,18 @@ export class Session {
           name,
           labels,
           goalModeChange,
-          assertCanChangeGoalMode: goalModeChange
-            ? async () => {
-                if (
-                  !this.authorization.allowsPermission("workspace.write") ||
-                  requestSignal.aborted ||
-                  this.isCleanedUp
-                )
-                  throw new Error("AGENT_GOAL_UNAVAILABLE");
-              }
-            : undefined,
+          goalEdit,
+          assertCanChangeGoalMode:
+            goalModeChange || goalEdit
+              ? async () => {
+                  if (
+                    !this.authorization.allowsPermission("workspace.write") ||
+                    requestSignal.aborted ||
+                    this.isCleanedUp
+                  )
+                    throw new Error("AGENT_GOAL_UNAVAILABLE");
+                }
+              : undefined,
         },
       );
 
@@ -9209,16 +9251,21 @@ export class Session {
         payload: { requestId, agentId, accepted: true, error: null },
       });
     } catch (error) {
-      if (goalModeChange) {
+      if (goalModeChange || goalEdit) {
         const message = error instanceof Error ? error.message : "";
         const code = [
           "AGENT_GOAL_CHANGED",
           "AGENT_GOAL_UNAVAILABLE",
           "AGENT_GOAL_MODE_UNSUPPORTED",
           "AGENT_GOAL_MODE_BUSY",
+          "AGENT_GOAL_EDIT_UNSUPPORTED",
+          "AGENT_GOAL_INVALID_OBJECTIVE",
+          "AGENT_GOAL_ALREADY_COMPLETE",
         ].includes(message)
           ? message
-          : "AGENT_GOAL_MODE_FAILED";
+          : goalEdit
+            ? "AGENT_GOAL_EDIT_FAILED"
+            : "AGENT_GOAL_MODE_FAILED";
         this.emit({
           type: "update_agent_response",
           payload: { requestId, agentId, accepted: false, error: code },
@@ -17159,6 +17206,7 @@ export class Session {
       setWorktreeRetentionTrigger(null);
     }
     this.botSession.dispose();
+    this.credentialPoolPort.dispose();
     this.imageValidation.abort();
     this.disposeRewindScope();
     this.reconcileAppIdleActors();
@@ -17326,6 +17374,7 @@ function sessionEventCategory(message: SessionOutboundMessage): SessionEventSubs
     case "agent.background_work.update":
     case "terminal_attention_required":
     case "plugin.notification":
+    case "provider.auth.changed":
     case "activity_log":
     case "hub.execution.agent.update":
     case "hub.execution.agent.stream":
@@ -17355,6 +17404,7 @@ function legacyWantsEvent(
     // Old apps parse outbound messages strictly and do not know this type.
     case "agent.background_work.update":
     case "plugin.notification":
+    case "provider.auth.changed":
     // Older apps poll usage instead; this event only reaches sources that ask for it.
     case "status.usage_report_changed":
       return false;
