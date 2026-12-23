@@ -312,7 +312,11 @@ import {
   isRestartRecoveryPending,
   resolveRestartRecoveryPrompt,
   describeCutOffStep,
+  EffectFenceStore,
+  reconcileUncertain,
+  setEffectFences,
   withCutOffStep,
+  withFenceNote,
   RESTART_RECOVERY_PROMPT,
 } from "./agent/restart-recovery/index.js";
 import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
@@ -4761,6 +4765,9 @@ async function assemblePaseoDaemon({
 
   logger.info({ elapsed: elapsed() }, "Bootstrap complete, ready to start listening");
 
+  // Calls a restart cut off are fenced here, and the Claude tool hook reads the same store.
+  const effectFences = new EffectFenceStore(path.join(config.paseoHome, "restart-fences"));
+  setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
     enabled: () => daemonConfigStore.get().resumeOnStartup !== false,
@@ -4794,12 +4801,21 @@ async function assemblePaseoDaemon({
       },
     }),
     // Read live so a resume prompt changed after startup applies to the next recovery.
-    prompt: async (id) =>
-      withCutOffStep(
-        resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt),
+    prompt: async (id) => {
+      const rows = await agentManager.getTimeline(id).catch(() => []);
+      const configured = resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt);
+      // Fence what the restart cut off before the agent can repeat it (effect-fence.ts).
+      const record = await agentStorage.get(id).catch(() => null);
+      const fenced = await reconcileUncertain(rows, record?.cwd ?? process.cwd()).catch(() => []);
+      await effectFences.replace(id, fenced).catch((error) => {
+        logger.warn({ err: error, agentId: id }, "Could not record the restart effect fence");
+      });
+      return withFenceNote(
+        withCutOffStep(configured, RESTART_RECOVERY_PROMPT, describeCutOffStep(rows)),
         RESTART_RECOVERY_PROMPT,
-        describeCutOffStep(await agentManager.getTimeline(id).catch(() => [])),
-      ),
+        fenced,
+      );
+    },
     continue: createRestartRecoveryContinuation({
       getRecord: (id) => agentStorage.get(id),
       manager: agentManager,
