@@ -30,12 +30,12 @@ export function createOneSurfaceGesture(options: {
   /** Present only while the speed curve is on. */
   accelerator?(): PointerAccelerator | null;
 }) {
-  type Touch = {
+  interface Touch {
     stateID: number;
     origin: { x: number; y: number };
     phase: "tap" | "slide" | "ignored";
     contactId: number;
-  };
+  }
   let touch: Touch | null = null;
   let sequence = 0;
   const contactAt = (state: SurfaceTouchState): TrackpadContact => {
