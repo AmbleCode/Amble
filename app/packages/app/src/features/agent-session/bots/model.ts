@@ -109,12 +109,22 @@ export const DotSchema = z.strictObject({
   /** Device-local: the installed voice this bot reads with. Absent uses the device default. */
   voice: z.string().max(512).optional(),
 });
+/** Reference preferences for how a project's Coordinator works; never a grant or permission. */
+export const CoordinatorSettingsSchema = z.strictObject({
+  /** When the Coordinator checks in with the person. Absent means "blocked". */
+  checkIn: z.enum(["blocked", "milestones", "every-piece"]).optional(),
+  /** Whether it proposes new roles. Absent means "propose". */
+  staffing: z.enum(["reuse", "propose"]).optional(),
+  /** How much its updates say. Absent means "standard". */
+  detail: z.enum(["brief", "standard", "detailed"]).optional(),
+});
 /** Device organization only: membership and Space selection confer no host grants. */
 export const BotsProjectSchema = z.strictObject({
   id,
   name: z.string().max(160),
   spaceId: id.nullable(),
   dotIds: z.array(id).max(64),
+  coordinatorSettings: CoordinatorSettingsSchema.optional(),
 });
 export const PageSchema = z.strictObject({
   id,
@@ -191,6 +201,7 @@ export const DotsDataSchema = z.strictObject({
   keptDotIds: z.array(id).max(BOT_KEPT_DOTS_LIMIT).optional(),
 });
 export type Dot = z.infer<typeof DotSchema>;
+export type CoordinatorSettings = z.infer<typeof CoordinatorSettingsSchema>;
 export type BotsProject = z.infer<typeof BotsProjectSchema>;
 export type Space = z.infer<typeof SpaceSchema>;
 export type Page = z.infer<typeof PageSchema>;
