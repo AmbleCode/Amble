@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createAgentQueueModel } from "@/agent-queue/model";
 import { startAgentQueueDaemon, type AgentQueueDaemon } from "@/test/agent-queue-daemon";
 import { cancelQueuedMessage, editQueuedMessage, sendQueuedMessageNow } from "./actions";
@@ -27,6 +27,13 @@ const queued: PaseoAgentQueueItem = {
 };
 
 const daemons: AgentQueueDaemon[] = [];
+
+// The first daemon in a worker loads the whole sync stack, which on a busy CI machine can use up
+// the first test's own time limit. Pay that here, under the hook's limit, so every test measures
+// only its own work.
+beforeAll(async () => {
+  await (await startAgentQueueDaemon()).close();
+}, 60_000);
 
 afterEach(async () => {
   await Promise.all(daemons.splice(0).map((daemon) => daemon.close()));

@@ -31,11 +31,11 @@ import { zhCNLocalized } from "@/features/navigation/i18n-overlay/locales/zh-CN"
 import { arLocalized } from "@/features/navigation/i18n-overlay/locales/ar";
 import { ukLocalized } from "@/features/navigation/i18n-overlay/locales/uk";
 import { resolveSidebarGroupVisibility } from "@/components/sidebar/sidebar-group-visibility";
-import { buildSidebarProjection } from "@/components/sidebar/workspaces/internal/projection";
-import type {
-  ProjectionInput,
-  SidebarSection,
-} from "@/components/sidebar/workspaces/internal/types";
+import {
+  buildSidebarProjection,
+  type ProjectionInput,
+  type SidebarSection,
+} from "@/components/sidebar/workspaces/projection";
 import type {
   SidebarProjectEntry,
   SidebarWorkspaceEntry,
