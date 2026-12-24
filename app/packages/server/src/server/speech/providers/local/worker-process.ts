@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
 import { readAmbleEnv } from "../../../../utils/amble-env.js";
+import { availableParallelism } from "node:os";
 import pino from "pino";
 
 import type { StreamingTranscriptionSession } from "../../speech-provider.js";
@@ -82,6 +83,14 @@ function ttsKey(config: LocalSpeechWorkerConfig): string {
   ].join(":");
 }
 
+// The recognizer was pinned to 2 threads on every machine. Parakeet decodes
+// faster with more, up to about 4; leave the rest of the cores to the app.
+const DICTATION_STT_THREADS = (() => {
+  const configured = Number.parseInt(readAmbleEnv(process.env, "STT_THREADS") ?? "", 10);
+  if (Number.isFinite(configured) && configured > 0) return configured;
+  return Math.min(4, Math.max(2, Math.floor(availableParallelism() / 2)));
+})();
+
 function getSttEngine(
   config: LocalSpeechWorkerConfig,
   model: "voice" | "dictation",
@@ -101,7 +110,7 @@ function getSttEngine(
       modelDir,
       engine: getLocalSttEngine(modelId),
       catalogId: modelId,
-      numThreads: 2,
+      numThreads: DICTATION_STT_THREADS,
       debug: 0,
     },
     logger,
@@ -333,6 +342,30 @@ async function handleRequest(message: LocalSpeechWorkerRequest): Promise<void> {
       message.format,
     );
     sendOk(message.requestId, result);
+    return;
+  }
+
+  if (message.type === "stt.warmup") {
+    const startedAt = Date.now();
+    const engine = getSttEngine(message.config, message.model);
+    const loadedMs = Date.now() - startedAt;
+    // The first decode allocates runtime buffers; do it now on silence.
+    const stream = engine.createStream();
+    try {
+      engine.acceptWaveform(stream, engine.sampleRate, new Float32Array(engine.sampleRate / 2));
+      engine.recognizer.decode(stream);
+    } finally {
+      try {
+        stream.free?.();
+      } catch {
+        // ignore
+      }
+    }
+    logger.info(
+      { model: message.model, loadedMs, totalMs: Date.now() - startedAt },
+      "Local STT warmed up",
+    );
+    sendOk(message.requestId);
     return;
   }
 
