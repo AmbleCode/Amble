@@ -154,7 +154,10 @@ it("accepts a prerelease product build inside the declared range", () => {
 it("withholds new extension code from old or unknown clients and preserves ordinary plugins", () => {
   const catalog = [
     { id: "ordinary" },
-    { id: "teams", requirements: { product: ">=0.1.7 <0.2.0", capabilities: ["teams-storage-v1"] } },
+    {
+      id: "teams",
+      requirements: { product: ">=0.1.7 <0.2.0", capabilities: ["teams-storage-v1"] },
+    },
   ];
   expect(compatiblePluginCatalog(catalog, "0.1.6", ["teams-storage-v1"])).toEqual([catalog[0]]);
   expect(compatiblePluginCatalog(catalog, null, ["teams-storage-v1"])).toEqual([catalog[0]]);
@@ -165,8 +168,14 @@ it("withholds new extension code from old or unknown clients and preserves ordin
 it("requires actual capabilities from same-product-version peers for v0.1.6 extensions", () => {
   const catalog = [
     { id: "ordinary" },
-    { id: "teams", requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1"] } },
-    { id: "context", requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["context-links-v1"] } },
+    {
+      id: "teams",
+      requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1"] },
+    },
+    {
+      id: "context",
+      requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["context-links-v1"] },
+    },
   ];
   expect(compatiblePluginCatalog(catalog, "0.1.6", [])).toEqual([catalog[0]]);
   expect(compatiblePluginCatalog(catalog, "0.1.6", ["teams-storage-v1"])).toEqual(
@@ -183,7 +192,10 @@ it("requires actual capabilities from same-product-version peers for v0.1.6 exte
 it("does not infer People support from beta.100 Teams and Context support", () => {
   const entry = {
     id: "amble-teams",
-    requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1", "teams-people-v1"] },
+    requirements: {
+      product: ">=0.1.6 <0.2.0",
+      capabilities: ["teams-storage-v1", "teams-people-v1"],
+    },
   };
   expect(
     compatiblePluginCatalog([entry], "0.1.6", ["teams-storage-v1", "context-links-v1"]),

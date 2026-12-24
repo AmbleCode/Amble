@@ -109,7 +109,8 @@ export function createManagerPeerClient(ports: {
     };
     const reply = await exchange({ type: "amble.manager-peer.challenge", request });
     assertCurrent();
-    if (reply.type !== "amble.manager-peer.challenge") throw new Error("MANAGER_PEER_PROOF_INVALID");
+    if (reply.type !== "amble.manager-peer.challenge")
+      throw new Error("MANAGER_PEER_PROOF_INVALID");
     const {
       nonce: _nonce,
       challengeId: _challengeId,

@@ -34,7 +34,9 @@ describe("project config files", () => {
     resolveProjectConfigFilePath(root, { warn });
 
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith("amble.json and paseo.json ignored because amble.json exists");
+    expect(warn).toHaveBeenCalledWith(
+      "amble.json and paseo.json ignored because amble.json exists",
+    );
   });
 
   it("uses amble.json over amble.json", () => {

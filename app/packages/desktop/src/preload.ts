@@ -104,7 +104,8 @@ const desktopBridge = {
       options?: { network?: boolean },
     ): Promise<{ url: string; partition: string } | null> =>
       ipcRenderer.invoke("amble:isolated-frame:create", html, options),
-    release: (url: string): Promise<void> => ipcRenderer.invoke("amble:isolated-frame:release", url),
+    release: (url: string): Promise<void> =>
+      ipcRenderer.invoke("amble:isolated-frame:release", url),
   },
   rendererDiagnostics: {
     sample: (sample: unknown) => ipcRenderer.send("amble:renderer-diagnostics:sample", sample),
@@ -208,8 +209,10 @@ const desktopBridge = {
     lanPin: () => ipcRenderer.invoke("amble:remote-owner:lanPin"),
     prepareNearby: () => ipcRenderer.invoke("amble:remote-owner:prepareNearby"),
     nearbyState: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:nearbyState", input),
-    requestDirect: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:requestDirect", input),
-    requestNearby: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:requestNearby", input),
+    requestDirect: (input: unknown) =>
+      ipcRenderer.invoke("amble:remote-owner:requestDirect", input),
+    requestNearby: (input: unknown) =>
+      ipcRenderer.invoke("amble:remote-owner:requestNearby", input),
     verifyNearby: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:verifyNearby", input),
     hostState: () => ipcRenderer.invoke("amble:remote-owner:hostState"),
     manageHost: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:manageHost", input),
@@ -231,7 +234,8 @@ const desktopBridge = {
     computerUseTalk: (input?: unknown) =>
       ipcRenderer.invoke("amble:remote-owner:computerUseTalk", input),
     publicLinks: (input?: unknown) => ipcRenderer.invoke("amble:remote-owner:publicLinks", input),
-    enrollAccount: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:enrollAccount", input),
+    enrollAccount: (input: unknown) =>
+      ipcRenderer.invoke("amble:remote-owner:enrollAccount", input),
     connections: () => ipcRenderer.invoke("amble:remote-owner:connections"),
     forgetHost: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:forgetHost", input),
   },
@@ -284,7 +288,8 @@ const desktopBridge = {
       ipcRenderer.invoke("amble:elevated-viewer:sign", transcript),
     ecdh: (own: unknown, peer: unknown) =>
       ipcRenderer.invoke("amble:elevated-viewer:ecdh", own, peer),
-    getPin: (computerId: unknown) => ipcRenderer.invoke("amble:elevated-viewer:pin-get", computerId),
+    getPin: (computerId: unknown) =>
+      ipcRenderer.invoke("amble:elevated-viewer:pin-get", computerId),
     setPin: (computerId: unknown, serviceKey: unknown) =>
       ipcRenderer.invoke("amble:elevated-viewer:pin-set", computerId, serviceKey),
   },

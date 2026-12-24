@@ -10,7 +10,7 @@ interface CallerLookupClient {
 // targeting another daemon (--host or --home) have no caller on that daemon.
 export async function resolveCallerAgentId(
   client: CallerLookupClient,
-  env: { AMBLE_AGENT_ID?: string; AMBLE_AGENT_ID?: string } = process.env,
+  env: { AMBLE_AGENT_ID?: string } = process.env,
 ): Promise<string | undefined> {
   const agentId = readAmbleEnv(env, "AGENT_ID")?.trim();
   if (!agentId) return undefined;

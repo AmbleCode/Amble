@@ -69,7 +69,10 @@ function hasDirectKeyMarker(profile: KeyProfile): boolean {
   return (
     profile.params?.ambleDirectKey === true ||
     Boolean(
-      firstMarker(profile.env?.AMBLE_DIRECT_OPENCODE_PROVIDER, profile.env?.AMBLE_DIRECT_PI_PROVIDER),
+      firstMarker(
+        profile.env?.AMBLE_DIRECT_OPENCODE_PROVIDER,
+        profile.env?.AMBLE_DIRECT_PI_PROVIDER,
+      ),
     )
   );
 }

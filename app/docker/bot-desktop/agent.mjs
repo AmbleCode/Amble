@@ -199,7 +199,8 @@ export function startAgent(env = process.env, deps = {}) {
   const token = env.AMBLE_DESKTOP_TOKEN;
   const botId = env.AMBLE_DESKTOP_BOT_ID;
   const port = Number(env.AMBLE_DESKTOP_PORT ?? 8080);
-  if (!token || !botId) throw new Error("AMBLE_DESKTOP_TOKEN and AMBLE_DESKTOP_BOT_ID are required");
+  if (!token || !botId)
+    throw new Error("AMBLE_DESKTOP_TOKEN and AMBLE_DESKTOP_BOT_ID are required");
   const display = env.DISPLAY ?? ":99";
   const now = deps.now ?? Date.now;
   const run =

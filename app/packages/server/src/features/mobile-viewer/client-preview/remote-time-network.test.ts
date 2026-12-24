@@ -186,7 +186,10 @@ test.each(["missing", "offline", "timeout", "429", "5xx", ...Object.keys(unavail
         remote: target,
         token: result.token,
       });
-      expect(forged.result).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+      expect(forged.result).toEqual({
+        type: "amble.preview.denied",
+        code: "PREVIEW_ACCESS_DENIED",
+      });
       const otherProject = await f.request({
         type: "amble.preview.open",
         credential: "approved",

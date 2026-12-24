@@ -149,7 +149,9 @@ describe("public project file gateway facade", () => {
       controller.abort();
       return file;
     });
-    await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow("AMBLE_FILES_DISPOSED");
+    await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow(
+      "AMBLE_FILES_DISPOSED",
+    );
   });
 
   it("does not dispatch after disposal", async () => {

@@ -69,7 +69,9 @@ test.each(["web", "unknown"])(
   "rating on %s does not fall back to either mobile store",
   async (platform) => {
     native.platform.OS = platform;
-    await expect(createProductSharePorts().rate()).rejects.toThrow("AMBLE_PRODUCT_RATE_UNAVAILABLE");
+    await expect(createProductSharePorts().rate()).rejects.toThrow(
+      "AMBLE_PRODUCT_RATE_UNAVAILABLE",
+    );
     expect(native.open).not.toHaveBeenCalled();
   },
 );

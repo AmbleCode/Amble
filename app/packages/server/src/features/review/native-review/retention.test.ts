@@ -47,7 +47,10 @@ test("handoff, another provider/account home, unknown identity and replacement r
     expect(retainNativeReview(old, info, handle, after)).toBe(info);
   const current = { ...next, extra: { "amble.nativeReview": { replacement: true } } };
   expect(retainNativeReview(old, current, handle, handle)).toBe(current);
-  const wrongReport = { ...old, extra: { "amble.nativeReview": { ...report, provider: "claude" } } };
+  const wrongReport = {
+    ...old,
+    extra: { "amble.nativeReview": { ...report, provider: "claude" } },
+  };
   expect(retainNativeReview(wrongReport, next, handle, handle)).toBe(next);
   const wrongHandle = { ...handle, provider: "claude" };
   expect(retainNativeReview(old, next, wrongHandle, wrongHandle)).toBe(next);

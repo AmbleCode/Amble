@@ -49,9 +49,9 @@ describe("local video preview policy", () => {
     expect(
       isHostLocalConnection({ id: "ipc", type: "directPipe", path: "\\\\.\\pipe\\amble" }),
     ).toBe(true);
-    expect(isHostLocalConnection({ id: "ipc", type: "directSocket", path: "/tmp/amble.sock" })).toBe(
-      true,
-    );
+    expect(
+      isHostLocalConnection({ id: "ipc", type: "directSocket", path: "/tmp/amble.sock" }),
+    ).toBe(true);
     expect(
       isHostLocalConnection({ id: "lan", type: "directTcp", endpoint: "192.168.1.8:6767" }),
     ).toBe(false);

@@ -106,7 +106,10 @@ test("only a remote Owner or Developer session leases the IDE, on a host-chosen 
 
     // A paired app-only viewer cannot lease it even if its grant names the target.
     const grant = enrollTest(host.access, host.access.approve("viewer", target, "attach-only"));
-    const denied = await request({ type: "amble.preview.open", credential: grant.credential }, true);
+    const denied = await request(
+      { type: "amble.preview.open", credential: grant.credential },
+      true,
+    );
     expect(denied).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
   } finally {
     ide.close();

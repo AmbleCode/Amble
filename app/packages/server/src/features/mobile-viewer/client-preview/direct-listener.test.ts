@@ -73,7 +73,9 @@ test("dedicated listener denies owner HTTP, unexpected path/Host/Origin and inel
     await new Promise<void>((resolve, reject) => {
       const socket = new WebSocket(url + DIRECT_PREVIEW_PATH, { headers: native });
       clients.push(socket);
-      socket.once("open", () => socket.send('{"type":"amble.preview.open","credential":"invalid"}'));
+      socket.once("open", () =>
+        socket.send('{"type":"amble.preview.open","credential":"invalid"}'),
+      );
       socket.once("error", reject);
       socket.once("close", () => resolve());
     });

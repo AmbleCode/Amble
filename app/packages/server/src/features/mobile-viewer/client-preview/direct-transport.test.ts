@@ -229,7 +229,10 @@ test("real encrypted wire enrolls offline, rejects replay, serves private HTTP a
       "PREVIEW_ACCESS_DENIED",
     );
     const opener = await f.client();
-    const lease = await opener.request({ type: "amble.preview.open", credential: grant.credential });
+    const lease = await opener.request({
+      type: "amble.preview.open",
+      credential: grant.credential,
+    });
     opener.peer.close();
     const stream = await f.client();
     expect(
@@ -338,7 +341,10 @@ test("captured encrypted write cannot replay on same socket or a fresh socket wi
       f.host.access.approve("phone", { workspaceId: "app", scriptName: "web" }, "attach-only"),
     );
     const opener = await f.client();
-    const lease = await opener.request({ type: "amble.preview.open", credential: grant.credential });
+    const lease = await opener.request({
+      type: "amble.preview.open",
+      credential: grant.credential,
+    });
     opener.peer.close();
     const stream = await f.client();
     await stream.request({

@@ -537,7 +537,9 @@ test("with the opt-in a mode-less provider takes over and the chat is told it ru
   await f.send();
   expect(f.starts).toEqual(["p0", "p2"]);
   expect(f.creates[1].config.modeId).toBeUndefined();
-  expect((await f.notices()).some((notice) => /AMBLE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(true);
+  expect((await f.notices()).some((notice) => /AMBLE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(
+    true,
+  );
 });
 
 test("the opt-in never loosens approvals on a provider that does list modes", async () => {

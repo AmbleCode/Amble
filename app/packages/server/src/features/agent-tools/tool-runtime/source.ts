@@ -210,16 +210,9 @@ export function excludedSource(name: string): boolean {
     .split("/")
     .some(
       (part) =>
-        [
-          ".git",
-          ".amble",
-          "node_modules",
-          ".expo",
-          ".next",
-          ".medusa",
-          "dist",
-          "build",
-        ].includes(part) ||
+        [".git", ".amble", "node_modules", ".expo", ".next", ".medusa", "dist", "build"].includes(
+          part,
+        ) ||
         (/^\.env(?:\.|$)/.test(part) && !/\.(example|template|sample)$/.test(part)) ||
         /\.(p8|p12|pfx|pem|key|keystore|jks)$/i.test(part),
     );

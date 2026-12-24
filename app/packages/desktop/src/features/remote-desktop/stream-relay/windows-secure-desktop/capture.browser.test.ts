@@ -105,7 +105,9 @@ test("real Chromium starts an owner peer from secure frames when ordinary captur
     expect(await f.page.evaluate("messages.some(m => m[0] === 'amble:owner-desktop.ack')")).toBe(
       true,
     );
-    expect(await f.page.evaluate("messages.some(m => m[0] === 'amble:capture.failed')")).toBe(false);
+    expect(await f.page.evaluate("messages.some(m => m[0] === 'amble:capture.failed')")).toBe(
+      false,
+    );
   } finally {
     await f.close();
   }
@@ -117,7 +119,9 @@ test("ordinary developer/viewer capture pages have no secure frame receiver", as
     await f.page.waitForFunction(() =>
       (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "amble:capture.ready"),
     );
-    expect(await f.page.evaluate("listeners['amble:owner-desktop.frame'] === undefined")).toBe(true);
+    expect(await f.page.evaluate("listeners['amble:owner-desktop.frame'] === undefined")).toBe(
+      true,
+    );
     expect(await f.page.evaluate("ownerStream === null")).toBe(true);
   } finally {
     await f.close();

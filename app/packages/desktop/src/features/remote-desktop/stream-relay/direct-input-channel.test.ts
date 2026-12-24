@@ -161,7 +161,10 @@ describe("capture window direct input admission", () => {
       handle.close();
       vi.useRealTimers();
     }
-    expect(ipcMain.removeListener).toHaveBeenCalledWith("amble:capture.input", expect.any(Function));
+    expect(ipcMain.removeListener).toHaveBeenCalledWith(
+      "amble:capture.input",
+      expect.any(Function),
+    );
   });
 });
 

@@ -56,12 +56,12 @@ test("save then get round-trips the list and a restart keeps it", () => {
   const reopened = open().service.handle(
     parse({ type: "amble.routing.list.get.request", requestId: "r2" }),
   );
-  expect(reopened.type === "amble.routing.list.get.response" && reopened.payload.list).toMatchObject(
-    {
-      returnToTopWhenReset: false,
-      entries: [{ id: "a" }, { id: "b" }, { id: "c" }],
-    },
-  );
+  expect(
+    reopened.type === "amble.routing.list.get.response" && reopened.payload.list,
+  ).toMatchObject({
+    returnToTopWhenReset: false,
+    entries: [{ id: "a" }, { id: "b" }, { id: "c" }],
+  });
   SessionOutboundMessageSchema.parse(reopened);
 });
 

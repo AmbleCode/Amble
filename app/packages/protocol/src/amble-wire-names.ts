@@ -22,9 +22,7 @@ export const OWNER_V1_KINDS = ["amble-owner-v1"] as const;
 export const OWNER_V1_EMIT = "amble-owner-v1" as const;
 export const OWNER_LAN_KINDS = ["amble-owner-lan-v1"] as const;
 export const OWNER_LAN_EMIT = "amble-owner-lan-v1" as const;
-export const OWNER_LAN_ENROLLMENT_KINDS = [
-  "amble-owner-lan-enrollment-v1",
-] as const;
+export const OWNER_LAN_ENROLLMENT_KINDS = ["amble-owner-lan-enrollment-v1"] as const;
 export const OWNER_LAN_ENROLLMENT_EMIT = "amble-owner-lan-enrollment-v1" as const;
 export const OWNER_NEARBY_KINDS = ["amble-owner-nearby-v1"] as const;
 export const OWNER_NEARBY_EMIT = "amble-owner-nearby-v1" as const;
@@ -44,9 +42,7 @@ export const PROJECT_BRIEF_OWNERS = ["amble-project-brief"] as const;
 export const PROJECT_BRIEF_OWNER_EMIT = "amble-project-brief" as const;
 export const REVIEW_PRESETS_OWNERS = ["amble-review-presets"] as const;
 export const REVIEW_PRESETS_OWNER_EMIT = "amble-review-presets" as const;
-export const SDK_INITIALIZE_TOOLS_LIST_PROVENANCE = [
-  "amble-sdk-initialize-tools-list",
-] as const;
+export const SDK_INITIALIZE_TOOLS_LIST_PROVENANCE = ["amble-sdk-initialize-tools-list"] as const;
 export const SDK_INITIALIZE_TOOLS_LIST_EMIT = "amble-sdk-initialize-tools-list" as const;
 export const CLIENT_PREVIEW_DIAGNOSTIC_SOURCES = ["amble-mobile"] as const;
 export const CLIENT_PREVIEW_DIAGNOSTIC_SOURCE_EMIT = "amble-mobile" as const;
@@ -54,13 +50,9 @@ export const CONNECTED_CLI_TERMINAL_ORIGINS = ["amble-terminal"] as const;
 export const CONNECTED_CLI_TERMINAL_ORIGIN_EMIT = "amble-terminal" as const;
 
 // Consent / policy version strings (persisted consent state and request fields).
-export const MANAGED_AI_SCREENING_POLICIES = [
-  "amble-ai-screening-20261016-1",
-] as const;
+export const MANAGED_AI_SCREENING_POLICIES = ["amble-ai-screening-20261016-1"] as const;
 export const MANAGED_AI_SCREENING_POLICY_EMIT = "amble-ai-screening-20261016-1" as const;
-export const IMAGE_REVIEW_NOTICE_VERSIONS = [
-  "amble-image-transfer-1",
-] as const;
+export const IMAGE_REVIEW_NOTICE_VERSIONS = ["amble-image-transfer-1"] as const;
 export const IMAGE_REVIEW_NOTICE_VERSION_EMIT = "amble-image-transfer-1" as const;
 
 // Provider ids (agent snapshots, saved agents, provider config, harness experiments).
@@ -153,19 +145,13 @@ export function legacyAmbleWireProviderIds<T>(value: T, depth = 0): T {
 // Persisted document markers (project files, shared bundles, shared configuration).
 export const MEMORY_SCOPE_OWNERS = ["amble-memory-scope"] as const;
 export const MEMORY_SCOPE_OWNER_EMIT = "amble-memory-scope" as const;
-export const REPOSITORY_MEMORY_OWNERS = [
-  "amble-repository-memory",
-] as const;
+export const REPOSITORY_MEMORY_OWNERS = ["amble-repository-memory"] as const;
 export const REPOSITORY_MEMORY_OWNER_EMIT = "amble-repository-memory" as const;
-export const SESSION_REFERENCE_FORMATS = [
-  "amble-session-reference",
-] as const;
+export const SESSION_REFERENCE_FORMATS = ["amble-session-reference"] as const;
 export const SESSION_REFERENCE_FORMAT_EMIT = "amble-session-reference" as const;
 export const AGENT_PROFILES_FORMATS = ["amble-agent-profiles"] as const;
 export const AGENT_PROFILES_FORMAT_EMIT = "amble-agent-profiles" as const;
-export const VERIFICATION_CHECKPOINTS_OWNERS = [
-  "amble-verification-checkpoints",
-] as const;
+export const VERIFICATION_CHECKPOINTS_OWNERS = ["amble-verification-checkpoints"] as const;
 export const VERIFICATION_CHECKPOINTS_OWNER_EMIT = "amble-verification-checkpoints" as const;
 
 /** Narrowing form of the LAN-kind check: true for an owner LAN offer in either spelling. */

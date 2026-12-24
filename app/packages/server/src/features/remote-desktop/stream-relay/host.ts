@@ -312,7 +312,8 @@ export class PrivateStreamRelayHost {
     const { credential } = CredentialInput.parse(input);
     const device = this.authenticate(credential);
 
-    if (input.type === "amble.stream.open") return this.openStream(socket, device.id, input, remote);
+    if (input.type === "amble.stream.open")
+      return this.openStream(socket, device.id, input, remote);
 
     // connect/status/close all revalidate the lease against live authority.
     if (input.type === "amble.stream.status") {

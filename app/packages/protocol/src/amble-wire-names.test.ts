@@ -65,38 +65,32 @@ describe("COMPAT(ambleWireNames) accepts v0.1.11 and current spellings", () => {
     expect(OWNER_LAN_EMIT).toBe("amble-owner-lan-v1");
   });
 
-  it.each(["amble-owner-v1"])(
-    "owner invitation and offer enrollment %s",
-    (kind) => {
-      const permissions = ["workspace.read"];
-      expect(
-        OwnerInvitationSchema.parse({ kind, code: "123456", offer: relay, permissions }).kind,
-      ).toBe(kind);
-      expect(
-        ConnectionOfferSchema.parse({
-          v: 2,
-          serverId: "srv",
-          daemonPublicKeyB64: "k",
-          relay: { endpoint: "relay.example.net:443" },
-          enrollment: { kind, code: "123456", permissions },
-        }).enrollment?.kind,
-      ).toBe(kind);
-    },
-  );
+  it.each(["amble-owner-v1"])("owner invitation and offer enrollment %s", (kind) => {
+    const permissions = ["workspace.read"];
+    expect(
+      OwnerInvitationSchema.parse({ kind, code: "123456", offer: relay, permissions }).kind,
+    ).toBe(kind);
+    expect(
+      ConnectionOfferSchema.parse({
+        v: 2,
+        serverId: "srv",
+        daemonPublicKeyB64: "k",
+        relay: { endpoint: "relay.example.net:443" },
+        enrollment: { kind, code: "123456", permissions },
+      }).enrollment?.kind,
+    ).toBe(kind);
+  });
 
-  it.each(["amble-owner-lan-enrollment-v1"])(
-    "LAN enrollment %s",
-    (kind) => {
-      expect(
-        OwnerLanInvitationSchema.parse({
-          kind,
-          code: "123456",
-          offer: lan("amble-owner-lan-v1"),
-          permissions: ["workspace.read"],
-        }).kind,
-      ).toBe(kind);
-    },
-  );
+  it.each(["amble-owner-lan-enrollment-v1"])("LAN enrollment %s", (kind) => {
+    expect(
+      OwnerLanInvitationSchema.parse({
+        kind,
+        code: "123456",
+        offer: lan("amble-owner-lan-v1"),
+        permissions: ["workspace.read"],
+      }).kind,
+    ).toBe(kind);
+  });
 
   it.each(["amble-developer-v1"])("developer %s", (kind) => {
     expect(

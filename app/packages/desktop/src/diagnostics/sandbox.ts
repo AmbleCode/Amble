@@ -24,7 +24,6 @@ export function readSandboxStatus(input: {
     (input.platform === "linux" && input.environment.AMBLE_DESKTOP_SANDBOX_DISABLED === "1");
   return describeSandbox({
     disabled,
-    launcherReason:
-      input.environment.AMBLE_DESKTOP_SANDBOX_REASON,
+    launcherReason: input.environment.AMBLE_DESKTOP_SANDBOX_REASON,
   });
 }

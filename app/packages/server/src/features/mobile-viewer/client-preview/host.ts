@@ -272,7 +272,10 @@ export interface NativePreviewChannelAdapter {
   }): Promise<readonly (string | Uint8Array | ArrayBuffer)[] | void>;
   revokePrincipal?(principalId: string): void;
 }
-type DiagnosticAdmission = Extract<z.infer<typeof Admission>, { type: "amble.preview.diagnostics" }>;
+type DiagnosticAdmission = Extract<
+  z.infer<typeof Admission>,
+  { type: "amble.preview.diagnostics" }
+>;
 /** Host-authoritative app-only account admission. Supplied by the composition
  * root; absent means the feature is unconfigured and both account envelopes
  * fail closed. */
@@ -1428,7 +1431,8 @@ export class PrivatePreviewHost {
       (code.data === "PREVIEW_AUTH_SETUP_REQUIRED" || code.data === "PREVIEW_AUTH_CHANGED")
     )
       this.authentication.invalidateScope(scope);
-    if (code.success) return { type: "amble.preview.auth.status", state: "failed", code: code.data };
+    if (code.success)
+      return { type: "amble.preview.auth.status", state: "failed", code: code.data };
     if (error instanceof Error && error.message === "PREVIEW_ACCESS_UNAVAILABLE")
       return { type: "amble.preview.auth.status", state: "unavailable" };
     throw error;

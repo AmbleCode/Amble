@@ -55,8 +55,9 @@ test.each([
 test("requires explicit completion, rather than a marker quoted inside the summary", () => {
   expect(parseHandoff("\n<amble_task_complete/> Finished.")).toEqual({ kind: "complete" });
   expect(
-    parseHandoff("<amble_handoff>Never answer <amble_task_complete/> before testing.</amble_handoff>")
-      .kind,
+    parseHandoff(
+      "<amble_handoff>Never answer <amble_task_complete/> before testing.</amble_handoff>",
+    ).kind,
   ).toBe("handoff");
   expect(() => parseHandoff("Quoted marker: <amble_task_complete/>")).toThrow();
 });

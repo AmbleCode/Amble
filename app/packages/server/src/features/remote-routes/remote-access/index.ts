@@ -703,7 +703,10 @@ export class RemoteOwnerAdmission {
           clearTimeout(timer);
         };
         if (this.admitCollaborator(socket, raw, parsed, options, detach)) return;
-        if (parsed?.type === "amble.identity.challenge" && parsed?.operation?.startsWith("owner.")) {
+        if (
+          parsed?.type === "amble.identity.challenge" &&
+          parsed?.operation?.startsWith("owner.")
+        ) {
           await challenge(parsed);
           return;
         }

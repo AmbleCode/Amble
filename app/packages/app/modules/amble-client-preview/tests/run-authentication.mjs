@@ -82,7 +82,9 @@ try {
       if (change === "expired") f.time(100);
       if (change === "retired") vm.runInContext(retire, f.state);
       if (change === "replaced") f.window.__amblePreviewAuthDocument = "e".repeat(32);
-      f.window.__amblePreviewAuthDispatch.onmessage({ data: change === "old-reply" ? old : ticket });
+      f.window.__amblePreviewAuthDispatch.onmessage({
+        data: change === "old-reply" ? old : ticket,
+      });
       assert.equal(f.events.length + f.navigations.length, 0, change);
       assert.deepEqual(f.posts, [ticket], "no effect acknowledgement before an actual effect");
     }

@@ -189,9 +189,9 @@ describe("authenticated overlay route metadata", () => {
     expect(OwnerReadySchema.parse({ type: "amble.owner.ready" })).toEqual({
       type: "amble.owner.ready",
     });
-    expect(OwnerReadySchema.parse({ type: "amble.owner.ready", overlayOffer }).overlayOffer).toEqual(
-      overlayOffer,
-    );
+    expect(
+      OwnerReadySchema.parse({ type: "amble.owner.ready", overlayOffer }).overlayOffer,
+    ).toEqual(overlayOffer);
     expect(
       OwnerReadySchema.parse({ type: "amble.owner.ready", overlayOffer: null }).overlayOffer,
     ).toBeNull();

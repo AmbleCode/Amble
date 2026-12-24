@@ -42,8 +42,7 @@ export async function runPair(): Promise<void> {
     "true",
     "Pair acceptance requires installed VSIX files",
   );
-  const observation =
-    process.env.AMBLE_VSCODE_PAIR_OBSERVATION;
+  const observation = process.env.AMBLE_VSCODE_PAIR_OBSERVATION;
   assert.ok(observation && !existsSync(observation), "A fresh observation path is required");
   const studio = vscode.extensions.getExtension("lyrestudio.amble-studio");
   const agents = vscode.extensions.getExtension("lyrestudio.amble-agents");

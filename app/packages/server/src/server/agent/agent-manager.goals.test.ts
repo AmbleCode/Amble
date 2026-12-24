@@ -561,7 +561,9 @@ test("clearing an active goal removes its receipt from visible history without c
     `Finished the foreground request.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Finished"}`,
   );
   await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
-  expect(JSON.stringify(await h.manager.getTimeline(h.agent.id))).not.toContain("AMBLE_GOAL_REPORT");
+  expect(JSON.stringify(await h.manager.getTimeline(h.agent.id))).not.toContain(
+    "AMBLE_GOAL_REPORT",
+  );
   expect(h.snapshot().goal).toBeNull();
 });
 

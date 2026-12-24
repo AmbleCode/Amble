@@ -117,7 +117,8 @@ describe("applyMcpRegistryWrite", () => {
     });
     expect(removed.ok).toBe(true);
     expect(writes[1]).toEqual({ removeServers: ["other"] });
-    if (removed.ok) expect(removed.snapshot.servers.map((server) => server.name)).toEqual(["amble"]);
+    if (removed.ok)
+      expect(removed.snapshot.servers.map((server) => server.name)).toEqual(["amble"]);
     expect(current.amble).toBe(legacy);
   });
 

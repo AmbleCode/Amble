@@ -684,7 +684,9 @@ test("quit starts directory withdrawal before controller disposal", async () => 
 });
 
 async function directoryReadRequest() {
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:directory")![1];
+  const handler = f.handle.mock.calls.find(
+    ([channel]) => channel === "amble:account:directory",
+  )![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
   return { handler, event, request: (action: string) => handler(event, { action }) };
@@ -756,7 +758,9 @@ test("explicit deletion blocks and aborts a pending directory read", async () =>
   const pending = request("refresh");
   await vi.advanceTimersByTimeAsync(0);
   f.deletionRequest.mockResolvedValue({ phase: "requested" });
-  const deletion = f.handle.mock.calls.find(([channel]) => channel === "amble:account:deletion")![1];
+  const deletion = f.handle.mock.calls.find(
+    ([channel]) => channel === "amble:account:deletion",
+  )![1];
   await deletion(event, { action: "request" });
   expect(readSignal?.aborted).toBe(true);
   expect((await pending).entries).toEqual([]);

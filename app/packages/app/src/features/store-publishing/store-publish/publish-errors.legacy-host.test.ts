@@ -7,8 +7,9 @@ import { localizePublishText } from "./publish-errors";
 const t = ((key: string, params?: Record<string, unknown>) =>
   `${key}:${String(params?.file ?? "")}`) as unknown as TFunction;
 
-test.each([
-  "Saved to .amble/store/key.json on this computer. It is never uploaded to Amble.",
-])("localizes the host credential notice %s", (text) => {
-  expect(localizePublishText(t, text)).toBe("storePublish.host.savedCredential:key.json");
-});
+test.each(["Saved to .amble/store/key.json on this computer. It is never uploaded to Amble."])(
+  "localizes the host credential notice %s",
+  (text) => {
+    expect(localizePublishText(t, text)).toBe("storePublish.host.savedCredential:key.json");
+  },
+);

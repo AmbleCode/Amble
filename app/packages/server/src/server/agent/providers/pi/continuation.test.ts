@@ -105,7 +105,11 @@ describe("pi checked native account continuation", () => {
       }),
     ).toBeUndefined();
     expect(
-      piCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1", AMBLE_NATIVE_ACCOUNT_SERVICE: "" }),
+      piCliIdentity({
+        ...env,
+        AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
+        AMBLE_NATIVE_ACCOUNT_SERVICE: "",
+      }),
     ).toBeUndefined();
     expect(() => piAccountEnvironment(home, "../other", {})).toThrow();
     expect(

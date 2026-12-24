@@ -278,7 +278,10 @@ test("a device self-revocation removes only its own principal from the host pair
     });
     peers.push(socket);
     admission.attach(socket, vi.fn(), vi.fn());
-    socket.emit("message", JSON.stringify({ type: "amble.owner.revoke", credential: a.credential }));
+    socket.emit(
+      "message",
+      JSON.stringify({ type: "amble.owner.revoke", credential: a.credential }),
+    );
     await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
     expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({ type: "amble.owner.revoked" });
     // The host list is derived from the same store, so the caller's entry is gone

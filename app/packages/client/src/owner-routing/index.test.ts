@@ -157,7 +157,10 @@ test.each(["serverId", "daemonPublicKeyB64"])(
 
 test("does not interpret preview denials or malformed responses as owner admission", () => {
   expect(() =>
-    ownerRelayOfferFromReady({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" }, offer),
+    ownerRelayOfferFromReady(
+      { type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" },
+      offer,
+    ),
   ).toThrow("OWNER_ADMISSION_DENIED");
   expect(() =>
     ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer: {} }, offer),

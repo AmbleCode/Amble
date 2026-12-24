@@ -28,8 +28,10 @@ describe("readFailedReply", () => {
 
   it("keeps internal product codes out of Details", () => {
     expect(
-      readFailedReply("amble-turn-failure:generic:codex:-:a", "[System Error] AMBLE_SOME_CODE: nope")
-        ?.detail,
+      readFailedReply(
+        "amble-turn-failure:generic:codex:-:a",
+        "[System Error] AMBLE_SOME_CODE: nope",
+      )?.detail,
     ).toBe("nope");
   });
 });

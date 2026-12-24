@@ -104,7 +104,12 @@ export function registerFileMediaIpc(trusted: (event: IpcMainInvokeEvent) => boo
               reject(new Error("DOWNLOAD_DENIED"));
             };
             pending.set(requestId, finish);
-            event.sender.send("amble:file-media-read", { id: gatewayId, requestId, offset, length });
+            event.sender.send("amble:file-media-read", {
+              id: gatewayId,
+              requestId,
+              offset,
+              length,
+            });
           }),
       });
       gatewayId = gateway.id;

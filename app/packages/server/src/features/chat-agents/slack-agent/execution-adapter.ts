@@ -230,7 +230,10 @@ export function createSlackAgentExecutionAdapter(
         {
           workspaceId: workspace.workspaceId,
           owner: { kind: "device", principalId: principal(connection) },
-          labels: { "amble.slack.connection": connection.connectionId, "amble.slack.mode": job.mode },
+          labels: {
+            "amble.slack.connection": connection.connectionId,
+            "amble.slack.mode": job.mode,
+          },
           initialTitle: "Slack conversation",
         },
       );

@@ -41,8 +41,8 @@ All three require host management (`daemon.manage`), are refused for developer, 
 plugin sessions, and answer with `rpc_error` code `permission_denied` when refused.
 Responses never contain credentials, key text or provider response bodies.
 
-| Request                                                                                     | Response `payload`                                                               |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Request                                                                                      | Response `payload`                                                                |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `amble.routing.list.get.request` `{ requestId }`                                             | `amble.routing.list.get.response` `{ requestId, list: Snapshot \| null, error }`  |
 | `amble.routing.list.save.request` `{ requestId, list: AmbleRoutingList, expectedRevision? }` | `amble.routing.list.save.response` `{ requestId, list: Snapshot \| null, error }` |
 | `amble.routing.usage.get.request` `{ requestId }`                                            | `amble.routing.usage.get.response` `{ requestId, entries: UsageEntry[], error }`  |

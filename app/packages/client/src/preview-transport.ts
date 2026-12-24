@@ -278,7 +278,9 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
       async state() {
         active();
         // A host may attach the optional report context to any status; ordinary status ignores it.
-        const { reportContext: _ignored, ...ordinary } = (await request("amble.preview.status")) as {
+        const { reportContext: _ignored, ...ordinary } = (await request(
+          "amble.preview.status",
+        )) as {
           reportContext?: unknown;
         };
         const status = admitted(ordinary, PreviewLeaseStatusSchema);

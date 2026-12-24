@@ -20,10 +20,7 @@ export function isAmbleMcpServerName(name: string): boolean {
 }
 
 function isAmbleToolNamespace(name: string): boolean {
-  return (
-    isAmbleMcpServerName(name) ||
-    name.startsWith("amble_")
-  );
+  return isAmbleMcpServerName(name) || name.startsWith("amble_");
 }
 
 export function normalizeToolName(name: string): string {

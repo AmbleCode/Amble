@@ -421,11 +421,7 @@ export async function registerSharedBridge(context) {
         else delete input.tools[name];
         continue;
       }
-      if (
-        (name.startsWith("amble_")) &&
-        name !== STRUCTURED_OUTPUT_TOOL &&
-        !allowed.has(name)
-      )
+      if (name.startsWith("amble_") && name !== STRUCTURED_OUTPUT_TOOL && !allowed.has(name))
         delete input.tools[name];
     }
   }

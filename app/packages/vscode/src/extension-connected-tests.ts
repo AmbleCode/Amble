@@ -139,8 +139,7 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
           ),
       );
       await vscode.commands.executeCommand("amble.disconnect");
-      const evidence =
-        process.env.AMBLE_VSCODE_CONNECTED_RECEIPT;
+      const evidence = process.env.AMBLE_VSCODE_CONNECTED_RECEIPT;
       if (evidence)
         writeFileSync(
           evidence,

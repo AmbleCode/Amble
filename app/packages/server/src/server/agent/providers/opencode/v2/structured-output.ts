@@ -6,9 +6,7 @@ import type { SessionMessageInfo } from "@opencode/client";
 export const STRUCTURED_OUTPUT_TOOL = "amble_structured_output";
 // COMPAT(amble-tool-prefix): the `amble_` (v0.2.0-v0.2.4) and `amble_` names stay recognized
 // in saved sessions; remove after 2027-04-26.
-export const LEGACY_STRUCTURED_OUTPUT_TOOLS = [
-  "amble_structured_output",
-] as const;
+export const LEGACY_STRUCTURED_OUTPUT_TOOLS = ["amble_structured_output"] as const;
 
 export function isStructuredOutputTool(name: string): boolean {
   return (

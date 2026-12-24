@@ -32,7 +32,8 @@ const RESEARCH_MODES: ReadonlySet<PromptTaskMode> = new Set<PromptTaskMode>(["pl
  * caller; this function never reads provider compaction state.
  */
 export function suggestHandoffBoundary(evidence: BoundaryEvidence): HandoffSuggestion | undefined {
-  if (evidence.lastAssistantText?.trimStart().startsWith("<amble_task_complete/>")) return undefined;
+  if (evidence.lastAssistantText?.trimStart().startsWith("<amble_task_complete/>"))
+    return undefined;
   const kind = boundaryKind(evidence);
   return kind
     ? { kind, id: suggestionId(evidence, kind), turnId: evidence.turnId ?? null }

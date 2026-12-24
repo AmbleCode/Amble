@@ -4,49 +4,48 @@ import { describe, expect, it } from "vitest";
 import { buildAmbleToolDetailSections } from "./amble-tool-call-detail.js";
 
 describe("tool-call detail presentation", () => {
-  it.each([
-    "mcp__amble__create_agent",
-    "amble.create_agent",
-    "amble_remote.create_agent",
-  ])("shares one create-agent mapping for %s", (toolName) => {
-    expect(
-      buildAmbleToolDetailSections(
-        toolName,
+  it.each(["mcp__amble__create_agent", "amble.create_agent", "amble_remote.create_agent"])(
+    "shares one create-agent mapping for %s",
+    (toolName) => {
+      expect(
+        buildAmbleToolDetailSections(
+          toolName,
+          {
+            workspaceId: "wks_123",
+            provider: "codex/gpt-5.4",
+            title: "Greeter",
+            initialPrompt: "Say hello back.\nDo nothing else.",
+            notifyOnFinish: true,
+          },
+          { agentId: "agt_123", status: "idle" },
+        ),
+      ).toEqual([
         {
-          workspaceId: "wks_123",
-          provider: "codex/gpt-5.4",
-          title: "Greeter",
-          initialPrompt: "Say hello back.\nDo nothing else.",
-          notifyOnFinish: true,
+          kind: "prose",
+          title: "Prompt",
+          text: "Say hello back.\nDo nothing else.",
         },
-        { agentId: "agt_123", status: "idle" },
-      ),
-    ).toEqual([
-      {
-        kind: "prose",
-        title: "Prompt",
-        text: "Say hello back.\nDo nothing else.",
-      },
-      {
-        kind: "fields",
-        title: "Details",
-        fields: [
-          { label: "Title", value: "Greeter" },
-          { label: "Provider", value: "codex/gpt-5.4" },
-          { label: "Workspace", value: "wks_123" },
-          { label: "Notify on finish", value: "Yes" },
-        ],
-      },
-      {
-        kind: "fields",
-        title: "Result",
-        fields: [
-          { label: "Agent", value: "agt_123" },
-          { label: "Status", value: "idle" },
-        ],
-      },
-    ]);
-  });
+        {
+          kind: "fields",
+          title: "Details",
+          fields: [
+            { label: "Title", value: "Greeter" },
+            { label: "Provider", value: "codex/gpt-5.4" },
+            { label: "Workspace", value: "wks_123" },
+            { label: "Notify on finish", value: "Yes" },
+          ],
+        },
+        {
+          kind: "fields",
+          title: "Result",
+          fields: [
+            { label: "Agent", value: "agt_123" },
+            { label: "Status", value: "idle" },
+          ],
+        },
+      ]);
+    },
+  );
 
   it("formats schedule cadence and nested settings without JSON syntax", () => {
     const sections = buildAmbleToolDetailSections(

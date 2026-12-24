@@ -2499,7 +2499,7 @@ async function assembleAmbleDaemon({
     messages: async (agentId) => {
       const page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 });
       return page.rows.flatMap((row) =>
-        row.item.type === "user_message" && !/^\s*<(amble|amble)-/.test(row.item.text)
+        row.item.type === "user_message" && !/^\s*<(amble)-/.test(row.item.text)
           ? [{ text: row.item.text, at: row.timestamp }]
           : [],
       );
@@ -2551,7 +2551,7 @@ async function assembleAmbleDaemon({
         event.type === "agent_stream" &&
         event.event.type === "timeline" &&
         event.event.item.type === "user_message" &&
-        !/^\s*<(amble|amble)-/.test(event.event.item.text)
+        !/^\s*<(amble)-/.test(event.event.item.text)
       )
         void proactiveNudges
           .personSpoke(event.agentId, event.event.item.text)

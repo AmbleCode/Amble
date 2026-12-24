@@ -23,9 +23,7 @@ test("falls back to a credential saved under .amble/store by an earlier build", 
 });
 
 test("prefers .amble/store when both copies exist", () => {
-  const env = environment([
-    "/proj/.amble/store/asc-api-key.json",
-  ]);
+  const env = environment(["/proj/.amble/store/asc-api-key.json"]);
   expect(findStoreFile(env, "/proj", "asc-api-key.json")).toBe(
     "/proj/.amble/store/asc-api-key.json",
   );

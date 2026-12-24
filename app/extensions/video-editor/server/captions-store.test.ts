@@ -299,9 +299,9 @@ describe("what can be read", () => {
       runtime: "unavailable",
       runtimeReason: "VIDEO_EDITOR_CAPTION_RUNTIME_DAMAGED",
     });
-    await expect(damaged.store.readChunk("runtime", "transformers-amble.js", 0, 10)).rejects.toThrow(
-      "VIDEO_EDITOR_CAPTION_RUNTIME_DAMAGED",
-    );
+    await expect(
+      damaged.store.readChunk("runtime", "transformers-amble.js", 0, 10),
+    ).rejects.toThrow("VIDEO_EDITOR_CAPTION_RUNTIME_DAMAGED");
     expect(pluginDirectory).toBeDefined();
   });
 

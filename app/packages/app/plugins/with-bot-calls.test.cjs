@@ -105,7 +105,10 @@ test("is not part of a build unless asked for", () => {
   const siri = applyAmbleIdentity(input(), { AMBLE_BOT_CALLS: "1" }).expo;
   assert.deepEqual(withoutCarPlay(siri.plugins).at(-1), [withBotCalls, { callKit: false }]);
   assert.equal(siri.extra.ambleBotCallsEnabled, true);
-  const callKit = applyAmbleIdentity(input(), { AMBLE_BOT_CALLS: "1", AMBLE_BOT_CALLKIT: "1" }).expo;
+  const callKit = applyAmbleIdentity(input(), {
+    AMBLE_BOT_CALLS: "1",
+    AMBLE_BOT_CALLKIT: "1",
+  }).expo;
   assert.deepEqual(withoutCarPlay(callKit.plugins).at(-1), [withBotCalls, { callKit: true }]);
   // CallKit alone does nothing.
   assert.deepEqual(

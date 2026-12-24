@@ -18,10 +18,7 @@ const ClientPreviewLinkPayloadSchema = z
     // COMPAT(ambleWireNames): links made before the rename carry `amble-app-viewer-*`; remove the old
     // spellings after 2027-05-16. v0.2.0 reads only `amble-app-viewer-*`, so that is what is written
     // (ADR-0145 addendum).
-    kind: z.enum([
-      "amble-app-viewer-v1",
-      "amble-app-viewer-v2",
-    ]),
+    kind: z.enum(["amble-app-viewer-v1", "amble-app-viewer-v2"]),
     code: z.string().min(1).max(128),
     offer: ClientPreviewOfferSchema,
   })
@@ -78,11 +75,7 @@ export function parseClientPreviewInvitation(input: string): ClientPreviewInvita
     const modern = "version" in payload.offer;
     if (
       payload.v !== (modern ? 2 : 1) ||
-      !(
-        modern
-          ? ["amble-app-viewer-v2"]
-          : ["amble-app-viewer-v1"]
-      ).includes(payload.kind)
+      !(modern ? ["amble-app-viewer-v2"] : ["amble-app-viewer-v1"]).includes(payload.kind)
     )
       throw invalidInvitation();
     return { code: payload.code, offer: payload.offer };

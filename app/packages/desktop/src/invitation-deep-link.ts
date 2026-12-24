@@ -10,7 +10,7 @@
 const MAX_LINK_LENGTH = 8192;
 
 const INVITATION_DEEP_LINK =
-  /^(amble|amble|amble-foundation|amble-foundation):\/\/(pair|preview)#(offer|invite|teaminvite)=([A-Za-z0-9_-]+)$/;
+  /^(amble|amble-foundation):\/\/(pair|preview)#(offer|invite|teaminvite)=([A-Za-z0-9_-]+)$/;
 
 const ALLOWED_AUTHORITY: Record<string, readonly string[]> = {
   pair: ["offer"],

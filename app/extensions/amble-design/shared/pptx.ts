@@ -85,7 +85,9 @@ export function createPptx(
   options: { title?: string; now?: Date } = {},
 ): Uint8Array {
   if (slides.length === 0 || slides.length > PPTX_MAX_SLIDES) {
-    throw new Error(`AMBLE_DESIGN_PPTX_LIMIT: A presentation holds 1 to ${PPTX_MAX_SLIDES} slides.`);
+    throw new Error(
+      `AMBLE_DESIGN_PPTX_LIMIT: A presentation holds 1 to ${PPTX_MAX_SLIDES} slides.`,
+    );
   }
   const cx = Math.round(size.width * EMU_PER_PX);
   const cy = Math.round(size.height * EMU_PER_PX);

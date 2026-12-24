@@ -14561,10 +14561,7 @@ export class AgentManager {
   ): Promise<void> {
     const current = stripInternalAmbleMcpServer(config);
     const explicit = projectMcpServers(current.mcpServers);
-    if (
-      current.managerCoordinator &&
-      (explicit.externalServers.amble)
-    )
+    if (current.managerCoordinator && explicit.externalServers.amble)
       throw new ManagerError("MANAGER_UNAVAILABLE");
     const merged =
       this.isRemoteModelProvider(current.provider) || current.managerCoordinator
@@ -14572,7 +14569,7 @@ export class AgentManager {
         : withHostMcpServers({ config: current, servers: this.hostMcpServers });
     // The common path makes no additional asynchronous profile lookup.
     const mergedExternal = projectMcpServers(merged.mcpServers).externalServers;
-    if (!(mergedExternal.amble) || !this.botNativeMcp) return;
+    if (!mergedExternal.amble || !this.botNativeMcp) return;
     if ((await this.botNativeMcp.prepare(agentId, merged)).managed)
       throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   }

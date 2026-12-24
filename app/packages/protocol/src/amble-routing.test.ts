@@ -52,7 +52,10 @@ test("a response from an older host that lacks the later optional fields still p
 });
 
 test("the session unions carry all three routing operations in both directions", () => {
-  for (const type of ["amble.routing.list.get.request", "amble.routing.usage.get.request"] as const) {
+  for (const type of [
+    "amble.routing.list.get.request",
+    "amble.routing.usage.get.request",
+  ] as const) {
     expect(SessionInboundMessageSchema.parse({ type, requestId: "r" }).type).toBe(type);
   }
   expect(

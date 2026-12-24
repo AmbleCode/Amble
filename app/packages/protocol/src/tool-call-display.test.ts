@@ -166,18 +166,18 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Read terminal");
   });
 
-  it.each([
-    "mcp__amble__capture_terminal",
-    "amble.capture_terminal",
-  ])("uses the canonical terminal-read label for %s", (name) => {
-    const display = buildToolCallDisplayModel({
-      name,
-      status: "running",
-      error: null,
-      detail: { type: "unknown", input: null, output: null },
-    });
-    expect(display.displayName).toBe("Read terminal");
-  });
+  it.each(["mcp__amble__capture_terminal", "amble.capture_terminal"])(
+    "uses the canonical terminal-read label for %s",
+    (name) => {
+      const display = buildToolCallDisplayModel({
+        name,
+        status: "running",
+        error: null,
+        detail: { type: "unknown", input: null, output: null },
+      });
+      expect(display.displayName).toBe("Read terminal");
+    },
+  );
 
   it("humanizes list_agents Amble tool", () => {
     const display = buildToolCallDisplayModel({

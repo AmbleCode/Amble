@@ -126,9 +126,11 @@ test("trusted wake setting delegates to the host-local owner route", async () =>
 test("trusted code preparation uses only the existing local-owner channel", async () => {
   registerRemoteOwnerIpc(() => true);
   fixture.local.mockResolvedValue({ code: "123456" });
-  await expect(fixture.handlers.get("amble:remote-owner:prepareNearby")!(event())).resolves.toEqual({
-    code: "123456",
-  });
+  await expect(fixture.handlers.get("amble:remote-owner:prepareNearby")!(event())).resolves.toEqual(
+    {
+      code: "123456",
+    },
+  );
   expect(fixture.local).toHaveBeenCalledExactlyOnceWith("remote-access", "/nearby-code", {});
   expect(fixture.verify).not.toHaveBeenCalled();
   expect(fixture.request).not.toHaveBeenCalled();

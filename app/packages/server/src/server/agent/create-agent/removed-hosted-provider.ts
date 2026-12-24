@@ -10,10 +10,7 @@
 import { normalizeAmbleWireProviderId } from "@amble/protocol/amble-wire-names";
 
 /** Provider ids that named the removed hosted provider. `amble-ai` is the v0.1.11 spelling. */
-const REMOVED_HOSTED_PROVIDER_IDS: ReadonlySet<string> = new Set([
-  "amble-ai",
-  "omniroute",
-]);
+const REMOVED_HOSTED_PROVIDER_IDS: ReadonlySet<string> = new Set(["amble-ai", "omniroute"]);
 
 export const REMOVED_HOSTED_PROVIDER_NOTICE =
   "The provider you chose (hosted Amble AI or OmniRoute) is no longer available. This chat started on your default provider instead. Pick a provider or add your own key in Settings.";

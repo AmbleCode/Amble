@@ -71,14 +71,12 @@ test("Amble lock takes precedence over conflicting legacy endpoints without rewr
   fixture((home) => {
     lock(home, "amble.pid", "127.0.0.1:54321");
     lock(home, "amble.pid", "127.0.0.1:54322");
-    const before = ["amble.pid"].map((filename) =>
-      readFileSync(path.join(home, filename)),
-    );
+    const before = ["amble.pid"].map((filename) => readFileSync(path.join(home, filename)));
     expect(readLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
     expect(readLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
-    expect(
-      ["amble.pid"].map((filename) => readFileSync(path.join(home, filename))),
-    ).toEqual(before);
+    expect(["amble.pid"].map((filename) => readFileSync(path.join(home, filename)))).toEqual(
+      before,
+    );
   });
 });
 

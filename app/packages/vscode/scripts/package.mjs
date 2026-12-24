@@ -6,10 +6,7 @@ import { spawnSync } from "node:child_process";
 import { auditVsix } from "./audit-vsix.mjs";
 import { studioExportEvidence } from "./build-evidence.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-studioExportEvidence(
-  resolve(root, "../../.."),
-  process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
-);
+studioExportEvidence(resolve(root, "../../.."), process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY);
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 mkdirSync(join(root, "artifacts"), { recursive: true });

@@ -14,9 +14,7 @@ export function hostDirectoryEnabled(env: NodeJS.ProcessEnv = process.env): bool
  * carries it to child processes. An explicit operator choice is preserved.
  */
 export function ensureHostDirectoryEnvironment(env: NodeJS.ProcessEnv = process.env): void {
-  if (
-    env.AMBLE_HOST_DIRECTORY_ENABLED === undefined
-  ) {
+  if (env.AMBLE_HOST_DIRECTORY_ENABLED === undefined) {
     env.AMBLE_HOST_DIRECTORY_ENABLED = "true";
   }
 }

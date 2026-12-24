@@ -5,10 +5,8 @@ import {
   projectDataPaths,
 } from "./project-data-folder.js";
 
-test("looks in .amble before .amble", () => {
-  expect(projectDataPaths("project-brief.json")).toEqual([
-    ".amble/project-brief.json",
-  ]);
+test("looks only in .amble", () => {
+  expect(projectDataPaths("project-brief.json")).toEqual([".amble/project-brief.json"]);
   expect(projectDataPath(".amble", "x.json")).toBe(".amble/x.json");
 });
 
@@ -25,7 +23,6 @@ test("readProjectData falls through only on a missing file", async () => {
   await expect(
     readProjectData("a.json", async (path) => {
       seen.push(path);
-      if (path.startsWith(".amble")) throw enoent;
       return path;
     }),
   ).resolves.toBe(".amble/a.json");
@@ -45,7 +42,5 @@ test("readProjectData falls through only on a missing file", async () => {
 test("a project with a .amble toolchain keeps it and others use .amble", async () => {
   const { chooseToolDirectory } = await import("./project-data-folder.js");
   expect(chooseToolDirectory(() => false)).toBe(".amble");
-  expect(chooseToolDirectory((p) => p === ".amble/tools")).toBe(".amble");
-  expect(chooseToolDirectory((p) => p === ".amble/runtime")).toBe(".amble");
   expect(chooseToolDirectory((p) => p === ".amble/tools")).toBe(".amble");
 });

@@ -50,7 +50,9 @@ test("rechecks identity on late bridge success and strips arbitrary IPC/backend 
   );
   state.current = true;
   state.bridge.mockRejectedValue(
-    new Error("Error invoking remote method 'amble:account:teamsPeople': Error: TEAMS_PEOPLE_STALE"),
+    new Error(
+      "Error invoking remote method 'amble:account:teamsPeople': Error: TEAMS_PEOPLE_STALE",
+    ),
   );
   await expect(exchangePeople(identity, command, new AbortController().signal)).rejects.toThrow(
     "TEAMS_PEOPLE_STALE",

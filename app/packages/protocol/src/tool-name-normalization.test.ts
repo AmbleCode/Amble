@@ -9,17 +9,16 @@ import {
 
 describe("Amble tool namespace and retained history", () => {
   test("uses Amble as the injected name", () => expect(AMBLE_MCP_SERVER_NAME).toBe("amble"));
-  test.each([
-    "amble",
-    "amble_remote",
-    "amble_voice",
-  ])("recognizes %s in both provider formats", (alias) => {
-    for (const name of [`mcp__${alias}__create_agent`, `${alias}.create_agent`]) {
-      expect(isAmbleToolName(name)).toBe(true);
-      expect(getAmbleToolLeafName(name)).toBe("create_agent");
-    }
-    expect(isAmbleToolName(`mcp__${alias}__speak`)).toBe(false);
-  });
+  test.each(["amble", "amble_remote", "amble_voice"])(
+    "recognizes %s in both provider formats",
+    (alias) => {
+      for (const name of [`mcp__${alias}__create_agent`, `${alias}.create_agent`]) {
+        expect(isAmbleToolName(name)).toBe(true);
+        expect(getAmbleToolLeafName(name)).toBe("create_agent");
+      }
+      expect(isAmbleToolName(`mcp__${alias}__speak`)).toBe(false);
+    },
+  );
   test.each(["amble"])("reserves exact internal alias %s", (name) =>
     expect(isAmbleMcpServerName(name)).toBe(true),
   );

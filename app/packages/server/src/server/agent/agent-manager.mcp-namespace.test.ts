@@ -239,44 +239,41 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   expect((await storage.get(agent.id))?.config?.toolPolicy).toEqual(toolPolicy);
 });
 
-test.each([
-  "disabled",
-  "missing-endpoint",
-  "host-amble",
-  "remote-inference",
-  "request-amble",
-])("legacy MCP grants cannot authorize an unrelated or unavailable server: %s", async (kind) => {
-  const client = new McpCapableTestAgentClient();
-  const { manager, workdir } = namespaceCollisionFixture(client);
-  manager.updateProviderRegistry({
-    clients: { codex: client },
-    providerDefinitions: {
-      codex: { enabled: true },
-    },
-  });
-  if (kind === "disabled") manager.setAmbleToolsEnabled(false);
-  if (kind === "missing-endpoint") manager.setMcpBaseUrl(null);
-  if (kind.startsWith("host-"))
-    manager.setHostMcpServers({
-      [kind.slice(5)]: { type: "stdio", command: "unrelated-fixture" },
-    });
-  await expect(
-    manager.createAgent(
-      {
-        provider: "codex",
-        cwd: workdir,
-        ...(kind === "remote-inference" ? { remoteInference: true } : {}),
-        ...(kind === "request-amble"
-          ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
-          : {}),
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
+test.each(["disabled", "missing-endpoint", "host-amble", "remote-inference", "request-amble"])(
+  "legacy MCP grants cannot authorize an unrelated or unavailable server: %s",
+  async (kind) => {
+    const client = new McpCapableTestAgentClient();
+    const { manager, workdir } = namespaceCollisionFixture(client);
+    manager.updateProviderRegistry({
+      clients: { codex: client },
+      providerDefinitions: {
+        codex: { enabled: true },
       },
-      undefined,
-      { workspaceId: undefined },
-    ),
-  ).rejects.toThrow("requires MCP server 'amble'");
-  expect(client.createdConfigs).toHaveLength(0);
-});
+    });
+    if (kind === "disabled") manager.setAmbleToolsEnabled(false);
+    if (kind === "missing-endpoint") manager.setMcpBaseUrl(null);
+    if (kind.startsWith("host-"))
+      manager.setHostMcpServers({
+        [kind.slice(5)]: { type: "stdio", command: "unrelated-fixture" },
+      });
+    await expect(
+      manager.createAgent(
+        {
+          provider: "codex",
+          cwd: workdir,
+          ...(kind === "remote-inference" ? { remoteInference: true } : {}),
+          ...(kind === "request-amble"
+            ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
+            : {}),
+          toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
+        },
+        undefined,
+        { workspaceId: undefined },
+      ),
+    ).rejects.toThrow("requires MCP server 'amble'");
+    expect(client.createdConfigs).toHaveLength(0);
+  },
+);
 
 class NamespaceResumedSession extends McpCapableTestAgentSession {
   activations = 0;

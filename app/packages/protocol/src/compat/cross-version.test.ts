@@ -26,12 +26,18 @@ import { compareMessageUnions } from "./schema-compat.js";
  * src/compat/snapshot.generate.test.ts`.
  */
 const fixtureDir = new URL("../../tests/fixtures/compat/", import.meta.url);
-// 0.2.9 renamed every Paseo-era wire name (paseo_worktree_* and the like) to Amble, on purpose and without an
+// 0.2.9 renamed every Paseo-era and Lyre-era wire name (paseo_worktree_* and the like) to Amble, on purpose and without an
 // alias (ADR-0453 D6), so a 0.2.3 peer and a 0.2.9 peer no longer talk at all. What these tests still prove is
 // that the structure did not drift: the recorded 0.2.3 data is read through the same name map the rename used
 // (docs/paseo-to-amble-names.md), then compared. The names themselves are pinned by the test further down.
 const toAmbleSpelling = (text: string): string =>
-  text.replaceAll("paseo", "amble").replaceAll("Paseo", "Amble").replaceAll("PASEO", "AMBLE");
+  text
+    .replaceAll("paseo", "amble")
+    .replaceAll("Paseo", "Amble")
+    .replaceAll("PASEO", "AMBLE")
+    .replaceAll("lyre", "amble")
+    .replaceAll("Lyre", "Amble")
+    .replaceAll("LYRE", "AMBLE");
 function load<T>(name: string): T {
   const text = gunzipSync(readFileSync(new URL(name, fixtureDir))).toString("utf8");
   return JSON.parse(toAmbleSpelling(text)) as T;

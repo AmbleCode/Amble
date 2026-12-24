@@ -707,7 +707,11 @@ export class DesktopPreviewRtcEngine {
     const peer = this.peers.get(sessionId);
     if (!peer || signal.kind === "offer" || !isPreviewRtcSignalAllowed(signal, peer.transport))
       return false;
-    peer.window.webContents.send("amble:preview-rtc:command", { sessionId, kind: "signal", signal });
+    peer.window.webContents.send("amble:preview-rtc:command", {
+      sessionId,
+      kind: "signal",
+      signal,
+    });
     return true;
   }
 

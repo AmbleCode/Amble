@@ -729,7 +729,10 @@ test("default Copilot and managed Pi service aliases use canonical account metad
         label: "Managed profile",
         enabled: true,
         params: native,
-        env: { ...piAccountEnvironment(root, "github-copilot"), AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" },
+        env: {
+          ...piAccountEnvironment(root, "github-copilot"),
+          AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
+        },
       },
       "unknown-pi": { extends: "pi", label: "Unclassified profile", enabled: true },
     },

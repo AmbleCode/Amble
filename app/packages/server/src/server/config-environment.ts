@@ -113,9 +113,7 @@ export const DAEMON_SETTING_ENV_KEYS = [
   "STT_MODEL",
   "TTS_MODEL",
   "TTS_VOICE",
-  ...DAEMON_SETTING_ENV_SUFFIXES.flatMap((name) => [
-    `AMBLE_${name}`,
-  ]),
+  ...DAEMON_SETTING_ENV_SUFFIXES.flatMap((name) => [`AMBLE_${name}`]),
 ];
 
 const CONFIG_CONTEXT_ENV_KEYS = [

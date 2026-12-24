@@ -43,9 +43,7 @@ describe("plugin runtime modules", () => {
     const { ensurePluginRuntimeModules } = await import("./runtime-modules");
     ensurePluginRuntimeModules();
     ensurePluginRuntimeModules();
-    for (const specifier of [
-      "@amble/plugin/client/terminal-appearance",
-    ]) {
+    for (const specifier of ["@amble/plugin/client/terminal-appearance"]) {
       expect(() =>
         evaluate.runPluginClientBundle(
           { serverId: "test-host", pluginId: "a" },

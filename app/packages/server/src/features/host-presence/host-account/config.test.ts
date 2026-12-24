@@ -3,7 +3,9 @@ import { resolveHostAccountLaunch } from "./config.js";
 
 test("headless host credentials require a complete, well-formed pair", () => {
   expect(resolveHostAccountLaunch({})).toBeUndefined();
-  expect(resolveHostAccountLaunch({ AMBLE_HOST_ACCOUNT_EMAIL: "host@example.com" })).toBeUndefined();
+  expect(
+    resolveHostAccountLaunch({ AMBLE_HOST_ACCOUNT_EMAIL: "host@example.com" }),
+  ).toBeUndefined();
   expect(resolveHostAccountLaunch({ AMBLE_HOST_ACCOUNT_PASSWORD: "secret" })).toBeUndefined();
   expect(
     resolveHostAccountLaunch({

@@ -315,10 +315,18 @@ test("RTC project preview on a Free host is admitted only on a LAN route for its
   ).toEqual(denial);
   expect(await f.request(open, false, { ...binding, principalId: "other" })).toEqual(denial);
   expect(
-    await f.request({ type: "amble.preview.open", credential: "remote-credential" }, false, binding),
+    await f.request(
+      { type: "amble.preview.open", credential: "remote-credential" },
+      false,
+      binding,
+    ),
   ).toEqual(denial);
   expect(
-    await f.request({ type: "amble.preview.open", credential: "viewer-credential" }, false, binding),
+    await f.request(
+      { type: "amble.preview.open", credential: "viewer-credential" },
+      false,
+      binding,
+    ),
   ).toEqual(denial);
   const status = { ...open, type: "amble.preview.status", token: lease.token };
   expect(await f.request(status, false, binding)).toEqual({ active: true });

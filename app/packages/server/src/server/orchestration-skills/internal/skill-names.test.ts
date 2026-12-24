@@ -13,9 +13,14 @@ afterEach(async () => {
 describe("renamed skill ids", () => {
   it("resolves the Amble-branded ids to the Amble skills", () => {
     expect(
-      ["amble", "amble-advisor", "amble-committee", "amble-handoff", "amble-help", "amble-plugin"].map(
-        currentSkillName,
-      ),
+      [
+        "amble",
+        "amble-advisor",
+        "amble-committee",
+        "amble-handoff",
+        "amble-help",
+        "amble-plugin",
+      ].map(currentSkillName),
     ).toEqual([
       "amble",
       "amble-advisor",

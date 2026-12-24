@@ -18,9 +18,7 @@ const foundationRoot = fileURLToPath(new URL("../", import.meta.url));
 const projectRoot = path.resolve(foundationRoot, "..");
 const daemonHome = process.env.AMBLE_HOME ?? developmentHomeDir(projectRoot);
 
-const listen =
-  process.env.AMBLE_LISTEN ??
-  "127.0.0.1:6768";
+const listen = process.env.AMBLE_LISTEN ?? "127.0.0.1:6768";
 
 const env = {
   ...process.env,

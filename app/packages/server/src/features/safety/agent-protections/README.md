@@ -9,7 +9,7 @@ through Amble's agent tools. Each has an Owner switch; all are on by default.
 | `manageOwnAgentsOnly`   | An agent changes the settings of itself and the agents it started.                                              |
 | `approveOwnAgentsOnly`  | An agent answers permission requests only from agents it started, and cannot grant more than its own mode.      |
 | `protectOwnerSchedules` | An agent cannot edit, resume or run a schedule that would act with fewer approvals than its own.                |
-| `protectInternalLabels` | An agent cannot write `amble.*` or `amble.*` labels itself.                                                      |
+| `protectInternalLabels` | An agent cannot write `amble.*` or `amble.*` labels itself.                                                     |
 
 - `gate.ts` applies the switches to agent callers only. People using the app or CLI are unaffected.
 - The lineage and mode ceiling rules are in `server/agent/agent-caller-policy.ts`.

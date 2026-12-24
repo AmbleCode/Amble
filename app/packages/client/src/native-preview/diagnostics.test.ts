@@ -101,7 +101,10 @@ test("native response observation retains only the shared denial schema's fixed 
     type: "amble.preview.denied",
     code: "private credential",
   });
-  observeNativePreviewResponse(observe, { type: "amble.native.opened", binding: "private content" });
+  observeNativePreviewResponse(observe, {
+    type: "amble.native.opened",
+    binding: "private content",
+  });
   observeNativePreviewResponse(observe, {
     type: "amble.preview.denied",
     code: "PREVIEW_ACCESS_DENIED",

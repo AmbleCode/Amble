@@ -261,7 +261,12 @@ describe("native media admission", () => {
     await expect(
       f.service.request(
         { ...f.owner, socket: { ...f.owner.socket } },
-        { type: "amble.native.video.close", requestId: "close", binding, sessionId: "r".repeat(32) },
+        {
+          type: "amble.native.video.close",
+          requestId: "close",
+          binding,
+          sessionId: "r".repeat(32),
+        },
       ),
     ).rejects.toThrow("PREVIEW_ACCESS_DENIED");
     await f.service.closeAll();

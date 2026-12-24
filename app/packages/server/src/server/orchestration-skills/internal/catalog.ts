@@ -58,7 +58,12 @@ export interface SkillCatalogProject {
   rootPath: string;
 }
 
-const PROJECT_ROOTS: readonly Exclude<RootKind, "amble">[] = ["agents", "claude", "codex", "github"];
+const PROJECT_ROOTS: readonly Exclude<RootKind, "amble">[] = [
+  "agents",
+  "claude",
+  "codex",
+  "github",
+];
 
 function projectSkillRoot(project: SkillCatalogProject, kind: RootKind): string {
   if (kind === "amble") throw new Error("SKILL_CATALOG_INVALID_ID");

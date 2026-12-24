@@ -13,7 +13,9 @@ interface McpToolConfig {
 /** A name alone never establishes that a saved connection belongs to Amble. */
 export function hasRuntimeAmbleMcp(config: Pick<McpToolConfig, "mcpServers">): boolean {
   const projection = projectMcpServers(config.mcpServers);
-  return !!projection.runtimeServers.amble && !config.mcpServers?.amble && !config.mcpServers?.amble;
+  return (
+    !!projection.runtimeServers.amble && !config.mcpServers?.amble && !config.mcpServers?.amble
+  );
 }
 
 /** Preserve rule payloads, wildcards and native tools; replace only the exact server token. */
@@ -31,9 +33,7 @@ export function projectLegacyAmbleMcpConfig<T extends McpToolConfig>(config: T):
   const toolPolicy = config.toolPolicy && {
     ...config.toolPolicy,
     preapproved: config.toolPolicy.preapproved.map((grant) =>
-      grant.kind === "mcp" && (grant.server === "amble")
-        ? { ...grant, server: "amble" }
-        : grant,
+      grant.kind === "mcp" && grant.server === "amble" ? { ...grant, server: "amble" } : grant,
     ),
   };
   return { ...config, ...(toolPolicy ? { toolPolicy } : {}) };

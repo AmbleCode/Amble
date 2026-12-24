@@ -49,14 +49,14 @@ Do not alias private storage to the old `createStudioStorage` list-based model.
 
 Existing owners then compose unchanged:
 
-| Owner                                     | Exact persisted key                      | Retained behavior                                                                                                                                      |
-| ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Composer `stores/draft-store/index.ts`    | `amble-drafts`                           | Schema/version migration, lifecycle, attachments metadata, 200 ms checkpoints, explicit `flushDraftStorePersistence`.                                  |
+| Owner                                     | Exact persisted key                       | Retained behavior                                                                                                                                      |
+| ----------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Composer `stores/draft-store/index.ts`    | `amble-drafts`                            | Schema/version migration, lifecycle, attachments metadata, 200 ms checkpoints, explicit `flushDraftStorePersistence`.                                  |
 | File pane `file-pane/pane.tsx`            | `amble.file-draft.v1:[serverId,cwd,path]` | Real FileEditorModel observations/revisions, current authorized read before recovery, conflict and failure states, removal after saved/reloaded draft. |
-| Workspace tabs/layout                     | `workspace-layout-state`                 | Existing partialization, selected panes, tab/draft setup and schema migration.                                                                         |
-| Files/Changes panel                       | `panel-state`                            | Existing tree expansion, checkout context and panel preferences.                                                                                       |
-| Selected work                             | `amble:last-workspace-route-selection`   | Actual host/workspace selection restoration.                                                                                                           |
-| Settings/sidebar/create-agent preferences | Exact keys in `policy.ts`                | Existing owner schemas and save behavior.                                                                                                              |
+| Workspace tabs/layout                     | `workspace-layout-state`                  | Existing partialization, selected panes, tab/draft setup and schema migration.                                                                         |
+| Files/Changes panel                       | `panel-state`                             | Existing tree expansion, checkout context and panel preferences.                                                                                       |
+| Selected work                             | `amble:last-workspace-route-selection`    | Actual host/workspace selection restoration.                                                                                                           |
+| Settings/sidebar/create-agent preferences | Exact keys in `policy.ts`                 | Existing owner schemas and save behavior.                                                                                                              |
 
 Attachment **metadata** survives composer checkpoints; actual attachment blobs
 remain with the existing IndexedDB attachment owner. This adapter does not move

@@ -261,7 +261,11 @@ export async function forgetNativeOwnerHost(
     const revoke = async () => {
       const channel = await openSavedBrowserChannel({ ...record, lanOffer }, record);
       try {
-        await exchange(channel, { type: "amble.owner.revoke", credential: record.credential }, 4096);
+        await exchange(
+          channel,
+          { type: "amble.owner.revoke", credential: record.credential },
+          4096,
+        );
       } finally {
         channel.close();
       }

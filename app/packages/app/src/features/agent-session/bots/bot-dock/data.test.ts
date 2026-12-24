@@ -147,10 +147,12 @@ describe("backups", () => {
 
   it("shows which failover is on from the host display labels", () => {
     expect(backupContext({ "amble.keys.autoFailover": "true" }).kind).toBe("automatic");
-    expect(backupContext({ "amble.routing.enabled": "true", "amble.routing.entry": "e1" })).toEqual({
-      kind: "routing",
-      entryId: "e1",
-    });
+    expect(backupContext({ "amble.routing.enabled": "true", "amble.routing.entry": "e1" })).toEqual(
+      {
+        kind: "routing",
+        entryId: "e1",
+      },
+    );
     // Automatic wins if a stale label set says both: they are mutually exclusive.
     expect(
       backupContext({ "amble.keys.autoFailover": "true", "amble.routing.enabled": "true" }).kind,

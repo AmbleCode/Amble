@@ -98,10 +98,10 @@ browser build was produced in a temporary directory outside the repository (npm,
 and only the built files are kept, under `vendor/`, with their licences and
 `vendor/PROVENANCE.json` (versions, build command, sizes, SHA-256).
 
-| Component                                                                    | Version             | Licence                                                           | What is kept                                                                                                                                      |
-| ---------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Component                                                                    | Version             | Licence                                                           | What is kept                                                                                                                                       |
+| ---------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | @huggingface/transformers (huggingface/transformers.js)                      | 4.3.2               | Apache-2.0 (full text read: `vendor/LICENSE-transformers.js.txt`) | its `dist/transformers.web.min.js` browser build, bundled into `vendor/transformers-amble.js`                                                      |
-| onnxruntime-web (microsoft/onnxruntime)                                      | 1.31.1              | MIT (full text read: `vendor/LICENSE-onnxruntime.txt`)            | `ort.wasm.bundle.min.mjs` (inlined into the bundle), `ort-wasm-simd-threaded.mjs` and the CPU `ort-wasm-simd-threaded.wasm`                       |
+| onnxruntime-web (microsoft/onnxruntime)                                      | 1.31.1              | MIT (full text read: `vendor/LICENSE-onnxruntime.txt`)            | `ort.wasm.bundle.min.mjs` (inlined into the bundle), `ort-wasm-simd-threaded.mjs` and the CPU `ort-wasm-simd-threaded.wasm`                        |
 | @huggingface/jinja, @huggingface/tokenizers                                  | 0.5.11, 0.2.0       | MIT, Apache-2.0                                                   | bundled into `transformers-amble.js` (`vendor/LICENSE-huggingface-*.txt`)                                                                          |
 | onnxruntime-common, protobufjs, long, flatbuffers, platform, guid-typescript | see PROVENANCE.json | MIT, BSD-3-Clause, Apache-2.0, Apache-2.0, MIT, ISC               | bundled into `transformers-amble.js` (texts in `vendor/LICENSE-*.txt`; guid-typescript ships no licence file and declares ISC in its package.json) |
 
@@ -136,7 +136,7 @@ Vendored files (also in `vendor/PROVENANCE.json`):
 
 | File                                 | Bytes      | SHA-256                                                            |
 | ------------------------------------ | ---------- | ------------------------------------------------------------------ |
-| `vendor/transformers-amble.js`        | 545,355    | `9386ecd3ed56a69f7be11ef32d3d352429fb9a2a20a67d7cd9f156d1c52a90c8` |
+| `vendor/transformers-amble.js`       | 545,355    | `9386ecd3ed56a69f7be11ef32d3d352429fb9a2a20a67d7cd9f156d1c52a90c8` |
 | `vendor/ort-wasm-simd-threaded.mjs`  | 24,738     | `30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3` |
 | `vendor/ort-wasm-simd-threaded.wasm` | 14,848,852 | `4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d` |
 

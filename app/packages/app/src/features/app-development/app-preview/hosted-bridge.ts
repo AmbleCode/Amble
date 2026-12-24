@@ -472,7 +472,11 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
           documentReady: false,
           closed: false,
         });
-        return { viewerId, url: `${origin}/__amble/broker`, partition: `amble-private-${viewerId}` };
+        return {
+          viewerId,
+          url: `${origin}/__amble/broker`,
+          partition: `amble-private-${viewerId}`,
+        };
       });
     },
     close: ({ viewerId }) => exclusive(() => closeViewer(viewerId)),

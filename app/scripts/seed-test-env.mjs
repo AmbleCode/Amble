@@ -166,7 +166,7 @@ export function seedTestEnvironment(options = {}, { root = appRoot, env = proces
     {
       cwd: path.join(root, "packages", "server"),
       encoding: "utf8",
-      env: { ...env, AMBLE_HOME: "", },
+      env: { ...env, AMBLE_HOME: "" },
     },
   );
   if (result.status !== 0) {

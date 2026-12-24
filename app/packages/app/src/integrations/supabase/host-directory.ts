@@ -58,7 +58,9 @@ export function createHostDirectoryListTransport(
       if (controller.signal.aborted) throw new Error("ACCOUNT_ACCESS_UNAVAILABLE");
       const url =
         config.url +
-        (rpc ? "/rest/v1/rpc/amble_host_directory_list" : "/functions/v1/amble-host-directory/list");
+        (rpc
+          ? "/rest/v1/rpc/amble_host_directory_list"
+          : "/functions/v1/amble-host-directory/list");
       const response = await fetcher(url, {
         method: "POST",
         headers: {

@@ -17,9 +17,7 @@ const candidates =
         join(process.env.ProgramFiles ?? "", "Microsoft VS Code/Code.exe"),
       ]
     : [];
-let executable =
-  process.env.AMBLE_VSCODE_EXECUTABLE ??
-  candidates.find(existsSync);
+let executable = process.env.AMBLE_VSCODE_EXECUTABLE ?? candidates.find(existsSync);
 const vsixIndex = process.argv.indexOf("--vsix");
 const invocationRoot = process.env.INIT_CWD ?? process.cwd();
 const vsix =
@@ -35,8 +33,7 @@ if (agentsIndex !== -1 && (!vsix || !process.argv[agentsIndex + 1] || !existsSyn
 const runId = process.env.AMBLE_VSCODE_TEST_RUN_ID;
 if (runId && !/^[a-zA-Z0-9_-]{1,64}$/.test(runId))
   throw new Error("AMBLE_VSCODE_TEST_RUN_ID must be a bounded profile suffix.");
-const debugPort =
-  process.env.AMBLE_VSCODE_TEST_DEBUG_PORT;
+const debugPort = process.env.AMBLE_VSCODE_TEST_DEBUG_PORT;
 if (debugPort && (!vsix || !runId || !/^[0-9]{4,5}$/.test(debugPort) || Number(debugPort) > 65535))
   throw new Error("Renderer debugging requires a named isolated installed VSIX test.");
 const agentsSha256 = agentsVsix

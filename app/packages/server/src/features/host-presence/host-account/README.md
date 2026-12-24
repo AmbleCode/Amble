@@ -55,8 +55,8 @@ paid access at once; a transport outage preserves the current lease until it lap
 All four values are launch environment only. There is no default, no persisted
 copy, and the password is never logged or sent to a client.
 
-| Variable                              | Purpose                               |
-| ------------------------------------- | ------------------------------------- |
+| Variable                               | Purpose                               |
+| -------------------------------------- | ------------------------------------- |
 | `AMBLE_ACCOUNT_ACCESS_URL`             | Supabase project URL (already used)   |
 | `AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY` | Public publishable key (already used) |
 | `AMBLE_HOST_ACCOUNT_EMAIL`             | Dedicated host account email          |

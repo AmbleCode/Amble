@@ -123,10 +123,7 @@ test("projects saved user, project, local and inline rules without writing their
     },
     configDir,
   );
-  expect(result.allowedTools).toEqual([
-    "Read",
-    "mcp__amble__list_agents",
-  ]);
+  expect(result.allowedTools).toEqual(["Read", "mcp__amble__list_agents"]);
   expect(result.disallowedTools).toEqual(["mcp__paseo__kill_agent", "mcp__amble__kill_agent"]);
   expect(result.settings).toEqual({
     permissions: {

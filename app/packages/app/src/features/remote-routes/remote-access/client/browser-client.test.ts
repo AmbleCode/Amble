@@ -191,7 +191,9 @@ it("pairs without Electron, retains credentials across reload, and admits before
     },
     undefined,
   );
-  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).not.toContain(invitation.code);
+  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).not.toContain(
+    invitation.code,
+  );
 
   vi.resetModules();
   api = await import("./index");

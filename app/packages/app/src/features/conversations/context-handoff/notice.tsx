@@ -97,7 +97,12 @@ function AgentNotice({ serverId, agentId }: { serverId: string; agentId: string 
       : undefined,
   );
   const validNext = reciprocalLink(agent, nextAgent, next, "amble.context-handoff.previous");
-  const validPrevious = reciprocalLink(agent, previousAgent, previous, "amble.context-handoff.next");
+  const validPrevious = reciprocalLink(
+    agent,
+    previousAgent,
+    previous,
+    "amble.context-handoff.next",
+  );
   const open = useCallback(
     (target: string | undefined) => {
       if (target && agent?.workspaceId)

@@ -13,9 +13,9 @@ describe("pre-rename header spellings", () => {
     expect(readEitherHeader({}, "x-amble-client-name")).toBeUndefined();
   });
   it("reads either spelling from a Headers object", () => {
-    expect(getEitherHeader(new Headers({ "X-Amble-Voice-Tier": "pro" }), "X-Amble-Voice-Tier")).toBe(
-      "pro",
-    );
+    expect(
+      getEitherHeader(new Headers({ "X-Amble-Voice-Tier": "pro" }), "X-Amble-Voice-Tier"),
+    ).toBe("pro");
     expect(getEitherHeader(new Headers(), "X-Amble-Voice-Tier")).toBeNull();
   });
 });
