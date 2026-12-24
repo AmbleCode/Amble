@@ -127,7 +127,7 @@ async function waitForServer(
       if (!published) {
         const endpoint = readOwnerEndpointFromHome(identity.ambleHome);
         if (!endpoint) {
-          throw new Error("Waiting for ownerEndpoint in amble.pid");
+          throw new Error("Waiting for ownerEndpoint in the pid file");
         }
         request = ownerRequest(endpoint);
       }

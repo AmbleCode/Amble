@@ -33,7 +33,9 @@ export function getE2EMcpRequestInit(): RequestInit {
   }
   const endpoint = readOwnerEndpointFromHome(ambleHome);
   if (!endpoint) {
-    throw new Error(`E2E daemon in ${ambleHome} has not published an ownerEndpoint in amble.pid.`);
+    throw new Error(
+      `E2E daemon in ${ambleHome} has not published an ownerEndpoint in its pid file.`,
+    );
   }
   return ownerRequest(endpoint);
 }
