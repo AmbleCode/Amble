@@ -35,11 +35,15 @@ vi.mock("@/hosts/host-icon-glyph", () => ({ HostIconGlyph: () => null }));
 vi.mock("@/components/sidebar/display-preferences/model", () => ({
   useSidebarMetaPreferences: () => ({ rowItems: { host: true } }),
 }));
-vi.mock("@/styles/identity-colors", () => ({
+vi.mock("@/styles/identity-colors", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/styles/identity-colors")>()),
   identityColor: () => "#000000",
   IDENTITY_COLOR_NAMES: ["blue"],
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children?: React.ReactNode }) =>
     React.createElement("div", null, children),

@@ -1,13 +1,24 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": []
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "The package is only an activation marker; the panel it enables showed changes, diff, history, stage and commit, and disable/enable removed and restored it.",
+  "findings": [
+    "Commit with no Git identity shows only a generic 'operation failed' message (host defect).",
+    "One of two host app test files (workspace-tabs/launcher/index.test.tsx) failed to load, exit 1, so launcher gating has no passing unit evidence; the viewing run covers it by hand.",
+    "Sign-in features (pull requests, checks, push, fetch) untested. README still names preview.1."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read index.client.ts, README, manifest.",
+    "tsc 0; no package tests.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed changes-diff screenshot."
+  ]
 }

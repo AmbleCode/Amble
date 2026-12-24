@@ -362,6 +362,7 @@ describe("Codex prompt hook rejection", () => {
           {
             type: "assistant_message",
             text: "[System Error] Remove the disallowed text and retry.",
+            messageId: expect.stringMatching(/^amble-turn-failure:/),
           },
         ]);
         expect(manager.hasInFlightRun(agent.id)).toBe(false);
@@ -6076,29 +6077,37 @@ describe("Codex app-server provider", () => {
       async () => appServer.child,
     );
     try {
-      await session.startTurn([
+      await session.startTurn(
+        [
+          {
+            type: "text",
+            mimeType: "text/plain",
+            contextKind: "chat_history",
+            text: "Previous conversation mentioned /history-skill",
+          },
+          {
+            type: "text",
+            text: "/marker-skill inspect this screenshot",
+          },
+          {
+            type: "image",
+            mimeType: "image/png",
+            data: ONE_BY_ONE_PNG_BASE64,
+          },
+          {
+            type: "text",
+            mimeType: "text/plain",
+            title: "Snippet",
+            text: "Attached note mentioning /history-skill",
+          },
+        ],
         {
-          type: "text",
-          mimeType: "text/plain",
-          contextKind: "chat_history",
-          text: "Previous conversation mentioned /history-skill",
+          imageInputFiles: {
+            materialize: () => ({ path: "/private-request/validated.png" }),
+            assertActive: () => undefined,
+          },
         },
-        {
-          type: "text",
-          text: "/marker-skill inspect this screenshot",
-        },
-        {
-          type: "image",
-          mimeType: "image/png",
-          data: ONE_BY_ONE_PNG_BASE64,
-        },
-        {
-          type: "text",
-          mimeType: "text/plain",
-          title: "Snippet",
-          text: "Attached note mentioning /history-skill",
-        },
-      ]);
+      );
 
       const turnStart = appServer.requests().find((request) => request.method === "turn/start");
       const input = (turnStart?.params as { input?: Array<Record<string, unknown>> })?.input ?? [];

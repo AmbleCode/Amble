@@ -902,8 +902,11 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
 
       sub.session.completeTurn("Sub done");
       await until(() => daemon.delivery.hasPending(middle.id));
+      // A person's queued message is its own turn, so the real prompt that batches with the finish
+      // notice comes from an agent.
       await daemon.delivery.enqueue({
         recipientId: middle.id,
+        source: { kind: "agent-message", agentId: parent.id },
         text: "Real prompt batched with notice",
         activeTurnBehavior: "queue",
       });

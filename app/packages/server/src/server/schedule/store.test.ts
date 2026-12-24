@@ -130,14 +130,19 @@ describe("ScheduleStore", () => {
     });
     const legacy = { ...created, id };
     await writeFile(join(tempDir, `${id}.json`), JSON.stringify(legacy));
-    expect(await store.get(id)).toEqual(legacy);
-    expect(await store.update(id, (schedule) => ({ ...schedule, prompt: "after" }))).toMatchObject({
+    // A store remembers the files it has read until a write goes through a store, so a file
+    // placed by hand is read by a store opened after it.
+    const reopened = new ScheduleStore(tempDir, createTestLogger());
+    expect(await reopened.get(id)).toEqual(legacy);
+    expect(
+      await reopened.update(id, (schedule) => ({ ...schedule, prompt: "after" })),
+    ).toMatchObject({
       id,
       prompt: "after",
     });
-    await store.delete(id);
-    expect(await store.get(id)).toBeNull();
-    expect(await store.get(created.id)).toEqual(created);
+    await reopened.delete(id);
+    expect(await reopened.get(id)).toBeNull();
+    expect(await reopened.get(created.id)).toEqual(created);
   });
 
   test("creates and reloads schedules from disk", async () => {

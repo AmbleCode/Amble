@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({

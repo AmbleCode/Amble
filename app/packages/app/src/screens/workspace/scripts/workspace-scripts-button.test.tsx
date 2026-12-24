@@ -38,7 +38,7 @@ const {
     fontSize: { xs: 11, sm: 13, base: 13 },
     fontWeight: { normal: "400", medium: "500" },
     fontFamily: { ui: "system-ui" },
-    shadow: { md: {} },
+    shadow: { sm: {}, md: {} },
     colors: {
       foreground: "#fff",
       foregroundMuted: "#aaa",

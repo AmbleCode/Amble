@@ -15,7 +15,18 @@ afterEach(() => {
   sockets.updateRequired = false;
 });
 
-vi.mock("ws", async () => {
+// The owner transport imports ws from the client package, which can hold its own copy of ws, so a
+// mock of the desktop's ws would never reach it. Mock the copy the client resolves as well.
+const clientWs = await vi.hoisted(async () => {
+  const { createRequire } = await import("node:module");
+  const { dirname, join } = await import("node:path");
+  const fromClient = createRequire(
+    createRequire(import.meta.url).resolve("@getpaseo/client/owner-transport-node"),
+  );
+  return join(dirname(fromClient.resolve("ws/package.json")), "wrapper.mjs");
+});
+
+const mockWs = vi.hoisted(() => async () => {
   const { EventEmitter } = await import("node:events");
   return {
     WebSocket: class extends EventEmitter {
@@ -46,6 +57,9 @@ vi.mock("ws", async () => {
     },
   };
 });
+
+vi.mock("ws", mockWs);
+vi.mock(clientWs, mockWs);
 
 function connect() {
   return openPinnedEncryptedChannel(

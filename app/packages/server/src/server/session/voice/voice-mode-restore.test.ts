@@ -41,6 +41,8 @@ test("a failed restore while disabling voice mode does not leave the voice promp
     },
     registry: storage,
     logger,
+    // Voice mode preapproves the daemon's speak tool, which needs the daemon MCP server.
+    mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
   });
   const agent = await manager.createAgent(
     { provider: "codex", cwd: workdir, systemPrompt: "Base instructions." },

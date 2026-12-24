@@ -49,12 +49,14 @@ const resolvePackageEntry = (packageName: string) => {
 const LUCIDE_CATALOG_ID = "\0lucide-catalog";
 const LUCIDE_ICON_ID_PREFIX = "\0lucide-icon:";
 // Draws a span named after the icon file, `arrow-down-0-1` as `ArrowDown01`.
-const LUCIDE_STUB_SOURCE = `import { createElement } from "react";
+// A forwardRef object, as the real icons are. A bare function with one parameter would read as a
+// render function to Button's icon slot, which calls it with a colour string.
+const LUCIDE_STUB_SOURCE = `import { createElement, forwardRef } from "react";
 function lucideIconStub(file) {
   const name = file.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("");
-  return function LucideIconStub({ color, size }) {
+  return forwardRef(function LucideIconStub({ color, size }, _ref) {
     return createElement("span", { "data-icon": name, color, size });
-  };
+  });
 }`;
 
 export default defineConfig({

@@ -676,11 +676,12 @@ describe("OMP mount notices in the daemon timeline", () => {
     const daemon = new DaemonTimelineHarness(AGENT_ID);
     await daemon.load(persistenceHandle(await writeSessionFile()));
     await daemon.announce(BROWSER_AND_LINEAR);
-    const epoch = (await daemon.fetchAll()).epoch;
 
     await daemon.manager.reloadAgentSession(AGENT_ID, undefined, { rehydrateFromDisk: true });
     await daemon.manager.reconcileProviderHistory(AGENT_ID);
     await daemon.announce(BROWSER_AND_LINEAR);
+    // Rehydrating wipes the owned rows and mints a new epoch; a plain reload keeps it.
+    const epoch = (await daemon.fetchAll()).epoch;
     await daemon.manager.reloadAgentSession(AGENT_ID);
     await daemon.announce(BROWSER_AND_LINEAR);
 

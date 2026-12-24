@@ -1,24 +1,25 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "observedAt": "2026-12-06T22:01:03.645Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.2.1",
+  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon; Amble desktop app run from release/0.2.8 source against the same test daemon",
+  "result": "fail (browser editor export); pass (desktop editor)",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Browser editor: imported two videos and a WAV, added them to the timeline, added a title, split, undo, redo, exported WebM",
+    "Removed the video that has no audio stream and exported again: the export then had audio",
+    "Desktop: the full editor loaded (no blank panel), opened the same project and exported MP4 with H.264 video and audible AAC audio. The app page came from the daemon, so the harness supplied only the answer to /addon-web-status; the editor itself was served by the desktop app"
   ],
-  "pluginRowText": "V Video editor Edit imported footage in the workspace panel, with Amble agents operating the same project. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins V Video editor video-editor Edit imported footage in the workspace panel, with Amble agents operating the same project. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "Browser editor: one video clip without an audio stream makes the whole export silent",
+    "Browser editor: the inspector keeps the old duration after a split",
+    "Desktop editor: the shortcut list shows the Mac key symbol on Windows"
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "b209b3c6328ccb1ea6cfcd7d3f9e22eaf0eb2f565b118c57b8c143261ec2c0d5",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
-  },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+    "file": "video-editor--desktop-editor-timeline--desktop-1440x900--dark.png",
+    "sha256": "ce0622aa96fa9a7472cb38da3f3e04c7d8905cb506a2565dbacfde462a1424f0",
+    "committed": false
+  }
 }

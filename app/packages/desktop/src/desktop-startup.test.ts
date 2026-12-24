@@ -74,7 +74,8 @@ describe("desktop startup", () => {
       conditions: ["source"],
       write: false,
       metafile: true,
-      external: ["electron", "bufferutil", "utf-8-validate"],
+      // Native add-ons load at run time from their own packages; esbuild cannot bundle a .node file.
+      external: ["electron", "bufferutil", "utf-8-validate", "node-screenshots"],
       logLevel: "silent",
     });
     const entryOutputKey = Object.keys(result.metafile.outputs).find((key) =>

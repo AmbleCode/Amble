@@ -7,7 +7,6 @@ export {
   type SidebarPlaceEntry,
 } from "./arrangement";
 export {
-  builtinSidebarNavIcon,
   builtinSidebarNavLabelKey,
   builtinSidebarNavShortcutAction,
   type BuiltinSidebarItemId,
@@ -16,6 +15,7 @@ export {
   type SidebarNavPreference,
   type SidebarSection,
 } from "./model";
+export { builtinSidebarNavIcon } from "./icons";
 export {
   useSidebarArrangement,
   useSidebarLayout,

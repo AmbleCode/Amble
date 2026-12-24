@@ -376,8 +376,24 @@ function finalizeProgram(program: Command): Command {
     command.commands.forEach(enforceSelectorDuplicates);
   };
   enforceSelectorDuplicates(program);
+  // `--` ends option parsing, so nothing after a leading one names a command. Commander would
+  // still dispatch the first operand and run its action, so show the help and stop first.
+  const parseAsync = program.parseAsync.bind(program);
+  program.parseAsync = async (argv, parseOptions) => {
+    if (userArguments(argv ?? process.argv, parseOptions?.from)[0] === "--")
+      program.help({ error: true });
+    return parseAsync(argv, parseOptions);
+  };
   brandHelpText(program);
   return program;
+}
+
+/** The arguments Commander parses, after the node and script entries that `from` says to skip. */
+function userArguments(argv: readonly string[], from: string | undefined): readonly string[] {
+  if (from === "user") return argv;
+  if (from === "electron")
+    return (process as { defaultApp?: boolean }).defaultApp ? argv.slice(2) : argv.slice(1);
+  return argv.slice(2);
 }
 
 function resolveTargetCommand(

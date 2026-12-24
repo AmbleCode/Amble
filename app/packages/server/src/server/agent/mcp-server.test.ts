@@ -1051,8 +1051,11 @@ describe("bundled Paseo skill", () => {
         new Set([...text.matchAll(/`([a-zA-Z]+)`/g)].map((match) => match[1]!));
       const { tools } = await client.listTools();
       const tool = tools.find((entry) => entry.name === "list_profiles")!;
-      // The description names the fields to copy between "copy its" and "into create_agent".
-      const copyClause = tool.description!.split("copy its")[1]!.split("into create_agent")[0]!;
+      // The description names the fields to map between "(there is no `profile` parameter):" and
+      // "Returns an empty list".
+      const copyClause = tool
+        .description!.split("parameter): ")[1]!
+        .split("Returns an empty list")[0]!;
       const advertised = [...fieldNames(copyClause)];
       expect([...fieldNames(bullets)].sort()).toEqual(advertised.sort());
       // Every `settings.X` destination must be a setting create_agent accepts.

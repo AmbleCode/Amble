@@ -180,7 +180,7 @@ describe("connector event rules", () => {
 
 describe("Only if conditions and limits", () => {
   const judged = (match: boolean | Error) => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-events-"));
+    const dir = createTempDirSync("amble-events-", { cleanup: "manual" });
     dirs.push(dir);
     const woken: string[] = [];
     const checked: string[] = [];
@@ -234,7 +234,7 @@ describe("Only if conditions and limits", () => {
   });
 
   test("the chosen model checks the condition, and clearing it returns to the chat's", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-events-"));
+    const dir = createTempDirSync("amble-events-", { cleanup: "manual" });
     dirs.push(dir);
     const used: unknown[] = [];
     const store = new FileBotsConnectorEventsStore(dir, {

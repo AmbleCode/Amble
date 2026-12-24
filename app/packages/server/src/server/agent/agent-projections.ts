@@ -24,10 +24,10 @@ import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import type { ManagedAgent } from "./agent-manager.js";
 import { featuresFromControls } from "@getpaseo/protocol/option-controls";
 import type { JsonValue } from "../json-utils.js";
-import {
-  projectGoalRuntimeInfo,
-  restoreManagedGoal,
-} from "../../features/agent-session/agent-goals/index.js";
+// The leaf modules, not the folder index: the index reaches the judge and with it the provider
+// tree, which loads messages.ts again before its schemas exist.
+import { projectGoalRuntimeInfo } from "../../features/agent-session/agent-goals/runtime.js";
+import { restoreManagedGoal } from "../../features/agent-session/agent-goals/state.js";
 import {
   isStoredAgentProviderAvailable,
   resolveStoredAgentUpdatedAt,

@@ -3100,7 +3100,7 @@ test("close_items_request still kills terminals and responds when batched worksp
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
-  const killTerminal = vi.fn();
+  const killTerminal = vi.fn(async () => {});
   const session = createSessionForWorkspaceTests({
     onMessage: (message) => emitted.push(message),
     agentManager: {
@@ -3141,7 +3141,7 @@ test("close_items_request still kills terminals and responds when batched worksp
     terminalManager: asTerminalManager({
       listDirectories: () => [],
       getTerminals: () => [],
-      killTerminal,
+      killTerminalAndWait: killTerminal,
       subscribeTerminalsChanged: () => () => {},
     }),
   });
@@ -13777,6 +13777,10 @@ function setupProjectlessSessionHarness() {
         if (current) workspaces.set(workspaceId, { ...current, archivedAt });
       },
       remove: async () => {},
+    },
+    // History search reads an agent's workspace from its stored record.
+    agentStorage: {
+      get: async (id: string) => createdAgents.find((agent) => agent.id === id) ?? null,
     },
     agentManager: {
       createAgent: async (config, agentId, meta) => {

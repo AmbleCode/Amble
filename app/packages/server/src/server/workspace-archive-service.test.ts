@@ -29,6 +29,7 @@ import type { AgentStorage, StoredAgentRecord } from "./agent/agent-storage.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
+import { createWorkspaceArchive } from "./workspace-archive/index.js";
 import {
   archiveByScope,
   unarchiveWorkspaceAgents,
@@ -1391,7 +1392,9 @@ describe("archiveByScope", () => {
     const invalidateWorktrees = vi.fn();
     dependencies.workspaceGitService.invalidateWorktrees = invalidateWorktrees;
 
-    const result = await archiveByScope(dependencies, {
+    // A client with a warning dialog asks without the refusal that archiveByScope adds, so the
+    // unreadable worktree comes back as a warning to confirm.
+    const result = await createWorkspaceArchive(dependencies).archive({
       scope: { kind: "worktree", targetPath: worktree.worktreePath },
       requestId: "req-zero-records-missing",
       force: false,
