@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -137,7 +137,7 @@ test.each([
     const container = document.createElement("div");
     Object.assign(container.style, { width: "100%", maxWidth: "720px", margin: "0 auto" });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<RemoteAppAccessSection serverId="host" />));
       await expect.element(page.getByTestId("remote-app-access-apps")).toBeVisible();

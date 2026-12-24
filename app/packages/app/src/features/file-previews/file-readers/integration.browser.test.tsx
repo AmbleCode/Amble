@@ -64,7 +64,8 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
       },
     }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
   useHostRuntimeIsConnected: () => fixture.connected,

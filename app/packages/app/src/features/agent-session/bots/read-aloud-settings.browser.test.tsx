@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
@@ -43,7 +43,7 @@ async function mount(mode: "light" | "dark", width: number) {
   const container = document.createElement("div");
   Object.assign(container.style, { width: `${width}px`, padding: "0" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(<DotSettings {...settingsProps} />));
   return async () => {
     await act(async () => root.unmount());

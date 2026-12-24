@@ -1,6 +1,7 @@
 import React, { act, createElement, StrictMode, type ElementType } from "react";
 import type { AdaptiveModalSheetProps } from "@/components/adaptive-modal-sheet";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { unzipSync } from "fflate";
@@ -405,7 +406,7 @@ function mount(props: ReviewPacketSheetProps, expandDetails = true) {
     color: fixture.theme === "dark" ? "#fafafa" : "#18181b",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (next: ReviewPacketSheetProps) =>
     act(() => root.render(createElement(StrictMode, null, createElement(ReviewPacketSheet, next))));
   render(props);

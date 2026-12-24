@@ -2,7 +2,8 @@
 import { createElement as h } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { within } from "@testing-library/dom";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
 import { I18nextProvider } from "react-i18next";
@@ -1006,7 +1007,7 @@ describe("quote copy", () => {
     if (!host || !root) {
       host = document.createElement("div");
       document.body.append(host);
-      root = createRoot(host);
+      root = createRegistriesRoot(host);
     }
     const mounted = root;
     flushSync(() =>
@@ -1178,7 +1179,7 @@ describe("math selection copy", () => {
     host = document.createElement("div");
     host.setAttribute("data-testid", "assistant-message");
     document.body.append(host);
-    root = createRoot(host);
+    root = createRegistriesRoot(host);
     flushSync(() =>
       root!.render(
         h(

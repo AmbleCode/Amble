@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 
@@ -60,7 +60,7 @@ async function render() {
   container = document.createElement("div");
   container.style.padding = "24px";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => root!.render(<OrchestrationAgentSettings serverId="host" />));
 }
 

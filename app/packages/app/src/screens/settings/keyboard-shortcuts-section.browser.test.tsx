@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -242,7 +243,7 @@ function mount(width: number): Mounted {
   container.style.boxSizing = "border-box";
   container.style.padding = "16px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   return {
     container,
     root,

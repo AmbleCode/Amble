@@ -71,7 +71,8 @@ vi.mock("expo-router", () => ({
   useNavigation: () => null,
   useFocusEffect: () => undefined,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Studio PC", connections: [] }],
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => null,

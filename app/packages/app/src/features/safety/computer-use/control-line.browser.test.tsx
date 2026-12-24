@@ -85,7 +85,8 @@ vi.mock("react-i18next", async () => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => fixture.client,
 }));

@@ -19,7 +19,8 @@ const nativeFixtureStyles = vi.hoisted(() => ({
     border: 0,
   } as const,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,

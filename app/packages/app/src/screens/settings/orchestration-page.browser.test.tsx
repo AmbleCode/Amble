@@ -176,7 +176,8 @@ vi.mock("react-native-unistyles", async () => {
 
 // A full stand-in: the real runtime imports modules that import it back, so loading it
 // from inside its own mock never finishes.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({ acquireDirectoryDemand: () => () => undefined }),
   isHostRuntimeConnected: () => fixture.connected,
   useHosts: () => [

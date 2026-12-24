@@ -1,5 +1,6 @@
 import React, { act, useState, type ElementType, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -127,7 +128,7 @@ beforeEach(async () => {
   container.style.cssText =
     "box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:16px";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   queryClient = new QueryClient();
   await show(<ReducedMotionConfig mode={ReduceMotion.Always} />);
 });

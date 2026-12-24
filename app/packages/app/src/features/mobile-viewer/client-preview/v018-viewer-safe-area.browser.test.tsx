@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -108,7 +109,7 @@ test.each([
       fontFamily: "sans-serif",
     });
     document.body.append(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     const api = bridge();
     const manage = vi.fn();
     const content = (insets: { top: number; left: number; right: number; bottom: number }) => (

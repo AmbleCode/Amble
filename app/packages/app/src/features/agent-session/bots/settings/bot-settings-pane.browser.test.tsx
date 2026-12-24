@@ -4,7 +4,8 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -140,7 +141,7 @@ async function mount(width = 1200, height = 900, mode: "dark" | "light" = "dark"
   document.body.style.margin = "0";
   document.body.style.background = theme.colors.surface0;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 }
 
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };

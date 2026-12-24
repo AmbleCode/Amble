@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
@@ -20,7 +20,7 @@ import { PREVIEW_TOOLBAR_CONTROL_HEIGHT, PreviewToolbarRow } from "./toolbar-lay
 const container = document.createElement("div");
 container.style.cssText = "width:900px; padding:8px; background:#fafafa;";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 const viewport: BrowserViewport = { mode: "responsive" };
 const presets = [

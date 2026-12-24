@@ -156,7 +156,8 @@ vi.mock("@/components/schedules/schedule-form-sheet", () => ({
       ),
     ),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => world.client,
     getSnapshot: () => ({}),
