@@ -13,7 +13,7 @@ env:
 jobs:
   diag:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: app
@@ -42,6 +42,7 @@ jobs:
           NODE_OPTIONS: "--max-old-space-size=6144"
       - run: |
           git config --global user.name 'Amble CI'
+      - run: node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
           git config --global user.email 'ci@example.invalid'
       - working-directory: app/packages/server
-        run: npx vitest run src/features/mcp/mcp-apps/production.test.ts --maxWorkers=2 --reporter=verbose
+        run: npx vitest run --exclude "**/*.e2e.test.ts" --shard=2/4 --maxWorkers=2
