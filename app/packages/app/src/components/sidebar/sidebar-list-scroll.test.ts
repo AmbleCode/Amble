@@ -102,10 +102,13 @@ describe("sidebar native scroll gesture exclusivity", () => {
   it("keeps simultaneousGestureRef coordination intact on sidebar DraggableLists", () => {
     const leftSidebar = parseTsx("../left-sidebar.tsx");
     const workspaceBodies = collectJsxOpeningElements(leftSidebar, "SidebarWorkspaceBody");
-    expect(workspaceBodies).toHaveLength(1);
-    expect(getJsxAttributeExpression(leftSidebar, workspaceBodies[0], "parentGestureRef")).toBe(
-      "closeGestureRef",
-    );
+    // One body for the phone sidebar and one for the wide sidebar.
+    expect(workspaceBodies).toHaveLength(2);
+    for (const body of workspaceBodies) {
+      expect(getJsxAttributeExpression(leftSidebar, body, "parentGestureRef")).toBe(
+        "closeGestureRef",
+      );
+    }
 
     const dragSequence = parseTsx("./workspaces/internal/sidebar-drag-sequence.tsx");
     const draggableLists = collectJsxOpeningElements(dragSequence, "DraggableList");
