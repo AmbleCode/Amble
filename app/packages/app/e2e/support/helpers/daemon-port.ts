@@ -33,7 +33,9 @@ export function getE2EMcpRequestInit(): RequestInit {
   }
   const endpoint = readOwnerEndpointFromHome(paseoHome);
   if (!endpoint) {
-    throw new Error(`E2E daemon in ${paseoHome} has not published an ownerEndpoint in paseo.pid.`);
+    throw new Error(
+      `E2E daemon in ${paseoHome} has not published an ownerEndpoint in its pid file.`,
+    );
   }
   return ownerRequest(endpoint);
 }
