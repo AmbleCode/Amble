@@ -5736,6 +5736,8 @@ export class AgentManager {
           workspaceId: record.workspaceId,
           owner: record.owner,
           restoring: true,
+          // Reading a stored chat shows it idle, never as one starting up.
+          publishWhenReady: true,
           runtimePurpose: "history",
           restartRecovery: storedRestartRecovery(record),
           managerContext: record.managerContext,

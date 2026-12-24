@@ -46,22 +46,20 @@ test("the published schema stays current with the daemon's configuration schema"
   );
 });
 
-test("editors retain trustedProxies help and mark deprecated serviceProxy fields", () => {
+test("editors retain trustedProxies help and describe the serviceProxy fields", () => {
   const daemon = publishedSchema.properties.daemon.properties;
   expect(daemon.trustedProxies.description).toBe(
     'Express trusted proxy setting for X-Forwarded-* headers. Defaults to ["loopback"]. Use true only when the final trusted proxy overwrites client-supplied forwarded headers.',
   );
-  expect(daemon.serviceProxy.description).toBe(
-    "Deprecated and ignored. Removed in favor of tunnel providers such as Cloudflare Tunnel and Tailscale Funnel.",
-  );
+  expect(daemon.serviceProxy.description).toBe("Local service proxy for workspace services.");
   expect(daemon.serviceProxy.properties.enabled.description).toBe(
-    "Deprecated and ignored. Removed in favor of tunnel providers.",
+    "Whether the local service proxy listens.",
   );
   expect(daemon.serviceProxy.properties.listen.description).toBe(
-    "Deprecated and ignored. Removed in favor of tunnel providers.",
+    "Address the service proxy listens on.",
   );
   expect(daemon.serviceProxy.properties.publicBaseUrl.description).toBe(
-    "Deprecated and ignored. Removed in favor of tunnel providers.",
+    "Base URL under which proxied services are published.",
   );
 });
 

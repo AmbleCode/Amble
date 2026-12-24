@@ -93,7 +93,9 @@ function readLocalCredentialForLock(
     // worker's own record completes the lock.
     if (
       refuseOwnerEndpoint &&
-      typeof withWorkerOwnerEndpointSync(home, lock as PidLockInfo).ownerEndpoint === "string"
+      typeof withWorkerOwnerEndpointSync(home, lock as PidLockInfo, (file) =>
+        readFileSync(file, "utf8"),
+      ).ownerEndpoint === "string"
     ) {
       return null;
     }
