@@ -33,7 +33,10 @@ test.each([false, true])(
       isRemote: remote,
       isCleanedUp: false,
       viewerDesktop: false,
-      authorization: new SessionAuthorization(["workspace.read", "daemon.manage"], false),
+      authorization: new SessionAuthorization(
+        ["workspace.read", "daemon.manage", "desktop.use", "desktop.control"],
+        false,
+      ),
       daemonConfigStore: { get: () => ({ features: { remoteAccess: policy } }) },
       emit: vi.fn(),
     });
