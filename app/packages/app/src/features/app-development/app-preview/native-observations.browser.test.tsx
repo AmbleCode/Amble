@@ -173,3 +173,22 @@ test.each([320, 1280])(
     }
   },
 );
+
+test("embedded in the side panel, the timeline is open and has no toggle of its own", async () => {
+  fixture.width = 1280;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<NativeBuildTimelineView snapshot={timeline} embedded />));
+    await expect.element(page.getByText(/Native build · failed/)).toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Build timeline" }))
+      .not.toBeInTheDocument();
+    await act(async () => root.render(<NativeBuildTimelineView embedded />));
+    await expect.element(page.getByText("No build steps yet.")).toBeInTheDocument();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
