@@ -3,7 +3,7 @@
 // computer from the list; a team is never given a member by opening it.
 import React, { act, useSyncExternalStore } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -274,7 +274,7 @@ async function mount(
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const snapshot = () => (live ? dotsRepository.getSnapshot().data : data);
   function Frame() {

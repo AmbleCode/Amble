@@ -12,6 +12,9 @@ import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
 import { ChatComputerSelector, ComputerMoveNotice, ComputerMoveProblemLine } from "./view";
 
+// The shared native-only alias renders no modal; exercise the installed web sheet at phone width.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
+
 const OUT = "../../../../../../../../output/bot-computer-fork";
 const hosts = [
   { serverId: "laptop", label: "Laptop" },

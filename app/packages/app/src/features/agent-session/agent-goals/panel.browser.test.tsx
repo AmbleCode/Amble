@@ -6,7 +6,7 @@ import React, {
   type ElementType,
   type ReactNode,
 } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Text, View } from "react-native";
@@ -88,25 +88,36 @@ const fixture = vi.hoisted(() => ({
   theme: "light",
   width: 1280,
   send: vi.fn(async (): Promise<void> => undefined),
+  pendingArchives: new Set<string>(),
+  hosts: [
+    { serverId: "host", label: "This computer", appearance: { color: "none", badgeDisplay: null } },
+  ],
 }));
-vi.mock("@/runtime/host-runtime", async () => ({
-  ...(await import("../../../../test-stubs/host-runtime")),
-  useHostRuntimeClient: () => ({ sendAgentMessage: fixture.send }),
-  useHostRuntimeConnectionStatus: () => "online",
-  useHostRuntimeIsConnected: () => true,
-  useHostRuntimeLastError: () => null,
-  useHostRuntimeSnapshot: () => null,
-  useHosts: () => [{ serverId: "host", label: "This computer" }],
-  getHostRuntimeStore: () => ({
+vi.mock("@/runtime/host-runtime", async () => {
+  // One store: a store that changes identity on each read never settles.
+  const snapshot = {
+    connectionStatus: "online",
+    client: { sendAgentMessage: fixture.send, getLastServerInfoMessage: () => null },
+  };
+  const store = {
     subscribe: () => () => undefined,
     subscribeAll: () => () => undefined,
     getVersion: () => 0,
-    getSnapshot: () => ({
-      connectionStatus: "online",
-      client: { sendAgentMessage: fixture.send, getLastServerInfoMessage: () => null },
-    }),
-  }),
-}));
+    getPendingArchiveAgentKeys: () => fixture.pendingArchives,
+    subscribeAgentArchive: () => () => undefined,
+    getSnapshot: () => snapshot,
+  };
+  return {
+    ...(await import("../../../../test-stubs/host-runtime")),
+    useHostRuntimeClient: () => ({ sendAgentMessage: fixture.send }),
+    useHostRuntimeConnectionStatus: () => "online",
+    useHostRuntimeIsConnected: () => true,
+    useHostRuntimeLastError: () => null,
+    useHostRuntimeSnapshot: () => null,
+    useHosts: () => fixture.hosts,
+    getHostRuntimeStore: () => store,
+  };
+});
 vi.mock("@/hooks/use-agent-commands-query", () => ({
   useAgentCommandsQuery: () => ({
     commands: [{ name: "goal", kind: "command", description: "", argumentHint: "" }],
@@ -384,7 +395,7 @@ test("mounted conversation owner keeps goal above stream and preserves draft thr
   container.dataset.testid = "integrated-goal-panel";
   Object.assign(container.style, { width: "720px", height: "640px", display: "flex" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const paneContexts = new Map(["coordinator", "other"].map((id) => [id, createPaneContext(id)]));
   const render = async (id = "coordinator") => {

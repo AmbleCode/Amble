@@ -108,7 +108,8 @@ vi.mock("@/features/verification/project-tests", () => ({
     selector({ records: {} }),
   testEvidenceKey: JSON.stringify,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => ({
     client: {},
     connectionStatus: "online",
