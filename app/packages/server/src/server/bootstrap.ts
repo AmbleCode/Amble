@@ -3059,7 +3059,9 @@ async function assemblePaseoDaemon({
         { workspaceId, warnings: result.warnings },
         "Scheduled run workspace stayed active because archive checks returned warnings",
       );
+      return "blocked" as const;
     }
+    return "archived" as const;
   };
   const botRunTarget = createBotRunTargetService({
     // COMPAT(botRunTarget): a Cloud host is the Cloud computer, so Cloud placement runs here.

@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import type { Socket } from "node:net";
+import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,7 +176,17 @@ function isEncodedFrame(frame: { opcode: number | null; flags: number | null }):
 }
 
 const nodeMajor = Number((process.versions.node ?? "0").split(".")[0] ?? "0");
-const shouldRunRelayE2e = process.env.FORCE_RELAY_E2E === "1" || nodeMajor < 25;
+// The relay service is deployed from private source, so the public tree carries only the relay
+// client package. Without the service's wrangler config there is no relay to start.
+const relayPackageDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../../relay",
+);
+const relayServiceAvailable = ["wrangler.toml", "wrangler.json", "wrangler.jsonc"].some((name) =>
+  existsSync(path.join(relayPackageDir, name)),
+);
+const shouldRunRelayE2e =
+  relayServiceAvailable && (process.env.FORCE_RELAY_E2E === "1" || nodeMajor < 25);
 
 describe("FrameTransport deflate-raw E2E", () => {
   test("negotiates deflate-raw with Node and Web codecs, leaves hello/server_info/small frames uncompressed, skips loopback by default, and interoperates with legacy clients", async () => {
