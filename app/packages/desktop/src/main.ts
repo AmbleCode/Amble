@@ -238,10 +238,15 @@ let features!: Features;
 let featuresLoading: Promise<void> | null = null;
 /** Starts loading the feature modules once; later callers share the same promise. */
 function ensureFeatures(): Promise<void> {
-  featuresLoading ??= loadFeatures().then((loaded) => {
-    features = loaded;
-  });
+  featuresLoading ??= (async () => {
+    features = await loadFeatures();
+  })();
   return featuresLoading;
+}
+
+/** Runs a task once the feature modules are loaded; tasks queued earlier run first. */
+function whenFeaturesLoaded(task: () => void): void {
+  void ensureFeatures().then(task);
 }
 let requireBrowserProfilesCaller!: ReturnType<
   Features["browserProfiles"]["createBrowserProfilesCallerGate"]
@@ -1553,7 +1558,7 @@ function receiveAccountReturn(): void {
 app.on("open-url", (event, url) => {
   event.preventDefault();
   // The preview sign-in check lives in a lazily loaded module, so every link waits for it in order.
-  void ensureFeatures().then(() => {
+  whenFeaturesLoaded(() => {
     if (features.previewAuthentication.receivePreviewAuthDeviceReturn(url)) return;
     if (isAccountReturnDeepLink(url)) {
       receiveAccountReturn();
@@ -1580,7 +1585,7 @@ function setupSingleInstanceLock(): boolean {
   }
 
   app.on("second-instance", (_event, commandLine) => {
-    void ensureFeatures().then(() => {
+    whenFeaturesLoaded(() => {
       // The preview sign-in check lives in a lazily loaded module.
       if (commandLine.some(features.previewAuthentication.receivePreviewAuthDeviceReturn)) return;
       const invitationLink = parseInvitationDeepLinkFromArgv(commandLine);
@@ -2086,9 +2091,15 @@ async function bootstrap(): Promise<void> {
       {
         name: "manager-peer-enrollment",
         start: () => {
-          void loadManagerPeerEnrollment().then(({ startDesktopManagerPeerEnrollment }) => {
+          void (async () => {
+            const { startDesktopManagerPeerEnrollment } = await loadManagerPeerEnrollment();
             closeManagerPeerEnrollment = startDesktopManagerPeerEnrollment((code, cause) => {
               log.warn("[manager-peer-enrollment] administration unavailable", { code, cause });
+            });
+          })().catch((error) => {
+            log.warn("[startup] background service failed to start", {
+              name: "manager-peer-enrollment",
+              error,
             });
           });
         },
