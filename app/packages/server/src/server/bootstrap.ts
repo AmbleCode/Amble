@@ -5004,7 +5004,7 @@ async function assemblePaseoDaemon({
 
   logger.info({ elapsed: elapsed() }, "Bootstrap complete, ready to start listening");
 
-  // Calls a restart cut off are fenced here, and the Claude tool hook reads the same store.
+  // Calls a restart cut off are fenced here, and the provider tool hook reads the same store.
   const effectFences = new EffectFenceStore(path.join(config.paseoHome, "restart-fences"));
   setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.

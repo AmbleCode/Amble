@@ -54,9 +54,11 @@ async function startRecording() {
   return {
     async stop() {
       session.commit();
-      await expect.poll(() => uploads.length, { timeout: 10_000 }).toBe(2);
     },
     async respond(index: number, text: string) {
+      // A session transcribes its segments one at a time, so a later segment is uploaded only
+      // after the one before it has been answered.
+      await expect.poll(() => uploads.length, { timeout: 10_000 }).toBeGreaterThan(index);
       const count = transcripts.length + 1;
       finish(index, text);
       await expect
@@ -86,8 +88,8 @@ async function startRecording() {
 test("retains later PCM when stop precedes the first response", async () => {
   const recording = await startRecording();
   await recording.stop();
-  await recording.respond(1, "second");
   await recording.respond(0, "first");
+  await recording.respond(1, "second");
   recording.verifySegments();
 });
 

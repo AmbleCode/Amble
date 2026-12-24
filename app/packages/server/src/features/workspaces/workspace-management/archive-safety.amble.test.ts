@@ -138,7 +138,11 @@ function createArchiveDeps(input: ArchiveDepsInput): ArchiveTestDependencies {
     workspaceGitService: {
       getSnapshot: vi.fn(async () => null),
       invalidateWorktrees: () => {},
-    } as unknown as Pick<WorkspaceGitService, "getSnapshot" | "invalidateWorktrees">,
+      scheduleRefreshForCwd: () => {},
+    } as unknown as Pick<
+      WorkspaceGitService,
+      "getSnapshot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
+    >,
     agentManager: {
       listAgents: () => [],
       getAgent: () => null,
