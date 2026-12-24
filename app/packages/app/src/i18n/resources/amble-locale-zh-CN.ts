@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -55,6 +56,7 @@ import { publicLinkResources } from "./public-links";
 export const zhCNLocalePorted = {
   botsComputerPane: botsComputerPaneResources["zh-CN"],
   computerUseBots: computerUseBotsResources["zh-CN"],
+  computerUseAmble: computerUseAmbleResources["zh-CN"],
   talkControl: talkControlResources["zh-CN"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["zh-CN"],
   botsApprovalCard: botsApprovalCardResources["zh-CN"],

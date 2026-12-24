@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
@@ -184,6 +185,7 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  computerUseAmble: computerUseAmbleResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],

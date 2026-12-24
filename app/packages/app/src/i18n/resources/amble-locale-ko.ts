@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -55,6 +56,7 @@ import { publicLinkResources } from "./public-links";
 export const koLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ko"],
   computerUseBots: computerUseBotsResources["ko"],
+  computerUseAmble: computerUseAmbleResources["ko"],
   talkControl: talkControlResources["ko"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ko"],
   botsApprovalCard: botsApprovalCardResources["ko"],

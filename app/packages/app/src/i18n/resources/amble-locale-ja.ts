@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -55,6 +56,7 @@ import { publicLinkResources } from "./public-links";
 export const jaLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ja"],
   computerUseBots: computerUseBotsResources["ja"],
+  computerUseAmble: computerUseAmbleResources["ja"],
   talkControl: talkControlResources["ja"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ja"],
   botsApprovalCard: botsApprovalCardResources["ja"],

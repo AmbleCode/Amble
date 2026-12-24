@@ -1103,9 +1103,14 @@ export interface DesktopHostBridge {
     ): Promise<
       import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardSettings
     >;
-    computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
+    computerUse?(input?: {
+      enabled: boolean;
+      appAllowlist?: string[];
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps" };
+    }): Promise<{
       enabled: boolean;
       appAllowlist: string[];
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps" };
       helperInstalled: boolean;
       supported: boolean;
       minimumMacosVersion?: string;

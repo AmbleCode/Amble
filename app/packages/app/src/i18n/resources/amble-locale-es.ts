@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -55,6 +56,7 @@ import { publicLinkResources } from "./public-links";
 export const esLocalePorted = {
   botsComputerPane: botsComputerPaneResources["es"],
   computerUseBots: computerUseBotsResources["es"],
+  computerUseAmble: computerUseAmbleResources["es"],
   talkControl: talkControlResources["es"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],

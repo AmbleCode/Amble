@@ -489,6 +489,10 @@ export function registerRemoteOwnerIpc(
       .object({
         enabled: z.boolean(),
         appAllowlist: z.array(z.string()).optional(),
+        ambleControl: z
+          .object({ enabled: z.boolean(), mode: z.enum(["ask", "allowed_apps"]) })
+          .strict()
+          .optional(),
       })
       .strict()
       .safeParse(input);
