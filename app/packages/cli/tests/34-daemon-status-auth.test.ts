@@ -1,7 +1,6 @@
 #!/usr/bin/env npx tsx
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
-import { existsSync } from "node:fs";
 import { connect, createServer } from "node:net";
 import { once } from "node:events";
 import assert from "node:assert";
@@ -261,7 +260,7 @@ async function testRemoteTimeout() {
     "paseo status slow provider remote ",
     async ({ daemon: remoteDaemon, marker }) => {
       console.log("Test 5: explicit endpoint status remains an error when details time out");
-      const remote = await runStatusWithReplyHeld({ port: remoteDaemon.port, marker });
+      const remote = await runStatusWithReplyHeld({ port: remoteDaemon.port });
       assert.notStrictEqual(remote.exitCode, 0);
       const { error } = JSON.parse(remote.stderr);
       assert.strictEqual(error.code, "DAEMON_REQUEST_TIMEOUT");
@@ -278,10 +277,13 @@ async function testRemoteTimeout() {
   );
 }
 
-async function runStatusWithReplyHeld({ port, marker }: { port: number; marker: string }) {
-  // Allow authentication through, then hold the reply once the provider probe starts.
-  // Provider probes have their own shorter deadline, so sleeping in the provider alone
-  // cannot keep the request pending for the full endpoint budget.
+async function runStatusWithReplyHeld({ port }: { port: number }) {
+  // Allow authentication through, then hold every reply once the client has sent its status
+  // request. The daemon already probes its providers while it starts, so the probe's marker file
+  // says nothing about when the request arrived. Provider probes have their own shorter
+  // deadline, so sleeping in the provider alone cannot keep the request pending for the full
+  // endpoint budget.
+  let statusRequested = false;
   let socketError: Error | undefined;
   const proxy = createServer((client) => {
     const upstream = connect(port, "127.0.0.1");
@@ -291,9 +293,12 @@ async function runStatusWithReplyHeld({ port, marker }: { port: number; marker: 
         socket.destroy();
       });
     }
-    client.pipe(upstream);
+    client.on("data", (chunk) => {
+      if (clientFramesContain(chunk, "daemon.get_status.request")) statusRequested = true;
+      upstream.write(chunk);
+    });
     upstream.on("data", (chunk) => {
-      if (existsSync(marker)) upstream.pause();
+      if (statusRequested) upstream.pause();
       else client.write(chunk);
     });
     client.on("close", () => upstream.destroy());
@@ -313,4 +318,31 @@ async function runStatusWithReplyHeld({ port, marker }: { port: number; marker: 
   } finally {
     proxy.close();
   }
+}
+
+/** Whether a chunk of the client's WebSocket stream holds a text frame that mentions `needle`. */
+function clientFramesContain(chunk: Buffer, needle: string): boolean {
+  // Client frames are masked: 2-byte header, optional extended length, 4-byte mask, payload.
+  let offset = 0;
+  while (offset + 6 <= chunk.length) {
+    let length = chunk[offset + 1] & 0x7f;
+    let header = 2;
+    if (length === 126) {
+      length = chunk.readUInt16BE(offset + 2);
+      header = 4;
+    } else if (length === 127) {
+      length = Number(chunk.readBigUInt64BE(offset + 2));
+      header = 10;
+    }
+    const maskStart = offset + header;
+    const payloadStart = maskStart + 4;
+    if (payloadStart + length > chunk.length) return false;
+    const payload = Buffer.from(chunk.subarray(payloadStart, payloadStart + length));
+    for (let index = 0; index < payload.length; index += 1) {
+      payload[index] ^= chunk[maskStart + (index % 4)];
+    }
+    if (payload.toString("utf8").includes(needle)) return true;
+    offset = payloadStart + length;
+  }
+  return false;
 }
