@@ -622,19 +622,19 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     this.active.set(id, controller);
     try {
       if (name === "workspace.archive.before") {
-        return await this.checkArchive(input, { paseo, amble: paseo, signal: controller.signal });
+        return await this.checkArchive(input, { amble, signal: controller.signal });
       }
       if (Object.hasOwn(beforeSchemas, name)) {
         const hookName = name as keyof PluginHookRequests;
         if (hookName === "agent.open.before") {
-          return await this.openSession(input, { paseo, amble: paseo, signal: controller.signal });
+          return await this.openSession(input, { amble, signal: controller.signal });
         }
         let request = validateBeforeRequest(hookName, input);
         for (const handler of this.handlers.get(name) ?? []) {
           controller.signal.throwIfAborted();
           const result = await handler(
             { request: structuredClone(request) },
-            { paseo, amble: paseo, signal: controller.signal },
+            { amble, signal: controller.signal },
           );
           if (result !== undefined) request = await validateBeforeResult(hookName, request, result);
         }
@@ -643,7 +643,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
       for (const handler of this.handlers.get(name) ?? []) {
         controller.signal.throwIfAborted();
         try {
-          await handler(structuredClone(input), { paseo, amble: paseo, signal: controller.signal });
+          await handler(structuredClone(input), { amble, signal: controller.signal });
         } catch (error) {
           if (
             Object.hasOwn(pluginHookRegistry, name) &&

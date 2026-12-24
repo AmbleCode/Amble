@@ -1,8 +1,8 @@
 import type { McpServerConfig, ToolPolicy } from "@amble/protocol/agent-types";
 import { projectMcpServers } from "./registry.js";
 
-// COMPAT(amble-mcp-prefix): the server was `paseo` upstream and `lyre` in v0.2.0-v0.2.4;
-// both names alias to `amble`. Retain through 2027-04-26, then retire only with
+// COMPAT(amble-mcp-prefix): the server was `lyre` in v0.2.0-v0.2.4;
+// that name aliases to `amble`. Retain through 2027-04-26, then retire only with
 // explicit migration, release notice and peer acceptance.
 
 interface McpToolConfig {

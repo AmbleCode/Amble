@@ -55,7 +55,6 @@ test.runIf(loaderKey && loaderEnv)(
           HOME: root,
           USERPROFILE: root,
           AMBLE_HOME: path.join(root, "home"),
-          AMBLE_HOME: path.join(root, "home"),
           NODE_OPTIONS: `--import=${pathToFileURL(preloadPath).href}`,
         },
         stdio: ["ignore", "pipe", "pipe"],

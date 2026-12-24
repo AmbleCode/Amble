@@ -1,10 +1,9 @@
-// Amble product environment names. AMBLE_* is the Amble name for daemon settings that the
-// core code reads as PASEO_* and earlier Amble builds read as LYRE_*. Core
-// files keep reading PASEO_*: each process entry point calls applyProductEnvAliases() once,
-// so a script that still sets PASEO_* or LYRE_* behaves as before.
+// Amble product environment names. AMBLE_* is the only name core code reads. The PASEO_* names
+// were removed in 0.2.9 (ADR-0453 D6); LYRE_* is the name earlier Amble builds used and is copied
+// onto AMBLE_* at each entry point.
 //
-// COMPAT(ambleEnvNames): remove the LYRE_ and PASEO_ fallbacks after 2027-03-20 once supported
-// installs no longer set the old names.
+// COMPAT(ambleEnvNames): remove the LYRE_ fallbacks after 2027-03-20 once supported installs no
+// longer set the old names.
 
 /**
  * Daemon settings an operator may set under an Amble or Amble name. Only these are mapped;
@@ -56,18 +55,17 @@ export const PRODUCT_ENV_SETTINGS = [
  * @param name Setting suffix without the prefix, e.g. `"LISTEN"` for `AMBLE_LISTEN`.
  */
 export function readAmbleEnv(env: Readonly<NodeJS.ProcessEnv>, name: string): string | undefined {
-  return env[`AMBLE_${name}`] ?? env[`LYRE_${name}`] ?? env[`PASEO_${name}`];
+  return env[`AMBLE_${name}`] ?? env[`LYRE_${name}`];
 }
 
 /**
  * Every environment name for a value Amble injects for user scripts and agents.
- * New scripts read `AMBLE_*`; the `LYRE_*` and `PASEO_*` entries keep existing scripts working.
+ * New scripts read `AMBLE_*`; the `LYRE_*` entries keep existing scripts working.
  */
 export function ambleEnvPair(name: string, value: string): Record<string, string> {
   return {
     [`AMBLE_${name}`]: value,
     [`LYRE_${name}`]: value,
-    [`PASEO_${name}`]: value,
   };
 }
 
@@ -83,16 +81,16 @@ export function assignAmbleEnv(
 }
 
 /**
- * Copy `AMBLE_<NAME>` (then `LYRE_<NAME>`) onto `PASEO_<NAME>` for the daemon settings above,
+ * Copy `LYRE_<NAME>` onto `AMBLE_<NAME>` for the daemon settings above when only the older name is set,
  * then copy every `AMBLE_<NAME>` onto `LYRE_<NAME>` for the settings Amble-only code reads.
- * Precedence is AMBLE_ over LYRE_ over PASEO_, and a name that is not set is never created.
+ * Precedence is AMBLE_ over LYRE_, and a name that is not set is never created.
  * Call once at a process entry point, before any configuration is read.
  */
 export function applyProductEnvAliases(env: NodeJS.ProcessEnv = process.env): void {
   for (const name of PRODUCT_ENV_SETTINGS) {
     const value = env[`AMBLE_${name}`] ?? env[`LYRE_${name}`];
     if (value !== undefined) {
-      env[`PASEO_${name}`] = value;
+      env[`AMBLE_${name}`] = value;
     }
   }
   // Amble-only features (cloud, account, routing, previews, build tooling) still read their

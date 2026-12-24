@@ -57,7 +57,7 @@ if [[ "$#" -gt 0 ]]; then
   exec "$@"
 fi
 
-if [[ -z "${AMBLE_PASSWORD:-}${LYRE_PASSWORD:-}${PASEO_PASSWORD:-}" ]]; then
+if [[ -z "${AMBLE_PASSWORD:-}${LYRE_PASSWORD:-}" ]]; then
   {
     echo "[amble] WARNING: AMBLE_PASSWORD is not set."
     echo "[amble] The daemon accepts unauthenticated control connections from any client that can reach it."

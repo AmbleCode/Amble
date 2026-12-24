@@ -57,7 +57,7 @@
           license-metadata =
             assert packages.amble.meta.license.spdxId == license;
             assert packages.desktop.meta.license.spdxId == license;
-            pkgs.runCommand "paseo-license-metadata" { } "touch $out";
+            pkgs.runCommand "amble-license-metadata" { } "touch $out";
         }
       );
 

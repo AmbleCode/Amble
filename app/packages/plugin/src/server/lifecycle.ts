@@ -12,8 +12,6 @@ import type { WorkspaceCreateRequest } from "@amble/protocol/messages";
 
 export interface PluginHookContext {
   amble: AmbleApi;
-  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
-  amble: AmbleApi;
   signal: AbortSignal;
 }
 

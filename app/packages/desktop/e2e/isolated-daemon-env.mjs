@@ -13,6 +13,5 @@ export function createIsolatedDaemonEnv(parentEnv, home, overrides = {}) {
     ),
     ...overrides,
     AMBLE_HOME: home,
-    AMBLE_HOME: home,
   };
 }

@@ -131,7 +131,7 @@ export function redactAppDiagnosticReport(report: string, hosts: HostProfile[]):
   return (
     redacted
       // Modified by Amble: redact both imported and newly generated application links.
-      .replace(/(paseo|amble-foundation|lyre-foundation|amble|lyre):\/\/\S+/gi, "$1://[redacted]")
+      .replace(/(amble-foundation|lyre-foundation|amble|lyre):\/\/\S+/gi, "$1://[redacted]")
       .replace(
         /([?&](?:password|token|secret|key|publicKey|daemonPublicKeyB64|route|routeId|routeSecret)=)[^&\s"']+/gi,
         "$1[redacted]",

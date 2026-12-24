@@ -141,7 +141,6 @@ export class PluginAgentTools {
       const result = await tool.execute(parsed, {
         agent,
         amble,
-        amble: paseo,
         notifications,
         signal: controller.signal,
       });

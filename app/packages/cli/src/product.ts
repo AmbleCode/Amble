@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 
-/** The command name Amble installs. `amble-foundation` and `paseo` remain accepted aliases of the bundled shim. */
+/** The command name Amble installs. `amble-foundation` remains an accepted alias of the bundled shim. */
 export const CLI_NAME = "amble";
 
 const PRODUCT_NAME = "Amble";

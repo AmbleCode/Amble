@@ -422,7 +422,7 @@ export async function registerSharedBridge(context) {
         continue;
       }
       if (
-        (name.startsWith("amble_") || name.startsWith("lyre_") || name.startsWith("paseo_")) &&
+        (name.startsWith("amble_") || name.startsWith("lyre_")) &&
         name !== STRUCTURED_OUTPUT_TOOL &&
         !allowed.has(name)
       )

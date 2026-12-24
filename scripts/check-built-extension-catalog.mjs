@@ -84,7 +84,7 @@ function checkDemo(entry) {
 }
 // Everything checked against a package's own files, whether they are here or were published.
 function checkPackage(entry, source) {
-  const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>
+  const manifestName = ['amble-plugin.json'].find((name) =>
     existsSync(path.join(source, name)),
   );
   if (!manifestName) fail(`Missing package manifest: ${entry.id}`);
@@ -223,7 +223,7 @@ for (const parent of ['extensions', 'plugin-examples']) {
     if (elsewhere.has(relative)) continue;
     const source = path.join(root, 'app', relative);
     // Products carry amble-plugin.json; older recipes still carry amble-plugin.json.
-    const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>
+    const manifestName = ['amble-plugin.json'].find((name) =>
       existsSync(path.join(source, name)),
     );
     if (!manifestName) continue;

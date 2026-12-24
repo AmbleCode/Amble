@@ -254,7 +254,7 @@ export async function prepareProjectReadiness(
       decision: {
         status: "manual",
         reasons: [
-          "an existing amble.json, lyre.json or paseo.json is preserved and never overwritten",
+          "an existing amble.json or lyre.json is preserved and never overwritten",
         ],
       },
     };

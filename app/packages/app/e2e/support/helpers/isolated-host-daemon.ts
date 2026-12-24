@@ -298,7 +298,6 @@ export async function startIsolatedHostDaemon(
           // Both names: the daemon prefers AMBLE_HOME, and an inherited value would
           // otherwise send the isolated daemon at the developer's own home.
           AMBLE_HOME: ambleHome,
-          AMBLE_HOME: ambleHome,
           AMBLE_SERVER_ID: serverId,
           LYRE_LISTEN: `127.0.0.1:${port}`,
           AMBLE_LISTEN: `127.0.0.1:${port}`,

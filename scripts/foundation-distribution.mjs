@@ -438,7 +438,7 @@ export async function loadNpmCandidate(manifestFile, sourceCommit) {
   );
   assert.deepEqual(
     manifest.bins,
-    ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    ['lyre', 'lyre-foundation', 'amble-foundation'],
     'CLI aliases differ.',
   );
   assert.deepEqual(manifest.publishOrder, NPM_PACKAGES, 'CLI publication order differs.');

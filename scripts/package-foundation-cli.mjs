@@ -179,7 +179,7 @@ export async function prepareCliDistribution(options) {
     version: versions.cli,
     foundationVersion: sourceVersions.server,
     tag,
-    bins: ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    bins: ['lyre', 'lyre-foundation', 'amble-foundation'],
     publishOrder: packages.map((item) => item.name),
     packages,
     durationSeconds: (Date.now() - start) / 1000,

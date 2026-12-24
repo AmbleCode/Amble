@@ -74,7 +74,7 @@ export function windowsDevConfig(existing, daemonPort, metroPort) {
 
 function applyServicePorts(env, base) {
   if (!env.AMBLE_SERVICE_DAEMON_PORT || !env.AMBLE_PORT) return;
-  if (env.AMBLE_HOME || env.PASEO_HOME) return; // a custom home is the user's own to configure
+  if (env.AMBLE_HOME) return; // a custom home is the user's own to configure
   const home = path.join(base, ".dev", "amble-home");
   const file = path.join(home, "config.json");
   let existing = {};
@@ -114,7 +114,7 @@ export function serviceCommand(name, env, platform = process.platform) {
     const clean = withoutInstallEnv(env);
     if (env.AMBLE_PORT) clean.EXPO_PORT = env.AMBLE_PORT;
     applyServicePorts(
-      { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "", PASEO_HOME: "" }) },
+      { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "" }) },
       env.AMBLE_WORKTREE_PATH || appRoot,
     );
     return {
@@ -160,11 +160,11 @@ export function seedFirstRun(
   { root = appRoot, platform = process.platform, seed = seedTestEnvironment } = {},
 ) {
   const own = withoutInstallEnv(env);
-  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME || own.PASEO_HOME)
+  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME)
     return false;
   const base = own.AMBLE_WORKTREE_PATH || root;
-  // The Windows desktop launcher manages `amble-home`; the other launchers use `paseo-home`.
-  const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "paseo-home";
+  // The Windows desktop launcher manages `amble-home`; the other launchers use `amble-home` too.
+  const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "amble-home";
   const home = path.join(base, ".dev", folder);
   if (!homeIsUnused(home)) return false;
   try {

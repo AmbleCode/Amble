@@ -359,7 +359,7 @@ export class DaemonExecutions implements HubExecutionAgents {
 
 function requireHubMcpNamespace(mcpServers: Record<string, McpServerConfig> | undefined): void {
   const reserved =
-    mcpServers && ["amble", "lyre", "paseo"].find((name) => Object.hasOwn(mcpServers, name));
+    mcpServers && ["amble", "lyre"].find((name) => Object.hasOwn(mcpServers, name));
   if (reserved) {
     throw new Error(`Hub execution MCP server name "${reserved}" is reserved by the daemon`);
   }

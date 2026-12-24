@@ -135,8 +135,6 @@ export type ProviderDerivationState = z.infer<typeof ProviderDerivationStateSche
 /** Daemon access for a derivation, e.g. to read the provider's saved configuration. */
 export interface ProviderDerivationContext {
   amble: AmbleApi;
-  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
-  amble: AmbleApi;
 }
 
 export interface ProviderDerivation {

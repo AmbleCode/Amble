@@ -492,7 +492,6 @@ async function main() {
     APPDATA: folder("appdata"),
     LOCALAPPDATA: process.platform === "win32" ? process.env.LOCALAPPDATA : folder("localappdata"),
     AMBLE_HOME: home,
-    AMBLE_HOME: home,
     AMBLE_LISTEN: `127.0.0.1:${port}`,
     AMBLE_ELECTRON_USER_DATA_DIR: folder("profile"),
     AMBLE_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,

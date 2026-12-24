@@ -1014,7 +1014,7 @@ export async function seedAmbleConfigFile(options: {
   const sourceConfigPath = resolveAmbleConfigPath(options.sourceCwd);
   // A config already in the target under either name (for example checked out from git) wins.
   if (existsSync(resolveAmbleConfigPath(options.targetCwd))) return;
-  // Keep the source's file name so a amble.json project is not turned into a paseo.json one.
+  // Keep the source's file name so an amble.json project keeps its name.
   const targetConfigPath = join(options.targetCwd, basename(sourceConfigPath));
   options.assertCurrent?.();
   await copyFile(sourceConfigPath, targetConfigPath, fsConstants.COPYFILE_EXCL).catch((error) => {

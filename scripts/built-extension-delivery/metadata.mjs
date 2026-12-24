@@ -167,7 +167,7 @@ function inspect(product) {
       runtime === 'server'
         ? serverModules
         : runtime === 'shared'
-          ? // Every SDK package name the host compiler accepts (@getpaseo, @amble and @lyre).
+          ? // Every SDK package name the host compiler accepts (@amble and @lyre).
             [...sdkNames, 'zod']
           : clientModules;
     for (const edge of imports(source)) {
@@ -209,7 +209,7 @@ function inspect(product) {
   const requirements = product.requirements ?? {};
   const productRangeCompatible =
     !requirements.lyre || semver.satisfies(request.target.ambleVersion, requirements.lyre);
-  const foundationRange = requirements.amble ?? requirements.paseo ?? '<0.8.0';
+  const foundationRange = requirements.amble ?? '<0.8.0';
   const foundation = semver.parse(request.target.foundationVersion);
   const foundationRangeCompatible =
     !!foundation &&

@@ -26,11 +26,11 @@ COPY . .
 
 RUN set -eux; \
     if [ -f app/package.json ]; then app_dir=app; else app_dir=.; fi; \
-    ln -s "/tmp/amble-src/$app_dir" /tmp/paseo-app; \
+    ln -s "/tmp/amble-src/$app_dir" /tmp/amble-app; \
     cp -r "$app_dir/docker/base/rootfs" /tmp/rootfs
 
 RUN set -eux; \
-    cd -P /tmp/paseo-app; \
+    cd -P /tmp/amble-app; \
     if [ -n "${AMBLE_VERSION:-}" ]; then \
       test "$(node -p "require('./package.json').version")" = "${AMBLE_VERSION}"; \
     fi; \
@@ -44,7 +44,7 @@ RUN set -eux; \
 # The monorepo server compile exceeds Node's default heap (exit 134 at pack). Keep this above the compile peak.
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN set -eux; \
-    cd -P /tmp/paseo-app; \
+    cd -P /tmp/amble-app; \
     npm run build:clean --workspace=@amble/document-readers; \
     npm run build:server; \
     if [ "${INCLUDE_WEB_UI}" != "false" ]; then \
@@ -67,8 +67,8 @@ COPY . .
 
 RUN set -eux; \
     if [ -f app/package.json ]; then app_dir=app; else app_dir=.; fi; \
-    ln -s "/tmp/amble-src/$app_dir" /tmp/paseo-app; \
-    cd -P /tmp/paseo-app; \
+    ln -s "/tmp/amble-src/$app_dir" /tmp/amble-app; \
+    cd -P /tmp/amble-app; \
     npm ci --ignore-scripts --include-workspace-root \
       --workspace=@amble/server \
       --workspace=@amble/cli; \
@@ -79,7 +79,7 @@ COPY --from=build /tmp/amble-src /tmp/amble-built
 
 RUN set -eux; \
     if [ -f app/package.json ]; then built=/tmp/amble-built/app; else built=/tmp/amble-built; fi; \
-    cd -P /tmp/paseo-app; \
+    cd -P /tmp/amble-app; \
     for package in highlight relay protocol client document-readers plugin server cli; do \
       cp -r "$built/packages/$package/dist" "packages/$package/"; \
     done; \

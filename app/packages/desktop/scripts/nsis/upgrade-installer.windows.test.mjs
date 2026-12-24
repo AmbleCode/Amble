@@ -105,7 +105,6 @@ for (const shortTemp of [false, true])
         ...process.env,
         USERPROFILE: home,
         AMBLE_HOME: path.join(home, ".amble"),
-        AMBLE_HOME: path.join(home, ".amble"),
         ...(shortArea ? { TEMP: shortArea.short, TMP: shortArea.short } : {}),
       };
       for (const dir of [payload, project, path.join(payload, "resources/bin"), env.AMBLE_HOME])

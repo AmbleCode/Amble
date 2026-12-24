@@ -27,9 +27,9 @@ function resolveDefaultHome(): string {
 }
 
 export function resolveAmbleHomePath(env: Readonly<NodeJS.ProcessEnv> = process.env): string {
-  // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. LYRE_HOME and PASEO_HOME
-  // remain fallbacks for existing scripts and installs; remove them after 2027-03-20.
-  const raw = env.AMBLE_HOME ?? env.LYRE_HOME ?? env.PASEO_HOME;
+  // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. LYRE_HOME remains a fallback
+  // for existing scripts; remove it after 2027-03-20. PASEO_HOME and ~/.paseo are not read (ADR-0453).
+  const raw = env.AMBLE_HOME ?? env.LYRE_HOME;
   return raw === undefined ? resolveDefaultHome() : path.resolve(expandHomeDir(raw));
 }
 

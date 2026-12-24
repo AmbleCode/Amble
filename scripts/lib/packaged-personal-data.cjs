@@ -77,7 +77,7 @@ function forbiddenPackagePath(name) {
     /(^|\/)(?:credentials(?:\.(?:json|txt|ya?ml))?|id_rsa|id_ed25519|\.npmrc|\.netrc|\.yarnrc|auth\.json|secrets\.json)$/i.test(
       normalized,
     ) ||
-    /^(?:dist|ui|node_modules\/@(?:originai|getpaseo)\/protocol)\/.*\.tsx?$/i.test(normalized) ||
+    /^(?:dist|ui|node_modules\/@(?:originai|amble)\/protocol)\/.*\.tsx?$/i.test(normalized) ||
     OWNER_STATE_SEGMENT.test(normalized) ||
     OWNER_STATE_FILE.test(normalized) ||
     WORKSPACE_DEV_STATE.test(normalized)

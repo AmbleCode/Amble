@@ -87,7 +87,6 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
           env: {
             ...process.env,
             AMBLE_HOME: path.join(root, "home"),
-            AMBLE_HOME: path.join(root, "home"),
           },
           timeout: 30_000,
         },

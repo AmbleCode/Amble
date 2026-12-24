@@ -142,7 +142,6 @@ describe("explicit home selection", () => {
         AMBLE_HOME: "/ambient/lyre",
         AMBLE_HOME: "/ambient/amble",
         AMBLE_HOST: "tcp://someone-else:6767",
-        AMBLE_HOST: "tcp://someone-else:6767",
       },
       "/selected/home",
     );

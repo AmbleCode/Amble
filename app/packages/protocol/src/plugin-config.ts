@@ -6,8 +6,6 @@ export const PluginIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
 export const PluginRequirementsSchema = z.object({
   amble: z.string().optional(),
   app: z.string().optional(),
-  // Amble spelling of `amble` (the foundation runtime range). Wins when both are present.
-  amble: z.string().optional(),
   lyre: z.string().optional(),
   capabilities: z.array(z.string().min(1).max(80)).max(32).optional(),
 });

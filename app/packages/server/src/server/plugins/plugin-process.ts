@@ -888,7 +888,7 @@ export function createPluginWorker(options: {
         const handler = legacyMessages.get(message.messageType);
         if (!handler) throw new Error(`No handler for ${message.messageType}`);
         if (!amble) throw new Error("Plugin API is not connected");
-        return handler(message.input, { paseo, amble: paseo });
+        return handler(message.input, { amble });
       }
       const provider = providers.get(message.providerId);
       if (message.type === "provider.status") {
@@ -899,7 +899,7 @@ export function createPluginWorker(options: {
       if (message.type === "provider.derive") {
         if (!provider?.derive) throw new Error(`Provider is not derived: ${message.providerId}`);
         return ProviderDerivationStateSchema.parse(
-          await provider.derive.resolve({ paseo: requireAmble(), amble: requireAmble() }),
+          await provider.derive.resolve({ amble: requireAmble() }),
         );
       }
       if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);
@@ -1177,7 +1177,7 @@ export function createPluginWorker(options: {
       .parseAsync(message.input)
       .then((input) => {
         if (!amble) throw new Error("Plugin Amble API is unavailable");
-        return registered.handler(input, { paseo, amble: paseo });
+        return registered.handler(input, { amble });
       })
       .then((output: unknown) => {
         assertPluginWireValue(output, "output");
@@ -1268,7 +1268,7 @@ export function createPluginWorker(options: {
     }
     const controller = new AbortController();
     worktreeRequests.set(message.requestId, controller);
-    const context = { paseo, amble: paseo, signal: controller.signal };
+    const context = { amble, signal: controller.signal };
     void (async () => {
       if (message.type === "worktree.create") {
         return (

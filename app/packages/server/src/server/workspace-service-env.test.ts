@@ -58,22 +58,16 @@ describe("buildWorkspaceServiceEnv", () => {
       HOST: "127.0.0.1",
       AMBLE_PORT: "5173",
       LYRE_PORT: "5173",
-      AMBLE_PORT: "5173",
       AMBLE_URL: "http://localhost:5173",
       LYRE_URL: "http://localhost:5173",
-      AMBLE_URL: "http://localhost:5173",
       AMBLE_SERVICE_API_PORT: "4000",
       LYRE_SERVICE_API_PORT: "4000",
-      AMBLE_SERVICE_API_PORT: "4000",
       AMBLE_SERVICE_API_URL: "http://localhost:4000",
       LYRE_SERVICE_API_URL: "http://localhost:4000",
-      AMBLE_SERVICE_API_URL: "http://localhost:4000",
       AMBLE_SERVICE_WEB_PORT: "5173",
       LYRE_SERVICE_WEB_PORT: "5173",
-      AMBLE_SERVICE_WEB_PORT: "5173",
       AMBLE_SERVICE_WEB_URL: "http://localhost:5173",
       LYRE_SERVICE_WEB_URL: "http://localhost:5173",
-      AMBLE_SERVICE_WEB_URL: "http://localhost:5173",
     });
   });
 
@@ -97,10 +91,6 @@ describe("buildWorkspaceServiceEnv", () => {
       LYRE_SERVICE_DAEMON_PORT: "5173",
       AMBLE_SERVICE_DAEMON_URL: "http://daemon--feature-x--amble.localhost:6767",
       LYRE_SERVICE_DAEMON_URL: "http://daemon--feature-x--amble.localhost:6767",
-      AMBLE_PORT: "5173",
-      AMBLE_URL: "http://daemon--feature-x--amble.localhost:6767",
-      AMBLE_SERVICE_DAEMON_PORT: "5173",
-      AMBLE_SERVICE_DAEMON_URL: "http://daemon--feature-x--amble.localhost:6767",
     });
   });
 
@@ -129,16 +119,12 @@ describe("buildWorkspaceServiceEnv", () => {
       HOST: "127.0.0.1",
       AMBLE_PORT: "5173",
       LYRE_PORT: "5173",
-      AMBLE_PORT: "5173",
       AMBLE_URL: "http://localhost:5173",
       LYRE_URL: "http://localhost:5173",
-      AMBLE_URL: "http://localhost:5173",
       AMBLE_SERVICE_DAEMON_PORT: "5173",
       LYRE_SERVICE_DAEMON_PORT: "5173",
-      AMBLE_SERVICE_DAEMON_PORT: "5173",
       AMBLE_SERVICE_DAEMON_URL: "http://localhost:5173",
       LYRE_SERVICE_DAEMON_URL: "http://localhost:5173",
-      AMBLE_SERVICE_DAEMON_URL: "http://localhost:5173",
     });
   });
 
@@ -169,12 +155,6 @@ describe("buildWorkspaceServiceEnv", () => {
       LYRE_SERVICE_WEB_PORT: "5173",
       AMBLE_SERVICE_WEB_URL: "http://web--feature-x--amble.localhost:6767",
       LYRE_SERVICE_WEB_URL: "http://web--feature-x--amble.localhost:6767",
-      AMBLE_PORT: "5173",
-      AMBLE_URL: "http://web--feature-x--amble.localhost:6767",
-      AMBLE_SERVICE_API_PORT: "4000",
-      AMBLE_SERVICE_API_URL: "http://api--feature-x--amble.localhost:6767",
-      AMBLE_SERVICE_WEB_PORT: "5173",
-      AMBLE_SERVICE_WEB_URL: "http://web--feature-x--amble.localhost:6767",
     });
   });
 

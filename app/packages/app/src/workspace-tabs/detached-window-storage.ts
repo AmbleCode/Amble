@@ -15,11 +15,11 @@ function readMirrored(recordKey: string, name: string): string | null {
 export function getDetachedWindowStorage(): StateStorage | null {
   if (
     typeof window === "undefined" ||
-    !(window.ambleDesktop ?? window.paseoDesktop)?.window?.detachedTabToken
+    !(window.ambleDesktop)?.window?.detachedTabToken
   ) {
     return null;
   }
-  const token = (window.ambleDesktop ?? window.paseoDesktop)!.window!.detachedTabToken!;
+  const token = (window.ambleDesktop)!.window!.detachedTabToken!;
   const recordKey = `${DETACHED_RECOVERY_PREFIX}${token}`;
   const mirror = (name: string, value: string | null) => {
     if (name !== "workspace-layout-state" && name !== "workspace-browser-store") return;

@@ -283,7 +283,7 @@ def audit(root, policy, target):
         inside = [name for listed in folder_files.values() for name in listed]
         contents = capture(directory, [*names, *built, *inside], product)
         metadata = json.loads(contents["package.json"])
-        manifest_name = "amble-plugin.json" if "amble-plugin.json" in contents else "paseo-plugin.json"
+        manifest_name = "amble-plugin.json"
         manifest = json.loads(contents[manifest_name])
         if manifest["id"] != product["id"] or metadata["version"] != product["version"]:
             raise DeliveryError("DELIVERY_IDENTITY_DRIFT: " + product["id"])

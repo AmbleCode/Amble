@@ -288,7 +288,7 @@ import {
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
-// Amble: AMBLE_*/LYRE_* daemon settings map onto the PASEO_* names the rest of this file reads.
+// Amble: AMBLE_*/LYRE_* daemon settings are the names the rest of this file reads (LYRE_* is copied onto AMBLE_*).
 applyProductEnvAliases();
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";

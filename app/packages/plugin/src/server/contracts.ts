@@ -33,8 +33,6 @@ export interface PluginIdleTask {
 
 export interface PluginHandlerContext {
   amble: AmbleApi;
-  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
-  amble: AmbleApi;
 }
 
 /** Connected-account providers whose saved Amble credential a plugin may reuse. */

@@ -4,7 +4,6 @@ import { takeTestPairLink } from "./test-pair-link";
 const LINK = "lyre://pair#offer=abcDEF_-123";
 const ISOLATED = {
   AMBLE_HOME: "C:/scratch/home",
-  AMBLE_HOME: "C:/scratch/home",
   AMBLE_ELECTRON_USER_DATA_DIR: "C:/scratch/profile",
 };
 

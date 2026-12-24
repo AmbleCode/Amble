@@ -4,7 +4,6 @@ export { createAmbleDaemon, type AmbleDaemon, type AmbleDaemonConfig } from "./b
 export { loadConfig, type CliConfigOverrides } from "./config.js";
 // Modified by Amble: share path policy without forcing filesystem writes by consumers.
 export { resolveAmbleHome, resolveAmbleHomePath } from "./amble-home.js";
-export { resolveAmbleHome, resolveAmbleHomePath } from "./amble-home-compat.js";
 export { getOrCreateServerId } from "./server-id.js";
 export { createRootLogger, createStderrLogger, type LogLevel, type LogFormat } from "./logger.js";
 export {

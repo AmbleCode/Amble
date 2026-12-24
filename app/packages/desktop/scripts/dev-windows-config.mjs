@@ -52,7 +52,7 @@ async function exists(file) {
 }
 
 async function developmentHome(root, env) {
-  const customHome = env.AMBLE_HOME || env.PASEO_HOME;
+  const customHome = env.AMBLE_HOME;
   const devRoot = env.LYRE_DEV_ROOT || root;
   const defaultHome = path.join(devRoot, ".dev", "amble-home");
   const legacyHome = path.join(devRoot, ".dev", "amble-home");
@@ -142,7 +142,6 @@ export async function prepareWindowsDevelopment(root, env = {}, selectPort = ava
     await saveDevelopmentConfig(home, config, bytes, listen, origins, origin);
   }
   return {
-    AMBLE_HOME: home,
     AMBLE_HOME: home,
     AMBLE_DEV_ROOT: home,
     LYRE_LISTEN: listen,

@@ -152,7 +152,7 @@ buildNpmPackage rec {
     makeWrapper ${nodejs}/bin/node $out/bin/amble \
       --add-flags "$out/lib/amble/packages/cli/dist/index.js" \
       --set NODE_PATH "$out/lib/amble/node_modules"
-    ln -s paseo $out/bin/amble
+    ln -s amble $out/bin/amble
 
     runHook postInstall
   '';

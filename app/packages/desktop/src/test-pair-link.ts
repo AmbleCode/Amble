@@ -1,7 +1,7 @@
 import { parseInvitationDeepLink } from "./invitation-deep-link";
 
 const LINK_VARIABLE = "AMBLE_TEST_PAIR_LINK";
-const ISOLATION_VARIABLES = ["AMBLE_HOME", "PASEO_HOME", "AMBLE_ELECTRON_USER_DATA_DIR"] as const;
+const ISOLATION_VARIABLES = ["AMBLE_HOME", "AMBLE_ELECTRON_USER_DATA_DIR"] as const;
 
 /**
  * Local-only test pairing: a developer launches a scratch build with a fresh

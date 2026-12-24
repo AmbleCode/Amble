@@ -1342,7 +1342,7 @@ export class StoreSubmissionSession {
   }
 }
 
-/** `.amble/native-exports`, or the `.paseo` folder an earlier build already used for them. */
+/** `.amble/native-exports`, (no `.paseo` fallback). */
 function defaultNativeExportDirectory(home: string): string {
   // COMPAT(amble-project-folder): remove the `.amble` fallback after 2027-06-30.
   const legacy = join(home, ".amble", "native-exports");

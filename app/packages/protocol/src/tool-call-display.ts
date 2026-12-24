@@ -58,7 +58,7 @@ function humanizeToolName(name: string): string {
   // Flat tool ids prefix the internal server name (`amble_<leaf>`, e.g. from the
   // OpenCode bridge). The display brand is Amble, so only the surfaced label changes;
   // the id on the wire and in stored tool names is untouched.
-  return humanized.replace(/^Paseo\b/, "Amble");
+  return humanized;
 }
 
 function formatErrorText(error: unknown): string | undefined {

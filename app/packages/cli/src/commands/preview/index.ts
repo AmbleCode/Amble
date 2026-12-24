@@ -32,7 +32,7 @@ export function createPreviewCommand(): Command {
     preview
       .command("configure")
       .description(
-        "Create a new amble.json or paseo.json preview service; never overwrite or launch",
+        "Create a new amble.json preview service; never overwrite or launch",
       )
       .argument("[path]", "Local project directory", ".")
       .requiredOption("--port <port>", "Explicit application and service proxy port"),

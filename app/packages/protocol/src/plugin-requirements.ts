@@ -14,7 +14,7 @@ export function validatePluginRequirements(requirements: PluginRequirements | un
       "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.lyre must be an npm semver range.",
     );
   }
-  for (const key of ["paseo", "amble", "app"] as const) {
+  for (const key of ["amble", "app"] as const) {
     const range = requirements?.[key];
     if (range !== undefined && (!range.trim() || validRange(range) === null)) {
       throw new Error(
@@ -24,9 +24,9 @@ export function validatePluginRequirements(requirements: PluginRequirements | un
   }
 }
 
-/** The foundation runtime range a plugin declares: `amble` (new spelling) wins over `paseo`. */
+/** The foundation runtime range a plugin declares (`requirements.amble`). */
 function declaredRuntimeRange(requirements: PluginRequirements | undefined): string | undefined {
-  return requirements?.amble ?? requirements?.paseo;
+  return requirements?.amble;
 }
 
 interface PluginCompatibilityInput {

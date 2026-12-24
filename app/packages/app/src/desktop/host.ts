@@ -1297,7 +1297,6 @@ declare global {
   interface Window {
     ambleDesktop?: DesktopHostBridge;
     /** Compatibility with older installed desktop preloads. */
-    ambleDesktop?: DesktopHostBridge;
   }
 }
 

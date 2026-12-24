@@ -12,8 +12,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PID_FILES = ["lyre.pid", "amble.pid", "paseo.pid"];
-const HOME_VARIABLES = ["AMBLE_HOME", "LYRE_HOME", "PASEO_HOME"];
+const PID_FILES = ["lyre.pid", "amble.pid"];
+const HOME_VARIABLES = ["AMBLE_HOME", "LYRE_HOME"];
 
 export class SeedRefusal extends Error {}
 
@@ -166,7 +166,7 @@ export function seedTestEnvironment(options = {}, { root = appRoot, env = proces
     {
       cwd: path.join(root, "packages", "server"),
       encoding: "utf8",
-      env: { ...env, AMBLE_HOME: "", LYRE_HOME: "", PASEO_HOME: "" },
+      env: { ...env, AMBLE_HOME: "", LYRE_HOME: "" },
     },
   );
   if (result.status !== 0) {

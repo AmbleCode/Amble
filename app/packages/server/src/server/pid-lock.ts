@@ -169,7 +169,7 @@ export function isStampedProcessRunning(stamp: {
 const PID_FILE_NAME = "lyre.pid";
 // Lock names an older or renamed daemon may have written. Reading honors them so a live
 // daemon's lock is never ignored; nothing migrates silently.
-const ALTERNATE_PID_FILE_NAMES = ["amble.pid", "paseo.pid"];
+const ALTERNATE_PID_FILE_NAMES = ["amble.pid"];
 
 function getPidFilePath(ambleHome: string): string {
   const preferred = join(ambleHome, PID_FILE_NAME);
@@ -183,7 +183,7 @@ function getPidFilePath(ambleHome: string): string {
 
 /**
  * Path of the daemon lock file for a home; consumers must not hard-code its name. Prefers
- * `lyre.pid` and keeps using an existing `amble.pid` or legacy `paseo.pid`.
+ * `lyre.pid` and keeps using an existing `amble.pid`.
  */
 export function resolvePidFilePath(ambleHome: string): string {
   return getPidFilePath(ambleHome);

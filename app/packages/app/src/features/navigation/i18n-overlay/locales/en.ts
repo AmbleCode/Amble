@@ -75,7 +75,7 @@ import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
-import type { TranslationResources as AmbleResources } from "@/i18n/resources/en";
+import type { TranslationResources as BaseResources } from "@/i18n/resources/en";
 
 export const enDelta = {
   watchCompanion: watchCompanionResources["en"],
@@ -1919,7 +1919,7 @@ export const en = brandResources(
 export const enLocalized = localizeResources(en, "en");
 
 /** The full Amble catalog shape: the base resources plus every Amble key. */
-export type AmbleResources = Widen<typeof en> & PaseoResources;
+export type AmbleResources = Widen<typeof en> & BaseResources;
 export type AmbleOverride = DeepPartial<AmbleResources>;
 // Objects first: a few ported keys are typed `string & {...}`, which must still accept an object.
 type DeepPartial<T> = T extends object

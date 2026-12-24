@@ -703,7 +703,6 @@ test('candidate commands drop Amble, Lyre and Paseo variables and npm tokens', (
       LYRE_APP_VERSION: '9.9.9',
       LYRE_HOME: 'x',
       AMBLE_HOME: 'x',
-      AMBLE_HOME: 'x',
       NPM_TOKEN: 'x',
       KEEP_THIS: 'y',
     });

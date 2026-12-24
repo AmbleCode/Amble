@@ -22,14 +22,14 @@
  *   `--web-ui`, `--no-web-ui`, `--hostnames`, `--allowed-hosts`, `--foreground`.
  *   Passing one fails with `REMOVED_LAUNCH_OPTION` and a pointer to
  *   `daemon config set`. Nothing in this module can produce one.
- * - The default home is `AMBLE_HOME ?? PASEO_HOME ?? ~/.amble`,
+ * - The default home is `AMBLE_HOME ?? ~/.amble`,
  *   `~`-expanded and resolved to an absolute path. This module always passes an
  *   explicit `--home`, so the default never applies by accident.
  */
 import { localHostError, sanitizeCliCode, sanitizeCliCodeFromText } from "./errors";
 
 /** Installed CLI executable aliases, newest public name first. */
-export const CLI_ALIASES = ["lyre", "amble-foundation", "lyre-foundation", "paseo"] as const;
+export const CLI_ALIASES = ["lyre", "amble-foundation", "lyre-foundation"] as const;
 
 /** npm package that provides those aliases. */
 export const CLI_PACKAGE = "@amblecode/cli";
@@ -246,7 +246,7 @@ export const CHILD_ENV_ALLOWLIST: readonly string[] = [
  * Environment for the CLI child process.
  *
  * Built from the allowlist above, then made unambiguous: the selected home is
- * stated once, through `--home`, with ambient `AMBLE_HOME`/`PASEO_HOME` absent so
+ * stated once, through `--home`, with ambient `AMBLE_HOME` absent so
  * a developer's shell cannot redirect the daemon. `AMBLE_DESKTOP_MANAGED` and
  * `AMBLE_DESKTOP_MANAGED` are never set: a daemon started from here is not the
  * desktop app's daemon, and claiming otherwise would make the desktop host adopt

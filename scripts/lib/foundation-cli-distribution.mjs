@@ -72,7 +72,7 @@ export const runtimeNamespaceAdaptations = {
 
 // A release version (for example 0.2.2) is the published npm identity of every package and the
 // version the standalone daemon reports, as the desktop host reports its app version. Plugin
-// requirements (`requirements.amble`/`paseo`) still describe the foundation runtime, so the
+// requirements (`requirements.amble`) still describe the foundation runtime, so the
 // compiled readers that compare plugin ranges keep the source version.
 export function releaseVersions(originals, releaseVersion) {
   const sourceVersions = Object.fromEntries(

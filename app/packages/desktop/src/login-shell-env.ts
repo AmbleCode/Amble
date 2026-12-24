@@ -514,7 +514,7 @@ export function inheritLoginShellEnv(input: LoginShellEnvDependencies = {}): voi
   const beforePath = pathEnv(deps.env);
   // An explicit launch home owns daemon identity. A login profile may supply tools,
   // but must not redirect this desktop to another running daemon (including tests).
-  const explicitDaemonHome = deps.env.AMBLE_HOME ?? deps.env.PASEO_HOME;
+  const explicitDaemonHome = deps.env.AMBLE_HOME;
   const startedAt = deps.now();
   const timeoutMs = timeoutMsFromEnv(deps.env);
 

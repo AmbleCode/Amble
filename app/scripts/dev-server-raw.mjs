@@ -17,7 +17,7 @@ import { devServerWatchArgs } from "./dev-server-watch.mjs";
 const foundationRoot = fileURLToPath(new URL("../", import.meta.url));
 const projectRoot = path.resolve(foundationRoot, "..");
 const daemonHome =
-  process.env.AMBLE_HOME ?? process.env.PASEO_HOME ?? developmentHomeDir(projectRoot);
+  process.env.AMBLE_HOME ?? developmentHomeDir(projectRoot);
 
 const listen =
   process.env.AMBLE_LISTEN ??
@@ -28,8 +28,6 @@ const listen =
 const env = {
   ...process.env,
   AMBLE_HOME: daemonHome,
-  AMBLE_HOME: daemonHome,
-  AMBLE_LISTEN: listen,
   AMBLE_LISTEN: listen,
 };
 

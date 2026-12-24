@@ -29,7 +29,6 @@ test("the supervisor creates a new desktop home's config with the owner pipe", a
         HOME: root,
         USERPROFILE: root,
         AMBLE_HOME: home,
-        AMBLE_HOME: home,
         AMBLE_DESKTOP_MANAGED: "1",
         NODE_OPTIONS: `--import=${pathToFileURL(preloadPath).href}`,
       },

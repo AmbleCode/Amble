@@ -32,7 +32,6 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
     {
       AMBLE_HOME: "C:/real",
       LYRE_HOME: "C:/real",
-      AMBLE_HOME: "C:/real",
       LYRE_CLOUD_CONTROL_URL: "x",
       PATH: "p",
     },

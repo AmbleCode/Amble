@@ -53,7 +53,7 @@ function excerpt(items: AgentTimelineItem[]): string {
   for (let index = items.length - 1; index >= 0 && used < MAX_EXCERPT_CHARS; index -= 1) {
     const item = items[index];
     if (item.type !== "user_message") continue;
-    if (/^\s*<(paseo|amble|lyre)-/.test(item.text)) continue;
+    if (/^\s*<(amble|lyre)-/.test(item.text)) continue;
     const line = `PERSON: ${item.text.slice(0, MAX_MESSAGE_CHARS)}`;
     lines.unshift(line);
     used += line.length;
