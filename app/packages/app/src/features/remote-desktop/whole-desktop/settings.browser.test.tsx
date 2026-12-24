@@ -12,6 +12,8 @@ const fixture = vi.hoisted(() => ({
   supported: true,
 }));
 
+// The viewer switches have their own tests; they need the app's settings and query providers.
+vi.mock("./viewer-switches", () => ({ DesktopViewerSwitches: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,

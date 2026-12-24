@@ -8,6 +8,7 @@ import { SettingsInfoTip } from "@/components/settings/headings/settings-info-ti
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -17,8 +18,7 @@ const nativeDesktopMessages = {
   ready: "Ready. View and control this computer's screen.",
   permission:
     "Screen Recording permission is needed. Allow Amble in this Mac's System Settings > Privacy & Security.",
-  disconnected:
-    "Screen sharing is disconnected on this computer. Reconnect Amble here, then try again.",
+  disconnected: remoteDesktopViewerResources.en.messages.screenSharingOff,
   noScreens: "No screen is available to share. Connect a display to this computer, then try again.",
   unsupported: "Screen sharing is unavailable on this computer's operating system.",
   denied:
@@ -127,7 +127,11 @@ function DesktopSettingsForHost({
           >
             {outdated
               ? "This computer uses an older version. Update it to use Remote Desktop."
-              : nativeDesktopMessages[nativeStatus]}
+              : nativeStatus === "disconnected"
+                ? t("remoteDesktopViewer.messages.screenSharingOff", {
+                    defaultValue: nativeDesktopMessages.disconnected,
+                  })
+                : nativeDesktopMessages[nativeStatus]}
           </Text>
         </View>
         {children}
