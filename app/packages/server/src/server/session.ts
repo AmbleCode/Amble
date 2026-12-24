@@ -2638,7 +2638,6 @@ export class Session {
       },
       ...(options.serverId ? { serverId: options.serverId } : {}),
     });
-    this.mcpAppsScopeSignature = this.readMcpAppsScopeSignature();
     this.unsubscribeMcpRegistryChange = daemonConfigStore.onChange(() =>
       this.invalidateMcpAppsSession({ onlyIfScopeChanged: true }),
     );
@@ -3457,6 +3456,8 @@ export class Session {
         })
       : null;
     this.daemonConfigStore = daemonConfigStore;
+    // After the store is assigned: the signature reads it.
+    this.mcpAppsScopeSignature = this.readMcpAppsScopeSignature();
     this.sharedConfiguration = new SharedConfigurationService(daemonConfigStore);
     this.terminalManager = terminalManager;
     this.terminalController = new TerminalSessionController({
