@@ -90,32 +90,4 @@ describe("SherpaOnnxParakeetSTT session", () => {
       }),
     ]);
   });
-  it("previews the open segment without consuming it and drops a stale preview", async () => {
-    const provider = new TestSherpaOnnxParakeetStt();
-    const session = provider.createSession({ logger: pino({ level: "silent" }), language: "en" });
-    const transcripts: Array<{ segmentId: string; transcript: string; isFinal: boolean }> = [];
-    const committed: Array<{ segmentId: string }> = [];
-    session.on("transcript", (payload) => transcripts.push(payload));
-    session.on("committed", (payload) => committed.push(payload));
-    await session.connect();
-
-    session.appendPcm16(Buffer.from([1, 2, 3, 4]));
-    session.preview?.();
-    session.preview?.();
-    expect(provider.calls).toHaveLength(1);
-
-    provider.pending[0]?.resolve({ text: "hel", duration: 1 });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(transcripts).toEqual([expect.objectContaining({ transcript: "hel", isFinal: false })]);
-
-    session.appendPcm16(Buffer.from([5, 6]));
-    session.preview?.();
-    expect(provider.calls).toHaveLength(2);
-    expect(provider.calls[1]?.audio).toEqual(Buffer.from([1, 2, 3, 4, 5, 6]));
-
-    session.commit();
-    provider.pending[1]?.resolve({ text: "stale", duration: 1 });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(transcripts.some((t) => t.transcript === "stale")).toBe(false);
-  });
 });

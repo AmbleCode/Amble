@@ -27,9 +27,6 @@ const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 10;
 const DICTATION_PAUSE_COMMIT_MS = 600;
 // A phrase needs at least this much audio before a pause commits it.
 const DICTATION_MIN_PHRASE_MS = 300;
-// Re-transcribe the open phrase at most this often to show live partial text.
-const DICTATION_PREVIEW_INTERVAL_MS = 800;
-const DICTATION_PREVIEW_MIN_MS = 500;
 const DICTATION_PAUSE_PEAK_THRESHOLD = Number.parseInt(
   readAmbleEnv(process.env, "DICTATION_PAUSE_PEAK_THRESHOLD") ?? "600",
   10,
@@ -102,7 +99,6 @@ interface DictationStreamState {
   bytesSinceCommit: number;
   peakSinceCommit: number;
   trailingQuietBytes: number;
-  lastPreviewAt: number;
   finishRequestedAt: number | null;
   committedSegmentIds: string[];
   transcriptsBySegmentId: Map<string, string>;
@@ -116,15 +112,25 @@ interface DictationStreamState {
 }
 
 export type DictationStreamOutboundMessage =
-  | { type: "dictation_stream_ack"; payload: { dictationId: string; ackSeq: number } }
+  | {
+      type: "dictation_stream_ack";
+      payload: { dictationId: string; ackSeq: number };
+    }
   | {
       type: "dictation_stream_finish_accepted";
       payload: { dictationId: string; timeoutMs: number };
     }
-  | { type: "dictation_stream_partial"; payload: { dictationId: string; text: string } }
+  | {
+      type: "dictation_stream_partial";
+      payload: { dictationId: string; text: string };
+    }
   | {
       type: "dictation_stream_final";
-      payload: { dictationId: string; text: string; debugRecordingPath?: string };
+      payload: {
+        dictationId: string;
+        text: string;
+        debugRecordingPath?: string;
+      };
     }
   | {
       type: "dictation_stream_error";
@@ -168,7 +174,9 @@ export class DictationStreamManager {
     onIdle?: () => void;
   }) {
     this.onIdle = params.onIdle;
-    this.logger = params.logger.child({ component: "dictation-stream-manager" });
+    this.logger = params.logger.child({
+      component: "dictation-stream-manager",
+    });
     this.emit = params.emit;
     this.sessionId = params.sessionId;
     this.resolveStt = toResolver(params.stt);
@@ -273,7 +281,6 @@ export class DictationStreamManager {
       bytesSinceCommit: 0,
       peakSinceCommit: 0,
       trailingQuietBytes: 0,
-      lastPreviewAt: 0,
       finishRequestedAt: null,
       committedSegmentIds: [],
       transcriptsBySegmentId: new Map(),
@@ -409,7 +416,6 @@ export class DictationStreamManager {
             : 0;
         try {
           this.maybeAutoCommitDictationSegment(state);
-          this.maybePreviewDictationSegment(state);
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           void this.failAndCleanupDictationStream(params.dictationId, message, true);
@@ -519,11 +525,17 @@ export class DictationStreamManager {
   }
 
   private emitDictationAck(dictationId: string, ackSeq: number): void {
-    this.emit({ type: "dictation_stream_ack", payload: { dictationId, ackSeq } });
+    this.emit({
+      type: "dictation_stream_ack",
+      payload: { dictationId, ackSeq },
+    });
   }
 
   private emitDictationPartial(dictationId: string, text: string): void {
-    this.emit({ type: "dictation_stream_partial", payload: { dictationId, text } });
+    this.emit({
+      type: "dictation_stream_partial",
+      payload: { dictationId, text },
+    });
   }
 
   private async maybePersistDictationStreamAudio(dictationId: string): Promise<string | null> {
@@ -551,7 +563,11 @@ export class DictationStreamManager {
     );
     const path = await maybePersistDictationDebugAudio(
       wavBuffer,
-      { sessionId: state.sessionId, dictationId: state.dictationId, format: "audio/wav" },
+      {
+        sessionId: state.sessionId,
+        dictationId: state.dictationId,
+        format: "audio/wav",
+      },
       this.logger,
       state.debugChunkWriter?.folder,
     );
@@ -564,7 +580,11 @@ export class DictationStreamManager {
   private emitUnknownStreamError(dictationId: string): void {
     this.emit({
       type: "dictation_stream_error",
-      payload: { dictationId, error: "Dictation stream not started", retryable: true },
+      payload: {
+        dictationId,
+        error: "Dictation stream not started",
+        retryable: true,
+      },
     });
   }
 
@@ -695,33 +715,13 @@ export class DictationStreamManager {
       return;
     }
     this.logger.debug(
-      { dictationId: state.dictationId, spokenMs: Math.round(spokenBytes / bytesPerMs) },
+      {
+        dictationId: state.dictationId,
+        spokenMs: Math.round(spokenBytes / bytesPerMs),
+      },
       "Dictation pause commit",
     );
     this.requestDictationCommit(state);
-  }
-
-  // Ask the provider for a provisional transcript of the open phrase so text
-  // appears while the speaker is still talking. Providers without preview()
-  // (for example paid cloud STT) simply skip this.
-  private maybePreviewDictationSegment(state: DictationStreamState): void {
-    if (
-      state.finishRequested ||
-      !state.stt.preview ||
-      state.peakSinceCommit < DICTATION_SILENCE_PEAK_THRESHOLD
-    ) {
-      return;
-    }
-    const bytesPerMs = (state.outputRate * PCM_CHANNELS * (PCM_BITS_PER_SAMPLE / 8)) / 1000;
-    if (state.bytesSinceCommit < DICTATION_PREVIEW_MIN_MS * bytesPerMs) {
-      return;
-    }
-    const now = Date.now();
-    if (now - state.lastPreviewAt < DICTATION_PREVIEW_INTERVAL_MS) {
-      return;
-    }
-    state.lastPreviewAt = now;
-    state.stt.preview();
   }
 
   private requestDictationCommit(state: DictationStreamState): void {
@@ -879,7 +879,8 @@ export class DictationStreamManager {
     this.logger.debug(
       {
         dictationId,
-        stopToFinalMs: state.finishRequestedAt === null ? null : Date.now() - state.finishRequestedAt,
+        stopToFinalMs:
+          state.finishRequestedAt === null ? null : Date.now() - state.finishRequestedAt,
         segments: orderedSegmentIds.length,
       },
       "Dictation final ready",

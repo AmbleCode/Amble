@@ -598,13 +598,6 @@ it("closes every dictation stream when one provider cleanup fails", async () => 
 describe("DictationStreamManager (live dictation)", () => {
   const format = "audio/pcm;rate=24000;bits=16";
 
-  class PreviewSession extends FakeRealtimeSession {
-    previewCalls = 0;
-    preview(): void {
-      this.previewCalls += 1;
-    }
-  }
-
   async function startStream(session: FakeRealtimeSession) {
     const manager = new DictationStreamManager({
       logger: pino({ level: "silent" }),
@@ -654,22 +647,8 @@ describe("DictationStreamManager (live dictation)", () => {
     expect(session.commitCalls).toBe(0);
   });
 
-  it("asks the provider for a preview while speech is open, at a throttled rate", async () => {
-    const session = new PreviewSession();
-    const { send } = await startStream(session);
-
-    await send(2000, 6000);
-    expect(session.previewCalls).toBe(0);
-
-    await send(2000, 6000);
-    expect(session.previewCalls).toBe(1);
-
-    await send(2000, 6000);
-    expect(session.previewCalls).toBe(1);
-  });
-
-  it("shows a non-final preview as partial text without finalizing on it", async () => {
-    const session = new PreviewSession();
+  it("shows a non-final transcript as partial text without finalizing on it", async () => {
+    const session = new FakeRealtimeSession();
     const emitted: Array<{ type: string; payload: unknown }> = [];
     const manager = new DictationStreamManager({
       logger: pino({ level: "silent" }),
