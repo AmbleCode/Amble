@@ -93,6 +93,7 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 13837ab2b4f0fa090e6f97daf8b4a554979de657bb855ac6fbc8afc93f9b4da4  app/packages/app/e2e/browser/markdown-relative-links.spec.ts
 332a80637f14c35be20a7600ae0182d037c5c986b8ee1f2d71709c751d553f92  app/packages/app/e2e/browser/mermaid-fullscreen.spec.ts
+dd28b3abadc2c7825793b3495c3b325969fa95beeab4cb102e9636742a695c7c  app/packages/app/e2e/browser/mermaid-gantt-width.spec.ts
 77ddfa7ba2da495adc0f64a3c55ad7f87e33aafeb42f9c91f5117cdc216c0f36  app/packages/app/e2e/browser/mermaid-streaming.spec.ts
 42651b0cfbdb02022660025bd642854cb3f9c5fe72b0884232c3e63bd418172f  app/packages/app/e2e/browser/new-agent-draft-close.spec.ts
 5030d8377cc23d7d65a92b17e4d057e775ec56fb58fa1d50b770cff94316aa6a  app/packages/app/e2e/browser/new-tab-startup.spec.ts
@@ -319,7 +320,7 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 25f416d69a6c651b1ce7f564ab3984e7a6c2b0430333757dbba951b71f3bc603  app/packages/app/e2e/support/helpers/custom-models.ts
 f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
-7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
+cc41e2f4d8aeb3e2017dfcdc15f7231400843bffb3662df1984f7a7b01bcceee  app/packages/app/e2e/support/helpers/diagram.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
 a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/app/e2e/support/helpers/file-callouts.ts
 d4358c007cebf918ba124049eb2917a9f694a84b9b417b9d476037f263627e66  app/packages/app/e2e/support/helpers/file-read-gate.ts
@@ -914,8 +915,8 @@ ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/a
 cb7d6b0ba2b9040f3ec870a585e4c56ad466b75b227c23235a305e207629e294  app/packages/app/src/components/markdown/fence/mermaid/presentation.ts
 8f0f0611e0f7570c8ef06f44d1cb7b693b44255916f08751337145544a883cd6  app/packages/app/src/components/markdown/fence/mermaid/render-model.test.ts
 bc0e226fb65f63a65e1f5051c0d5c75f9e4bad6805116726dc8fe6d94f65f96e  app/packages/app/src/components/markdown/fence/mermaid/render-model.ts
-e8d2437343f3997fb2925f086585514e3cde898e3e8682488eef60d445be3e31  app/packages/app/src/components/markdown/fence/mermaid/runtime/entry.ts
-a350430b2ae0210f641d14a15ea18d8a3bf8194f850d073ef27e9a8615d1d121  app/packages/app/src/components/markdown/fence/mermaid/runtime/messages.ts
+51257e863d25cf7ad2fe8be8cb636aa462444bade4a55128337e1eb6b9a148fc  app/packages/app/src/components/markdown/fence/mermaid/runtime/entry.ts
+dda425993cc41f9afed5ebbb600ce8753d66af7bfc5ce5b2ca758ca996ec2ca4  app/packages/app/src/components/markdown/fence/mermaid/runtime/messages.ts
 780c1c8080c30b40dc9705a156ec7986017717967117a3ffe7074df6b98633af  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.test.ts
 518805090fb19ba108f5cf92d8bd2c33ad2262b9b1cdf9a641612cd81ebcc18f  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.ts
 a3ceab3bfb9ebf70d5ad4b2e939a809637bfb65b747f15d6b35c57809bd498c9  app/packages/app/src/components/markdown/fence/mermaid/runtime/runtime.browser.test.ts
