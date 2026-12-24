@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 
 // Phase 1 guards display text while preserving installation and connection identity.
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
-const formerName = /\bAmble\b/;
+const formerName = /\bLyre\b/;
 
 // The upstream product name is also not Amble's copy. Tokens that are executable,
 // storage or API identifiers keep it, so they are removed before the check.
@@ -24,7 +24,7 @@ function hasUpstreamName(value: string): boolean {
   return upstreamName.test(
     upstreamIdentifiers.reduce(
       (text, pattern) => text.replace(pattern, ""),
-      value.replace(/(?:https?:\/\/|amble(?:-foundation)?:\/\/)[^\s<>"'`]+/g, ""),
+      value.replace(/(?:https?:\/\/|lyre(?:-foundation)?:\/\/)[^\s<>"'`]+/g, ""),
     ),
   );
 }
@@ -68,34 +68,34 @@ const held: Record<string, readonly string[]> = {
   // HTTP header the plugin registry reads.
   "app/packages/server/src/server/plugins/managed-source/registry.ts": ["X-Paseo-Install"],
   "app/packages/cli/src/utils/desktop-app-paths.ts": [
-    "Amble Foundation",
-    "/opt/Amble/amble",
-    "Amble-Foundation-",
-    "Amble",
-    "Amble.exe",
+    "Lyre Foundation",
+    "/opt/Lyre/lyre",
+    "Lyre-Foundation-",
+    "Lyre",
+    "Lyre.exe",
   ],
   "app/packages/cli/src/commands/hub/init-plan.ts": [
-    "Mention `@Amble have a look` in Slack.",
-    "Mention `@Amble have a look` in Discord.",
+    "Mention `@Lyre have a look` in Slack.",
+    "Mention `@Lyre have a look` in Discord.",
   ],
   "app/packages/desktop/src/features/navigation/open-on-startup/legacy-login-item.ts": [
-    "Amble Foundation.exe",
-    "Amble.exe",
-    "electron.app.Amble",
-    "electron.app.Amble Studio",
-    "electron.app.Amble Foundation",
+    "Lyre Foundation.exe",
+    "Lyre.exe",
+    "electron.app.Lyre",
+    "electron.app.Lyre Studio",
+    "electron.app.Lyre Foundation",
   ],
-  "app/packages/desktop/src/integrations/cli-install/shell-rc.ts": ["\n# Added by Amble\n"],
+  "app/packages/desktop/src/integrations/cli-install/shell-rc.ts": ["\n# Added by Lyre\n"],
   "app/packages/desktop/src/features/marketplace/install-prepare.ts": [
-    "\n# Amble local development runtime, data and credentials\n.amble/\n.env\n.env.local\n**/.env\n**/.env.local\n",
+    "\n# Lyre local development runtime, data and credentials\n.lyre/\n.env\n.env.local\n**/.env\n**/.env.local\n",
   ],
-  "app/packages/desktop/src/main.ts": ["Amble Foundation.desktop", "Amble Foundation"],
-  "app/packages/desktop/src/product-identity.ts": ["Amble Studio", "Amble Foundation"],
+  "app/packages/desktop/src/main.ts": ["Lyre Foundation.desktop", "Lyre Foundation"],
+  "app/packages/desktop/src/product-identity.ts": ["Lyre Studio", "Lyre Foundation"],
   "app/packages/vscode/src/studio-capabilities/paired-session/index.ts": [
-    "X-Amble-Native-Transport",
+    "X-Lyre-Native-Transport",
   ],
-  "examples/phone-test-app/server.mjs": ["Amble phone test app listening on http://"],
-  "examples/research-12-validation/mcp-server.mjs": ["Amble validation fixture"],
+  "examples/phone-test-app/server.mjs": ["Lyre phone test app listening on http://"],
+  "examples/research-12-validation/mcp-server.mjs": ["Lyre validation fixture"],
 };
 
 function filesIn(path: string): string[] {
@@ -108,7 +108,7 @@ function filesIn(path: string): string[] {
     if (entry.isDirectory()) return filesIn(file);
     if (/(?:[.-](?:tests?|spec))\./.test(entry.name)) return [];
     return /\.(?:[cm]?[jt]sx?|json|html|swift|yaml)$/.test(entry.name) ||
-      (file.includes(join("amble-plugin", "skills")) && entry.name.endsWith(".md"))
+      (file.includes(join("lyre-plugin", "skills")) && entry.name.endsWith(".md"))
       ? [file]
       : [];
   });
@@ -118,8 +118,8 @@ function hasFormerName(value: string): boolean {
   // URLs, schemes and embedded native property keys are compatibility identifiers.
   return formerName.test(
     value
-      .replace(/(?:https?:\/\/|amble(?:-foundation)?:\/\/)[^\s<>"'`]+/g, "")
-      .replace(/Amble\.WindowSize\./g, ""),
+      .replace(/(?:https?:\/\/|lyre(?:-foundation)?:\/\/)[^\s<>"'`]+/g, "")
+      .replace(/Lyre\.WindowSize\./g, ""),
   );
 }
 
@@ -187,7 +187,7 @@ for (const [group, paths] of Object.entries(groups)) {
 
 // Line-based prose that people and agents read outside string literals: package READMEs,
 // bundled skills, the setup dialogs and the plugin SDK doc comments. History lines
-// ("Modified by Amble ...") are attribution and stay. Exact trimmed lines that name an
+// ("Modified by Lyre ...") are attribution and stay. Exact trimmed lines that name an
 // installed identity are held below with the reason.
 const prose = {
   readmes: [
@@ -208,14 +208,14 @@ const prose = {
 const heldLines: Record<string, readonly string[]> = {
   // The electron-builder productName and executable name are install identity (ADR-0092).
   "app/packages/desktop/README.md": [
-    "product name `Amble` and executable `Amble Foundation`: the builder's default",
+    "product name `Lyre` and executable `Lyre Foundation`: the builder's default",
   ],
   // Profile folder and macOS bundle names on disk are held until the installers move.
-  "app/skills/amble-help/SKILL.md": [
-    "- macOS desktop log: `~/Library/Application Support/Amble Foundation/logs/main.log`",
-    "- Linux desktop log: `~/.config/Amble Foundation/logs/main.log`",
-    "- Windows desktop log: `%APPDATA%\\Amble Foundation\\logs\\main.log`",
-    "- macOS: `/Applications/Amble Foundation.app/Contents/Resources/bin/paseo`",
+  "app/skills/lyre-help/SKILL.md": [
+    "- macOS desktop log: `~/Library/Application Support/Lyre Foundation/logs/main.log`",
+    "- Linux desktop log: `~/.config/Lyre Foundation/logs/main.log`",
+    "- Windows desktop log: `%APPDATA%\\Lyre Foundation\\logs\\main.log`",
+    "- macOS: `/Applications/Lyre Foundation.app/Contents/Resources/bin/paseo`",
   ],
 };
 
@@ -239,7 +239,7 @@ function proseHits(file: string, matches: (value: string) => boolean): string[] 
       // Source files contribute comments only; code identifiers are not prose.
       (markdown || /^\s*(?:\*|\/\/|\/\*)/.test(line)) &&
       matches(line) &&
-      !/\bModified by (?:Amble|Amble from Paseo)\b/.test(line) &&
+      !/\bModified by (?:Lyre|Amble from Paseo)\b/.test(line) &&
       !/\bpre-Paseo\b/.test(line) &&
       !heldLines[name]?.includes(line.trim())
         ? [`${name}:${index + 1}: ${line.trim().slice(0, 160)}`]
@@ -303,11 +303,11 @@ test("Amble native and installer text does not show the upstream name", () => {
 }, 120_000);
 
 test("the guard distinguishes display text from compatibility names", () => {
-  expect(hasFormerName("Open Amble")).toBe(true);
-  expect(hasFormerName("Open Amble.")).toBe(true);
-  expect(hasFormerName("Amble-managed worktree")).toBe(true);
-  expect(hasFormerName("Open Amble; amble://agent; AMBLE_HOME; @amble/plugin")).toBe(false);
-  expect(hasFormerName("https://github.com/LyreStudio/amble-releases")).toBe(false);
+  expect(hasFormerName("Open Lyre")).toBe(true);
+  expect(hasFormerName("Open Lyre.")).toBe(true);
+  expect(hasFormerName("Lyre-managed worktree")).toBe(true);
+  expect(hasFormerName("Open Amble; lyre://agent; LYRE_HOME; @lyre/plugin")).toBe(false);
+  expect(hasFormerName("https://github.com/LyreStudio/lyre-releases")).toBe(false);
   expect(hasUpstreamName("Open Paseo")).toBe(true);
   expect(hasUpstreamName("Saliendo dePaseo")).toBe(true);
   expect(
