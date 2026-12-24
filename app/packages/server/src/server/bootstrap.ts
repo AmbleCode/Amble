@@ -279,6 +279,7 @@ import {
   createNodeExec,
 } from "../features/browser-access/password-managers/index.js";
 import { HostRequestTrust } from "../features/safety/request-trust/index.js";
+import { ProactivitySettingsStore } from "../features/agent-session/bots/proactivity/index.js";
 import { ProactiveNudges } from "../features/work-tracking/proactive-nudges/index.js";
 import { createKeyBroker } from "../features/connections/api-keys/index.js";
 import {
@@ -2342,6 +2343,7 @@ async function assemblePaseoDaemon({
       return result.text;
     },
   });
+  const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
   const proactiveNudges = new ProactiveNudges({
     home: config.paseoHome,
     appendNotification: async (agentId, title, body) => {
@@ -4459,6 +4461,7 @@ async function assemblePaseoDaemon({
     siteLogins,
     checkoutVault,
     proactiveNudges,
+    proactivitySettings,
     keyBroker: keyBroker.keys,
     secureKeys,
     agentExtensions: {

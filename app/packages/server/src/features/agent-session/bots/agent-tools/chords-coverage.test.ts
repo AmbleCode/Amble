@@ -115,6 +115,10 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "Whether a bot gets a post-run reflection turn, and its limits, is the owner's decision; a bot must not be able to switch on its own extra turns (default off).",
   },
+  "bot.proactivity.request": {
+    status: "covered",
+    tools: ["proactivity_settings"],
+  },
   "bot.research.request": {
     status: "covered",
     tools: ["read_bot_research", "record_bot_research"],

@@ -4,7 +4,13 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { BotsHermesClient } from "./checkpoints-panel";
-import { BotCheckpointsPanel, BotCuratorPanel, BotImportPanel, BotsHermesSection } from "./index";
+import {
+  BotCheckpointsPanel,
+  BotCuratorPanel,
+  BotImportPanel,
+  BotProactivityPanel,
+  BotsHermesSection,
+} from "./index";
 
 vi.mock("react-i18next", () => {
   // One stable translator, as the real hook gives: the panels reload when `t` changes.
@@ -81,6 +87,9 @@ function client(overrides: Partial<BotsHermesClient> = {}): BotsHermesClient {
       throw new Error("unused");
     }),
     botImport: vi.fn(async () => {
+      throw new Error("unused");
+    }),
+    botProactivity: vi.fn(async () => {
       throw new Error("unused");
     }),
     ...overrides,
@@ -287,4 +296,47 @@ test("the section shows each panel only for an Owner on a computer that offers i
   session.features = { botImport: true, botCheckpoints: true, botCurator: true };
   const viewer = await mount(<BotsHermesSection serverId="host" bots={[]} />);
   expect(viewer.textContent).toBe("");
+});
+
+test("Proactivity settings load, save a look time off, and send the lists the person typed", async () => {
+  const stored = {
+    enabled: true,
+    wantsToHear: ["trip changes"],
+    doNotWantToHear: [],
+    style: "",
+    lookTimes: ["morning" as const],
+    allowedWithoutAsking: [],
+  };
+  const botProactivity = vi.fn(
+    async (request: { action: "get" } | { action: "set"; settings: Partial<typeof stored> }) =>
+      request.action === "get" ? stored : { ...stored, ...request.settings },
+  );
+  await mount(<BotProactivityPanel client={client({ botProactivity } as never)} />);
+  await expect.element(page.getByTestId("bot-proactivity-wants")).toHaveValue("trip changes");
+  await page.getByTestId("bot-proactivity-morning").click();
+  expect(botProactivity).toHaveBeenLastCalledWith({ action: "set", settings: { lookTimes: [] } });
+  await page.getByTestId("bot-proactivity-avoid").fill("newsletters\nsales");
+  await page.getByTestId("bot-proactivity-save").click();
+  expect(botProactivity).toHaveBeenLastCalledWith({
+    action: "set",
+    settings: {
+      wantsToHear: ["trip changes"],
+      doNotWantToHear: ["newsletters", "sales"],
+      allowedWithoutAsking: [],
+      style: "",
+    },
+  });
+});
+
+test("the Proactive Bots section shows only for an Owner on a computer that offers it", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  session.client = client({ botProactivity: vi.fn(async () => ({})) } as never);
+  session.owner = true;
+  session.features = { botProactivity: true };
+  await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
+  await cleanup?.();
+  session.features = {};
+  const older = await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  expect(older.textContent).toBe("");
 });

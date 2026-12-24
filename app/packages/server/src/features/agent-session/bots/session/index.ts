@@ -219,6 +219,13 @@ export interface BotsSessionServices {
       request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
     ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult>;
   };
+  /** Present only when the proactivity setting is mounted; drives the botProactivity flag. */
+  proactivity?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
+    ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings>;
+  };
   specialists?: BotsSpecialistsService;
   responsibilities?: {
     execute(
@@ -786,6 +793,21 @@ export function createBotsSessionHandler(ports: {
           (result, error) =>
             ports.emit({
               type: "bot.run-reflection.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      if (message.type === "bot.proactivity.request")
+        return guarded(
+          "proactivity",
+          "BOT_PROACTIVITY",
+          () =>
+            ports.services!.proactivity!.execute(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.proactivity.response",
               payload: { requestId: message.requestId, result, error },
             }),
         );
