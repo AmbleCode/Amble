@@ -17,9 +17,13 @@ describe("Bot proactivity guidance", () => {
   });
 
   test("a wake-up with nothing to report ends quietly and never repeats or nags", () => {
-    expect(flat(PROACTIVITY_GUIDANCE)).toContain("If nothing earns a message, say so in one short line and stop.");
+    expect(flat(PROACTIVITY_GUIDANCE)).toContain(
+      "If nothing earns a message, say so in one short line and stop.",
+    );
     expect(flat(PROACTIVITY_GUIDANCE)).toContain("do not nag about an offer they did not");
-    expect(flat(PROACTIVITY_GUIDANCE)).toContain("say nothing about what they cancelled or declined");
+    expect(flat(PROACTIVITY_GUIDANCE)).toContain(
+      "say nothing about what they cancelled or declined",
+    );
   });
 
   test("says Amble, never the product it was inspired by", () => {
