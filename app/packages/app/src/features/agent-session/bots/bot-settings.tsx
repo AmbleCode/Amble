@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amble-control";
 import { BotsPolicyControls } from "./capability-controls";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { BotLookChooser } from "./bot-look-chooser";
@@ -49,6 +50,7 @@ export function BotsSettingsContent({
         {t("Defaults for all bots")}
       </Text>
       <BotsPolicyControls data={data} actions={actions} />
+      {hermesServerId ? <BotsAmbleControlSetting serverId={hermesServerId} /> : null}
       {actions.renderRuntimeControls?.()}
       <BotLookChooser />
       {hermesServerId ? (

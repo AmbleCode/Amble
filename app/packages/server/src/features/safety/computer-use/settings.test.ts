@@ -14,7 +14,7 @@ describe("computer-use settings", () => {
     expect(normalizeComputerUseSettings(undefined)).toEqual({
       enabled: false,
       appAllowlist: [],
-      ambleControl: { enabled: false, mode: "ask" },
+      ambleControl: { enabled: false, mode: "ask", bots: false },
     });
   });
 
@@ -71,10 +71,11 @@ describe("Amble control setting", () => {
 
   it("stays off for an older stored config that has no such field", () => {
     const settings = normalizeComputerUseSettings({ enabled: true, appAllowlist: ["Amble"] });
-    expect(settings.ambleControl).toEqual({ enabled: false, mode: "ask" });
+    expect(settings.ambleControl).toEqual({ enabled: false, mode: "ask", bots: false });
     expect(ambleControlOf({ enabled: true, appAllowlist: [] })).toEqual({
       enabled: false,
       mode: "ask",
+      bots: false,
     });
   });
 
@@ -83,18 +84,37 @@ describe("Amble control setting", () => {
     expect(normalizeAmbleControl({ enabled: true, mode: "anything" })).toEqual({
       enabled: true,
       mode: "ask",
+      bots: false,
     });
     expect(normalizeAmbleControl({ enabled: true, mode: "allowed_apps" })).toEqual({
       enabled: true,
       mode: "allowed_apps",
+      bots: false,
     });
-    expect(normalizeAmbleControl("on")).toEqual({ enabled: false, mode: "ask" });
+    expect(normalizeAmbleControl("on")).toEqual({ enabled: false, mode: "ask", bots: false });
+  });
+
+  it("turns the Bots switch on only for an explicit true", () => {
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask", bots: "yes" }).bots).toBe(false);
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask" }).bots).toBe(false);
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask", bots: true }).bots).toBe(true);
+  });
+
+  it("calls newly allowing Bots a widening", () => {
+    const state = (bots: boolean) =>
+      normalizeComputerUseSettings({
+        enabled: true,
+        ambleControl: { enabled: true, mode: "ask", bots },
+      });
+    expect(widensAmbleControl(state(false), state(true), (n) => n === "Amble")).toBe(true);
+    expect(widensAmbleControl(state(true), state(false), (n) => n === "Amble")).toBe(false);
   });
 
   it("drops unknown keys and keeps the mode while the switch is off", () => {
     expect(normalizeAmbleControl({ enabled: false, mode: "allowed_apps", extra: 1 })).toEqual({
       enabled: false,
       mode: "allowed_apps",
+      bots: false,
     });
   });
 

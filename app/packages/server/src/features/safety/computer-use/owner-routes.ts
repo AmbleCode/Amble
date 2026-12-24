@@ -22,7 +22,11 @@ const SetComputerUseSchema = z
       .max(MAX_ALLOWED_APPS * 2)
       .optional(),
     ambleControl: z
-      .object({ enabled: z.boolean(), mode: z.enum(AMBLE_CONTROL_MODES) })
+      .object({
+        enabled: z.boolean(),
+        mode: z.enum(AMBLE_CONTROL_MODES),
+        bots: z.boolean().optional(),
+      })
       .strict()
       .optional(),
   })
@@ -222,7 +226,10 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
     // An older client does not send the Amble switch; keep what the owner chose.
     const settings = normalizeComputerUseSettings({
       ...parsed.data,
-      ambleControl: parsed.data.ambleControl ?? current.ambleControl,
+      // An older client does not send `bots`; keep what the owner chose.
+      ambleControl: parsed.data.ambleControl
+        ? { bots: current.ambleControl.bots, ...parsed.data.ambleControl }
+        : current.ambleControl,
     });
     const before = normalizeComputerUseSettings(current);
     if (

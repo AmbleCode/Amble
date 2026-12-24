@@ -1106,11 +1106,11 @@ export interface DesktopHostBridge {
     computerUse?(input?: {
       enabled: boolean;
       appAllowlist?: string[];
-      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps" };
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps"; bots?: boolean };
     }): Promise<{
       enabled: boolean;
       appAllowlist: string[];
-      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps" };
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps"; bots?: boolean };
       helperInstalled: boolean;
       supported: boolean;
       minimumMacosVersion?: string;

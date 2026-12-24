@@ -15,7 +15,7 @@ export interface ComputerUseSettings {
    * Whether an agent may target Amble itself. Absent means off, which is the original rule: Amble
    * is never a target. Written only by the owner route, like the allowlist.
    */
-  ambleControl?: AmbleControlSettings;
+  ambleControl?: Partial<AmbleControlSettings>;
 }
 
 /**
@@ -30,9 +30,18 @@ export type AmbleControlMode = (typeof AMBLE_CONTROL_MODES)[number];
 export interface AmbleControlSettings {
   enabled: boolean;
   mode: AmbleControlMode;
+  /**
+   * Whether a Bot may also target Amble. Needs `enabled` too; a Bot then follows `mode`. Agents
+   * and Talk, it clicks follow `enabled` alone.
+   */
+  bots: boolean;
 }
 
-export const DEFAULT_AMBLE_CONTROL: AmbleControlSettings = { enabled: false, mode: "ask" };
+export const DEFAULT_AMBLE_CONTROL: AmbleControlSettings = {
+  enabled: false,
+  mode: "ask",
+  bots: false,
+};
 
 export const DEFAULT_COMPUTER_USE_SETTINGS: ComputerUseSettings = {
   enabled: false,
@@ -90,10 +99,11 @@ export function normalizeComputerUseSettings(
  */
 export function normalizeAmbleControl(input: unknown): AmbleControlSettings {
   if (typeof input !== "object" || input === null) return { ...DEFAULT_AMBLE_CONTROL };
-  const record = input as { enabled?: unknown; mode?: unknown };
+  const record = input as { enabled?: unknown; mode?: unknown; bots?: unknown };
   return {
     enabled: record.enabled === true,
     mode: record.mode === "allowed_apps" ? "allowed_apps" : "ask",
+    bots: record.bots === true,
   };
 }
 
@@ -103,7 +113,7 @@ export function ambleControlOf(settings: ComputerUseSettings): AmbleControlSetti
 
 /**
  * True when `next` gives an agent more reach over Amble than `prev`: the switch turned on, the
- * mode moved from asking to allowed apps, or Amble newly listed while allowed apps is the mode.
+ * mode moved from asking to allowed apps, Bots newly allowed, or Amble newly listed while allowed apps is the mode.
  * Narrowing changes are never widening.
  */
 export function widensAmbleControl(
@@ -115,6 +125,7 @@ export function widensAmbleControl(
   const after = ambleControlOf(next);
   if (!after.enabled) return false;
   if (!before.enabled) return true;
+  if (after.bots && !before.bots) return true;
   if (before.mode === "ask" && after.mode === "allowed_apps") return true;
   const listed = (settings: ComputerUseSettings) =>
     settings.appAllowlist.some((entry) => isAmbleName(entry));

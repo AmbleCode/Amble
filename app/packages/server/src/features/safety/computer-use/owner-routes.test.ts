@@ -119,7 +119,7 @@ test("computer-use settings are host-local only and parsed only on local IPC", a
         expect(JSON.parse(response.body)).toEqual({
           enabled: true,
           appAllowlist: ["TextEdit"],
-          ambleControl: { enabled: false, mode: "ask" },
+          ambleControl: { enabled: false, mode: "ask", bots: false },
           helperInstalled: false,
           supported: true,
         });
@@ -127,7 +127,7 @@ test("computer-use settings are host-local only and parsed only on local IPC", a
         expect(harness.saveSettings).toHaveBeenCalledWith({
           enabled: true,
           appAllowlist: ["TextEdit"],
-          ambleControl: { enabled: false, mode: "ask" },
+          ambleControl: { enabled: false, mode: "ask", bots: false },
         });
       }
     } finally {
@@ -164,7 +164,7 @@ test("computer-use setter normalizes duplicates and bounds before persisting", a
     expect(harness.saveSettings).toHaveBeenCalledWith({
       enabled: true,
       appAllowlist: ["TextEdit", "Google Chrome"],
-      ambleControl: { enabled: false, mode: "ask" },
+      ambleControl: { enabled: false, mode: "ask", bots: false },
     });
   } finally {
     await harness.close();
@@ -221,17 +221,18 @@ test("the owner turns Amble control on and picks a mode through the local route"
     const response = await harness.request({
       enabled: true,
       appAllowlist: ["Amble"],
-      ambleControl: { enabled: true, mode: "allowed_apps" },
+      ambleControl: { enabled: true, mode: "allowed_apps", bots: false },
     });
     expect(response.status).toBe(200);
     expect(JSON.parse(response.body).ambleControl).toEqual({
       enabled: true,
       mode: "allowed_apps",
+      bots: false,
     });
     expect(harness.saveSettings).toHaveBeenCalledWith({
       enabled: true,
       appAllowlist: ["Amble"],
-      ambleControl: { enabled: true, mode: "allowed_apps" },
+      ambleControl: { enabled: true, mode: "allowed_apps", bots: false },
     });
   } finally {
     await harness.close();
@@ -249,7 +250,7 @@ test("a write from an older client keeps the owner's Amble choice", async () => 
     expect(harness.saveSettings).toHaveBeenLastCalledWith({
       enabled: true,
       appAllowlist: ["TextEdit"],
-      ambleControl: { enabled: true, mode: "ask" },
+      ambleControl: { enabled: true, mode: "ask", bots: false },
     });
   } finally {
     await harness.close();
@@ -341,6 +342,71 @@ test("narrowing Amble control is always allowed, even while an agent is acting o
     expect(off.status).toBe(200);
     const all = await harness.request({ enabled: false });
     expect(all.status).toBe(200);
+  } finally {
+    await harness.close();
+  }
+});
+
+test("the owner turns the Bots switch on through the local route, and an older write keeps it", async () => {
+  const harness = await startHarness(false);
+  try {
+    const on = await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: true },
+    });
+    expect(on.status).toBe(200);
+    expect(JSON.parse(on.body).ambleControl).toEqual({ enabled: true, mode: "ask", bots: true });
+    // A client that does not send `bots` keeps the owner's choice.
+    await harness.request({ enabled: true, ambleControl: { enabled: true, mode: "allowed_apps" } });
+    expect(harness.saveSettings).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        ambleControl: { enabled: true, mode: "allowed_apps", bots: true },
+      }),
+    );
+  } finally {
+    await harness.close();
+  }
+});
+
+test("the Bots switch is not writable from a TCP peer", async () => {
+  const harness = await startHarness(true);
+  try {
+    const response = await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: true },
+    });
+    expect(response.status).toBe(403);
+    expect(harness.saveSettings).not.toHaveBeenCalled();
+  } finally {
+    await harness.close();
+  }
+});
+
+test("turning the Bots switch on is refused while an agent is acting on Amble, turning it off is not", async () => {
+  const harness = await startHarness(false);
+  try {
+    await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: false },
+    });
+    vi.spyOn(harness.service, "isAmbleUnderControl").mockReturnValue(true);
+    const widen = await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: true },
+    });
+    expect(widen.status).toBe(409);
+    expect(JSON.parse(widen.body)).toEqual({ code: "COMPUTER_USE_AMBLE_CONTROL_ACTIVE" });
+    vi.spyOn(harness.service, "isAmbleUnderControl").mockReturnValue(false);
+    await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: true },
+    });
+    vi.spyOn(harness.service, "isAmbleUnderControl").mockReturnValue(true);
+    const narrow = await harness.request({
+      enabled: true,
+      ambleControl: { enabled: true, mode: "ask", bots: false },
+    });
+    expect(narrow.status).toBe(200);
   } finally {
     await harness.close();
   }

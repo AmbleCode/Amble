@@ -11,6 +11,8 @@ export type AmbleControlMode = "ask" | "allowed_apps";
 export interface AmbleControlState {
   enabled: boolean;
   mode: AmbleControlMode;
+  /** Whether Bots may also control Amble. Set from the Bots settings, kept here as it is. */
+  bots?: boolean;
 }
 
 /**

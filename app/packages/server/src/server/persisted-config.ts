@@ -291,6 +291,7 @@ const FeatureComputerUseSchema = z
       .object({
         enabled: z.boolean().optional(),
         mode: z.enum(["ask", "allowed_apps"]).optional(),
+        bots: z.boolean().optional(),
       })
       .strict()
       .optional(),

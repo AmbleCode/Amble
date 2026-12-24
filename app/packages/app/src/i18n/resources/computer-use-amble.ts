@@ -19,6 +19,15 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "An agent will be able to read and operate Amble itself, including its settings. An agent you trust less could change things you did not intend. You can switch this off at any time.",
     confirmAction: "Switch on",
+    botsTitle: "Let Bots control Amble",
+    botsHint: "Bots follow the same mode as agents: Always ask or Allowed apps.",
+    botsNeedsMain: "Turn on “Let agents control Amble” in Settings > Computer use first.",
+    botsWarning: "A Bot can be steered by the messages and data it reads.",
+    botsInfoTitle: "Potentially dangerous",
+    botsInfo:
+      "Bots work directly with your connections, so anyone who can send you an email or other data could use it to steer a Bot into acting in Amble. Only turn this on if you are comfortable with that risk.",
+    botsInfoLabel: "About letting Bots control Amble",
+    botsConfirmTitle: "Let Bots control Amble?",
   },
   ar: {
     title: "السماح للوكلاء بالتحكم في Amble",
@@ -39,6 +48,15 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "سيتمكن وكيل من قراءة Amble نفسه وتشغيله، بما في ذلك إعداداته. وقد يغيّر وكيل تثق به أقل أشياء لم تقصدها. يمكنك إيقاف هذا في أي وقت.",
     confirmAction: "تشغيل",
+    botsTitle: "السماح للروبوتات بالتحكم في Amble",
+    botsHint: "تتبع الروبوتات الوضع نفسه الذي يتبعه الوكلاء: اسأل دائمًا أو التطبيقات المسموح بها.",
+    botsNeedsMain: "شغّل «السماح للوكلاء بالتحكم في Amble» في الإعدادات > استخدام الحاسوب أولًا.",
+    botsWarning: "يمكن توجيه الروبوت بالرسائل والبيانات التي يقرؤها.",
+    botsInfoTitle: "قد يكون خطيرًا",
+    botsInfo:
+      "تعمل الروبوتات مباشرة مع اتصالاتك، لذا يمكن لأي شخص يستطيع أن يرسل إليك بريدًا إلكترونيًا أو بيانات أخرى استخدامها لتوجيه روبوت إلى التصرف داخل Amble. شغّل هذا فقط إذا كنت مرتاحًا لهذه المخاطرة.",
+    botsInfoLabel: "حول السماح للروبوتات بالتحكم في Amble",
+    botsConfirmTitle: "السماح للروبوتات بالتحكم في Amble؟",
   },
   es: {
     title: "Permitir que los agentes controlen Amble",
@@ -59,6 +77,16 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "Un agente podrá leer y manejar Amble, incluidos sus ajustes. Un agente en el que confíes menos podría cambiar cosas que no querías. Puedes desactivarlo en cualquier momento.",
     confirmAction: "Activar",
+    botsTitle: "Permitir que los Bots controlen Amble",
+    botsHint: "Los Bots siguen el mismo modo que los agentes: Preguntar siempre o Apps permitidas.",
+    botsNeedsMain:
+      "Activa primero «Permitir que los agentes controlen Amble» en Ajustes > Uso del ordenador.",
+    botsWarning: "Un Bot puede ser dirigido por los mensajes y datos que lee.",
+    botsInfoTitle: "Potencialmente peligroso",
+    botsInfo:
+      "Los Bots trabajan directamente con tus conexiones, así que cualquiera que pueda enviarte un correo u otros datos podría usarlos para dirigir a un Bot a actuar en Amble. Actívalo solo si aceptas ese riesgo.",
+    botsInfoLabel: "Sobre permitir que los Bots controlen Amble",
+    botsConfirmTitle: "¿Permitir que los Bots controlen Amble?",
   },
   fr: {
     title: "Laisser les agents contrôler Amble",
@@ -80,6 +108,17 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "Un agent pourra lire et utiliser Amble lui-même, y compris ses réglages. Un agent en qui vous avez moins confiance pourrait modifier des choses non voulues. Vous pouvez le désactiver à tout moment.",
     confirmAction: "Activer",
+    botsTitle: "Laisser les Bots contrôler Amble",
+    botsHint:
+      "Les Bots suivent le même mode que les agents : Toujours demander ou Apps autorisées.",
+    botsNeedsMain:
+      "Activez d’abord « Laisser les agents contrôler Amble » dans Réglages > Utilisation de l’ordinateur.",
+    botsWarning: "Un Bot peut être piloté par les messages et les données qu’il lit.",
+    botsInfoTitle: "Potentiellement dangereux",
+    botsInfo:
+      "Les Bots travaillent directement avec vos connexions : toute personne pouvant vous envoyer un e-mail ou d’autres données pourrait s’en servir pour pousser un Bot à agir dans Amble. N’activez ceci que si vous acceptez ce risque.",
+    botsInfoLabel: "À propos de laisser les Bots contrôler Amble",
+    botsConfirmTitle: "Laisser les Bots contrôler Amble ?",
   },
   ja: {
     title: "エージェントによる Amble の操作を許可",
@@ -100,6 +139,16 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "エージェントは設定を含む Amble 自体を読み取り、操作できるようになります。信頼度の低いエージェントが意図しない変更を行う可能性があります。いつでもオフにできます。",
     confirmAction: "オンにする",
+    botsTitle: "Bot による Amble の操作を許可",
+    botsHint: "Bot もエージェントと同じモード(毎回確認または許可するアプリ)に従います。",
+    botsNeedsMain:
+      "先に「設定 > コンピュータの利用」で「エージェントによる Amble の操作を許可」をオンにしてください。",
+    botsWarning: "Bot は読み取るメッセージやデータに誘導される可能性があります。",
+    botsInfoTitle: "危険になる可能性があります",
+    botsInfo:
+      "Bot はあなたの接続先と直接やり取りするため、あなたにメールやその他のデータを送れる人なら誰でも、Bot を誘導して Amble 内で操作させられる可能性があります。このリスクを許容できる場合のみオンにしてください。",
+    botsInfoLabel: "Bot による Amble の操作の許可について",
+    botsConfirmTitle: "Bot による Amble の操作を許可しますか?",
   },
   ko: {
     title: "에이전트의 Amble 제어 허용",
@@ -120,6 +169,15 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "에이전트가 설정을 포함해 Amble 자체를 읽고 조작할 수 있게 됩니다. 덜 신뢰하는 에이전트가 의도하지 않은 것을 바꿀 수 있습니다. 언제든 끌 수 있습니다.",
     confirmAction: "켜기",
+    botsTitle: "봇의 Amble 제어 허용",
+    botsHint: "봇도 에이전트와 같은 모드(항상 묻기 또는 허용된 앱)를 따릅니다.",
+    botsNeedsMain: "먼저 설정 > 컴퓨터 사용에서 “에이전트의 Amble 제어 허용”을 켜세요.",
+    botsWarning: "봇은 읽는 메시지와 데이터에 의해 조종될 수 있습니다.",
+    botsInfoTitle: "위험할 수 있음",
+    botsInfo:
+      "봇은 연결된 서비스와 직접 작업하므로, 이메일이나 다른 데이터를 보낼 수 있는 누구든 이를 이용해 봇이 Amble에서 행동하도록 유도할 수 있습니다. 이 위험을 감수할 수 있을 때만 켜세요.",
+    botsInfoLabel: "봇의 Amble 제어 허용에 대하여",
+    botsConfirmTitle: "봇의 Amble 제어를 허용할까요?",
   },
   "pt-BR": {
     title: "Permitir que agentes controlem o Amble",
@@ -141,6 +199,16 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "Um agente poderá ler e operar o próprio Amble, inclusive suas configurações. Um agente em quem você confia menos poderia mudar coisas que você não queria. Você pode desativar a qualquer momento.",
     confirmAction: "Ativar",
+    botsTitle: "Permitir que Bots controlem o Amble",
+    botsHint: "Os Bots seguem o mesmo modo dos agentes: Sempre perguntar ou Apps permitidos.",
+    botsNeedsMain:
+      "Ative primeiro “Permitir que agentes controlem o Amble” em Configurações > Uso do computador.",
+    botsWarning: "Um Bot pode ser direcionado pelas mensagens e dados que lê.",
+    botsInfoTitle: "Potencialmente perigoso",
+    botsInfo:
+      "Os Bots trabalham diretamente com suas conexões, então qualquer pessoa que possa enviar um e-mail ou outros dados a você pode usá-los para levar um Bot a agir no Amble. Ative apenas se aceitar esse risco.",
+    botsInfoLabel: "Sobre permitir que Bots controlem o Amble",
+    botsConfirmTitle: "Permitir que Bots controlem o Amble?",
   },
   ru: {
     title: "Разрешить агентам управлять Amble",
@@ -162,6 +230,17 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "Агент сможет читать сам Amble и работать в нём, включая настройки. Менее надёжный агент может изменить то, чего вы не хотели. Выключить можно в любой момент.",
     confirmAction: "Включить",
+    botsTitle: "Разрешить ботам управлять Amble",
+    botsHint:
+      "Боты работают в том же режиме, что и агенты: «Всегда спрашивать» или «Разрешённые приложения».",
+    botsNeedsMain:
+      "Сначала включите «Разрешить агентам управлять Amble» в Настройки > Управление компьютером.",
+    botsWarning: "Ботом можно управлять через сообщения и данные, которые он читает.",
+    botsInfoTitle: "Потенциально опасно",
+    botsInfo:
+      "Боты работают напрямую с вашими подключениями, поэтому любой, кто может отправить вам письмо или другие данные, способен подтолкнуть бота к действиям в Amble. Включайте, только если готовы принять этот риск.",
+    botsInfoLabel: "О разрешении ботам управлять Amble",
+    botsConfirmTitle: "Разрешить ботам управлять Amble?",
   },
   uk: {
     title: "Дозволити агентам керувати Amble",
@@ -182,6 +261,17 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "Агент зможе читати сам Amble і працювати в ньому, зокрема з налаштуваннями. Менш надійний агент може змінити те, чого ви не хотіли. Вимкнути можна будь-коли.",
     confirmAction: "Увімкнути",
+    botsTitle: "Дозволити ботам керувати Amble",
+    botsHint:
+      "Боти працюють у тому самому режимі, що й агенти: «Завжди питати» або «Дозволені застосунки».",
+    botsNeedsMain:
+      "Спершу ввімкніть «Дозволити агентам керувати Amble» в Налаштування > Керування комп’ютером.",
+    botsWarning: "Ботом можна керувати через повідомлення й дані, які він читає.",
+    botsInfoTitle: "Потенційно небезпечно",
+    botsInfo:
+      "Боти працюють безпосередньо з вашими підключеннями, тож будь-хто, хто може надіслати вам лист чи інші дані, здатен підштовхнути бота до дій в Amble. Вмикайте, лише якщо готові прийняти цей ризик.",
+    botsInfoLabel: "Про дозвіл ботам керувати Amble",
+    botsConfirmTitle: "Дозволити ботам керувати Amble?",
   },
   "zh-CN": {
     title: "允许智能体控制 Amble",
@@ -202,5 +292,14 @@ export const computerUseAmbleResources = {
     confirmMessage:
       "智能体将能够读取并操作 Amble 本身,包括它的设置。不太可信的智能体可能改动你不希望的内容。你可以随时关闭。",
     confirmAction: "开启",
+    botsTitle: "允许机器人控制 Amble",
+    botsHint: "机器人与智能体使用相同的模式:始终询问或允许的应用。",
+    botsNeedsMain: "请先在 设置 > 电脑使用 中开启“允许智能体控制 Amble”。",
+    botsWarning: "机器人可能被它读取的消息和数据所操纵。",
+    botsInfoTitle: "可能有危险",
+    botsInfo:
+      "机器人直接与你的连接配合工作,因此任何能给你发邮件或其他数据的人,都可能借此诱导机器人在 Amble 中执行操作。只有在你能接受这一风险时才开启。",
+    botsInfoLabel: "关于允许机器人控制 Amble",
+    botsConfirmTitle: "允许机器人控制 Amble?",
   },
 };

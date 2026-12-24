@@ -159,7 +159,7 @@ describe("ComputerUseService", () => {
     expect(harness.service.status()).toEqual({
       enabled: true,
       appAllowlist: ["TextEdit"],
-      ambleControl: { enabled: false, mode: "ask" },
+      ambleControl: { enabled: false, mode: "ask", bots: false },
       helperInstalled: true,
       supported: true,
     });

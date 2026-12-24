@@ -61,7 +61,7 @@ describe("ComputerUseAppAccessRequests", () => {
     await expect(result).resolves.toEqual({ status: "allowed", app: "Google Chrome" });
     expect(harness.current()).toEqual({
       enabled: true,
-      ambleControl: { enabled: false, mode: "ask" },
+      ambleControl: { enabled: false, mode: "ask", bots: false },
       appAllowlist: ["TextEdit", "Google Chrome"],
     });
   });
@@ -265,6 +265,10 @@ describe("one-action approval for Amble", () => {
       owner: true,
     });
     await result;
-    expect(harness.saves[0]?.ambleControl).toEqual({ enabled: true, mode: "allowed_apps" });
+    expect(harness.saves[0]?.ambleControl).toEqual({
+      enabled: true,
+      mode: "allowed_apps",
+      bots: false,
+    });
   });
 });

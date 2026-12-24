@@ -27,15 +27,15 @@ export interface ComputerUseState {
   minimumMacosVersion?: string;
 }
 
-interface ComputerUseChange {
+export interface ComputerUseChange {
   enabled: boolean;
   appAllowlist?: string[];
   ambleControl?: AmbleControlState;
 }
 
-type OwnerRequest = (input?: ComputerUseChange) => Promise<ComputerUseState>;
+export type OwnerRequest = (input?: ComputerUseChange) => Promise<ComputerUseState>;
 
-const AMBLE_CONTROL_OFF: AmbleControlState = { enabled: false, mode: "ask" };
+export const AMBLE_CONTROL_OFF: AmbleControlState = { enabled: false, mode: "ask", bots: false };
 
 const AllowlistInput = withUnistyles(EditingTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
