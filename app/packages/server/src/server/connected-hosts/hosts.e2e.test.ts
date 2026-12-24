@@ -857,7 +857,10 @@ let builtCliEntrypointPromise: Promise<string> | undefined;
 // a plain `node` subprocess without repeating cold `tsx` startup or reading a stale `packages/cli/dist`.
 async function getBuiltCliEntrypoint(): Promise<string> {
   builtCliEntrypointPromise ??= (async () => {
-    const outDir = await createTempDir("paseo-hosts-cli-", { cleanup: "manual" });
+    // The bundle leaves @getpaseo/server external, so it must sit inside the workspace for
+    // Node to resolve that package; a directory under os.tmpdir() cannot.
+    const outDir = join(process.cwd(), ".artifacts", `paseo-hosts-cli-${crypto.randomUUID()}`);
+    await mkdir(outDir, { recursive: true });
     builtCliDir = outDir;
     const { entrypoint } = await buildCli({
       outDir,
@@ -3468,6 +3471,16 @@ test(
     expect(status.structuredContent).toMatchObject({
       serverId,
       snapshot: { id: child.id, title: "ShortId remote child" },
+    });
+
+    // Sending a prompt leaves subscriptions alone, so the caller subscribes to be notified.
+    const subscribed = await mcp.callTool({
+      name: "subscribe_agent",
+      arguments: { serverId, agentId: shortId },
+    });
+    expect(subscribed.isError, JSON.stringify(subscribed)).not.toBe(true);
+    expect(subscribed.structuredContent).toMatchObject({
+      subscription: { agentId: child.id, serverId },
     });
 
     const prompted = await mcp.callTool({
