@@ -233,7 +233,7 @@ const profileOwnerWindows = new Set<number>();
 /** App windows that are popped-out panels rather than a full Amble window. */
 const poppedOutWindows = new Set<number>();
 let desktopBackground: DesktopBackground | null = null;
-// Amble: the feature modules below load in parallel with Electron's start-up; see lazy-features.ts.
+// Amble: the feature modules below load one after another during Electron's start-up; see lazy-features.ts.
 let features!: Features;
 let featuresLoading: Promise<void> | null = null;
 /** Starts loading the feature modules once; later callers share the same promise. */

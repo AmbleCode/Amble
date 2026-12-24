@@ -1,5 +1,5 @@
 // Amble: feature modules that pull zod, the client library or the daemon files stay out of the
-// main entry's static import graph (see desktop-startup.test.ts). They load in parallel with
+// main entry's static import graph (see desktop-startup.test.ts). They load one after another, alongside
 // Electron's own start-up, then main.ts reaches them through the object this returns.
 //
 // Each loader is a dynamic import, so a module is evaluated only once, at the point main.ts
@@ -62,13 +62,18 @@ export interface Features {
   readonly browserProxy: typeof import("./features/browser-proxy/index.js");
 }
 
-/** Evaluates every start-up feature module once, in parallel. */
+/**
+ * Evaluates every start-up feature module once. They load one after another: several of them
+ * reach the same ES module (the daemon files) through `require`, and Node refuses a `require`
+ * of a module that a parallel `import()` is still loading (ERR_REQUIRE_ESM_RACE_CONDITION).
+ */
 export async function loadFeatures(): Promise<Features> {
   const names = Object.keys(loaders) as (keyof typeof loaders)[];
-  const modules = await Promise.all(names.map((name) => loaders[name]()));
-  return Object.fromEntries(
-    names.map((name, index) => [name, modules[index]]),
-  ) as unknown as Features;
+  const entries: [string, unknown][] = [];
+  for (const name of names) {
+    entries.push([name, await loaders[name]()]);
+  }
+  return Object.fromEntries(entries) as unknown as Features;
 }
 
 /** Loaded after the first window is shown; nothing in that window waits for it. */
