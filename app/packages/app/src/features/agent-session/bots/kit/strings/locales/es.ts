@@ -629,6 +629,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Añade un mensaje después de @{0}. No se envió nada. DOTS_MENTION_EMPTY",
   Templates: "Plantillas",
   "Browse templates": "Explorar plantillas",
+  "Get to know me first": "Conóceme primero",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "El Bot hace primero unas preguntas: en qué debe ayudar, cómo debe hablar, y tu nombre y zona horaria.",
   "Change template": "Cambiar plantilla",
   "Start from scratch": "Empezar desde cero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

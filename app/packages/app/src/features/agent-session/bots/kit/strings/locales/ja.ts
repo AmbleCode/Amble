@@ -630,6 +630,8 @@ export const ja: Readonly<Record<Source, string>> = {
     "@{0} の後にメッセージを入力してください。何も送信されていません。DOTS_MENTION_EMPTY",
   Templates: "テンプレート",
   "Browse templates": "テンプレートを見る",
+  "Get to know me first": "まず私のことを知ってもらう",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Bot は最初にいくつか質問します。手伝う内容、話し方、あなたの名前とタイムゾーンです。",
   "Change template": "テンプレートを変更",
   "Start from scratch": "ゼロから始める",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

@@ -33,6 +33,7 @@ import {
   clearBotTemplate,
   type BotTemplate,
 } from "./bot-templates";
+import { withGuidedStart } from "./guided-start";
 
 function TemplateRow({
   template,
@@ -72,6 +73,7 @@ export default function NewBotScreen() {
   const [instructions, setInstructions] = useState("");
   const [mascot, setMascot] = useState<string | undefined>();
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const [guided, setGuided] = useState(false);
   const [browsing, setBrowsing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,7 +113,9 @@ export default function NewBotScreen() {
         title: title.trim(),
         roleDescription: title.trim(),
         visibility: "private",
-        ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
+        ...(withGuidedStart(instructions, guided)
+          ? { instructions: withGuidedStart(instructions, guided) }
+          : {}),
         ...(mascot ? { mascot } : {}),
         ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
@@ -220,6 +224,24 @@ export default function NewBotScreen() {
             onChangeText={setInstructions}
           />
         </TextField>
+        <View style={styles.templateBar}>
+          <View style={styles.templateText}>
+            <Text variant="caption" tone="muted">
+              {t(
+                "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.",
+              )}
+            </Text>
+          </View>
+          <Button
+            size="sm"
+            variant={guided ? "primary" : "outline"}
+            selected={guided}
+            onPress={() => setGuided((on) => !on)}
+            testID="bot-guided-start"
+          >
+            {t("Get to know me first")}
+          </Button>
+        </View>
         {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>
           {t("Create")}

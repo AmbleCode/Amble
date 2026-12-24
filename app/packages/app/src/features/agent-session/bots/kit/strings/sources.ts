@@ -546,6 +546,8 @@ export const SOURCES = [
   // Bot templates in New Bot
   "Templates",
   "Browse templates",
+  "Get to know me first",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.",
   "Change template",
   "Start from scratch",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.",

@@ -630,6 +630,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Adicione uma mensagem depois de @{0}. Nada foi enviado. DOTS_MENTION_EMPTY",
   Templates: "Modelos",
   "Browse templates": "Ver modelos",
+  "Get to know me first": "Conhecer-me primeiro",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "O Bot faz algumas perguntas antes: com o que deve ajudar, como deve falar e seu nome e fuso horário.",
   "Change template": "Trocar modelo",
   "Start from scratch": "Começar do zero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
