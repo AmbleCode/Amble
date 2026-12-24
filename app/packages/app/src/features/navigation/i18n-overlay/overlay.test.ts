@@ -149,6 +149,8 @@ import { mergeResources } from "./merge";
 // text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
 // labels. No Amble product naming was removed.
 // uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
+// zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
+// zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
   en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
@@ -158,7 +160,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
   "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
   ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
-  "zh-CN": "473677f8023cc335d6bc68b7b1b327cdba6fd75fbb8c4f1afe3c021523b76117",
+  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
   uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
 };
 
