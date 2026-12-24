@@ -614,6 +614,8 @@ export const ar: Readonly<Record<Source, string>> = {
     "أضف رسالة بعد @{0}. لم يُرسَل شيء. DOTS_MENTION_EMPTY",
   Templates: "القوالب",
   "Browse templates": "تصفّح القوالب",
+  "Get to know me first": "تعرّف عليّ أولاً",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "سيطرح البوت بعض الأسئلة أولاً: بماذا يجب أن يساعد، وكيف يجب أن يتحدث، واسمك ومنطقتك الزمنية.",
   "Change template": "تغيير القالب",
   "Start from scratch": "ابدأ من الصفر",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

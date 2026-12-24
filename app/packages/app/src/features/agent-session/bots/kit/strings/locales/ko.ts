@@ -624,6 +624,8 @@ export const ko: Readonly<Record<Source, string>> = {
     "@{0} 뒤에 메시지를 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_EMPTY",
   Templates: "템플릿",
   "Browse templates": "템플릿 둘러보기",
+  "Get to know me first": "먼저 나를 알아가기",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Bot이 먼저 몇 가지를 물어봅니다. 무엇을 도와야 하는지, 어떻게 말해야 하는지, 그리고 이름과 시간대입니다.",
   "Change template": "템플릿 변경",
   "Start from scratch": "처음부터 만들기",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

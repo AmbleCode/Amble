@@ -599,6 +599,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "请在 @{0} 后输入消息。未发送任何内容。DOTS_MENTION_EMPTY",
   Templates: "模板",
   "Browse templates": "浏览模板",
+  "Get to know me first": "先了解我",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Bot 会先问几个问题：它该帮你做什么、该怎么说话，以及你的姓名和时区。",
   "Change template": "更换模板",
   "Start from scratch": "从头开始",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

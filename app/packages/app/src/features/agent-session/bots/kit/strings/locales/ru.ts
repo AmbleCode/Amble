@@ -632,6 +632,8 @@ export const ru: Readonly<Record<Source, string>> = {
     "Добавьте сообщение после @{0}. Ничего не отправлено. DOTS_MENTION_EMPTY",
   Templates: "Шаблоны",
   "Browse templates": "Просмотреть шаблоны",
+  "Get to know me first": "Сначала познакомиться",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Сначала бот задаст несколько вопросов: чем ему помогать, как разговаривать, а также ваше имя и часовой пояс.",
   "Change template": "Сменить шаблон",
   "Start from scratch": "Начать с нуля",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
