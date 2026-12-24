@@ -115,7 +115,7 @@ it("keeps SDK, product and capability checks independent", () => {
     id: "amble-teams",
     requirements: {
       amble: ">=0.11.0-beta.3",
-      lyre: ">=0.1.7 <0.2.0",
+      product: ">=0.1.7 <0.2.0",
       capabilities: ["teams-storage-v1"],
     },
     version: "0.11.0-beta.3",
@@ -131,7 +131,7 @@ it("keeps SDK, product and capability checks independent", () => {
   expect(() => assertPluginCompatibility({ ...base, capabilities: [] })).toThrow(
     "PLUGIN_CAPABILITY_UNAVAILABLE",
   );
-  expect(() => validatePluginRequirements({ lyre: "latest" })).toThrow(
+  expect(() => validatePluginRequirements({ product: "latest" })).toThrow(
     "PLUGIN_PRODUCT_REQUIREMENTS_INVALID",
   );
 });
@@ -139,7 +139,7 @@ it("keeps SDK, product and capability checks independent", () => {
 it("accepts a prerelease product build inside the declared range", () => {
   const base = {
     id: "video-editor",
-    requirements: { amble: ">=0.11.2 <0.12.0", lyre: ">=0.1.9 <0.3.0" },
+    requirements: { amble: ">=0.11.2 <0.12.0", product: ">=0.1.9 <0.3.0" },
     version: "0.11.2",
     runtime: "daemon" as const,
   };
@@ -154,7 +154,7 @@ it("accepts a prerelease product build inside the declared range", () => {
 it("withholds new extension code from old or unknown clients and preserves ordinary plugins", () => {
   const catalog = [
     { id: "ordinary" },
-    { id: "teams", requirements: { lyre: ">=0.1.7 <0.2.0", capabilities: ["teams-storage-v1"] } },
+    { id: "teams", requirements: { product: ">=0.1.7 <0.2.0", capabilities: ["teams-storage-v1"] } },
   ];
   expect(compatiblePluginCatalog(catalog, "0.1.6", ["teams-storage-v1"])).toEqual([catalog[0]]);
   expect(compatiblePluginCatalog(catalog, null, ["teams-storage-v1"])).toEqual([catalog[0]]);
@@ -165,8 +165,8 @@ it("withholds new extension code from old or unknown clients and preserves ordin
 it("requires actual capabilities from same-product-version peers for v0.1.6 extensions", () => {
   const catalog = [
     { id: "ordinary" },
-    { id: "teams", requirements: { lyre: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1"] } },
-    { id: "context", requirements: { lyre: ">=0.1.6 <0.2.0", capabilities: ["context-links-v1"] } },
+    { id: "teams", requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1"] } },
+    { id: "context", requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["context-links-v1"] } },
   ];
   expect(compatiblePluginCatalog(catalog, "0.1.6", [])).toEqual([catalog[0]]);
   expect(compatiblePluginCatalog(catalog, "0.1.6", ["teams-storage-v1"])).toEqual(
@@ -183,7 +183,7 @@ it("requires actual capabilities from same-product-version peers for v0.1.6 exte
 it("does not infer People support from beta.100 Teams and Context support", () => {
   const entry = {
     id: "amble-teams",
-    requirements: { lyre: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1", "teams-people-v1"] },
+    requirements: { product: ">=0.1.6 <0.2.0", capabilities: ["teams-storage-v1", "teams-people-v1"] },
   };
   expect(
     compatiblePluginCatalog([entry], "0.1.6", ["teams-storage-v1", "context-links-v1"]),

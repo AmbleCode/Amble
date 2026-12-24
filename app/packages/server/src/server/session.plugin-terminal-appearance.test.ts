@@ -7,7 +7,7 @@ const catalog = [
   {
     id: "terminal-appearance",
     requirements: {
-      lyre: ">=0.1.8-test <0.2.0",
+      product: ">=0.1.8-test <0.2.0",
       capabilities: ["terminal-appearance-v1"],
     },
   },

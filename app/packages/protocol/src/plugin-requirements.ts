@@ -7,11 +7,11 @@ import satisfies from "semver/functions/satisfies.js";
 
 export function validatePluginRequirements(requirements: PluginRequirements | undefined): void {
   if (
-    requirements?.lyre !== undefined &&
-    (!requirements.lyre.trim() || validRange(requirements.lyre) === null)
+    requirements?.product !== undefined &&
+    (!requirements.product.trim() || validRange(requirements.product) === null)
   ) {
     throw new Error(
-      "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.lyre must be an npm semver range.",
+      "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.product must be an npm semver range.",
     );
   }
   for (const key of ["amble", "app"] as const) {
@@ -83,7 +83,7 @@ function productInRange(version: string, range: string): boolean {
 export function assertPluginProductCompatibility(
   input: Pick<PluginCompatibilityInput, "id" | "requirements" | "productVersion" | "capabilities">,
 ): void {
-  const range = input.requirements?.lyre;
+  const range = input.requirements?.product;
   if (
     range !== undefined &&
     (!input.productVersion || !productInRange(input.productVersion, range))

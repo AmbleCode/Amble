@@ -35,7 +35,7 @@ describe("compileDirectoryPlugin compatibility inputs", () => {
   });
 
   it("refuses a plugin that needs a newer Amble product version", async () => {
-    const directory = await createPlugin({ amble: "*", lyre: ">=9.0.0" });
+    const directory = await createPlugin({ amble: "*", product: ">=9.0.0" });
     await expect(
       compileDirectoryPlugin(directory, "0.11.2", undefined, { productVersion: "0.1.11" }),
     ).rejects.toThrow("PLUGIN_PRODUCT_INCOMPATIBLE");

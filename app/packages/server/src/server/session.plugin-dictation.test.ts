@@ -6,7 +6,7 @@ const catalog = [
   { id: "ordinary" },
   {
     id: "dictation",
-    requirements: { lyre: ">=0.1.7 <0.2.0", capabilities: ["plugin-dictation-audio-v1"] },
+    requirements: { product: ">=0.1.7 <0.2.0", capabilities: ["plugin-dictation-audio-v1"] },
   },
 ];
 interface CatalogClient {

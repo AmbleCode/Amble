@@ -6,7 +6,7 @@ export const PluginIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
 export const PluginRequirementsSchema = z.object({
   amble: z.string().optional(),
   app: z.string().optional(),
-  lyre: z.string().optional(),
+  product: z.string().optional(),
   capabilities: z.array(z.string().min(1).max(80)).max(32).optional(),
 });
 export type PluginRequirements = z.infer<typeof PluginRequirementsSchema>;

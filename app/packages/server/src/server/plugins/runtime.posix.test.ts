@@ -2362,7 +2362,7 @@ it.each(examples)("builds and loads the %s plugin example", async (example) => {
   const settingsDirectory = await createTempDir("amble-example-settings-", { cleanup: "manual" });
   temporaryDirectories.push(settingsDirectory);
   // Plugins declare two ranges: requirements.amble against the foundation version (Amble's own
-  // examples target 0.11.x, upstream ones 0.14+) and requirements.lyre against Amble's product
+  // examples target 0.11.x, upstream ones 0.14+) and requirements.product against Amble's product
   // version, a prerelease test build here.
   const manifest = await readPluginManifest(path.join(examplesDirectory, example));
   const foundationVersion = manifest.requirements?.amble

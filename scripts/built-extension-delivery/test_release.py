@@ -292,8 +292,8 @@ class ReleaseTests(unittest.TestCase):
     def test_carry_applies_the_real_host_range_rules(self):
         target = {"ambleVersion": "0.2.5", "foundationVersion": "0.19.0-beta.1"}
         root = delivery.ROOT
-        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "lyre": ">=0.1.9 <1.0.0"}, target))
-        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "lyre": ">=0.1.9 <1.0.0"}, target))
+        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
+        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
         self.assertFalse(release.host_accepts(root, {"amble": "<0.8.0", "paseo": ">=0.11.2 <1.0.0"}, target))
         self.assertFalse(release.host_accepts(root, {"amble": ">=0.11.2 <0.12.0"}, target))
         self.assertFalse(release.host_accepts(root, {}, target))

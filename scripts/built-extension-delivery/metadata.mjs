@@ -208,7 +208,7 @@ function inspect(product) {
   }
   const requirements = product.requirements ?? {};
   const productRangeCompatible =
-    !requirements.lyre || semver.satisfies(request.target.ambleVersion, requirements.lyre);
+    !requirements.product || semver.satisfies(request.target.ambleVersion, requirements.product);
   const foundationRange = requirements.amble ?? '<0.8.0';
   const foundation = semver.parse(request.target.foundationVersion);
   const foundationRangeCompatible =
@@ -218,7 +218,7 @@ function inspect(product) {
         `${foundation.major}.${foundation.minor}.${foundation.patch}`,
         foundationRange,
       ));
-  if (requirements.lyre && !semver.validRange(requirements.lyre)) {
+  if (requirements.product && !semver.validRange(requirements.product)) {
     errors.push({ code: 'DELIVERY_PRODUCT_RANGE_INVALID' });
   }
   if (!semver.validRange(foundationRange))

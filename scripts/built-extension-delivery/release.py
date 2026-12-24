@@ -296,7 +296,7 @@ def host_accepts(root, requirements, target):
         "const{createRequire}=require('module');const semver=createRequire(process.argv[1])('semver');"
         "const[r,t]=JSON.parse(process.argv[2]);const f=semver.parse(t.foundationVersion);"
         "const range=r.amble??'<0.8.0';"
-        "const ok=(!r.lyre||semver.satisfies(t.ambleVersion,r.lyre))&&!!f&&"
+        "const ok=(!r.product||semver.satisfies(t.ambleVersion,r.product))&&!!f&&"
         "(semver.satisfies(f,range)||semver.satisfies(`${f.major}.${f.minor}.${f.patch}`,range));"
         "process.exit(ok?0:3)")
     result = subprocess.run(["node", "-e", script, str(root / "app/package.json"),

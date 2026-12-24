@@ -380,10 +380,10 @@ def propose(output, report, snapshots):
             continue
         for name, field, replacement in [
             ("package.json", "version", proposal["version"]),
-            ("amble-plugin.json", "lyre", proposal["lyre"]),
+            ("amble-plugin.json", "product", proposal["product"]),
         ]:
             original = snapshots[product["id"]][name].decode("utf-8")
-            old_value = json.loads(original)["version"] if field == "version" else product["requirements"]["lyre"]
+            old_value = json.loads(original)["version"] if field == "version" else product["requirements"]["product"]
             old = json.dumps(field) + ": " + json.dumps(old_value)
             new = json.dumps(field) + ": " + json.dumps(replacement)
             if original.count(old) != 1:
