@@ -3059,7 +3059,9 @@ async function assemblePaseoDaemon({
         { workspaceId, warnings: result.warnings },
         "Scheduled run workspace stayed active because archive checks returned warnings",
       );
+      return "blocked" as const;
     }
+    return "archived" as const;
   };
   const botRunTarget = createBotRunTargetService({
     // COMPAT(botRunTarget): a Cloud host is the Cloud computer, so Cloud placement runs here.
@@ -5002,7 +5004,7 @@ async function assemblePaseoDaemon({
 
   logger.info({ elapsed: elapsed() }, "Bootstrap complete, ready to start listening");
 
-  // Calls a restart cut off are fenced here, and the Claude tool hook reads the same store.
+  // Calls a restart cut off are fenced here, and the provider tool hook reads the same store.
   const effectFences = new EffectFenceStore(path.join(config.paseoHome, "restart-fences"));
   setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.

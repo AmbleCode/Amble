@@ -1964,6 +1964,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/test-stubs/react-native-svg.ts`
 - `packages/app/test-stubs/react-native-unistyles.ts`
 - `packages/app/tsconfig.json`
+- `packages/app/vitest-environment.test.ts`
 - `packages/app/vitest.setup.ts`
 - `packages/cli/package.json`
 - `packages/cli/scripts/build.mjs`

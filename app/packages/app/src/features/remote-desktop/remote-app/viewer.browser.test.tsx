@@ -120,7 +120,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 
 const testContainers = new Set<HTMLDivElement>();
-const testRoots = new Set<ReturnType<typeof createRoot>>();
+const testRoots = new Set<ReturnType<typeof createRegistriesRoot>>();
 
 afterEach(async () => {
   for (const root of testRoots) await act(async () => root.unmount());

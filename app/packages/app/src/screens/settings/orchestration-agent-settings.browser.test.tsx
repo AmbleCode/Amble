@@ -47,7 +47,7 @@ vi.mock("react-i18next", async () => {
 
 import { OrchestrationAgentSettings } from "./orchestration-agent-settings";
 
-let root: ReturnType<typeof createRoot> | null = null;
+let root: ReturnType<typeof createRegistriesRoot> | null = null;
 let container: HTMLDivElement | null = null;
 
 afterEach(async () => {

@@ -10,7 +10,8 @@ const VOICE_SPEAK_TOOLS: ToolRef[] = [
   { kind: "mcp", server: AMBLE_MCP_SERVER_NAME, tool: "speak" },
   { kind: "mcp", server: PASEO_MCP_SERVER_NAME, tool: "speak" },
   { kind: "tool", name: "speak" },
-  { kind: "tool", name: "paseo_speak" },
+  { kind: "tool", name: `${AMBLE_MCP_SERVER_NAME}_speak` },
+  { kind: "tool", name: `${PASEO_MCP_SERVER_NAME}_speak` },
 ];
 
 const VOICE_PROMPT_BLOCK_START = "<paseo_voice_mode>";

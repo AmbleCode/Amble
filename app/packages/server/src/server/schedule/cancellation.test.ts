@@ -715,6 +715,8 @@ test("stop fences a reserved execution still awaiting its receipt, while a fresh
   f.releaseWait.resolve();
   await f.complete();
   await f.runPromise();
+  // A stopped service dispatches nothing; once it starts again a fresh invocation owns a new turn.
+  await f.service.start();
   const freshStarting = f.start();
   await f.waitForCapability();
   await freshStarting;

@@ -29,7 +29,11 @@ require("node:fs").writeFileSync(${JSON.stringify(marker)}, JSON.stringify(proce
 setTimeout(() => console.log("claude 1.0.0"), 1800);\n`,
     { mode: 0o700 },
   );
-  daemon = await startTestDaemon({ env: { PATH: root } });
+  // A new home starts with every agent switched off, so the status below would not list Claude.
+  daemon = await startTestDaemon({
+    env: { PATH: root },
+    config: { version: 1, agents: { providers: { claude: { enabled: true } } } },
+  });
   // Opens the -W stream only after the delay a real SSH handshake takes.
   await writeFile(
     join(root, "ssh"),

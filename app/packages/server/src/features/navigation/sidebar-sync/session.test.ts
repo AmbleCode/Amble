@@ -209,6 +209,7 @@ describe("sidebar sync session authority", () => {
       daemonConfigStore: { get: () => ({}) },
       pushNotifications: {},
       passwordStore: new DaemonPasswordStore(),
+      frameCodecs: [],
       sharedQueueStaging: { available: false, imagesAvailable: false },
       providerSnapshotManager: { supportsConfigRequiredProvider: () => false },
     });
