@@ -47,7 +47,7 @@ function withoutZodAotTypeImport(content) {
 
 export async function compileValidationAot(schemas, runtimeImportPath) {
   const { compileSchemas, generateCompiledFileContent } = await loadZodAotCompiler();
-  // Temporary fork (getpaseo/zod-aot v0.21.9-amble.1) enables dedupe + lazy codegen; switch back to npm
+  // Temporary fork (getpaseo/zod-aot v0.21.9-paseo.1) enables dedupe + lazy codegen; switch back to npm
   // zod-aot once upstream PRs wakita181009/zod-aot#330, #331, and #332 are merged and released.
   const compiled = compileSchemas(schemas, { mode: "inline", dedupe: true });
   return withoutZodAotTypeImport(
