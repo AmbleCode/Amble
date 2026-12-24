@@ -36,6 +36,13 @@ import {
 import { isRestartRecoveryPending } from "./restart-recovery/recovery.js";
 export type { ManagedAgent };
 
+export function resolveAgentTitle(
+  stored: Pick<StoredAgentRecord, "title"> | null | undefined,
+  live: Pick<ManagedAgent, "config"> | null | undefined,
+): string | undefined {
+  return stored?.title ?? live?.config.title ?? undefined;
+}
+
 interface ProjectionOptions {
   title?: string | null;
   createdAt?: string;

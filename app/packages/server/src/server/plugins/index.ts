@@ -1035,7 +1035,7 @@ export class PluginService {
       // Cancellation persistence uses the store queue, so it never waits behind a blocked start.
       await this.pendingOperations.get(pluginId)?.completion.catch(() => {});
       const current = this.requireSource(pluginId);
-      if (current.enabled !== false) {
+      if (current.enabled !== false && !this.isPluginLoaded(pluginId)) {
         await this.startExplicit(pluginId, current.path);
       }
       this.notify(pluginId);
@@ -1119,7 +1119,13 @@ export class PluginService {
 
   private async startConfigured(pluginId: string, publishTurn?: Promise<unknown>): Promise<void> {
     const source = this.configStore.get().plugins?.[pluginId];
-    if (!source || source.enabled === false || !this.canPublish(pluginId)) return;
+    if (
+      !source ||
+      source.enabled === false ||
+      !this.canPublish(pluginId) ||
+      this.isPluginRunning(pluginId)
+    )
+      return;
     this.errors.delete(pluginId);
     try {
       await this.startPlugin(pluginId, source.path, publishTurn);
@@ -1662,6 +1668,10 @@ export class PluginService {
 
   private notify(pluginId: string): void {
     for (const listener of this.listeners) listener(pluginId);
+  }
+
+  private isPluginLoaded(pluginId: string): boolean {
+    return this.runtime.catalog().some((plugin) => plugin.id === pluginId);
   }
 }
 

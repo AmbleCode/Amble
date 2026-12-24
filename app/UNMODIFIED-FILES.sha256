@@ -93,6 +93,7 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 13837ab2b4f0fa090e6f97daf8b4a554979de657bb855ac6fbc8afc93f9b4da4  app/packages/app/e2e/browser/markdown-relative-links.spec.ts
 332a80637f14c35be20a7600ae0182d037c5c986b8ee1f2d71709c751d553f92  app/packages/app/e2e/browser/mermaid-fullscreen.spec.ts
+dd28b3abadc2c7825793b3495c3b325969fa95beeab4cb102e9636742a695c7c  app/packages/app/e2e/browser/mermaid-gantt-width.spec.ts
 77ddfa7ba2da495adc0f64a3c55ad7f87e33aafeb42f9c91f5117cdc216c0f36  app/packages/app/e2e/browser/mermaid-streaming.spec.ts
 42651b0cfbdb02022660025bd642854cb3f9c5fe72b0884232c3e63bd418172f  app/packages/app/e2e/browser/new-agent-draft-close.spec.ts
 5030d8377cc23d7d65a92b17e4d057e775ec56fb58fa1d50b770cff94316aa6a  app/packages/app/e2e/browser/new-tab-startup.spec.ts
@@ -172,6 +173,7 @@ ae246ff41bec8abdbc742e7c8bf9062a0d769578b3809585bb1f4501a99ea55b  app/packages/a
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
 6cd3af9c940d6e43b0cab3caaad99e89d34d9d7e0e9071b436e33c1ec4b0cc8e  app/packages/app/e2e/browser/workspace-archive-cache.spec.ts
 d5e9f8ad84b8f8a095843189ee0add21a61258f6d13e8745a76f46daadac7ffd  app/packages/app/e2e/browser/workspace-archive-shortcut.spec.ts
+a28ed21af37a17cfcab6465a87d0951719fbd2da8f0b5872b95ba9bb4358bd8c  app/packages/app/e2e/browser/workspace-delayed-status.spec.ts
 3f7227a901c19a2062737f7fa00017dd1f8d6debbb172165b3ade02d0f4d4e45  app/packages/app/e2e/browser/workspace-labels.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
 32f5bcb944f817d78facf6290a731b158a48c85e93ad6170ce2a26d12a9bb3e8  app/packages/app/e2e/browser/workspace-model-restart.spec.ts
@@ -319,7 +321,7 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 25f416d69a6c651b1ce7f564ab3984e7a6c2b0430333757dbba951b71f3bc603  app/packages/app/e2e/support/helpers/custom-models.ts
 f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
-7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
+cc41e2f4d8aeb3e2017dfcdc15f7231400843bffb3662df1984f7a7b01bcceee  app/packages/app/e2e/support/helpers/diagram.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
 a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/app/e2e/support/helpers/file-callouts.ts
 d4358c007cebf918ba124049eb2917a9f694a84b9b417b9d476037f263627e66  app/packages/app/e2e/support/helpers/file-read-gate.ts
@@ -914,8 +916,8 @@ ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/a
 cb7d6b0ba2b9040f3ec870a585e4c56ad466b75b227c23235a305e207629e294  app/packages/app/src/components/markdown/fence/mermaid/presentation.ts
 8f0f0611e0f7570c8ef06f44d1cb7b693b44255916f08751337145544a883cd6  app/packages/app/src/components/markdown/fence/mermaid/render-model.test.ts
 bc0e226fb65f63a65e1f5051c0d5c75f9e4bad6805116726dc8fe6d94f65f96e  app/packages/app/src/components/markdown/fence/mermaid/render-model.ts
-e8d2437343f3997fb2925f086585514e3cde898e3e8682488eef60d445be3e31  app/packages/app/src/components/markdown/fence/mermaid/runtime/entry.ts
-a350430b2ae0210f641d14a15ea18d8a3bf8194f850d073ef27e9a8615d1d121  app/packages/app/src/components/markdown/fence/mermaid/runtime/messages.ts
+51257e863d25cf7ad2fe8be8cb636aa462444bade4a55128337e1eb6b9a148fc  app/packages/app/src/components/markdown/fence/mermaid/runtime/entry.ts
+dda425993cc41f9afed5ebbb600ce8753d66af7bfc5ce5b2ca758ca996ec2ca4  app/packages/app/src/components/markdown/fence/mermaid/runtime/messages.ts
 780c1c8080c30b40dc9705a156ec7986017717967117a3ffe7074df6b98633af  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.test.ts
 518805090fb19ba108f5cf92d8bd2c33ad2262b9b1cdf9a641612cd81ebcc18f  app/packages/app/src/components/markdown/fence/mermaid/runtime/request-driver.ts
 a3ceab3bfb9ebf70d5ad4b2e939a809637bfb65b747f15d6b35c57809bd498c9  app/packages/app/src/components/markdown/fence/mermaid/runtime/runtime.browser.test.ts
@@ -2113,6 +2115,7 @@ d16742f151a5758e9ff0275f2a3dc94453eef8125f87288af06f0aa3a9aa2e3b  app/packages/a
 246226e09dd4e8e610666d9f59038c6c34536fe934d9049ce16c3379e2dc4eb7  app/packages/app/src/screens/workspace/workspace-tabs-scroll.web.ts
 772eff5e67a0e2418af8450d03e1c32bdd5432689c53328fea63e3fa25a799bc  app/packages/app/src/screens/workspace/workspace-tabs-types.ts
 0705415a9aca9917a2149258d4f76aa0224ce65f9d31d9f689fa5b93ed986cd0  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll-core.ts
+a06ea57543b6fe5b547a7b6424b7b6186ba9c14ed4ac6ce7916c342e5ef8f135  app/packages/app/src/shell-layout/shell-layout.browser.test.tsx
 2de26f768af525af92d4bdcaa5cae30077549b5502d2aad9208e8bace576a38a  app/packages/app/src/sidebar-selection/index.ts
 bf6d6a85150ebc0bf9c127e45244eb8a9fbb3c5d993ae73ade471248a9cc3e3e  app/packages/app/src/sidebar-selection/internal/archive-selected.test.ts
 badf32e45e3af1434948ad5e0337d351b383f7ad8f4beed83af66ca27db5f1f8  app/packages/app/src/sidebar-selection/internal/archive-selected.ts
@@ -2550,7 +2553,7 @@ f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/a
 2b761f40e5a6416e4aaa733f38a47d5a4639b42cc1f88fc060256d2c4ed8cf94  app/packages/cli/bin/paseo
 96d0fb56e1f57d1a899cdebf21179ca67f38ea9f2f746e890f2cc164421d4fc5  app/packages/cli/src/classify.test.ts
 6fcacd2a07178746edbf30e12df548a2b08c4db26dab7aeaf0c27ec90d22746c  app/packages/cli/src/classify.ts
-583dfff2ef6d66c29b7b7dbc7d715b619e5a986157eaabfdd71451f1a257cad6  app/packages/cli/src/commands/agent/archive.test.ts
+0dd45da8bb80eda8d53b4701314f0e30649fa37d0186010abb24be8ff01bd22e  app/packages/cli/src/commands/agent/archive.test.ts
 81a26c996f3cd8bdbe720fbc55132bc4048a9346e237e811476fd37b37e96e66  app/packages/cli/src/commands/agent/delete.test.ts
 3920b785bbdb8ece286e5a21eb993e573f2a8d05a8318049b6c45776f3de7c26  app/packages/cli/src/commands/agent/detach.ts
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
@@ -2668,7 +2671,7 @@ b0db29681103ab35ed2fcb90e70ef7d6700fcc06541c88db631a304f248e2de7  app/packages/c
 a582fd94283db0408bf7ffb061bc910ea393f260072648640e602f78c8571d3c  app/packages/cli/tests/19-errors-utils.test.ts
 d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/cli/tests/21-run-output-schema-helper.test.ts
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
-b7d4d99b8892ba9e78ac986d2f601b831dd6c344f801282e6d474d0aca7b6a80  app/packages/cli/tests/29-agent-id-resolution.test.ts
+4a23f541d5e8c2c49735bf3d38cb2242fb73597a3a6164f2834ec57659a82354  app/packages/cli/tests/29-agent-id-resolution.test.ts
 c4151aadbbc5ace00396adb9e8512a44717b8f04ee3566f0cba31224ba16eb94  app/packages/cli/tests/30-cwd-filter-paths.test.ts
 2641505b728b470442bde0210610d33fae6089cf24b830427d281227bf93e69f  app/packages/cli/tests/32-open-project.test.ts
 ef64e7b2ab12555a5d8ef5e8cc7a3c4fade269d04bad570c13f2341aecb6a842  app/packages/cli/tests/33-daemon-stop-tree-kill.test.ts
@@ -3826,8 +3829,8 @@ c95a65648718088acee19da2b3a85c8056e8a1d2bffdf1253e4be2f6af697288  app/packages/r
 e9cdba3830918caca9cc0584943bae73a434b157cdd66903b9353e98b7063bf9  app/packages/react-native-enriched-markdown/lib/module/web/utils.js.map
 1a3cacc50f3e7a79417bf7e5933992bd596834e32c1ce5de74311abe06ee4170  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.d.js
 e8b3545e0bd38fb564d995c6634c36e083c5f208eae2d3e2aaa2b7b5ec3442d9  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.d.js.map
-a3590e4471ff704289fa35ab5776e066ab67453b462e1f7fd0e58bc7f2126d5c  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js
-51303ef4bfbb15a3ec428472f35f87a4c61102a1f2f193b1124ac367f616f7a7  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map
+75e1419e960949859ba8671f10566f8821fd534b62ae11a1710fc8b1248827c5  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js
+6c701c9098b89d92b9aefc5ef0cc5b944d8c7ec6696faf1d849c5adde48e5138  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map
 1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae  app/packages/react-native-enriched-markdown/lib/typescript/package.json
 36c6d90cde0603c2febc5c7849acb269935996335a5bad2f56e0a3798dc37c4a  app/packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts
 6a874ca9e2f5a368e0a8b1188e762cc8cfc25dbf75a367f558a5f5eab6ab8f77  app/packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts.map
@@ -3870,7 +3873,7 @@ efdf5aa5b36ffff30fc109eb87c2ec720b048978cdbf84fd10f28fc5e6b0b81b  app/packages/r
 3db7b71f819204e348a8fb2a488f08549575e246d6a1646900c5596a4f6ddf47  app/packages/react-native-enriched-markdown/lib/typescript/src/types/AccessibilityLabels.d.ts
 dc78ee08f875fbcdf8e5c751d18755faacebb32f20216f0791fc185eedacfbde  app/packages/react-native-enriched-markdown/lib/typescript/src/types/AccessibilityLabels.d.ts.map
 fcd6d74ad648f6915ca9d85da24d3069f6cfa312d9fa50f20de68f5988d0d079  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownRenderers.d.ts
-07460bad17a3710610a9b4412500fbbc6890d0be8d65fb76e58b52d1a58a9c7a  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts
+4c91101cbb8fc4a9dee993d8c24c858565300286ebf4ccafdde9592f28e36bbb  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts
 caf78a09e4407ca8f73dbae436dcbe157225af64be87cb02962d33e4c866e2ef  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts.map
 d5478706385a32a4a55e7b858f67cab0ec122123ef562f5069d37af499f14c8a  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyleInternal.d.ts
 af5a973e0245b67c52b73b818771cc5ccf5f8806208d584ac027a1d3bdfcec75  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyleInternal.d.ts.map
@@ -3945,7 +3948,7 @@ ad53d0c18483aea6470f29dc295ea441f59c9a9c107d7e135362c53068460864  app/packages/r
 81c9b3c997b0c1001b50df622ba62c78ce24dc19d9ab0ac2927268ddced285fd  app/packages/react-native-enriched-markdown/src/styleUtils.ts
 b90b84d41a9fd0a2cadb01a4dcf7bc496ad56dc5fbba684b694ca9507d8096c8  app/packages/react-native-enriched-markdown/src/types/AccessibilityLabels.ts
 5d0655b960b64029bfe024991ac2114ab60d93ec4e729f0ed3ecf803c0f8bc45  app/packages/react-native-enriched-markdown/src/types/MarkdownRenderers.ts
-0ae17dc032ab7bafa616dc40a4b2689259ca4fc4f549c0cc67a2c16592f75da9  app/packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts
+21235f507e5521fbf885301bc384d4041f110e01420f50e355a7cd09925e8e1b  app/packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts
 23ae62a15fe663a2a467d4498d0f81274484757c71328540c9b5c73e8b5a1fea  app/packages/react-native-enriched-markdown/src/types/MarkdownStyleInternal.ts
 7ed5e24823efa1e32516347569bd3b04942c17feea85f6a6410fbd9a704f24b8  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.ts
 43b2f66fc5d447f65e2c4fc1b8f7f337333438b6fd3e49c648d0ceeb9e98f53d  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.web.ts
@@ -3969,7 +3972,7 @@ bbcdf03e251d2fb454bc4ead49b27c9f762f5f8433191a31bbbda5057621ee99  app/packages/r
 5c8a580654f85ddea3aa424c9de3fdb5b8112066bebfb41458e73f067a33784f  app/packages/react-native-enriched-markdown/src/web/types.ts
 1ff734034d1328fdc390709b34c8c1f8335406e0cb5649c69151edb24952ccd3  app/packages/react-native-enriched-markdown/src/web/utils.ts
 4e56f35e90572d1669e7dfa792b813e07a49bca346600cb37f377ae6d9a63fdb  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.d.ts
-04e3c5b69dbff6a870b56c216b15b19326a57b7545e1086d7d7b5846b3a315b8  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
+0c9c102c9a1366e876b157efcca4b55fa8141ec444f45c12cface5e4819026ee  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
 e3c1f06b68890cacb07c009a6c7d6b487d0f753d756b48ced8d0b6ee87ea7d81  app/packages/react-native-enriched-markdown/vendor-ratex.mjs
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/relay/LICENSE
 74d69461af9727aa3fb70b37ee50ae54e467e1eebf26fb0356453557094137e7  app/packages/relay/src/base64.ts
@@ -4031,6 +4034,9 @@ f1d1a91bc47802379e46127319a24f0a84925e7ebf977ad3cfe4d45f06e5d385  app/packages/s
 7eb95ed60a1a77ba70d55356b03d231c8d0b298d4cae30d7df2a1a16313c62b1  app/packages/server/src/server/agent/agent-sdk-capabilities.md
 db291f46494af58f83a4a1fde44fec47931279be6d1558d46b1bce1ed7d8e67b  app/packages/server/src/server/agent/agent-stream-coalescer.test.ts
 f1df05c69f33ee8a2f9e1c656cd350a17c96d7413804a277391b8ff3c3ee72a0  app/packages/server/src/server/agent/agent-stream-coalescer.ts
+f40822e9081599ec143b7ede650a7c105cde9a7ec235684af13eb06320f3d1aa  app/packages/server/src/server/agent/agent-subscriptions/agent-subscriptions.test.ts
+e4c55fb2a909c14211237c5caead0c981de2046f52caa9486390be9469bc038b  app/packages/server/src/server/agent/agent-subscriptions/index.ts
+de004319486450360d93955c5018c4f3d49d5ea606a3941ff28259cab730a879  app/packages/server/src/server/agent/agent-subscriptions/internal/observation.ts
 bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/server/src/server/agent/audio-utils.ts
 3a7c89b0ec902a90c861407bef37f75f11b27b04fa212da5aa7ee0d8a5e478e7  app/packages/server/src/server/agent/background-work/index.test.ts
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts
@@ -4586,6 +4592,7 @@ c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/s
 fc36be49841397f7954e5b25ef77fa4375b645b5e96f215031c9e5a08dcb9fb6  app/packages/server/src/server/plugins/compiler-imports.ts
 cfb85c5a0a20115ae1348a40db9788bdaff111f5424c88a1498c9ee7437a0581  app/packages/server/src/server/plugins/daemon-transport.test.ts
 faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/server/src/server/plugins/daemon-transport.ts
+4f103a89c973fbd69d67f47ba59f5cf1cb4d6fb7e1d46a4229e35420cfbaadbb  app/packages/server/src/server/plugins/index.test.ts
 94938124c435cb1ed61e03baa39bec2c54750766305695b7c999888668aa64e3  app/packages/server/src/server/plugins/internal-child.ts
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
@@ -4597,6 +4604,7 @@ e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/s
 16b7eb7403fe96194a2072fe84e85978b0df02ca88a187dde5183814107ed0d6  app/packages/server/src/server/plugins/preparation.ts
 d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/server/src/server/plugins/provider-icon.test.ts
 7381dcf010ece9d82ec0d75947051dceaf7c1d19abb32b9af3fef27b2c7c905f  app/packages/server/src/server/plugins/provider-icon.ts
+c09cdf053b532abd5157059a6c4ba3a50ecb4d764fd5e7fe29aaf288867691c0  app/packages/server/src/server/plugins/required.e2e.test.ts
 905c4d9dd7ae4af4af0dcbbee1f6d287c56430eb1e0acf935b905ebbb22b4550  app/packages/server/src/server/plugins/runtime-subscription.ts
 431223b56aa4c8fd8d98f079f4b3586fa53610ec6ad22a97485e7a729afb894f  app/packages/server/src/server/plugins/session-socket.posix.test.ts
 856a971f2f6371cb230df85c14a84f0b6546669d63ebd6cebaeb4ab47ce80a2d  app/packages/server/src/server/plugins/session-socket.test.ts
