@@ -80,6 +80,7 @@ export function createMcpAppsSessionHandler(deps: {
         operations.delete(msg.operationId);
       }
     } catch (error) {
+      console.error("MCPAPPS_DIAG", msg.type, retired, deps.allowed(), signal?.aborted, error instanceof Error ? error.stack : error);
       const code = error instanceof McpAppsError ? error.code : "MCP_APPS_CONNECTION";
       deps.emit({
         type: "rpc_error",
