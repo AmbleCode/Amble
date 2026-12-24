@@ -24,6 +24,7 @@ import {
 import { deriveProjectKey } from "./project-key.js";
 import { createWorktree } from "../utils/worktree.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
+import { DEFAULT_CHECKOUT_READ_REUSE_MS } from "../features/workspaces/checkout-read-coalescing/index.js";
 import { archiveByScope } from "./workspace-archive-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -2329,10 +2330,16 @@ describe("WorkspaceReconciliationService", () => {
       );
     }
 
+    // A completed checkout read answers repeat reads for a short window, so the test
+    // moves the service's clock past it instead of sleeping.
+    let clockOffsetMs = 0;
     const gitService = new WorkspaceGitServiceImpl({
       paseoHome: nestedHome,
       logger: createTestLogger(),
-      deps: { github: {} as unknown as ForgeService },
+      deps: {
+        github: {} as unknown as ForgeService,
+        now: () => new Date(Date.now() + clockOffsetMs),
+      },
     });
     const reconciliation = new WorkspaceReconciliationService({
       projectRegistry,
@@ -2396,6 +2403,7 @@ describe("WorkspaceReconciliationService", () => {
       });
 
       execFileSync("git", ["init", "-b", "topic"], { cwd: siblingDir, stdio: "pipe" });
+      clockOffsetMs += DEFAULT_CHECKOUT_READ_REUSE_MS + 1;
       await reconciliation.runOnce();
       const updatedSibling = workspaces.get("wks_5555555555555555");
       expect(updatedSibling).toMatchObject({
