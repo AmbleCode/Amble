@@ -292,13 +292,13 @@ function centerX(rect: DOMRect): number {
 }
 
 describe("mobile sidebar project row cleanup", () => {
-  it("removes phone project kebab, moves section and project chevrons inline, and aligns right-rail controls on x=368 with zero overlap", async () => {
+  it("keeps the phone project actions button, moves section and project chevrons inline, and aligns right-rail controls on x=368 with zero overlap", async () => {
     const container = await mountSidebarList(true);
 
-    // 1. Touch-only ProjectKebabMenu is deleted.
+    // 1. The phone project row keeps its actions menu button, which opens the menu as a sheet.
     expect(
       container.querySelector(`[data-testid="sidebar-project-kebab-${PROJECT_ID}"]`),
-    ).toBeNull();
+    ).not.toBeNull();
 
     // 2. Workspaces header chevron is inline after title and visible without hover; Sliders moved out of Workspaces header on compact.
     const workspacesTitle = container.querySelector<HTMLElement>(
@@ -338,7 +338,13 @@ describe("mobile sidebar project row cleanup", () => {
     expect(projectChevronRect.right).toBeLessThan(plusRect.left);
     expect(plusRect.width).toBeCloseTo(44, 0);
     expect(plusRect.height).toBeCloseTo(44, 0);
-    expect(centerX(plusRect)).toBeCloseTo(368, 1);
+    // The project actions button sits at the right of the row with + beside it. The two glyphs
+    // are 16 and 14 points wide, so centres 16 apart leave them clear of each other.
+    const projectKebabRect = projectRow
+      .querySelector<HTMLElement>(`[data-testid="sidebar-project-kebab-${PROJECT_ID}"]`)!
+      .getBoundingClientRect();
+    expect(centerX(projectKebabRect)).toBeLessThanOrEqual(368.5);
+    expect(centerX(projectKebabRect) - centerX(plusRect)).toBeGreaterThanOrEqual(16);
 
     // 4. Workspace row kebab visual box is 32x32 centered at x=368.
     const workspaceKebab1 = container.querySelector<HTMLElement>(

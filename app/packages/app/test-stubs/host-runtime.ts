@@ -22,7 +22,9 @@ export const isHostRuntimeDirectoryLoading = () => false;
 export const readInitialDaemonConnectionHint = () => null;
 export const hasConfiguredLocalDaemonOverride = () => false;
 export const installHostRuntimeStore = () => undefined;
-export const getHostRuntimeStore = () => ({
+// One store, as the app has: a hook that builds state from the store would otherwise rebuild it on
+// every render and never settle.
+const inertStore = {
   getClient: () => null,
   getSnapshot: () => null,
   getHosts: () => [],
@@ -31,7 +33,8 @@ export const getHostRuntimeStore = () => ({
   subscribeAgentArchive: () => unsubscribe,
   subscribe: () => unsubscribe,
   subscribeAll: () => unsubscribe,
-});
+};
+export const getHostRuntimeStore = () => inertStore;
 export const useHostRuntimeStore = () => getHostRuntimeStore();
 export const HostRuntimeStoreProvider = ({ children }: { children?: unknown }) => children;
 export const buildRoutedProbeClientConfig = async () => null;
