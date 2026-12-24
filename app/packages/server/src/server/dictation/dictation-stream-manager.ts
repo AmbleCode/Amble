@@ -19,7 +19,21 @@ import { parsePcmRateFromFormat, pcm16lePeakAbs } from "../speech/audio.js";
 const PCM_CHANNELS = 1;
 const PCM_BITS_PER_SAMPLE = 16;
 const DEFAULT_DICTATION_FINAL_TIMEOUT_MS = 10000;
-const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 15;
+// Cap on one uncommitted segment. Pauses normally commit sooner (below), so this
+// only bounds speech with no pause in it.
+const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 10;
+// Quiet this long after speech ends a phrase: commit it so it transcribes while
+// the speaker keeps talking.
+const DICTATION_PAUSE_COMMIT_MS = 600;
+// A phrase needs at least this much audio before a pause commits it.
+const DICTATION_MIN_PHRASE_MS = 300;
+// Re-transcribe the open phrase at most this often to show live partial text.
+const DICTATION_PREVIEW_INTERVAL_MS = 800;
+const DICTATION_PREVIEW_MIN_MS = 500;
+const DICTATION_PAUSE_PEAK_THRESHOLD = Number.parseInt(
+  readAmbleEnv(process.env, "DICTATION_PAUSE_PEAK_THRESHOLD") ?? "600",
+  10,
+);
 const DICTATION_FINAL_TIMEOUT_MAX_MS = 5 * 60 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_SEGMENT_MS = 15 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_AUDIO_SECOND_MS = 1500;
@@ -87,6 +101,9 @@ interface DictationStreamState {
   autoCommitBytes: number;
   bytesSinceCommit: number;
   peakSinceCommit: number;
+  trailingQuietBytes: number;
+  lastPreviewAt: number;
+  finishRequestedAt: number | null;
   committedSegmentIds: string[];
   transcriptsBySegmentId: Map<string, string>;
   finalTranscriptSegmentIds: Set<string>;
@@ -255,6 +272,9 @@ export class DictationStreamManager {
       autoCommitBytes,
       bytesSinceCommit: 0,
       peakSinceCommit: 0,
+      trailingQuietBytes: 0,
+      lastPreviewAt: 0,
+      finishRequestedAt: null,
       committedSegmentIds: [],
       transcriptsBySegmentId: new Map(),
       finalTranscriptSegmentIds: new Set(),
@@ -381,9 +401,15 @@ export class DictationStreamManager {
         state.stt.appendPcm16(resampled);
         if (state.retainDebugAudio) state.debugAudioChunks.push(resampled);
         state.bytesSinceCommit += resampled.length;
-        state.peakSinceCommit = Math.max(state.peakSinceCommit, pcm16lePeakAbs(resampled));
+        const chunkPeak = pcm16lePeakAbs(resampled);
+        state.peakSinceCommit = Math.max(state.peakSinceCommit, chunkPeak);
+        state.trailingQuietBytes =
+          chunkPeak < DICTATION_PAUSE_PEAK_THRESHOLD
+            ? state.trailingQuietBytes + resampled.length
+            : 0;
         try {
           this.maybeAutoCommitDictationSegment(state);
+          this.maybePreviewDictationSegment(state);
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           void this.failAndCleanupDictationStream(params.dictationId, message, true);
@@ -417,6 +443,7 @@ export class DictationStreamManager {
     }
 
     state.finishRequested = true;
+    state.finishRequestedAt = Date.now();
     state.finalSeq = finalSeq;
 
     if (
@@ -638,6 +665,7 @@ export class DictationStreamManager {
     if (state.finishRequested) {
       return;
     }
+    this.maybePauseCommitDictationSegment(state);
     if (state.autoCommitBytes <= 0 || state.bytesSinceCommit < state.autoCommitBytes) {
       return;
     }
@@ -645,15 +673,61 @@ export class DictationStreamManager {
       state.stt.clear();
       state.bytesSinceCommit = 0;
       state.peakSinceCommit = 0;
+      state.trailingQuietBytes = 0;
       return;
     }
 
     this.requestDictationCommit(state);
   }
 
+  // Commit a phrase as soon as the speaker pauses, so it is transcribed while
+  // they keep talking instead of waiting for the segment cap or the stop press.
+  private maybePauseCommitDictationSegment(state: DictationStreamState): void {
+    if (state.finishRequested || state.peakSinceCommit < DICTATION_SILENCE_PEAK_THRESHOLD) {
+      return;
+    }
+    const bytesPerMs = (state.outputRate * PCM_CHANNELS * (PCM_BITS_PER_SAMPLE / 8)) / 1000;
+    if (state.trailingQuietBytes < DICTATION_PAUSE_COMMIT_MS * bytesPerMs) {
+      return;
+    }
+    const spokenBytes = state.bytesSinceCommit - state.trailingQuietBytes;
+    if (spokenBytes < DICTATION_MIN_PHRASE_MS * bytesPerMs) {
+      return;
+    }
+    this.logger.debug(
+      { dictationId: state.dictationId, spokenMs: Math.round(spokenBytes / bytesPerMs) },
+      "Dictation pause commit",
+    );
+    this.requestDictationCommit(state);
+  }
+
+  // Ask the provider for a provisional transcript of the open phrase so text
+  // appears while the speaker is still talking. Providers without preview()
+  // (for example paid cloud STT) simply skip this.
+  private maybePreviewDictationSegment(state: DictationStreamState): void {
+    if (
+      state.finishRequested ||
+      !state.stt.preview ||
+      state.peakSinceCommit < DICTATION_SILENCE_PEAK_THRESHOLD
+    ) {
+      return;
+    }
+    const bytesPerMs = (state.outputRate * PCM_CHANNELS * (PCM_BITS_PER_SAMPLE / 8)) / 1000;
+    if (state.bytesSinceCommit < DICTATION_PREVIEW_MIN_MS * bytesPerMs) {
+      return;
+    }
+    const now = Date.now();
+    if (now - state.lastPreviewAt < DICTATION_PREVIEW_INTERVAL_MS) {
+      return;
+    }
+    state.lastPreviewAt = now;
+    state.stt.preview();
+  }
+
   private requestDictationCommit(state: DictationStreamState): void {
     state.bytesSinceCommit = 0;
     state.peakSinceCommit = 0;
+    state.trailingQuietBytes = 0;
     state.inFlightCommitCount += 1;
     try {
       state.stt.commit();
@@ -691,6 +765,7 @@ export class DictationStreamManager {
         state.stt.clear();
         state.bytesSinceCommit = 0;
         state.peakSinceCommit = 0;
+        state.trailingQuietBytes = 0;
         state.awaitingFinalCommit = false;
       } else {
         state.awaitingFinalCommit = true;
@@ -800,6 +875,15 @@ export class DictationStreamManager {
       .map((segmentId) => state.transcriptsBySegmentId.get(segmentId) ?? "")
       .join(" ")
       .trim();
+
+    this.logger.debug(
+      {
+        dictationId,
+        stopToFinalMs: state.finishRequestedAt === null ? null : Date.now() - state.finishRequestedAt,
+        segments: orderedSegmentIds.length,
+      },
+      "Dictation final ready",
+    );
 
     void (async () => {
       const debugRecordingPath = await this.maybePersistDictationStreamAudio(dictationId);

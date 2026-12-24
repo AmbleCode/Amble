@@ -594,3 +594,108 @@ it("closes every dictation stream when one provider cleanup fails", async () => 
   expect(second.closed).toBe(true);
   expect(manager.hasDemand).toBe(false);
 });
+
+describe("DictationStreamManager (live dictation)", () => {
+  const format = "audio/pcm;rate=24000;bits=16";
+
+  class PreviewSession extends FakeRealtimeSession {
+    previewCalls = 0;
+    preview(): void {
+      this.previewCalls += 1;
+    }
+  }
+
+  async function startStream(session: FakeRealtimeSession) {
+    const manager = new DictationStreamManager({
+      logger: pino({ level: "silent" }),
+      emit: () => {},
+      sessionId: "s-live",
+      stt: new FakeSttProvider(session),
+      autoCommitSeconds: 30,
+    });
+    await manager.handleStart("d-live", format);
+    let seq = 0;
+    const send = (sampleValue: number, sampleCount: number) =>
+      manager.handleChunk({
+        dictationId: "d-live",
+        seq: seq++,
+        audioBase64: buildPcmBase64(sampleValue, sampleCount),
+        format,
+      });
+    return { manager, send };
+  }
+
+  it("commits a phrase as soon as the speaker pauses", async () => {
+    const session = new FakeRealtimeSession();
+    const { send } = await startStream(session);
+
+    await send(2000, 12000);
+    await send(0, 7200);
+    expect(session.commitCalls).toBe(0);
+
+    await send(0, 7200);
+    expect(session.commitCalls).toBe(1);
+  });
+
+  it("does not commit a pause that follows only a blip of sound", async () => {
+    const session = new FakeRealtimeSession();
+    const { send } = await startStream(session);
+
+    await send(2000, 2400);
+    await send(0, 24000);
+    expect(session.commitCalls).toBe(0);
+  });
+
+  it("does not commit leading silence", async () => {
+    const session = new FakeRealtimeSession();
+    const { send } = await startStream(session);
+
+    await send(0, 48000);
+    expect(session.commitCalls).toBe(0);
+  });
+
+  it("asks the provider for a preview while speech is open, at a throttled rate", async () => {
+    const session = new PreviewSession();
+    const { send } = await startStream(session);
+
+    await send(2000, 6000);
+    expect(session.previewCalls).toBe(0);
+
+    await send(2000, 6000);
+    expect(session.previewCalls).toBe(1);
+
+    await send(2000, 6000);
+    expect(session.previewCalls).toBe(1);
+  });
+
+  it("shows a non-final preview as partial text without finalizing on it", async () => {
+    const session = new PreviewSession();
+    const emitted: Array<{ type: string; payload: unknown }> = [];
+    const manager = new DictationStreamManager({
+      logger: pino({ level: "silent" }),
+      emit: (msg) => emitted.push(msg),
+      sessionId: "s-live",
+      stt: new FakeSttProvider(session),
+      autoCommitSeconds: 30,
+    });
+    await manager.handleStart("d-live", format);
+    await manager.handleChunk({
+      dictationId: "d-live",
+      seq: 0,
+      audioBase64: buildPcmBase64(2000, 12000),
+      format,
+    });
+
+    session.emitTranscript("open-seg", "hello wor", false);
+    const partial = emitted.filter((msg) => msg.type === "dictation_stream_partial");
+    expect((partial.at(-1)?.payload as { text?: string }).text).toBe("hello wor");
+
+    await manager.handleFinish("d-live", 0);
+    session.emitCommitted("open-seg");
+    session.emitTranscript("open-seg", "hello world", true);
+    await tick();
+
+    const final = emitted.find((msg) => msg.type === "dictation_stream_final");
+    expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
+  });
+});

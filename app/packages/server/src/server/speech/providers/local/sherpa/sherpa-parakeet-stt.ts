@@ -45,6 +45,7 @@ export class SherpaOnnxParakeetSTT implements SpeechToTextProvider {
     let segmentId = uuidv4();
     let previousSegmentId: string | null = null;
     let pcm16: Buffer = Buffer.alloc(0);
+    let previewInFlight = false;
 
     return {
       requiredSampleRate,
@@ -91,6 +92,38 @@ export class SherpaOnnxParakeetSTT implements SpeechToTextProvider {
             emitter.emit("error", err);
           } finally {
             logger.debug({ bytes: committedPcm16.length }, "Parakeet session reset");
+          }
+        })();
+      },
+      preview: () => {
+        if (!connected || previewInFlight || pcm16.length === 0) {
+          return;
+        }
+        const previewId = segmentId;
+        const snapshot = pcm16;
+        previewInFlight = true;
+        void (async () => {
+          try {
+            const rt = await this.transcribeAudio(snapshot, `audio/pcm;rate=${requiredSampleRate}`);
+            // The segment was committed or cleared while decoding: its final
+            // transcript owns this id now, so a preview must not overwrite it.
+            if (!connected || segmentId !== previewId) {
+              return;
+            }
+            logger.debug(
+              { decodeMs: rt.duration, audioBytes: snapshot.length },
+              "Parakeet preview complete",
+            );
+            emitter.emit("transcript", {
+              segmentId: previewId,
+              transcript: rt.text,
+              isFinal: false,
+              language: rt.language,
+            });
+          } catch (err) {
+            logger.debug({ err }, "Parakeet preview failed");
+          } finally {
+            previewInFlight = false;
           }
         })();
       },

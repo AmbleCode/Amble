@@ -41,6 +41,13 @@ export interface StreamingTranscriptionSession {
   connect(): Promise<void>;
   appendPcm16(pcm16le: Buffer): void;
   commit(): void;
+  /**
+   * Optional: transcribe the audio appended since the last commit WITHOUT
+   * consuming it, and emit a non-final `transcript` for the open segment.
+   * Lets dictation show text while the speaker is still talking. A result
+   * that arrives after the segment was committed or cleared must be dropped.
+   */
+  preview?(): void;
   clear(): void;
   close(): void;
 
