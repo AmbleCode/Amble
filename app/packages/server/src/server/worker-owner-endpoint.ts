@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { currentBootId, isStampedProcessRunning, type PidLockInfo } from "./pid-lock.js";
@@ -58,9 +57,12 @@ async function readRecord(paseoHome: string): Promise<WorkerOwnerEndpointRecord 
   }
 }
 
-function readRecordSync(paseoHome: string): WorkerOwnerEndpointRecord | null {
+function readRecordSync(
+  paseoHome: string,
+  readText: (file: string) => string,
+): WorkerOwnerEndpointRecord | null {
   try {
-    return parseRecord(JSON.parse(readFileSync(recordPath(paseoHome), "utf8")));
+    return parseRecord(JSON.parse(readText(recordPath(paseoHome))));
   } catch {
     return null;
   }
@@ -114,10 +116,17 @@ export async function withWorkerOwnerEndpoint(
   return { ...lock, ownerEndpoint: record.ownerEndpoint };
 }
 
-/** The same completion for callers that cannot wait, such as the synchronous credential reader. */
-export function withWorkerOwnerEndpointSync(paseoHome: string, lock: PidLockInfo): PidLockInfo {
+/**
+ * The same completion for callers that cannot wait, such as the synchronous credential reader.
+ * The caller supplies the synchronous read, so this module stays free of blocking file IO.
+ */
+export function withWorkerOwnerEndpointSync(
+  paseoHome: string,
+  lock: PidLockInfo,
+  readText: (file: string) => string,
+): PidLockInfo {
   if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
-  const record = readRecordSync(paseoHome);
+  const record = readRecordSync(paseoHome, readText);
   if (
     !record ||
     record.supervisorPid !== lock.pid ||
