@@ -791,7 +791,7 @@ const styles = StyleSheet.create((theme) => ({
   workspaceRowMain: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: { xs: 14, md: theme.spacing[2] },
+    gap: bySizing({ touch: 14, pointer: theme.spacing[2] }),
     width: "100%",
   },
   leadingVisualWrapper: {

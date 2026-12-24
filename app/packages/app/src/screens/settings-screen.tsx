@@ -496,6 +496,7 @@ function SidebarScopeHeader({
       <View
         style={[
           sidebarStyles.scopeChevronSlot,
+          isCompact && sidebarStyles.scopeChevronSlotCompact,
           expanded ? sidebarStyles.scopeChevronExpanded : sidebarStyles.scopeChevronCollapsed,
         ]}
       >
@@ -747,7 +748,13 @@ function SettingsSidebar({
                 />
               </View>
               {hostGroups.map((group) => (
-                <View key={group.id} style={sidebarStyles.hostSectionGroup}>
+                <View
+                  key={group.id}
+                  style={[
+                    sidebarStyles.hostSectionGroup,
+                    isCompact && sidebarStyles.hostSectionGroupCompact,
+                  ]}
+                >
                   {/* A group heading that repeats one of its own destination labels names the
                       same thing twice; the row already names it, so the heading is omitted. The
                       Computer group sits directly under the host picker, which already says which
@@ -1611,7 +1618,8 @@ const sidebarStyles = StyleSheet.create((theme) => ({
   groupLabelWide: {
     paddingHorizontal: theme.spacing[2],
   },
-  hostSectionGroup: { gap: { xs: theme.spacing[1], md: theme.spacing[0.5] } },
+  hostSectionGroup: { gap: theme.spacing[0.5] },
+  hostSectionGroupCompact: { gap: theme.spacing[1] },
   searchWrap: { paddingHorizontal: theme.spacing[2], paddingTop: theme.spacing[2] },
   searchEmpty: {
     color: theme.colors.foregroundMuted,
@@ -1649,8 +1657,9 @@ const sidebarStyles = StyleSheet.create((theme) => ({
     height: theme.iconSize.md,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: { xs: theme.spacing[4], md: theme.spacing[1] },
+    marginRight: theme.spacing[1],
   },
+  scopeChevronSlotCompact: { marginRight: theme.spacing[4] },
   scopeChevronCollapsed: { transform: [{ rotate: "0deg" }] },
   scopeChevronExpanded: { transform: [{ rotate: "90deg" }] },
   island: {

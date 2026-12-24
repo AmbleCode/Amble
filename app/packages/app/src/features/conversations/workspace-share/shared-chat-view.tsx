@@ -138,6 +138,7 @@ function guestRowGap(item: GuestItem | undefined, below: GuestItem | undefined):
 
 /** The history, following new rows while the guest is reading the end of it. */
 function Messages({ shareId, items, me }: { shareId: string; items: GuestItem[]; me: string }) {
+  const compact = useIsCompactFormFactor();
   const list = useRef<FlatList<GuestItem>>(null);
   const atEnd = useRef(true);
   const follow = useCallback(() => {
@@ -165,7 +166,7 @@ function Messages({ shareId, items, me }: { shareId: string; items: GuestItem[];
       scrollEventThrottle={100}
       onContentSizeChange={follow}
       style={styles.messages}
-      contentContainerStyle={styles.column}
+      contentContainerStyle={[styles.column, compact && styles.columnCompact]}
       testID="shared-chat-messages"
     />
   );
@@ -183,12 +184,16 @@ const foregroundColorMapping = (theme: { colors: { foreground: string } }) => ({
 /** Stands in the composer's place on a view-only link, like the parent callout on a subagent. */
 function ViewOnlyCallout({ state }: { state: GuestChatState }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const source = state.computerName
     ? t("sharedChat.fromComputer", { source: t("sharedChat.owner"), computer: state.computerName })
     : t("sharedChat.fromSource", { source: t("sharedChat.owner") });
   return (
     <View style={styles.viewRail} dataSet={CHAT_COLUMN_RAIL_DATASET}>
-      <View style={styles.callout} testID="shared-chat-view-only">
+      <View
+        style={[styles.callout, compact && styles.calloutCompact]}
+        testID="shared-chat-view-only"
+      >
         <StatusIcon statusBucket={null} size={16} backdrop="surface1">
           <ThemedLock size={16} uniProps={foregroundColorMapping} />
         </StatusIcon>
@@ -407,12 +412,12 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
   },
   column: {
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[4],
-    },
+    paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[4],
     flexGrow: 1,
+  },
+  columnCompact: {
+    paddingHorizontal: theme.spacing[3],
   },
   row: {
     width: "100%",
@@ -451,7 +456,10 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.borderAccent,
     borderRadius: theme.borderRadius["2xl"],
     padding: theme.spacing[3],
-    paddingRight: { xs: theme.spacing[3], md: theme.spacing[4] },
+    paddingRight: theme.spacing[4],
+  },
+  calloutCompact: {
+    paddingRight: theme.spacing[3],
   },
   calloutText: {
     flex: 1,
