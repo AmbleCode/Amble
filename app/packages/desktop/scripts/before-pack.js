@@ -18,6 +18,7 @@ const { buildWindowsVdd } = require("./build-windows-vdd.cjs");
 const { buildMacDevelopmentTools } = require("./development-tools/index.cjs");
 const { stageComputerUse } = require("./stage-computer-use.cjs");
 const { vendorBaguette } = require("./vendor-baguette.cjs");
+const { vendorServeSim } = require("./vendor-serve-sim.cjs");
 const {
   verifyPreparedSpeechTarget,
 } = require("../../server/src/server/speech/providers/local/sherpa/native-runtime/check-package.cjs");
@@ -81,6 +82,7 @@ exports.default = async function beforePack(context) {
     buildMacDevelopmentTools(arch);
     // The Mac App Store edition never carries it: baguette uses private frameworks.
     if (context.electronPlatformName === "darwin") await vendorBaguette(arch);
+    if (context.electronPlatformName === "darwin") await vendorServeSim(arch);
     buildNativeDesktopInput(arch, path.join(desktop, "dist", "native-desktop-input"));
     buildNativeDesktopAudio(arch, path.join(desktop, "dist", "native-desktop-audio"));
     buildNativeVirtualDisplay(arch, path.join(desktop, "dist", "native-virtual-display"));

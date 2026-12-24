@@ -64,7 +64,7 @@ export const runtimeNamespaceAdaptations = {
     ],
     [
       'dist/server/server/session/daemon/npm-global-cli.js',
-      '`${PASEO_CLI_PACKAGE}@latest`',
+      '`${PASEO_CLI_PACKAGE}@${distTag}`',
       '`${PASEO_CLI_PACKAGE}@beta`',
     ],
   ],

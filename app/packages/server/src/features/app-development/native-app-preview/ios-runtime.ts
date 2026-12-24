@@ -4,6 +4,7 @@ import type { NativeInteractionSession } from "./interaction.js";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
 import type { CarPlayScreen } from "./carplay.js";
+import type { ServeSim } from "./serve-sim.js";
 import {
   preferHelperFrames,
   type XCTestElementSource,
@@ -83,6 +84,8 @@ export interface SystemIosPreviewSelection {
   companion?: { runtime: string; deviceType: string };
   /** Preview the CarPlay screen of this iPhone Simulator instead of the phone. */
   carPlay?: CarPlayScreen;
+  /** Live video from the simulator's framebuffer, where the host has serve-sim. */
+  serveSim?: ServeSim;
   artifactRoot: string;
   bundleJavaScript?: boolean;
   scratchRoot: string;
@@ -614,6 +617,31 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
+      ...(options.serveSim
+        ? {
+            startEncodedVideo: async ({
+              session,
+              signal: videoSignal,
+              deliver,
+            }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
+              assertAllowed(options, signal);
+              session.assertAuthorized("frame");
+              if (!(await target.verifyOwnedTarget(videoSignal)))
+                throw new Error("NATIVE_TARGET_DENIED");
+              return options.serveSim!.startVideo({
+                simulatorId,
+                screen: options.carPlay ? "carplay" : "device",
+                viewport: { ...screen },
+                signal: AbortSignal.any([signal, videoSignal, session.signal]),
+                deliver: async (unit, producerSignal) => {
+                  assertAllowed(options, signal);
+                  session.assertAuthorized("frame");
+                  await deliver(unit, producerSignal);
+                },
+              });
+            },
+          }
+        : {}),
       stop,
     };
   } catch (error) {

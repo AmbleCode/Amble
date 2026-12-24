@@ -216,8 +216,18 @@ is about 90 ms against about 400 ms for `simctl`. The helper writes upright pixe
 failing or absent helper, or a frame of the wrong size, uses the `simctl` screenshot, and the
 simulator ownership check still runs before and after every frame. Those two checks are the
 largest part of a frame; do not cache or overlap them without an explicit decision.
-Direct framebuffer capture, as used by serve-sim, idb and baguette, needs Apple private
-frameworks and is not used.
+Direct framebuffer capture needs Apple private frameworks (CoreSimulator, SimulatorKit),
+which move with Xcode. It is used only as an optional accelerator, through the bundled
+[serve-sim](https://github.com/EvanBacon/serve-sim) addon (Apache-2.0, pinned by
+`packages/desktop/scripts/vendor-serve-sim.cjs`, Apple silicon only, found through
+`LYRE_SERVE_SIM_DIR`). Where it is present, `serve-sim.ts` gives the iPhone, iPad, Apple Watch and
+CarPlay screens live H.264 over the same video channel Android uses (about 60 fps against one
+`simctl` frame per 0.4 s; `serve-sim-video.ts` converts its AVCC output to Annex-B access
+units), and sends touch, swipe, home and the Digital Crown as HID events. Text, rotation and the
+action button stay with the XCTest helper, which also remains the screenshot fallback. CarPlay
+still attaches its car and takes its touches through baguette; serve-sim captures that display by
+its size. serve-sim's own web server and token are not used. A frame whose size differs from the
+admitted viewport (rotation) ends the video source rather than being cropped.
 `ios-selection.ts` selects shared Debug schemes from bounded gateway metadata; it does
 not evaluate Xcode projects or replace build-time selection validation.
 

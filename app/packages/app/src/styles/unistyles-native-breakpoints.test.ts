@@ -7,6 +7,11 @@ import { resolveDensity } from "./density";
 
 const SOURCE_ROOT = path.resolve(__dirname, "..");
 const BREAKPOINT_KEYS = new Set(["xs", "sm", "md", "lg", "xl"]);
+// Every violation reads `.breakpoint`/`.screen`/`.insets` or has a `xs`..`xl` property key, so a
+// file without either cannot violate the invariant. This keeps the scan from building a syntax
+// tree for each of the thousands of files that only declare ordinary styles.
+const POSSIBLE_VIOLATION =
+  /\.(?:breakpoint|screen|insets)\b|(?:^|[\s{,])(?:xs|sm|md|lg|xl)\s*:|["'](?:xs|sm|md|lg|xl)["']\s*:/;
 const NON_NATIVE_SUFFIX =
   /\.(?:web|electron|gpui|test|spec|generated)\.[^.]+$|\.test\.tsx?$|\.spec\.tsx?$/;
 
@@ -44,13 +49,13 @@ function isBreakpointStyleObject(node: ts.ObjectLiteralExpression): boolean {
 
 function findUnistylesBreakpointViolations(filePath: string): string[] {
   const source = readFileSync(filePath, "utf8");
-  if (!source.includes("react-native-unistyles")) return [];
+  if (!source.includes("react-native-unistyles") || !POSSIBLE_VIOLATION.test(source)) return [];
 
   const sourceFile = ts.createSourceFile(
     filePath,
     source,
     ts.ScriptTarget.Latest,
-    true,
+    false,
     filePath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
 

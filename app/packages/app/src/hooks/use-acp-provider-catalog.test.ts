@@ -79,14 +79,10 @@ describe("ACP provider catalog", () => {
     expect(findProvider("minimax-code").iconSvg).toContain("<svg");
   });
 
-  it("offers Mistral Vibe through its official vibe-acp ACP entry point", () => {
-    expect(findProvider("mistral-vibe")).toMatchObject({
-      title: "Mistral Vibe",
-      version: "3.2.4",
-      command: ["vibe-acp"],
-      installLink: "https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides",
-    });
-    expect(findProvider("mistral-vibe").iconSvg).toContain("<svg");
+  // Mistral Vibe is a bundled provider now (id "mistral-vibe", vibe-acp default command), so the
+  // catalog no longer offers a second, ACP-extending copy of it.
+  it("leaves Mistral Vibe to its bundled provider instead of listing it as an ACP entry", () => {
+    expect(getAcpProviderCatalog().some((entry) => entry.id === "mistral-vibe")).toBe(false);
   });
 
   it("offers Hoplite through its local ACP bridge with the Hoplite mark", () => {
