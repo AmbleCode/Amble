@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { createExpoPreviewDriver } from "./expo-driver.js";
 import path from "node:path";
 import { createSystemAndroidPreviewDriver } from "./android-driver.js";
@@ -44,10 +43,8 @@ export function createSystemNativePreviewDriver(options: {
     prepare: build.prepare,
   });
   const serveSimAddon = resolveServeSim(options.environment);
-  const serveSim =
-    serveSimAddon && existsSync(serveSimAddon)
-      ? createServeSim({ addonPath: serveSimAddon })
-      : undefined;
+  // The desktop app sets the directory only when the packaged addon is present.
+  const serveSim = serveSimAddon ? createServeSim({ addonPath: serveSimAddon }) : undefined;
   // Touch and swipe take serve-sim's direct path; text and rotation stay with the XCTest helper.
   const inputBridge = serveSim ? serveSim.withInput(xctestInput) : xctestInput;
   const baguette = resolveBaguette(options.environment);
