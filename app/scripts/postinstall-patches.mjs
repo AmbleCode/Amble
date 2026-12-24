@@ -212,9 +212,11 @@ const installedPackages = patchedPackages.filter(({ nodeModulesPath }) =>
 );
 // A required patch whose target moved would otherwise be skipped silently: patch-package only
 // sees the entries that exist, and a renamed or deduped package leaves its patch unapplied. The
-// check only applies when the app workspace is part of this checkout; single-workspace installs
-// and the script's own fixtures do not contain packages/app.
-const requiredTargetsApply = existsSync("packages/app/package.json");
+// check only applies when the app workspace is part of this install: single-workspace installs
+// (the Docker image installs only the server and CLI workspaces from a full checkout) and the
+// script's own fixtures have no linked app workspace, so its dependencies are not there.
+const requiredTargetsApply =
+  existsSync("packages/app/package.json") && existsSync("node_modules/@amble/app");
 const missingRequired = requiredTargetsApply
   ? patchedPackages.filter(
       ({ nodeModulesPath, required }) => required && !existsSync(nodeModulesPath),
