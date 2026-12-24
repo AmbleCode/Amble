@@ -25,9 +25,9 @@ test("only the owner reads or writes, checked before parsing", async () => {
 
 test("an invalid request is refused and a set keeps the fields left out", async () => {
   const rpc = setup();
-  await expect(rpc.execute(owner, { action: "set", settings: { lookTimes: ["noon"] } })).rejects.toThrow(
-    "BOT_PROACTIVITY_INVALID",
-  );
+  await expect(
+    rpc.execute(owner, { action: "set", settings: { lookTimes: ["noon"] } }),
+  ).rejects.toThrow("BOT_PROACTIVITY_INVALID");
   const saved = await rpc.execute(owner, {
     action: "set",
     settings: { wantsToHear: ["trip changes"], lookTimes: [] },
@@ -40,7 +40,10 @@ test("authority withdrawn before the write stops it", async () => {
   const rpc = setup();
   let calls = 0;
   await expect(
-    rpc.execute({ ownerAllowed: () => ++calls < 2 }, { action: "set", settings: { enabled: false } }),
+    rpc.execute(
+      { ownerAllowed: () => ++calls < 2 },
+      { action: "set", settings: { enabled: false } },
+    ),
   ).rejects.toThrow("BOT_PROACTIVITY_DENIED");
   expect((await rpc.execute(owner, { action: "get" })).enabled).toBe(true);
 });

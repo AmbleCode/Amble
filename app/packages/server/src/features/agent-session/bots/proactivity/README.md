@@ -3,11 +3,9 @@
 How a Bot works when nobody has just asked: the wording every Bot is given (`guidance.ts`), and
 the person's own settings for it (`settings.ts`, `tool.ts`).
 
-- The wording is part of `botsAssistantSystemPrompt`. It names three aims (be worth opening, take
-  work off the person's plate, bring what they did not expect), tells a Bot to follow a request
-  through in the same reply, and tells a scheduled look to find the one thing worth attention or
-  send nothing. It adds no limit of its own: Amble's existing approvals still ask before sends,
-  deletes and spending.
+- The proactivity wording is not here. It is in `@getpaseo/protocol/bot-proactivity-guidance`, shared
+  by the live Bot prompt and the shared Bots module (see `agent-tools/proactivity-guidance.ts`).
+  `guidance.ts` only adds what depends on the settings tool.
 - `proactivity_settings` reads or updates one owner record at
   `<home>/bot/proactivity/settings.json`: `enabled`, `wantsToHear`, `doNotWantToHear`, `style`,
   `allowedWithoutAsking`. Bots read it when a run starts, so a change reaches Bots that already
@@ -23,5 +21,5 @@ the person's own settings for it (`settings.ts`, `tool.ts`).
   ("Proactive Bots" in Bot settings).
 - Repeat suppression, quiet hours and the "awaiting the person" rule stay in
   `features/work-tracking/proactive-nudges` (`send_nudge`).
-- The wording is Amble's own, written after the owner approved an exception to the open-source
-  source rule on 2026-12-23. It copies no text from another product.
+- The feature is an owner-approved exception to the open-source-source rule (2026-12-23); the
+  wording is Amble's own and copies no text from another product.

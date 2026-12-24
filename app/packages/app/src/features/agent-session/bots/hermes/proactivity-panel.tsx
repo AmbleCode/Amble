@@ -96,7 +96,10 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
         />
       </SettingsRow>
       {SLOTS.map((slot) => (
-        <SettingsRow key={slot} label={t("Look in the {{slot}}", { slot: slotLabel(slot).toLowerCase() })}>
+        <SettingsRow
+          key={slot}
+          label={t("Look in the {{slot}}", { slot: slotLabel(slot).toLowerCase() })}
+        >
           <Switch
             value={settings?.lookTimes.includes(slot) === true}
             disabled={busy || !settings || !settings.enabled}
@@ -137,7 +140,9 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           accessibilityLabel={t("What you do not want to hear about")}
           testID="bot-proactivity-avoid"
         />
-        <Text style={settingsStyles.rowTitle}>{t("What Bots may do without asking you first")}</Text>
+        <Text style={settingsStyles.rowTitle}>
+          {t("What Bots may do without asking you first")}
+        </Text>
         <EditingTextInput
           multiline
           initialValue={allowed}

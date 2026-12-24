@@ -5,7 +5,11 @@ import type {
   PaseoToolResult,
 } from "../../../../server/agent/tools/types.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
-import { ProactivityUpdateSchema, type ProactivitySettings, type ProactivitySettingsStore } from "./settings.js";
+import {
+  ProactivityUpdateSchema,
+  type ProactivitySettings,
+  type ProactivitySettingsStore,
+} from "./settings.js";
 
 export interface RegisterProactivityToolOptions {
   registerTool: (

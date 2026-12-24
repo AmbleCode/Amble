@@ -2,7 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { createProactiveLooks, currentSlot, lookPrompt, type ProactiveLooksPorts } from "./looks.js";
+import {
+  createProactiveLooks,
+  currentSlot,
+  lookPrompt,
+  type ProactiveLooksPorts,
+} from "./looks.js";
 import { DEFAULT_PROACTIVITY_SETTINGS, type ProactivitySettings } from "./settings.js";
 
 const dirs: string[] = [];
@@ -14,7 +19,13 @@ function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 
   const dir = mkdtempSync(path.join(tmpdir(), "amble-looks-"));
   dirs.push(dir);
   const sent: Array<{ agentId: string; prompt: string }> = [];
-  const state = { now: at, busy: new Set<string>(), quiet: false, paused: false, bots: ["a", "b", "c", "d", "e"] };
+  const state = {
+    now: at,
+    busy: new Set<string>(),
+    quiet: false,
+    paused: false,
+    bots: ["a", "b", "c", "d", "e"],
+  };
   const ports: ProactiveLooksPorts = {
     readSettings: async () => ({ ...DEFAULT_PROACTIVITY_SETTINGS, ...over }),
     listBotIds: async () => state.bots,

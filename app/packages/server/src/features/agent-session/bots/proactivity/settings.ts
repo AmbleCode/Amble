@@ -55,7 +55,10 @@ export class ProactivitySettingsStore {
   async get(): Promise<ProactivitySettings> {
     try {
       const raw = JSON.parse(await readFile(this.file, "utf8")) as unknown;
-      return ProactivitySettingsSchema.parse({ ...DEFAULT_PROACTIVITY_SETTINGS, ...(raw as object) });
+      return ProactivitySettingsSchema.parse({
+        ...DEFAULT_PROACTIVITY_SETTINGS,
+        ...(raw as object),
+      });
     } catch {
       return { ...DEFAULT_PROACTIVITY_SETTINGS };
     }

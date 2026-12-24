@@ -6,7 +6,12 @@ import { BotImportPanel } from "./import-panel";
 import { BotProactivityPanel } from "./proactivity-panel";
 import { HermesPanel } from "./panel-shell";
 
-type HermesFeature = "botCheckpoints" | "botDailyCopies" | "botCurator" | "botImport" | "botProactivity";
+type HermesFeature =
+  | "botCheckpoints"
+  | "botDailyCopies"
+  | "botCurator"
+  | "botImport"
+  | "botProactivity";
 
 /** Whether the host advertises `feature`. */
 function useHermesFeature(serverId: string, feature: HermesFeature): boolean {

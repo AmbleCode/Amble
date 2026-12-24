@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { botsAssistantSystemPrompt } from "../agent-tools/tools.js";
-import { PROACTIVITY_GUIDANCE, PROACTIVITY_TOOL } from "./guidance.js";
+import { PROACTIVITY_GUIDANCE } from "../agent-tools/proactivity-guidance.js";
+import { PROACTIVITY_SETTINGS_GUIDANCE, PROACTIVITY_TOOL } from "./guidance.js";
 import { DEFAULT_PROACTIVITY_SETTINGS, ProactivitySettingsStore } from "./settings.js";
 import { registerProactivityTool } from "./tool.js";
 
@@ -17,22 +18,26 @@ const home = () => {
   return dir;
 };
 
-describe("proactivity guidance", () => {
-  test("every Bot's prompt carries it, before the Bot's own instructions", () => {
+describe("proactivity settings guidance", () => {
+  test("every Bot's prompt carries it, after the proactivity wording and before its instructions", () => {
     const prompt = botsAssistantSystemPrompt("Watch my invoices.");
-    expect(prompt).toContain(PROACTIVITY_GUIDANCE);
-    expect(prompt.indexOf(PROACTIVITY_GUIDANCE)).toBeLessThan(prompt.indexOf("Watch my invoices."));
+    expect(prompt).toContain(PROACTIVITY_SETTINGS_GUIDANCE);
+    expect(prompt.indexOf(PROACTIVITY_GUIDANCE)).toBeLessThan(
+      prompt.indexOf(PROACTIVITY_SETTINGS_GUIDANCE),
+    );
+    expect(prompt.indexOf(PROACTIVITY_SETTINGS_GUIDANCE)).toBeLessThan(
+      prompt.indexOf("Watch my invoices."),
+    );
   });
 
   test("names the settings tool and keeps Amble's approvals in charge", () => {
-    expect(PROACTIVITY_GUIDANCE).toContain(PROACTIVITY_TOOL);
-    expect(PROACTIVITY_GUIDANCE).toContain("Amble asks the person before");
-    expect(PROACTIVITY_GUIDANCE).toContain("never widen what Amble lets you do");
+    expect(PROACTIVITY_SETTINGS_GUIDANCE).toContain(PROACTIVITY_TOOL);
+    expect(PROACTIVITY_SETTINGS_GUIDANCE).toContain("never widen what Amble lets you do");
   });
 
-  test("tells a scheduled look to send nothing when nothing earns a message", () => {
-    expect(PROACTIVITY_GUIDANCE).toContain("If nothing earns a message, send none");
-    expect(PROACTIVITY_GUIDANCE).toContain("never nag about an offer they did not");
+  test("does not repeat the proactivity wording, which lives in the protocol package", () => {
+    expect(PROACTIVITY_SETTINGS_GUIDANCE).not.toContain("three aims");
+    expect(PROACTIVITY_SETTINGS_GUIDANCE).not.toContain("If nothing earns a message");
   });
 });
 
@@ -63,7 +68,8 @@ describe("proactivity settings", () => {
 
   test("the tool reads and saves through the store", async () => {
     const store = new ProactivitySettingsStore(home());
-    let handler: ((input: unknown, ctx: never) => Promise<{ structuredContent?: unknown }>) | null = null;
+    let handler: ((input: unknown, ctx: never) => Promise<{ structuredContent?: unknown }>) | null =
+      null;
     registerProactivityTool({
       store,
       registerTool: (name, _config, run) => {

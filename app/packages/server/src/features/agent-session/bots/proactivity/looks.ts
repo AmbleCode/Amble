@@ -134,7 +134,11 @@ export function createProactiveLooks(
             initiator: { kind: "agent", sourceId },
             action: LOOK_AUDIT_ACTION,
           });
-          await ports.sendTurn({ agentId: botId, prompt: lookPrompt(slot), clientMessageId: sourceId });
+          await ports.sendTurn({
+            agentId: botId,
+            prompt: lookPrompt(slot),
+            clientMessageId: sourceId,
+          });
           woken += 1;
         } catch (error) {
           if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
