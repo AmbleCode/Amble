@@ -153,7 +153,7 @@ const proposal = {
   appliedSkill: null,
 };
 
-let root: ReturnType<typeof createRoot> | null = null;
+let root: ReturnType<typeof createRegistriesRoot> | null = null;
 async function frame(width: number) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   state.data = {
