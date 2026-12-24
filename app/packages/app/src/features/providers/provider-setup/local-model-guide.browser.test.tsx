@@ -91,7 +91,8 @@ vi.mock("./local-model-screenshots", async (original) => {
   };
 });
 // A saved model keeps the catalog fixture deterministic; no runner is contacted.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({
     localModels: async () => ({
       models: [

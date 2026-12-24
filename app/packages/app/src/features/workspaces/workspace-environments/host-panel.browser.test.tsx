@@ -17,7 +17,8 @@ const fixture = vi.hoisted(() => ({
   createWorkspace: vi.fn(),
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => null,
   isElectronRuntime: () => fixture.desktop,
   isElectronRuntimeMac: () => false,

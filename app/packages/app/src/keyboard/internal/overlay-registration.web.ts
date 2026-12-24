@@ -466,6 +466,8 @@ export function useOverlayKeys({
       if (shouldRestoreFocus) {
         removeEntryRef.current = null;
         detachedRemoveEntryRef.current = null;
+        // The entry holds the opener; a trigger that stays mounted must not keep it alive.
+        entryRef.current = null;
       }
       return;
     }
@@ -543,6 +545,7 @@ export function useOverlayKeys({
       removeEntry?.({ deferFocusRestore: true });
       removeEntryRef.current = null;
       detachedRemoveEntryRef.current = null;
+      entryRef.current = null;
       registeredRef.current = false;
     };
   }, []);

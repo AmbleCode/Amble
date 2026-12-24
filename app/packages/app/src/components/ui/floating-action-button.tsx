@@ -130,6 +130,7 @@ export function FloatingCapsule({
 const styles = StyleSheet.create((theme) => ({
   button: {
     ...floatingChrome(theme),
+    ...theme.shadow.md,
     width: FLOATING_CONTROL_SIZE,
     height: FLOATING_CONTROL_SIZE,
     alignItems: "center",
@@ -141,6 +142,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   capsule: {
     ...floatingChrome(theme),
+    ...theme.shadow.md,
     height: FLOATING_CONTROL_SIZE,
     paddingHorizontal: FLOATING_CAPSULE_END_INSET,
     flexDirection: "row",

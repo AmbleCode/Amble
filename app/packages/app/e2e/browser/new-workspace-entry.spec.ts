@@ -173,7 +173,7 @@ test.describe("New workspace entry points", () => {
       await waitForSidebarHydration(page);
       await openGlobalNewWorkspaceComposer(page);
 
-      await runCommandCenterItem(page, "New workspace");
+      await runCommandCenterItem(page, "New");
       await expect(page.getByPlaceholder("Search projects")).toBeVisible();
     } finally {
       await seeded.cleanup();

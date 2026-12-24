@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
@@ -27,7 +28,8 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   startProjectPreview: async () => undefined,
   launchWorkspacePreview: async () => undefined,
 }));
-vi.mock("@/stores/session-store-hooks", () => ({
+vi.mock("@/stores/session-store-hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store-hooks")>()),
   useWorkspace: (serverId: string, workspaceId: string) =>
     fixture.workspaces[`${serverId}:${workspaceId}`] ?? null,
   useWorkspaceFields: () => ({}),
@@ -180,7 +182,13 @@ import { previewProjectKey } from "../../app-development/app-preview/targets/mod
 
 const container = document.createElement("div");
 document.body.appendChild(container);
-const root = createRoot(container);
+const registriesRoot = createRegistriesRoot(container);
+// The compact picker presents in a bottom sheet, which needs the app's sheet provider above it.
+const root = {
+  render: (node: React.ReactNode) =>
+    registriesRoot.render(<BottomSheetModalProvider>{node}</BottomSheetModalProvider>),
+  unmount: () => registriesRoot.unmount(),
+};
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
 const previewScript = (
@@ -236,7 +244,8 @@ test("compact App target picker keeps choices and search usable without starting
   container.style.cssText = "width:320px;max-width:100%;background:#171717";
   await act(async () => root.render(<MobileAppTargetPicker serverId="srv-test" />));
   await page.getByRole("button", { name: /App opens: Project app preview/ }).click();
-  await expect.element(page.getByRole("dialog")).toBeVisible();
+  // The compact sheet is a web bottom sheet with no dialog role; its title marks it as open.
+  await expect.element(page.getByText("Open app or desktop", { exact: true })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Choose Whole desktop" })).toBeVisible();
   await page.getByLabelText("Search Quick Access apps").fill("APP 23");
   await expect.element(page.getByRole("button", { name: "Choose Saved App 23" })).toBeVisible();
@@ -330,7 +339,7 @@ async function expectPreviewMenuFits(selectedName: string, longName: string) {
     expect(panel.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(panel.top).toBeGreaterThanOrEqual(0);
     expect(panel.bottom).toBeLessThanOrEqual(window.innerHeight);
-    const selected = page.getByRole("button", { name: selectedName, exact: true }).element();
+    const selected = page.getByRole("option", { name: selectedName, exact: true }).element();
     expectWithin(selected, panel);
     const check = selected.querySelector("svg.lucide-check");
     if (!check) throw new Error("The selected preview must have a visible checkmark");
@@ -344,7 +353,7 @@ async function expectPreviewMenuFits(selectedName: string, longName: string) {
         ),
       ),
     ).toBe(true);
-    const longOption = page.getByRole("button", { name: longName, exact: true }).element();
+    const longOption = page.getByRole("option", { name: longName, exact: true }).element();
     expectWithin(longOption, panel);
     const label = popup.getByText(longName, { exact: true }).element();
     expect(label.textContent).toBe(longName);
@@ -373,24 +382,24 @@ test.each([
     );
     await page.getByRole("button", { name: /App opens: Project app preview/ }).click();
     await page.getByRole("button", { name: "Project app preview (web)" }).click();
-    await expect.element(page.getByRole("button", { name: "landing", exact: true })).toBeVisible();
-    expect(page.getByRole("button", { name: "test", exact: true })).not.toBeInTheDocument();
-    expect(page.getByRole("button", { name: "lint", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("option", { name: "landing", exact: true })).toBeVisible();
+    expect(page.getByRole("option", { name: "test", exact: true })).not.toBeInTheDocument();
+    expect(page.getByRole("option", { name: "lint", exact: true })).not.toBeInTheDocument();
     expect(
-      page.getByRole("button", { name: "background-worker", exact: true }),
+      page.getByRole("option", { name: "background-worker", exact: true }),
     ).not.toBeInTheDocument();
     expect(
-      page.getByRole("button", { name: "running-without-endpoint", exact: true }),
+      page.getByRole("option", { name: "running-without-endpoint", exact: true }),
     ).not.toBeInTheDocument();
     await expect
-      .element(page.getByRole("button", { name: "auto-port-preview", exact: true }))
+      .element(page.getByRole("option", { name: "auto-port-preview", exact: true }))
       .toBeVisible();
     expect(fixture.select).not.toHaveBeenCalled();
     await expectPreviewMenuFits("web", longName);
     await page.screenshot({
       path: `../../../../../../../output/preview-destination-dropdown-20261018/dropdown-${width}-${mode}.png`,
     });
-    await page.getByRole("button", { name: "landing", exact: true }).click();
+    await page.getByRole("option", { name: "landing", exact: true }).click();
     expect(
       usePreviewDefaultScripts.getState().byProject[previewProjectKey("srv-test", "project-a")],
     ).toEqual({ scriptName: "landing" });
@@ -405,10 +414,10 @@ test.each([
       .toBeVisible();
     await page.getByRole("button", { name: "Project app preview (landing)" }).click();
     await page.getByPlaceholder("Search previews").fill(longName);
-    const longOption = page.getByRole("button", { name: longName, exact: true });
+    const longOption = page.getByRole("option", { name: longName, exact: true });
     await expect.element(longOption).toBeVisible();
     await expect
-      .element(page.getByRole("button", { name: "landing", exact: true }))
+      .element(page.getByRole("option", { name: "landing", exact: true }))
       .not.toBeInTheDocument();
     const row = longOption.element();
     const rowBox = row.getBoundingClientRect();
@@ -475,13 +484,13 @@ test("changing project closes the old dropdown and keeps preview preferences iso
   );
   await page.getByRole("button", { name: /App opens: Project app preview/ }).click();
   await page.getByRole("button", { name: "Project app preview (web)" }).click();
-  await expect.element(page.getByRole("button", { name: "landing", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "landing", exact: true })).toBeVisible();
   await act(async () =>
     root.render(<MobileAppTargetPicker serverId="srv-test" workspaceId="workspace-b" />),
   );
-  expect(page.getByRole("button", { name: "landing", exact: true })).not.toBeInTheDocument();
+  expect(page.getByRole("option", { name: "landing", exact: true })).not.toBeInTheDocument();
   await page.getByRole("button", { name: "Project app preview (other-preview)" }).click();
-  await page.getByRole("button", { name: "other-preview", exact: true }).click();
+  await page.getByRole("option", { name: "other-preview", exact: true }).click();
   expect(usePreviewDefaultScripts.getState().byProject).toEqual({
     [previewProjectKey("srv-test", "project-b")]: { scriptName: "other-preview" },
   });

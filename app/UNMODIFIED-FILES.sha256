@@ -1882,7 +1882,6 @@ f5cfc4a48a7678c74abe0ed00b005b47313dcd3e2f9da2fdbec7d9dfd0108625  app/packages/a
 9314e395dc39d49e7f61ad165fc7bfb4a5d99ff2105aaa9b95b3b1a69f6caf9f  app/packages/app/test-stubs/react-native.mjs
 7c611f8dc4a40dd5868e2ac880c2c4c146b83a7ce55a18c738962a1244709377  app/packages/app/test-stubs/reanimated-validate-worklets-version.ts
 9aa4afd2eaa887368f7623e533bd4e5fef8268047837af83b59838e8a0a60da6  app/packages/app/test-stubs/xterm-addon-ligatures.ts
-f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/app/vitest-environment.test.ts
 174e5c5751c21cd0de8949b54eed7240ace94d5ae6e92fa7c92516579aa19fa9  app/packages/app/vitest.browser.setup.ts
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/cli/LICENSE
 2b761f40e5a6416e4aaa733f38a47d5a4639b42cc1f88fc060256d2c4ed8cf94  app/packages/cli/bin/paseo

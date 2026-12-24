@@ -126,8 +126,10 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const closeOverlay = usePanelStore((state) => state.showMobileAgent);
   const openHome = useCallback(() => {
     closeOverlay();
-    router.push(newChatRoute);
-  }, [closeOverlay, newChatRoute]);
+    // Already on a new chat: swap it in place, so a second press never stacks another copy.
+    if (pathname === "/new") router.replace(newChatRoute);
+    else router.push(newChatRoute);
+  }, [closeOverlay, newChatRoute, pathname]);
   const barStyle = useMemo(
     () => [styles.bar, { paddingTop: insets.top, paddingBottom: insets.bottom }],
     [insets.bottom, insets.top],

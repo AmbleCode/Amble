@@ -1,4 +1,5 @@
 import React, { act } from "react";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -27,7 +28,7 @@ async function mount(node: React.ReactNode) {
   Object.assign(container.style, { width: "360px", padding: "12px" });
   document.body.append(container);
   const root = createRegistriesRoot(container);
-  await act(async () => root.render(node));
+  await act(async () => root.render(<BottomSheetModalProvider>{node}</BottomSheetModalProvider>));
   return {
     cleanup: async () => {
       await act(async () => root.unmount());

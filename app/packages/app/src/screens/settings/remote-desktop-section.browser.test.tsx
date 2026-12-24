@@ -53,7 +53,8 @@ vi.mock("@/runtime/host-features", () => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({ activeConnection: { type: "directTcp" } }),
   useHostRuntimeClient: () => ({ listStreamApps: fixture.listStreamApps }),

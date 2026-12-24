@@ -392,7 +392,10 @@ vi.mock("@/runtime/host-runtime", async () => ({
     ),
 }));
 
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  useHostFeatureAvailabilityMap: (serverIds: readonly string[]) =>
+    new Map(serverIds.map((serverId) => [serverId, true])),
   useHostFeature: (_serverId: string, feature: string) =>
     feature !== "modelLending" || fixture.state.olderHostLending,
   useHostFeatureMap: (serverIds: readonly string[]) =>
