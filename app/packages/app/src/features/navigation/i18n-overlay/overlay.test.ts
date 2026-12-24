@@ -143,6 +143,7 @@ import { mergeResources } from "./merge";
 // No other string changed.
 // Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
 // the choice moved under AI & agents (#692). No other string changed.
+// uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "c50a52f87deb3050560f72ee37e86d98539f3856651a7907ae851d1c72e503c9",
   en: "3d4e831f4c8527a64e0f91faa5d4c6c7bedd08474adc758ec6dc4d7c1c002a9e",
@@ -153,7 +154,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   "pt-BR": "251f9411c046edda9be585aa8915ab9a29df57abe7568f3a9d57dd88fea04e69",
   ru: "5b9331c0ed03e401df0f387dc3f3e1bf662094fba9f8771c104effb6515c85a6",
   "zh-CN": "267462fda85b3c67c1cbf103447a4b7b72a8349639db6edcad25b9feffc1f953",
-  uk: "bd08f3ef1f4ecfd74698b4944a7ef0ec0491f3db3efb51f4c544c255bfd72bfc",
+  uk: "4a7d36fdb9f745ef537463d7330a630e65278e3bb40ee7d80da08dc24bd50394",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
