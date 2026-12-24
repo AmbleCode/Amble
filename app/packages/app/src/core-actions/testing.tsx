@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
 import { ActionRegistryProvider } from "@/actions";
 import { KeybindingRegistryProvider } from "@/keyboard";
@@ -59,4 +60,15 @@ export function createRegistriesRoot(container: Element): Root {
     render: (node) => root.render(<CoreRegistriesProvider>{node}</CoreRegistriesProvider>),
     unmount: () => root.unmount(),
   };
+}
+
+/**
+ * Testing Library's `render` with the app's registries around the tree, and around the tree a
+ * `rerender` draws.
+ */
+export function renderWithRegistries(
+  ui: ReactNode,
+  options?: Omit<RenderOptions, "wrapper">,
+): RenderResult {
+  return render(ui, { ...options, wrapper: CoreRegistriesProvider });
 }

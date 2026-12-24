@@ -44,6 +44,7 @@ vi.mock("@/stores/session-store", () => {
         serverInfo: { permissions: mocks.permissions, features: mocks.features },
         agents: new Map(),
         agentDetails: new Map(),
+        observedDeliveredQueueIds: new Map(),
       },
     },
   });
@@ -58,7 +59,10 @@ vi.mock("@/features/agent-session/bots/sender-name", () => ({
   botSenderName: () => null,
   useBotsData: () => null,
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => null,
+}));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: (metadata: { id: string }) =>
     metadata.id === "missing"

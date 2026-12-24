@@ -9,6 +9,7 @@ import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
+import { HOST_MEMORY_TOOL_NAMES } from "../../../features/agent-tools/host-memory/tool.js";
 import { BUILTIN_TOOL_METADATA, isToolAllowedInScope } from "./tool-metadata.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
 import { serializePaseoToolOutputSchema } from "./paseo-tool-serialization.js";
@@ -307,11 +308,19 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
       }),
     );
 
+    // Amble's own tools (group "amble") are a separate owner's catalogue, and the memory tools
+    // exist only on a host that offers memory, which these minimal dependencies do not.
+    const hostMemoryTools: readonly string[] = HOST_MEMORY_TOOL_NAMES;
     const typedBuiltins = [...catalog.tools.values()].filter(
-      (tool) => tool.group !== "plugin" && tool.group !== "browser",
+      (tool) => tool.group !== "plugin" && tool.group !== "browser" && tool.group !== "amble",
     );
     const expectedTypedBuiltinNames = Object.entries(BUILTIN_TOOL_METADATA)
-      .filter(([, meta]) => meta.group !== "browser" && isToolAllowedInScope(meta.scope, "agent"))
+      .filter(
+        ([name, meta]) =>
+          meta.group !== "browser" &&
+          isToolAllowedInScope(meta.scope, "agent") &&
+          !hostMemoryTools.includes(name),
+      )
       .map(([name]) => name)
       .sort();
     expect(typedBuiltins.map((tool) => tool.name).sort()).toEqual(expectedTypedBuiltinNames);

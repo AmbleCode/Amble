@@ -5135,6 +5135,25 @@ function createToolCatalog(
       inputSchema: {
         terminalId: z.string(),
       },
+      outputSchema: {
+        terminalId: z.string(),
+        name: z.string(),
+        cwd: z.string(),
+        workspaceId: z.string(),
+        activity: z.unknown(),
+        activitySource: z.enum(["hook", "screen", "manual", "none"]),
+        hookActivityAuthority: z.boolean(),
+        screenActivitySource: z.boolean(),
+        detectedAgent: z.string().nullable(),
+        foregroundProcess: z
+          .object({
+            pid: z.number(),
+            name: z.string(),
+            commandLine: z.string().nullable(),
+          })
+          .nullable(),
+        detection: z.unknown(),
+      },
     },
     async ({ terminalId }) => {
       if (!terminalManager) {

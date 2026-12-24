@@ -1,6 +1,7 @@
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { act, type ComponentProps, type ElementType } from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SafeAreaProvider } from "react-native-safe-area-context";

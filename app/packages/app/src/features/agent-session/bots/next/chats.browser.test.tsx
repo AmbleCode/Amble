@@ -98,7 +98,8 @@ vi.mock("./bot-panel", () => ({
   BotPanel: () => React.createElement("div", { "data-testid": "fake-bot-panel" }, "Bot settings"),
 }));
 vi.mock("../run-audit", () => ({ RunAuditSection: () => null }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => world.client,
     getSnapshot: () => ({}),

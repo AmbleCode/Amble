@@ -14915,6 +14915,9 @@ export class AgentManager {
       }
     }
     launchConfig = { ...launchConfig, pluginAppendSystemPrompt: launchContext.appendSystemPrompt };
+    // Servers a plugin's open hook adds are launch-only external connections: the host reviews
+    // the merged launch below, and it cannot tell them from opaque saved data unless they are declared.
+    declareExternalMcpServers(launchContext.mcpServers);
     const merged =
       Object.keys(launchContext.mcpServers ?? {}).length > 0
         ? {

@@ -19,8 +19,10 @@ import {
   writeKilledOwnerHistory,
   writeTranscript,
 } from "../../../../../plugins/antigravity-provider/server/test/transcript-fixtures.js";
+import { minVersion } from "semver";
+import { readPluginManifest } from "./manifest.js";
 import { PluginRuntime, spawnPluginChild } from "./runtime.js";
-import { resolveDaemonVersion } from "../daemon-version.js";
+import { resolveDaemonFoundationVersion, resolveDaemonVersion } from "../daemon-version.js";
 import type { PluginSessionSocket } from "./session-socket.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -390,7 +392,7 @@ async function startAntigravityOnDaemon(options: {
     filter: (source) => !source.endsWith(".test.ts"),
   });
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "amble-plugin.json"),
     JSON.stringify({ id: "antigravity-daemon" }),
     "utf8",
   );
@@ -1291,10 +1293,10 @@ export default function contribute(server: any) { server.registerProvider(provid
     expect(
       runtime.getLogs("lifecycle").map(({ stream, message }) => ({ stream, message })),
     ).toEqual([
-      { stream: "stdout", message: "[paseo] Loading plugin" },
-      { stream: "stdout", message: "[paseo] Plugin ready" },
-      { stream: "stdout", message: "[paseo] Stopping plugin" },
-      { stream: "stdout", message: "[paseo] Plugin stopped" },
+      { stream: "stdout", message: "[amble] Loading plugin" },
+      { stream: "stdout", message: "[amble] Plugin ready" },
+      { stream: "stdout", message: "[amble] Stopping plugin" },
+      { stream: "stdout", message: "[amble] Plugin stopped" },
     ]);
   });
 
@@ -1316,7 +1318,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     const logs = runtime.getLogs("output");
     expect(
       logs
-        .filter((entry) => !entry.message.startsWith("[paseo]"))
+        .filter((entry) => !entry.message.startsWith("[amble]"))
         .map(({ stream, message }) => ({ stream, message })),
     ).toEqual([
       { stream: "stdout", message: "first" },
@@ -1438,7 +1440,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     ).toEqual([
       {
         stream: "stdout",
-        message: "[paseo] Loading plugin",
+        message: "[amble] Loading plugin",
       },
       {
         stream: "stderr",
@@ -2580,7 +2582,7 @@ export default function contribute(plugin: any) {
     await runtime.stopPluginById("stopping");
 
     expect(runtime.getLogs("stopping").map((entry) => entry.message)).not.toContain(
-      "[paseo] Re-attached plugin session",
+      "[amble] Re-attached plugin session",
     );
     expect(sessions.active.size).toBe(0);
   });
@@ -2710,25 +2712,27 @@ const examples = (await readdir(examplesDirectory, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory() && entry.name !== "markdown-panel")
   .map((entry) => entry.name);
 
-const exampleDaemonVersions: Record<string, string> = {
-  "sidebar-views": "0.16.0",
-  notifications: "0.18.0-beta.1",
-  "tunnel-provider": "0.18.0-beta.1",
-  "workspace-layout": "0.19.0",
-};
-
 it.each(examples)("builds and loads the %s plugin example", async (example) => {
   const settingsDirectory = await createTempDir("paseo-example-settings-", { cleanup: "manual" });
   temporaryDirectories.push(settingsDirectory);
+  // Plugin requirements describe the foundation runtime, not Amble's own release number, so each
+  // example runs on the oldest foundation version its declared range admits.
+  const manifest = await readPluginManifest(path.join(examplesDirectory, example));
+  const declaredRange = manifest.requirements?.amble ?? manifest.requirements?.paseo;
+  const foundationVersion =
+    (declaredRange ? minVersion(declaredRange)?.version : undefined) ??
+    resolveDaemonFoundationVersion(import.meta.url);
+  // The DeepSeek harness refuses to start until the host pins its CLI entry point.
+  if (example === "deepseek-harness") vi.stubEnv("LYRE_DSH_ENTRYPOINT", process.execPath);
   const runtime = createTestRuntime(
-    { settingsDirectory },
+    { settingsDirectory, foundationVersion },
     undefined,
-    exampleDaemonVersions[example] ?? resolveDaemonVersion(import.meta.url),
+    resolveDaemonVersion(import.meta.url),
   );
   try {
     await runtime.startPlugin(example, path.join(examplesDirectory, example));
     expect(runtime.catalog()).toMatchObject([{ id: example }]);
-    expect(pluginMessages(runtime, example)).toContain("[paseo] Plugin ready");
+    expect(pluginMessages(runtime, example)).toContain("[amble] Plugin ready");
   } finally {
     await runtime.stopAll();
   }

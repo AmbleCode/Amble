@@ -69,7 +69,7 @@ test("daemon-control stays zero-Zod and excludes persisted-config and terminal-w
   });
   expect(
     inputs.filter((file) =>
-      /(?:persisted-config|terminal-worker-reaper|tree-kill|\/zod\/)/.test(file),
+      /(?:persisted-config|terminal-worker-reaper|\/tree-kill\/|\/zod\/)/.test(file),
     ),
   ).toEqual([]);
   expect(

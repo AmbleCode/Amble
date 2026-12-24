@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
@@ -99,7 +99,7 @@ test.each([1440, 390])(
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<Fixture />));
       await page.getByRole("button", { name: "Save to Space", exact: true }).click();
@@ -147,7 +147,7 @@ test.each(["no-spaces", "offline", "unsupported"])(
     });
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -245,7 +245,7 @@ test.each(["prepare", "open-space"] as const)(
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<Fixture visible />));
       await page.getByRole("button", { name: "Save to Space", exact: true }).click();

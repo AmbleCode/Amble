@@ -1,5 +1,6 @@
 import React, { act, createElement, StrictMode, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { TaskConnectionsPicker, type TaskConnectionsState } from "./picker";
@@ -88,7 +89,7 @@ function mount(node: React.ReactNode) {
     background: fixture.theme === "dark" ? "#18181b" : "#fff",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => root.render(<StrictMode>{node}</StrictMode>));
   mounts.push({ container, root });
   return container;

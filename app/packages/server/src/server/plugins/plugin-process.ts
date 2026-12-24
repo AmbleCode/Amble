@@ -33,7 +33,7 @@ import type {
   WorktreeManagerRegistration,
 } from "@getpaseo/plugin/server";
 import { randomUUID } from "node:crypto";
-import { loadIntegrationCredentials } from "../../features/connections/integration-context/index.js";
+import { loadIntegrationCredentials } from "../../features/connections/integration-context/credentials.js";
 import {
   IdleTaskScheduler,
   redactText,

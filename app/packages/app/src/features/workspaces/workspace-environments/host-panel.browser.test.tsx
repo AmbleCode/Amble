@@ -22,7 +22,8 @@ vi.mock("@/desktop/host", () => ({
   isElectronRuntime: () => fixture.desktop,
   isElectronRuntimeMac: () => false,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: (id: string) => fixture.clients[id] ?? null,
   useHostRuntimeIsConnected: (id: string) => Boolean(fixture.clients[id]) && fixture.connected,
   useHosts: () => fixture.hosts,

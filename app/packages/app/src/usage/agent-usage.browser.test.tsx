@@ -10,7 +10,8 @@ const fixture = vi.hoisted(() => ({
   scopeKey: "scope-a" as string | undefined,
   listUsageReports: vi.fn(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => ({
       listUsageReports: fixture.listUsageReports,

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -196,7 +196,7 @@ vi.mock("react-native-unistyles", async () => {
 
 const container = document.createElement("div");
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const changes: BrowserViewport[] = [];
 const toolbarStyle = { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } as const;
 function Fixture({
