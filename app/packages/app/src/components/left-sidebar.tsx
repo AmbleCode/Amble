@@ -561,7 +561,7 @@ function DesktopSidebarContent({
         onBeforeNavigate={closeSidebar}
       />
       {hasPluginRows ? (
-        <SidebarNavScroll closeGestureRef={closeGestureRef}>
+        <SidebarNavScroll>
           <PluginHeaderRows onBeforeNavigate={closeSidebar} />
         </SidebarNavScroll>
       ) : null}
@@ -681,20 +681,11 @@ function SidebarFooterRows({
 
 // The capped, scrolling plugin block above the wide list, with the divider below it. The divider
 // is a sibling because Unistyles does not patch the gesture-handler ScrollView.
-function SidebarNavScroll({
-  closeGestureRef,
-  children,
-}: {
-  closeGestureRef: SidebarWorkspaceListProps["parentGestureRef"];
-  children: ReactNode;
-}) {
+function SidebarNavScroll({ children }: { children: ReactNode }) {
   return (
     <>
       {platformIsNative ? (
         <GHScrollView
-          // Same contract as the workspace list: vertical drags scroll the nav block, a clear
-          // horizontal intent still activates the close pan.
-          simultaneousHandlers={closeGestureRef}
           style={styles.navScroll}
           showsVerticalScrollIndicator={false}
           alwaysBounceVertical={false}

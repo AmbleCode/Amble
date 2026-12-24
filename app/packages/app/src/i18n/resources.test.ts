@@ -77,11 +77,22 @@ function countMatchingEnglishStrings(resource: unknown): number {
     .length;
 }
 
-function findInterpolationMismatches(resource: unknown): string[] {
+// English hardcodes 1 in the singular of these strings. Russian's `one` also applies to 21 and
+// 101, so its singular carries the count that the plural caller supplies.
+const singularCountKeys = new Set([
+  "settings.aiAgents.tools.paste.addValid_one",
+  "settings.host.modelOrchestration.crossHostTask.startOnComputers_one",
+]);
+
+function findInterpolationMismatches(resource: unknown, singularCarriesCount = false): string[] {
   const interpolationPattern = /\{\{[^}]+\}\}/g;
   const englishStrings = flattenStrings(en);
   const localeStrings = flattenStrings(resource);
-  return Object.entries(englishStrings).flatMap(([key, value]) => {
+  return Object.entries(englishStrings).flatMap(([key, englishValue]) => {
+    const value =
+      singularCarriesCount && singularCountKeys.has(key)
+        ? englishStrings[key.replace(/_one$/, "_other")]
+        : englishValue;
     const expected = [...value.matchAll(interpolationPattern)].map((match) => match[0]).sort();
     const actual = [...(localeStrings[key] ?? "").matchAll(interpolationPattern)]
       .map((match) => match[0])
@@ -447,7 +458,7 @@ describe("translation resources", () => {
     expect(findInterpolationMismatches(ja)).toEqual([]);
     expect(findInterpolationMismatches(ko)).toEqual([]);
     expect(findInterpolationMismatches(ptBR)).toEqual([]);
-    expect(findInterpolationMismatches(ru)).toEqual([]);
+    expect(findInterpolationMismatches(ru, true)).toEqual([]);
     expect(findInterpolationMismatches(zhCN)).toEqual([]);
   });
 
@@ -1109,7 +1120,7 @@ describe("translation resources", () => {
   it("localizes project removal danger zone keys across all 9 locales", () => {
     expect(en.settings.project.dangerZone).toBe("Danger zone");
     expect(en.settings.project.removeHint).toBe(
-      "Removes this project from Paseo without deleting files on disk",
+      "Removes this project from Amble without deleting files on disk",
     );
     for (const resource of [ar, es, fr, ja, ko, ptBR, ru, zhCN]) {
       expect(resource.settings.project.dangerZone).not.toBe(en.settings.project.dangerZone);
