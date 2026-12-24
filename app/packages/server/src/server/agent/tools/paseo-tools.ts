@@ -77,6 +77,10 @@ import {
   type ProactiveNudges,
 } from "../../../features/work-tracking/proactive-nudges/index.js";
 import {
+  registerProactivityTool,
+  type ProactivitySettingsStore,
+} from "../../../features/agent-session/bots/proactivity/index.js";
+import {
   registerCheckoutVaultTool,
   type CheckoutVault,
 } from "../../../features/browser-access/checkout-vault/index.js";
@@ -438,6 +442,8 @@ export interface PaseoToolHostDependencies {
   checkoutVault?: Pick<CheckoutVault, "request"> | null;
   /** Prepared nudges shown only after the host's change, quiet-hours and dedupe checks. */
   proactiveNudges?: Pick<ProactiveNudges, "consider"> | null;
+  /** What the person wants from proactive Bot work; read by Bots when a run starts. */
+  proactivitySettings?: Pick<ProactivitySettingsStore, "get" | "update"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
   secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
@@ -2342,6 +2348,10 @@ function createToolCatalog(
       service: options.proactiveNudges,
       resolveCallerAgent,
     });
+  }
+
+  if (options.proactivitySettings && !options.voiceOnly) {
+    registerProactivityTool({ registerTool, store: options.proactivitySettings });
   }
 
   if (options.keyBroker && !options.voiceOnly) {
