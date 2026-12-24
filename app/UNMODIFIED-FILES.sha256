@@ -4586,6 +4586,7 @@ c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/s
 fc36be49841397f7954e5b25ef77fa4375b645b5e96f215031c9e5a08dcb9fb6  app/packages/server/src/server/plugins/compiler-imports.ts
 cfb85c5a0a20115ae1348a40db9788bdaff111f5424c88a1498c9ee7437a0581  app/packages/server/src/server/plugins/daemon-transport.test.ts
 faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/server/src/server/plugins/daemon-transport.ts
+4f103a89c973fbd69d67f47ba59f5cf1cb4d6fb7e1d46a4229e35420cfbaadbb  app/packages/server/src/server/plugins/index.test.ts
 94938124c435cb1ed61e03baa39bec2c54750766305695b7c999888668aa64e3  app/packages/server/src/server/plugins/internal-child.ts
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
@@ -4597,6 +4598,7 @@ e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/s
 16b7eb7403fe96194a2072fe84e85978b0df02ca88a187dde5183814107ed0d6  app/packages/server/src/server/plugins/preparation.ts
 d5c50f5261387a6bd38e9c96fffb2760d58dba71d0f8fb8de1551159b918b9c1  app/packages/server/src/server/plugins/provider-icon.test.ts
 7381dcf010ece9d82ec0d75947051dceaf7c1d19abb32b9af3fef27b2c7c905f  app/packages/server/src/server/plugins/provider-icon.ts
+c09cdf053b532abd5157059a6c4ba3a50ecb4d764fd5e7fe29aaf288867691c0  app/packages/server/src/server/plugins/required.e2e.test.ts
 905c4d9dd7ae4af4af0dcbbee1f6d287c56430eb1e0acf935b905ebbb22b4550  app/packages/server/src/server/plugins/runtime-subscription.ts
 431223b56aa4c8fd8d98f079f4b3586fa53610ec6ad22a97485e7a729afb894f  app/packages/server/src/server/plugins/session-socket.posix.test.ts
 856a971f2f6371cb230df85c14a84f0b6546669d63ebd6cebaeb4ab47ce80a2d  app/packages/server/src/server/plugins/session-socket.test.ts
