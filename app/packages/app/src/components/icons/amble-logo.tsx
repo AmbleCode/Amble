@@ -2,6 +2,8 @@
 // Product artwork is owned by the branding feature.
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 
+export { AmbleLogo };
+
 // Amble has no wordmark lockup, so the lockup is the square mark.
 export const AMBLE_LOCKUP_HEIGHT = 144;
 export const AMBLE_LOCKUP_STROKE_WIDTH = 12.49;
