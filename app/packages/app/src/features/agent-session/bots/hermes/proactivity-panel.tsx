@@ -53,7 +53,7 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
         const next = await client.botProactivity({ action: "get" });
         if (live) adopt(next);
       } catch {
-        if (live) setError(t("Proactivity settings are not available right now."));
+        if (live) setError(t("botsProactivity.unavailable"));
       }
     })();
     return () => {
@@ -68,9 +68,9 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
       setNotice("");
       try {
         adopt(await client.botProactivity({ action: "set", settings: change }));
-        setNotice(t("Saved."));
+        setNotice(t("botsProactivity.saved"));
       } catch {
-        setError(t("Proactivity settings could not be saved."));
+        setError(t("botsProactivity.saveError"));
       } finally {
         setBusy(false);
       }
@@ -78,28 +78,23 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
     [adopt, client, t],
   );
 
-  const slotLabel = (slot: LookSlot) =>
-    slot === "morning" ? t("Morning") : slot === "afternoon" ? t("Afternoon") : t("Evening");
+  const slotLabel = (slot: LookSlot) => t(`botsProactivity.${slot}`);
+  const lookLabel = (slot: LookSlot) =>
+    t(`botsProactivity.look${slot[0]!.toUpperCase()}${slot.slice(1)}`);
 
   return (
     <>
-      <SettingsRow
-        label={t("Work proactively")}
-        hint={t("Bots may bring up things you did not ask about, and look in the background.")}
-      >
+      <SettingsRow label={t("botsProactivity.enable")} hint={t("botsProactivity.enableHint")}>
         <Switch
           value={settings?.enabled === true}
           disabled={busy || !settings}
           onValueChange={(value) => void save({ enabled: value })}
-          accessibilityLabel={t("Work proactively")}
+          accessibilityLabel={t("botsProactivity.enable")}
           testID="bot-proactivity-enabled"
         />
       </SettingsRow>
       {SLOTS.map((slot) => (
-        <SettingsRow
-          key={slot}
-          label={t("Look in the {{slot}}", { slot: slotLabel(slot).toLowerCase() })}
-        >
+        <SettingsRow key={slot} label={lookLabel(slot)}>
           <Switch
             value={settings?.lookTimes.includes(slot) === true}
             disabled={busy || !settings || !settings.enabled}
@@ -116,56 +111,52 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
         </SettingsRow>
       ))}
       <PanelRow>
-        <Text style={settingsStyles.rowTitle}>{t("What you want to hear about")}</Text>
+        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.wants")}</Text>
         <EditingTextInput
           multiline
           initialValue={wants}
           key={`wants:${settings ? "ready" : "wait"}`}
           onChangeText={setWants}
-          placeholder={t("One per line, for example: changes to my trips")}
+          placeholder={t("botsProactivity.wantsPlaceholder")}
           placeholderTextColor={styles.placeholder.color}
           style={styles.input}
-          accessibilityLabel={t("What you want to hear about")}
+          accessibilityLabel={t("botsProactivity.wants")}
           testID="bot-proactivity-wants"
         />
-        <Text style={settingsStyles.rowTitle}>{t("What you do not want to hear about")}</Text>
+        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.avoid")}</Text>
         <EditingTextInput
           multiline
           initialValue={avoid}
           key={`avoid:${settings ? "ready" : "wait"}`}
           onChangeText={setAvoid}
-          placeholder={t("One per line, for example: newsletters")}
+          placeholder={t("botsProactivity.avoidPlaceholder")}
           placeholderTextColor={styles.placeholder.color}
           style={styles.input}
-          accessibilityLabel={t("What you do not want to hear about")}
+          accessibilityLabel={t("botsProactivity.avoid")}
           testID="bot-proactivity-avoid"
         />
-        <Text style={settingsStyles.rowTitle}>
-          {t("What Bots may do without asking you first")}
-        </Text>
+        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.allowed")}</Text>
         <EditingTextInput
           multiline
           initialValue={allowed}
           key={`allowed:${settings ? "ready" : "wait"}`}
           onChangeText={setAllowed}
-          placeholder={t("One per line, for example: add events to my calendar")}
+          placeholder={t("botsProactivity.allowedPlaceholder")}
           placeholderTextColor={styles.placeholder.color}
           style={styles.input}
-          accessibilityLabel={t("What Bots may do without asking you first")}
+          accessibilityLabel={t("botsProactivity.allowed")}
           testID="bot-proactivity-allowed"
         />
-        <Text style={settingsStyles.rowHint}>
-          {t("This tells Bots your wishes. Amble still asks before it sends, deletes or spends.")}
-        </Text>
-        <Text style={settingsStyles.rowTitle}>{t("How you like it")}</Text>
+        <Text style={settingsStyles.rowHint}>{t("botsProactivity.allowedNote")}</Text>
+        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.style")}</Text>
         <EditingTextInput
           initialValue={style}
           key={`style:${settings ? "ready" : "wait"}`}
           onChangeText={setStyle}
-          placeholder={t("For example: short, once a day")}
+          placeholder={t("botsProactivity.stylePlaceholder")}
           placeholderTextColor={styles.placeholder.color}
           style={styles.line}
-          accessibilityLabel={t("How you like it")}
+          accessibilityLabel={t("botsProactivity.style")}
           testID="bot-proactivity-style"
         />
         <Button
@@ -182,7 +173,7 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           }
           testID="bot-proactivity-save"
         >
-          {t("Save")}
+          {t("botsProactivity.save")}
         </Button>
       </PanelRow>
       {error ? <PanelNote text={error} error /> : null}
