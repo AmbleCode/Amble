@@ -23,3 +23,17 @@ is accepted. "Not verified" means inferred from the code and still to be tried o
 | 13  | Native modules                | `sh.paseo.*` become `sh.amble.*`. Store application ids do not change. Needs a device build. Not verified.                                                                                                                                                                                                                                                                                     | Nobody visible if it builds.                                                                                                                                                                                          |
 | 14  | Desktop updater cache         | `@getpaseodesktop-updater` becomes `@ambledesktop-updater`; a pending download is fetched again.                                                                                                                                                                                                                                                                                               | Desktop users.                                                                                                                                                                                                        |
 | 15  | Published packages            | Workspace and published packages are `@amble/*` instead of `@getpaseo/*`.                                                                                                                                                                                                                                                                                                                      | Anyone importing the SDK packages.                                                                                                                                                                                    |
+
+## What the owner must provision before 0.2.9
+
+None of this is in the code. Each item needs an owner action; no hostname below was invented.
+
+1. **npm scope.** Packages are `@amble/*`. The publishing account owns `@amblecode` and `@lyrestudio`, not `@amble`. Register `@amble`, or publish under `@amblecode` and keep `@amble/*` internal. Do not run `publish-release-packages.mjs` until this is decided.
+2. **Amble-run servers.** The plugin registry host and index (the code trusts the old Paseo hosts in `server/plugins/managed-source/registry.ts`; no Amble registry exists), the JSON-schema host for `amble.json`, a download page for `nightly-release.mjs`, and a Hub host if one is wanted.
+3. **Relay Worker.** Rename the `PASEO_RELAY_UPSTREAM` binding and the `x-paseo-relay-error` header in private main and deploy with the 0.2.9 clients. `relay.amblecode.com` and `app.amblecode.com` need no change. Tests and docs still use the old Paseo relay and app hostnames as sample data.
+4. **Native module ids.** `sh.amble.*` needs an Android and an iOS device build. Consider an Amble-owned reverse domain, because `sh.` belongs to Paseo.
+5. **Branch protection.** Compare the required check names with the renamed workflow jobs.
+
+## Upstream merges
+
+The old-to-new map is in `paseo-to-amble-names.md` and `.json`. Translate each upstream change old to new before merging it (see "Intake" there). Never hand-merge a renamed file.
