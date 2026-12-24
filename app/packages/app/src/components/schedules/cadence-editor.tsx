@@ -7,6 +7,7 @@ import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import type { ControlSize } from "@/components/ui/control-geometry";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import {
   SelectField,
@@ -342,6 +343,7 @@ export function CadenceFields({
   size?: ControlSize;
 }): ReactElement {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const summaryText = controller.error ?? controller.preview ?? "";
   const timeZoneDisplay = useMemo(() => ({ label: controller.timeZone }), [controller.timeZone]);
   if (controller.oneShotAt !== null) {
@@ -362,7 +364,7 @@ export function CadenceFields({
   }
   return (
     <View style={styles.stack}>
-      <View style={styles.fieldsRow}>
+      <View style={[styles.fieldsRow, compact && styles.fieldsRowCompact]}>
         <View style={styles.fieldItem}>
           <SelectField
             label="Repeat"
@@ -513,8 +515,11 @@ const styles = StyleSheet.create((theme) => ({
   },
   // One row of three on desktop; stacked on compact so a phone keeps readable controls.
   fieldsRow: {
-    flexDirection: { xs: "column", md: "row" },
+    flexDirection: "row",
     gap: theme.spacing[3],
+  },
+  fieldsRowCompact: {
+    flexDirection: "column",
   },
   fieldItem: {
     flex: 1,

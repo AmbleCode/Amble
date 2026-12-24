@@ -143,7 +143,7 @@ vi.mock("@/components/ui/alert", () => ({
 vi.mock("@/components/ui/scroll-view", () => ({
   ScrollView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("@/components/ui/text-input", () => {
+vi.mock("@/components/ui/form-field", () => {
   function MockTextInput({
     testID,
     onChangeText,
@@ -157,7 +157,7 @@ vi.mock("@/components/ui/text-input", () => {
     );
     return <textarea data-testid={testID} onChange={handleChange} />;
   }
-  return { EditingTextInput: MockTextInput };
+  return { FormTextInput: MockTextInput };
 });
 
 beforeEach(() => {

@@ -28,7 +28,11 @@ vi.mock("@/utils/open-external-url", () => ({
 
 vi.mock("react-native", () => ({
   Platform: { select: (options: { default?: unknown }) => options.default },
-  StyleSheet: { create: <T,>(styles: T) => styles },
+  StyleSheet: {
+    create: <T,>(styles: T) => styles,
+    flatten: (s: unknown) =>
+      Array.isArray(s) ? Object.assign({}, ...s.flat(Infinity).filter(Boolean)) : (s ?? {}),
+  },
   Linking: { openURL: vi.fn().mockResolvedValue(undefined) },
   View: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Text: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
