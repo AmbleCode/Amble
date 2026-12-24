@@ -1,6 +1,6 @@
 /* oxlint-disable typescript-eslint(no-explicit-any), eslint-plugin-react-perf(jsx-no-new-object-as-prop) -- browser setup mocks platform seams and intentionally passes the fixture client once. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import type {
@@ -77,7 +77,7 @@ test.each([320, 640])("discovery and selection fit at %ipx", async (width) => {
   const container = document.createElement("div");
   container.style.width = `${width}px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<LocalModelsSheet client={client} onClose={vi.fn()} onSelect={selected} />),
@@ -115,7 +115,7 @@ test("models already found come above the download card", async () => {
   };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<LocalModelsSheet serverId="host" client={client} onClose={vi.fn()} />),
@@ -155,7 +155,7 @@ test("Ollama download requires size and license review before the pull request",
   const client = { localModels: vi.fn(async () => response([])), managedLocalModel };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<OllamaDownload serverId="host" client={client} onScan={vi.fn()} />),
@@ -202,7 +202,7 @@ test("a previously verified Ollama model is offered for Scan without another dow
   const onScan = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

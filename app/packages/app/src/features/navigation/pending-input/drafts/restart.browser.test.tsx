@@ -70,6 +70,7 @@ vi.mock("@/runtime/host-runtime", async () => {
     subscribeHostList: () => () => {},
   };
   return {
+    ...(await import("../../../../../test-stubs/host-runtime")),
     getHostRuntimeStore: () => runtime,
     useHosts: () => [],
     useHostRuntimeClient: () => runtime.getSnapshot().client,

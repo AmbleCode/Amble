@@ -144,6 +144,10 @@ describe("moveSidebarItem", () => {
         { key: inboxKey, visible: true },
         { key: "search", visible: true },
         { key: deploysKey, visible: true },
+        // Saved already, so the late-added Projects and Activity rows keep these places
+        // instead of being slotted in after Search.
+        { key: "library", visible: true },
+        { key: "activity", visible: true },
       ],
     });
 
@@ -233,7 +237,9 @@ describe("arrangeSidebarItems on wide", () => {
       {
         place: "header",
         rows: [
-          { key: inboxKey, move: [false, true] },
+          // Wide lists the built-in destinations in the same order, so the first plugin
+          // row can still move up past them.
+          { key: inboxKey, move: [true, true] },
           { key: deploysKey, move: [true, false] },
         ],
       },

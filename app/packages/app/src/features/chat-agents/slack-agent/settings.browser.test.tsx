@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -50,7 +51,8 @@ vi.mock("react-native-svg", async (importOriginal) => {
   };
 });
 vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));
@@ -157,7 +159,7 @@ beforeEach(async () => {
   const { darkTheme } = await import("@/styles/theme");
   document.body.style.background = darkTheme.colors.background;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

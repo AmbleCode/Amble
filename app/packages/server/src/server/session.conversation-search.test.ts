@@ -10,6 +10,7 @@ import {
   createPersistedProjectRecord,
   createPersistedWorkspaceRecord,
 } from "./workspace-registry.js";
+import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import { createStub } from "./test-utils/class-mocks.js";
 import {
   asAgentManager,
@@ -130,6 +131,7 @@ function fixture(options: Partial<SessionOptions> = {}) {
       list: async () => [workspace],
       subscribeToMutations: () => () => {},
     }),
+    workspaceRuntimeStore: createWorkspaceRuntimeStore(),
     scheduleService: asScheduleService(),
     checkoutDiffManager: asCheckoutDiffManager({ scheduleRefreshForCwd: vi.fn() }),
     workspaceGitService: createNoopWorkspaceGitService(),

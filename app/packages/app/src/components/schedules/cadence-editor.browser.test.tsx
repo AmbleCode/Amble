@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ScheduleCadence } from "@amble/protocol/schedule/types";
@@ -28,7 +29,7 @@ async function render(
   container = document.createElement("div");
   container.style.width = "420px";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => {
     root?.render(
       <CadenceEditor value={value} onChange={onChange} onTimeErrorChange={onTimeErrorChange} />,

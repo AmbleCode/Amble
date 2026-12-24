@@ -3,7 +3,7 @@
 // cases prove the form autosaves through the device Bots store, Delete keeps its question and its
 // guarded removal, and every place opens in one step.
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -235,7 +235,7 @@ async function mount(
     flexDirection: "column",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const props = {
     close: vi.fn(),

@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop -- Synthetic fixtures mount the editor with fresh props per test. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type {
@@ -188,7 +188,7 @@ async function mount(width: number, triggers: EventTriggerViewWire[] = [], capab
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;overflow:auto;padding:8px;box-sizing:border-box";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(<Harness capable={capable} />));
   mounted.push(async () => {
     await act(async () => root.unmount());

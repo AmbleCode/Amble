@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsSlackToolsReview, type BotsSlackToolsPorts } from "./index";
@@ -122,7 +122,7 @@ async function mount(width = 320) {
   container.style.padding = "12px";
   container.style.boxSizing = "border-box";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = async (active = true, nextData = data) => {
     await act(async () =>
       root.render(

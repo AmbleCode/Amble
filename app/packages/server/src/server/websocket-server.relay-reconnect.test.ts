@@ -563,9 +563,9 @@ async function waitForPairedHubStatus(session: {
   });
 }
 
-// A hello without the capability is an older app, which cannot read the newer permission name.
+// A hello without the capability is an older app, which cannot read the newer permission names.
 const PERMISSIONS_FOR_OLDER_CLIENTS = OWNER_PERMISSIONS.filter(
-  (permission) => permission !== "permissions.manage",
+  (permission) => permission !== "permissions.manage" && permission !== "desktop.control",
 );
 
 describe("relay external socket reconnect behavior", () => {

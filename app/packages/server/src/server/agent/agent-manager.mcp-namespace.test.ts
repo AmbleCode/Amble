@@ -426,9 +426,18 @@ test.each(["stdio", "http", "sse", "empty"] as const)(
     expect(JSON.stringify(client.handles[0])).not.toContain("fixture-old-opaque-secret");
     expect(JSON.stringify(client.resumeOverrides[0])).not.toContain("fixture-old-opaque-secret");
 
+    // A saved server named like the daemon's own is the user's tool server (as in Paseo 0.22): the
+    // daemon adds no runtime server or token beside it. Only an empty saved map gets a token.
     const runtimeToken = manager.getAgentMcpToken(resumed.id);
-    expect(runtimeToken).toBeTruthy();
-    expectNamespaceResumeSnapshots(snapshots, incoming, current, transport, runtimeToken!);
+    if (transport === "empty") expect(runtimeToken).toBeTruthy();
+    else expect(runtimeToken).toBeNull();
+    expectNamespaceResumeSnapshots(
+      snapshots,
+      incoming,
+      current,
+      transport,
+      runtimeToken ?? "no-runtime-token-issued",
+    );
     const diskRecord = await new AgentStorage(join(workdir, "agents"), logger).get(resumed.id);
     expect(diskRecord?.persistence).toEqual(snapshots[0]?.persistence);
     expect(manager.getAgent(resumed.id)?.session).toBe(session);

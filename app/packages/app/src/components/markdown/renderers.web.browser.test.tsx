@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { preloadMarkdownParser } from "react-native-enriched-markdown";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,7 +34,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 
 afterEach(() => {
@@ -479,7 +480,7 @@ describe("web Markdown block spacing", () => {
     expect(gaps).toHaveLength(2);
     expect(gaps.every((gap) => gap > 0)).toBe(true);
     act(() => root.unmount());
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     return gaps;
   }
 
@@ -498,7 +499,7 @@ describe("web Markdown block spacing", () => {
     const expected = completedQuoteGaps();
     expect(renderedQuoteGaps(QUOTE)).toEqual(expected);
     act(() => root.unmount());
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     expect(renderedQuoteGaps(QUOTE, { streaming: true })).toEqual(expected);
   });
 

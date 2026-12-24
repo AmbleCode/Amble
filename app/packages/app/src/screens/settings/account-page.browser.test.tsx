@@ -61,7 +61,8 @@ vi.mock("@/features/account-billing/account-usage/transport", () => ({
   readAccountUsage: planFixture.reader,
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHostRegistryLoaded: () => true,
   useHostRegistryStatus: () => "ready",
   useHostRuntimeConnectionStatus: () => "offline",

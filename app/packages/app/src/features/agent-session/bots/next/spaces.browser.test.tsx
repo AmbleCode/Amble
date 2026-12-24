@@ -3,7 +3,7 @@
 // store. A chat already made from a page is shown in its Bot's place; starting one still goes to the
 // Amble's own.
 import React, { act, useSyncExternalStore } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -90,7 +90,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 // The run controls under the chats list have their own suites.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => host.client,
     getSnapshot: () => ({}),
@@ -208,7 +209,7 @@ async function mount(width = 960, seed: DotsData = device()) {
     flexDirection: "column",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <>

@@ -253,14 +253,15 @@ export class ScheduleStore {
   }
 
   private async ensureLoaded(): Promise<void> {
-    if (this.loaded && this.seenRevision === this.directoryRevision()) {
-      return;
+    // A reload records the directory revision before it reads, so a caller arriving mid-reload
+    // would see a current revision and return the previous snapshot. Wait for the reload first.
+    while (this.loading || !this.loaded || this.seenRevision !== this.directoryRevision()) {
+      // A failed initial load is retried by the next caller.
+      this.loading ??= this.reload().finally(() => {
+        this.loading = null;
+      });
+      await this.loading;
     }
-    // A failed initial load is retried by the next caller.
-    this.loading ??= this.reload().finally(() => {
-      this.loading = null;
-    });
-    await this.loading;
   }
 
   private directoryRevision(): number {

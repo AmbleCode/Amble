@@ -1,5 +1,6 @@
 import { act, createElement, type ElementType, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
@@ -299,7 +300,7 @@ function mountViewer(
   container = document.createElement("div");
   container.style.cssText = "width:800px;height:600px";
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   act(() => {
     root!.render(
       <DesktopViewer

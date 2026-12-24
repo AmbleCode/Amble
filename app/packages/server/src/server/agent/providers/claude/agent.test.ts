@@ -1543,7 +1543,9 @@ describe("ClaudeAgentSession features", () => {
       const fresh = await client.createSession(config, { ambleTools });
       try {
         await fresh.setModel?.("claude-sonnet-4-6");
-        await existing.setThinkingOption?.("low");
+        // Moving between two effort levels is a live flag change, so it keeps the running
+        // query. Going back to the default changes how the query is launched, so it restarts.
+        await existing.setThinkingOption?.(null);
         await existing.setModel?.("claude-sonnet-4-6");
 
         expect(launches.slice(-2).map(({ options }) => options.mcpServersDelivery)).toEqual([

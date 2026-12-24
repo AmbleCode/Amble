@@ -1,6 +1,7 @@
 import React, { act, createElement, type ComponentProps, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -16,6 +17,11 @@ vi.mock("@amble/highlight", () => ({
   lightHighlightColors: {},
   highlightCode: () => [],
   isLanguageSupported: () => false,
+}));
+
+// The trigger's height is measured, so its glyph needs a drawn box; the shared icon stub is an empty span.
+vi.mock("lucide-react-native/icons/undo-2", async () => ({
+  default: (await import("lucide-react")).Undo2,
 }));
 
 // Replace native style registration, retaining shipped palettes, geometry, menus and labels.
@@ -105,7 +111,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -220,9 +226,13 @@ describe("Undo and restore review in Chromium", () => {
         renderMenu({ onRewind: rewind });
         const trigger = page.getByTestId("rewind-menu-trigger");
         await expect.element(trigger).toBeVisible();
-        expect(trigger.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(
-          minimumTriggerHeight,
-        );
+        // The viewport width reaches the compact layout through a resize event, a frame after the
+        // viewport call returns.
+        await vi.waitFor(() => {
+          expect(trigger.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(
+            minimumTriggerHeight,
+          );
+        });
         expect(trigger.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
         const menu = await openMenu();
         await expect

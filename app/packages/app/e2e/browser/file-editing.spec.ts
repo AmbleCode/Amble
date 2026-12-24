@@ -159,7 +159,15 @@ test.describe("CodeMirror workspace file editing", () => {
     for (const source of sources) {
       await openWorkspaceFile(page, source.filename);
       await editor(page).click();
-      await editor(page).press("ControlOrMeta+/");
+      // The language arrives with the lazily loaded highlight engine; before then the shortcut has no
+      // comment tokens and does nothing, so press it again until it takes effect.
+      await expect
+        .poll(async () => {
+          const text = await editor(page).textContent();
+          if (text === source.content) await editor(page).press("ControlOrMeta+/");
+          return editor(page).textContent();
+        })
+        .toBe(source.commented);
       await expect(editor(page)).toHaveText(source.commented);
       await expect
         .poll(() => readFile(path.join(workspace.repoPath, source.filename), "utf8"))

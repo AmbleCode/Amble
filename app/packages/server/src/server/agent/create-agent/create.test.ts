@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { HostImageValidator } from "../../../features/file-previews/image-input/validation.js";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
@@ -26,6 +27,8 @@ function createRealAgentManager(storage: AgentStorage): AgentManager {
     clients: createTestAgentClients(),
     registry: storage,
     logger,
+    // The host image checker is a native helper; these tests cover what create records.
+    imageValidator: new HostImageValidator({ validate: async () => {} }),
   });
 }
 
@@ -141,7 +144,7 @@ test("session create forwards reasoningSummary to the initial prompt run options
   expect(streamAgent).toHaveBeenCalledWith(
     "agent-1",
     "hello from create",
-    { reasoningSummary: "none", goalUserRequest: true },
+    { reasoningSummary: "none", goalUserRequest: true, clientMessageId: expect.any(String) },
     expect.any(ForegroundPromptStart),
   );
 });
@@ -995,7 +998,11 @@ test("session create records inline images on the first user message", async () 
   const workdir = createTempDirSync("create-agent-inline-image-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const agentManager = createRealAgentManager(storage);
-  const imageBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  // Images are checked before the agent starts, so this must be a complete PNG, not its signature.
+  const imageBytes = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGUlEQVR4nAXBAQEAAAjDIKI9ms0niOTQKg9AGAe6dfu8vgAAAABJRU5ErkJggg==",
+    "base64",
+  );
 
   try {
     const { snapshot } = await createAgentCommand(

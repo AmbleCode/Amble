@@ -1,5 +1,6 @@
 import React, { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectRemoveBlockedError, type DaemonClient } from "@amble/client/internal/daemon-client";
@@ -147,6 +148,8 @@ function createFakeClient(options?: {
     listWorkspaces: async () => ({ workspaces: [] }),
     fetchWorkspaces: async () => ({ workspaces: [] }),
     fetchAgents: async () => ({ agents: [] }),
+    // Removal first asks the computer which routines run against the project.
+    scheduleList: async () => ({ schedules: [], error: null }),
     inspectWorkspaceArchive,
     removeProject,
   } as unknown as DaemonClient;
@@ -264,7 +267,7 @@ async function mountRemoveProjectHook(input: {
 
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <Providers>

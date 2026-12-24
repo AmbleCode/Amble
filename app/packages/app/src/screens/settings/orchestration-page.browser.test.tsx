@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -176,7 +177,8 @@ vi.mock("react-native-unistyles", async () => {
 
 // A full stand-in: the real runtime imports modules that import it back, so loading it
 // from inside its own mock never finishes.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({ acquireDirectoryDemand: () => () => undefined }),
   isHostRuntimeConnected: () => fixture.connected,
   useHosts: () => [

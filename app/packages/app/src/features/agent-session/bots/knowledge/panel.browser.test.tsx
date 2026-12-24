@@ -1,5 +1,5 @@
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -122,7 +122,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
   let id = 0;
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   function Fixture() {
     const [panelProps] = useState<React.ComponentProps<typeof BotsKnowledgePanel>>(() => ({
       data,
@@ -293,7 +293,7 @@ test.each([
     };
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     function Fixture({ active }: { active: boolean }) {
       const [props] = useState(() => ({ target, ports, confirm: async () => true, notify }));
       return <BotsLearningSetup {...props} active={active} />;
@@ -505,7 +505,7 @@ test.each([
     const container = document.createElement("div");
     container.style.minHeight = "100vh";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     let next = 0;
     const click = async (name: string) => {
       await page.getByRole("button", { name, exact: true }).click();
@@ -705,7 +705,7 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () => root.render(<ShortcutFixture />));
     await expect.element(page.getByText(/No learning proposals yet/)).toBeVisible();
@@ -775,7 +775,7 @@ test("Teach this Bot in the Learning tab stages into the unsent composer and iss
   await page.viewport(390, 1000);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () => root.render(<TeachFixture withPort />));
     await expect.element(page.getByText("Teach this Bot", { exact: true })).toBeVisible();
@@ -800,7 +800,7 @@ test("Teach this Bot in the Learning tab stages into the unsent composer and iss
     container.remove();
     const second = document.createElement("div");
     document.body.append(second);
-    const secondRoot = createRoot(second);
+    const secondRoot = createRegistriesRoot(second);
     try {
       await act(async () => secondRoot.render(<TeachFixture withPort={false} />));
       await expect.element(page.getByText(/No learning proposals yet/)).toBeVisible();
@@ -877,7 +877,7 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
   const data = { ...emptyDotsData(), dots: [dot], chats: [chat] };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   function F() {
     const [props] = useState<React.ComponentProps<typeof BotsKnowledgePanel>>(() => ({
       data,
@@ -992,7 +992,7 @@ async function mount(scenario: Scenario) {
   const container = document.createElement("div");
   container.style.width = `${width}px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   function Fixture() {
     const [props] = useState<React.ComponentProps<typeof BotsKnowledgePanel>>(() => ({
       data,

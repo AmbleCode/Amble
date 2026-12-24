@@ -1124,13 +1124,15 @@ function isSessionServerInfoUnchanged(input: {
 }): boolean {
   const { currentServerInfo, nextCapabilities, nextFeatures, nextPermissions, nextPlatform } =
     input;
+  // Nothing stored yet is a change, even when the incoming info names no server id to compare.
+  if (!currentServerInfo) return false;
   return (
     isServerInfoIdentityUnchanged(input) &&
-    areServerInfoAuthFieldsEqual(currentServerInfo!, input) &&
-    areServerInfoPermissionsEqual(currentServerInfo?.permissions, nextPermissions) &&
-    (currentServerInfo?.platform ?? null) === (nextPlatform ?? null) &&
-    areServerCapabilitiesEqual(currentServerInfo?.capabilities, nextCapabilities) &&
-    areServerInfoFeaturesEqual(currentServerInfo?.features, nextFeatures)
+    areServerInfoAuthFieldsEqual(currentServerInfo, input) &&
+    areServerInfoPermissionsEqual(currentServerInfo.permissions, nextPermissions) &&
+    (currentServerInfo.platform ?? null) === (nextPlatform ?? null) &&
+    areServerCapabilitiesEqual(currentServerInfo.capabilities, nextCapabilities) &&
+    areServerInfoFeaturesEqual(currentServerInfo.features, nextFeatures)
   );
 }
 

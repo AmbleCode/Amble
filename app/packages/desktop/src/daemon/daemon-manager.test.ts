@@ -201,6 +201,7 @@ vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolvePackagedFastlaneToolchainDir: mocks.resolvePackagedFastlaneToolchainDir,
   resolvePackagedBaguetteDir: vi.fn(() => null),
+  resolvePackagedServeSimDir: vi.fn(() => null),
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
     entryPath: path.join(mocks.ambleHome, "daemon.js"),
     execArgv: [],

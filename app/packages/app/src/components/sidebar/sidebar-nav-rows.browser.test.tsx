@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { lightTheme } from "@/styles/theme";
@@ -150,7 +150,7 @@ vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
 const container = document.createElement("div");
 container.style.cssText = "background:#141618; width:280px;";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 beforeAll(async () => {
   await i18n.changeLanguage("en");

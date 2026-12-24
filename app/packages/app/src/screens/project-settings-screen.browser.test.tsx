@@ -1,5 +1,6 @@
 import React, { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
 import { NavigationContext } from "expo-router/react-navigation";
@@ -81,6 +82,8 @@ function createFakeClient(options?: {
       revision: { mtimeMs: 1, size: 2 },
     })),
     writeProjectConfig: vi.fn(),
+    // Removal first asks the computer which routines run against the project.
+    scheduleList: async () => ({ schedules: [], error: null }),
     removeProject,
   } as unknown as DaemonClient;
   return { client, removeProject };
@@ -184,7 +187,7 @@ async function mountProjectSettings(options?: {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <Providers queryClient={queryClient}>

@@ -309,7 +309,10 @@ const customModelThinkingOptions = [
   { id: "high", label: "High", isDefault: true },
   { id: "max", label: "Max" },
 ];
-const xhighThinkingOptions = [
+// A concrete model the manifest lists keeps the manifest's options, including the
+// metadata that lets Extra High stand in for Ultracode. An unlisted model gets the
+// plain custom-model options.
+const manifestXhighThinkingOptions = [
   { id: "low", label: "Low" },
   { id: "medium", label: "Medium" },
   { id: "high", label: "High", isDefault: true },
@@ -318,6 +321,13 @@ const xhighThinkingOptions = [
     label: "Extra High",
     metadata: { replacesThinkingOptionId: "ultracode" },
   },
+  { id: "max", label: "Max" },
+];
+const xhighThinkingOptions = [
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High", isDefault: true },
+  { id: "xhigh", label: "Extra High" },
   { id: "max", label: "Max" },
 ];
 
@@ -510,7 +520,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
         id: "claude-fable-5-1[1M]",
         label: "claude-fable-5-1[1M]",
         description: "From Claude settings.json env.ANTHROPIC_DEFAULT_FABLE_MODEL",
-        thinkingOptions: xhighThinkingOptions,
+        thinkingOptions: manifestXhighThinkingOptions,
       },
       {
         provider: "claude",
@@ -709,9 +719,14 @@ describe("resolveConfiguredClaudeModel", () => {
 describe("normalizeClaudeRuntimeModelId", () => {
   it("does not map an unknown minor version to the major release", () => {
     expect(normalizeClaudeRuntimeModelId("claude-opus-5-99")).toBeNull();
-    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5.20260724-v1:0")).toBeNull();
     expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5-99-v1:0")).toBeNull();
     expect(normalizeClaudeRuntimeModelId("claude-sonnet-5.99[1m]")).toBeNull();
+  });
+
+  it("reads eight digits after the major version as a release date, not a minor version", () => {
+    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5.20260724-v1:0")).toBe(
+      "claude-opus-5",
+    );
   });
 
   it("returns exact match for known model IDs", () => {
@@ -1357,14 +1372,14 @@ describe("models Claude Code reports that the manifest does not list", () => {
 
   it("offers a new release with its family alias, label and effort levels", async () => {
     const models = await catalogModels([
-      advertised("default", "claude-opus-5-6"),
-      advertised("sonnet", "claude-sonnet-5-6"),
+      advertised("default", "claude-opus-5-7"),
+      advertised("sonnet", "claude-sonnet-5-7"),
     ]);
     const ids = models.map((model) => model.id);
-    const sonnet = models.find((model) => model.id === "claude-sonnet-5-6");
+    const sonnet = models.find((model) => model.id === "claude-sonnet-5-7");
 
     expect(sonnet).toMatchObject({
-      label: "Sonnet 5.6",
+      label: "Sonnet 5.7",
       aliases: ["sonnet"],
       defaultThinkingOptionId: "medium",
     });
@@ -1376,9 +1391,9 @@ describe("models Claude Code reports that the manifest does not list", () => {
       "max",
     ]);
     expect(sonnet?.contextWindowMaxTokens).toBeUndefined();
-    expect(ids.indexOf("claude-sonnet-5-6")).toBeLessThan(ids.indexOf("claude-sonnet-5-5"));
+    expect(ids.indexOf("claude-sonnet-5-7")).toBeLessThan(ids.indexOf("claude-sonnet-5-5"));
     // The default for new agents stays the listed one.
-    expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-5");
+    expect(models.find((model) => model.isDefault)?.id).toBe("claude-opus-5-6");
   });
 
   it("attaches a family alias to a listed model without duplicating it", async () => {
@@ -1393,8 +1408,8 @@ describe("models Claude Code reports that the manifest does not list", () => {
   });
 
   it("does not read an unlisted minor release as the older major one", () => {
-    expect(normalizeClaudeRuntimeModelId("claude-sonnet-5-6")).toBeNull();
-    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5-6")).toBeNull();
+    expect(normalizeClaudeRuntimeModelId("claude-sonnet-5-7")).toBeNull();
+    expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-opus-5-7")).toBeNull();
     expect(normalizeClaudeRuntimeModelId("us.anthropic.claude-sonnet-5-20261001-v1:0")).toBe(
       "claude-sonnet-5",
     );

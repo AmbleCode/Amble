@@ -1,5 +1,5 @@
 import React, { act, Profiler } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions, Text, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +56,7 @@ function FakeGeometryProbe({ onGeometryChange }: GeometryProbeProps) {
 
 const container = document.createElement("div");
 document.body.appendChild(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 function screenTitleFontWeight(): string {
   const el = container.querySelector<HTMLElement>('[data-testid="screen-title-probe"]');

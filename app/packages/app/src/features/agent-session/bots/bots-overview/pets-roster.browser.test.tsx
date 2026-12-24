@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop -- Synthetic fixtures mount the roster with a fresh preference per test. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BotsOverview } from "./panel";
@@ -178,7 +178,7 @@ async function mount(
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column;overflow:auto";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const preference = { look, set: vi.fn() };
   await act(async () =>
     root.render(
@@ -533,7 +533,7 @@ test("the look chooser reads the saved look, writes only on choice, and keeps an
   await page.viewport(1024, 900);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const preference = { look: "face", set: vi.fn() };
   await act(async () =>
     root.render(

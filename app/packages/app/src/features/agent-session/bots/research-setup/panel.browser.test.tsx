@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -118,7 +118,7 @@ test.each([1440, 390])(
     await page.viewport(width, 1050);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const captured = vi.fn();
     const manage = vi.fn();
     const request = vi.fn(
@@ -178,7 +178,7 @@ test.each([1440, 390])(
 test("hidden retained research cancels exact run, ignores late reply and preserves question on return", async () => {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   let resolve!: (result: BotResearchResult) => void;
   const held = new Promise<BotResearchResult>((done) => {
     resolve = done;

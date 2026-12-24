@@ -1096,7 +1096,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   });
   private readonly disposeController = new AbortController();
   /** One git walk per checkout, shared by concurrent and near-simultaneous readers. */
-  private readonly checkoutReads = createCheckoutReadCoalescer();
+  private readonly checkoutReads = createCheckoutReadCoalescer({
+    now: () => this.deps.now().getTime(),
+  });
   private disposed = false;
   private disposePromise: Promise<void> | null = null;
   private readonly pendingRefreshes = new Set<Promise<WorkspaceGitRuntimeSnapshot>>();

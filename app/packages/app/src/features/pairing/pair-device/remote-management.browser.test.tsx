@@ -1,6 +1,6 @@
 import { requestAddDevice } from "./add-device-request";
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -169,7 +169,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
   container.style.maxWidth = "756px";
   container.style.margin = "16px auto";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const initialMetrics = safeAreaMetrics(width);
   const render = async (key: string) =>
     act(async () =>

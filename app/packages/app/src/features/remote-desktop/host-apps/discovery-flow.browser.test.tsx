@@ -1,6 +1,7 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop -- Test-only host and callback seams. */
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { HostApp } from "@amble/protocol/host-apps";
@@ -41,7 +42,8 @@ const fixture = vi.hoisted(() => ({
   patchConfig: vi.fn(async () => {}),
   streamApps: [] as unknown[],
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));
@@ -118,7 +120,7 @@ beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
   document.body.style.background = "#101213";
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());

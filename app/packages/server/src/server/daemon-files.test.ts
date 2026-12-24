@@ -24,10 +24,10 @@ afterEach(() => {
 });
 
 describe("daemon-files config readers", () => {
-  it("defaults configured listen to 127.0.0.1:6767 only when config.json is missing", async () => {
+  it("defaults configured listen to 127.0.0.1:6777 only when config.json is missing", async () => {
     const home = createTempHome();
     await expect(readDaemonConfigSummary(home)).resolves.toEqual({
-      configuredListen: "127.0.0.1:6767",
+      configuredListen: "127.0.0.1:6777",
       logPath: path.join(home, "daemon.log"),
     });
     await expect(daemonLogPath(home)).resolves.toBe(path.join(home, "daemon.log"));
@@ -92,7 +92,9 @@ describe("daemon-files config readers", () => {
     writeFileSync(
       path.join(home, "config.json"),
       JSON.stringify({
-        daemon: { litsen: "localhost:7654" },
+        // The daemon block keeps unknown settings for a downgrade, except ones that name an
+        // access concept: an older host refuses to load those instead of ignoring them.
+        daemon: { allowdHosts: ["localhost"] },
         log: { file: { path: "custom.log" } },
       }),
     );

@@ -1,5 +1,6 @@
 import React, { Profiler, act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -20,7 +21,7 @@ beforeEach(() => {
   // pointer-enter/leave hover state updates on HighlightedCodeBlock.
   host.style.pointerEvents = "none";
   document.body.appendChild(host);
-  root = createRoot(host);
+  root = createRegistriesRoot(host);
 });
 
 afterEach(() => {

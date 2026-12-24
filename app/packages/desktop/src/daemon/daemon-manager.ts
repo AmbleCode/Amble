@@ -41,6 +41,7 @@ import {
   createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint,
   resolvePackagedBaguetteDir,
+  resolvePackagedServeSimDir,
   resolvePackagedFastlaneToolchainDir,
 } from "./runtime-paths.js";
 import { accountAccessLaunchEnvironment } from "./account-access-config.js";
@@ -566,6 +567,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
   const home = getAmbleHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();
+  const serveSimDir = resolvePackagedServeSimDir();
   const invocation = createNodeEntrypointInvocation({
     entrypoint: resolveDaemonRunnerEntrypoint(),
     argvMode: "node-script",
@@ -598,6 +600,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
         AMBLE_DESKTOP_EXE: process.execPath,
         ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
         ...(baguetteDir ? { LYRE_BAGUETTE_DIR: baguetteDir } : {}),
+        ...(serveSimDir ? { LYRE_SERVE_SIM_DIR: serveSimDir } : {}),
       },
       mode: "managed",
       desktopManaged: true,

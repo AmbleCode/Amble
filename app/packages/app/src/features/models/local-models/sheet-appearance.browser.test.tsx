@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop, react-perf/jsx-no-new-object-as-prop -- Fixtures inject host responses into the shipped sheet. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import type { LocalModelsClient } from "./model";
@@ -122,7 +122,7 @@ async function mount(client = emptyClient()) {
     appearance.scheme === "dark" ? darkTheme : lightTheme
   ).colors.surface0;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const onClose = vi.fn();
   const onReadSetup = vi.fn();
   await act(async () =>

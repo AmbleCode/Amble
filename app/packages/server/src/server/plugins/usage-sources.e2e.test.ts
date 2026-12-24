@@ -384,7 +384,7 @@ export default function contribute(server) {
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();
-    await untilUsageCount(client, 3);
+    await untilUsageCount(client, 2);
     const first = (await client.listUsageReports()).reports;
     expect(first.map((entry) => entry.id).sort()).toEqual([
       "claude:claude-one.org-one",

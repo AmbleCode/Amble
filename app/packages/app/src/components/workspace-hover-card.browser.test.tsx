@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { WorkspaceHoverCard } from "./workspace-hover-card";
@@ -101,7 +101,7 @@ test("workspace details paint and receive clicks above the app preview", async (
   preview.srcdoc = '<body style="background:#ece8db"><button>Preview action</button></body>';
   preview.style.cssText = `position:fixed;left:224px;top:0;width:700px;height:760px;border:0;z-index:${WEB_SURFACE_PLANE.browser}`;
   document.body.append(preview);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const outside = document.createElement("button");
   outside.textContent = "Outside workspace";
   outside.style.cssText = "position:fixed;left:0;bottom:0";

@@ -549,10 +549,11 @@ export interface ScheduleServiceOptions {
   createAmbleWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<CreateAmbleWorktreeWorkflowResult>;
+  /** "blocked" means the workspace stayed active (for example, it has uncommitted changes). */
   archiveWorkspace: (
     workspaceId: string,
     options?: { retainBackingDirectory?: boolean },
-  ) => Promise<void>;
+  ) => Promise<"archived" | "blocked" | void>;
   now?: () => Date;
   runner?: (schedule: StoredSchedule, runId: string) => Promise<ScheduleExecutionResult>;
   /** Authorize the original scope and deduplicate canonical notifications; never send a provider prompt. */
@@ -741,7 +742,7 @@ export class ScheduleService {
   private readonly archiveWorkspace: (
     workspaceId: string,
     options?: { retainBackingDirectory?: boolean },
-  ) => Promise<void>;
+  ) => Promise<"archived" | "blocked" | void>;
   private readonly now: () => Date;
   private readonly runner: ScheduleServiceOptions["runner"];
   private cancellationActivity: object = {};
@@ -2356,9 +2357,10 @@ ${options.eventContext}`,
   }
 
   /**
-   * Archive the run's chat explicitly before the workspace. The workspace archive
+   * Archive the run's workspace, then the run's chat explicitly. The workspace archive
    * also cascades to its agents, but its per-agent failures are swallowed, so a
-   * chat could outlive its workspace. Neither archive may change the run outcome.
+   * chat could outlive its workspace. A workspace that stays active keeps its chat.
+   * Neither archive may change the run outcome.
    */
   private async archiveFinishedRunArtifacts(input: {
     scheduleId: string;
@@ -2378,7 +2380,42 @@ ${options.eventContext}`,
       return;
     }
 
-    if (wantsArchive && input.agentId !== null && this.agentManager.getAgent(input.agentId)) {
+    // The workspace goes first. A workspace that stays active (uncommitted changes, a refused
+    // check) keeps the run's chat with it, so the work remains reachable from the app.
+    let workspaceStayedActive = false;
+    if (
+      input.workspace &&
+      shouldArchiveScheduleRunWorkspace({
+        agentId: input.agentId,
+        archiveOnFinish: input.config.archiveOnFinish,
+      })
+    ) {
+      try {
+        const outcome = await this.archiveWorkspace(input.workspace.workspaceId, {
+          retainBackingDirectory: shouldRetainScheduleRunBackingDirectory(input.config),
+        });
+        workspaceStayedActive = outcome === "blocked";
+      } catch (error) {
+        workspaceStayedActive = true;
+        this.logger.warn(
+          {
+            err: error,
+            agentId: input.agentId,
+            workspaceId: input.workspace.workspaceId,
+            scheduleId: input.scheduleId,
+            runId: input.runId,
+          },
+          "Failed to archive scheduled workspace after run",
+        );
+      }
+    }
+
+    if (
+      wantsArchive &&
+      !workspaceStayedActive &&
+      input.agentId !== null &&
+      this.agentManager.getAgent(input.agentId)
+    ) {
       try {
         await this.agentManager.archiveAgent(input.agentId);
       } catch (error) {
@@ -2387,32 +2424,6 @@ ${options.eventContext}`,
           "Failed to archive scheduled run agent after run",
         );
       }
-    }
-
-    if (
-      !input.workspace ||
-      !shouldArchiveScheduleRunWorkspace({
-        agentId: input.agentId,
-        archiveOnFinish: input.config.archiveOnFinish,
-      })
-    ) {
-      return;
-    }
-    try {
-      await this.archiveWorkspace(input.workspace.workspaceId, {
-        retainBackingDirectory: shouldRetainScheduleRunBackingDirectory(input.config),
-      });
-    } catch (error) {
-      this.logger.warn(
-        {
-          err: error,
-          agentId: input.agentId,
-          workspaceId: input.workspace.workspaceId,
-          scheduleId: input.scheduleId,
-          runId: input.runId,
-        },
-        "Failed to archive scheduled workspace after run",
-      );
     }
   }
 

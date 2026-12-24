@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, useCallback } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { Dimensions, Pressable, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -225,7 +226,7 @@ function mountHost(
   // Give the sidebar room so the floating selection bar sits below the rows instead of on them.
   container.style.cssText = `display:flex;flex-direction:column;width:${sidebarWidth}px;height:640px;`;
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   const registries = createCoreRegistries();
   core = registries;
   act(() => {
@@ -534,7 +535,7 @@ describe("sidebar workspace row presses on the docked sidebar", () => {
     }
     container = document.createElement("div");
     document.body.append(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     act(() => root?.render(<RouterProbe />));
 
     const modFlag = MOD_KEY === "Meta" ? "metaKey" : "ctrlKey";

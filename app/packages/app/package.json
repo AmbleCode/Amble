@@ -53,7 +53,7 @@
     "@amble/document-readers": "0.1.0",
     "@amble/expo-two-way-audio": "0.22.3",
     "@amble/highlight": "0.22.3",
-    "@amble/plugin": "0.22.3",
+    "@amble/plugin": "file:../plugin",
     "@amble/protocol": "0.22.3",
     "@codemirror/commands": "6.10.4",
     "@codemirror/language": "6.12.4",

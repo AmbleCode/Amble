@@ -64,7 +64,7 @@ export const runtimeNamespaceAdaptations = {
     ],
     [
       'dist/server/server/session/daemon/npm-global-cli.js',
-      '`${AMBLE_CLI_PACKAGE}@latest`',
+      '`${AMBLE_CLI_PACKAGE}@${distTag}`',
       '`${AMBLE_CLI_PACKAGE}@beta`',
     ],
   ],

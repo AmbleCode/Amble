@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import type { StreamSource } from "@amble/protocol/remote-desktop";
@@ -138,7 +138,7 @@ test.each([320, 390])(
     const container = document.createElement("div");
     container.style.padding = "12px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const props = { serverId: "host-a", workspaceId: "workspace-a", active: true };
     try {
       await act(async () => root.render(<PreviewTargetsPanel {...props} />));
@@ -201,7 +201,7 @@ test("Edit command opens the project's command editor", async () => {
   fixture.client.listWorkspaceScripts.mockResolvedValue({ scripts: fixture.workspace.scripts });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PreviewTargetsPanel serverId="host-a" workspaceId="workspace-a" active />),
@@ -243,7 +243,7 @@ test.each([true, false])(
     const container = document.createElement("div");
     container.style.padding = "12px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(<PreviewTargetsPanel serverId="host-a" workspaceId="workspace-a" active />),
@@ -296,7 +296,7 @@ test("offers the host's configured apps beside the preview sets", async () => {
   usePreviewSets.setState({ byProject: {} });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PreviewTargetsPanel serverId="host-a" workspaceId="workspace-a" active />),
@@ -318,7 +318,7 @@ test("offers a remote desktop entry that explains an unsupported host", async ()
   usePreviewSets.setState({ byProject: {} });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PreviewTargetsPanel serverId="host-a" workspaceId="workspace-a" active />),

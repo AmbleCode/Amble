@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -19,7 +19,8 @@ const nativeFixtureStyles = vi.hoisted(() => ({
     border: 0,
   } as const,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
@@ -102,7 +103,7 @@ test("the native player has a visible viewport inside centered mobile chat conte
   await page.viewport(390, 700);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   cleanup.push(() => {
     flushSync(() => root.unmount());
     container.remove();
@@ -194,7 +195,7 @@ for (const mode of ["dark", "light"]) {
       await page.viewport(1200, 800);
       const container = document.createElement("div");
       document.body.append(container);
-      const root = createRoot(container);
+      const root = createRegistriesRoot(container);
       cleanup.push(() => {
         flushSync(() => root.unmount());
         container.remove();

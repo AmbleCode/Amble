@@ -1028,6 +1028,20 @@ function pluginNotificationFocus(
     : null;
 }
 
+/**
+ * A local credential that cannot count on this connection is a stale file credential. A daemon
+ * with no password admits that client like any other, as Amble does; a protected one refuses it.
+ */
+function dropStaleLocalCredential<T extends { kind?: string } | undefined>(
+  credential: T,
+  allowLocalCredential: boolean,
+  passwordHash: string | null | undefined,
+): T | undefined {
+  return credential?.kind === "localCredential" && !allowLocalCredential && !passwordHash
+    ? undefined
+    : credential;
+}
+
 export class VoiceAssistantWebSocketServer {
   private readonly logger: pino.Logger;
   private readonly wss: WebSocketServer;
@@ -3850,14 +3864,16 @@ export class VoiceAssistantWebSocketServer {
     if (pending.admission) return true;
     try {
       const versionBefore = this.passwordStore.getVersion();
+      const passwordHash = this.passwordStore.getPasswordHash();
+      // The local credential proves a process on this computer, never a relayed or network peer.
+      const allowLocalCredential =
+        pending.identity.transport === "direct" &&
+        (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc");
       const resolved = await resolveSessionAdmission({
-        credential: message.auth,
-        passwordHash: this.passwordStore.getPasswordHash(),
+        credential: dropStaleLocalCredential(message.auth, allowLocalCredential, passwordHash),
+        passwordHash,
         localCredential: this.credentialSource?.localCredential?.() ?? null,
-        // The local credential proves a process on this computer, never a relayed or network peer.
-        allowLocalCredential:
-          pending.identity.transport === "direct" &&
-          (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc"),
+        allowLocalCredential,
         verifyPassword: (candidate) => this.passwordStore.verify(candidate),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;

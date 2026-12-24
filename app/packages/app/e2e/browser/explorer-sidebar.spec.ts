@@ -525,7 +525,16 @@ test("compact file sheets cover Explorer and return to its retained file list", 
 async function toggleCommentInMainEditor(page: Parameters<typeof ensureExplorerSidebar>[0]) {
   const editor = page.getByLabel("Source editor for comment.cs").getByRole("textbox");
   await expect(editor).toBeVisible();
-  await editor.press(process.platform === "darwin" ? "Meta+Slash" : "Control+Slash");
+  // The language arrives with the lazily loaded highlight engine; before then the shortcut has no
+  // comment tokens and does nothing, so press it again until it takes effect.
+  await expect
+    .poll(async () => {
+      if ((await editor.textContent()) === "public class Example {}") {
+        await editor.press(process.platform === "darwin" ? "Meta+Slash" : "Control+Slash");
+      }
+      return editor.textContent();
+    })
+    .toBe("// public class Example {}");
   await expect(editor).toHaveText("// public class Example {}");
 }
 

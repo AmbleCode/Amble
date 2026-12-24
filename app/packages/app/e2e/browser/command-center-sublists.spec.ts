@@ -229,11 +229,11 @@ test("Change theme sub-list filters, switches themes across Dark, Light, and Pur
 
     await test.step("switching to Default Dark updates the app theme and active indicator", async () => {
       await switchThemeViaCommandCenter(page, "dark", "Dark");
-      await expect(sidebarRow).toHaveCSS("background-color", "rgb(40, 42, 41)");
+      await expect(sidebarRow).toHaveCSS("background-color", "rgb(40, 41, 42)");
 
       await openCommandCenter(page);
       await expect(panel.getByTestId("command-center-change-theme")).toContainText("Dark");
-      await expect(panel).toHaveCSS("background-color", "rgb(24, 27, 26)");
+      await expect(panel).toHaveCSS("background-color", "rgb(20, 22, 24)");
       await enterChangeThemeSublist(panel);
       await expectCommandCenterThemeSelected(panel, "Dark");
       await page.keyboard.press("Escape");

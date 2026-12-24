@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { UsageWindowBar } from "./window-bar";
@@ -20,7 +21,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   act(() => root.unmount());
@@ -105,8 +106,9 @@ it("keeps an exhausted quota red when a failed refresh removes its forecast", ()
     ),
   );
   expect(container.textContent).toBe("Session100% used");
-  // The row leads with its pin highlight layer, then the label row, the meter and the datapoints.
-  const fill = container.firstElementChild!.children[2].firstElementChild!;
+  // A row that cannot be pinned holds the label row, the meter and the datapoints; only a pinnable
+  // row leads with a press highlight layer.
+  const fill = container.firstElementChild!.children[1].firstElementChild!;
   expect(getComputedStyle(fill).backgroundColor).toBe("rgb(185, 28, 28)");
 });
 
@@ -149,7 +151,7 @@ it.each([
   );
 
   const row = container.firstElementChild!;
-  const [, label, track, datapoints] = row.children;
+  const [label, track, datapoints] = row.children;
   expect(label.textContent).toBe(`Session${usageWindow.usedPct}% used`);
   expect(datapoints.textContent).toMatch(/^resets in [^·]+\s· [^·]+$/);
   expect(getComputedStyle(track.firstElementChild!).backgroundColor).toBe(color);

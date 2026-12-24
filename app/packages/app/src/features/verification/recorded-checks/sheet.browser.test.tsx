@@ -1,5 +1,6 @@
 import React, { act, createElement, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -141,7 +142,7 @@ for (const theme of ["light", "dark"])
         height: "850px",
       });
       document.body.append(container);
-      const root = createRoot(container);
+      const root = createRegistriesRoot(container);
       mounts.push({ root, container });
       const context = "Studio computer · Checkout project · http://localhost:3000";
       const render = (visible: boolean, label = context) =>

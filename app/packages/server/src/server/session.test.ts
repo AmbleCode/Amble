@@ -7737,6 +7737,7 @@ test("resumes an unloaded unarchived stored agent to list commands instead of us
     id: "idle-commands-agent",
     session: { listCommands: async () => commands },
   }));
+  const listAgentCommands = vi.fn(async () => commands);
   const listDraftCommands = vi.fn(async () => []);
   const messages: SessionOutboundMessage[] = [];
   const session = createSessionForTest({
@@ -7747,6 +7748,7 @@ test("resumes an unloaded unarchived stored agent to list commands instead of us
       getRegisteredProviderIds: () => ["opencode"],
       reconcilePendingProviderSwitch: async () => undefined,
       resumeAgentFromPersistence,
+      listAgentCommands,
       listDraftCommands,
     },
     agentStorage: { get: async () => record },

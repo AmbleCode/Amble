@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotRosterRow } from "./bot-roster-menu";
@@ -26,7 +26,7 @@ async function mount(node: React.ReactNode) {
   const container = document.createElement("div");
   Object.assign(container.style, { width: "360px", padding: "12px" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(node));
   return {
     cleanup: async () => {

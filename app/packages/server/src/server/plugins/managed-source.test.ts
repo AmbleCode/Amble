@@ -525,7 +525,9 @@ describe("managed Git plugin sources", () => {
 describe("registry plugin sources", () => {
   it("explains how to choose a revision when --ref is used with a registry id", async () => {
     const home = await createTempDir("amble-registry-ref-home-");
-    const sources = new ManagedPluginSources(home);
+    // A bare owner/name is a registry id only when a registry is configured (Amble sets its own
+    // at startup); without one it is a GitHub source.
+    const sources = new ManagedPluginSources(home, { defaultUrl: "https://registry.example" });
     await expect(
       sources.prepareInstall({ source: "fixture/example", ref: "main" }),
     ).rejects.toThrow(
@@ -800,7 +802,10 @@ it("reads the registry directory and a listing with the registry's credentials, 
       registries: { [host]: { authorization: "Bearer test" } },
     });
     const index = await sources.listRegistry();
-    expect(index.plugins.map((plugin) => plugin.id)).toEqual(["acme/example"]);
+    // Amble's own plugin list follows the registry's listings; the unreadable one is left out.
+    expect(index.plugins.map((plugin) => plugin.id).filter((id) => id.startsWith("acme/"))).toEqual(
+      ["acme/example"],
+    );
     expect(index.plugins[0]?.requirements).toEqual({ amble: ">=0.18.2", app: ">=0.12.0" });
     expect(index.plugins[0]?.artifact).toMatchObject({ kind: "git", tag: "v1.0.0" });
     expect(index.featured).toEqual(["acme/example"]);

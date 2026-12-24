@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReceivedAppsScreen } from "./section";
@@ -161,7 +162,7 @@ async function mount(allowed: boolean, width = 1440, additionalApp = false) {
     background: "#fafafa",
   });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => root!.render(<ReceivedAppsScreen onManage={vi.fn()} />));
   await expect
     .element(page.getByRole("button", { name: "Open Concierge Planner", exact: true }))

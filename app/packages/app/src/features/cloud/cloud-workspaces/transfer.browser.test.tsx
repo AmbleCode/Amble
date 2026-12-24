@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { CloudCheckpointHostRequest } from "@amble/protocol/cloud-workspace-checkpoints";
@@ -203,7 +204,7 @@ async function mount() {
   container = document.createElement("div");
   container.style.cssText = "max-width:720px;margin:auto;padding:16px;background:#171717";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () =>
     root!.render(<CloudTransferChooser computer={computerFixture} client={client} />),
   );

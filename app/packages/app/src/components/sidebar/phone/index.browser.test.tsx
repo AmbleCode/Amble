@@ -4,7 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { Dimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -44,6 +45,12 @@ import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { seedSessionWorkspaces } from "@/test/seed-session";
 import { useUsageSummaryLines } from "@/usage/summary-lines";
 import { WindowChromeProvider } from "@/utils/desktop-window";
+
+// The sidebar renders without a navigator; the saved shared apps list only asks to reload on focus.
+vi.mock("expo-router", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useFocusEffect: () => undefined,
+}));
 
 class FakeMediaQueryList {
   private readonly listeners = new Set<() => void>();
@@ -530,7 +537,7 @@ async function mountCompactSidebar(): Promise<HTMLDivElement> {
   const container = document.createElement("div");
   container.style.cssText = "width:390px;height:844px;position:relative";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -721,7 +728,7 @@ describe("Phone sidebar top line", () => {
     const container = document.createElement("div");
     container.style.cssText = "width:180px;height:360px;position:relative";
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     act(() => {
       root.render(
         <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -798,7 +805,7 @@ async function mountDesktopSidebar(): Promise<HTMLDivElement> {
   const container = document.createElement("div");
   container.style.cssText = "width:1280px;height:800px;position:relative";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -1167,7 +1174,7 @@ describe("Cold-start compact sidebar loading states", () => {
     const container = document.createElement("div");
     container.style.cssText = "width:390px;height:844px;position:relative";
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     let setActive!: (next: boolean) => void;
 
     function ColdHarness() {

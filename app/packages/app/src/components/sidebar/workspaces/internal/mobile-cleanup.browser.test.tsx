@@ -1,5 +1,6 @@
 import React, { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
 import { I18nextProvider } from "react-i18next";
@@ -271,7 +272,7 @@ async function mountSidebarList(
   container.style.width = compact ? "390px" : "320px";
   container.style.height = "700px";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <Providers compact={compact} queryClient={queryClient}>

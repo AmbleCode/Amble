@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -163,7 +163,7 @@ function fakePorts(interactive: boolean) {
 async function mount(node: React.ReactElement) {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(node));
   return async () => {
     await act(async () => root.unmount());
@@ -504,7 +504,7 @@ test("reusing the view for another bot clears the previous bot's state", async (
   );
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsLiveBrowserView ports={first.ports} stateRefreshMs={50} />),
