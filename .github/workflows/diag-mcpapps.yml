@@ -1,0 +1,47 @@
+name: diag-mcpapps
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: ["release/0.2.8"]
+  push:
+    branches: ["fix/mcp-apps-production-028"]
+permissions:
+  contents: read
+env:
+  NPM_VERSION: "11.18.0"
+  CI: "1"
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          set -euo pipefail
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - run: |
+          set -euo pipefail
+          npm run build:server
+          npm run build:app-deps
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+      - run: |
+          git config --global user.name 'Amble CI'
+          git config --global user.email 'ci@example.invalid'
+      - working-directory: app/packages/server
+        run: npx vitest run src/features/mcp/mcp-apps/production.test.ts --maxWorkers=2 --reporter=verbose
