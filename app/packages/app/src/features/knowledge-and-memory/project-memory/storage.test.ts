@@ -48,12 +48,6 @@ test("reads and saves a file an earlier build left under .amble in place", async
   expect(writes.map((write) => write.path)).toEqual([".amble/brief.json"]);
 });
 
-test("prefers .amble when both folders hold the file", async () => {
-  const { client } = fakeClient({ ".amble/brief.json": '{"n":1}', ".amble/brief.json": '{"n":2}' });
-  const file = ownedMemoryFile(client, "/p", "brief.json", schema, () => ({ n: 0 }), 4096);
-  expect((await file.load()).brief).toEqual({ n: 2 });
-});
-
 test("creates a new file under .amble", async () => {
   const { client, writes, created } = fakeClient({ ".amble/other.json": "{}" });
   const file = ownedMemoryFile(client, "/p", "brief.json", schema, () => ({ n: 0 }), 4096);

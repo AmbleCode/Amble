@@ -3,9 +3,7 @@ import { applyProductEnvAliases, assignAmbleEnv, ambleEnvPair, readAmbleEnv } fr
 
 describe("readAmbleEnv", () => {
   test("prefers the AMBLE_ name", () => {
-    expect(
-      readAmbleEnv({ AMBLE_LISTEN: "127.0.0.1:0", AMBLE_LISTEN: "127.0.0.1:1" }, "LISTEN"),
-    ).toBe("127.0.0.1:0");
+    expect(readAmbleEnv({ AMBLE_LISTEN: "127.0.0.1:0" }, "LISTEN")).toBe("127.0.0.1:0");
   });
 
   test("falls back to the AMBLE_ name", () => {
@@ -43,7 +41,6 @@ describe("applyProductEnvAliases", () => {
   test("maps a AMBLE_ setting onto AMBLE_ when only the older name is set", () => {
     const env: NodeJS.ProcessEnv = {
       AMBLE_LISTEN: "127.0.0.1:0",
-      AMBLE_LISTEN: "127.0.0.1:1",
       AMBLE_PORT_UNLISTED: "9",
       AMBLE_HOST: "example.test",
     };

@@ -10,12 +10,6 @@ describe("pre-rename header spellings", () => {
   it("reads either spelling from a Node header bag, current first", () => {
     expect(readEitherHeader({ "x-amble-client-name": "old" }, "x-amble-client-name")).toBe("old");
     expect(readEitherHeader({ "x-amble-client-name": "new" }, "x-amble-client-name")).toBe("new");
-    expect(
-      readEitherHeader(
-        { "x-amble-client-name": "new", "x-amble-client-name": "old" },
-        "x-amble-client-name",
-      ),
-    ).toBe("new");
     expect(readEitherHeader({}, "x-amble-client-name")).toBeUndefined();
   });
   it("reads either spelling from a Headers object", () => {

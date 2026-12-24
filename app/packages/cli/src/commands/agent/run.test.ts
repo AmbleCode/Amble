@@ -33,11 +33,10 @@ describe("run wait policy", () => {
 });
 
 describe("managed agent caller context", () => {
-  it("uses the Amble caller identity ahead of the earlier Amble name", async () => {
+  it("uses the Amble caller identity", async () => {
     await expect(
       resolveRunCallerAgentId(daemonWithAgents("amble-parent"), {
         AMBLE_AGENT_ID: " amble-parent ",
-        AMBLE_AGENT_ID: "legacy-parent",
       }),
     ).resolves.toBe("amble-parent");
   });

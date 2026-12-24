@@ -125,7 +125,6 @@ describe("harness child environment", () => {
     ANDROID_HOME: "/sdk",
     AMBLE_TOKEN: "a",
     AMBLE_HOME: "b",
-    AMBLE_HOME: "c",
     GITHUB_TOKEN: "d",
     AWS_SECRET_ACCESS_KEY: "e",
     ANTHROPIC_API_KEY: "f",

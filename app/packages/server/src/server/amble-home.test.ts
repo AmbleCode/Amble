@@ -32,12 +32,12 @@ describe("resolveAmbleHome", () => {
     );
   });
 
-  test("resolves explicit homes without creating them, AMBLE_ over AMBLE_", () => {
+  test("resolves explicit homes without creating them, from AMBLE_HOME", () => {
     const parent = fakeUserHome();
     const ambleHome = path.join(parent, "home");
     expect(resolveAmbleHome({ AMBLE_HOME: ambleHome })).toBe(ambleHome);
     expect(existsSync(ambleHome)).toBe(false);
-    expect(resolveAmbleHome({ AMBLE_HOME: "~/a", AMBLE_HOME: "~/l" })).toBe(path.join(parent, "a"));
+    expect(resolveAmbleHome({ AMBLE_HOME: "~/a" })).toBe(path.join(parent, "a"));
     expect(resolveAmbleHome({ AMBLE_HOME: "~/l" })).toBe(path.join(parent, "l"));
   });
 

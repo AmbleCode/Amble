@@ -58,13 +58,10 @@ export function changedContentFingerprint<File extends { path: string }>(payload
   return Buffer.from(sha256(Buffer.from(serialized))).toString("hex");
 }
 const MAX_BYTES = 16_384;
-const EVIDENCE_FOLDER = /^\.(?:amble|amble)\/review-evidence\//;
+const EVIDENCE_FOLDER = /^\.amble\/review-evidence\//;
 /** New runs write under `.amble/`; a run saved by an earlier build keeps its `.amble/` path. */
 export function isEvidencePath(path: string, runId: string): boolean {
-  return (
-    path === `.amble/review-evidence/${runId}.json` ||
-    path === `.amble/review-evidence/${runId}.json`
-  );
+  return path === `.amble/review-evidence/${runId}.json`;
 }
 export function supportedReporter(manifest: string): TestEvidence["reporter"] {
   try {

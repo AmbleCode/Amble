@@ -37,24 +37,16 @@ describe("pre-rename storage keys", () => {
     expect(await storage.getItem("amble-notifications-v1")).toBe('{"state":1}');
   });
 
-  it("prefers the current key over the old one", async () => {
-    const storage = withLegacyKeyFallback(
-      memory({ "amble-notifications-v1": "old", "amble-notifications-v1": "new" }),
-    );
-    expect(await storage.getItem("amble-notifications-v1")).toBe("new");
-  });
-
   it("writes the current key, leaves the old value in place and never invents data", async () => {
     const base = memory({ "amble-host-wake-v1": "old" });
     const storage = withLegacyKeyFallback(base);
     await storage.setItem("amble-host-wake-v1", "next");
     expect(base.data.get("amble-host-wake-v1")).toBe("next");
-    expect(base.data.get("amble-host-wake-v1")).toBe("old");
     expect(await storage.getItem("amble-unrelated-v1")).toBeNull();
   });
 
   it("a removal clears both spellings so the old value cannot come back", async () => {
-    const base = memory({ "amble-error-history-v1": "old", "amble-error-history-v1": "new" });
+    const base = memory({ "amble-error-history-v1": "old" });
     const storage = withLegacyKeyFallback(base);
     await storage.removeItem("amble-error-history-v1");
     expect(await storage.getItem("amble-error-history-v1")).toBeNull();

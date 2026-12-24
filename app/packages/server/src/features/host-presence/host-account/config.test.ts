@@ -28,13 +28,11 @@ test("a complete pair is returned with a trimmed email", () => {
   ).toEqual({ email: "host@example.com", password: "secret" });
 });
 
-test("the Amble names work and win over the earlier Amble names", () => {
+test("the Amble names work", () => {
   expect(
     resolveHostAccountLaunch({
       AMBLE_HOST_ACCOUNT_EMAIL: "new@example.com",
       AMBLE_HOST_ACCOUNT_PASSWORD: "new-secret",
-      AMBLE_HOST_ACCOUNT_EMAIL: "old@example.com",
-      AMBLE_HOST_ACCOUNT_PASSWORD: "old-secret",
     }),
   ).toEqual({ email: "new@example.com", password: "new-secret" });
 });
