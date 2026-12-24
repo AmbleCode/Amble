@@ -9,6 +9,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
 import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
+import { DesktopViewerSwitches } from "./viewer-switches";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -134,6 +135,7 @@ function DesktopSettingsForHost({
                 : nativeDesktopMessages[nativeStatus]}
           </Text>
         </View>
+        <DesktopViewerSwitches serverId={serverId} />
         {children}
       </View>
     </View>

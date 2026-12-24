@@ -46,6 +46,20 @@ import { DesktopViewer } from "./viewer.web";
 
 const bridge = vi.hoisted(() => ({ current: null as RouteFixture | null }));
 // Shortcut storage is independent of this encrypted-route recovery fixture.
+// The viewer's device switches are covered by their own tests; this one keeps the app row off so its fixture host sees no extra requests.
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({
+    settings: {
+      remoteDesktopAppRow: false,
+      remoteDesktopOneSurfaceKeyboard: false,
+      remoteDesktopPointerAcceleration: false,
+    },
+    isLoading: false,
+    error: null,
+    updateSettings: async () => undefined,
+  }),
+}));
 vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
   useKeyboardShortcutOverrides: () => ({ overrides: {} }),
 }));
