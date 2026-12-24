@@ -174,7 +174,8 @@ test.describe("Tab creation", () => {
     const preview = panel.getByRole("button", { name: /^Preview/ });
     const shortcutPrefix = process.platform === "darwin" ? /⇧⌘/ : /Ctrl.*Shift/;
     await expect(agent).toContainText(new RegExp(`${shortcutPrefix.source}.*A`));
-    await expect(terminal).toContainText(new RegExp(`${shortcutPrefix.source}.*T`));
+    // Terminal moved off Cmd/Ctrl+Shift+T, which the browser reserves, to Ctrl+Shift+` on every platform.
+    await expect(terminal).toContainText(/(Ctrl|⌃).*(Shift|⇧).*`/);
     await expect(preview).toContainText(new RegExp(`${shortcutPrefix.source}.*V`));
     await expect(agent).toBeFocused();
 

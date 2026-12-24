@@ -100,6 +100,14 @@ export async function ensureSettingsScopeOpen(
   scope: "this-device" | "computer",
 ): Promise<void> {
   const header = page.locator(`[data-testid="settings-scope-${scope}"]:visible`).first();
+  // The Settings screen loads lazily, so the scope headers are absent for the first seconds on a
+  // slow runner. A missing header must not read as "no such scope" or the collapsed Computer rows
+  // are never opened. A window with no hosts shows Add host in the Computer scope's place.
+  await expect(
+    header.or(page.locator('[data-testid="settings-add-host"]:visible').first()),
+  ).toBeVisible({
+    timeout: 30_000,
+  });
   if ((await header.count()) === 0) return;
   if ((await header.getAttribute("aria-expanded")) === "false") await header.click();
   await expect(header).toHaveAttribute("aria-expanded", "true");
