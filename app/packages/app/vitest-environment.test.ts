@@ -63,11 +63,12 @@ it.each([
       cwd,
       env: { ...process.env, NODE_ENV: "production" },
       encoding: "utf8",
-      timeout: 30_000,
+      // A whole vitest run starts inside a shard that is already using every worker.
+      timeout: 120_000,
     });
 
     expect(result.error).toBeUndefined();
     expect(result.status, result.stdout + result.stderr).toBe(0);
   },
-  40_000,
+  130_000,
 );
