@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { getWorkspaceStateBucketPriority } from "@getpaseo/protocol/agent-state-bucket";
 import type { Agent, WorkspaceDescriptor } from "@/stores/session-store";
 import { isTopLevelActivityAgent, topLevelAgentActivityBucket } from "./top-level-agent-activity";
 import type { StreamItem } from "@/types/stream";
@@ -95,7 +96,6 @@ export function buildWorkspaceAgentActivityIndex(
   },
 ): Map<string, WorkspaceAgentActivity> {
   const activityByWorkspaceId = new Map<string, WorkspaceAgentActivity>();
-  const latestActivityAtByWorkspaceId = new Map<string, Date>();
 
   for (const agent of agents.values()) {
     if (
@@ -108,13 +108,11 @@ export function buildWorkspaceAgentActivityIndex(
     }
 
     const enteredAt = agent.attentionTimestamp ?? agent.updatedAt;
-    const latestActivityAt = latestActivityAtByWorkspaceId.get(agent.workspaceId);
-    if (latestActivityAt && enteredAt <= latestActivityAt) {
+    const status = topLevelAgentActivityBucket(agent, agents);
+    const current = activityByWorkspaceId.get(agent.workspaceId);
+    if (!outranks(status, enteredAt, current)) {
       continue;
     }
-    latestActivityAtByWorkspaceId.set(agent.workspaceId, enteredAt);
-
-    const status = topLevelAgentActivityBucket(agent, agents);
     const previousActivity = previous?.get(agent.workspaceId);
     const lastPromptPreview =
       getLastUserMessagePreview(
@@ -136,6 +134,20 @@ export function buildWorkspaceAgentActivityIndex(
     return copyActivityIndex(previous);
   }
   return activityByWorkspaceId;
+}
+
+function outranks(
+  status: WorkspaceAgentActivity["status"],
+  enteredAt: Date,
+  current: WorkspaceAgentActivity | undefined,
+): boolean {
+  if (!current) return true;
+  const priorityDifference =
+    getWorkspaceStateBucketPriority(status) - getWorkspaceStateBucketPriority(current.status);
+  return (
+    priorityDifference < 0 ||
+    (priorityDifference === 0 && (!current.enteredAt || enteredAt > current.enteredAt))
+  );
 }
 
 function areWorkspaceAgentActivityIndexesIdentical(

@@ -173,6 +173,7 @@ ae246ff41bec8abdbc742e7c8bf9062a0d769578b3809585bb1f4501a99ea55b  app/packages/a
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
 6cd3af9c940d6e43b0cab3caaad99e89d34d9d7e0e9071b436e33c1ec4b0cc8e  app/packages/app/e2e/browser/workspace-archive-cache.spec.ts
 d5e9f8ad84b8f8a095843189ee0add21a61258f6d13e8745a76f46daadac7ffd  app/packages/app/e2e/browser/workspace-archive-shortcut.spec.ts
+a28ed21af37a17cfcab6465a87d0951719fbd2da8f0b5872b95ba9bb4358bd8c  app/packages/app/e2e/browser/workspace-delayed-status.spec.ts
 3f7227a901c19a2062737f7fa00017dd1f8d6debbb172165b3ade02d0f4d4e45  app/packages/app/e2e/browser/workspace-labels.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
 32f5bcb944f817d78facf6290a731b158a48c85e93ad6170ce2a26d12a9bb3e8  app/packages/app/e2e/browser/workspace-model-restart.spec.ts
