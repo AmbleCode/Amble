@@ -1,9 +1,5 @@
 import { expect, test, vi } from "vitest";
-import {
-  createServeSim,
-  resolveServeSim,
-  type ServeSimAddon,
-} from "./serve-sim.js";
+import { createServeSim, resolveServeSim, type ServeSimAddon } from "./serve-sim.js";
 import type { IosTargetInputBridgeFactory } from "./ios-runtime.js";
 import type { NativeInteractionSession } from "./interaction.js";
 
@@ -15,18 +11,12 @@ function chunk(tag: number, payload: Buffer): Uint8Array {
 }
 const description = chunk(
   1,
-  Buffer.concat([
-    Buffer.from([
-      1, 0x42, 0xc0, 0x1f, 0xff, 0xe1, 0, 2, 0x67, 0x42, 1, 0, 1, 0x68,
-    ]),
-  ]),
+  Buffer.concat([Buffer.from([1, 0x42, 0xc0, 0x1f, 0xff, 0xe1, 0, 2, 0x67, 0x42, 1, 0, 1, 0x68])]),
 );
 const key = chunk(2, Buffer.from([0, 0, 0, 2, 0x65, 1]));
 
 function addon() {
-  const frames: Array<
-    (d: Uint8Array, w: number, h: number, f: number) => unknown
-  > = [];
+  const frames: Array<(d: Uint8Array, w: number, h: number, f: number) => unknown> = [];
   const touches: unknown[][] = [];
   const capture = {
     start: vi.fn(async () => {}),
@@ -59,14 +49,10 @@ function addon() {
 
 test("the addon is only named on Apple Silicon macOS with an absolute directory", () => {
   const env = { LYRE_SERVE_SIM_DIR: "/opt/serve-sim" };
-  expect(resolveServeSim(env, "darwin", "arm64")).toBe(
-    "/opt/serve-sim/serve-sim-native.node",
-  );
+  expect(resolveServeSim(env, "darwin", "arm64")).toBe("/opt/serve-sim/serve-sim-native.node");
   expect(resolveServeSim(env, "win32", "arm64")).toBeUndefined();
   expect(resolveServeSim(env, "darwin", "x64")).toBeUndefined();
-  expect(
-    resolveServeSim({ LYRE_SERVE_SIM_DIR: "relative" }, "darwin", "arm64"),
-  ).toBeUndefined();
+  expect(resolveServeSim({ LYRE_SERVE_SIM_DIR: "relative" }, "darwin", "arm64")).toBeUndefined();
   expect(resolveServeSim({}, "darwin", "arm64")).toBeUndefined();
 });
 

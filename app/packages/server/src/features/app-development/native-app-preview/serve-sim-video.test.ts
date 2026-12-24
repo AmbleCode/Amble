@@ -31,16 +31,7 @@ test("a key frame carries the parameter sets in Annex-B and names its codec", ()
   expect(unit.codec).toBe("avc1.64001f");
   expect(unit.keyframe).toBe(true);
   expect(unit.discontinuity).toBe(true);
-  expect([...unit.bytes]).toEqual([
-    ...START,
-    ...sps,
-    ...START,
-    ...pps,
-    ...START,
-    0x65,
-    1,
-    2,
-  ]);
+  expect([...unit.bytes]).toEqual([...START, ...sps, ...START, ...pps, ...START, 0x65, 1, 2]);
   expect(unit).toMatchObject({
     width: 100,
     height: 200,
@@ -80,12 +71,8 @@ test("a size change waits for a new key frame and marks a discontinuity", () => 
 test("malformed chunks are refused", () => {
   const units = createServeSimVideoUnits();
   units.push(avcc(), 10, 10);
-  expect(() => units.push(Buffer.from([0, 0, 0, 9, 2, 1]), 10, 10)).toThrow(
-    "NATIVE_FRAME_INVALID",
-  );
+  expect(() => units.push(Buffer.from([0, 0, 0, 9, 2, 1]), 10, 10)).toThrow("NATIVE_FRAME_INVALID");
   const bad = Buffer.alloc(4);
   bad.writeUInt32BE(50);
-  expect(() => units.push(envelope(2, bad), 10, 10)).toThrow(
-    "NATIVE_FRAME_INVALID",
-  );
+  expect(() => units.push(envelope(2, bad), 10, 10)).toThrow("NATIVE_FRAME_INVALID");
 });

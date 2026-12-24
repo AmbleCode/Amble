@@ -87,7 +87,7 @@ export const legalManifest = {
     {
       source: "legal/third-party-notices.txt",
       sha256: "fe55b81bd4f26abc571f9034bb5117460ed23bec420b34026909cb6ce8517c98",
-      bytes: 287448,
+      bytes: 287927,
     },
     {
       source: "legal/licenses/paseo-relay.txt",

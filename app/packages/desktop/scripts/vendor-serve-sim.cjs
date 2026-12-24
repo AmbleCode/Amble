@@ -12,8 +12,7 @@ const path = require("node:path");
 
 const REVISION = "828d087752954df74aebd40adbf7f5132c19ce87";
 const URL = `https://github.com/EvanBacon/serve-sim/archive/${REVISION}.tar.gz`;
-const SHA256 =
-  "87f0865478f5acedc6db4860bee7d511d4c8bffa08546ecde434355c2eace6c1";
+const SHA256 = "87f0865478f5acedc6db4860bee7d511d4c8bffa08546ecde434355c2eace6c1";
 const NODE_SWIFT = "1.5.1";
 const ADDON = "serve-sim-native.node";
 
@@ -23,8 +22,7 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "amble-serve-sim-"));
   try {
     const response = await fetch(URL);
-    if (!response.ok)
-      throw new Error(`serve-sim download failed: ${response.status}`);
+    if (!response.ok) throw new Error(`serve-sim download failed: ${response.status}`);
     const bytes = Buffer.from(await response.arrayBuffer());
     if (createHash("sha256").update(bytes).digest("hex") !== SHA256)
       throw new Error("serve-sim archive does not match its pinned checksum.");
@@ -37,13 +35,7 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
     // The addon only needs node-swift's sources, so its install scripts are not run.
     execFileSync(
       "npm",
-      [
-        "install",
-        "--ignore-scripts",
-        "--no-audit",
-        "--no-fund",
-        `node-swift@${NODE_SWIFT}`,
-      ],
+      ["install", "--ignore-scripts", "--no-audit", "--no-fund", `node-swift@${NODE_SWIFT}`],
       { cwd: scratch, stdio: "inherit" },
     );
     fs.mkdirSync(path.join(pkg, "node_modules"), { recursive: true });
@@ -58,8 +50,7 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
       env: { ...process.env, SERVE_SIM_ARCH: "arm64" },
     });
     const built = path.join(pkg, "dist", "native", ADDON);
-    if (!fs.existsSync(built))
-      throw new Error("serve-sim did not produce its addon.");
+    if (!fs.existsSync(built)) throw new Error("serve-sim did not produce its addon.");
     fs.rmSync(target, { recursive: true, force: true });
     fs.mkdirSync(target, { recursive: true });
     fs.copyFileSync(built, path.join(target, ADDON));

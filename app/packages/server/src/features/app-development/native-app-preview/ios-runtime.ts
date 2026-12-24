@@ -626,7 +626,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
             }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
               assertAllowed(options, signal);
               session.assertAuthorized("frame");
-              if (!(await target.verifyOwnedTarget(videoSignal))) throw new Error("NATIVE_TARGET_DENIED");
+              if (!(await target.verifyOwnedTarget(videoSignal)))
+                throw new Error("NATIVE_TARGET_DENIED");
               return options.serveSim!.startVideo({
                 simulatorId,
                 screen: options.carPlay ? "carplay" : "device",

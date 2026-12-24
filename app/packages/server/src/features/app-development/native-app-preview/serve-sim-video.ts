@@ -39,8 +39,7 @@ function parseDescription(avcc: Uint8Array): Description {
       if (offset + 2 > bytes.length) invalid();
       const size = bytes.readUInt16BE(offset);
       offset += 2;
-      if (size < 1 || size > 64 * 1024 || offset + size > bytes.length)
-        invalid();
+      if (size < 1 || size > 64 * 1024 || offset + size > bytes.length) invalid();
       sets.push(START_CODE, bytes.subarray(offset, offset + size));
       offset += size;
     }
@@ -61,16 +60,11 @@ function parseDescription(avcc: Uint8Array): Description {
 }
 
 function annexB(payload: Uint8Array, lengthSize: number): Buffer[] {
-  const bytes = Buffer.from(
-    payload.buffer,
-    payload.byteOffset,
-    payload.byteLength,
-  );
+  const bytes = Buffer.from(payload.buffer, payload.byteOffset, payload.byteLength);
   const parts: Buffer[] = [];
   let offset = 0;
   while (offset < bytes.length) {
-    if (offset + lengthSize > bytes.length || parts.length / 2 >= MAX_NAL_UNITS)
-      invalid();
+    if (offset + lengthSize > bytes.length || parts.length / 2 >= MAX_NAL_UNITS) invalid();
     const size = bytes.readUIntBE(offset, lengthSize);
     offset += lengthSize;
     if (size < 1 || offset + size > bytes.length) invalid();
@@ -82,9 +76,7 @@ function annexB(payload: Uint8Array, lengthSize: number): Buffer[] {
 }
 
 /** Stateful converter for one serve-sim subscription. Output is ready for the video channel. */
-export function createServeSimVideoUnits(
-  options: { nowMicros?: () => number } = {},
-) {
+export function createServeSimVideoUnits(options: { nowMicros?: () => number } = {}) {
   const now = options.nowMicros ?? (() => performance.now() * 1000);
   let description: Description | undefined;
   let admitted = false;
@@ -95,17 +87,9 @@ export function createServeSimVideoUnits(
   let size = { width: 0, height: 0 };
   return {
     /** Returns the access unit for one chunk, or null for chunks that carry no picture. */
-    push(
-      chunk: Uint8Array,
-      width: number,
-      height: number,
-    ): AndroidVideoAccessUnit | null {
+    push(chunk: Uint8Array, width: number, height: number): AndroidVideoAccessUnit | null {
       if (chunk.length < 6 || chunk.length > MAX_UNIT_BYTES) invalid();
-      const view = Buffer.from(
-        chunk.buffer,
-        chunk.byteOffset,
-        chunk.byteLength,
-      );
+      const view = Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
       if (view.readUInt32BE(0) !== chunk.length - 4) invalid();
       const tag = view[4]!;
       const payload = view.subarray(5);
@@ -121,12 +105,7 @@ export function createServeSimVideoUnits(
       }
       if (tag !== TAG_KEYFRAME && tag !== TAG_DELTA) return null;
       if (!description) return null;
-      if (
-        !Number.isSafeInteger(width) ||
-        !Number.isSafeInteger(height) ||
-        width < 1 ||
-        height < 1
-      )
+      if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1)
         invalid();
       if (width !== size.width || height !== size.height) {
         size = { width, height };
@@ -140,8 +119,7 @@ export function createServeSimVideoUnits(
       const bytes = keyframe
         ? Buffer.concat([description.parameterSets, ...parts])
         : Buffer.concat(parts);
-      if (bytes.length > MAX_UNIT_BYTES)
-        throw new Error("NATIVE_FRAME_TOO_LARGE");
+      if (bytes.length > MAX_UNIT_BYTES) throw new Error("NATIVE_FRAME_TOO_LARGE");
       admitted = true;
       const timestampUs = Math.max(lastTimestamp + 1, Math.floor(now()));
       lastTimestamp = timestampUs;

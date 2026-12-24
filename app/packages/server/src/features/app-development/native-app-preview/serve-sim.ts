@@ -10,14 +10,8 @@
  */
 import path from "node:path";
 import type { NativeEncodedVideoSource } from "./channel.js";
-import type {
-  NativeInteractionInput,
-  NativeInteractionSession,
-} from "./interaction.js";
-import type {
-  IosTargetInputBridge,
-  IosTargetInputBridgeFactory,
-} from "./ios-runtime.js";
+import type { NativeInteractionInput, NativeInteractionSession } from "./interaction.js";
+import type { IosTargetInputBridge, IosTargetInputBridgeFactory } from "./ios-runtime.js";
 import { createServeSimVideoUnits } from "./serve-sim-video.js";
 import type { AndroidVideoAccessUnit } from "./android-video-access-units.js";
 
@@ -35,12 +29,7 @@ export interface ServeSimCapture {
   setPreferredScreenSize(width: number, height: number): Promise<void>;
   subscribe(
     codec: number,
-    onFrame: (
-      data: Uint8Array,
-      width: number,
-      height: number,
-      flags: number,
-    ) => unknown,
+    onFrame: (data: Uint8Array, width: number, height: number, flags: number) => unknown,
   ): Promise<() => void | Promise<void>>;
 }
 export interface ServeSimHid {
@@ -69,11 +58,8 @@ export function resolveServeSim(
   architecture: string = process.arch,
 ): string | undefined {
   const directory = environment[SERVE_SIM_DIR_ENV];
-  if (platform !== "darwin" || architecture !== "arm64" || !directory)
-    return undefined;
-  return path.posix.isAbsolute(directory)
-    ? path.posix.join(directory, SERVE_SIM_ADDON)
-    : undefined;
+  if (platform !== "darwin" || architecture !== "arm64" || !directory) return undefined;
+  return path.posix.isAbsolute(directory) ? path.posix.join(directory, SERVE_SIM_ADDON) : undefined;
 }
 
 const defaultLoader: ServeSimLoader = (file) => {
@@ -105,19 +91,14 @@ export function createServeSim(options: {
   now?: () => number;
 }): ServeSim {
   let addon: ServeSimAddon | undefined;
-  const load = () =>
-    (addon ??= (options.load ?? defaultLoader)(options.addonPath));
-  const wait = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
+  const load = () => (addon ??= (options.load ?? defaultLoader)(options.addonPath));
+  const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   return {
     async startVideo(request) {
       const { SimCapture } = load();
       const capture = new SimCapture(request.simulatorId, null);
       if (request.screen === "carplay")
-        await capture.setPreferredScreenSize(
-          request.viewport.width,
-          request.viewport.height,
-        );
+        await capture.setPreferredScreenSize(request.viewport.width, request.viewport.height);
       const controller = new AbortController();
       const signal = AbortSignal.any([request.signal, controller.signal]);
       let queue: AndroidVideoAccessUnit[] = [];
@@ -134,32 +115,26 @@ export function createServeSim(options: {
       const subscribe = async () => {
         const mine = ++generation;
         const units = createServeSimVideoUnits();
-        const next = await capture.subscribe(
-          CODEC_AVCC,
-          (data, width, height) => {
-            if (mine !== generation || signal.aborted) return;
-            try {
-              // The addon reuses its buffer for the next frame, so the bytes are copied here.
-              const unit = units.push(new Uint8Array(data), width, height);
-              if (!unit) return;
-              if (
-                unit.width !== request.viewport.width ||
-                unit.height !== request.viewport.height
-              )
-                throw new Error("NATIVE_FRAME_INVALID");
-              queue.push(unit);
-              if (queue.length > MAX_QUEUED_UNITS) {
-                // Dropping a delta frame would corrupt what follows. Start over from a new key frame.
-                queue = [];
-                void resync();
-                return;
-              }
-              wake?.();
-            } catch (error) {
-              fail(error);
+        const next = await capture.subscribe(CODEC_AVCC, (data, width, height) => {
+          if (mine !== generation || signal.aborted) return;
+          try {
+            // The addon reuses its buffer for the next frame, so the bytes are copied here.
+            const unit = units.push(new Uint8Array(data), width, height);
+            if (!unit) return;
+            if (unit.width !== request.viewport.width || unit.height !== request.viewport.height)
+              throw new Error("NATIVE_FRAME_INVALID");
+            queue.push(unit);
+            if (queue.length > MAX_QUEUED_UNITS) {
+              // Dropping a delta frame would corrupt what follows. Start over from a new key frame.
+              queue = [];
+              void resync();
+              return;
             }
-          },
-        );
+            wake?.();
+          } catch (error) {
+            fail(error);
+          }
+        });
         if (mine !== generation || signal.aborted) {
           await next();
           return;
@@ -229,14 +204,12 @@ export function createServeSim(options: {
           // The fallback bridge reads the same envelope; one envelope may only be admitted once.
           const shared: NativeInteractionSession = Object.create(session, {
             sendInput: {
-              value: (envelope: unknown) =>
-                parsed.get(envelope) ?? session.sendInput(envelope),
+              value: (envelope: unknown) => parsed.get(envelope) ?? session.sendInput(envelope),
             },
           });
           const fallback = await base.start({ ...target, session: shared });
           let hid: ServeSimHid | undefined;
-          const device = () =>
-            (hid ??= new (load().SimHID)(target.simulatorId, ""));
+          const device = () => (hid ??= new (load().SimHID)(target.simulatorId, ""));
           let tail: Promise<void> = Promise.resolve();
           let down: { x: number; y: number } | undefined;
           const size = () => ({
@@ -251,16 +224,9 @@ export function createServeSim(options: {
               height,
             };
           };
-          const touch = async (
-            type: "begin" | "move" | "end",
-            x: number,
-            y: number,
-          ) => {
+          const touch = async (type: "begin" | "move" | "end", x: number, y: number) => {
             const p = point(x, y);
-            if (
-              (await device().touch(type, p.x, p.y, p.width, p.height, 0)) ===
-              false
-            )
+            if ((await device().touch(type, p.x, p.y, p.width, p.height, 0)) === false)
               throw new Error("NATIVE_INPUT_FAILED");
           };
           const handle = async (envelope: unknown) => {
