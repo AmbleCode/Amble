@@ -188,6 +188,7 @@ import type {
   PluginSourceUpdateItem,
   PluginUpdateSelection,
   PluginUpdateProposal,
+  PluginInstallPreview,
   PluginUpdatePreview,
   PluginUpdateResult,
   AgentSkillSelection,
@@ -7996,6 +7997,22 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(pluginSourceUpdates): added in v0.8.0; remove after 2027-03-16 once daemon floor supports reviewed updates.
     if (this.getLastServerInfoMessage()?.features?.pluginSourceUpdates !== true)
       throw new Error("Update the host to review plugin updates.");
+  }
+
+  async previewPluginInstall(input: {
+    source: string;
+    ref?: string;
+  }): Promise<PluginInstallPreview> {
+    if (this.getLastServerInfoMessage()?.features?.pluginInstallPreview !== true)
+      throw new Error("Update the host to preview plugin installs.");
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.source.install.preview.request", requestId, ...input },
+      responseType: "plugin.source.install.preview.response",
+      timeout: 300_000,
+    });
+    return payload.preview;
   }
 
   async previewPluginUpdates(

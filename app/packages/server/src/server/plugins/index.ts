@@ -21,6 +21,7 @@ import {
   type PluginSourceUpdateItem,
   type PluginUpdateSelection,
   type PluginUpdateProposal,
+  type PluginInstallPreview,
   type PluginUpdatePreview,
   type PluginUpdateResult,
 } from "@getpaseo/protocol/messages";
@@ -862,6 +863,55 @@ export class PluginService {
       this.notify(pluginId);
       return this.requireItem(pluginId);
     });
+  }
+
+  /**
+   * What `installSource` would install, shown before the person trusts it. Nothing is built or run:
+   * a Git or npm source is acquired into staging, its manifest read, and the staging discarded.
+   * The returned pin is the exact Git commit or npm version to hand back to the install.
+   */
+  async previewInstall(input: { source: string; ref?: string }): Promise<PluginInstallPreview> {
+    assertHostOperation(resolveHostDistribution(), "external-plugin");
+    const reference = parsePluginSourceReference(input.source);
+    const configured = (id: string) => Boolean(this.configStore.get().plugins?.[id]);
+    if (reference.kind === "directory") {
+      if (input.ref) throw new Error("Plugin --ref is only valid for Git sources");
+      const directory = path.resolve(expandTilde(reference.source));
+      const info = await stat(directory).catch(() => null);
+      if (!info?.isDirectory()) throw new Error(`Plugin directory does not exist: ${directory}`);
+      const pluginDirectory = resolveLocalPluginPath(directory, reference.pluginPath);
+      await this.checkRequirements(pluginDirectory);
+      const manifest = await readPluginManifest(pluginDirectory);
+      return {
+        id: manifest.id,
+        ...(manifest.name ? { name: manifest.name } : {}),
+        ...(manifest.description ? { description: manifest.description } : {}),
+        kind: "directory",
+        build: manifest.build ?? [],
+        alreadyConfigured: configured(manifest.id),
+      };
+    }
+    const preview = await this.requireManagedSources().previewInstall({
+      source: reference.source,
+      ref: input.ref,
+      pluginPath: reference.pluginPath,
+    });
+    try {
+      await this.checkRequirements(preview.candidate.directory);
+    } finally {
+      await this.requireManagedSources().discard(preview.candidate);
+    }
+    const { manifest } = preview;
+    return {
+      id: manifest.id,
+      ...(manifest.name ? { name: manifest.name } : {}),
+      ...(manifest.description ? { description: manifest.description } : {}),
+      kind: preview.kind,
+      // A registry install pins its own reviewed revision, so it takes no pin back.
+      ...(preview.pin && !preview.candidate.record.registry ? { pin: preview.pin } : {}),
+      build: manifest.build ?? [],
+      alreadyConfigured: configured(manifest.id),
+    };
   }
 
   /** Reads the default registry's directory. Not queued: it touches no local state. */
