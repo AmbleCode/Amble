@@ -127,7 +127,7 @@ async function waitForServer(
       if (!published) {
         const endpoint = readOwnerEndpointFromHome(identity.paseoHome);
         if (!endpoint) {
-          throw new Error("Waiting for ownerEndpoint in paseo.pid");
+          throw new Error("Waiting for ownerEndpoint in the pid file");
         }
         request = ownerRequest(endpoint);
       }
