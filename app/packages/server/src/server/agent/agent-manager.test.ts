@@ -5972,7 +5972,7 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
   }
 });
 
-test("resumeAgentFromPersistence keeps an explicit amble MCP override beside the current runtime URL", async () => {
+test("resumeAgentFromPersistence keeps an explicit MCP server that looks like the internal one beside the current runtime URL", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -5997,7 +5997,7 @@ test("resumeAgentFromPersistence keeps an explicit amble MCP override beside the
   const snapshot = await manager.resumeAgentFromPersistence(handle, {
     cwd: workdir,
     mcpServers: {
-      amble: {
+      lookalike: {
         type: "http",
         url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=stale-agent",
       },
@@ -6015,7 +6015,7 @@ test("resumeAgentFromPersistence keeps an explicit amble MCP override beside the
       url: "http://127.0.0.1:6768/_internal/mcp/agents",
       headers: { Authorization: expect.stringMatching(/^Bearer \S+$/) },
     },
-    amble: {
+    lookalike: {
       type: "http",
       url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=stale-agent",
     },
