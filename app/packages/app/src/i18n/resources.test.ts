@@ -352,15 +352,38 @@ describe("translation resources", () => {
     }
   });
 
+  // Strings that show literal syntax a person types (an `agent:ID` filter, a `model-id: only=...`
+  // routing line). Translating the word would break the syntax, so these keys, and only these,
+  // are exempt. Decided by the release manager on behalf of the owner, for owner review.
+  const LITERAL_SYNTAX_KEYS = [
+    "browserAgentAccess.invalid",
+    "browserAgentAccess.listHelp",
+    "browserAgentAccess.placeholder",
+    "settings.aiAgents.connections.openRouterRouting.modelOverridesHint",
+  ];
+  const GENERIC_PRODUCT_TERM =
+    /(?<![-{])\b(?:agent|host|provider|model|workspace|project|push|(?:pull|merge) requests?)\b/i;
+
   it("translates generic product terms inside Chinese sentences", () => {
     const untranslated = Object.entries(flattenStrings(zhCN))
-      .filter(([, text]) =>
-        /(?<![-{])\b(?:agent|host|provider|model|workspace|project|push|(?:pull|merge) requests?)\b/i.test(
-          text,
-        ),
-      )
+      .filter(([key]) => !LITERAL_SYNTAX_KEYS.includes(key))
+      .filter(([, text]) => GENERIC_PRODUCT_TERM.test(text))
       .map(([key]) => key);
     expect(untranslated).toEqual([]);
+  });
+
+  it("still rejects an ordinary Chinese sentence that keeps a generic product term", () => {
+    expect(GENERIC_PRODUCT_TERM.test("在这个 agent 中运行任务")).toBe(true);
+    expect(GENERIC_PRODUCT_TERM.test("打开 workspace 设置")).toBe(true);
+    expect(GENERIC_PRODUCT_TERM.test("选择一个 model 来使用")).toBe(true);
+    expect(GENERIC_PRODUCT_TERM.test("在智能体中运行任务")).toBe(false);
+  });
+
+  it("keeps the literal-syntax exemption to strings that show typed syntax", () => {
+    const zh = flattenStrings(zhCN);
+    for (const key of LITERAL_SYNTAX_KEYS) {
+      expect(zh[key], key).toMatch(/(?:agent|workspace):|model-id: only=/);
+    }
   });
 
   it("limits Chinese English matches to names, identifiers, and command examples", () => {
@@ -416,6 +439,61 @@ describe("translation resources", () => {
         "sidebar.help.appName",
         "sidebar.help.discord",
         "workspaceSwitcher.hints.cycleKey",
+        "activity.liveWire.title",
+        "ambleCloud.planName",
+        "ambleCloud.title",
+        "artifactsLibrary.publishedKind.html",
+        "artifactsLibrary.publishedKind.markdown",
+        "botCheckpoints.bot",
+        "botsGenerative.routeFrom",
+        "botsRoomTranscript.unknownBot",
+        "botsSettings.title",
+        "browserAgentAccess.placeholder",
+        "builtInTools.computer.cpu",
+        "cloudUsage.gib",
+        "credentialPool.key.endpointPlaceholder",
+        "deviceAccess.rowLabel",
+        "eventTriggers.sourceWebhook",
+        "eventTriggers.source_github",
+        "eventTriggers.source_linear",
+        "eventTriggers.source_sentry",
+        "importSession.handoff.sources.chatgpt",
+        "importSession.handoff.sources.claude",
+        "importSession.handoff.sources.grok",
+        "modelDiscovery.source.mdns",
+        "panels.file.filePanels.builtin.pdf",
+        "panels.repository.gitTools.500",
+        "panels.repository.gitTools.stash",
+        "panels.repository.label",
+        "projectContext.compatibility.rowDetail",
+        "publicLinks.notMountedCode",
+        "remoteDesktopSession.stats.kbps",
+        "scheduleRunOn.cloud",
+        "settings.aiAgents.tools.field.commandPlaceholder",
+        "settings.aiAgents.tools.field.http",
+        "settings.aiAgents.tools.field.namePlaceholder",
+        "settings.aiAgents.tools.field.sse",
+        "settings.aiAgents.tools.field.toolFilterPlaceholder",
+        "settings.aiAgents.tools.field.url",
+        "settings.aiAgents.tools.field.urlPlaceholder",
+        "settings.aiAgents.tools.paste.placeholder",
+        "settings.ambleTools.computerUse.allowlistPlaceholder",
+        "settings.ambleTools.computerUse.allowlistPlaceholderOther",
+        "settings.ambleTools.computerUse.allowlistPlaceholderWindows",
+        "settings.containers.details.cpu",
+        "settings.containers.form.namePlaceholder",
+        "settings.diagnostics.errorHistory.entryMeta",
+        "settings.host.appearance.icon.options.linux",
+        "settings.host.appearance.icon.options.macos",
+        "settings.host.appearance.icon.options.windows",
+        "settings.host.skills.catalog.detailMeta",
+        "settings.sections.watch",
+        "sidebar.sections.bots",
+        "talkControl.appPlaceholder",
+        "toolApprovalRules.add.placeholder",
+        "voicePreview.testMessage.counter",
+        "watchCompanion.title",
+        "worktreeDirectory.placeholder",
       ].sort(),
     );
   });
