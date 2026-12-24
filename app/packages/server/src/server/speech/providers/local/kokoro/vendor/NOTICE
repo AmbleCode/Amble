@@ -7,7 +7,7 @@ Re-verified 2026-11-23 against HeadTTS 5ae6d5eb93b812859a09079944a66c6a2177b311:
 three modules, the en-us dictionary and LICENSE are byte-identical to upstream. The
 upstream modules/build-en-us.mjs dictionary generator is not vendored; it is not
 used at runtime.
-Amble uses only this English frontend and dictionary. It does not include the
+Lyre uses only this English frontend and dictionary. It does not include the
 HeadTTS application, network server, browser worker or Transformers.js runtime.
 These notices do not qualify Kokoro weights, inference bindings or native speech
 libraries; their source and distribution closure remain separately required.

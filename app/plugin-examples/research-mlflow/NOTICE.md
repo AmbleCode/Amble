@@ -1,6 +1,6 @@
 # Source and license scope
 
-The contribution structure and native browser fixture follow Amble's inherited
+The contribution structure and native browser fixture follow Lyre's inherited
 Paseo plugin examples. Their upstream copyright and Apache-2.0 text are retained
 in `LICENSE-PASEO.txt`:
 
@@ -17,7 +17,7 @@ in the [official API reference](https://mlflow.org/docs/latest/api_reference/res
 MLflow's upstream root license is Apache-2.0; the pinned source/license evidence is
 in `docs/research/research-tools-upstream-20261016.json` at the repository root.
 
-React, React Native, TanStack Query, Zod and Amble's SDK are provided by the host.
+React, React Native, TanStack Query, Zod and Lyre's SDK are provided by the host.
 This plugin adds no production dependency or bundled third-party implementation.
 Host distribution notices retain their owners. Any later standalone publication
 needs its own complete package, license and dependency review.
