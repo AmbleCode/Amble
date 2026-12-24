@@ -3,12 +3,12 @@ import { FakeRewindSession } from "../../../server/agent/rewind/test-rewind-sess
 import type { AgentClient } from "../../../server/agent/agent-sdk-types.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, readFile, rm, rename, link } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, readFile, rename, link } from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ClaudeRewindCoverage, RewindFilesystem, RewindReviews } from "./index.js";
 import { FileCheckpoints } from "../../../server/file-explorer/checkpoints.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let home: string;
@@ -16,7 +16,7 @@ let files: RewindFilesystem;
 let coverage: ClaudeRewindCoverage;
 const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
 beforeEach(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "amble-rewind-"));
+  home = await createTempDir("amble-rewind-", { cleanup: "manual" });
   root = path.join(home, "repo");
   gitInit();
   git("config", "core.autocrlf", "false");
@@ -32,7 +32,7 @@ function gitInit() {
   execFileSync("git", ["init", "-q", root]);
 }
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 async function edit(content = "AGENT\n", tool = "Write") {
   const tool_input =

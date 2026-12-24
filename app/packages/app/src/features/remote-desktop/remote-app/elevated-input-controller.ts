@@ -12,14 +12,20 @@ import {
   type ElevatedFrameLink,
   type ElevatedServicePins,
 } from "@getpaseo/protocol/desktop-elevated-device";
-import { elevatedInputPlaintext } from "@getpaseo/protocol/desktop-elevated-input";
+import {
+  elevatedInputPlaintext,
+  elevatedSecureAttentionPlaintext,
+} from "@getpaseo/protocol/desktop-elevated-input";
 import {
   decodeElevatedPipeFrame,
   encodeElevatedPipeFrame,
   type ElevatedPipeFrame,
   type ElevatedRefusal,
 } from "@getpaseo/protocol/desktop-elevated-pipe";
-import type { DesktopPermissionLevel } from "@getpaseo/protocol/desktop-permission-levels";
+import type {
+  DesktopPermissionCapability,
+  DesktopPermissionLevel,
+} from "@getpaseo/protocol/desktop-permission-levels";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 
 /**
@@ -66,6 +72,12 @@ export type ElevatedInputPhase =
 export interface ElevatedInputStatus {
   phase: ElevatedInputPhase;
   level?: DesktopPermissionLevel;
+  /**
+   * What the service said this device holds beyond its level, as of the last READY.
+   * Kept after the session ends so the key bar can show a granted button; cleared by a
+   * refusal. Absent when nothing is granted. The service checks again for every event.
+   */
+  capabilities?: readonly DesktopPermissionCapability[];
   refusal?: ElevatedRefusal;
   /** The enrollment code to match, while enrolling. */
   code?: string;
@@ -120,11 +132,26 @@ export interface ElevatedInputController {
   confirmEnrollment(): Promise<boolean>;
   /** Discards the pending enrollment; nothing is pinned and a back-off applies. */
   cancelEnrollment(): void;
+  /**
+   * Opens a session, only for a computer already pinned and only when none is open, so the
+   * granted capabilities are known before any protected window. Never enrolls and never
+   * asks for a higher level.
+   */
+  probe(): Promise<void>;
+  /**
+   * Sends Ctrl+Alt+Del as its own sealed event. False unless the service reported the
+   * secure-attention capability for this device; at most once per two seconds. If no session
+   * is open it starts one and sends when ready. The service decides whether it happens.
+   */
+  secureAttention(): boolean;
   /** Ends any service session and forgets a refusal; used when the session itself ends. */
   stop(): void;
 }
 
 const END_REASONS = new Set<string>(ELEVATED_END_REASONS);
+
+/** The service refuses more often than this; asking sooner only wastes a frame. */
+const SECURE_ATTENTION_MIN_INTERVAL_MS = 2000;
 
 /** What a key or button event holds down or lets go; null for events that hold nothing. */
 function hold(event: StreamInputEvent): { id: string; down: boolean } | null {
@@ -168,6 +195,11 @@ export function createElevatedInputController(
   /** A REFUSED frame the host relayed, kept in case the end message overtakes the handshake. */
   let sawRefusal: ElevatedRefusal | undefined;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** From the last READY; replaced by every READY and dropped on a refusal or stop. */
+  let knownCapabilities: readonly DesktopPermissionCapability[] = [];
+  /** A Ctrl+Alt+Del press waiting for the session that is opening. At most one. */
+  let pendingSecureAttention = false;
+  let lastSecureAttentionAt = Number.NEGATIVE_INFINITY;
   const listeners = new Set<(status: ElevatedInputStatus) => void>();
   // Handshake plumbing: frames the host delivered, and whoever waits for the next one.
   let inbox: ElevatedPipeFrame[] = [];
@@ -175,7 +207,10 @@ export function createElevatedInputController(
   let openWaiter: ((status: string) => void) | null = null;
 
   const set = (next: ElevatedInputStatus) => {
-    state = next;
+    state = {
+      ...next,
+      ...(knownCapabilities.length > 0 ? { capabilities: knownCapabilities } : {}),
+    };
     for (const listener of Array.from(listeners)) listener({ ...state });
   };
 
@@ -187,7 +222,12 @@ export function createElevatedInputController(
     openWaiter = null;
   };
 
+  const dropCapabilities = () => {
+    knownCapabilities = [];
+  };
+
   const flushHeldToOrdinary = () => {
+    pendingSecureAttention = false;
     const events = held;
     held = [];
     // Their presses never went elevated, so neither may their releases.
@@ -204,6 +244,7 @@ export function createElevatedInputController(
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = undefined;
     session = null;
+    pendingSecureAttention = false;
     pressedElevated.clear();
     inbox = [];
     queued = 0;
@@ -255,6 +296,7 @@ export function createElevatedInputController(
     if (state.phase === "refused") return;
     if (sawRefusal) {
       flushHeldToOrdinary();
+      dropCapabilities();
       set({ phase: "refused", refusal: sawRefusal });
       return;
     }
@@ -291,6 +333,7 @@ export function createElevatedInputController(
       if (frame.type === "refused") {
         teardown(false);
         flushHeldToOrdinary();
+        dropCapabilities();
         set({ phase: "refused", refusal: frame.code });
       }
       return;
@@ -383,6 +426,7 @@ export function createElevatedInputController(
     if (result.status === "refused") {
       teardown(true);
       flushHeldToOrdinary();
+      dropCapabilities();
       set({ phase: "refused", refusal: result.code });
       return;
     }
@@ -410,18 +454,50 @@ export function createElevatedInputController(
     if (result.session.level === "standard") {
       teardown(true);
       flushHeldToOrdinary();
+      dropCapabilities();
       set({ phase: "refused", refusal: "not-granted" });
       return;
     }
-    session = result.session;
-    set({ phase: "ready", level: result.session.level });
+    becameReady(result.session, mine);
+  };
+
+  /** The session is open: flush what was held, then a waiting Ctrl+Alt+Del. */
+  const becameReady = (ready: ElevatedDeviceSession, mine: number) => {
+    session = ready;
+    knownCapabilities = ready.capabilities;
+    set({ phase: "ready", level: ready.level });
     const events = held;
     held = [];
     for (const event of events) {
       const plaintext = elevatedInputPlaintext(event);
-      if (plaintext) sealAndSend(result.session, mine, plaintext);
+      if (plaintext) sealAndSend(ready, mine, plaintext);
       else options.fallback?.([event]);
     }
+    if (pendingSecureAttention) {
+      pendingSecureAttention = false;
+      sendSecureAttention(ready, mine);
+    }
+    // A session opened without a protected window (to learn capabilities or for Ctrl+Alt+Del)
+    // gives the service's one slot back soon.
+    if (!protectedNow) armIdleClose();
+  };
+
+  /** Seals the event only when this READY carried the capability; the service checks again. */
+  const sendSecureAttention = (current: ElevatedDeviceSession, mine: number) => {
+    if (!current.capabilities.includes("secure-attention")) return;
+    lastSecureAttentionAt = now();
+    sealAndSend(current, mine, elevatedSecureAttentionPlaintext());
+  };
+
+  const armIdleClose = () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      idleTimer = undefined;
+      if (protectedNow) return;
+      teardown(true);
+      flushHeldToOrdinary();
+      set({ phase: "idle" });
+    }, idleCloseMs);
   };
 
   /** Whether elevated input may consider this event at all; ends the session if a display changed under a held button. */
@@ -464,15 +540,40 @@ export function createElevatedInputController(
         return;
       }
       // Not protected any more: keep the session briefly, then give the service's slot back.
-      if (state.phase === "ready" || state.phase === "handshaking" || state.phase === "opening") {
-        idleTimer = setTimeout(() => {
-          idleTimer = undefined;
-          if (protectedNow) return;
-          teardown(true);
-          flushHeldToOrdinary();
-          set({ phase: "idle" });
-        }, idleCloseMs);
+      if (state.phase === "ready" || state.phase === "handshaking" || state.phase === "opening")
+        armIdleClose();
+    },
+    async probe() {
+      if (state.phase !== "idle" || !mayStart()) return;
+      let pinned: Uint8Array | null = null;
+      try {
+        pinned = await options.pins.get(options.computerId);
+      } catch {
+        pinned = null;
       }
+      // No pin means enrollment, which only a protected window may start.
+      if (pinned === null || state.phase !== "idle" || !mayStart()) return;
+      void start();
+    },
+    secureAttention() {
+      if (!knownCapabilities.includes("secure-attention")) return false;
+      if (now() - lastSecureAttentionAt < SECURE_ATTENTION_MIN_INTERVAL_MS) return false;
+      if (state.phase === "ready" && session) {
+        if (!session.capabilities.includes("secure-attention")) return false;
+        sendSecureAttention(session, generation);
+        if (!protectedNow) armIdleClose();
+        return true;
+      }
+      if (state.phase === "opening" || state.phase === "handshaking") {
+        pendingSecureAttention = true;
+        lastSecureAttentionAt = now();
+        return true;
+      }
+      if (!mayStart()) return false;
+      pendingSecureAttention = true;
+      lastSecureAttentionAt = now();
+      void start();
+      return true;
     },
     send(event) {
       const item = hold(event);
@@ -533,6 +634,7 @@ export function createElevatedInputController(
       held = [];
       listeners.clear();
       retryAt = 0;
+      knownCapabilities = [];
       state = { phase: "idle" };
     },
   };

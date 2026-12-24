@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  AppWindow,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Copy,
-  Film,
-  Globe2,
-  Link2,
-  Monitor,
-  Package,
-  QrCode,
-  type LucideIcon,
-} from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Clock from "lucide-react-native/icons/clock";
+import Copy from "lucide-react-native/icons/copy";
+import Film from "lucide-react-native/icons/film";
+import Globe2 from "lucide-react-native/icons/earth";
+import Link2 from "lucide-react-native/icons/link-2";
+import Monitor from "lucide-react-native/icons/monitor";
+import Package from "lucide-react-native/icons/package";
+import QrCode from "lucide-react-native/icons/qr-code";
+import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { bySizing } from "@/components/ui/control-geometry";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
@@ -27,7 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { PairingLinkQr } from "./invitation-qr";
 import type { SharedContentRow, SharedDevice, SharedTarget } from "./shared-content-model";
@@ -212,11 +211,11 @@ function ExpiringInvitation({
         {seconds ? (
           <>
             <View style={styles.actionRow}>
-              <EditingTextInput
+              <FormTextInput
                 key={invitation.shareLink}
                 initialValue={invitation.shareLink}
                 style={[styles.input, styles.linkInput]}
-                editable={false}
+                readOnly
                 selectTextOnFocus
                 accessibilityLabel={t("phoneAudit.share.appLinkLabel")}
                 testID="workspace-share-app-link"
@@ -265,7 +264,7 @@ function InvitationForm({ props, onCancel }: { props: SharedContentSheetProps; o
       <View style={styles.fields}>
         <View style={styles.field}>
           <Text style={styles.heading}>{t("sharedContent.recipient")}</Text>
-          <EditingTextInput
+          <FormTextInput
             initialValue={props.label}
             style={styles.input}
             onChangeText={props.onLabel}
@@ -678,7 +677,7 @@ const styles = StyleSheet.create((theme) => ({
   fields: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   field: { flexGrow: 1, flexBasis: 160, gap: theme.spacing[1] },
   input: {
-    minHeight: { xs: 44, md: 32 },
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     paddingHorizontal: theme.spacing[2],
     color: theme.colors.foreground,
     borderWidth: 1,
@@ -687,7 +686,7 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   streamTrigger: {
-    minHeight: { xs: 44, md: 32 },
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],

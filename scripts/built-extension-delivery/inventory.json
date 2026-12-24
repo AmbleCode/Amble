@@ -312,7 +312,7 @@
     {
       "id": "amble-organization",
       "directory": "app/extensions/amble-organization",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.0-preview.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE"
@@ -339,10 +339,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-organization-v0.1.0-preview.2",
-        "sha256": "4fb3301fdbfb1c33bef946c083b214b3a3e05f7d96030a80f37bac85cf581222",
-        "bytes": 80593,
-        "commit": "cbd4fa4d0fc0cbc9e83f59bd3e9a527602cacd71"
+        "tag": "amble-organization-v0.1.0-preview.3",
+        "sha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
+        "bytes": 48032,
+        "commit": "370db6e1bdaeaf6fb0aba9cf71920a58133b4551"
       }
     },
     {
@@ -378,7 +378,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -412,14 +412,15 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "craft-anything-v0.1.1",
-        "sha256": "4f0e0a01ef61a641107e1fae9e776c29d7566d84c0f2430ae6854794e60dace3",
-        "bytes": 72002,
-        "commit": "b54fcff6609eee4df55d5409427c6284bf5f98f3"
+        "tag": "craft-anything-v0.1.2",
+        "sha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
+        "bytes": 31160,
+        "commit": "9f4c77fdab2fc29bb067b4943ebd2274e4a95215"
       }
     }
   ],
   "authorRecipes": [
+    "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
     "app/plugin-examples/agent-tools",
     "app/plugin-examples/buttons",
@@ -444,6 +445,8 @@
     "app/plugin-examples/provider-acp-transformer",
     "app/plugin-examples/provider-direct",
     "app/plugin-examples/settings",
+    "app/plugin-examples/shortcuts",
+    "app/plugin-examples/sidebar-footer-icons",
     "app/plugin-examples/sidebar-views",
     "app/plugin-examples/timeline-items",
     "app/plugin-examples/translations",
@@ -453,7 +456,13 @@
     "app/plugin-examples/worktree-placement",
     "app/plugin-examples/worktrunk"
   ],
-  "withheldFromRelease": [],
+  "withheldFromRelease": [
+    {
+      "id": "vscodium-ide",
+      "releaseVersion": "0.2.8",
+      "reason": "Owner-reversible decision made by proxy 2026-12-23, after the independent review rejected it: the VSCodium tab needs the IDE download, but nothing in the app starts that install, so a person cannot use the add-on as shipped. It stays shown as held in the catalog and returns when an install control exists."
+    }
+  ],
   "nonShippedExamples": [],
   "preparedElsewhere": [],
   "withdrawn": [

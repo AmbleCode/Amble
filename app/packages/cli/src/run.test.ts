@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createCli, createCliForArgv } from "./cli";
 import { createCliParseArgv } from "./run";
 import { CLI_NAME } from "./product";
@@ -37,6 +37,12 @@ async function runCliWithClosedStdout(
 }
 
 describe("runCli", () => {
+  beforeAll(async () => {
+    // Warm lazy command imports once so per-test timeouts measure parsing, not first-time Vite
+    // transform, as the surface tests do.
+    await createCli();
+  }, 30_000);
+
   it("prints root help in a pipe without starting setup or connecting", async () => {
     const connect = vi.fn();
     const terminal = vi.fn();

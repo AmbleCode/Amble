@@ -1,5 +1,5 @@
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import pino from "pino";
@@ -13,6 +13,7 @@ import type {
   StreamingTranscriptionSession,
   TranscriptionResult,
 } from "../speech/speech-provider.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type SessionParams = Parameters<SpeechToTextProvider["createSession"]>[0];
 type StreamingOn = StreamingTranscriptionSession["on"];
@@ -100,7 +101,7 @@ class SequencedFakeStt implements SpeechToTextProvider {
 
 describe("STTManager", () => {
   function resolveVoiceLanguage(params: { env?: NodeJS.ProcessEnv; persisted?: unknown }): string {
-    const home = mkdtempSync(path.join(tmpdir(), "stt-language-"));
+    const home = createTempDirSync("stt-language-", { cleanup: "manual" });
     try {
       writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
@@ -110,7 +111,7 @@ describe("STTManager", () => {
       });
       return result.speech.sttLanguages.voice;
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   }
 

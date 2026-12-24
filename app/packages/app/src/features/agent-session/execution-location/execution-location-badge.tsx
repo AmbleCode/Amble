@@ -1,7 +1,9 @@
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { Cloud, Monitor, Server } from "lucide-react-native";
+import Cloud from "lucide-react-native/icons/cloud";
+import Monitor from "lucide-react-native/icons/monitor";
+import Server from "lucide-react-native/icons/server";
 import { resolveHostIcon, type HostColor } from "@/hosts/appearance";
 import { HOST_BADGE_ICON_SIZE } from "@/hosts/host-badge";
 import { HostIconGlyph } from "@/hosts/host-icon-glyph";

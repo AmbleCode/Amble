@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import type { LucideIcon } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { RetainedPanel } from "@/components/retained-panel";

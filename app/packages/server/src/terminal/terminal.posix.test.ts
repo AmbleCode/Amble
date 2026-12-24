@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readTerminalState } from "./test-utils/terminal-state.js";
 import type { TerminalState } from "@getpaseo/protocol/messages";
 // POSIX-only: node-pty + POSIX shell assertions
@@ -10,19 +11,11 @@ import {
   resolveZshShellIntegrationDir,
   type LocalTerminalSession as TerminalSession,
 } from "./terminal.js";
-import {
-  chmodSync,
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  mkdirSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir, userInfo } from "node:os";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const hasZsh = existsSync("/bin/zsh");
 
@@ -125,7 +118,7 @@ afterEach(async () => {
   while (temporaryDirs.length > 0) {
     const dir = temporaryDirs.pop();
     if (dir) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   }
 });
@@ -202,7 +195,7 @@ process.stdout.write("\\x1b]11;?\\x07");
 `;
 
 function writeDaHelper(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, DA_HELPER_SCRIPT);
@@ -210,7 +203,7 @@ function writeDaHelper(prefix: string): string {
 }
 
 function writeDsrHelper(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, DSR_HELPER_SCRIPT);
@@ -218,7 +211,7 @@ function writeDsrHelper(prefix: string): string {
 }
 
 function writeOsc11Helper(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, OSC11_HELPER_SCRIPT);
@@ -315,7 +308,7 @@ function waitForOutputLine(session: TerminalSession, line: string): Promise<Term
 }
 
 function writeOscColorHelper(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, OSC_COLOR_HELPER_SCRIPT);
@@ -323,7 +316,7 @@ function writeOscColorHelper(prefix: string): string {
 }
 
 function writeColorSchemeHelper(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, COLOR_SCHEME_HELPER_SCRIPT);
@@ -370,10 +363,7 @@ async function runAtPrompt(session: TerminalSession, command: string): Promise<v
 }
 
 function removeZshShellIntegrationRuntimeDir(): void {
-  rmSync(join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`), {
-    recursive: true,
-    force: true,
-  });
+  removeTempDirSync(join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`));
 }
 
 describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
@@ -397,8 +387,10 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
   });
 
   it("reuses zsh shell integration copied from read-only source files", () => {
-    const integrationSourceDir = mkdtempSync(join(tmpdir(), "paseo-zsh-readonly-source-"));
-    const tmpHome = mkdtempSync(join(tmpdir(), "paseo-zsh-readonly-home-"));
+    const integrationSourceDir = createTempDirSync("paseo-zsh-readonly-source-", {
+      cleanup: "manual",
+    });
+    const tmpHome = createTempDirSync("paseo-zsh-readonly-home-", { cleanup: "manual" });
     temporaryDirs.push(integrationSourceDir, tmpHome);
     cpSync(resolveZshShellIntegrationDir(), integrationSourceDir, { recursive: true });
     chmodSync(join(integrationSourceDir, ".zshenv"), 0o444);
@@ -496,7 +488,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
 
   describe("terminal title", () => {
     it.skipIf(!hasZsh)("restores the user's ZDOTDIR through the zsh wrapper", async () => {
-      const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-home-"));
+      const homeDir = createTempDirSync("terminal-zsh-home-", { cleanup: "manual" });
       temporaryDirs.push(homeDir);
       const realZdotdir = join(homeDir, ".config", "zsh");
       mkdirSync(realZdotdir, { recursive: true });
@@ -525,7 +517,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it("emits the initial title from command args to title listeners", async () => {
-      const packageRoot = mkdtempSync(join(tmpdir(), "terminal-title-script-"));
+      const packageRoot = createTempDirSync("terminal-title-script-", { cleanup: "manual" });
       temporaryDirs.push(packageRoot);
       const scriptPath = join(packageRoot, "npm-cli.js");
       writeFileSync(scriptPath, "setTimeout(() => process.exit(0), 1000);\n");
@@ -599,7 +591,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it("emits command completion from VS Code OSC 633 without visible output", async () => {
-      const packageRoot = mkdtempSync(join(tmpdir(), "terminal-command-finished-"));
+      const packageRoot = createTempDirSync("terminal-command-finished-", { cleanup: "manual" });
       temporaryDirs.push(packageRoot);
       const scriptPath = join(packageRoot, "emit-command-finished.sh");
       writeFileSync(scriptPath, "#!/bin/sh\nprintf '\\033]633;D;7\\007'\n");
@@ -630,7 +622,9 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it("ignores malformed VS Code OSC 633 command completion payloads", async () => {
-      const packageRoot = mkdtempSync(join(tmpdir(), "terminal-command-finished-malformed-"));
+      const packageRoot = createTempDirSync("terminal-command-finished-malformed-", {
+        cleanup: "manual",
+      });
       temporaryDirs.push(packageRoot);
       const scriptPath = join(packageRoot, "emit-malformed-command-finished.sh");
       writeFileSync(
@@ -699,7 +693,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it.skipIf(!hasZsh)("emits zsh shell integration titles for commands and prompts", async () => {
-      const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-integration-home-"));
+      const homeDir = createTempDirSync("terminal-zsh-integration-home-", { cleanup: "manual" });
       temporaryDirs.push(homeDir);
       const realZdotdir = join(homeDir, ".config", "zsh");
       const workingDir = join(homeDir, "dev", "faro");
@@ -730,7 +724,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it.skipIf(!hasZsh)("loads the user's zsh prompt when the integration dir is packaged", () => {
-      const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-packaged-home-"));
+      const homeDir = createTempDirSync("terminal-zsh-packaged-home-", { cleanup: "manual" });
       temporaryDirs.push(homeDir);
       writeFileSync(join(homeDir, ".zshrc"), "PS1='PASEO_CUSTOM_PROMPT> '\n");
 
@@ -782,7 +776,9 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     it.skipIf(!hasZsh)("emits zsh shell integration command completion", async () => {
-      const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-command-finished-home-"));
+      const homeDir = createTempDirSync("terminal-zsh-command-finished-home-", {
+        cleanup: "manual",
+      });
       temporaryDirs.push(homeDir);
       const realZdotdir = join(homeDir, ".config", "zsh");
       const workingDir = join(homeDir, "dev", "faro");

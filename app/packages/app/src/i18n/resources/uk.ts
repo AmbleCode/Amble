@@ -4,7 +4,9 @@ import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -31,7 +33,10 @@ import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
+import { connectorOutcomeResources } from "./connector-outcome";
+import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
+import { worktreeRetentionResources } from "./worktree-retention";
 import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
@@ -49,11 +54,16 @@ import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
+import { remoteAudioQualityResources } from "./remote-audio-quality";
+import { desktopCodecResources } from "./desktop-codec";
+import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -101,6 +111,7 @@ import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
 import { sandboxToolsResources } from "./sandbox-tools";
+import { toolApprovalRulesResources } from "./tool-approval-rules";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -120,6 +131,7 @@ import {
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
+import { ukRelease028Gaps } from "./uk-release-028-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
@@ -130,6 +142,9 @@ const ukBase = {
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  remoteAudioQuality: remoteAudioQualityResources.uk,
+  desktopCodec: desktopCodecResources.uk,
+  remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
@@ -176,7 +191,10 @@ const ukBase = {
   botCostHistory: botCostHistoryResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  connectorOutcome: connectorOutcomeResources.uk,
+  queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
+  worktreeRetention: worktreeRetentionResources.uk,
   agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
@@ -194,14 +212,18 @@ const ukBase = {
   computerUseBots: computerUseBotsResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
+  desktopClipboardSync: desktopClipboardSyncResources["uk"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsHandoffRules: botsHandoffRulesResources["uk"],
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
+  deviceAccess: deviceAccessResources["uk"],
   elevatedInput: elevatedInputResources["uk"],
+  gamepad: gamepadInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
@@ -261,6 +283,7 @@ const ukBase = {
   sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   sandboxTools: sandboxToolsResources["uk"],
+  toolApprovalRules: toolApprovalRulesResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
@@ -5192,7 +5215,7 @@ const ukBase = {
       providerUpdates: {
         title: "Оновлення CLI провайдерів",
         label: "Автоматично оновлювати CLI провайдерів",
-        hint: "Що 5 годин перевіряти й установлювати підтримувані Amble оновлення на цьому комп’ютері. Поточні сеанси та власні команди CLI не змінюються.",
+        hint: "Перевіряє після ввімкнення, потім кожні 5 годин. CLI, які ви встановили, переходять на новіші випуски провайдера, а копії Amble — на версії з вашої збірки Amble. Відкриті чати та власні команди не змінюються.",
         loading: "Завантаження налаштування оновлень цього комп’ютера…",
         saving: "Збереження…",
         offline: "Підключіться до цього комп’ютера, щоб змінити автоматичні оновлення.",
@@ -7249,6 +7272,7 @@ const ukBase = {
       html: "HTML",
       image: "Зображення",
       diagram: "Діаграма",
+      dashboard: "Дашборд",
     },
     showArchived: "Показувати архівні публікації",
     publishedLoadFailed: "Не вдалося завантажити опубліковані матеріали на {{computer}}.",
@@ -8063,7 +8087,7 @@ const ukMerged = mergeResources(
   mergeResources(
     mergeResources(
       mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps),
+      mergeResources(mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,

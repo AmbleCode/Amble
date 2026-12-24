@@ -2,7 +2,8 @@
 // src/renderer/src/components/PagePreview.tsx at cc86cae54b124c5a0247ee65d67c8853e690e04e.
 // Copyright (c) 2026 Eric (MIT). See legal/third-party-notices.txt.
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Download, RefreshCw } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import type { ArtifactsPorts } from "./client";
+import { Dashboard, useDashboard } from "./dashboard";
 import {
   artifactDownload,
   artifactKindLabel,
@@ -209,10 +211,12 @@ function VersionButton({
 }
 
 function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: ArtifactVersion }) {
+  const blocks = useDashboard(version.content);
   if (version.content.length === 0) {
     return <Text style={styles.message}>This version is empty.</Text>;
   }
-  if (kind === "markdown" || kind === "diagram") {
+  if (kind === "dashboard" && blocks) return <Dashboard blocks={blocks} />;
+  if (kind === "markdown" || kind === "diagram" || kind === "dashboard") {
     return <MarkdownRenderer text={version.content} selectable remoteImages="block" />;
   }
   return (

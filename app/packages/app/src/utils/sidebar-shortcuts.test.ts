@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
 import { describe, expect, it } from "vitest";
 import type {
@@ -5,7 +6,6 @@ import type {
   SidebarWorkspaceEntry,
 } from "@/hooks/use-sidebar-workspaces-list";
 import { buildStatusGroups } from "@/hooks/sidebar-status-view-model";
-import { routeKeyboardShortcut } from "@/keyboard/route-shortcut";
 
 import {
   buildSidebarShortcutModel,
@@ -38,6 +38,10 @@ function workspace(input: {
     statusBucket: input.statusBucket ?? "done",
     archivingAt: null,
     statusEnteredAt: input.statusEnteredAt ?? null,
+    waitingOn: 0,
+    heartbeatCount: 0,
+    createdAt: null,
+    lastUserMessageAt: null,
     diffStat: null,
     prHint: null,
     archiveHasUncommittedChanges: null,
@@ -88,18 +92,12 @@ describe("buildSidebarShortcutModel", () => {
       });
 
       expect(
-        routeKeyboardShortcut(
-          { action: "workspace.navigate.relative", payload: { delta } },
-          {
-            pathname: `/h/s/workspace/ws-${current}`,
-            isMobile: false,
-            sidebarShortcutTargets: model.shortcutTargets,
-            navigationActiveWorkspace: null,
-            commandCenterOpen: false,
-            shortcutsDialogOpen: false,
-          },
-        ),
-      ).toEqual({ kind: "navigate-workspace", serverId: "s", workspaceId: `ws-${next}` });
+        getRelativeSidebarShortcutTarget({
+          targets: model.shortcutTargets,
+          currentTarget: { serverId: "s", workspaceId: `ws-${current}` },
+          delta,
+        }),
+      ).toEqual({ serverId: "s", workspaceId: `ws-${next}` });
       expect(model.shortcutIndexByWorkspaceKey.size).toBe(9);
       expect(model.shortcutIndexByWorkspaceKey.get("s:ws-9")).toBe(9);
       expect(model.shortcutIndexByWorkspaceKey.has("s:ws-10")).toBe(false);

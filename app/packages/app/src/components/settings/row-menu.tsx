@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { MoreVertical } from "lucide-react-native";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { DropdownMenu, DropdownMenuContent } from "@/components/ui/dropdown-menu";
 import {

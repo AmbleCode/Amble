@@ -1,6 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import pino from "pino";
@@ -14,6 +13,8 @@ import {
   WorkspaceScriptListRequestSchema,
   WorkspaceScriptPayloadSchema,
 } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
@@ -113,8 +114,8 @@ test("bounds active probes across callers", async () => {
 });
 
 function fixture(port: number) {
-  const directory = mkdtempSync(join(tmpdir(), "amble-preview-verify-"));
-  cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
+  const directory = createTempDirSync("amble-preview-verify-", { cleanup: "manual" });
+  cleanup.push(() => removeTempDirSync(directory));
   writeFileSync(
     join(directory, "paseo.json"),
     JSON.stringify({
@@ -159,6 +160,7 @@ function fixture(port: number) {
           : null,
     },
     projectRegistry: { get: async () => null },
+    projectConfigStore: createTestProjectConfigStore(),
     workspaceRuntimeStore: { get: () => undefined },
     getGlobalServicePorts: async () => undefined,
     publishStatusUpdate: () => {},

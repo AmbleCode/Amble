@@ -81,7 +81,7 @@ scripts menu), and listing them here only duplicated those controls.
 
 ## Shape
 
-Sent uploaded-file pills in the conversation compose `SentFileAttachment` through
+Sent uploaded-file chips in the conversation open through `useSentUploadViewer` from
 `index.ts`. PDFs and spreadsheets use the same full file tab as Artifacts when
 the conversation supplies its existing file-open operation. Other formats, and
 surfaces without tab navigation, use the existing upload preview sheet and its

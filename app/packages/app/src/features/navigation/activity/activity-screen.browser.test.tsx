@@ -48,65 +48,6 @@ vi.mock("@/hooks/use-settings", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("lucide-react-native")>();
-  const monitor = await vi.importActual<{ default: typeof actual.Monitor }>(
-    "lucide-react-native/icons/monitor",
-  );
-  const folderTree = await vi.importActual<{ default: typeof actual.FolderTree }>(
-    "lucide-react-native/icons/folder-tree",
-  );
-  const chevronDown = await vi.importActual<{ default: typeof actual.ChevronDown }>(
-    "lucide-react-native/icons/chevron-down",
-  );
-  const arrowLeft = await vi.importActual<{ default: typeof actual.ArrowLeft }>(
-    "lucide-react-native/icons/arrow-left",
-  );
-  const circleAlert = await vi.importActual<{ default: typeof actual.CircleAlert }>(
-    "lucide-react-native/icons/circle-alert",
-  );
-  const circleX = await vi.importActual<{ default: typeof actual.CircleX }>(
-    "lucide-react-native/icons/circle-x",
-  );
-  const circleDashed = await vi.importActual<{ default: typeof actual.CircleDashed }>(
-    "lucide-react-native/icons/circle-dashed",
-  );
-  const fileText = await vi.importActual<{ default: typeof actual.FileText }>(
-    "lucide-react-native/icons/file-text",
-  );
-  const chevronRight = await vi.importActual<{ default: typeof actual.ChevronRight }>(
-    "lucide-react-native/icons/chevron-right",
-  );
-  const copy = await vi.importActual<{ default: typeof actual.Copy }>(
-    "lucide-react-native/icons/copy",
-  );
-  const pencil = await vi.importActual<{ default: typeof actual.Pencil }>(
-    "lucide-react-native/icons/pencil",
-  );
-  const rotateCw = await vi.importActual<{ default: typeof actual.RotateCw }>(
-    "lucide-react-native/icons/rotate-cw",
-  );
-  const archive = await vi.importActual<{ default: typeof actual.Archive }>(
-    "lucide-react-native/icons/archive",
-  );
-  return {
-    ...actual,
-    Monitor: monitor.default,
-    FolderTree: folderTree.default,
-    ChevronDown: chevronDown.default,
-    ArrowLeft: arrowLeft.default,
-    CircleAlert: circleAlert.default,
-    CircleX: circleX.default,
-    CircleDashed: circleDashed.default,
-    FileText: fileText.default,
-    ChevronRight: chevronRight.default,
-    Copy: copy.default,
-    Pencil: pencil.default,
-    RotateCw: rotateCw.default,
-    Archive: archive.default,
-  };
-});
-
 // The shared browser adapter has no responsive runtime. Use the actual theme tokens and
 // viewport breakpoint here so compact evidence exercises the real compact composition.
 vi.mock("react-native-unistyles", async () => {

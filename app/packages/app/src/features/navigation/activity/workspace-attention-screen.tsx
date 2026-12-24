@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { BackHeader } from "@/components/headers/back-header";

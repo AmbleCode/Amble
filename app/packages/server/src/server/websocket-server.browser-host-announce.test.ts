@@ -28,6 +28,7 @@ function server(entries: { session: unknown; sockets: Set<unknown> }[]) {
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
   host.passwordStore = new DaemonPasswordStore();
+  host.frameCodecs = [];
   host.serverCapabilities = {};
   host.sharedQueueStaging = { available: false, imagesAvailable: false };
   host.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };

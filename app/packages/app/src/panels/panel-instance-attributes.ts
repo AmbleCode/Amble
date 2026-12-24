@@ -4,11 +4,10 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import type { FileEditorDraft } from "@/file-pane/editor/model";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { usePaneContext } from "@/panels/pane-context";
-import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
+import type { WorkspaceRef } from "@/workspace/ref";
 
 export interface PanelInstanceIdentity {
-  serverId: string;
-  workspaceId: string;
+  workspace: WorkspaceRef;
   tabId: string;
 }
 
@@ -58,7 +57,7 @@ function buildWorkspacePanelKey(workspaceKey: string, tabId: string): string {
 }
 
 export function buildPanelInstanceKey(identity: PanelInstanceIdentity): string {
-  return buildWorkspacePanelKey(buildWorkspaceTabPersistenceKey(identity) ?? "", identity.tabId);
+  return buildWorkspacePanelKey(identity.workspace.key, identity.tabId);
 }
 
 /** Looks a panel up by the workspace key the layout store uses. */
@@ -106,8 +105,7 @@ export function subscribeAllPanelInstanceAttributes(listener: () => void): () =>
 }
 
 export function useModifiedPanelTabIds(input: {
-  serverId: string;
-  workspaceId: string;
+  workspace: WorkspaceRef;
   tabIds: string[];
 }): Set<string> {
   const revision = useSyncExternalStore(
@@ -121,13 +119,12 @@ export function useModifiedPanelTabIds(input: {
       input.tabIds.filter(
         (tabId) =>
           getPanelInstanceAttributes({
-            serverId: input.serverId,
-            workspaceId: input.workspaceId,
+            workspace: input.workspace,
             tabId,
           }).modified,
       ),
     );
-  }, [input.serverId, input.tabIds, input.workspaceId, revision]);
+  }, [input.tabIds, input.workspace, revision]);
 }
 
 export function subscribePanelInstanceAttributes(
@@ -145,33 +142,31 @@ export function subscribePanelInstanceAttributes(
 }
 
 export function usePanelInstanceAttributes({
-  serverId,
-  workspaceId,
+  workspace,
   tabId,
 }: PanelInstanceIdentity): PanelInstanceAttributes {
   const subscribe = useCallback(
-    (listener: () => void) =>
-      subscribePanelInstanceAttributes({ serverId, workspaceId, tabId }, listener),
-    [serverId, tabId, workspaceId],
+    (listener: () => void) => subscribePanelInstanceAttributes({ workspace, tabId }, listener),
+    [tabId, workspace],
   );
   const getSnapshot = useCallback(
-    () => getPanelInstanceAttributes({ serverId, workspaceId, tabId }),
-    [serverId, tabId, workspaceId],
+    () => getPanelInstanceAttributes({ workspace, tabId }),
+    [tabId, workspace],
   );
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function usePublishPanelInstanceAttributes(attributes: PanelInstanceAttributes): void {
-  const { serverId, workspaceId, tabId } = usePaneContext();
+  const { workspace, tabId } = usePaneContext();
   const modified = attributes.modified;
   const title = normalizePanelTitle(attributes.title);
   const suspendPendingSave = attributes.suspendPendingSave;
   const transferDraft = attributes.transferDraft;
   useEffect(() => {
-    const identity = { serverId, workspaceId, tabId };
+    const identity = { workspace, tabId };
     setPanelInstanceAttributes(identity, { modified, title, suspendPendingSave, transferDraft });
     return () => setPanelInstanceAttributes(identity, DEFAULT_ATTRIBUTES);
-  }, [modified, serverId, suspendPendingSave, tabId, title, transferDraft, workspaceId]);
+  }, [modified, suspendPendingSave, tabId, title, transferDraft, workspace]);
 }
 
 const componentMountKeys = new WeakMap<object, number>();

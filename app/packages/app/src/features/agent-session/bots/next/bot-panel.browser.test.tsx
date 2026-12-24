@@ -33,7 +33,6 @@ const owners = vi.hoisted(() => ({
 
 // A phone shows the chooser as a sheet.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   // Every name the settings tree imports must exist, drawn or not.

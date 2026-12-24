@@ -1,11 +1,11 @@
-import { mkdtemp, mkdir, realpath, rm, symlink } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, realpath, symlink } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("canonicalizes missing outputs and denies traversal and existing symlink escape", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-artifact-path-"));
+  const temporary = await createTempDir("amble-artifact-path-", { cleanup: "manual" });
   try {
     const root = path.join(temporary, "managed");
     const outside = path.join(temporary, "outside");
@@ -34,6 +34,6 @@ test("canonicalizes missing outputs and denies traversal and existing symlink es
       );
     }
   } finally {
-    await rm(temporary, { recursive: true, force: true });
+    await removeTempDir(temporary);
   }
 });

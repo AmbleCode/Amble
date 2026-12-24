@@ -2,9 +2,6 @@
 // the link the host made, and is judged by the frames that reach it. The chat's agent is a fake, and
 // the paid lease is delivered the way the desktop app delivers it.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -26,6 +23,8 @@ import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import { openRelayChannel, startRelay } from "../../remote-routes/remote-access/relay-testing.js";
 import { CODES } from "./error.js";
 
+import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
+
 const PAUSE_MS = 1200;
 const HOUR = 60 * 60_000;
 
@@ -39,8 +38,8 @@ afterEach(async () => {
 const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
 
 function tempFolder(label: string) {
-  const folder = mkdtempSync(path.join(tmpdir(), `amble-share-link-${label}-`));
-  cleanups.push(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }));
+  const folder = createTempDirSync(`amble-share-link-${label}-`);
+  cleanups.push(() => removeTempDir(folder));
   return folder;
 }
 

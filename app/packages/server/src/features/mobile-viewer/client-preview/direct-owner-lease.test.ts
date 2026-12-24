@@ -1,8 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type AddressInfo, type Server } from "node:net";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
@@ -12,6 +9,7 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import type { AttestedViewingRoute } from "../../remote-routes/remote-access-time/route.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const target = { workspaceId: "app", scriptName: "web" };
 const MINUTE = 60_000;
@@ -30,7 +28,7 @@ afterEach(async () => {
 });
 
 async function setup() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-direct-owner-"));
+  const home = await createTempDir("amble-direct-owner-", { cleanup: "manual" });
   const app: Server = createServer((socket) => socket.end());
   await new Promise<void>((resolve) => app.listen(0, "127.0.0.1", resolve));
   const state = {
@@ -61,7 +59,7 @@ async function setup() {
     host.close();
     app.close();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   function send(route: Route, input: Record<string, unknown>) {

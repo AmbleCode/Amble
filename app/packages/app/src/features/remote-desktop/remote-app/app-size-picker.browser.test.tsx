@@ -8,7 +8,6 @@ import { AppSizePicker, type AppSizePickerProps, type AppSizeResult } from "./ap
 const fixture = vi.hoisted(() => ({ mode: "dark" as "dark" | "light" }));
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => (key === "common.actions.close" ? "Close" : key) }),
 }));

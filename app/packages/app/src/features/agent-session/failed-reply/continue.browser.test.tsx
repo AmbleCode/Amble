@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { FailedReplyCard } from "./card";
 
 const host = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ function show(items: unknown[]): void {
   host.items = items;
   act(() =>
     root.render(
-      <KeyboardActionDispatcherProvider>
+      <CoreRegistriesProvider>
         <FailedReplyCard
           failure={{ kind: "limit", provider: "codex", resetsAt: null, detail: "" }}
           serverId="server"
@@ -60,7 +60,7 @@ function show(items: unknown[]): void {
           itemId="row"
           readOnly={false}
         />
-      </KeyboardActionDispatcherProvider>,
+      </CoreRegistriesProvider>,
     ),
   );
 }

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export {
   applyFailedStartupSettings,
   beginStagedProviderSwitch,
@@ -5,7 +6,7 @@ export {
   discardFailedStartupSettings,
   endStagedProviderSwitch,
   getFailedStartupSettings,
-  getStagedProviderSwitch,
+  captureStagedProviderSwitch,
   isStagedProviderSwitchInFlight,
   settleCommittedProviderSwitch,
   settleStagedProviderSwitch,
@@ -18,4 +19,5 @@ export {
   type LiveAgentSettingsWriter,
   type SettleCommittedProviderSwitchResult,
   type StagedProviderSwitch,
+  type SwitchDraft,
 } from "./store";

@@ -25,8 +25,10 @@ import {
   type TerminalProfile,
 } from "../support/helpers/new-workspace-launch";
 import { gotoAppShell } from "../support/helpers/app";
+import { runCommandCenterItem } from "../support/helpers/command-center";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 import { getServerId } from "../support/helpers/server-id";
+import { expectTerminalSurfaceVisible } from "../support/helpers/terminal-perf";
 
 // ─── Shared state ──────────────────────────────────────────────────────────
 
@@ -190,6 +192,23 @@ test.describe("Tab creation", () => {
     await page.locator("body").click({ position: { x: 1, y: 1 } });
     await panel.click({ position: { x: 20, y: 20 } });
     await expect(agent).toBeFocused();
+  });
+
+  test("the Command Center's New terminal row replaces a focused New tab", async ({ page }) => {
+    await gotoWorkspace(page, workspace.workspaceId);
+    await expect.poll(async () => (await getTabTestIds(page)).length).toBeGreaterThan(0);
+    const initialTabs = (await getTabTestIds(page)).length;
+    await openNewTabMenuWithShortcut(page);
+    await expect.poll(async () => (await getTabTestIds(page)).length).toBe(initialTabs + 1);
+    const tabs = initialTabs + 1;
+
+    await runCommandCenterItem(page, "New terminal");
+
+    await expect(
+      page.getByTestId("workspace-new-tab-panel").filter({ visible: true }),
+    ).toBeHidden();
+    await expectTerminalSurfaceVisible(page);
+    await expect.poll(async () => (await getTabTestIds(page)).length).toBe(tabs);
   });
 
   test("the Agent menu creates a draft and shows its composer within the visual budget", async ({

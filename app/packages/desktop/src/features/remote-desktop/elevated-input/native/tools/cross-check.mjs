@@ -54,6 +54,18 @@ const opened = await crypto.openElevatedInput(
   bytes(native.sealed),
 );
 results.sealedOpens = opened !== null && Buffer.from(opened).toString("hex") === native.plaintext;
+const sasOpened = await crypto.openElevatedInput(
+  key,
+  "to-service",
+  77,
+  native.sasCounter,
+  bytes(native.sasSealed),
+);
+// The secure attention event is the exact bytes the TypeScript viewer produces.
+results.sasOpens =
+  sasOpened !== null &&
+  Buffer.from(sasOpened).toString("hex") === native.sasPlaintext &&
+  Buffer.from(native.sasPlaintext, "hex").toString("utf8") === '{"kind":"sas"}';
 results.replayRejected =
   (await crypto.openElevatedInput(
     key,

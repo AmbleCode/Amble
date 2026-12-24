@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { sandboxToolsResources } from "@/i18n/resources/sandbox-tools";
+import { toolApprovalRulesResources } from "@/i18n/resources/tool-approval-rules";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -29,8 +30,11 @@ import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
+import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
 import { worktreeDirectoryResources } from "@/i18n/resources/worktree-directory";
+import { worktreeRetentionResources } from "@/i18n/resources/worktree-retention";
 import { agentNotificationsResources } from "@/i18n/resources/agent-notifications";
 import { secureKeysResources } from "@/i18n/resources/secure-keys";
 import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
@@ -47,8 +51,12 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
+import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
+import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
+import { pluralFormResources } from "@/i18n/resources/plural-forms";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -64,8 +72,11 @@ export const arDelta = {
   botCostHistory: botCostHistoryResources["ar"],
   browserPush: browserPushResources["ar"],
   agentLimit: agentLimitResources.ar,
+  connectorOutcome: connectorOutcomeResources.ar,
+  queueReceipt: queueReceiptResources.ar,
   simulators: simulatorsResources.ar,
   worktreeDirectory: worktreeDirectoryResources.ar,
+  worktreeRetention: worktreeRetentionResources.ar,
   agentNotifications: agentNotificationsResources.ar,
   secureKeys: secureKeysResources.ar,
   agentReplyDelivery: agentReplyDeliveryResources.ar,
@@ -81,12 +92,16 @@ export const arDelta = {
   appBadge: appBadgeResources.ar,
   desktopBackground: desktopBackgroundResources.ar,
   desktopKeyBar: desktopKeyBarResources.ar,
+  remoteAudioQuality: remoteAudioQualityResources.ar,
+  desktopCodec: desktopCodecResources.ar,
+  remoteDesktopSession: remoteDesktopSessionResources.ar,
   appBackground: appBackgroundResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],
   sharedChat: sharedChatResources["ar"],
   dangerousCommands: dangerousCommandsResources["ar"],
   sandboxTools: sandboxToolsResources["ar"],
+  toolApprovalRules: toolApprovalRulesResources["ar"],
   agentProtections: agentProtectionsResources["ar"],
   agentMemory: agentMemoryResources["ar"],
   credentialPool: credentialPoolResources["ar"],
@@ -269,7 +284,7 @@ export const ar: AmbleResources = brandResources(
         ),
       ),
     ),
-    archivedViewResources.ar,
+    mergeResources(archivedViewResources.ar, pluralFormResources.ar),
   ),
 );
 

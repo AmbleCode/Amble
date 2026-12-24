@@ -156,21 +156,6 @@ vi.mock("@/components/ui/text-input", () => ({
 vi.mock("./invitation-qr", () => ({
   PairingLinkQr: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
 }));
-vi.mock("lucide-react-native", () => ({
-  ChevronDown: () => <span />,
-  Share2: ({ uniProps, ...props }: Record<string, unknown>) => {
-    void uniProps;
-    return React.createElement("span", props);
-  },
-  Clock: ({ uniProps, ...props }: Record<string, unknown>) => {
-    void uniProps;
-    return React.createElement("span", props);
-  },
-  ArrowUpRight: ({ uniProps, ...props }: Record<string, unknown>) => {
-    void uniProps;
-    return React.createElement("span", props);
-  },
-}));
 
 vi.stubGlobal("React", React);
 vi.stubGlobal("matchMedia", (query: string) => ({

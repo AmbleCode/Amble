@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
+import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
@@ -95,12 +96,12 @@ export function PersonFactsImport({
     );
   return (
     <View style={[settingsStyles.card, styles.panel]} testID="person-facts-import-panel">
-      <Text style={settingsStyles.rowHint}>
-        {t("botsPersonMemory.importHint", {
+      <SettingsRow
+        hint={t("botsPersonMemory.importHint", {
           defaultValue:
             "Copy the prompt into ChatGPT, Claude, Gemini or Grok, then paste its whole answer here.",
         })}
-      </Text>
+      />
       <View style={styles.row}>
         <Button size="sm" variant="outline" onPress={copy}>
           {t("botsPersonMemory.copyPrompt", { defaultValue: "Copy prompt" })}
@@ -121,17 +122,19 @@ export function PersonFactsImport({
         />
       </Field>
       {answer.trim() ? (
-        <Text style={settingsStyles.rowHint}>
-          {entries.length
-            ? t("botsPersonMemory.importFound", {
-                defaultValue: "New entries: {{count}}. Room for {{room}} more facts.",
-                count: entries.length,
-                room,
-              })
-            : t("botsPersonMemory.importNone", {
-                defaultValue: "No new entries. Each entry is a line starting with a dash.",
-              })}
-        </Text>
+        <SettingsRow
+          hint={
+            entries.length
+              ? t("botsPersonMemory.importFound", {
+                  defaultValue: "New entries: {{count}}. Room for {{room}} more facts.",
+                  count: entries.length,
+                  room,
+                })
+              : t("botsPersonMemory.importNone", {
+                  defaultValue: "No new entries. Each entry is a line starting with a dash.",
+                })
+          }
+        />
       ) : null}
       {entries.map((text, index) => (
         <Entry

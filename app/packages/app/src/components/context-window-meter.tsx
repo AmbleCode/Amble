@@ -277,6 +277,14 @@ function useMeterIndicator({
   return { containerStyle, ring, percentageLabel };
 }
 
+// Compact screens and every touch device open the details in a sheet, which can hold a
+// pressable Refresh.
+function useDetailsPresentation() {
+  const isCompact = useIsCompactFormFactor();
+  const { finePointer } = usePointerCapabilities();
+  return { isCompact, opensSheet: isCompact || isNative || (isWeb && !finePointer) };
+}
+
 export function ContextWindowMeter({
   serverId,
   agentId,
@@ -309,11 +317,7 @@ export function ContextWindowMeter({
     () => [styles.popoverScroll, { maxHeight: height * 0.8 }],
     [height],
   );
-  // Compact screens and touch-first browsers open the details in a sheet, which can hold a
-  // pressable Refresh.
-  const isCompact = useIsCompactFormFactor();
-  const { finePointer } = usePointerCapabilities();
-  const opensSheet = isCompact || (isWeb && !finePointer);
+  const { isCompact, opensSheet } = useDetailsPresentation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const openSheet = useCallback(() => {
     if (isNative) Keyboard.dismiss();
@@ -373,7 +377,7 @@ export function ContextWindowMeter({
   }
   if (!indicatorAvailable && !showsUsage) return null;
 
-  if (opensSheet || isNative) {
+  if (opensSheet) {
     return (
       <>
         <Pressable

@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from "react";
 import { Image, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { CheckSquare, Square, ZoomIn } from "lucide-react-native";
+import CheckSquare from "lucide-react-native/icons/square-check-big";
+import Square from "lucide-react-native/icons/square";
+import ZoomIn from "lucide-react-native/icons/zoom-in";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
 import type { ImageLightboxSource } from "@/components/attachment-lightbox";

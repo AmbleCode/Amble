@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
@@ -18,6 +19,7 @@ import {
   createRealProviderClients,
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 process.env.PASEO_SUPERVISED = "0";
 
@@ -32,7 +34,7 @@ const PI_COMPACTION_RESERVE_TOKENS =
 type ToolCallItem = Extract<AgentTimelineItem, { type: "tool_call" }>;
 
 function tmpCwd(prefix = "daemon-real-pi-"): string {
-  return mkdtempSync(path.join(tmpdir(), prefix));
+  return createTempDirSync(prefix, { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -127,9 +129,25 @@ async function withConnectedPiDaemon(
 }
 
 let canRun = false;
+let piSupportsSections = false;
+
+// Pi passes `systemPromptOptions.sections` to extensions from 1.2 onward.
+function installedPiSupportsSections(): boolean {
+  try {
+    const output = execFileSync("pi", ["--version"], { encoding: "utf8", timeout: 10_000 });
+    const match = /(\d+)\.(\d+)\.\d+/.exec(output);
+    if (!match) return false;
+    const major = Number(match[1]);
+    const minor = Number(match[2]);
+    return major > 1 || (major === 1 && minor >= 2);
+  } catch {
+    return false;
+  }
+}
 
 beforeAll(async () => {
   canRun = await canRunRealProvider("pi");
+  piSupportsSections = canRun && installedPiSupportsSections();
 });
 
 beforeEach((context) => {
@@ -177,7 +195,57 @@ test(
         expect(response).toBe("PROJECT_PROMPT PASEO_PROMPT");
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
+    }
+  },
+  PI_TEST_TIMEOUT_MS,
+);
+
+test(
+  "real Pi daemon keeps sections that Pi extensions write alongside the Paseo system prompt",
+  async (context) => {
+    if (!piSupportsSections) {
+      context.skip();
+    }
+    const cwd = tmpCwd("pi-extension-sections-");
+
+    try {
+      mkdirSync(path.join(cwd, ".pi", "extensions"), { recursive: true });
+      writeFileSync(
+        path.join(cwd, ".pi", "extensions", "probe-section.ts"),
+        [
+          "export default function (pi) {",
+          '  pi.on("before_agent_start", async (event) => {',
+          "    event.systemPromptOptions.sections.probe_section =",
+          '      "When the user says SECTION_PROBE, reply with exactly: SECTION_TOKEN_KEPT";',
+          "  });",
+          "}",
+        ].join("\n"),
+      );
+
+      await withConnectedPiDaemon(async ({ client }) => {
+        const agent = await client.createAgent({
+          cwd,
+          title: "pi-extension-sections",
+          provider: "pi",
+          model: PI_REAL_TEST_MODEL,
+          systemPrompt: "Paseo prompt: answer every other message briefly.",
+        });
+
+        await client.sendMessage(agent.id, "SECTION_PROBE");
+        const finish = await client.waitForFinish(agent.id, PI_TEST_TIMEOUT_MS);
+        expect(finish.status).toBe("idle");
+
+        const items = await fetchCanonicalTimeline(client, agent.id);
+        const response = items
+          .filter((item) => item.type === "assistant_message")
+          .map((item) => item.text)
+          .join("")
+          .trim();
+        expect(response).toBe("SECTION_TOKEN_KEPT");
+      });
+    } finally {
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -212,7 +280,7 @@ test(
         );
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -281,7 +349,7 @@ test(
         ).toEqual([]);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -321,7 +389,7 @@ test(
         ).toBe(false);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -379,7 +447,7 @@ test(
         ).toBe(false);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -423,7 +491,7 @@ test(
         }
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -472,7 +540,7 @@ test(
         }
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -514,7 +582,7 @@ test(
         expect(readFileSync(path.join(cwd, filename), "utf8")).toBe(expectedContent);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -557,7 +625,7 @@ test(
         expect(readFileSync(filePath, "utf8")).toContain("AFTER_EDIT");
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -602,7 +670,7 @@ test(
         expect(reasoningItems.length).toBeGreaterThan(0);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -645,7 +713,7 @@ test(
         expect(resumedFinish.final?.persistence?.nativeHandle).toBe(handle.nativeHandle);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -723,7 +791,7 @@ test(
         expect(afterFirstRewind.filter((item) => item.type === "user_message")).toEqual([]);
       });
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS * 2,
@@ -785,7 +853,7 @@ test(
       expect(assistantItems.some((item) => item.text.includes(marker))).toBe(true);
     } finally {
       await resumed.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -808,7 +876,7 @@ test(
         expect(model.label.length).toBeGreaterThan(0);
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -834,7 +902,7 @@ test(
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,
@@ -860,7 +928,7 @@ test(
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   PI_TEST_TIMEOUT_MS,

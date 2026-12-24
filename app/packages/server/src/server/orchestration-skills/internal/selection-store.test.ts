@@ -1,20 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { DaemonConfigStore, type MutableDaemonConfigPatch } from "../../daemon-config-store";
 import { loadPersistedConfig } from "../../persisted-config";
 import { createSkillSelectionStore } from "./selection-store";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function createStore() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-skills-config-"));
+  const root = await createTempDir("paseo-agent-skills-config-", { cleanup: "manual" });
   roots.push(root);
   const config = new DaemonConfigStore(root, {
     mcp: { injectIntoAgents: false },

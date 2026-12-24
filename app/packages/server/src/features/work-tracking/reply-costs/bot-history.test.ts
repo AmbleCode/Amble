@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -11,6 +10,7 @@ import {
   summarizeBotCostHistory,
 } from "./bot-history.js";
 import { startBotCostHistory } from "./bot-history-recorder.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("Bot cost history store", () => {
   test("adds reported cost and keeps days where no provider reported one", () => {
@@ -54,8 +54,10 @@ describe("Bot cost history store", () => {
   });
 
   test("persists, survives a restart, ignores corrupt files and deletes one Bot", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "bot-cost-history-"));
-    const corruptDirectory = await mkdtemp(path.join(tmpdir(), "bot-cost-history-corrupt-"));
+    const directory = await createTempDir("bot-cost-history-", { cleanup: "manual" });
+    const corruptDirectory = await createTempDir("bot-cost-history-corrupt-", {
+      cleanup: "manual",
+    });
     try {
       const store = createBotCostHistoryStore(directory);
       await store.record({ botId: "bot-a", at: "2026-12-16T10:00:00.000Z", costUsd: 2 });
@@ -87,8 +89,8 @@ describe("Bot cost history store", () => {
       await reopened.remove("bot-b");
       expect(await readdir(directory)).toEqual([]);
     } finally {
-      await rm(directory, { recursive: true, force: true });
-      await rm(corruptDirectory, { recursive: true, force: true });
+      await removeTempDir(directory);
+      await removeTempDir(corruptDirectory);
     }
   });
 });

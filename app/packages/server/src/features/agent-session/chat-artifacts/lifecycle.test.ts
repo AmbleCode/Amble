@@ -1,13 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
@@ -21,6 +12,7 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createHostChatArtifacts } from "./composition.js";
 import { ChatArtifactsService, type ArtifactChat } from "./service.js";
 import { ChatArtifactStore, chatArtifactsSchema } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const START = Date.parse("2026-12-01T10:00:00.000Z");
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,11 +25,11 @@ const databases: DaemonDatabase[] = [];
 afterEach(() => {
   vi.useRealTimers();
   for (const database of databases.splice(0)) database.close();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function host() {
-  const root = mkdtempSync(path.join(os.tmpdir(), "chat-artifacts-lifecycle-"));
+  const root = createTempDirSync("chat-artifacts-lifecycle-", { cleanup: "manual" });
   roots.push(root);
   const home = path.join(root, "home");
   const cwd = path.join(root, "project");

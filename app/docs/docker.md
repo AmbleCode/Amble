@@ -56,7 +56,7 @@ docker build -f app/docker/agents/Dockerfile -t amble-agents:local app/docker/ag
 
 The image:
 
-- builds `@getpaseo/server` and `@getpaseo/cli` from source-built workspace tarballs
+- installs the daemon and CLI from the repository's `package-lock.json`, `overrides` and `patches/`, tracing the runtime files with the same script the Nix package uses (`scripts/trace-daemon.mjs`), and puts `paseo` on `PATH`
 - runs the daemon as the non-root `paseo` user
 - listens on `0.0.0.0:6767` inside the container
 - enables the bundled daemon web UI with `PASEO_WEB_UI_ENABLED=true`
@@ -220,6 +220,24 @@ IPs and `localhost` are allowed by default.
   remain protected by password auth when configured.
 
 See [SECURITY.md](../SECURITY.md) for the daemon trust model.
+
+## Building Locally
+
+From the repository root:
+
+```bash
+docker build -f app/docker/base/Dockerfile -t amble-daemon:local .
+```
+
+Add `--build-arg PASEO_VERSION=<version in app/package.json>` to assert the source tree version
+while building, and `--build-arg INCLUDE_WEB_UI=false` for a headless image without the web UI.
+
+`.github/workflows/docker.yml` builds the images as a check and publishes
+`ghcr.io/amblecode/amble` when a release asks for it. The Dockerfile builds the workspace
+JavaScript once on the build host, then installs the daemon's dependencies from the lockfile with
+`npm ci` and traces them on each target platform, so native packages (`node-pty`, the sherpa speech
+runtime) match the image's architecture. The runtime stage runs no `npm` command and never contacts
+the registry.
 
 ## Troubleshooting
 

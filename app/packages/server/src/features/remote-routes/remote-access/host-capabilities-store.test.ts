@@ -1,10 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
 import { loadConfig } from "../../../server/config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const SPEECH_FEATURES = {
   dictation: { enabled: false, stt: { provider: "local" } },
@@ -12,7 +10,7 @@ const SPEECH_FEATURES = {
 } as const;
 
 test("effective task defaults survive unrelated edits without persisting and explicit OFF survives reload", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-tasks-patch-"));
+  const home = createTempDirSync("amble-tasks-patch-", { cleanup: "manual" });
   try {
     const loaded = loadConfig(home, { env: {} });
     const store = new DaemonConfigStore(home, {
@@ -38,12 +36,12 @@ test("effective task defaults survive unrelated edits without persisting and exp
     expect(reloaded.peerCoordination).toBeUndefined();
     expect(reloaded.orchestration).toBeUndefined();
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });
 
 test("host capability edits persist independently and survive reload", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-host-capabilities-"));
+  const home = createTempDirSync("amble-host-capabilities-", { cleanup: "manual" });
   try {
     const initial = {
       relay: { enabled: false },
@@ -97,6 +95,6 @@ test("host capability edits persist independently and survive reload", async () 
       loadPersistedConfig(home).features?.remoteAccess,
     );
   } finally {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   }
 });

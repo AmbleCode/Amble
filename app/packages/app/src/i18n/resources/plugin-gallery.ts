@@ -96,6 +96,7 @@ export const pluginGallery = {
       updated: "Updated",
       published: "Published",
       compatibility: "Compatibility",
+      appCompatibility: "App compatibility",
       platforms: "Platforms",
       platformNames: {
         desktop: "Desktop",
@@ -105,10 +106,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "Open image",
-      previousImages: "Previous screenshots",
-      nextImages: "Next screenshots",
       author: "Author",
       morePlugins: "{{count}} plugins",
+
+      previousImages: "Previous screenshots",
+      nextImages: "Next screenshots",
     },
     page: {
       tabs: {
@@ -265,6 +267,7 @@ export const pluginGallery = {
       updated: "آخر تحديث",
       published: "تاريخ النشر",
       compatibility: "التوافق",
+      appCompatibility: "توافق التطبيق",
       platforms: "المنصات",
       platformNames: {
         desktop: "سطح المكتب",
@@ -274,10 +277,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "فتح الصورة",
-      previousImages: "لقطات الشاشة السابقة",
-      nextImages: "لقطات الشاشة التالية",
       author: "المؤلف",
       morePlugins: "{{count}} إضافات",
+
+      previousImages: "لقطات الشاشة السابقة",
+      nextImages: "لقطات الشاشة التالية",
     },
     page: {
       tabs: {
@@ -426,6 +430,7 @@ export const pluginGallery = {
       updated: "Actualizado",
       published: "Publicado",
       compatibility: "Compatibilidad",
+      appCompatibility: "Compatibilidad de la aplicación",
       platforms: "Plataformas",
       platformNames: {
         desktop: "Escritorio",
@@ -435,10 +440,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "Abrir imagen",
-      previousImages: "Capturas anteriores",
-      nextImages: "Capturas siguientes",
       author: "Autor",
       morePlugins: "{{count}} plugins",
+
+      previousImages: "Capturas anteriores",
+      nextImages: "Capturas siguientes",
     },
     page: {
       tabs: {
@@ -593,6 +599,7 @@ export const pluginGallery = {
       updated: "Mis à jour",
       published: "Publié",
       compatibility: "Compatibilité",
+      appCompatibility: "Compatibilité de l’application",
       platforms: "Plateformes",
       platformNames: {
         desktop: "Bureau",
@@ -602,10 +609,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "Ouvrir l’image",
-      previousImages: "Captures précédentes",
-      nextImages: "Captures suivantes",
       author: "Auteur",
       morePlugins: "{{count}} plugins",
+
+      previousImages: "Captures précédentes",
+      nextImages: "Captures suivantes",
     },
     page: {
       tabs: {
@@ -764,6 +772,7 @@ export const pluginGallery = {
       updated: "更新日",
       published: "公開日",
       compatibility: "互換性",
+      appCompatibility: "アプリの互換性",
       platforms: "プラットフォーム",
       platformNames: {
         desktop: "デスクトップ",
@@ -773,10 +782,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "画像を開く",
-      previousImages: "前のスクリーンショット",
-      nextImages: "次のスクリーンショット",
       author: "作者",
       morePlugins: "{{count}} 件のプラグイン",
+
+      previousImages: "前のスクリーンショット",
+      nextImages: "次のスクリーンショット",
     },
     page: {
       tabs: {
@@ -924,6 +934,7 @@ export const pluginGallery = {
       updated: "업데이트",
       published: "게시일",
       compatibility: "호환성",
+      appCompatibility: "앱 호환성",
       platforms: "플랫폼",
       platformNames: {
         desktop: "데스크톱",
@@ -933,10 +944,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "이미지 열기",
-      previousImages: "이전 스크린샷",
-      nextImages: "다음 스크린샷",
       author: "작성자",
       morePlugins: "플러그인 {{count}}개",
+
+      previousImages: "이전 스크린샷",
+      nextImages: "다음 스크린샷",
     },
     page: {
       tabs: {
@@ -1085,6 +1097,7 @@ export const pluginGallery = {
       updated: "Atualizado",
       published: "Publicado",
       compatibility: "Compatibilidade",
+      appCompatibility: "Compatibilidade do app",
       platforms: "Plataformas",
       platformNames: {
         desktop: "Desktop",
@@ -1094,10 +1107,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "Abrir imagem",
-      previousImages: "Capturas de tela anteriores",
-      nextImages: "Próximas capturas de tela",
       author: "Autor",
       morePlugins: "{{count}} plugins",
+
+      previousImages: "Capturas de tela anteriores",
+      nextImages: "Próximas capturas de tela",
     },
     page: {
       tabs: {
@@ -1252,6 +1266,7 @@ export const pluginGallery = {
       updated: "Обновлён",
       published: "Опубликован",
       compatibility: "Совместимость",
+      appCompatibility: "Совместимость приложения",
       platforms: "Платформы",
       platformNames: {
         desktop: "Десктоп",
@@ -1261,10 +1276,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "Открыть изображение",
-      previousImages: "Предыдущие снимки экрана",
-      nextImages: "Следующие снимки экрана",
       author: "Автор",
       morePlugins: "Плагинов: {{count}}",
+
+      previousImages: "Предыдущие снимки экрана",
+      nextImages: "Следующие снимки экрана",
     },
     page: {
       tabs: {
@@ -1413,6 +1429,7 @@ export const pluginGallery = {
       updated: "更新于",
       published: "首次上架",
       compatibility: "兼容性",
+      appCompatibility: "应用兼容性",
       platforms: "平台",
       platformNames: {
         desktop: "桌面端",
@@ -1422,10 +1439,11 @@ export const pluginGallery = {
         android: "Android",
       },
       openImage: "打开图片",
-      previousImages: "上一组截图",
-      nextImages: "下一组截图",
       author: "作者",
       morePlugins: "{{count}} 个插件",
+
+      previousImages: "上一组截图",
+      nextImages: "下一组截图",
     },
     page: {
       tabs: {

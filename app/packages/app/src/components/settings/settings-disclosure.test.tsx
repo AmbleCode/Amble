@@ -33,9 +33,6 @@ vi.mock("react-native-unistyles", () => ({
   StyleSheet: { create: (factory: unknown) => factory },
   withUnistyles: (component: unknown) => component,
 }));
-vi.mock("lucide-react-native", () => ({
-  ChevronDown: () => <span data-icon="chevron" />,
-}));
 vi.mock("@/styles/settings", () => ({ settingsStyles: {} }));
 
 function Probe() {

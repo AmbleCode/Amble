@@ -1,12 +1,11 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { isNative } from "@/constants/platform";
 import { BROWSER_PUSH_ALLOWED_EVENT, browserPushAvailable } from "@/push-notifications/browser";
 import { useSessionStore } from "@/stores/session-store";
-import { settingsStyles } from "@/styles/settings";
 
 /** A browser tab asks for permission only from a press, so the press lives here. */
 export function BrowserPushSection() {
@@ -28,19 +27,15 @@ export function BrowserPushSection() {
   else if (permission === "denied") hint = t("browserPush.blocked");
   return (
     <SettingsSection title={t("browserPush.title")} testID="notifications-browser-push-section">
-      <View style={settingsStyles.card}>
-        <View style={settingsStyles.row}>
-          <View style={settingsStyles.rowContent}>
-            <Text style={settingsStyles.rowTitle}>{t("browserPush.label")}</Text>
-            <Text style={settingsStyles.rowHint}>{hint}</Text>
-          </View>
+      <SettingsCard>
+        <SettingsRow label={t("browserPush.label")} hint={hint}>
           {permission === "default" ? (
             <Button variant="outline" size="sm" onPress={() => void allow()}>
               {t("browserPush.allow")}
             </Button>
           ) : null}
-        </View>
-      </View>
+        </SettingsRow>
+      </SettingsCard>
     </SettingsSection>
   );
 }

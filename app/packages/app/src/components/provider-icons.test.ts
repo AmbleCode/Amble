@@ -1,7 +1,10 @@
+// @vitest-environment jsdom
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { Bot } from "lucide-react-native";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import Bot from "lucide-react-native/icons/bot";
+import PackagePlus from "lucide-react-native/icons/package-plus";
 import { SvgXml } from "react-native-svg";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { ClaudeIcon } from "@/components/icons/claude-icon";
 import { CodexIcon } from "@/components/icons/codex-icon";
@@ -11,7 +14,14 @@ import { OpenCodeIcon } from "@/components/icons/opencode-icon";
 import { PiIcon } from "@/components/icons/pi-icon";
 import { VercelMarkIcon } from "@/components/icons/web-provider-icons";
 import { replaceProviderSnapshotIcons } from "@/data/provider-icons";
-import { getProviderIcon, type ProviderIconComponent } from "./provider-icons";
+import {
+  getProviderIcon,
+  useProviderIcon,
+  useProviderIcons,
+  type ProviderIconComponent,
+} from "./provider-icons";
+
+afterEach(cleanup);
 
 function renderIcon(Component: ProviderIconComponent) {
   if (typeof Component !== "function") throw new Error("Expected a function component");
@@ -21,29 +31,24 @@ function renderIcon(Component: ProviderIconComponent) {
   });
 }
 
-describe("getProviderIcon", () => {
-  it.each(["devin", "hermes", "kiro", "antigravity"])(
+describe("useProviderIcon", () => {
+  it.each(["devin", "hermes", "kiro", "antigravity", "mistral-vibe"])(
     "#7087: %s has a provider mark before a host snapshot arrives",
     (provider) => {
-      const Icon = getProviderIcon(provider);
+      const Icon = renderHook(() => useProviderIcon(provider)).result.current;
       expect(Icon).not.toBe(Bot);
+      expect(Icon).not.toBe(PackagePlus);
       expect(typeof Icon).toBe("function");
     },
   );
-  it("keeps distinct built-in marks for the agent account rows", () => {
-    expect(getProviderIcon("claude")).toBe(ClaudeIcon);
-    expect(getProviderIcon("codex")).toBe(CodexIcon);
-    expect(getProviderIcon("copilot")).toBe(CopilotIcon);
-    expect(getProviderIcon("opencode")).toBe(OpenCodeIcon);
-    expect(getProviderIcon("pi")).toBe(PiIcon);
-    expect(getProviderIcon("omp")).toBe(OmpIcon);
-  });
 
   it("renders registered snapshot SVG metadata with the requested size and color", () => {
     const svg = '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" /></svg>';
     replaceProviderSnapshotIcons("server-1", [{ provider: "rendered-provider", iconSvg: svg }]);
 
-    const rendered = renderIcon(getProviderIcon("rendered-provider", "server-1"));
+    const rendered = renderIcon(
+      renderHook(() => useProviderIcon("rendered-provider", "server-1")).result.current,
+    );
 
     expect(rendered).toMatchObject({
       type: SvgXml,
@@ -54,7 +59,65 @@ describe("getProviderIcon", () => {
   it("uses the normal Bot fallback without snapshot SVG metadata", () => {
     replaceProviderSnapshotIcons("server-1", [{ provider: "plain-provider" }]);
 
-    expect(getProviderIcon("plain-provider", "server-1")).toBe(Bot);
+    expect(renderHook(() => useProviderIcon("plain-provider", "server-1")).result.current).toBe(
+      Bot,
+    );
+  });
+});
+
+it("updates a mounted consumer when the plugin snapshot arrives after mount", () => {
+  const serverId = "cold-reload-host";
+  const provider = "plugin-provider";
+  const svg = '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" /></svg>';
+  replaceProviderSnapshotIcons(serverId, []);
+  const { result, unmount } = renderHook(() => useProviderIcon(provider, serverId));
+  expect(result.current).toBe(Bot);
+  act(() => replaceProviderSnapshotIcons(serverId, [{ provider, iconSvg: svg }]));
+  expect(renderIcon(result.current)).toMatchObject({
+    type: SvgXml,
+    props: { xml: svg, width: 18, height: 18, color: "#123456" },
+  });
+  unmount();
+});
+
+it("keeps host SVGs isolated, updates replacements, and clears removed icons", () => {
+  const provider = "shared-plugin-provider";
+  const firstSvg = '<svg id="first" />';
+  const secondSvg = '<svg id="second" />';
+  replaceProviderSnapshotIcons("first-host", [{ provider, iconSvg: firstSvg }]);
+  replaceProviderSnapshotIcons("second-host", [{ provider, iconSvg: secondSvg }]);
+  const first = renderHook(() => useProviderIcon(provider, "first-host"));
+  const second = renderHook(() => useProviderIcon(provider, "second-host"));
+  const firstIcon = first.result.current;
+  expect(renderIcon(firstIcon)).toMatchObject({ props: { xml: firstSvg } });
+  expect(renderIcon(second.result.current)).toMatchObject({ props: { xml: secondSvg } });
+  act(() => replaceProviderSnapshotIcons("second-host", [{ provider, iconSvg: firstSvg }]));
+  expect(renderIcon(second.result.current)).toMatchObject({ props: { xml: firstSvg } });
+  expect(first.result.current).toBe(firstIcon);
+  act(() => replaceProviderSnapshotIcons("second-host", []));
+  expect(second.result.current).toBe(Bot);
+  expect(first.result.current).toBe(firstIcon);
+});
+
+it("updates collection consumers when their host snapshot arrives", () => {
+  const serverId = "collection-host";
+  const provider = "collection-plugin-provider";
+  const svg = '<svg id="collection" />';
+  replaceProviderSnapshotIcons(serverId, []);
+  const { result } = renderHook(() => useProviderIcons(serverId));
+  expect(result.current(provider)).toBe(Bot);
+  act(() => replaceProviderSnapshotIcons(serverId, [{ provider, iconSvg: svg }]));
+  expect(renderIcon(result.current(provider))).toMatchObject({ props: { xml: svg } });
+});
+
+describe("getProviderIcon", () => {
+  it("keeps distinct built-in marks for the agent account rows", () => {
+    expect(getProviderIcon("claude")).toBe(ClaudeIcon);
+    expect(getProviderIcon("codex")).toBe(CodexIcon);
+    expect(getProviderIcon("copilot")).toBe(CopilotIcon);
+    expect(getProviderIcon("opencode")).toBe(OpenCodeIcon);
+    expect(getProviderIcon("pi")).toBe(PiIcon);
+    expect(getProviderIcon("omp")).toBe(OmpIcon);
   });
 
   it("uses the Vercel mark for the Vercel AI Gateway key source", () => {

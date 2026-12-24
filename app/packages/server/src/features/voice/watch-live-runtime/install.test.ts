@@ -1,7 +1,4 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import JSZip from "jszip";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -14,6 +11,7 @@ import {
   watchLiveRuntimeStatus,
   type WatchLiveRuntimeRelease,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const PLATFORM = "test-x64";
 const BASE = "https://github.com/AmbleCode/amble-watch-live-runtime/releases/download/v1.0.0/";
@@ -50,9 +48,9 @@ function fetcherFor(url: string, bytes: Buffer): typeof fetch {
 }
 
 beforeEach(async () => {
-  modelsDir = await mkdtemp(path.join(tmpdir(), "amble-watch-runtime-"));
+  modelsDir = await createTempDir("amble-watch-runtime-", { cleanup: "manual" });
 });
-afterEach(() => rm(modelsDir, { recursive: true, force: true }));
+afterEach(() => removeTempDir(modelsDir));
 
 describe("watch live voice runtime", () => {
   it("is absent and unavailable until a release is published", async () => {

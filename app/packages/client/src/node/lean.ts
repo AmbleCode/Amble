@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
 import { parseHostTarget } from "@getpaseo/protocol/host-target";
 import { DaemonClientCore, type DaemonClientConfig } from "../daemon-client-core.js";
 import type { DaemonClient } from "../daemon-client.js";
@@ -34,6 +35,7 @@ function buildLeanClient<T extends DaemonClientCore>(
   const { webSocketAgent, sshEnv, transportFactory, ...clientConfig } = config;
   return new Client({
     ...clientConfig,
+    frameCodecs: clientConfig.frameCodecs ?? [createNodeDeflateRawCodec()],
     protocolCodec: clientConfig.protocolCodec ?? leanProtocolCodec,
     url: "ws://host-connector/ws",
     ...(target.password ? { password: target.password } : {}),

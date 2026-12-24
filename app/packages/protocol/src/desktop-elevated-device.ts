@@ -15,7 +15,10 @@ import {
 } from "./desktop-elevated-crypto.js";
 import { elevatedSessionTranscript } from "./desktop-elevated-session.js";
 import type { ElevatedPipeFrame, ElevatedRefusal } from "./desktop-elevated-pipe.js";
-import type { DesktopPermissionLevel } from "./desktop-permission-levels.js";
+import type {
+  DesktopPermissionCapability,
+  DesktopPermissionLevel,
+} from "./desktop-permission-levels.js";
 
 export interface ElevatedDeviceKeyStore {
   /** The device identity: an uncompressed P-256 point (65 bytes). */
@@ -67,6 +70,8 @@ export class ElevatedDeviceSession {
   constructor(
     readonly level: DesktopPermissionLevel,
     private readonly key: CryptoKey,
+    /** What the service said this device holds beyond its level, from READY. */
+    readonly capabilities: readonly DesktopPermissionCapability[] = [],
   ) {}
 
   /** The next sealed input frame. Counters only ever go up. */
@@ -149,7 +154,7 @@ export async function runElevatedDeviceHandshake(
     const key = await deriveElevatedSessionKeyFromSecret(secret, values);
     return {
       status: "ready",
-      session: new ElevatedDeviceSession(ready.level, key),
+      session: new ElevatedDeviceSession(ready.level, key, ready.capabilities ?? []),
       serviceKey: hello.serviceKey,
     };
   } catch {

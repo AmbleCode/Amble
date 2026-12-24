@@ -13,20 +13,19 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { Platform, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  Copy,
-  Eye,
-  Globe,
-  Monitor,
-  Play,
-  RotateCw,
-  Square,
-  SquareTerminal,
-  WandSparkles,
-  Wrench,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Copy from "lucide-react-native/icons/copy";
+import Eye from "lucide-react-native/icons/eye";
+import Globe from "lucide-react-native/icons/globe";
+import Monitor from "lucide-react-native/icons/monitor";
+import Play from "lucide-react-native/icons/play";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import Square from "lucide-react-native/icons/square";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import Wrench from "lucide-react-native/icons/wrench";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useTranslation } from "react-i18next";
 // Modified by Amble: completed script diagnostics remain readable after terminal disposal.
 import {
@@ -699,13 +698,15 @@ function ScriptMenuTrigger({
   hideLabels?: boolean;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const triggerStyle = useCallback(
     ({ hovered, pressed, open }: { hovered: boolean; pressed: boolean; open: boolean }) => [
       presentation === "ghost" ? styles.ghostButton : styles.splitButtonPrimary,
+      presentation !== "ghost" && compact && styles.splitButtonPrimaryCompact,
       (hovered || pressed || open) &&
         (presentation === "ghost" ? styles.ghostButtonHovered : styles.splitButtonPrimaryHovered),
     ],
-    [presentation],
+    [presentation, compact],
   );
 
   const hasAnyRunning = scripts.some((s) => s.lifecycle === "running");
@@ -729,7 +730,7 @@ function ScriptMenuTrigger({
       accessibilityRole="button"
       accessibilityLabel={t("workspace.scripts.accessibility.trigger")}
     >
-      <View style={styles.splitButtonContent}>
+      <View style={[styles.splitButtonContent, compact && styles.splitButtonContentCompact]}>
         <ThemedPlay size={triggerIconSize} uniProps={triggerPlayMapping} {...triggerPlayProps} />
         {!hideLabels && <Text style={styles.splitButtonText}>{t("workspace.scripts.title")}</Text>}
         {presentation === "split" ? (
@@ -1072,11 +1073,11 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface2,
   },
   splitButtonPrimary: {
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[2],
-    },
+    paddingHorizontal: theme.spacing[2],
     justifyContent: "center",
+  },
+  splitButtonPrimaryCompact: {
+    paddingHorizontal: theme.spacing[3],
   },
   splitButtonPrimaryHovered: {
     backgroundColor: theme.colors.surface2,
@@ -1091,11 +1092,11 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: {
-      xs: theme.spacing[1.5],
-      md: theme.spacing[1],
-    },
+    gap: theme.spacing[1],
     minHeight: theme.fontSize.base * 1.5,
+  },
+  splitButtonContentCompact: {
+    gap: theme.spacing[1.5],
   },
   scriptHeader: {
     flexDirection: "row",

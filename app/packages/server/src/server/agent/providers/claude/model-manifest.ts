@@ -40,9 +40,21 @@ export const CLAUDE_ULTRACODE_THINKING_OPTION_ID = "ultracode";
 
 export const CLAUDE_MODEL_MANIFEST = [
   {
+    id: "claude-opus-5-6",
+    label: "Opus 5.6",
+    description: "Opus 5.6 · Latest release",
+    defaultPriority: 4,
+    minimumClaudeCodeVersion: "2.1.354",
+    defaultThinkingOptionId: "medium",
+    contextWindowMaxTokens: 1_000_000,
+    effortLevels: CLAUDE_EFFORT_LEVELS.xhigh,
+    supportsFastMode: true,
+  },
+  {
     id: "claude-opus-5-5",
+    legacy: true,
     label: "Opus 5.5",
-    description: "Opus 5.5 · Latest release",
+    description: "Opus 5.5 · Previous release",
     defaultPriority: 3,
     minimumClaudeCodeVersion: "2.1.280",
     contextWindowMaxTokens: 1_000_000,
@@ -133,9 +145,19 @@ export const CLAUDE_MODEL_MANIFEST = [
     supportsFastMode: true,
   },
   {
+    id: "claude-sonnet-5-6",
+    label: "Sonnet 5.6",
+    description: "Sonnet 5.6 · Best for everyday tasks",
+    minimumClaudeCodeVersion: "2.1.354",
+    defaultThinkingOptionId: "medium",
+    contextWindowMaxTokens: 1_000_000,
+    effortLevels: CLAUDE_EFFORT_LEVELS.xhigh,
+  },
+  {
     id: "claude-sonnet-5-5",
+    legacy: true,
     label: "Sonnet 5.5",
-    description: "Sonnet 5.5 · Best for everyday tasks",
+    description: "Sonnet 5.5 · Previous release",
     minimumClaudeCodeVersion: "2.1.284",
     defaultThinkingOptionId: "medium",
     contextWindowMaxTokens: 1_000_000,
@@ -241,15 +263,11 @@ function getDefaultThinkingOptionId(model: ClaudeModelManifestEntry): ClaudeEffo
 }
 
 function buildThinkingOptions(
-  effortLevels: readonly ClaudeEffortLevel[] | undefined,
+  effortLevels: readonly ClaudeEffortLevel[],
   supportsThinkingDisabled: boolean,
   defaultThinkingOptionId: ClaudeEffortLevel,
   independentUltracode: boolean,
-): AgentSelectOption[] | undefined {
-  if (!effortLevels) {
-    return undefined;
-  }
-
+): AgentSelectOption[] {
   return [
     ...(supportsThinkingDisabled ? [{ id: CLAUDE_DISABLED_THINKING_OPTION_ID, label: "Off" }] : []),
     ...effortLevels.map((id) => ({
@@ -286,12 +304,6 @@ export function getClaudeManifestModels(
 
   const definitions: AgentModelDefinition[] = [];
   for (const model of availableModels) {
-    const thinkingOptions = buildThinkingOptions(
-      model.effortLevels,
-      model.supportsThinkingDisabled === true,
-      getDefaultThinkingOptionId(model),
-      supportsIndependentClaudeUltracode(claudeCodeVersion),
-    );
     const definition: AgentModelDefinition = {
       provider: "claude",
       id: model.id,
@@ -310,8 +322,13 @@ export function getClaudeManifestModels(
     if (model.contextWindowMaxTokens !== undefined) {
       definition.contextWindowMaxTokens = model.contextWindowMaxTokens;
     }
-    if (thinkingOptions) {
-      definition.thinkingOptions = thinkingOptions;
+    if (model.effortLevels) {
+      definition.thinkingOptions = buildThinkingOptions(
+        model.effortLevels,
+        model.supportsThinkingDisabled === true,
+        getDefaultThinkingOptionId(model),
+        supportsIndependentClaudeUltracode(claudeCodeVersion),
+      );
       definition.defaultThinkingOptionId = getDefaultThinkingOptionId(model);
     }
     definitions.push(definition);
@@ -429,6 +446,10 @@ export function claudeManifestModelSupportsFastMode(modelId: string | null | und
 }
 
 export function claudeManifestModelSupportsUltracode(modelId: string | null | undefined): boolean {
+  return supportsExtraHighEffort(modelId);
+}
+
+function supportsExtraHighEffort(modelId: string | null | undefined): boolean {
   const normalized = normalizeClaudeRuntimeModelId(modelId);
   const model: ClaudeModelManifestEntry | undefined = CLAUDE_MODEL_MANIFEST.find(
     (candidate) => candidate.id === normalized,
@@ -642,8 +663,12 @@ function buildAdvertisedThinkingOptions(
   });
 }
 
-export function getClaudeCustomModelThinkingOptions(): AgentSelectOption[] {
-  return CLAUDE_EFFORT_LEVELS.standard.map((id) => {
+export function getClaudeCustomModelThinkingOptions(modelId?: string): AgentSelectOption[] {
+  const levels =
+    modelId !== undefined && supportsExtraHighEffort(modelId)
+      ? CLAUDE_EFFORT_LEVELS.xhigh
+      : CLAUDE_EFFORT_LEVELS.standard;
+  return levels.map((id) => {
     const option: AgentSelectOption = { id, label: CLAUDE_EFFORT_LABELS[id] };
     if (id === CLAUDE_DEFAULT_THINKING_OPTION_ID) option.isDefault = true;
     return option;

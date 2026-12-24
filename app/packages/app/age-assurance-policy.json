@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "releaseVersion": "0.2.7",
+  "releaseVersion": "0.2.8",
   "enforcement": "apple-regulated-regions",
   "updates": [
     {

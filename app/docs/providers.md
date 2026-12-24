@@ -8,7 +8,7 @@ server integrations.
 ## Plugin providers
 
 Keep a bundled provider in `plugins/<id>/` and register it through
-`@getpaseo/plugin/server/provider`. Antigravity and Muse Code follow this pattern. Built-in loading and SDK
+`@getpaseo/plugin/server/provider`. Antigravity, Mistral Vibe and Muse Code follow this pattern. Built-in loading and SDK
 import rules belong to [plugins.md](plugins.md#built-in-plugins); the
 public provider guide covers the provider contract.
 
@@ -19,10 +19,11 @@ executable resolution and applies `agents.providers.<provider-id>.command` and `
 connecting. Register the provider's icon with the plugin rather than adding it to the app's
 provider icon map. You do not need a core manifest entry or provider factory.
 
-| Provider    | Transport                                  | Setup and limitations |
-| ----------- | ------------------------------------------ | --------------------- |
-| Antigravity | ACP over the installed `agy acp` CLI       | Antigravity           |
-| Muse Code   | MSP over one `muse serve` host per session | Muse Code             |
+| Provider     | Transport                                  | Setup and limitations |
+| ------------ | ------------------------------------------ | --------------------- |
+| Antigravity  | ACP over the installed `agy acp` CLI       | Antigravity           |
+| Mistral Vibe | ACP over the installed `vibe-acp` command  | Mistral Vibe          |
+| Muse Code    | MSP over one `muse serve` host per session | Muse Code             |
 
 ## Provider-native session options
 
@@ -97,9 +98,22 @@ or without a control.
 - **Provider-initiated changes.** A setting the provider changes on its own is an
   `options_changed` event. The daemon stores and forwards it and does not push the old value back.
 
-Exact MCP preapproval is a separate daemon-owned contract. A new provider must fail
-closed for Hub unattended execution until it can approve one exact injected MCP
-server and tool identity without approving native tools.
+## Tool policy
+
+`AgentSessionConfig.toolPolicy` is answered by `AgentManager` when a permission request or question
+arrives (`agent/tool-policy.ts`). A new provider needs nothing for it except to set `mcp` on the
+permission requests for MCP tools. Never refuse an agent because its provider cannot take the policy.
+
+Telling the provider about approvals natively is an optional hint, needed where a provider blocks a
+tool without asking (Claude Code's `plan`, `dontAsk` and `auto` modes, Codex with
+`approval_policy: never`). A hint only adds approvals. Narrowing what the provider offers belongs to
+`providerOptions`.
+
+- A request the policy answers is never published, so clients see no prompt for it.
+- A refusal always carries a message. OpenCode v2 ends the turn on a refusal without one.
+- OpenCode also ends the turn when a question is rejected, so its adapters deny the `question` tool
+  up front when `unmatched` is `deny`.
+- `unmatched: "deny"` is copied onto subagents when they are created and stored with them.
 
 ## Core adapter patterns
 
@@ -138,7 +152,7 @@ Pi is a process-backed provider. Amble requires the user to have the `pi` binary
 
 Pi extension adapters live under `packages/server/src/server/agent/providers/pi/extensions/<extension>/`. Each adapter turns Pi RPC facts into Amble tool, timeline, subagent, or question mappings through the [extension contract](../packages/server/src/server/agent/providers/pi/extensions/contract.ts). To add one, create its directory, add one entry to `extensions/registry.ts`, and test it with fixtures captured from the real extension in Pi that record package, version, source commit, Pi version, and capture date. `agent.ts`, `history-mapper.ts`, and `tool-call-mapper.ts` never name an extension.
 
-Amble's per-agent and daemon-wide system prompts are appended by its generated Pi integration extension. Amble deliberately does not pass `--append-system-prompt`, because that flag replaces Pi's automatic `APPEND_SYSTEM.md` discovery instead of composing with it.
+Amble's per-agent and daemon-wide system prompts are appended by its generated Pi integration extension. Amble deliberately does not pass `--append-system-prompt`, because that flag replaces Pi's automatic `APPEND_SYSTEM.md` discovery instead of composing with it. The extension adds the prompt as a `paseo_system_prompt` section in `before_agent_start`, so sections that Pi's own `mcp` and `codemode` extensions and Pi packages write afterward stay in the prompt. It returns `systemPrompt` only for Pi releases without `systemPromptOptions`, because returning it makes Pi replace the whole prompt for the run.
 
 Pi model records expose input capabilities through `model.input`. Only send raw RPC `images` when the current model explicitly includes `"image"` in that list. Text-only Pi/OMP models reject image content and persist the rejected image in JSONL history, so image prompts for those models must be materialized to a local file and passed as a text path hint instead.
 
@@ -274,7 +288,12 @@ remains the time the response or announcement was generated. Refresh keeps settl
 until the next result, so unchanged discovery sends freshness without another model body.
 
 The app's snapshot cache owns compact expansion and stores one body per server/hash, with separate
-directory/hash/freshness records under the same byte budget. Missing bodies share a React Query
+directory/hash/freshness records under the same byte budget. A directory record is a pointer to a
+body. Every snapshot request names the hashes of the bodies the app holds (`knownHashes`), whichever
+directory they came from, and the daemon answers with the hash alone when the directory's current
+catalogue is one of them. Do not tell a client which providers vary by directory: two directories
+agree when their hashes agree, and a directory-scoped provider that returns the same list hashes the
+same. Missing bodies share a React Query
 request; directory queries cancel superseded pulls before accepting pushes. Default SDK clients
 keep expanded entries and full updates. Only callers that own materialization opt into wire snapshots.
 Keep the full encoding for older clients; compact-snapshot support alone does not imply reference support.
@@ -723,7 +742,7 @@ Tests use `isProviderAvailable(provider)` to skip when the binary or credentials
 
 **Runtime settings can override the command.** Users can configure custom binary paths or environment variables per provider via `ProviderRuntimeSettings`. Your factory in the registry should pass `runtimeSettings?.["your-provider"]` through to the constructor.
 
-**Session-scoped cancellation needs a stop boundary inside the provider.** Some agents cancel the whole session rather than one turn — OpenCode's `session.abort` is the example. A cancel that is still in flight when the next run starts will kill that replacement run, which is what makes "stop, then immediately prompt again" (`replaceRunning`, `notifyOnFinish` wakes, schedules) flaky. Own this in the provider session, not in `AgentManager`:
+**Session-scoped cancellation needs a stop boundary inside the provider.** Some agents cancel the whole session rather than one turn — OpenCode's `session.abort` is the example. A cancel that is still in flight when the next run starts will kill that replacement run, which is what makes "stop, then immediately prompt again" (`replaceRunning`, subscription notification wakes, schedules) flaky. Own this in the provider session, not in `AgentManager`:
 
 - Model the stop as an explicit `stopping` turn-state variant carrying the canceled run's terminal and the cancellation the caller is still owed. Pressing Stop again retries the stop already in progress rather than opening a second one; never fire a detached retry, it will outlive its boundary.
 - **Scope the cancel settlement the way the provider scopes the cancel.** If cancellation is session-scoped, so is its settlement: track it on the session, accumulating every request issued, and let it outlive the stop that issued it. A request still in flight lands on the runner whenever the server gets to it — however many stops have come and gone since. Scoping it to the current stop looks right and quietly drops older requests from the gate. Only the newest may hold the gate closed, since recovering from a failed cancel is what pressing Stop again is for.

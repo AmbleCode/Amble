@@ -9,6 +9,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { createPaseoApi } from "@getpaseo/client";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -60,7 +61,13 @@ function mount(node: ReactNode, toast: ToastApi): HTMLDivElement {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() => root.render(<ToastApiProvider api={toast}>{node}</ToastApiProvider>));
+  act(() =>
+    root.render(
+      <CoreRegistriesProvider>
+        <ToastApiProvider api={toast}>{node}</ToastApiProvider>
+      </CoreRegistriesProvider>,
+    ),
+  );
   mounted.push({ root, container });
   return container;
 }
@@ -100,6 +107,8 @@ function makePlugin(
     composerPillItems,
     newWorkspaceItems: [],
     workspacePanels: [],
+    actions: [],
+    keybindings: [],
     commandCenterItems: [],
     clientSlashCommands: [],
     attachmentSources: [],

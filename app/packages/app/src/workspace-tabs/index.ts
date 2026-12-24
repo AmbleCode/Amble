@@ -16,4 +16,3 @@ export {
   useWorkspaceWindowTabDragging,
 } from "./window-drag";
 export { usePinnedAgentRestoration } from "./use-pinned-agent-restoration";
-export { WorkspaceLayoutModePublisher } from "./layout-mode-publisher";

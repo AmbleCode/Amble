@@ -1,6 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
 import { createArtifactsService } from "../../agent-session/artifacts/index.js";
 import { createWorktreeRelationshipsService } from "../worktree-relationships/index.js";
@@ -15,6 +14,9 @@ import {
 } from "../workspace-environments/index.js";
 import { createWorkspaceManagementSession, type WorkspaceManagementAuthority } from "./session.js";
 import { recipeProcessEnvironment, type WorkspaceManagementHost } from "./host.js";
+import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
+import { waitForProcessExit } from "../../../test-utils/process-probe.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const disposers: Array<() => Promise<void>> = [];
@@ -22,11 +24,11 @@ afterEach(async () => {
   try {
     for (const dispose of disposers.splice(0)) await dispose();
   } finally {
-    for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+    for (const home of homes.splice(0)) await removeTempDir(home);
   }
 });
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-workspace-management-"));
+  const home = await createTempDir("amble-workspace-management-", { cleanup: "manual" });
   homes.push(home);
   let allowed = true;
   let notifyScope: Parameters<WorkspaceManagementAuthority["subscribeScopes"]>[0] = () => undefined;
@@ -79,7 +81,7 @@ type ScopeChange = Parameters<Parameters<WorkspaceManagementAuthority["subscribe
 
 /** Registry notifications enter the production Session boundary, not a disposal spy. */
 async function environmentFixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-workspace-management-"));
+  const home = await createTempDir("amble-workspace-management-", { cleanup: "manual" });
   homes.push(home);
   const projects = new Set(["project-a", "project-b"]);
   const workspaces = new Map(
@@ -321,6 +323,7 @@ test.each(["workspace removal", "project archive"] as const)(
     const f = await environmentFixture();
     const pid = await f.start(f.one, firstScope);
     expect(() => process.kill(pid, 0)).not.toThrow();
+    const recipeProcess = await captureProcessIdentity(pid);
     if (change === "workspace removal") f.removeWorkspace(firstScope);
     else f.archiveProject(firstScope.projectId);
     await vi.waitFor(
@@ -329,10 +332,10 @@ test.each(["workspace removal", "project archive"] as const)(
           state: "unknown",
           diagnostic: "ENVIRONMENT_UNKNOWN",
         });
-        expect(() => process.kill(pid, 0)).toThrow();
       },
       { timeout: 14000 },
     );
+    await waitForProcessExit(recipeProcess, { timeoutMs: 14000 });
     expect(f.run).toHaveBeenCalledTimes(1);
     expect(f.run.mock.calls[0][0].signal.aborted).toBe(true);
   },
@@ -361,14 +364,15 @@ test("removing one scope leaves another workspace and another Session's recipe r
   const removedPid = await f.start(f.one, firstScope);
   const siblingPid = await f.start(f.one, siblingScope);
   const otherPid = await f.start(f.two, otherScope);
+  const removedProcess = await captureProcessIdentity(removedPid);
   f.removeWorkspace(firstScope);
   await vi.waitFor(
     async () => {
       expect((await f.store.read(firstScope))?.runtime.state).toBe("unknown");
-      expect(() => process.kill(removedPid, 0)).toThrow();
     },
     { timeout: 14000 },
   );
+  await waitForProcessExit(removedProcess, { timeoutMs: 14000 });
   expect(() => process.kill(siblingPid, 0)).not.toThrow();
   expect(() => process.kill(otherPid, 0)).not.toThrow();
   for (const [input] of f.run.mock.calls.filter(
@@ -434,7 +438,7 @@ async function managementFixture(options: {
   relationships?: boolean;
   allowed: () => boolean;
 }) {
-  const home = await mkdtemp(join(tmpdir(), "amble-management-route-"));
+  const home = await createTempDir("amble-management-route-", { cleanup: "manual" });
   homes.push(home);
   const emit = vi.fn<(message: SessionOutboundMessage) => void>();
   const workspaces = [

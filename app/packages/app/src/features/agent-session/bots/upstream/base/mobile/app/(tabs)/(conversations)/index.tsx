@@ -2,8 +2,10 @@ import { router, Stack, useIsFocused } from "@/features/agent-session/bots/kit/c
 import { Button } from "@/features/agent-session/bots/kit/compat/heroui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useWindowDimensions, View } from "@/features/agent-session/bots/kit/compat/react-native";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { searchConversationContent } from "@/features/agent-session/bots/seams/api/conversations";
+import {
+  searchConversationContent,
+  useDebouncedValue,
+} from "@/features/agent-session/bots/seams/bindings/conversations";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCSSVariable, withUniwind } from "@/features/agent-session/bots/kit/compat/uniwind";
 import { type ConversationSummary, ORGANIZATION_ID } from "../../../src/api";

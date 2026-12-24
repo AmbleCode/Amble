@@ -17,6 +17,8 @@ export class DesktopSessionController {
       kind: "owner" | "viewer";
       allowed(): boolean;
       controlAllowed?(): boolean;
+      /** Whether this device holds the control grant right now, read again for every input. */
+      controlPermitted?(): boolean;
       nativeAllowed?(): boolean;
       nativeInputAllowed?(): boolean;
       /** Whether this connection may send native input messages right now. */
@@ -109,6 +111,15 @@ export class DesktopSessionController {
       writing ? "write" : "read",
       message.authorized,
       writing ? message.text : undefined,
+      writing
+        ? {
+            ...(message.png !== undefined ? { png: message.png } : {}),
+            ...(message.auto === true ? { auto: true } : {}),
+          }
+        : {
+            ...(message.sync === true ? { sync: true } : {}),
+            ...(message.images === true ? { images: true } : {}),
+          },
     );
     if (
       requestSignal.aborted ||
@@ -295,6 +306,7 @@ export class DesktopSessionController {
         remote: this.dependencies.isRemote?.(source) ?? true,
         allowed: () => allowed() && this.dependencies.relayAllowed?.(source) !== false,
         controlAllowed: this.dependencies.controlAllowed,
+        controlPermitted: this.dependencies.controlPermitted,
         nativeAllowed: this.dependencies.nativeAllowed,
         nativeInputAllowed: this.dependencies.nativeInputAllowed,
         inputPermitted: this.dependencies.inputPermitted,

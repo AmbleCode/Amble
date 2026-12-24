@@ -26,7 +26,6 @@ const fixture = vi.hoisted(() => ({
   toast: { show: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("@/hooks/use-file-picker", () => ({
   useFilePicker: () => ({ pickFiles: fixture.pickFiles }),
 }));

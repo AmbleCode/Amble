@@ -1,4 +1,5 @@
-import { Heart } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import Heart from "lucide-react-native/icons/heart";
 import type { TFunction } from "i18next";
 import { useCallback, useMemo } from "react";
 import Svg, { Path } from "react-native-svg";

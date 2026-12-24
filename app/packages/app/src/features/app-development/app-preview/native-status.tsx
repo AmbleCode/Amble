@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Circle,
-  RefreshCw,
-  Smartphone,
-  XCircle,
-} from "lucide-react-native";
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
+import Check from "lucide-react-native/icons/check";
+import CheckCircle2 from "lucide-react-native/icons/circle-check";
+import Circle from "lucide-react-native/icons/circle";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Smartphone from "lucide-react-native/icons/smartphone";
+import XCircle from "lucide-react-native/icons/circle-x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";
 import { useRetainedPanelActive } from "@/components/retained-panel";

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { AppWindow, Plus } from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import Plus from "lucide-react-native/icons/plus";
 import { withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
@@ -497,7 +498,7 @@ function RemoteAppsResults({
     >
       {!quickAccess && <Text style={remoteAppStyles.sectionTitle}>Remote apps</Text>}
       {layout.showSearch && (
-        <EditingTextInput
+        <FormTextInput
           key={serverId}
           accessibilityLabel="Search Quick Access apps"
           placeholder={discovery ? "Search apps on this computer" : "Search Quick Access apps"}

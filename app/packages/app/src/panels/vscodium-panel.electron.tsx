@@ -34,7 +34,10 @@ interface IdeViewSnapshot {
 
 function VscodiumPanel() {
   const { t } = useTranslation();
-  const { serverId, workspaceId, target } = usePaneContext();
+  const {
+    workspace: { serverId, workspaceId },
+    target,
+  } = usePaneContext();
   const workspaceDirectory = useWorkspaceDirectory(serverId, workspaceId);
   const isLocalWorkspace = useIsLocalDaemon(serverId);
   const installed = useVscodiumIdeInstalled();

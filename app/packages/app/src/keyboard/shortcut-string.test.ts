@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { formatShortcut } from "@/utils/format-shortcut";
 import {
@@ -122,6 +123,12 @@ describe("comboStringToShortcutKeys", () => {
     ]);
     // `parseShortcutString` accepts `Mod` as well, so the display path has to.
     expect(comboStringToShortcutKeys("Mod+K")).toEqual(["mod", "K"]);
+  });
+
+  it("drops the Shift that a shifted character already implies", () => {
+    expect(comboStringToShortcutKeys("Shift+?")).toEqual(["?"]);
+    expect(comboStringToShortcutKeys("Cmd+Shift+?")).toEqual(["mod", "?"]);
+    expect(comboStringToShortcutKeys("Shift+/")).toEqual(["shift", "/"]);
   });
 
   it("hands named keys to the display table under the names it uses", () => {

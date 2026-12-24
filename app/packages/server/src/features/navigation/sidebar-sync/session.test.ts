@@ -207,6 +207,7 @@ describe("sidebar sync session authority", () => {
     Object.assign(server, {
       agentManager: {},
       daemonConfigStore: { get: () => ({}) },
+      pushNotifications: {},
       passwordStore: new DaemonPasswordStore(),
       sharedQueueStaging: { available: false, imagesAvailable: false },
       providerSnapshotManager: { supportsConfigRequiredProvider: () => false },

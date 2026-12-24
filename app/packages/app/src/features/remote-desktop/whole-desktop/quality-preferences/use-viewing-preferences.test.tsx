@@ -53,6 +53,7 @@ test("reopening restores choices while two live same-host views remain independe
     captureSystemShortcuts: true,
     swapMouseButtons: true,
     reverseScrolling: true,
+    sendGamepad: false,
     trackpadSensitivity: "faster",
     showStats: true,
     showCompactStats: true,

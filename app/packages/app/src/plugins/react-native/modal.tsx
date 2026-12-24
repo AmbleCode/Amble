@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import type { ModalComponent, ModalContentProps, ModalProps } from "@getpaseo/plugin/client/ui";
 import { usePluginRuntimeContextBridge } from "@getpaseo/plugin/client/host";
 import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from "react";
 import { useAssistantFileLinkEnvironmentBridge } from "@/assistant-file-links";
+import { useMarkdownOccurrenceBridge } from "@/components/markdown/occurrence-context";
 import { ToastApiProvider, useToast as useAppToast } from "@/contexts/toast-api-context";
 import { usePluginInstallationServerIdBridge } from "../installation-provider";
 
@@ -44,15 +46,25 @@ function ModalContent({
   const bridgePluginRuntime = usePluginRuntimeContextBridge();
   const bridgePluginServerId = usePluginInstallationServerIdBridge();
   const bridgeFileLinkEnvironment = useAssistantFileLinkEnvironmentBridge();
+  const bridgeMarkdownOccurrence = useMarkdownOccurrenceBridge();
   const contextBridge = useCallback(
     (content: ReactNode) => (
       <QueryClientProvider client={queryClient}>
         <ToastApiProvider api={toast}>
-          {bridgeFileLinkEnvironment(bridgePluginServerId(bridgePluginRuntime(content)))}
+          {bridgeMarkdownOccurrence(
+            bridgeFileLinkEnvironment(bridgePluginServerId(bridgePluginRuntime(content))),
+          )}
         </ToastApiProvider>
       </QueryClientProvider>
     ),
-    [bridgeFileLinkEnvironment, bridgePluginRuntime, bridgePluginServerId, queryClient, toast],
+    [
+      bridgeFileLinkEnvironment,
+      bridgeMarkdownOccurrence,
+      bridgePluginRuntime,
+      bridgePluginServerId,
+      queryClient,
+      toast,
+    ],
   );
   const { AdaptiveModalSheet } =
     require("../../components/adaptive-modal-sheet") as typeof import("../../components/adaptive-modal-sheet");

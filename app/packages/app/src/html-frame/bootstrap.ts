@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { INTERNAL_MARKER } from "./messages";
 
 export type HtmlFramePlatform = "ios" | "android" | "web";
 
-// Runs first in the page, on every platform. Written as ES5-ish text because it is inlined into the
-// document the page loads, not bundled. It must never contain a closing script tag.
+// Runs right after the storage stand-in (see withPreviewCsp), on every platform. Written as ES5-ish
+// text because it is inlined into the document the page loads, not bundled. It must never contain a
+// closing script tag.
 //
 // Native: a WebView page is the top window, so `window.parent` is itself. The shim replaces
 // `parent` with an object whose postMessage reaches `ReactNativeWebView.postMessage`, and

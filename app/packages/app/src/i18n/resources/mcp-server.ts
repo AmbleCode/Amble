@@ -1502,7 +1502,6 @@ const zhCN: McpServerStrings = {
   },
 };
 
-/** Not yet reviewed by a native speaker. */
 const uk: McpServerStrings = {
   title: "MCP-сервер",
   unavailable: "Під’єднайтеся до цього комп’ютера, щоб змінити MCP-сервер.",

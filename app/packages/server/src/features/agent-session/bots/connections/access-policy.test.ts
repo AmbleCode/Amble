@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
@@ -19,14 +18,14 @@ import {
   type BotsConnectionsPorts,
 } from "./index.js";
 import { BotsStandingAnswers } from "./standing.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const target = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const services: BotsConnectionsService[] = [];
 const directories: string[] = [];
 afterEach(async () => {
   for (const service of services.splice(0)) service.dispose();
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}) {
@@ -556,7 +555,7 @@ describe("Bot connection settings for a computer", () => {
   });
 
   it("stops connection use when the saved settings cannot be read", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-access-"));
+    const directory = await createTempDir("amble-bot-access-", { cleanup: "manual" });
     directories.push(directory);
     const bots = fixture({ policy: new FileBotsAccessPolicyPersistence(directory) });
     await bots.ready();

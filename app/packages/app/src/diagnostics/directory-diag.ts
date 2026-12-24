@@ -1,5 +1,5 @@
 import { useSessionStore } from "@/stores/session-store";
-import { selectWorkspaceStructureProjects } from "@/stores/session-store-hooks/selectors";
+import { selectWorkspaceStructure } from "@/stores/session-store-hooks/selectors";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useLibraryView } from "@/components/sidebar/library-view";
 
@@ -36,7 +36,7 @@ export function readDirectoryDiagnostics(): unknown {
   let structure: unknown = null;
   try {
     const state = useSessionStore.getState();
-    structure = selectWorkspaceStructureProjects(state, Object.keys(state.sessions), undefined).map(
+    structure = selectWorkspaceStructure(state, Object.keys(state.sessions)).projects.map(
       (project) => ({
         key: project.viewKey.slice(0, 40),
         workspaces: project.workspaceKeys.length,

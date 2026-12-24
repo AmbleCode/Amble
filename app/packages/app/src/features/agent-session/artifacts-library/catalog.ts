@@ -81,10 +81,11 @@ function conversationContext(
     serverName: host.serverName,
     agentId: agent.id,
     agentTitle: agent.title ?? "",
-    projectId: project.projectKey,
-    projectName: project.projectName,
+    // A chat outside any project stays unlinked, like a published artifact.
+    projectId: project?.projectKey ?? "",
+    projectName: project?.projectName ?? "",
     workspaceId: agent.workspaceId ?? agent.cwd,
-    workspaceName: project.workspaceName ?? agent.cwd.split(/[\\/]/).findLast(Boolean) ?? "",
+    workspaceName: project?.workspaceName ?? agent.cwd.split(/[\\/]/).findLast(Boolean) ?? "",
     cwd: agent.cwd,
     archived: Boolean(agent.archivedAt),
   };

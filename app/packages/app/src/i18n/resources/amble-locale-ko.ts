@@ -2,7 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -10,7 +12,9 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -60,14 +64,18 @@ export const koLocalePorted = {
   computerUseBots: computerUseBotsResources["ko"],
   talkControl: talkControlResources["ko"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ko"],
+  desktopClipboardSync: desktopClipboardSyncResources["ko"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ko"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["ko"],
   botsApprovalCard: botsApprovalCardResources["ko"],
   botsHandoffCard: botsHandoffCardResources["ko"],
   botsHandoffRules: botsHandoffRulesResources["ko"],
   botsStanding: botsStandingResources["ko"],
   workspaceCleanup: workspaceCleanupResources["ko"],
   botsPets: botsPetsResources["ko"],
+  deviceAccess: deviceAccessResources["ko"],
   elevatedInput: elevatedInputResources["ko"],
+  gamepad: gamepadInputResources["ko"],
   chatHistory: chatHistoryResources["ko"],
   attachmentReader: attachmentReaderResources["ko"],
   botsPersonMemory: botsPersonMemoryResources["ko"],
@@ -1881,7 +1889,6 @@ export const koLocalePorted = {
       hostOffline: "{{hostName}}이(가) 오프라인입니다",
       cannotReachHost: "{{hostName}}에 연결할 수 없습니다",
       hostStatus: "호스트 상태: {{status}}",
-      needsHostUpgrade: "이 워크스페이스를 복원하려면 호스트를 업데이트하세요.",
       manageHost: "호스트 관리",
       recovery: {
         archivedTitle: "워크스페이스가 보관되었습니다",
@@ -2705,7 +2712,6 @@ export const koLocalePorted = {
     sections: {
       sessions: "기록",
       search: "검색",
-      schedules: "일정",
       bots: "Bots",
     },
     worktreeSetup: {
@@ -2728,8 +2734,6 @@ export const koLocalePorted = {
       },
       confirmations: {
         removeTitle: "프로젝트를 제거할까요?",
-        removeMessage:
-          '"{{projectName}}"을(를) 사이드바에서 제거할까요?\n\n디스크의 파일은 변경되지 않습니다.',
         removeConfirm: "제거",
         cancel: "취소",
       },
@@ -3940,7 +3944,7 @@ export const koLocalePorted = {
       providerUpdates: {
         title: "공급자 CLI 업데이트",
         label: "공급자 CLI 자동 업데이트",
-        hint: "5시간마다 확인하여 이 컴퓨터에 Amble가 지원하는 업데이트를 설치합니다. 실행 중인 세션과 사용자 지정 CLI 명령은 변경되지 않습니다.",
+        hint: "켤 때와 이후 5시간마다 확인합니다. 직접 설치한 CLI는 공급자의 새 릴리스로, Amble 자체 사본은 사용 중인 Amble 빌드의 버전으로 업데이트됩니다. 열린 채팅과 사용자 지정 명령은 변경되지 않습니다.",
         loading: "이 컴퓨터의 업데이트 설정을 불러오는 중…",
         saving: "저장 중…",
         offline: "자동 업데이트를 변경하려면 이 컴퓨터에 연결하세요.",
@@ -4054,11 +4058,6 @@ export const koLocalePorted = {
     general: {
       title: "일반",
       sending: "전송",
-      setup: {
-        label: "초기 설정",
-        description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
-        action: "설정 다시 보기",
-      },
       browserData: {
         title: "브라우저 데이터",
         siteData: "쿠키 및 사이트 데이터",

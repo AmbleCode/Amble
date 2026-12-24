@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ViewerHome } from "./viewer-home";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";

@@ -33,31 +33,6 @@ vi.mock("react-i18next", async () => {
     }),
   };
 });
-// Draw the real shipped icons, rather than the suite's null native stubs.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const names = {
-    BookOpen: "book-open",
-    ChevronRight: "chevron-right",
-    Cpu: "cpu",
-    ExternalLink: "external-link",
-    Link: "link",
-    Monitor: "monitor",
-    Network: "network",
-    RefreshCw: "refresh-cw",
-    Search: "search",
-    X: "x",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, file]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${file}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-svg", () => ({
   // Render shipped Lucide geometry with DOM SVG; native Fabric is outside this browser check.
   Svg: (props: Record<string, unknown>) => React.createElement("svg", props),

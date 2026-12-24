@@ -1,7 +1,4 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   MAX_TRACKED_ITEMS,
@@ -15,17 +12,18 @@ import {
   normalizeWatchSnapshot,
   type WatchState,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 
 afterEach(async () => {
   for (const directory of directories.splice(0)) {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
 async function tempDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-routine-watch-"));
+  const directory = await createTempDir("amble-routine-watch-", { cleanup: "manual" });
   directories.push(directory);
   return directory;
 }

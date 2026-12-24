@@ -218,6 +218,58 @@ describe("capture window elevated input admission", () => {
   });
 });
 
+describe("capture window gamepad admission", () => {
+  test("gamepad messages share the page, the enabled gate and the rate limit, and are never input", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(5_000);
+    const webContents = {
+      id: 952,
+      session: { setDisplayMediaRequestHandler: vi.fn() },
+      send: vi.fn(),
+    };
+    vi.mocked(BrowserWindow).mockImplementation(function () {
+      return {
+        webContents,
+        once: vi.fn(),
+        isDestroyed: () => false,
+        destroy: vi.fn(),
+      } as unknown as BrowserWindow;
+    });
+    const handle = await createElectronCaptureWindowFactory({ platform: "win32" }).create();
+    try {
+      const input: StreamInputEvent[] = [];
+      const gamepad: unknown[] = [];
+      handle.onInput!((event) => input.push(event));
+      handle.onGamepad!((message) => gamepad.push(message));
+      const deliver = vi
+        .mocked(ipcMain.on)
+        .mock.calls.findLast(([channel]) => channel === "lyre:capture.input")![1];
+      const own = { sender: webContents } as unknown as Electron.IpcMainEvent;
+      const probe = JSON.stringify({ type: "gamepad-probe" });
+      deliver(own, probe);
+      expect(gamepad).toEqual([]);
+      handle.setDirectInput!(true);
+      deliver({ sender: {} } as Electron.IpcMainEvent, probe);
+      deliver(own, probe);
+      deliver(own, JSON.stringify({ type: "gamepad-probe", extra: 1 }));
+      deliver(own, JSON.stringify({ type: "gamepad-connect", slot: 99 }));
+      expect(gamepad).toEqual([{ type: "gamepad-probe" }]);
+      expect(input).toEqual([]);
+      deliver(own, JSON.stringify(key));
+      expect(input).toEqual([key]);
+      for (let index = 0; index < 1_200; index += 1) deliver(own, probe);
+      expect(gamepad.length).toBeLessThanOrEqual(1_000);
+      handle.sendGamepad!("hello");
+      expect(webContents.send).toHaveBeenCalledWith("lyre:capture.elevated", "hello");
+      handle.sendGamepad!("x".repeat(8_193));
+      expect(webContents.send).toHaveBeenCalledTimes(1);
+    } finally {
+      handle.close();
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("capture pipeline direct input", () => {
   async function start(grant: "view" | "control", directInput: boolean) {
     const listeners = new Set<(event: StreamInputEvent) => void>();

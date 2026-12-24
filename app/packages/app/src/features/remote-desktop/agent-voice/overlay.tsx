@@ -1,6 +1,9 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { GripVertical, Mic, Send, X } from "lucide-react-native";
+import GripVertical from "lucide-react-native/icons/grip-vertical";
+import Mic from "lucide-react-native/icons/mic";
+import Send from "lucide-react-native/icons/send";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { PressHighlight } from "@/components/ui/press-highlight";

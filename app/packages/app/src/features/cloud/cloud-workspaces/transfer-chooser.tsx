@@ -161,7 +161,13 @@ function CloudSourceTransfer({
         Checkpoint transfer is unavailable on this source computer (CLOUD_CHECKPOINT_UNAVAILABLE)
       </Text>
     );
-  if (!workspace || (openedProjectId && workspace.projectId !== openedProjectId))
+  if (workspace && !workspace.projectId)
+    return (
+      <Text style={settingsStyles.rowHint}>
+        Only project workspaces can be transferred (CLOUD_CHECKPOINT_SCOPE_CHANGED)
+      </Text>
+    );
+  if (!workspace?.projectId || (openedProjectId && workspace.projectId !== openedProjectId))
     return (
       <Text style={settingsStyles.rowHint}>
         The source workspace changed. Select it again (CLOUD_CHECKPOINT_SCOPE_CHANGED)

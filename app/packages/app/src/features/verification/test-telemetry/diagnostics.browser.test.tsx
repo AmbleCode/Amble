@@ -42,7 +42,6 @@ vi.mock("@/components/app-diagnostic-sheet", () => ({
     </AdaptiveModalSheet>
   ),
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const React = await import("react");
   const { StyleSheet: native } = await import("react-native");

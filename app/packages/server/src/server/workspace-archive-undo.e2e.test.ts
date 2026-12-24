@@ -1,21 +1,21 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonClient } from "./test-utils/daemon-client.js";
+import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
   readFileSync,
-  rmSync,
   writeFileSync,
   renameSync,
   mkdirSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { createDaemonTestContext, type DaemonTestContext } from "./test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Undo of a workspace archive, end to end through a real daemon. The archive is parked inside a
 // worktree teardown command that waits on a file, so the undo lands at a known point.
@@ -30,7 +30,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await ctx.cleanup();
   for (const tempRoot of tempRoots.splice(0)) {
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   }
 });
 
@@ -46,7 +46,7 @@ function git(repoDir: string, args: string[]): void {
 
 /** A repo whose worktree teardown parks until released. */
 function createRepoWithGatedTeardown(): GatedRepo {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-archive-undo-"));
+  const tempRoot = createTempDirSync("workspace-archive-undo-", { cleanup: "manual" });
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "repo");
   const teardownStartedPath = path.join(tempRoot, "teardown-started");
@@ -137,7 +137,7 @@ test.skipIf(process.platform === "win32")(
 test.skipIf(process.platform === "win32")(
   "an undo during a teardown that never exits returns once the deadline stops it",
   async () => {
-    const tempRoot = mkdtempSync(path.join(tmpdir(), "workspace-archive-undo-hang-"));
+    const tempRoot = createTempDirSync("workspace-archive-undo-hang-", { cleanup: "manual" });
     tempRoots.push(tempRoot);
     const repoDir = path.join(tempRoot, "repo");
     const pidFile = path.join(tempRoot, "sleep.pid");
@@ -350,6 +350,39 @@ test.skipIf(process.platform === "win32")(
   60000,
 );
 
+test("an undone archive starts without the setup history from before the archive", async () => {
+  const tempRoot = createTempDirSync("workspace-archive-undo-setup-", { cleanup: "manual" });
+  tempRoots.push(tempRoot);
+  const repoDir = path.join(tempRoot, "repo");
+  execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
+  git(repoDir, ["config", "user.email", "test@getpaseo.local"]);
+  git(repoDir, ["config", "user.name", "Paseo Test"]);
+  writeFileSync(
+    path.join(repoDir, "paseo.json"),
+    JSON.stringify({ worktree: { setup: ["echo ready"] } }),
+  );
+  git(repoDir, ["add", "paseo.json"]);
+  git(repoDir, ["-c", "commit.gpgsign=false", "commit", "-m", "setup"]);
+  const created = await ctx.client.createWorkspace({
+    source: { kind: "worktree", cwd: repoDir, worktreeSlug: "undo-setup", baseBranch: "main" },
+  });
+  const workspaceId = created.workspace?.id;
+  if (!workspaceId) throw new Error(created.error ?? "Failed to create worktree workspace");
+  await expect
+    .poll(async () => (await ctx.client.fetchWorkspaceSetupStatus(workspaceId)).snapshot?.status, {
+      timeout: 20000,
+    })
+    .toBe("completed");
+
+  expect((await ctx.client.archiveWorkspace(workspaceId)).error).toBeNull();
+  await ctx.client.undoWorkspaceArchive(workspaceId);
+
+  expect({
+    workspaceActive: await isWorkspaceActive(workspaceId),
+    setup: (await ctx.client.fetchWorkspaceSetupStatus(workspaceId)).snapshot,
+  }).toEqual({ workspaceActive: true, setup: null });
+}, 60000);
+
 test("an undo on a workspace that was never archived leaves it as it was", async () => {
   const repo = createRepoWithGatedTeardown();
   repo.releaseTeardown();
@@ -473,7 +506,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test("restoring an archived workspace and project delivers all agent upserts before workspace upsert without removals", async () => {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "paseo-atomic-restore-"));
+  const tempRoot = createTempDirSync("paseo-atomic-restore-", { cleanup: "manual" });
   // Removed after the daemon stops: Windows cannot delete a directory the daemon still holds.
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "multi-agent-atomic-restore");
@@ -653,3 +686,54 @@ test.skipIf(process.platform === "win32")(
   },
   60000,
 );
+
+test("archiving a projectless managed workspace removes its empty directory and restoring recreates it", async () => {
+  const client = new DaemonClient({
+    url: `ws://127.0.0.1:${ctx.daemon.port}/ws`,
+    capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
+  });
+  await client.connect();
+  try {
+    const created = await client.createWorkspace({
+      source: { kind: "managed_directory" },
+      title: "Standalone restore",
+    });
+    const workspace = created.workspace!;
+    expect(workspace.projectId).toBeNull();
+    expect(existsSync(workspace.workspaceDirectory)).toBe(true);
+
+    const agent = await client.createAgent({
+      ...getFullAccessConfig("codex"),
+      cwd: workspace.workspaceDirectory,
+      workspaceId: workspace.id,
+      title: "Standalone agent",
+    });
+
+    await client.archiveWorkspace(workspace.id);
+    expect(
+      (await client.fetchWorkspaces()).entries.some((entry) => entry.id === workspace.id),
+    ).toBe(false);
+    expect(
+      (await client.fetchAgents({ filter: { includeArchived: true } })).entries.find(
+        (entry) => entry.agent.id === agent.id,
+      )?.agent.archivedAt,
+    ).toEqual(expect.any(String));
+    // Legacy client without projectlessWorkspaces capability still omits it.
+    expect(await isWorkspaceActive(workspace.id)).toBe(false);
+    // Nothing was written into the folder, so archiving removed it.
+    expect(existsSync(workspace.workspaceDirectory)).toBe(false);
+
+    await client.restoreWorkspace(workspace.id);
+    expect(
+      (await client.fetchWorkspaces()).entries.some((entry) => entry.id === workspace.id),
+    ).toBe(true);
+    expect(
+      (await client.fetchAgents({ filter: { includeArchived: true } })).entries.find(
+        (entry) => entry.agent.id === agent.id,
+      )?.agent.archivedAt,
+    ).toBeNull();
+    expect(existsSync(workspace.workspaceDirectory)).toBe(true);
+  } finally {
+    await client.close();
+  }
+}, 60000);

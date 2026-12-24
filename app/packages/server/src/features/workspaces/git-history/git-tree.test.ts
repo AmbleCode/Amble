@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import {
   getGitTree,
 } from "./git-tree.js";
 import { runGitHistory } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let directory: string;
@@ -23,7 +24,7 @@ function git(...args: string[]) {
 }
 
 beforeAll(() => {
-  root = mkdtempSync(path.join(tmpdir(), "amble-git-history-"));
+  root = createTempDirSync("amble-git-history-", { cleanup: "manual" });
   directory = root;
   git("init", "-q");
   writeFileSync(path.join(directory, "a.txt"), "one\n");
@@ -31,7 +32,7 @@ beforeAll(() => {
   git("commit", "-q", "--no-gpg-sign", "-m", "first commit");
 });
 
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => removeTempDirSync(root));
 
 describe("git history server", () => {
   it("reads the history of a real repository", async () => {

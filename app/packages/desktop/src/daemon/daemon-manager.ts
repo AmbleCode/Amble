@@ -10,38 +10,33 @@ import { requestLocalOwner } from "./local-owner-http.js";
 import log from "electron-log/main";
 import {
   resolvePaseoHome,
-  startDaemonInstance,
-  DaemonInstanceError,
-  stopDaemonInstance,
-  waitForDaemonInstanceExit,
   readDaemonInstance,
-  resolveDaemonInstancePath,
   isSameDaemonInstance,
-  readLocalCredentialForTarget,
   type DaemonInstance,
-} from "@getpaseo/server/daemon-control";
+  readLocalCredentialForTarget,
+} from "@getpaseo/server/daemon-files";
 import {
   createDesktopAttachmentManager,
   type DesktopAttachmentManager,
 } from "../features/attachments.js";
 import { startHostUpdateBridge, type HostUpdateBridge } from "../features/host-update-bridge.js";
-import {
-  checkForAppUpdate,
-  downloadAndInstallUpdate,
-  type AppUpdateCheckIntent,
-  type AppReleaseChannel,
-} from "../features/auto-updater.js";
+import type { stopDaemonInstance } from "@getpaseo/server/daemon-control";
+import type { AppUpdateCheckIntent, AppReleaseChannel } from "../features/app-update-types.js";
+
+function loadDaemonControl() {
+  return import("@getpaseo/server/daemon-control");
+}
+
+function loadAutoUpdater() {
+  return import("../features/auto-updater.js");
+}
 import {
   getBundledCliShimPath,
   getCliInstallStatus,
   installCli,
   uninstallCli,
 } from "../integrations/cli-install/index.js";
-import {
-  openLocalTransportSession,
-  sendLocalTransportMessage,
-  closeLocalTransportSession,
-} from "./local-transport.js";
+import { windowTransport } from "./local-transport.js";
 import {
   createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint,
@@ -84,7 +79,7 @@ import {
 } from "../features/manager-suite/manager-background-lifecycle/index.js";
 
 const DAEMON_LOG_FILENAME = "daemon.log";
-let ownedLaunch: { home: string; instance: DaemonInstance } | null = null;
+let ownedLaunch: { home: string; instance: DaemonInstance; lockPath: string } | null = null;
 let recoveryWatchdog: DaemonRecoveryWatchdog | null = null;
 let daemonManagementQuitting = false;
 let nextRecoveryAttemptAt = 0;
@@ -109,6 +104,7 @@ export interface DesktopDaemonStatus {
   serverId: string;
   status: DesktopDaemonState;
   listen: string | null;
+  ownerEndpoint?: string;
   hostname: string | null;
   pid: number | null;
   home: string;
@@ -174,7 +170,7 @@ function logFilePath(): string {
 export function isDesktopManagedDaemonRunningSync(): boolean {
   if (!ownedLaunch) return false;
   try {
-    const lock = JSON.parse(readFileSync(resolveDaemonInstancePath(ownedLaunch.home), "utf8"));
+    const lock = JSON.parse(readFileSync(ownedLaunch.lockPath, "utf8"));
     return isSameDaemonInstance(lock, ownedLaunch.instance) && isProcessRunning(lock.pid);
   } catch {
     return false;
@@ -290,6 +286,7 @@ function statusFromDaemonProbe(
     serverId: typeof payload.serverId === "string" ? payload.serverId : "",
     status,
     listen: typeof payload.listen === "string" ? payload.listen : null,
+    ownerEndpoint: typeof payload.ownerEndpoint === "string" ? payload.ownerEndpoint : undefined,
     hostname:
       status === "running" && typeof payload.hostname === "string" ? payload.hostname : null,
     pid: processAlive && typeof payload.pid === "number" ? payload.pid : null,
@@ -564,6 +561,8 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     }
   }
 
+  const { startDaemonInstance, DaemonInstanceError, resolveDaemonInstancePath } =
+    await loadDaemonControl();
   const home = getPaseoHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();
@@ -573,7 +572,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     args: [],
     baseEnv: process.env,
   });
-  let readinessFailure: DaemonInstanceError | undefined;
+  let readinessFailure: Error | undefined;
   hostUpdateBridge = await replaceHostUpdateBridge(hostUpdateBridge);
   try {
     await startDaemonInstance({
@@ -603,7 +602,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
       mode: "managed",
       desktopManaged: true,
       onAcquired: (instance) => {
-        ownedLaunch = { home, instance };
+        ownedLaunch = { home, instance, lockPath: resolveDaemonInstancePath(home) };
         invalidateDesktopStatusMemos();
       },
     });
@@ -745,6 +744,7 @@ async function stopStoreDaemon(
   onShutdownRequested?: () => void,
 ): Promise<{ kind: "stopped" }> {
   onShutdownRequested?.();
+  const { stopDaemonInstance } = await loadDaemonControl();
   await stopDaemonInstance(home, {
     instance: captured,
     timeoutMs: 15_000,
@@ -808,7 +808,10 @@ async function stopDesktopDaemonConditionally(
           request,
           signal,
         ),
-      waitForExit: () => waitForDaemonInstanceExit(home, { instance: captured, timeoutMs: 15_000 }),
+      waitForExit: async () => {
+        const { waitForDaemonInstanceExit } = await loadDaemonControl();
+        return waitForDaemonInstanceExit(home, { instance: captured, timeoutMs: 15_000 });
+      },
       newRequestId: randomUUID,
       onShutdownRequested,
     },
@@ -847,7 +850,7 @@ export interface StopCapturedDaemonInput {
 
 /** Stops the supervisor desktop captured, keeping its terminals when asked and supported. */
 export async function stopCapturedDaemon(input: StopCapturedDaemonInput): Promise<void> {
-  const stopInstance = input.stopInstance ?? stopDaemonInstance;
+  const stopInstance = input.stopInstance ?? (await loadDaemonControl()).stopDaemonInstance;
   const runCliJson = input.runCliJson ?? runExternalCliJsonCommand;
   const logLifecycle = input.log ?? logDesktopDaemonLifecycle;
   const stop = (keep: boolean) =>
@@ -860,7 +863,7 @@ export async function stopCapturedDaemon(input: StopCapturedDaemonInput): Promis
           "daemon",
           "stop",
           "--host",
-          ready.listen,
+          ready.ownerEndpoint ?? ready.listen,
           ...(keep ? ["--keep-terminals"] : []),
           "--json",
         ]);
@@ -958,8 +961,10 @@ async function replaceHostUpdateBridge(
     return await startHostUpdateBridge({
       currentVersion: () => resolveDesktopAppVersion(),
       releaseChannel: () => resolveRequestedReleaseChannel(undefined),
-      check: (input) => checkForAppUpdate({ ...input, intent: "manual" }),
-      install: (input, onBeforeQuit) => downloadAndInstallUpdate(input, onBeforeQuit),
+      check: async (input) =>
+        (await loadAutoUpdater()).checkForAppUpdate({ ...input, intent: "manual" }),
+      install: async (input, onBeforeQuit) =>
+        (await loadAutoUpdater()).downloadAndInstallUpdate(input, onBeforeQuit),
       stopDaemon: async () => {
         await stopDesktopDaemon("app_update");
       },
@@ -1045,37 +1050,39 @@ export function createDaemonCommandHandlers(options?: {
     desktop_get_system_idle_time: () => powerMonitor.getSystemIdleTime() * 1000,
     desktop_get_host_lock_state: () => getHostLockState(),
     cli_daemon_status: () => getCliDaemonStatus(),
-    write_attachment_base64: (args, event) =>
-      attachments.writeAttachmentBase64(args ?? {}, event?.sender.id),
-    write_attachment_bytes: (args, event) =>
-      attachments.writeAttachmentBytes(args ?? {}, event?.sender.id),
-    copy_attachment_file: (args, event) =>
-      attachments.copyAttachmentFileToManagedStorage(args ?? {}, event?.sender.id),
-    read_file_base64: (args, event) =>
-      attachments.readManagedFileBase64(args ?? {}, event?.sender.id),
-    read_attachment_chunk: (args, event) =>
-      attachments.readManagedFileChunk(args ?? {}, event?.sender.id),
-    delete_attachment_file: (args, event) =>
-      attachments.deleteManagedAttachmentFile(args ?? {}, event?.sender.id),
-    garbage_collect_attachment_files: (args, event) =>
-      attachments.garbageCollectManagedAttachmentFiles(args ?? {}, event?.sender.id),
-    open_local_daemon_transport: async (args) => await openLocalTransportSession(args),
-    send_local_daemon_transport_message: async (args) => {
-      await sendLocalTransportMessage(
+    write_attachment_base64: (args, context) =>
+      attachments.writeAttachmentBase64(args ?? {}, context?.senderWebContentsId),
+    write_attachment_bytes: (args, context) =>
+      attachments.writeAttachmentBytes(args ?? {}, context?.senderWebContentsId),
+    copy_attachment_file: (args, context) =>
+      attachments.copyAttachmentFileToManagedStorage(args ?? {}, context?.senderWebContentsId),
+    read_file_base64: (args, context) =>
+      attachments.readManagedFileBase64(args ?? {}, context?.senderWebContentsId),
+    find_attachment_file: (args, context) =>
+      attachments.findManagedAttachmentFile(args ?? {}, context?.senderWebContentsId),
+    delete_attachment_file: (args, context) =>
+      attachments.deleteManagedAttachmentFile(args ?? {}, context?.senderWebContentsId),
+    garbage_collect_attachment_files: (args, context) =>
+      attachments.garbageCollectManagedAttachmentFiles(args ?? {}, context?.senderWebContentsId),
+    open_local_daemon_transport: (args, context) =>
+      windowTransport(context?.senderWebContentsId).open(args),
+    send_local_daemon_transport_message: (args, context) => {
+      return windowTransport(context?.senderWebContentsId).send(
         args as { sessionId: string; text?: string; binaryBase64?: string },
       );
     },
-    close_local_daemon_transport: (args) => {
+    close_local_daemon_transport: (args, context) => {
       const sessionId =
         typeof args === "object" && args !== null && "sessionId" in args
           ? (args as { sessionId: string }).sessionId
           : "";
-      if (sessionId) closeLocalTransportSession(sessionId);
+      if (sessionId) windowTransport(context?.senderWebContentsId).close(sessionId);
     },
     check_app_update: async (args) => {
       const currentVersion = resolveDesktopAppVersion();
       const releaseChannel = await resolveRequestedReleaseChannel(args);
       const intent = parseAppUpdateCheckIntent(args);
+      const { checkForAppUpdate } = await loadAutoUpdater();
       return checkForAppUpdate({
         currentVersion,
         releaseChannel,
@@ -1085,6 +1092,7 @@ export function createDaemonCommandHandlers(options?: {
 
     install_app_update: async (args) => {
       const currentVersion = resolveDesktopAppVersion();
+      const { downloadAndInstallUpdate } = await loadAutoUpdater();
       return downloadAndInstallUpdate(
         { currentVersion, releaseChannel: await resolveRequestedReleaseChannel(args) },
         async () => {
@@ -1096,24 +1104,24 @@ export function createDaemonCommandHandlers(options?: {
     install_cli: () => installCli(),
     uninstall_cli: () => uninstallCli(),
     get_cli_install_status: () => getCliInstallStatus(),
-    cross_host_agent_bridge_start: (_args, event) => {
-      if (!event) throw new Error("CROSS_HOST_RESPONDER_DENIED");
-      return crossHostAgentBridge.start(event.sender);
+    cross_host_agent_bridge_start: (_args, context) => {
+      if (!context?.sender) throw new Error("CROSS_HOST_RESPONDER_DENIED");
+      return crossHostAgentBridge.start(context.sender);
     },
-    cross_host_agent_bridge_respond: (args, event) => {
-      if (!event) throw new Error("CROSS_HOST_RESPONDER_DENIED");
-      return crossHostAgentBridge.respond(event.sender, args?.result);
+    cross_host_agent_bridge_respond: (args, context) => {
+      if (!context?.sender) throw new Error("CROSS_HOST_RESPONDER_DENIED");
+      return crossHostAgentBridge.respond(context.sender, args?.result);
     },
-    cross_host_agent_bridge_authorize: (args, event) => {
-      if (!event || typeof args?.requestId !== "string")
+    cross_host_agent_bridge_authorize: (args, context) => {
+      if (!context?.sender || typeof args?.requestId !== "string")
         throw new Error("CROSS_HOST_RESPONDER_DENIED");
       return args.includeCallerRole === true
-        ? crossHostAgentBridge.authorization(event.sender, args.requestId)
-        : crossHostAgentBridge.authorize(event.sender, args.requestId);
+        ? crossHostAgentBridge.authorization(context.sender, args.requestId)
+        : crossHostAgentBridge.authorize(context.sender, args.requestId);
     },
-    cross_host_agent_bridge_stop: (_args, event) => {
-      if (!event) throw new Error("CROSS_HOST_RESPONDER_DENIED");
-      return crossHostAgentBridge.stop(event.sender);
+    cross_host_agent_bridge_stop: (_args, context) => {
+      if (!context?.sender) throw new Error("CROSS_HOST_RESPONDER_DENIED");
+      return crossHostAgentBridge.stop(context.sender);
     },
     read_legacy_skill_selection: () => readLegacySkillSelection(),
     delete_legacy_skill_selection: () => deleteLegacySkillSelection(),
@@ -1145,6 +1153,9 @@ export function createDesktopInvokeHandler(
     if (!handler) {
       throw new Error(`Unknown desktop command: ${command}`);
     }
-    return await handler(args, event);
+    return await handler(args, {
+      senderWebContentsId: event.sender?.id,
+      sender: event.sender,
+    });
   };
 }

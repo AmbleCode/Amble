@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -9,10 +8,11 @@ import {
   codexAccountHistoryImageItems,
   type CodexAccountHistoryEntry,
 } from "./account-handoff.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test("handoff uses a Fork message while keeping the saved conversation unchanged", () => {
@@ -81,7 +81,7 @@ test.each([
 ])(
   "native images cannot disappear through the text-only timeline mapper ($type)",
   async (payload) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-image-"));
+    const root = await createTempDir("amble-handoff-image-", { cleanup: "manual" });
     roots.push(root);
     const rollout = path.join(root, "owned-rollout.jsonl");
     await writeFile(rollout, JSON.stringify({ type: "response_item", payload }) + "\n");
@@ -92,7 +92,7 @@ test.each([
 );
 
 test("failed native reads disclose no private path or corrupt source content", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-read-"));
+  const root = await createTempDir("amble-handoff-read-", { cleanup: "manual" });
   roots.push(root);
   const rollout = path.join(root, "private-native-path.jsonl");
   await expect(assertCodexAccountRolloutTransferable(rollout)).rejects.toThrow(
@@ -105,7 +105,7 @@ test("failed native reads disclose no private path or corrupt source content", a
 });
 
 test("embedded images survive native handoff and duplicate event metadata", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-embedded-"));
+  const root = await createTempDir("amble-handoff-embedded-", { cleanup: "manual" });
   roots.push(root);
   const rollout = path.join(root, "owned-rollout.jsonl");
   const url = "data:image/png;base64,cGl4ZWxz";
@@ -191,7 +191,7 @@ test("handoff summarizes large completed tool output and preserves the current r
 });
 
 test("native handoff inspects rollouts above 32 MiB through their final record", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-large-"));
+  const root = await createTempDir("amble-handoff-large-", { cleanup: "manual" });
   roots.push(root);
   const rollout = path.join(root, "owned-rollout.jsonl");
   const record = JSON.stringify({ payload: { type: "message", content: "x".repeat(1024 * 1024) } });
@@ -232,7 +232,7 @@ test("retained images and timeline attachments deduplicate across account switch
 });
 
 test("event-only missing images fail without reading historical file paths", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-missing-"));
+  const root = await createTempDir("amble-handoff-missing-", { cleanup: "manual" });
   roots.push(root);
   const rollout = path.join(root, "owned-rollout.jsonl");
   await writeFile(
@@ -256,7 +256,7 @@ test.each([
   },
   { type: "image_generation_call", result: "cGl4ZWxz" },
 ])("tool image content is retained ($type)", async (payload) => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-handoff-tool-image-"));
+  const root = await createTempDir("amble-handoff-tool-image-", { cleanup: "manual" });
   roots.push(root);
   const rollout = path.join(root, "owned-rollout.jsonl");
   await writeFile(rollout, JSON.stringify({ type: "response_item", payload }));

@@ -2,8 +2,8 @@
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { setImmediate as waitForImmediate, setTimeout as delay } from "node:timers/promises";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
@@ -14,10 +14,13 @@ import type { OmpUsagePollScheduler } from "./usage-poller.js";
 import { resolveOmpProviderOptions } from "./provider-config.js";
 import { OmpRuntimeEventSchema, OmpSessionStateSchema } from "./rpc-types.js";
 import { OmpHarness } from "./test-utils/omp-harness.js";
+import { AgentManager } from "../../agent-manager.js";
+import { AgentStorage } from "../../agent-storage.js";
 import { OmpAgentClient } from "./agent.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 isolatePaseoHome();
 
@@ -116,7 +119,7 @@ test("OMP ready timeout defaults to 20 seconds and RPC timeout overrides both", 
 });
 
 test("OMP import uses the runtime's custom agent directory without a configured sessionDir", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-omp-import-dir-"));
+  const root = await createTempDir("paseo-omp-import-dir-", { cleanup: "manual" });
   const agentDir = path.join(root, "agent");
   const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
   await mkdir(path.dirname(sessionFile), { recursive: true });
@@ -146,8 +149,8 @@ test.each([
 ])(
   "replays an OMP screenshot from the command-selected profile ($profileArgs, profile .env: $usesProfileEnv)",
   async ({ profileArgs, usesProfileEnv }) => {
-    const configRoot = await mkdtemp(path.join(tmpdir(), "paseo-omp-profile-"));
-    onTestFinished(() => rm(configRoot, { recursive: true, force: true }));
+    const configRoot = await createTempDir("paseo-omp-profile-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(configRoot));
     const agentDir = path.join(configRoot, "profiles", "work", "agent");
     const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
     const png = Buffer.from(ONE_PIXEL_PNG, "base64");
@@ -225,12 +228,16 @@ test.each([
   },
 );
 
-test("OMP resumes a session whose model was removed on the model OMP falls back to", async () => {
+test("OMP resumes a session whose recorded model was removed on OMP's default model", async () => {
   const runtime = new FakeOmp();
   runtime.removeModel("9router/deepseek-v4-flash");
-  runtime.queueSessionSetup((session) => {
+  runtime.recordSessionModel("/tmp/omp-session.jsonl", "9router/deepseek-v4-flash");
+  const defaultModelSetup = (session: { state: object }) => {
     session.state = { ...session.state, model: { provider: "openrouter", id: "fallback" } };
-  });
+  };
+  // The first start fails, then a probe reads OMP's default, then the resume retries on it.
+  runtime.queueSessionSetup(defaultModelSetup);
+  runtime.queueSessionSetup(defaultModelSetup);
   const client = new OmpAgentClient({ logger: createTestLogger(), runtime });
 
   const session = await client.resumeSession({
@@ -241,8 +248,64 @@ test("OMP resumes a session whose model was removed on the model OMP falls back 
   });
   onTestFinished(() => session.close());
 
+  expect(runtime.recordedLaunches.at(-1)?.model).toBe("openrouter/fallback");
   await expect(session.getRuntimeInfo()).resolves.toMatchObject({ model: "openrouter/fallback" });
   expect(session.describePersistence()?.metadata?.model).toBe("openrouter/fallback");
+});
+
+test("OMP resumes a session whose recorded model was removed on the requested model when it exists", async () => {
+  const runtime = new FakeOmp();
+  runtime.removeModel("9router/deepseek-v4-flash");
+  runtime.recordSessionModel("/tmp/omp-session.jsonl", "9router/deepseek-v4-flash");
+  runtime.queueSessionSetup((session) => {
+    session.models = [{ provider: "openrouter", id: "requested" }];
+  });
+  const client = new OmpAgentClient({ logger: createTestLogger(), runtime });
+
+  const session = await client.resumeSession(
+    {
+      provider: "omp",
+      sessionId: "omp-session-1",
+      nativeHandle: "/tmp/omp-session.jsonl",
+      metadata: { cwd: "/workspace/project", model: "9router/deepseek-v4-flash" },
+    },
+    { model: "openrouter/requested" },
+  );
+  onTestFinished(() => session.close());
+
+  expect(runtime.recordedLaunches.at(-1)?.model).toBe("openrouter/requested");
+});
+
+test("OMP resume reports the original error when no replacement model can be found", async () => {
+  const runtime = new FakeOmp();
+  runtime.removeModel("9router/deepseek-v4-flash");
+  runtime.recordSessionModel("/tmp/omp-session.jsonl", "9router/deepseek-v4-flash");
+  const client = new OmpAgentClient({ logger: createTestLogger(), runtime });
+
+  await expect(
+    client.resumeSession({
+      provider: "omp",
+      sessionId: "omp-session-1",
+      nativeHandle: "/tmp/omp-session.jsonl",
+      metadata: { cwd: "/workspace/project", model: "9router/deepseek-v4-flash" },
+    }),
+  ).rejects.toThrow("Could not restore model 9router/deepseek-v4-flash");
+});
+
+test("OMP resume rethrows a start failure that is not a removed recorded model", async () => {
+  const runtime = new FakeOmp();
+  runtime.failNextStart(new Error("OMP RPC process exited with code 1: session file unreadable"));
+  const client = new OmpAgentClient({ logger: createTestLogger(), runtime });
+
+  await expect(
+    client.resumeSession({
+      provider: "omp",
+      sessionId: "omp-session-1",
+      nativeHandle: "/tmp/omp-session.jsonl",
+      metadata: { cwd: "/workspace/project", model: "openrouter/requested" },
+    }),
+  ).rejects.toThrow("session file unreadable");
+  expect(runtime.recordedLaunches).toHaveLength(0);
 });
 
 test("OMP resumes a session on the requested model when it differs from the session's", async () => {
@@ -3041,3 +3104,178 @@ test("OMP catalog sessions skip startup work that agent sessions keep", async ()
     expect(agentLaunch?.argv).not.toContain(flag);
   }
 });
+
+test("OMP resolves configured command and env for usage discovery and sessions", async () => {
+  const runtime = new FakeOmp();
+  const client = new OmpAgentClient({
+    logger: createTestLogger(),
+    runtime,
+    runtimeSettings: {
+      command: { mode: "replace", argv: ["/custom/bin/omp", "--profile", "broker"] },
+      env: {
+        OMP_AUTH_BROKER_URL: "http://127.0.0.1:8787",
+        OMP_AUTH_BROKER_TOKEN: "test-token",
+      },
+    },
+  });
+
+  const launch = await client.resolveUsageLaunch();
+  expect(launch).toMatchObject({
+    command: "/custom/bin/omp",
+    args: ["--profile", "broker"],
+    env: expect.objectContaining({
+      OMP_AUTH_BROKER_URL: "http://127.0.0.1:8787",
+      OMP_AUTH_BROKER_TOKEN: "test-token",
+    }),
+  });
+
+  const session = await client.createSession({ provider: "omp", cwd: "/workspace/project" });
+  onTestFinished(() => session.close());
+
+  expect(session.usageSession?.()).toMatchObject({
+    provider: "omp",
+    launch: {
+      command: "/custom/bin/omp",
+      args: ["--profile", "broker"],
+    },
+  });
+});
+
+test.each([
+  {
+    label: "leading title record",
+    records: [
+      {
+        type: "title",
+        v: 1,
+        title: "Release checklist",
+        updatedAt: "2026-06-09T00:00:00.000Z",
+      },
+    ],
+    prompt: "Check the build",
+    trailing: [],
+    expected: "Release checklist",
+  },
+  {
+    label: "session_info name record",
+    records: [],
+    prompt: "Check the build",
+    trailing: [
+      {
+        type: "session_info",
+        id: "name-1",
+        parentId: "user-1",
+        timestamp: "2026-06-09T00:00:02.000Z",
+        name: "Release audit",
+      },
+    ],
+    expected: "Release audit",
+  },
+  {
+    label: "later session_info rename overrides initial title",
+    records: [
+      {
+        type: "title",
+        v: 1,
+        title: "Release checklist",
+        updatedAt: "2026-06-09T00:00:00.000Z",
+      },
+    ],
+    prompt: "Check the build",
+    trailing: [
+      {
+        type: "session_info",
+        id: "name-1",
+        parentId: "user-1",
+        timestamp: "2026-06-09T00:00:02.000Z",
+        name: "Release audit",
+      },
+    ],
+    expected: "Release audit",
+  },
+  {
+    label: "explicit title without user prompt",
+    records: [
+      {
+        type: "title",
+        v: 1,
+        title: "Release checklist",
+        updatedAt: "2026-06-09T00:00:00.000Z",
+      },
+    ],
+    prompt: null,
+    trailing: [],
+    expected: "Release checklist",
+  },
+  {
+    label: "unnamed session falls back to first prompt",
+    records: [],
+    prompt: "Check the build",
+    trailing: [],
+    expected: "Check the build",
+  },
+])(
+  "OMP import preserves explicit session title and retains local renames on reload: $label",
+  async ({ records, prompt, trailing, expected }) => {
+    const workdir = await createTempDir("paseo-omp-import-title-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(workdir));
+    const sessionsDir = path.join(workdir, "sessions");
+    await mkdir(sessionsDir, { recursive: true });
+    const timestamp = "2026-06-09T00:00:00.000Z";
+    const sessionFile = path.join(sessionsDir, "2026-06-09T00-00-00_omp-session-1.jsonl");
+    const lines = [
+      ...records,
+      { type: "session", version: 3, id: "omp-session-1", timestamp, cwd: workdir },
+      ...(prompt
+        ? [
+            {
+              type: "message",
+              id: "user-1",
+              parentId: null,
+              timestamp,
+              message: { role: "user", content: [{ type: "text", text: prompt }] },
+            },
+          ]
+        : []),
+      ...trailing,
+    ];
+    await writeFile(sessionFile, `${lines.map((row) => JSON.stringify(row)).join("\n")}\n`);
+
+    const logger = createTestLogger();
+    const omp = new OmpAgentClient({
+      logger,
+      runtime: new FakeOmp(),
+      runtimeSettings: {
+        command: { mode: "replace", argv: [process.execPath] },
+        env: { PI_CODING_AGENT_DIR: workdir },
+      },
+    });
+    const registry = new AgentStorage(path.join(workdir, "agents"), logger);
+    const manager = new AgentManager({ clients: { omp }, registry, logger });
+
+    const [listed] = await omp.listImportableSessions({
+      cwd: workdir,
+      providerOptions: { sessionDir: sessionsDir },
+    });
+    expect(listed?.providerHandleId).toBe(sessionFile);
+
+    const imported = await manager.importProviderSession({
+      provider: "omp",
+      providerHandleId: sessionFile,
+      cwd: workdir,
+      workspaceId: "ws-omp-import-title",
+      providerOptions: { sessionDir: sessionsDir },
+    });
+    onTestFinished(async () => {
+      await manager.closeAgent(imported.id);
+      await manager.flush();
+      await registry.flush();
+    });
+
+    expect((await registry.get(imported.id))?.title).toBe(expected);
+
+    await manager.setTitle(imported.id, "Renamed in Paseo");
+    await manager.reloadAgentSession(imported.id);
+    expect((await registry.get(imported.id))?.title).toBe("Renamed in Paseo");
+  },
+);

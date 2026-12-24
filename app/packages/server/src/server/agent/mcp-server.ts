@@ -30,6 +30,20 @@ function toMcpToolResult(result: PaseoToolResult): CallToolResult {
   };
 }
 
+function createProgressNotifier(context?: McpToolContext): (() => void) | undefined {
+  const progressToken = context?.mcpReq?._meta?.progressToken;
+  if (progressToken === undefined) {
+    return undefined;
+  }
+  let progress = 0;
+  return () => {
+    progress += 1;
+    void context!.mcpReq
+      .notify({ method: "notifications/progress", params: { progressToken, progress } })
+      .catch(() => {});
+  };
+}
+
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
   const browserFiltered = await hideBotBrowserToolsFromOrdinaryAgent(
     createPaseoToolCatalog(options),
@@ -69,7 +83,10 @@ export function createPaseoMcpServer(
       },
       async (args: unknown, context?: McpToolContext) =>
         toMcpToolResult(
-          await catalog.executeTool(tool.name, args, { signal: context?.mcpReq?.signal }),
+          await catalog.executeTool(tool.name, args, {
+            signal: context?.mcpReq?.signal,
+            notifyProgress: createProgressNotifier(context),
+          }),
         ),
     );
   }

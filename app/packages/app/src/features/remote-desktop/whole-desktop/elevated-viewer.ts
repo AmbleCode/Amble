@@ -13,6 +13,10 @@ export interface DesktopViewerElevated {
   setProtected(value: boolean): void;
   /** True when elevated input took the event; the caller then sends nothing else. */
   take(event: StreamInputEvent): boolean;
+  /** Learns the granted capabilities for a pinned computer; never enrolls. */
+  probe(): Promise<void>;
+  /** Ctrl+Alt+Del; false unless the host reported the capability for this device. */
+  secureAttention(): boolean;
   status(): ElevatedInputStatus;
   onChange(listener: (status: ElevatedInputStatus) => void): () => void;
   /** After the person confirmed the code matches the computer's. */
@@ -62,6 +66,8 @@ export function createDesktopViewerElevated(options: {
   return {
     setProtected: (value) => controller.setProtected(value),
     take: (event) => controller.send(event),
+    probe: () => controller.probe(),
+    secureAttention: () => controller.secureAttention(),
     status: () => controller.status(),
     onChange: (listener) => controller.onChange(listener),
     confirmEnrollment: () => controller.confirmEnrollment(),

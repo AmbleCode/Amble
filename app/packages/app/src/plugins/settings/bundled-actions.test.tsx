@@ -21,7 +21,6 @@ vi.mock("react-native-unistyles", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("lucide-react-native", () => ({ ArrowLeft: () => null, Settings: () => null }));
 vi.mock("@/components/settings", () => ({
   SettingsCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SettingsAction: ({ label }: { label: string }) => <div data-testid="action">{label}</div>,

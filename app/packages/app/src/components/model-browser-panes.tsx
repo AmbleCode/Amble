@@ -14,14 +14,12 @@ import {
 import { useTranslation } from "react-i18next";
 import { FlatList, ScrollView, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  Layers,
-  Pencil,
-  Plus,
-} from "lucide-react-native";
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Layers from "lucide-react-native/icons/layers";
+import Pencil from "lucide-react-native/icons/pencil";
+import Plus from "lucide-react-native/icons/plus";
 import type { AgentProvider } from "@getpaseo/protocol/agent-types";
 import {
   AgentProfileGlyph,
@@ -80,6 +78,7 @@ import {
   type PageDestination,
 } from "@/features/models/model-picker";
 import type { KeyboardInputEvent } from "@/keyboard";
+import { KeyboardToggleClose } from "@/hooks/use-keyboard-toggle";
 import { useCurrentOverlayLayer } from "@/lib/overlay-root";
 import type { ModelFoldKind } from "@/provider-selection/model-curation";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
@@ -128,6 +127,8 @@ export interface DesktopModelPickerProps extends ModelPickerActions {
   serverId: string | null;
   /** Amble's grouped entries and the pages behind them. */
   pages?: ModelPickerPages;
+  /** The keyboard action that opened the picker; it closes it too. */
+  toggleActionId?: string;
 }
 
 /**
@@ -146,6 +147,7 @@ export function DesktopModelPicker({
   profiles,
   serverId,
   pages,
+  toggleActionId,
   ...actions
 }: DesktopModelPickerProps) {
   const railProviders = pages?.entries ?? providers;
@@ -178,6 +180,7 @@ export function DesktopModelPicker({
     () => pageHeight?.(input.providers) ?? resolveModelPickerHeight(input),
     [input, pageHeight],
   );
+  const close = useCallback(() => onOpenChange(false), [onOpenChange]);
   const keyboardHandlerRef = useRef<KeyboardHandler | null>(null);
   const hasPages = Boolean(pages);
   const keyboard = useMemo<SheetKeyboard>(
@@ -204,6 +207,7 @@ export function DesktopModelPicker({
       desktopChildrenScrollEnabled={false}
       keyboard={keyboard}
     >
+      <KeyboardToggleClose actionId={toggleActionId} onClose={close} />
       <ModelPickerBody
         input={input}
         pickerHeight={height}

@@ -1,5 +1,7 @@
 # Elevated remote input (design; both halves built, no level working)
 
+Ctrl+Alt+Del is a further, separately gated stage on this branch; see its section below. It is not proven.
+
 Built so far, none of it proven against a real service:
 
 - `native/`: the stage 1 Windows service candidate (C++). Unpackaged, uninstalled, not
@@ -125,6 +127,80 @@ Not wired:
 
 Lets an approved viewing device answer Windows prompts that ordinary Amble input
 cannot reach. The controlled computer is Windows. Off until granted.
+
+## Ctrl+Alt+Del (secure attention sequence)
+
+**Nothing here is proven.** It has only run in native unit tests, TypeScript tests against fakes
+and the cross-check; the service has never run installed, and `SendSAS` has never been called.
+Acceptance is section 5 of `LyreEngineering/evidence/elevated-input-acceptance/RUNBOOK.md`.
+
+What it is: a per-device **capability**, not a level. A grant line is
+`<device key> <level>` or `<device key> <level> secure-attention`. It exists only above
+`standard`. Granting it is raising: only `--enroll --secure-attention`, at the computer, with the
+code check and Enter. Dropping it is lowering and needs no approval:
+`--drop-secure-attention N`; `--lower N standard` also clears it, and re-enrolling without the
+flag clears it. A bad word, a second word or the flag on `standard` makes the whole file fail
+closed (no grants).
+
+Wire (the unprivileged path is untouched):
+
+- Sealed plaintext gets one new exact event, `{"kind":"sas"}`. The service parser accepts no other
+  field beside `kind`. It is its own event type; no key, chord or text can produce it, and
+  `elevatedInputCommand` never does.
+- `READY` is `level` as before. A second byte (bit 0 = secure attention) is sent only when a
+  capability is granted, so a device with none sees the exact old frame. The TypeScript decoder
+  rejects a zero second byte, unknown bits, the byte on `standard` and any third byte.
+- The service reads level and capability together for EVERY sealed frame (`lookupGrantCaps`),
+  so a dropped capability applies to the next event. A frame from a device whose grant fell to
+  `standard` is refused as before.
+
+Service behaviour (`native/sas_policy.h`, `service.cpp`), in this order, all per event:
+
+1. No capability in this frame's read: refused (`REFUSED not-granted`), connection closes.
+2. Session not reported unlocked and active (`WTSSessionInfoEx`; locked, unknown, query failure,
+   disconnected, not level 1 all count as not unlocked): dropped.
+3. `SoftwareSASGeneration` policy not 1 or 3, or unreadable: dropped. Amble never sets the policy.
+4. Fewer than 2000 ms since the last send, across all connections: dropped.
+5. `SendSAS(FALSE)` from the service process only, loaded from System32 at the moment of use.
+
+The worker never learns about it: `EventKind::Sas` is above `Text`, the worker's decoder rejects
+it, and `encodeWorkerMessage` returns nothing for it. The daemon and the unprivileged path never
+reach it; the relay still carries only sealed bytes.
+
+Viewer: the controller learns `capabilities` from `READY`. For a computer it has already pinned,
+`probe()` opens a session once the desktop is live and controlled (it never enrolls) so the
+host's answer is known before a protected window exists; the session closes after the idle delay
+and the learned value stays until a refusal or the session ends. The **Ctrl+Alt+Del** key-bar
+button is drawn only while the learned capabilities include it, in a row of its own. A press
+seals one `sas` event (reopening a session first if needed), at most once per two seconds, and
+the service still decides. Dropped requests give the viewer no signal; the button simply does
+nothing.
+
+Method, from Microsoft documentation only: `SendSAS` in `sas.dll` (`sas.h`), `AsUser = FALSE`
+for a service, and the `SoftwareSASGeneration` policy values (0 none, 1 services, 2 Ease of
+Access applications, 3 both). Not taken from Moonlight, Sunshine or Apollo (GPLv3).
+
+For the independent security reviewer:
+
+- A granted device can make the computer show its security screen while signed in. That is the
+  entire effect, but it works whatever has focus, including a password manager or a half-typed
+  UAC. Is a standing grant acceptable, or should each press need the person at the computer?
+- Setting `SoftwareSASGeneration` to allow services is a machine-wide change: any service running
+  as SYSTEM may then call `SendSAS`. Amble leaves it to the administrator; check the runbook
+  wording and whether the installer should ever do it.
+- The lock check uses `WTS_SESSIONSTATE_LOCK/UNLOCK` (documented as differing on Windows 7);
+  anything that is not an exact unlock reads as locked. It does not look at the input desktop,
+  so a UAC secure desktop in an unlocked session is not excluded by the service.
+- The rate limit is one 2 s window for the whole service, not per device; a granted device can
+  starve another's press (denial of a convenience only). Dropped requests are silent.
+- `sas.dll` is loaded by name with `LOAD_LIBRARY_SEARCH_SYSTEM32`; confirm no search-path hole.
+- Capability and level are read from `grants.txt` per frame, which the service re-reads when the
+  file's time and size change; same assumptions as the level check (file ACL, reparse checks).
+- `--lower` and re-enroll clear the capability; confirm there is no path that re-raises it
+  without the approval text (the only writer of the flag is `--enroll --secure-attention`).
+- The viewer's button is a convenience, not a control: the service never trusts it. The
+  probe session holds the one service slot for about 15 seconds when the desktop is live
+  and controlled; another device may then see `busy`.
 
 ## Owner decisions
 

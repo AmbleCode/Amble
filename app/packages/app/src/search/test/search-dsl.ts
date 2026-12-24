@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import { COMMAND_CENTER_LIST_METRICS } from "@/command-center/list-metrics";
+import { getCommandCenterListMetrics } from "@/command-center/list-metrics";
 import {
   projectCommandCenterRows,
   type CommandCenterShowAllResult,
@@ -321,15 +321,15 @@ export function openSearch(...sources: SearchSource<TestScope, TestValue>[]): Op
         if (index > 0) assertNothingMoved(since[index - 1], snapshot, gone);
       }
     },
-    // Both directions measure from the field: the rows are projected the same way for each.
-    layout() {
-      const metrics = COMMAND_CENTER_LIST_METRICS.desktop;
+    layout(direction) {
+      const metrics = getCommandCenterListMetrics(14, false);
       const project = () =>
         projectCommandCenterRows(
           buildCommandCenterSections({
             tab: "workspaces",
             query: session.getSnapshot().query,
             rankWorkspaces: createWorkspaceRanker(),
+            visitOrder: [],
             workspaces: [],
             archived: session.getSnapshot().rows.map((row) => ({
               key: row.key,
@@ -347,6 +347,7 @@ export function openSearch(...sources: SearchSource<TestScope, TestValue>[]): Op
             titles: TITLES,
           }),
           metrics,
+          direction,
         );
       function rowOf(key: string) {
         const projection = project();

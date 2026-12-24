@@ -30,7 +30,7 @@ export function ComparisonMenuItem({
   const allowed = comparisonAccess({
     connected: runtime?.connectionStatus === "online" && !runtime.authFailureReason,
     workspacePresent: Boolean(workspace && !workspace.archivingAt),
-    projectPresent: Boolean(workspace && session?.projects.has(workspace.projectId)),
+    projectPresent: Boolean(workspace?.projectId && session?.projects.has(workspace.projectId)),
     permissions: session?.serverInfo?.permissions,
     features: session?.serverInfo?.features,
   });

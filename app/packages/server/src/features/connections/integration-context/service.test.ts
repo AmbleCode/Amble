@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { createIntegrationContextService } from "./service.js";
@@ -9,9 +8,10 @@ import {
   saveIntegrationConnection,
   writeIntegrationCredential,
 } from "./connections.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function createHome(): string {
-  return mkdtempSync(path.join(tmpdir(), "amble-integration-context-"));
+  return createTempDirSync("amble-integration-context-", { cleanup: "manual" });
 }
 
 function writeCredential(home: string, provider: string, body: unknown): string {
@@ -126,7 +126,7 @@ describe("createIntegrationContextService", () => {
         }
         expect(fetchImpl).not.toHaveBeenCalled();
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -162,7 +162,7 @@ describe("createIntegrationContextService", () => {
           expect(JSON.stringify(result)).not.toContain("secret");
         }
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
     1000,
@@ -186,7 +186,7 @@ describe("createIntegrationContextService", () => {
         expect(result).toMatchObject({ status: "unavailable", code: "unauthorized", provider });
         expect(fetchImpl).toHaveBeenCalledOnce();
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -238,7 +238,7 @@ describe("createIntegrationContextService", () => {
         expect(fetchImpl).toHaveBeenCalledOnce();
         expect(JSON.stringify(result)).not.toContain("Do not deliver");
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -262,7 +262,7 @@ describe("createIntegrationContextService", () => {
       );
       expect(fetchImpl).toHaveBeenCalledTimes(3);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
   test("disconnect isolates other hosts/providers and cancelled work keeps the caller reason", async () => {
@@ -302,8 +302,8 @@ describe("createIntegrationContextService", () => {
       ).rejects.toBe(reason);
       expect(stopped).not.toHaveBeenCalled();
     } finally {
-      rmSync(home, { recursive: true, force: true });
-      rmSync(otherHome, { recursive: true, force: true });
+      removeTempDirSync(home);
+      removeTempDirSync(otherHome);
     }
   }, 1000);
   test.each(["github", "notion"] as const)(
@@ -355,7 +355,7 @@ describe("createIntegrationContextService", () => {
         expect(JSON.stringify(result)).toContain("Read this discussion");
         expect(JSON.stringify(result)).not.toContain("fake-secret");
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -411,7 +411,7 @@ describe("createIntegrationContextService", () => {
         expect(JSON.stringify(result)).toContain("Read this discussion");
         expect(JSON.stringify(result)).not.toContain("fake-secret");
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -460,7 +460,7 @@ describe("createIntegrationContextService", () => {
         });
         expect(fetchImpl).toHaveBeenCalledOnce();
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -698,7 +698,7 @@ describe("expanded linked-context readers", () => {
         await expect(service.resolve(url)).resolves.toMatchObject({ code: "invalid_credentials" });
         expect(fetchImpl).toHaveBeenCalledOnce();
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
   );
@@ -729,7 +729,7 @@ describe("expanded linked-context readers", () => {
       });
       expect(JSON.stringify(result)).toContain("Read this discussion");
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -756,7 +756,7 @@ describe("expanded linked-context readers", () => {
           provider,
         });
       } finally {
-        rmSync(home, { recursive: true, force: true });
+        removeTempDirSync(home);
       }
     },
     1000,

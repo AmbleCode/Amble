@@ -14,9 +14,12 @@ import {
   COST_HISTORY_DAYS,
   formatCostUsd,
   localDateKey,
+  weekStart,
   type BotCostHistoryView,
   type BotCostPeriodState,
 } from "./model";
+import { estimatedCost } from "./tokens-model";
+import { useBotUsage } from "./tokens-view";
 
 const REFRESH_MS = 60_000;
 const BAR_HEIGHT = 40;
@@ -66,12 +69,23 @@ function headline(t: TFunction, view: BotCostHistoryView): string {
   return t("botCostHistory.thisWeekSame", values);
 }
 
-function CostChart({ view, t }: { view: BotCostHistoryView; t: TFunction }) {
+function CostChart({
+  view,
+  estimate,
+  t,
+}: {
+  view: BotCostHistoryView;
+  /** From tokens, used when the provider reported no cost this week. */
+  estimate: number | null;
+  t: TFunction;
+}) {
   const showLastWeek = !(view.thisWeek.state === "reported" && view.lastWeek.state === "reported");
   return (
     <>
       <Text style={styles.summary} testID="bot-cost-summary">
-        {headline(t, view)}
+        {view.thisWeek.state === "not_reported" && estimate !== null
+          ? t("botCostHistory.thisWeekEstimate", { amount: formatCostUsd(estimate) })
+          : headline(t, view)}
       </Text>
       {showLastWeek ? (
         <Text style={styles.muted} testID="bot-cost-last-week">
@@ -138,6 +152,14 @@ function BotCostHistory({ botId, serverId }: { botId: string; serverId: string }
   });
   const view = query.data ? buildBotCostHistoryView(query.data.days, today) : null;
   const unavailable = !client || query.isError;
+  const usage = useBotUsage(view?.thisWeek.state === "not_reported" ? serverId : null);
+  const estimate = usage.rows
+    ? estimatedCost(
+        usage.rows.filter((row) => row.botId === botId),
+        weekStart(today),
+        today,
+      )
+    : null;
   return (
     <SettingsSection title={t("botCostHistory.section")} testID="bot-settings-cost">
       <SettingsCard>
@@ -159,7 +181,7 @@ function BotCostHistory({ botId, serverId }: { botId: string; serverId: string }
               ) : null}
             </>
           ) : view ? (
-            <CostChart view={view} t={t} />
+            <CostChart view={view} estimate={estimate} t={t} />
           ) : (
             <Text style={styles.muted} testID="bot-cost-loading">
               {t("botCostHistory.loading")}

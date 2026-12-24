@@ -46,7 +46,6 @@ vi.mock("./terminal-placement", () => ({ revealPreviewTerminal: vi.fn() }));
 // The start panel's own presentation is under test; its toolbar has separate suites and
 // reaches host, pane and diagnosis modules this fixture does not provide.
 vi.mock("./toolbar", () => ({ StudioToolbar: () => null }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // Render the production graphic's SVG primitives instead of the harness's null stub.
 vi.mock("react-native-svg", () => ({
   default: "svg",

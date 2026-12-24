@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import pino from "pino";
@@ -20,17 +19,18 @@ import {
   PermissionCeilingError,
   type DaemonPermission,
 } from "../../authorization/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeHome(): string {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "daemon-session-test-")));
+  const home = realpathSync(createTempDirSync("daemon-session-test-", { cleanup: "manual" }));
   tempDirs.push(home);
   return home;
 }

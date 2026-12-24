@@ -6,7 +6,7 @@ import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import { PreviewStopButton } from "./stop-button";
 
 const h = vi.hoisted(() => ({
-  pane: { current: { serverId: "host-1", workspaceId: "workspace-1" } },
+  pane: { current: { workspace: { serverId: "host-1", workspaceId: "workspace-1" } } },
   scripts: { current: [] as WorkspaceScriptPayload[] },
   stopWorkspaceScript: vi.fn(),
   keepWorkspaceScriptRunning: vi.fn(),
@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/panels/pane-context", () => ({
-  usePaneContext: () => h.pane.current,
+  usePaneContext: () => ({ workspace: h.pane.current }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => ({
@@ -80,7 +80,7 @@ function stoppedService(scriptName: string): WorkspaceScriptPayload {
 }
 
 beforeEach(() => {
-  h.pane.current = { serverId: "host-1", workspaceId: "workspace-1" };
+  h.pane.current = { workspace: { serverId: "host-1", workspaceId: "workspace-1" } };
   h.scripts.current = [];
   h.stopWorkspaceScript
     .mockReset()
@@ -224,7 +224,7 @@ describe("PreviewStopButton", () => {
     fireEvent.click(view.getByTestId("studio-stop-preview"));
     await waitFor(() => expect(h.stopWorkspaceScript).toHaveBeenCalledTimes(1));
 
-    h.pane.current = { serverId: "host-1", workspaceId: "workspace-2" };
+    h.pane.current = { workspace: { serverId: "host-1", workspaceId: "workspace-2" } };
     h.scripts.current = [service({ scriptName: "other" })];
     view.rerender(<PreviewStopButton />);
 

@@ -2,9 +2,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import type { AddressInfo, Socket } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
@@ -25,6 +24,7 @@ import {
   type HubSocketConnection,
   type HubSocketEvents,
 } from "./relationship-remote.js";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 
 const openServers: ReturnType<typeof createServer>[] = [];
 const openUpgradeHubs: UpgradeRejectingHub[] = [];
@@ -650,7 +650,7 @@ async function connectController(
   hub: UpgradeRejectingHub,
   clock: ManualRelationshipClock,
 ): Promise<HubRelationshipController> {
-  const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-hub-socket-"));
+  const paseoHome = await createTempDir("paseo-hub-socket-", { cleanup: "manual" });
   openPaseoHomes.push(paseoHome);
   const controller = new HubRelationshipController({
     paseoHome,

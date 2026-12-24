@@ -1,16 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  mkdtemp,
-  mkdir,
-  writeFile,
-  readFile,
-  readdir,
-  rm,
-  symlink,
-  utimes,
-} from "node:fs/promises";
+import { mkdir, writeFile, readFile, readdir, rm, symlink, utimes } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { createHash } from "node:crypto";
 import type {
   LocalPublishConfiguration,
@@ -29,14 +19,13 @@ import type {
   WorkspaceMutation,
   ProjectMutation,
 } from "../../../server/workspace-registry.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const managers: LocalPublishManager[] = [];
 const directories: string[] = [];
 afterEach(async () => {
   await Promise.all(managers.splice(0).map((manager) => manager.dispose()));
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
 });
 async function fixture(
   extra: {
@@ -46,7 +35,7 @@ async function fixture(
     limits?: Parameters<typeof createLocalPublishManager>[0]["limits"];
   } = {},
 ) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-local-publish-"));
+  const directory = await createTempDir("amble-local-publish-", { cleanup: "manual" });
   directories.push(directory);
   const cwd = path.join(directory, "project");
   await mkdir(cwd);

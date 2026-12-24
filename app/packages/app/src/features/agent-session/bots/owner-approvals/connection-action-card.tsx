@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { ShieldCheck } from "lucide-react-native";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type {
@@ -366,7 +366,7 @@ const styles = StyleSheet.create((theme) => ({
   codeScroll: { maxHeight: 180 },
   line: { flexDirection: "row", gap: theme.spacing[2] },
   lineLabel: { width: 88, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  lineValue: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  lineValue: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   code: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,

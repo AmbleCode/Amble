@@ -1,5 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket, type RawData } from "ws";
@@ -9,6 +9,7 @@ import {
 } from "@getpaseo/protocol/binary-frames/index";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/index.js";
 import { WSOutboundMessageSchema, type WSOutboundMessage } from "./messages.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const TEST_TIMEOUT_MS = 30_000;
 const FILE_SIZE = 8 * 1024 * 1024 + 123;
@@ -22,14 +23,14 @@ afterEach(async () => {
   await daemon?.close();
   daemon = undefined;
   for (const directory of temporaryDirectories.splice(0)) {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
 test(
   "a large file stays ordered, source-scoped, and does not block another socket",
   async () => {
-    const cwd = mkdtempSync(join(tmpdir(), "paseo-large-file-transfer-"));
+    const cwd = createTempDirSync("paseo-large-file-transfer-", { cleanup: "manual" });
     temporaryDirectories.push(cwd);
     const expected = Buffer.alloc(FILE_SIZE);
     for (let index = 0; index < expected.length; index += 1) expected[index] = index % 251;
@@ -195,7 +196,7 @@ test("an awaited timeline framing overflow closes the actual daemon socket", asy
   const api = createPaseoApi(client);
   try {
     const workspace = await api.workspaces.create({
-      source: { kind: "directory", path: daemon.staticDir },
+      source: { kind: "directory", path: daemon.workDir },
     });
     const agents = [];
     const text = "x".repeat(240 * 1024);

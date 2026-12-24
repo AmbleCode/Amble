@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { PreviewAccess } from "./access.js";
 import {
@@ -8,16 +5,17 @@ import {
   closeTestSnapshots,
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 const target = { workspaceId: "w", scriptName: "native-app" };
 
 test("native sharing persists exact target authority and cannot be upgraded to builds or control", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-native-grant-"));
+  const home = await createTempDir("amble-native-grant-", { cleanup: "manual" });
   homes.push(home);
   const store = new PairingSnapshot(home);
   const revoked = vi.fn();
@@ -44,7 +42,7 @@ test("native sharing persists exact target authority and cannot be upgraded to b
 });
 
 test("ordinary web grants never imply native authority and stripping native scope cannot widen access", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-native-grant-"));
+  const home = await createTempDir("amble-native-grant-", { cleanup: "manual" });
   homes.push(home);
   const store = new PairingSnapshot(home);
   const access = new PreviewAccess(store, () => {});

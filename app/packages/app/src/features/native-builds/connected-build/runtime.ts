@@ -105,7 +105,7 @@ export function createRuntimeConnectedBuildModel(
         )
           throw new Error("CONNECTED_BUILD_TARGET_CHANGED");
         for (const workspace of response.entries) {
-          if (workspace.archivingAt) continue;
+          if (workspace.archivingAt || !workspace.projectId) continue;
           result.push({
             serverId,
             workspaceId: workspace.id,

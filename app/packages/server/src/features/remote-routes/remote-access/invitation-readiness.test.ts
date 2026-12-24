@@ -1,6 +1,5 @@
 import http from "node:http";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -15,6 +14,7 @@ import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/ind
 import { createOwnerAccountAuthorizer } from "./owner-account.js";
 import { createRemoteOwnerRoutes, RemoteOwnerAdmission } from "./index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const offer = {
   serverId: "host",
@@ -25,7 +25,7 @@ const offer = {
 test.each([false, true])(
   "local invitation readiness precedes code issuance and preserves local lists (ready=%s)",
   async (ready) => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-invitation-ready-"));
+    const home = createTempDirSync("amble-invitation-ready-", { cleanup: "manual" });
     const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
     const ownerApprove = vi.spyOn(admission.access, "approve");
     const guard = vi.fn(() => {
@@ -93,7 +93,7 @@ test.each([false, true])(
       await new Promise<void>((resolve) => server.close(() => resolve()));
       admission.close();
       closeTestSnapshots();
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   },
 );
@@ -101,7 +101,7 @@ test.each([false, true])(
 test.each([false, true])(
   "owner management refuses a disabled invitation without minting, whatever account the token names (matches owner=%s)",
   async (authorized) => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-account-invitation-"));
+    const home = createTempDirSync("amble-account-invitation-", { cleanup: "manual" });
     const guard = vi.fn(() => {
       throw new Error("WEB_ACCESS_UNAVAILABLE");
     });
@@ -146,7 +146,7 @@ test.each([false, true])(
       socket.emit("close");
       admission.close();
       closeTestSnapshots();
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   },
 );

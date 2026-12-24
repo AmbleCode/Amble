@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Pencil, X } from "lucide-react-native";
+import Pencil from "lucide-react-native/icons/pencil";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, AdaptiveTextInput } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,12 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 export type FolderDestination =
   | { kind: "project"; projectViewKey: string; beforeKey: string; label: string }
   | { kind: "group"; groupId: string; beforeKey: string; label: string };
+
+type ProjectPlacement = SidebarWorkspacePlacement & { projectViewKey: string };
+
+function isProjectPlacement(placement: SidebarWorkspacePlacement): placement is ProjectPlacement {
+  return placement.projectViewKey !== null;
+}
 
 /** A home-screen folder whose members can be reordered or dragged back to projects. */
 export function LauncherFolderSheet({
@@ -176,13 +183,15 @@ export function LauncherFolderSheet({
     [beginRename, onClose, shownGroup],
   );
 
+  // A folder holds projects, so a placement that belongs to no project never appears in one.
+  const projectMembers = useMemo(() => members.filter(isProjectPlacement), [members]);
   const rows = useMemo(() => {
-    const chunked: SidebarWorkspacePlacement[][] = [];
-    for (let index = 0; index < members.length; index += 2) {
-      chunked.push(members.slice(index, index + 2));
+    const chunked: ProjectPlacement[][] = [];
+    for (let index = 0; index < projectMembers.length; index += 2) {
+      chunked.push(projectMembers.slice(index, index + 2));
     }
     return chunked;
-  }, [members]);
+  }, [projectMembers]);
 
   if (!shownGroup) return null;
   return (
@@ -247,7 +256,7 @@ export function LauncherFolderSheet({
           </View>
         </LauncherDragSurface>
         <Text style={styles.note}>
-          {members.length > 1
+          {projectMembers.length > 1
             ? "Drag onto a member to reorder, or onto a place below to move or group it."
             : "Drag to a place below, or use the remove button to ungroup."}
         </Text>
@@ -284,7 +293,7 @@ function FolderDestinationTargets({ destination }: { destination: FolderDestinat
 }
 
 interface FolderMemberRowProps {
-  row: readonly SidebarWorkspacePlacement[];
+  row: readonly ProjectPlacement[];
   groupId: string;
   iconDataUriByKey: ReadonlyMap<string, string | null>;
   launcher: Launcher;
@@ -314,7 +323,7 @@ function FolderMember({
   setLaunching,
   onClose,
   onError,
-}: Omit<FolderMemberRowProps, "row"> & { member: SidebarWorkspacePlacement }) {
+}: Omit<FolderMemberRowProps, "row"> & { member: ProjectPlacement }) {
   const removeFromGroup = useProjectGroups((state) => state.removeFromGroup);
   const remove = useCallback(
     () => removeFromGroup(groupId, member.projectViewKey),

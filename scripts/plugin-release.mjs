@@ -290,7 +290,6 @@ export function publishedSource(root, id) {
   return { repository, tag: `v${product.version}`, sha256, commit: commit ?? '' };
 }
 
-const FEED = 'https://raw.githubusercontent.com/AmbleCode/extensions/main/addons.json';
 const RELEASE_API = `https://api.github.com/repos/${RELEASES}/releases`;
 
 /** Every version of this add-on that apps are already offered: hosts never replace an equal one. */
@@ -304,7 +303,6 @@ export async function offeredVersions(root, id, fetcher = fetch) {
     return response.json();
   };
   const versions = [locate(root, id).product.version];
-  for (const entry of (await json(FEED)).addons) if (entry.id === id) versions.push(entry.version);
   const latest = await json(`${RELEASE_API}/latest`);
   const manifest = latest.assets.find((asset) => asset.name === 'amble-extensions.json');
   assert.ok(manifest, 'The latest Amble release lists no extensions.');

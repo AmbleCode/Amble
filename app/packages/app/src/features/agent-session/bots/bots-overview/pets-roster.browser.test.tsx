@@ -40,11 +40,6 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-// lucide-react has no `Summary` icon, which the chat stream imports from the native package.
-vi.mock("lucide-react-native", async () => ({
-  ...(await import("lucide-react")),
-  Summary: () => null,
-}));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [
@@ -421,7 +416,7 @@ test("status is shape as well as colour and is spoken; only needs are written ou
   expect(text(container)).not.toContain("Working on it");
   expect(spoken(container, "b2")).toContain("Working on it");
   expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
-  expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
+  expect(container.querySelectorAll("svg, [data-icon]").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
 });
 

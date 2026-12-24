@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -8,16 +7,16 @@ import {
   createAccountSessionAuthorizer,
   type AccountAccessPolicy,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const TOKEN = "account-token-abcdefghijklmnopqrstuvwxyz";
 const homes: string[] = [];
 afterEach(async () => {
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 async function fixture() {
-  const parent = await realpath(tmpdir());
-  const home = await mkdtemp(path.join(parent, "amble-account-session-"));
+  const home = await createTempDir("amble-account-session-", { cleanup: "manual" });
   homes.push(home);
   const targetA = { workspaceId: "workspace-a", scriptName: "web" };
   const targetB = { workspaceId: "workspace-b", scriptName: "web" };

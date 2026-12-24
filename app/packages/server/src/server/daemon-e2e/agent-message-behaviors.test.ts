@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { createPaseoApi } from "@getpaseo/client";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
@@ -12,6 +12,7 @@ import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js"
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 /** A recipient whose first turn keeps running until the test ends it. Its provider can steer. */
 async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
@@ -50,7 +51,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
       opencode,
     },
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
   });
@@ -65,7 +66,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     await client.close();
     await daemon.close();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   };
   try {
     await client.connect();
@@ -241,28 +242,23 @@ async function createModeBoundaryRecipient(input: {
     });
     gates.set(prompt, { promise, release });
   }
+  const gateFor = (prompt: string) => [...gates].find(([needle]) => prompt.includes(needle))?.[1];
   const daemon = await createTestPaseoDaemon({
     agentClients: createTestAgentClients({
       onStartTurn: (prompt, config) => {
         executedTurns.push({ prompt: String(prompt), modeId: config.modeId });
       },
+      // An interrupt ends only the running turn. A held prompt that replaces it stays held.
       onInterrupt: () => {
-        // Only the interrupted initial turn ends. The held direct turn stays open until the test
-        // releases it, so a queued message cannot start behind it early.
-        gates.get(input.initialPrompt)?.release();
+        const running = executedTurns.at(-1);
+        if (running) gateFor(running.prompt)?.release();
       },
       beforeTurnComplete: async (prompt) => {
-        const text = String(prompt);
-        for (const [needle, gate] of gates) {
-          if (text.includes(needle)) {
-            await gate.promise;
-            return;
-          }
-        }
+        await gateFor(String(prompt))?.promise;
       },
     }),
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     cleanup: false,
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -272,7 +268,7 @@ async function createModeBoundaryRecipient(input: {
     }
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   };
   try {
     await client.connect();
@@ -466,7 +462,7 @@ test("agent steer falls back to queue on a non-steering provider without interru
       opencode: opencodeClient,
     },
     paseoHomeRoot: path.join(root, "daemon"),
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
   });
@@ -509,6 +505,6 @@ test("agent steer falls back to queue on a non-steering provider without interru
     await client.close();
     await daemon.close();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

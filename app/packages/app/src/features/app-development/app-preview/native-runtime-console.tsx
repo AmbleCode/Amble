@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type { NativeRuntimeConsole } from "@getpaseo/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import {
@@ -69,7 +69,7 @@ export function NativeRuntimeConsoleView({
           <Text style={styles.note} accessibilityLiveRegion="polite">
             {consoleStatus(snapshot)}
           </Text>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel="Search app console"
             placeholder="Search summaries or source"
             initialValue={query}

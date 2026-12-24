@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -9,6 +8,7 @@ import {
   buildStringCommandShellInvocation,
   createStringCommandShellEnv,
 } from "./string-command-shell.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function hasSystemBash(): boolean {
   const result = spawnSync("/bin/bash", ["-c", "true"], { stdio: "ignore" });
@@ -20,7 +20,7 @@ describe("buildStringCommandShellInvocation", () => {
 
   afterEach(() => {
     for (const tempDir of tempDirs) {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
     tempDirs.length = 0;
   });
@@ -40,7 +40,7 @@ describe("buildStringCommandShellInvocation", () => {
   it.skipIf(process.platform === "win32" || !hasSystemBash())(
     "preserves the supplied PATH when login profiles rewrite it",
     () => {
-      const home = mkdtempSync(join(tmpdir(), "paseo-shell-home-"));
+      const home = createTempDirSync("paseo-shell-home-", { cleanup: "manual" });
       tempDirs.push(home);
       const binDir = join(home, "bin");
       mkdirSync(binDir);

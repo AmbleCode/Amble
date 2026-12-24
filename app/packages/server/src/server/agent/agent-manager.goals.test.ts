@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { AGENT_GOAL_METADATA_KEY, readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
@@ -27,9 +25,10 @@ import type {
   AgentPromptInput,
   AgentRunOptions,
 } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function harness(provider = "claude", native = false) {
-  const root = await mkdtemp(join(tmpdir(), "amble-managed-goal-"));
+  const root = await createTempDir("amble-managed-goal-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
   const sessions: ReturnType<typeof makeSession>[] = [];
@@ -126,7 +125,7 @@ async function harness(provider = "claude", native = false) {
     manager.prepareForShutdown();
     for (const current of manager.listAgents()) await manager.closeAgent(current.id);
     await manager.flushForShutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const snapshot = () =>
     readAgentGoalSnapshot(toAgentPayload(manager.getAgent(agent.id)!).runtimeInfo, agent.id)!;

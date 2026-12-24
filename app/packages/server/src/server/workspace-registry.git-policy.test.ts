@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { writeJsonFileAtomic } from "./atomic-file.js";
@@ -10,14 +9,14 @@ import {
   type PersistedProjectRecord,
   type ProjectGitPolicyEntry,
 } from "./workspace-registry.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-project-policy-"));
+  const root = await createTempDir("amble-project-policy-", { cleanup: "manual" });
   roots.push(root);
   const repository = path.join(root, "repository");
   await mkdir(repository);

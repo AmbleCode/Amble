@@ -1,14 +1,13 @@
 import { createDecipheriv, createECDH, createPublicKey, hkdfSync, verify } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseWebPushToken, webPushToken } from "@getpaseo/protocol/web-push";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 import { createWebPushSender, encryptWebPush, isPushServiceEndpoint } from "./web-push.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function browser() {
@@ -64,7 +63,7 @@ describe("web push", () => {
   });
 
   it("sends a signed body the browser can open, and keeps its keys", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-web-push-"));
+    const dir = createTempDirSync("amble-web-push-");
     dirs.push(dir);
     const filePath = path.join(dir, "keys.json");
     const sendRequest = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
@@ -102,7 +101,7 @@ describe("web push", () => {
   });
 
   it("drops gone subscriptions and never calls a host that is not a push service", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-web-push-"));
+    const dir = createTempDirSync("amble-web-push-");
     dirs.push(dir);
     const sendRequest = vi.fn<typeof fetch>(async () => new Response(null, { status: 410 }));
     const sender = createWebPushSender({ filePath: path.join(dir, "k.json"), sendRequest });

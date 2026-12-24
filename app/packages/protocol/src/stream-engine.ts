@@ -23,6 +23,8 @@ import {
 import {
   StreamDesktopScreenSchema,
   NativeClipboardTextSchema,
+  NativeClipboardPngSchema,
+  isValidNativeClipboardRequest,
   NativeClipboardResultSchema,
   NativeSnapshotResultSchema,
   NativeAgentInputResultSchema,
@@ -277,9 +279,18 @@ export const StreamEngineClipboardRequestSchema = z
     authorized: z.literal(true),
     operation: z.enum(["read", "write"]),
     text: NativeClipboardTextSchema.optional(),
+    png: NativeClipboardPngSchema.optional(),
+    sync: z.boolean().optional(),
+    images: z.boolean().optional(),
+    auto: z.boolean().optional(),
   })
   .refine((request) =>
-    request.operation === "read" ? request.text === undefined : request.text !== undefined,
+    isValidNativeClipboardRequest(request.operation, request.text, {
+      png: request.png,
+      sync: request.sync,
+      images: request.images,
+      auto: request.auto,
+    }),
   );
 export type StreamEngineClipboardRequest = z.infer<typeof StreamEngineClipboardRequestSchema>;
 export const StreamEngineClipboardResponseSchema = z.object({

@@ -44,7 +44,6 @@ vi.mock("react-i18next", () => ({
       ),
   }),
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [

@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Logger } from "pino";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { createTestProjectConfigStore } from "../../test-utils/project-config-store.js";
 import {
   archiveIfSafe,
   type ArchiveIfSafeDependencies,
@@ -17,6 +17,7 @@ import type { WorkspaceGitRuntimeSnapshot } from "../workspace-git-service.js";
 import { createWorktree, type WorktreeConfig } from "../../utils/worktree.js";
 import type { ForgeService } from "../../../services/forge-service.js";
 import type { StoredAgentRecord } from "../agent/agent-storage.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CWD = "/tmp/paseo/worktrees/repo/branch";
 const PASEO_HOME = "/tmp/paseo";
@@ -99,6 +100,7 @@ function createHarness(overrides?: {
       get: () => ({ autoArchiveAfterMerge: true }),
     } as unknown as AutoArchiveArchiveOptions["daemonConfigStore"],
     workspaceGitService,
+    projectConfigStore: createTestProjectConfigStore(),
     github: {} as AutoArchiveArchiveOptions["github"],
     agentManager: {} as AutoArchiveArchiveOptions["agentManager"],
     agentStorage: {} as AutoArchiveArchiveOptions["agentStorage"],
@@ -120,6 +122,8 @@ function createHarness(overrides?: {
     overrides?.archiveByScope ??
       (async () =>
         ({
+          status: "archived",
+          archivedAt: "2026-12-15T00:00:00.000Z",
           archivedAgentIds: [],
           archivedWorkspaceIds: [],
           removedDirectory: false,
@@ -173,7 +177,7 @@ async function runArchiveIfSafe(
 const cleanupPaths: string[] = [];
 
 function createGitRepo(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "archive-if-safe-"));
+  const tempDir = createTempDirSync("archive-if-safe-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
@@ -297,6 +301,7 @@ function createRealOutcomeHarness(input: {
           },
         }) satisfies WorkspaceGitRuntimeSnapshot,
     } as unknown as AutoArchiveArchiveOptions["workspaceGitService"],
+    projectConfigStore: createTestProjectConfigStore(),
     github: createGitHubServiceStub(),
     agentManager: {
       listAgents: () => [],
@@ -350,7 +355,7 @@ function createRealOutcomeHarness(input: {
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -698,5 +703,30 @@ describe("archiveIfSafe", () => {
     expect(archivedWorkspaceIds.has(workspaceId)).toBe(true);
     expect(existsSync(worktree.worktreePath)).toBe(false);
     expect(existsSync(marker)).toBe(false);
+  });
+
+  test("leaves the workspace active and logs warnings when archiveByScope is blocked", async () => {
+    const warnings = [
+      {
+        code: "agents.running",
+        params: { count: 1 },
+        message: "1 agent is still running and will be stopped.",
+      },
+    ];
+    const harness = createHarness({
+      archiveByScope: async () => ({ status: "blocked", warnings }),
+    });
+
+    await runArchiveIfSafe(harness);
+
+    expect(harness.deps.archiveByScope).toHaveBeenCalledTimes(1);
+    expect(harness.log.info).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "ws-auto-archive", warnings }),
+      "Skipped auto-archive after PR merge because archive checks returned warnings",
+    );
+    expect(harness.log.info).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "Auto-archived worktree after PR merge",
+    );
   });
 });

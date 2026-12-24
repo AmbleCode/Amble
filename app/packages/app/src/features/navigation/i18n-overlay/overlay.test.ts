@@ -141,17 +141,27 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-21 for all ten locales: the button and hint on an expired connection now say
 // "Sign in again" (serviceConnections.actions.reconnect and serviceConnections.hints.needsReauth).
 // No other string changed.
+// Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
+// the choice moved under AI & agents (#692). No other string changed.
+// Re-pinned 2026-12-23 for all ten locales after the Paseo 0.22.3 port (#687). Reviewed changes: the
+// upstream catalogs' reworded and added strings now show; the zh-CN and ko overlay kept 445 copies
+// of the old upstream wording that hid the improved upstream translation (removed, so the upstream
+// text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
+// labels. No Amble product naming was removed.
+// uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
+// zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
+// zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "475d9de12097b717a4194295c348e8f05b0e307af98eba210d47fa39b5147ae8",
-  en: "592d612fe4c2767dc70e2be81c38bab5c267769efedb294a676a5612f06e106b",
-  es: "0c859e3f6a6fb68c3c4959f0088534715f9b75149c8b14f6c9c354ffb8b353eb",
-  fr: "05e6e9d9a3b4cbfcef56dd6a4e17eb53e96cc32ff51984a23e5bf5a5bf6b8565",
-  ja: "629e214238eba7a44274f1d6c67a41798ffe847191e79fd159478e4dab401c46",
-  ko: "6a22d87f8ccdef345a2aa1d0d927cf6bfb94dc8dc9e2d9cd8a049b0a48ed0511",
-  "pt-BR": "fcae5b61db5f601df126db8424115a34783fb203e3f6417c334ec1d036f02611",
-  ru: "1d89ed9a6462babf92e38297fb01179b10837f41e053ac4463292a31689436d9",
-  "zh-CN": "e96e44c71ea6887dafc2b999fa91a2ff5bd0a0a49bc586a5935e91a319a57a03",
-  uk: "b73ef295280b1cc802878110939f73836e35aa1023fc5600140384dbdecede69",
+  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
+  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
+  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
+  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
+  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
+  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
+  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
+  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
+  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
+  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -185,10 +195,22 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // A connected-app call that failed but may have run.
+  "connectorOutcome",
+  // A Send now whose answer was lost and could not be settled.
+  "queueReceipt",
+  // The retry row's closing wording names its attempts and the time waited.
+  "failedReply.retry.reconnectedAfter",
+  "failedReply.retry.gaveUp",
+  "failedReply.retry.stoppedAfter",
   "voicePreview",
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "remoteAudioQuality",
+  "desktopCodec",
+  // Remote desktop: wake, resume offers, viewer status, warnings and consent.
+  "remoteDesktopSession",
   "shareIn",
   "documentTools",
   "botsHeadings",
@@ -205,6 +227,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "credentialPool",
   "dangerousCommands",
   "sandboxTools",
+  "toolApprovalRules",
   "agentProtections",
   "botsHandoffCard",
   "botsReviewDelegate",
@@ -329,6 +352,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.notifications.tone",
   // Added with the new worktree folder setting, present in all ten locales.
   "worktreeDirectory",
+  // Added with Settings > Worktrees (ADR-0448), present in all ten locales.
+  "worktreeRetention",
   // Work on this computer: new strings in all ten locales.
   "workOnThisComputer",
   // Added with per-agent notification controls, present in all ten locales.
@@ -448,6 +473,17 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "failedReply.continueAction",
   "failedReply.continueMessage",
   "importSession.handoff.sources.grok",
+  "artifactsLibrary.publishedKind.dashboard",
+  "botCostHistory.thisWeekEstimate",
+  "botCostHistory.tokensAllBots",
+  "botCostHistory.tokensCache",
+  "botCostHistory.tokensCost",
+  "botCostHistory.tokensExport",
+  "botCostHistory.tokensNone",
+  "botCostHistory.tokensNote",
+  "botCostHistory.tokensSection",
+  "botCostHistory.tokensTotals",
+  "botCostHistory.tokensUnavailable",
   "botsCheckIns.eventChatModel",
   "botsCheckIns.eventCheckedBy",
   "botsCheckIns.eventHeldCondition",
@@ -495,6 +531,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "browserPush.off",
   "browserPush.on",
   "browserPush.title",
+  // Remote desktop gamepad passthrough (#694).
+  "gamepad.toggle",
 ];
 
 interface Node {

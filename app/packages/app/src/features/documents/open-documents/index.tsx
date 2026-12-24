@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { FileText } from "lucide-react-native";
+import FileText from "lucide-react-native/icons/file-text";
 import { withUnistyles } from "react-native-unistyles";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";

@@ -36,12 +36,6 @@ vi.mock("@/runtime/host-runtime", () => {
     getHostRuntimeStore: () => ({ getClient: () => client }),
   };
 });
-// The native icon package draws nothing in the browser runner.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const { X } = await import("lucide-react");
-  return { ...original, X };
-});
 vi.mock("@/panels/pane-context", () => ({
   usePaneContext: () => ({ openTab: fixture.openTab }),
 }));

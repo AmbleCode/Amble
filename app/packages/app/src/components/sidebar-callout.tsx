@@ -1,4 +1,5 @@
-import { X } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import X from "lucide-react-native/icons/x";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";

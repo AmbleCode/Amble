@@ -2,9 +2,7 @@
 // encrypted relay with the app's own client, and is judged by what actually reaches it while the
 // owner works, changes its permissions or removes it. Providers are fakes.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
@@ -25,6 +23,8 @@ import { openRelayChannel, startRelay } from "./relay-testing.js";
 const VIEWER_TEMPLATE: DaemonPermission[] = ["daemon.read", "workspace.read"];
 const PAUSE_MS = 700;
 
+import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
+
 const cleanups: Array<() => Promise<void> | void> = [];
 beforeEach(() => vi.stubEnv("LYRE_PEER_COORDINATION", "1"));
 afterEach(async () => {
@@ -37,8 +37,8 @@ afterEach(async () => {
 const pause = (ms = PAUSE_MS) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function tempFolder(label: string) {
-  const folder = mkdtempSync(path.join(tmpdir(), `amble-sharing-${label}-`));
-  cleanups.push(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }));
+  const folder = createTempDirSync(`amble-sharing-${label}-`);
+  cleanups.push(() => removeTempDir(folder));
   return folder;
 }
 

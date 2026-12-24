@@ -12,7 +12,9 @@ import type { KeyboardToolModifier } from "./types";
 export type DesktopKeyBarControl =
   | TerminalVirtualKeyboardControl
   | { type: "meta" }
-  | { type: "tools" };
+  | { type: "tools" }
+  /** Ctrl+Alt+Del. Drawn only when the computer said this device may send it. */
+  | { type: "secureAttention" };
 
 type TerminalModifier = "ctrl" | "alt" | "shift";
 
@@ -72,6 +74,8 @@ export function resolveDesktopKeyBarRows(input: {
   availableWidth: number;
   fontScale: number;
   canToggleKeyboard: boolean;
+  /** The computer reported the secure-attention capability for this device. */
+  secureAttention?: boolean;
 }): readonly (readonly DesktopKeyBarControl[])[] {
   // Before the first measurement the bar draws the usual phone layout, so it never flashes
   // an extra row.
@@ -94,8 +98,13 @@ export function resolveDesktopKeyBarRows(input: {
   } else {
     rows = [...base, [meta, tools]];
   }
-  if (input.canToggleKeyboard) return rows;
-  return rows.map((row) => row.filter((control) => control.type !== "keyboardToggle"));
+  const withKeyboard = input.canToggleKeyboard
+    ? rows
+    : rows.map((row) => row.filter((control) => control.type !== "keyboardToggle"));
+  // Its own last row, so the terminal's layout and every other key keep their places.
+  return input.secureAttention
+    ? [...withKeyboard, [{ type: "secureAttention" } as DesktopKeyBarControl]]
+    : withKeyboard;
 }
 
 export function getDesktopKeyBarControlId(control: DesktopKeyBarControl): string {
@@ -112,6 +121,8 @@ export function getDesktopKeyBarControlId(control: DesktopKeyBarControl): string
       return "desktop-key-keyboard-toggle";
     case "tools":
       return "desktop-key-tools";
+    case "secureAttention":
+      return "desktop-key-secure-attention";
   }
 }
 

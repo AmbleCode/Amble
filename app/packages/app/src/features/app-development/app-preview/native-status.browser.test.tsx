@@ -80,34 +80,6 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
   connectSimulatorBridge: vi.fn(),
   SimulatorView: () => null,
 }));
-// The shared config stubs Lucide; captures opt into the shipped icons this page uses.
-vi.mock("lucide-react-native", async (original) => {
-  const stub = await original<Record<string, unknown>>();
-  const names = {
-    AlertTriangle: "triangle-alert",
-    Check: "check",
-    CheckCircle2: "circle-check",
-    ChevronDown: "chevron-down",
-    ChevronRight: "chevron-right",
-    Circle: "circle",
-    ExternalLink: "external-link",
-    Info: "info",
-    Play: "play",
-    RefreshCw: "refresh-cw",
-    Smartphone: "smartphone",
-    Square: "square",
-    XCircle: "circle-x",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, file]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${file}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...stub, ...Object.fromEntries(icons) };
-});
 // Render lucide icons as real SVG so captures show the status icons.
 vi.mock("react-native-svg", async () => {
   const { createElement } = await import("react");

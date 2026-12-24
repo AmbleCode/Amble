@@ -1,7 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
@@ -13,6 +10,8 @@ import { OpenCodeBridge } from "../bridge.js";
 import { ClientError } from "@opencode/client";
 import { OpenCodeHttpError } from "../http-error.js";
 import type { AgentPermissionResponse } from "../../../agent-sdk-types.js";
+import { answerFromToolPolicy } from "../../../tool-policy.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 describe("OpenCode v2 denial reasons", () => {
   test.each<{
@@ -56,6 +55,40 @@ describe("OpenCode v2 denial reasons", () => {
         },
       ]);
       expect(session.getPendingPermissions()).toEqual([]);
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("sends a reason when a tool policy denies, so the turn continues", async () => {
+    const harness = new V2Harness();
+    harness.api.permission.list = async () => [
+      { id: "approval", sessionID: "session", action: "shell", resources: ["pwd"] },
+    ];
+    const replies: Parameters<V2Api["permission"]["reply"]>[0][] = [];
+    harness.api.permission.reply = async (input) => {
+      replies.push(input);
+    };
+    const client = new OpenCodeV2AgentClient({
+      logger: createTestLogger(),
+      runtime: harness.runtime,
+    });
+    const session = await client.createSession({ provider: "opencode", cwd: "/tmp/project" });
+    try {
+      const answer = answerFromToolPolicy(
+        { preapproved: [], unmatched: "deny", denyMessage: "  " },
+        { id: "approval", provider: "opencode", kind: "tool", name: "shell" },
+      );
+      await session.respondToPermission("approval", answer!);
+
+      expect(replies).toEqual([
+        {
+          sessionID: "session",
+          requestID: "approval",
+          decision: "reject",
+          message: expect.stringMatching(/\S/),
+        },
+      ]);
     } finally {
       await session.close();
     }
@@ -482,7 +515,7 @@ describe("OpenCode v2 requests that OpenCode dropped", () => {
 
 describe("OpenCode v2 MCP tool identity", () => {
   test("names the server and tool on the permission request and the timeline", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-opencode-mcp-identity-"));
+    const home = await createTempDir("paseo-opencode-mcp-identity-", { cleanup: "manual" });
     const mcpServer = await HttpMcpFixture.start({ token: "secret", marker: "pong" });
     const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
     await bridge.start();
@@ -540,7 +573,7 @@ describe("OpenCode v2 MCP tool identity", () => {
     } finally {
       await bridge.close();
       await mcpServer.close();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 });

@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, Text, View } from "react-native";
-import { BookOpen, Monitor, Search, RefreshCw } from "lucide-react-native";
+import BookOpen from "lucide-react-native/icons/book-open";
+import Monitor from "lucide-react-native/icons/monitor";
+import Search from "lucide-react-native/icons/search";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { LocalModelEntry, LocalModelProvider } from "@getpaseo/protocol/local-model-catalog";

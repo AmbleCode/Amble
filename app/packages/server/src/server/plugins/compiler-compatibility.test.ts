@@ -1,19 +1,19 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { compileDirectoryPlugin } from "./compiler.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function createPlugin(
   requirements: Record<string, unknown>,
   serverEntry = "index.server.ts",
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-plugin-compat-"));
+  const directory = await createTempDir("amble-plugin-compat-", { cleanup: "manual" });
   roots.push(directory);
   await writeFile(
     path.join(directory, "paseo-plugin.json"),

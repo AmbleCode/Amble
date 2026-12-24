@@ -18,10 +18,12 @@ import { MODEL_BROWSER_KEYBOARD_KEYS } from "@/components/model-browser-view";
 import { DesktopModelPicker, type ModelPickerActions } from "@/components/model-browser-panes";
 import {
   getSheetSearchFooterStyle,
+  handleMobileModelPageKeyDown,
   MobileModelPageView,
   SheetSearchDock,
   useMobileModelPage,
 } from "@/components/mobile-model-page";
+import { MOBILE_MODEL_PAGE_KEYBOARD_KEYS } from "@/components/mobile-model-page-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useCreateProviderConnection } from "@/features/connections/direct-provider-connections";
 import {
@@ -39,12 +41,16 @@ import {
   type ToolbarGlyph,
 } from "@/components/ui/control-geometry";
 
-import { useKeyboardToggle, type KeyboardToggleAction } from "@/hooks/use-keyboard-toggle";
+import {
+  KeyboardToggleClose,
+  useKeyboardToggle,
+  type KeyboardToggleAction,
+} from "@/hooks/use-keyboard-toggle";
 
 const DEFAULT_TRIGGER_DECORATION = { showCaret: true, tooltip: undefined };
 function noop() {}
 const SHEET_SNAP_POINTS = ["80%", "90%"];
-const ESCAPE_KEYS = ["Escape"] as const;
+const COMPACT_SHEET_KEYS = ["Escape", ...MOBILE_MODEL_PAGE_KEYBOARD_KEYS] as const;
 const PAGE_KEYS = ["Escape", ...MODEL_BROWSER_KEYBOARD_KEYS] as const;
 
 interface CombinedModelSelectorProps extends Omit<ModelPickerSwitching, "onCreateConnection"> {
@@ -209,6 +215,7 @@ function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
         pages={pages}
         {...pickerActions}
         onSelect={pages.select}
+        toggleActionId={toggleAction?.id}
       />
     </>
   );
@@ -309,21 +316,24 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
     onToggle: handleTriggerPress,
   });
 
-  // Escape clears the search first, then closes the sheet.
+  // Escape clears the search first, then closes the sheet; arrows and Enter pick rows.
   const query = page.query;
   const pageOpen = compact.entryId !== null;
   const { handleKey } = pages;
   const keyboard = useMemo<SheetKeyboard>(
     () => ({
-      keys: pageOpen ? PAGE_KEYS : ESCAPE_KEYS,
+      keys: pageOpen ? PAGE_KEYS : COMPACT_SHEET_KEYS,
       onKeyDown: (event) => {
         if (pageOpen) return handleKey(event);
-        if (event.key !== "Escape" || query.trim().length === 0) return false;
+        if (event.key !== "Escape") {
+          return handleMobileModelPageKeyDown(page, event, pickerActions);
+        }
+        if (query.trim().length === 0) return false;
         clearQuery();
         return true;
       },
     }),
-    [clearQuery, handleKey, pageOpen, query],
+    [clearQuery, handleKey, page, pageOpen, pickerActions, query],
   );
   const { header: pageHeader } = pages;
   const header = useMemo<SheetHeader>(
@@ -376,6 +386,7 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
         visible={isOpen}
         onClose={handleClose}
         snapPoints={SHEET_SNAP_POINTS}
+        desktopHeight="80%"
         scrollable={false}
         footer={footer}
         footerContainerStyle={getSheetSearchFooterStyle()}
@@ -383,6 +394,7 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
         contentStyle={styles.sheetBody}
         testID="model-selector-sheet"
       >
+        <KeyboardToggleClose actionId={toggleAction?.id} onClose={handleClose} />
         <MobileModelPageView
           page={page}
           selectedProvider={pages.selectedProvider}

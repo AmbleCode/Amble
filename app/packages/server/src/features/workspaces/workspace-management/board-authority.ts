@@ -6,7 +6,7 @@ export interface WorkspaceBoardAuthorityOptions {
   assertDeveloper(): void;
   project(projectId: string): Promise<{ rootPath: string; archivedAt: string | null } | null>;
   workspace(workspaceId: string): Promise<{
-    projectId: string;
+    projectId: string | null;
     cwd: string;
     archivedAt: string | null;
   } | null>;

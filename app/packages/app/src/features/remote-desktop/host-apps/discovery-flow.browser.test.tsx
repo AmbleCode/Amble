@@ -81,7 +81,6 @@ vi.mock("@/components/adaptive-modal-sheet-layout", async (original) => ({
   ...(await original<typeof import("@/components/adaptive-modal-sheet-layout")>()),
   presentsAsCompactSheet: () => false,
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const { darkTheme } = await import("@/styles/theme");
@@ -209,7 +208,9 @@ for (const width of [390, 1280]) {
     expect(fixture.patchConfig).not.toHaveBeenCalled();
     await page.getByTestId("stream-app-project-game").click();
     await page.getByTestId("stream-app-project-tools").click();
-    expect(document.querySelector('[data-testid="stream-app-project-game"] svg')).not.toBeNull();
+    expect(
+      document.querySelector('[data-testid="stream-app-project-game"] [data-icon="Check"]'),
+    ).not.toBeNull();
     await page.getByRole("button", { name: "All projects", exact: true }).click();
     await page.getByRole("button", { name: "Selected projects", exact: true }).click();
     await expect

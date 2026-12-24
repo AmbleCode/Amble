@@ -1,12 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { renameSync, writeFileSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, rename, stat, symlink, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { expect, test } from "vitest";
 import { createFileObserver } from "../index.js";
 import { createLinuxBackend } from "./linux.js";
 import { createObserverPaths } from "./paths.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // This backend keeps no file-level inventory and runs no periodic full-tree
 // safety audit (see the comment on MAX_QUEUED_CLASSIFICATIONS in linux.ts), so
@@ -14,7 +15,7 @@ import { createObserverPaths } from "./paths.js";
 // backend's directory audit recovers one. Overflow must fail the observation
 // loudly instead of silently dropping a create or delete.
 test("the linux backend fails the observation when the classification queue overflows", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-classify-"));
+  const root = await createTempDir("linux-classify-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const notifications = new EventEmitter();
   const observer = createFileObserver();
@@ -62,12 +63,12 @@ test("the linux backend fails the observation when the classification queue over
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("an ignore update drains classifications queued below the new excluded root", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-ignore-queue-"));
+  const root = await createTempDir("linux-ignore-queue-", { cleanup: "manual" });
   const ignored = join(root, "generated");
   await mkdir(ignored);
   const tracked = join(root, "tracked.txt");
@@ -120,12 +121,12 @@ test("an ignore update drains classifications queued below the new excluded root
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("scan yields to the event loop and aborts mid-directory when the observation closes", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-scan-yield-"));
+  const root = await createTempDir("linux-scan-yield-", { cleanup: "manual" });
   const totalFiles = 700;
   await Promise.all(
     Array.from({ length: totalFiles }, (_, index) =>
@@ -178,14 +179,14 @@ test("scan yields to the event loop and aborts mid-directory when the observatio
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.skipIf(process.platform !== "linux")(
   "a file written into a newly moved directory during a scan yield is not missed",
   async () => {
-    const parent = await mkdtemp(join(tmpdir(), "linux-scan-watch-order-"));
+    const parent = await createTempDir("linux-scan-watch-order-", { cleanup: "manual" });
     const root = join(parent, "root");
     const staged = join(parent, "staged");
     const moved = join(root, "moved");
@@ -252,7 +253,7 @@ test.skipIf(process.platform !== "linux")(
       active = false;
       await backend.close();
       await observer.close();
-      await rm(parent, { recursive: true, force: true });
+      await removeTempDir(parent);
     }
   },
 );
@@ -260,7 +261,7 @@ test.skipIf(process.platform !== "linux")(
 test.skipIf(process.platform !== "linux")(
   "replacing a newly moved directory during its first scan rebinds coverage to the replacement",
   async () => {
-    const parent = await mkdtemp(join(tmpdir(), "linux-scan-replace-dir-"));
+    const parent = await createTempDir("linux-scan-replace-dir-", { cleanup: "manual" });
     const root = join(parent, "root");
     const first = join(parent, "first");
     const second = join(parent, "second");
@@ -345,13 +346,13 @@ test.skipIf(process.platform !== "linux")(
       active = false;
       await backend.close();
       await observer.close();
-      await rm(parent, { recursive: true, force: true });
+      await removeTempDir(parent);
     }
   },
 );
 
 test("parallel directory scanning completes well under deadline under synthetic await latency while bounding concurrency", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-scan-parallel-"));
+  const root = await createTempDir("linux-scan-parallel-", { cleanup: "manual" });
   const subdirs = 64;
   await Promise.all(
     Array.from({ length: subdirs }, async (_, index) => {
@@ -421,12 +422,12 @@ test("parallel directory scanning completes well under deadline under synthetic 
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("parallel directory scan stops promptly on abort and drains in-flight workers before resolving", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-scan-abort-"));
+  const root = await createTempDir("linux-scan-abort-", { cleanup: "manual" });
   const subdirs = 48;
   await Promise.all(
     Array.from({ length: subdirs }, (_, index) => mkdir(join(root, `dir-${index}`))),
@@ -492,12 +493,12 @@ test("parallel directory scan stops promptly on abort and drains in-flight worke
     expect(closedWatchers).toBe(createdWatchers);
     expect(backend.getDiagnostics().nativeHandleCount).toBe(0);
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("parallel directory scan enforces maxWatchedDirectories without leaking watchers or double-counting", async () => {
-  const root = await mkdtemp(join(tmpdir(), "linux-scan-limit-"));
+  const root = await createTempDir("linux-scan-limit-", { cleanup: "manual" });
   // Build a 2-level tree (4 branches x 10 leaves = 45 dirs) so concurrent workers hit the cap together.
   await Promise.all(
     Array.from({ length: 4 }, async (_, branch) => {
@@ -564,6 +565,6 @@ test("parallel directory scan enforces maxWatchedDirectories without leaking wat
     expect(closedWatchers).toBe(createdWatchers);
     expect(backend.getDiagnostics().nativeHandleCount).toBe(0);
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

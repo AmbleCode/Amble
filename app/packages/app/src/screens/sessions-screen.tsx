@@ -4,7 +4,8 @@ import { View, Text } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
 import { router } from "expo-router";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { ChevronLeft, Import } from "lucide-react-native";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import Import from "lucide-react-native/icons/import";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { MenuHeader } from "@/components/headers/menu-header";
@@ -16,6 +17,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { HostFilter } from "@/components/hosts/host-filter";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
 import { type AgentHistoryHostError, useAgentHistory } from "@/hooks/use-agent-history";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useImportSession } from "@/hooks/use-import-session";
 import { useHosts } from "@/runtime/host-runtime";
@@ -25,6 +27,11 @@ import { buildOpenProjectRoute } from "@/utils/host-routes";
 const SEARCH_DEBOUNCE_MS = 200;
 
 const sessionsHostOptionTestID = (serverId: string) => `sessions-host-filter-item-${serverId}`;
+
+/** The wide gutter, narrowed in the compact layout. */
+function gutterStyle<T>(base: T, compact: boolean) {
+  return [base, compact && styles.gutterCompact];
+}
 
 /**
  * A host that failed while others answered. Without this the list silently
@@ -38,8 +45,9 @@ function SessionHostErrorsBanner({
   errors: AgentHistoryHostError[];
   t: TFunction;
 }): ReactElement {
+  const compact = useIsCompactFormFactor();
   return (
-    <View style={styles.errorsBannerWrap}>
+    <View style={gutterStyle(styles.errorsBannerWrap, compact)}>
       <View style={styles.errorsBanner} testID="sessions-host-errors">
         {errors.map((error) => (
           <Text key={error.serverId} style={styles.errorsBannerText}>
@@ -74,6 +82,7 @@ export function SessionsScreen() {
 
 function SessionsScreenContent() {
   const { theme } = useUnistyles();
+  const compact = useIsCompactFormFactor();
   const { t } = useTranslation();
   const importSession = useImportSession();
   const hosts = useHosts();
@@ -157,7 +166,7 @@ function SessionsScreenContent() {
     <View style={styles.container}>
       <MenuHeader title={t("sessions.title")} />
       {showFilterRow ? (
-        <View style={styles.filterContainer}>
+        <View style={gutterStyle(styles.filterContainer, compact)}>
           {isSearchSupported ? (
             <SearchField
               value={searchInput}
@@ -237,10 +246,7 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[6],
-    },
+    paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[4],
   },
   emptyContainer: {
@@ -268,11 +274,12 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   errorsBannerWrap: {
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[6],
-    },
+    paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[3],
+  },
+  // Last, so it wins over the wide gutter of the row it narrows.
+  gutterCompact: {
+    paddingHorizontal: theme.spacing[3],
   },
   errorsBanner: {
     borderWidth: theme.borderWidth[1],

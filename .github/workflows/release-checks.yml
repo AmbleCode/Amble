@@ -52,7 +52,7 @@ jobs:
       - name: Require desktop and app display versions to agree
         run: node scripts/bump-foundation-version.mjs --check
       - name: Release tooling tests
-        run: node --test scripts/lib/release-repository.test.mjs
+        run: node --test scripts/lib/release-repository.test.mjs scripts/bump-foundation-version.test.mjs
 
   ci:
     name: CI

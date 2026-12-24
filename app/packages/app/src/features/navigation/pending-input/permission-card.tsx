@@ -6,7 +6,10 @@ import { View, Text, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { Check, X } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import X from "lucide-react-native/icons/x";
+import { createAssistantImageOccurrenceKey } from "@/assistant-image/acquisition-cache";
+import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-context";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { PlanCard } from "@/components/plan-card";
@@ -14,6 +17,7 @@ import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { QuestionFormCard } from "@/components/question-form-card";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { useApprovalArmed, type ApprovalPlace } from "@/features/safety/approval-arrival";
+import { ApprovalFactsBlock } from "@/features/safety/approval-facts";
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
@@ -52,6 +56,16 @@ function useCardArmed({ serverId, permission, place }: PermissionRequestCardProp
 }
 
 export function PermissionRequestCard(props: PermissionRequestCardProps) {
+  const { agentId, request } = props.permission;
+  const occurrenceContext = useMemo(
+    () => ({
+      occurrenceKey: createAssistantImageOccurrenceKey({
+        agentId,
+        itemId: `permission:${request.id}`,
+      }),
+    }),
+    [agentId, request.id],
+  );
   if (parseCheckoutVaultPrompt(props.permission.request)) {
     return (
       <CheckoutVaultRequestCard
@@ -85,10 +99,12 @@ export function PermissionRequestCard(props: PermissionRequestCardProps) {
     );
   }
   return (
-    <PermissionRequestCardContent
-      key={pendingInputIdentity(props.serverId, props.permission)}
-      {...props}
-    />
+    <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
+      <PermissionRequestCardContent
+        key={pendingInputIdentity(props.serverId, props.permission)}
+        {...props}
+      />
+    </MarkdownOccurrenceContext.Provider>
   );
 }
 
@@ -549,6 +565,8 @@ function PermissionRequestCardContent(props: PermissionRequestCardProps) {
       <Text style={permissionStyles.title}>{title}</Text>
 
       {description ? <Text style={permissionStyles.description}>{description}</Text> : null}
+
+      <ApprovalFactsBlock metadata={request.metadata} />
 
       {planMarkdown ? (
         <PlanCard

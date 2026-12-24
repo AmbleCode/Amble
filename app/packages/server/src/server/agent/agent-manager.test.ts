@@ -8,7 +8,7 @@ import {
 } from "./agent-messages/index.js";
 import { describe, expect, test, vi, onTestFinished } from "vitest";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -22,8 +22,8 @@ import {
   type AgentManagerEvent,
   type ManagedAgent,
 } from "./agent-manager.js";
-import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
 import { AgentStorage, parseStoredAgentRecord } from "./agent-storage.js";
+import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import { AgentTimeline, createStoredAgentTimeline } from "./timeline/index.js";
 import { DeferredTimelineBackend, openTestTimelineDatabase } from "./timeline/testing.js";
 import { AgentTurnStartCanceledError } from "./agent-sdk-types.js";
@@ -40,6 +40,13 @@ import { PiRpcAgentClient } from "./providers/pi/agent.js";
 import { FakePi } from "./providers/pi/test-utils/fake-pi.js";
 import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
 import { buildStoredAgentPayload, toAgentPayload } from "./agent-projections.js";
+import { createChangeRequestWatches } from "./change-request-watches/index.js";
+import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import type { ChangeRequestRouter } from "../../services/change-request-router.js";
+import type {
+  ChangeRequestSnapshot,
+  ChangeRequestSource,
+} from "../../services/change-request-source.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { projectTimelineRows } from "./timeline-projection.js";
 import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -69,6 +76,8 @@ import type {
   AgentResumeSessionOptions,
   AgentRunResult,
   AgentSession,
+  AgentPermissionRequest,
+  AgentPermissionResponse,
   AgentSessionConfig,
   AgentSlashCommand,
   AgentStreamEvent,
@@ -85,6 +94,8 @@ import { OpenCodeV2AgentClient } from "./providers/opencode/v2/agent.js";
 import { CursorACPAgentClient } from "./providers/cursor-acp-agent.js";
 import { fileURLToPath } from "node:url";
 import { V2Harness } from "./providers/opencode/test-utils/v2-harness.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
+import { HostImageValidator } from "../../features/file-previews/image-input/index.js";
 
 const DESKTOP_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("desktop-client");
 const MOBILE_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("mobile-client");
@@ -602,7 +613,7 @@ async function startAndSteerThroughManager(
   session: AgentSession,
   behavior: "steer" | "interrupt" = "steer",
 ): Promise<{ manager: AgentManager; agentId: string; workdir: string }> {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-dispatch-"));
+  const workdir = createTempDirSync("agent-manager-steer-dispatch-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
       return session;
@@ -645,7 +656,7 @@ function instructionPluginSessions(instructions: () => string[]): PluginSessions
 }
 
 test("OpenCode persistence excludes launch-only instructions from storage and clients", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-plugin-persistence-"));
+  const workdir = createTempDirSync("agent-plugin-persistence-", { cleanup: "manual" });
   const harness = new V2Harness();
   harness.info.location.directory = workdir;
   const storage = new AgentStorage(join(workdir, "agents"), logger);
@@ -683,13 +694,13 @@ test("OpenCode persistence excludes launch-only instructions from storage and cl
   } finally {
     await manager.closeAgent(agent.id);
     await client.shutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("stops an OpenCode execution already active when its conversation is reopened", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-opencode-resume-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("agent-manager-opencode-resume-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const harness = new V2Harness();
   harness.info.location.directory = workdir;
   harness.startExecution();
@@ -723,7 +734,7 @@ test("stops an OpenCode execution already active when its conversation is reopen
 });
 
 test("a completed OpenCode model switch does not depend on another session read", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-opencode-model-"));
+  const workdir = createTempDirSync("agent-manager-opencode-model-", { cleanup: "manual" });
   const harness = new V2Harness();
   harness.info.location.directory = workdir;
   harness.info.model = { providerID: "provider", id: "source" };
@@ -792,12 +803,12 @@ test("a completed OpenCode model switch does not depend on another session read"
     await manager.closeAgent(agent.id);
     await manager.flush();
     await client.shutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("commits timeline items through an injected asynchronous backend", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-store-"));
+  const workdir = createTempDirSync("agent-manager-timeline-store-", { cleanup: "manual" });
   const backend = new DeferredTimelineBackend();
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -821,12 +832,37 @@ test("commits timeline items through an injected asynchronous backend", async ()
     );
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
+  }
+});
+
+test("a closed agent leaves no resident timeline size behind and keeps its history", async () => {
+  const workdir = createTempDirSync("agent-manager-timeline-size-", { cleanup: "manual" });
+  const timeline = new AgentTimeline();
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    timeline,
+    logger,
+  });
+  try {
+    const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    await manager.appendTimelineItem(agent.id, { type: "assistant_message", text: "stored" });
+    await manager.flush();
+    expect(timeline.residentSize({ agentId: agent.id })).toBe(1);
+
+    await manager.closeAgent(agent.id);
+
+    expect(timeline.residentSize({ agentId: agent.id })).toBeNull();
+    expect((await timeline.describe({ agentId: agent.id }))?.size).toBe(1);
+  } finally {
+    removeTempDirSync(workdir);
   }
 });
 
 test("a subscriber that throws on publication leaves the committed item in history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-publish-failure-"));
+  const workdir = createTempDirSync("agent-manager-publish-failure-", { cleanup: "manual" });
   const logs: Array<Record<string, unknown>> = [];
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -865,12 +901,12 @@ test("a subscriber that throws on publication leaves the committed item in histo
     );
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("an accepted prompt the timeline fails to commit surfaces a history error", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-failure-"));
+  const workdir = createTempDirSync("agent-manager-timeline-failure-", { cleanup: "manual" });
   const backend = new DeferredTimelineBackend();
   const logs: Array<Record<string, unknown>> = [];
   const manager = new AgentManager({
@@ -926,7 +962,7 @@ test("an accepted prompt the timeline fails to commit surfaces a history error",
     ]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -937,7 +973,7 @@ async function reloadAgent(manager: AgentManager, agentId: string) {
 }
 
 test("Reload agent keeps the history and its identity, and adds only what the provider continued", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-reload-"));
+  const workdir = createTempDirSync("agent-manager-timeline-reload-", { cleanup: "manual" });
   const providerHistory: AgentTimelineItem[] = [
     { type: "user_message", text: "continue", messageId: "provider-1" },
     { type: "assistant_message", text: "done" },
@@ -1004,12 +1040,12 @@ test("Reload agent keeps the history and its identity, and adds only what the pr
     expect(page).toMatchObject({ epoch: created.epoch, retirementCount: 0 });
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("records the provider that wrote each row, live or from provider history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-row-provider-"));
+  const workdir = createTempDirSync("agent-manager-row-provider-", { cleanup: "manual" });
   class HistorySession extends TestAgentSession {
     override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
       yield {
@@ -1050,12 +1086,14 @@ test("records the provider that wrote each row, live or from provider history", 
     expect(page.rows.map((row) => row.provider)).toEqual(["codex", "codex"]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("Reload agent adds the provider children of new turns and leaves the children Paseo shows alone", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-reload-children-"));
+  const workdir = createTempDirSync("agent-manager-timeline-reload-children-", {
+    cleanup: "manual",
+  });
   const providerHistory: AgentStreamEvent[] = [
     {
       type: "timeline",
@@ -1140,12 +1178,12 @@ test("Reload agent adds the provider children of new turns and leaves the childr
     expect(await childTexts("reviewer")).toEqual(["looks good"]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("batches synchronous provider_subagent timeline bursts into one write and keeps fetchTimeline responsive", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-subagent-batch-"));
+  const workdir = createTempDirSync("agent-manager-subagent-batch-", { cleanup: "manual" });
   let sessionRef: TestAgentSession | null = null;
   class BurstSession extends TestAgentSession {
     emitRaw(event: AgentStreamEvent) {
@@ -1222,12 +1260,12 @@ test("batches synchronous provider_subagent timeline bursts into one write and k
     }
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("Reload agent keeps the history when the provider history differs or cannot be read", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-reload-fail-"));
+  const workdir = createTempDirSync("agent-manager-timeline-reload-fail-", { cleanup: "manual" });
   let providerHistory: AgentTimelineItem[] = [
     { type: "user_message", text: "continue", messageId: "provider-1" },
     { type: "assistant_message", text: "done" },
@@ -1279,12 +1317,12 @@ test("Reload agent keeps the history when the provider history differs or cannot
     expect(await manager.fetchTimeline(agent.id)).toEqual(committed);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("resuming retries the history import after a stream failure and imports it once", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-retry-"));
+  const workdir = createTempDirSync("agent-manager-history-retry-", { cleanup: "manual" });
   let attempts = 0;
   class RetryingHistorySession extends TestAgentSession {
     override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
@@ -1337,13 +1375,13 @@ test("resuming retries the history import after a stream failure and imports it 
     ]);
   } finally {
     await manager.closeAgent("00000000-0000-4000-8000-000000000120").catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("notification batches share the run they start or join", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-notification-turns-"));
+  const workdir = createTempDirSync("agent-notification-turns-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1397,13 +1435,13 @@ test("notification batches share the run they start or join", async () => {
     ]);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a peer message's supplied files are kept as attachments on the submitted user message", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-submitted-attachments-"));
+  const workdir = createTempDirSync("agent-submitted-attachments-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1452,7 +1490,7 @@ test("a peer message's supplied files are kept as attachments on the submitted u
     });
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1469,7 +1507,7 @@ test("unavailable steer interrupts once and starts one replacement turn", async 
     );
   } finally {
     await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1485,7 +1523,7 @@ test("steers a send that arrives while the previous turn is still starting", asy
     provider: "codex",
     cwd: process.cwd(),
   });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-starting-"));
+  const workdir = createTempDirSync("agent-manager-steer-starting-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1535,7 +1573,7 @@ test("steers a send that arrives while the previous turn is still starting", asy
   } finally {
     startHeld.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1548,7 +1586,7 @@ test("an aborted wait ends while the provider is still starting the turn", async
     }
   }
   const session = new StalledStartSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-wait-stalled-start-"));
+  const workdir = createTempDirSync("agent-manager-wait-stalled-start-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1573,7 +1611,7 @@ test("an aborted wait ends while the provider is still starting the turn", async
   } finally {
     startHeld.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1593,7 +1631,7 @@ test("starts its own turn when the previous turn fails to start under a steer se
     provider: "codex",
     cwd: process.cwd(),
   });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-failed-start-"));
+  const workdir = createTempDirSync("agent-manager-steer-failed-start-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1631,14 +1669,14 @@ test("starts its own turn when the previous turn fails to start under a steer se
   } finally {
     startHeld.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("answers whether an agent's session can steer a running turn", async () => {
   const steering = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
   const plain = new TestAgentSession({ provider: "claude", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-can-steer-"));
+  const workdir = createTempDirSync("agent-manager-can-steer-", { cleanup: "manual" });
   const clientFor = (session: AgentSession) =>
     new (class extends TestAgentClient {
       override async createSession(): Promise<AgentSession> {
@@ -1662,7 +1700,7 @@ test("answers whether an agent's session can steer a running turn", async () => 
     await manager.closeAgent(steerable.id);
     await manager.closeAgent(unsteerable.id);
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1682,7 +1720,7 @@ test("orders an accepted steer before output emitted while acknowledgement is pe
     }
   }
   const session = new HeldAcceptedSteerSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-order-"));
+  const workdir = createTempDirSync("agent-manager-steer-order-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1744,13 +1782,13 @@ test("orders an accepted steer before output emitted while acknowledgement is pe
   } finally {
     release.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("orders buffered pre-steer output before an immediately accepted steer", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-buffer-order-"));
+  const workdir = createTempDirSync("agent-manager-steer-buffer-order-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1800,7 +1838,7 @@ test("orders buffered pre-steer output before an immediately accepted steer", as
     ]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1893,7 +1931,7 @@ test("a steer the provider names without echoing it can be rewound to", async ()
     }
   }
   const session = new SilentSteeringSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-rewind-"));
+  const workdir = createTempDirSync("agent-manager-steer-rewind-", { cleanup: "manual" });
   initRewindRepo(workdir);
   const manager = new AgentManager({
     clients: {
@@ -1936,13 +1974,13 @@ test("a steer the provider names without echoing it can be rewound to", async ()
     expect(session.rewindMessageIds).toEqual(["provider-steer-client"]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
-test("keeps one assistant message whole when a steer lands between its chunks", async () => {
+test("keeps assistant chunks separate across a steering user message in persisted history", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-split-"));
+  const workdir = createTempDirSync("agent-manager-steer-split-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -1996,12 +2034,13 @@ test("keeps one assistant message whole when a steer lands between its chunks", 
     });
 
     await expect.poll(conversation).toMatchObject([
-      { type: "assistant_message", text: "with the uncommitted changes.", messageId: "msg-1" },
+      { type: "assistant_message", text: "with the uncommit", messageId: "msg-1" },
       { type: "user_message", text: "keep going" },
+      { type: "assistant_message", text: "ted changes.", messageId: "msg-1" },
     ]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2020,7 +2059,7 @@ test("orders a concurrent replacement after a pending accepted steer", async () 
     }
   }
   const session = new HeldAcceptedSteerSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-replace-order-"));
+  const workdir = createTempDirSync("agent-manager-steer-replace-order-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: new (class extends TestAgentClient {
@@ -2076,7 +2115,7 @@ test("orders a concurrent replacement after a pending accepted steer", async () 
   } finally {
     release.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2085,7 +2124,7 @@ test("does not replace a newer foreground turn after unavailable steer fallback 
   const release = deferred<void>();
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
   session.steerResult = "unavailable";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-steer-"));
+  const workdir = createTempDirSync("agent-manager-stale-steer-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession() {
       return session;
@@ -2146,7 +2185,7 @@ test("does not replace a newer foreground turn after unavailable steer fallback 
       consumeB ?? Promise.resolve(),
       new Promise((resolve) => setTimeout(resolve, 100)),
     ]);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2171,7 +2210,7 @@ test("concurrent interrupting sends each start their own turn in order", async (
     );
   } finally {
     await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2212,7 +2251,7 @@ test("Stop can cancel startup while an interrupting send waits behind it", async
   } finally {
     release.resolve();
     await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2227,7 +2266,7 @@ test("an interrupting send replaces a turn whose start never finishes", async ()
     }
   }
   const session = new StalledStartSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stalled-start-"));
+  const workdir = createTempDirSync("agent-manager-stalled-start-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
       return session;
@@ -2251,13 +2290,13 @@ test("an interrupting send replaces a turn whose start never finishes", async ()
     expect(session.startPrompts).toEqual(["stalled start", "recovery"]);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("steers a tracked autonomous turn without creating a replacement run", async () => {
   const session = new SteeringTestSession({ provider: "claude", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-autonomous-steer-"));
+  const workdir = createTempDirSync("agent-manager-autonomous-steer-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession() {
       return session;
@@ -2293,7 +2332,7 @@ test("steers a tracked autonomous turn without creating a replacement run", asyn
     );
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2309,7 +2348,7 @@ test("steers a run Pi started by itself instead of aborting it", async () => {
     },
     logger,
   });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-pi-autonomous-steer-"));
+  const workdir = createTempDirSync("agent-manager-pi-autonomous-steer-", { cleanup: "manual" });
   let agentId: string | null = null;
 
   try {
@@ -2338,7 +2377,7 @@ test("steers a run Pi started by itself instead of aborting it", async () => {
     expect(fakeSession.prompts).toEqual([]);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2359,7 +2398,7 @@ test.each([
       },
       logger,
     });
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-pi-extension-command-"));
+    const workdir = createTempDirSync("agent-manager-pi-extension-command-", { cleanup: "manual" });
     let agentId: string | null = null;
 
     try {
@@ -2401,7 +2440,7 @@ test.each([
       );
     } finally {
       if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
@@ -2424,7 +2463,7 @@ test("isolated rewind falls back from steering to the normal replacement path", 
     );
   } finally {
     await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2440,14 +2479,14 @@ test("missing steer operation interrupts once and starts one replacement turn", 
     );
   } finally {
     await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("ambiguous steer failure leaves the active turn untouched", async () => {
   const session = new SteeringTestSession({ provider: "codex", cwd: process.cwd() });
   session.steerResult = new Error("connection lost after delivery");
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-ambiguous-"));
+  const workdir = createTempDirSync("agent-manager-steer-ambiguous-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
       return session;
@@ -2480,12 +2519,12 @@ test("ambiguous steer failure leaves the active turn untouched", async () => {
     );
   } finally {
     if (agentId) await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("steering records concurrent early echoes as canonical submitted prompts", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-"));
+  const workdir = createTempDirSync("agent-manager-steer-", { cleanup: "manual" });
   const session = new SteeringTestSession({ provider: "codex", cwd: workdir });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
@@ -2522,7 +2561,7 @@ test("steering records concurrent early echoes as canonical submitted prompts", 
     expect(rows.filter((item) => item.clientMessageId === "client-two")).toHaveLength(1);
   } finally {
     if (agentId) await manager.closeAgent(agentId);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2588,7 +2627,7 @@ async function createControlledInterruptFixture(options: {
   turnId: string;
   interrupt: (session: ControlledInterruptSession) => Promise<void>;
 }): Promise<ControlledInterruptFixture> {
-  const workdir = mkdtempSync(join(tmpdir(), `agent-manager-${options.name}-`));
+  const workdir = createTempDirSync(`agent-manager-${options.name}-`, { cleanup: "manual" });
   const session = new ControlledInterruptSession(
     { provider: "codex", cwd: workdir },
     options.turnId,
@@ -2625,13 +2664,13 @@ async function createControlledInterruptFixture(options: {
     },
     async cleanup() {
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     },
   };
 }
 
 test("a recorded submitted prompt persists and publishes its time while the turn runs", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-submitted-prompt-time-"));
+  const workdir = createTempDirSync("agent-manager-submitted-prompt-time-", { cleanup: "manual" });
   const session = new ControlledInterruptSession(
     { provider: "codex", cwd: workdir },
     "turn-submitted-prompt-time",
@@ -2670,7 +2709,7 @@ test("a recorded submitted prompt persists and publishes its time while the turn
     expect(states.at(-1)?.lastUserMessageAt).toEqual(recordedAt);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -2974,7 +3013,7 @@ test("flush waits for rejected session cleanup that starts after shutdown", asyn
 });
 
 test("does not persist an initializing session after shutdown closes it", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-shutdown-register-test-"));
+  const workdir = createTempDirSync("agent-manager-shutdown-register-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldRuntimeInfoClient();
   const agentId = "00000000-0000-4000-8000-000000000099";
@@ -3008,12 +3047,12 @@ test("does not persist an initializing session after shutdown closes it", async 
       record: { lastStatus: "closed" },
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("reload leaves a closed durable snapshot when shutdown starts during the swap", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-shutdown-reload-test-"));
+  const workdir = createTempDirSync("agent-manager-shutdown-reload-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const agentId = "00000000-0000-4000-8000-000000000097";
@@ -3057,12 +3096,14 @@ test("reload leaves a closed durable snapshot when shutdown starts during the sw
     client.finishClosing();
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("reload does not create a replacement when the closed snapshot cannot be persisted", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-persist-failure-test-"));
+  const workdir = createTempDirSync("agent-manager-reload-persist-failure-test-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new HeldReloadCloseClient();
@@ -3084,7 +3125,7 @@ test("reload does not create a replacement when the closed snapshot cannot be pe
       { workspaceId: undefined },
     );
     await storage.flush();
-    rmSync(storagePath, { recursive: true, force: true });
+    removeTempDirSync(storagePath);
     writeFileSync(storagePath, "blocks the storage directory");
 
     const reload = manager.reloadAgentSession(agentId).catch((error: unknown) => error);
@@ -3106,12 +3147,12 @@ test("reload does not create a replacement when the closed snapshot cannot be pe
     client.finishClosing();
     await manager.flushForShutdown().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("normalizeConfig injects the provider default model while leaving mode omitted", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -3137,7 +3178,7 @@ test("normalizeConfig injects the provider default model while leaving mode omit
 });
 
 test("normalizeConfig leaves Claude mode omitted", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-claude-default-test-"));
+  const workdir = createTempDirSync("agent-manager-claude-default-test-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: { claude: new TestAgentClient("claude") },
     logger,
@@ -3151,7 +3192,7 @@ test("normalizeConfig leaves Claude mode omitted", async () => {
 });
 
 test("normalizeConfig does not ask the provider to synthesize an omitted mode", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-mode-default-test-"));
+  const workdir = createTempDirSync("agent-manager-mode-default-test-", { cleanup: "manual" });
   class CapabilityAwareClient extends TestAgentClient {
     resolveDefaultModeCalls = 0;
 
@@ -3176,7 +3217,7 @@ test("normalizeConfig does not ask the provider to synthesize an omitted mode", 
 });
 
 test("createAgent forwards request env into the spawned provider process", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-env-test-"));
+  const workdir = createTempDirSync("agent-manager-env-test-", { cleanup: "manual" });
   const client = new EnvProbeAgentClient();
   const manager = new AgentManager({
     clients: {
@@ -3206,12 +3247,12 @@ test("createAgent forwards request env into the spawned provider process", async
       agentId: "00000000-0000-4000-8000-00000000e001",
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("normalizeConfig strips legacy 'default' model id", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -3238,7 +3279,7 @@ test("normalizeConfig strips legacy 'default' model id", async () => {
 });
 
 test("listDraftCommands returns no commands without guessing a missing model", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-commands-"));
+  const workdir = createTempDirSync("agent-manager-draft-commands-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   class DraftCommandClient extends TestAgentClient {
@@ -3278,7 +3319,7 @@ test("listDraftCommands returns no commands without guessing a missing model", a
 });
 
 test("listDraftCommands uses explicit model config without default model fetching", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-commands-"));
+  const workdir = createTempDirSync("agent-manager-draft-commands-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const draftCommand: AgentSlashCommand = {
@@ -3336,7 +3377,7 @@ test("listDraftCommands uses explicit model config without default model fetchin
 });
 
 test("listDraftControls does not start a fallback session without a model", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-features-"));
+  const workdir = createTempDirSync("agent-manager-draft-features-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   class DraftFeatureClient extends TestAgentClient {
@@ -3379,7 +3420,7 @@ test("listDraftControls does not start a fallback session without a model", asyn
 });
 
 test("listDraftControls uses client feature listing without a model", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-features-"));
+  const workdir = createTempDirSync("agent-manager-draft-features-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const draftControl = createControl({ key: "auto_accept", label: "Auto Accept" });
@@ -3451,7 +3492,7 @@ test("listDraftControls uses client feature listing without a model", async () =
 });
 
 test("listDraftControls uses explicit model config without default model fetching", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-features-"));
+  const workdir = createTempDirSync("agent-manager-draft-features-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const draftControl = createControl({ key: "web_search", label: "Fast mode" });
@@ -3503,7 +3544,7 @@ test("listDraftControls uses explicit model config without default model fetchin
 });
 
 test("listDraftControls reports the Fast selection a fresh Cursor draft opens with", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-draft-cursor-"));
+  const workdir = createTempDirSync("agent-manager-draft-cursor-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const fakeAgentPath = fileURLToPath(
     new URL("./providers/test-utils/fake-acp-agent.mjs", import.meta.url),
@@ -3557,7 +3598,7 @@ test("listDraftControls reports the Fast selection a fresh Cursor draft opens wi
 });
 
 test("createAgent injects daemon append system prompt at runtime only", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new TestAgentClient();
@@ -3591,7 +3632,7 @@ test("createAgent injects daemon append system prompt at runtime only", async ()
 });
 
 test("daemon append system prompt is injected into Pi configs", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new TestAgentClient();
@@ -3623,7 +3664,7 @@ test("daemon append system prompt is injected into Pi configs", async () => {
 });
 
 test("setAgentMode persists the selected mode across session reload", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -3759,7 +3800,7 @@ test("setAgentMode persists the selected mode across session reload", async () =
 });
 
 test("reload releases the original writer before resuming the same session", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-writer-"));
+  const workdir = createTempDirSync("agent-manager-reload-writer-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class ExclusiveWriterClient extends TestAgentClient {
     current: CloseRecordingTestAgentSession | undefined;
@@ -3797,12 +3838,12 @@ test("reload releases the original writer before resuming the same session", asy
   } finally {
     await client.current?.close();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("opening during reload waits for the replacement", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-open-"));
+  const workdir = createTempDirSync("agent-manager-reload-open-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -3830,12 +3871,12 @@ test("opening during reload waits for the replacement", async () => {
   } finally {
     client.finishClosing();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("clearing attention during reload waits for the replacement", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-clear-attention-"));
+  const workdir = createTempDirSync("agent-manager-reload-clear-attention-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -3861,12 +3902,12 @@ test("clearing attention during reload waits for the replacement", async () => {
   } finally {
     client.finishClosing();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("resuming after a queued attention clear keeps the agent read", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-resume-clear-attention-"));
+  const workdir = createTempDirSync("agent-manager-resume-clear-attention-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -3896,12 +3937,12 @@ test("resuming after a queued attention clear keeps the agent read", async () =>
     await manager.closeAgent(created.id);
   } finally {
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("closing during reload leaves the replacement closed", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-close-race-"));
+  const workdir = createTempDirSync("agent-manager-reload-close-race-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -3920,12 +3961,12 @@ test("closing during reload leaves the replacement closed", async () => {
   } finally {
     client.finishClosing();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("every failed reload raises error attention, replacing unread finished attention", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-error-attention-"));
+  const workdir = createTempDirSync("agent-manager-reload-error-attention-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const attentionReasons: Array<"finished" | "error" | "permission"> = [];
@@ -3967,12 +4008,12 @@ test("every failed reload raises error attention, replacing unread finished atte
   } finally {
     client.finishClosing();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("retrying a timed-out reload waits for the original close to finish", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-late-close-"));
+  const workdir = createTempDirSync("agent-manager-reload-late-close-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new HeldReloadCloseClient();
   const manager = new AgentManager({
@@ -3995,12 +4036,12 @@ test("retrying a timed-out reload waits for the original close to finish", async
   } finally {
     client.finishClosing();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("failed reload retains the closed agent for a later resume", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-recovery-"));
+  const workdir = createTempDirSync("agent-manager-reload-recovery-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class FailingResumeClient extends TestAgentClient {
     fail = true;
@@ -4038,14 +4079,14 @@ test("failed reload retains the closed agent for a later resume", async () => {
     await manager.closeAgent(created.id);
   } finally {
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test.each(["hang", "reject"])(
   "reload does not resume when the previous session close fails: %s",
   async (failure) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-close-timeout-"));
+    const workdir = createTempDirSync("agent-manager-reload-close-timeout-", { cleanup: "manual" });
     const storagePath = join(workdir, "agents");
     const storage = new AgentStorage(storagePath, logger);
 
@@ -4114,7 +4155,7 @@ test.each(["hang", "reject"])(
     } finally {
       await manager.flush();
       await storage.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
@@ -4367,7 +4408,7 @@ test("listProviderAvailability uses registered client keys, including custom pro
 });
 
 test("createAgent passes daemon launch env through the provider launch context", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -4430,7 +4471,7 @@ test.each([
 ])(
   "$provider preserves explicit launch env across reloads and storage-backed resumes (handle: $hasHandle)",
   async ({ provider, hasHandle }) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-launch-env-"));
+    const workdir = createTempDirSync("agent-manager-launch-env-", { cleanup: "manual" });
     const storagePath = join(workdir, "agents");
     class LaunchEnvClient extends TestAgentClient {
       lastLaunchContext: AgentLaunchContext | undefined;
@@ -4469,7 +4510,7 @@ test.each([
     onTestFinished(async () => {
       await manager.closeAgent(agent.id);
       await manager.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     });
     env.XDG_DATA_HOME = "caller-mutated";
 
@@ -4515,7 +4556,7 @@ test.each([
 );
 
 test("createAgent and resume give the agent its workspace id", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-workspace-env-"));
+  const workdir = createTempDirSync("agent-manager-workspace-env-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -4587,7 +4628,7 @@ test("createAgent and resume give the agent its workspace id", async () => {
 });
 
 test("gates project-resource approval by trusted workspaceId across session boundaries", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-project-trust-"));
+  const workdir = createTempDirSync("agent-manager-project-trust-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
   class ProjectTrustSession extends TestAgentSession {
@@ -4693,12 +4734,12 @@ test("gates project-resource approval by trusted workspaceId across session boun
   await resumed.session.close();
   await reloaded.session.close();
   await imported.session.close();
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
 test("starts a configured Pi provider with project resources in a trusted workspace", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "derived-pi-project-trust-"));
-  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+  const cwd = createTempDirSync("derived-pi-project-trust-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(cwd));
   const cli = join(cwd, "pi-cli.cjs");
   writeFileSync(
     cli,
@@ -4744,7 +4785,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });
 
 test("propagates workspace-trust resolution failures instead of launching unapproved", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-project-trust-error-"));
+  const workdir = createTempDirSync("agent-manager-project-trust-error-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
   const manager = new AgentManager({
@@ -4763,11 +4804,11 @@ test("propagates workspace-trust resolution failures instead of launching unappr
     }),
   ).rejects.toThrow("workspace registry unavailable");
 
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
 test("createAgent passes persistSession to provider create options", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -4805,11 +4846,11 @@ test("createAgent passes persistSession to provider create options", async () =>
 
   expect(client.lastCreateOptions).toEqual({ persistSession: false });
 
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
 test("createAgent persists workspaceId on the stored record and emits it in the snapshot", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -4837,12 +4878,12 @@ test("createAgent persists workspaceId on the stored record and emits it in the 
     const record = await storage.get(agent.id);
     expect(record?.workspaceId).toBe("wks_owner");
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("createAgent injects paseo MCP server only into provider launch config", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -4890,7 +4931,8 @@ test("createAgent injects paseo MCP server only into provider launch config", as
   expect(client.lastConfig?.mcpServers).toEqual({
     amble: {
       type: "http",
-      url: `http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=${snapshot.id}`,
+      url: "http://127.0.0.1:6767/_internal/mcp/agents",
+      headers: { Authorization: `Bearer ${manager.getAgentMcpToken(snapshot.id)}` },
     },
     custom: {
       type: "stdio",
@@ -4908,7 +4950,7 @@ test("createAgent injects paseo MCP server only into provider launch config", as
 });
 
 test("createAgent closes and rejects a provider session that cannot honor MCP servers", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let sessionClosed = false;
   let promptStarted = false;
@@ -4971,12 +5013,12 @@ test("createAgent closes and rejects a provider session that cannot honor MCP se
     expect(manager.getAgent(agentId)).toBeNull();
     expect(await storage.get(agentId)).toBeNull();
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("resumeAgentFromPersistence closes and rejects a session that cannot honor external MCP", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const replacement = new CloseRecordingTestAgentSession({ provider: "codex", cwd: workdir });
 
@@ -5016,12 +5058,12 @@ test("resumeAgentFromPersistence closes and rejects a session that cannot honor 
     expect(manager.getAgent(agentId)).toBeNull();
     expect(await storage.get(agentId)).toBeNull();
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("reloadAgentSession preserves the live session when its replacement cannot honor external MCP", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const original = new CloseRecordingTestAgentSession({ provider: "codex", cwd: workdir });
   const replacement = new CloseRecordingTestAgentSession({ provider: "codex", cwd: workdir });
 
@@ -5067,12 +5109,12 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
       disabledTools: ["list_agents"],
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("createAgent passes native Paseo tools through launch context without internal MCP", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5153,8 +5195,210 @@ test("createAgent passes native Paseo tools through launch context without inter
   });
 });
 
+test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, custom paseo servers, and internal sessions", async () => {
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
+  const storagePath = join(workdir, "agents");
+  const storage = new AgentStorage(storagePath, logger);
+
+  const paseoTools: PaseoToolCatalog = {
+    tools: new Map(),
+    getTool: () => undefined,
+    executeTool: async () => {
+      throw new Error("No tools registered in test catalog");
+    },
+  };
+
+  class PersistableMcpSession extends McpCapableTestAgentSession {
+    override readonly provider: AgentProvider;
+
+    constructor(config: AgentSessionConfig) {
+      super(config);
+      this.provider = config.provider;
+    }
+
+    override describePersistence(): AgentPersistenceHandle {
+      return {
+        provider: this.provider,
+        sessionId: this.id,
+        metadata: { cwd: workdir },
+      };
+    }
+  }
+
+  class NativeToolsClient extends TestAgentClient {
+    override readonly capabilities = {
+      ...TEST_CAPABILITIES,
+      supportsMcpServers: true,
+      supportsNativePaseoTools: true,
+    };
+    readonly configs: AgentSessionConfig[] = [];
+    readonly launchContexts: Array<AgentLaunchContext | undefined> = [];
+
+    override async createSession(
+      config: AgentSessionConfig,
+      launchContext?: AgentLaunchContext,
+    ): Promise<AgentSession> {
+      this.configs.push(config);
+      this.launchContexts.push(launchContext);
+      return new PersistableMcpSession(config);
+    }
+
+    override async resumeSession(
+      handle: AgentPersistenceHandle,
+      overrides?: Partial<AgentSessionConfig>,
+      launchContext?: AgentLaunchContext,
+    ): Promise<AgentSession> {
+      const config = {
+        provider: handle.provider,
+        cwd: workdir,
+        ...overrides,
+      } as AgentSessionConfig;
+      this.configs.push(config);
+      this.launchContexts.push(launchContext);
+      return new PersistableMcpSession(config);
+    }
+  }
+
+  class HttpMcpClient extends TestAgentClient {
+    override readonly capabilities = {
+      ...TEST_CAPABILITIES,
+      supportsMcpServers: true,
+    };
+    readonly configs: AgentSessionConfig[] = [];
+
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      this.configs.push(config);
+      return new PersistableMcpSession(config);
+    }
+
+    override async resumeSession(
+      handle: AgentPersistenceHandle,
+      overrides?: Partial<AgentSessionConfig>,
+    ): Promise<AgentSession> {
+      const config = {
+        provider: handle.provider,
+        cwd: workdir,
+        ...overrides,
+      } as AgentSessionConfig;
+      this.configs.push(config);
+      return new PersistableMcpSession(config);
+    }
+  }
+
+  class TrackingTokenRegistry extends AgentMcpTokenRegistry {
+    issuedAgentIds: string[] = [];
+
+    override issue(agentId: string): string {
+      this.issuedAgentIds.push(agentId);
+      return super.issue(agentId);
+    }
+  }
+
+  const client = new NativeToolsClient("claude");
+  const codexClient = new HttpMcpClient("codex");
+  const mcpTokenRegistry = new TrackingTokenRegistry();
+  let nextId = 1;
+  const manager = new AgentManager({
+    clients: { claude: client, codex: codexClient },
+    registry: storage,
+    logger,
+    mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
+    mcpTokenRegistry,
+    paseoToolCatalogFactory: () => paseoTools,
+    idFactory: () => `00000000-0000-4000-8000-00000000030${nextId++}`,
+  });
+
+  try {
+    const regular = await manager.createAgent({ provider: "claude", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    expect(client.launchContexts[0]?.paseoTools).toBe(paseoTools);
+    expect(client.configs[0]?.mcpServers).toBeUndefined();
+    expect(manager.getAgentMcpToken(regular.id)).toBeNull();
+    expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
+
+    // User-configured mcpServers.amble suppresses native Amble tools and stays intact.
+    const customPaseoServer = { type: "http" as const, url: "http://127.0.0.1:9999/custom-paseo" };
+    const withCustomPaseo = await manager.createAgent(
+      {
+        provider: "claude",
+        cwd: workdir,
+        mcpServers: { amble: customPaseoServer },
+      },
+      undefined,
+      { workspaceId: undefined },
+    );
+    expect(client.launchContexts[1]?.paseoTools).toBeUndefined();
+    expect(client.configs[1]?.mcpServers).toEqual({ amble: customPaseoServer });
+    expect(manager.getAgentMcpToken(withCustomPaseo.id)).toBeNull();
+    expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
+
+    const internal = await manager.createAgent(
+      { provider: "claude", cwd: workdir, internal: true },
+      undefined,
+      { workspaceId: undefined },
+    );
+    expect(client.launchContexts[2]?.paseoTools).toBeUndefined();
+    expect(client.configs[2]?.mcpServers).toBeUndefined();
+    expect(manager.getAgentMcpToken(internal.id)).toBeNull();
+    expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
+
+    // Resuming an internal agent whose stored record has internal: true (without repeating
+    // internal in overrides or options) skips both native and HTTP Paseo tools.
+    await storage.flush();
+    const templateRecord = await storage.get(regular.id);
+    if (!templateRecord) {
+      throw new Error("Expected stored record for regular agent");
+    }
+    const resumedNativeId = "00000000-0000-4000-8000-000000000391";
+    const resumedNativeHandle: AgentPersistenceHandle = {
+      provider: "claude",
+      sessionId: "internal-native-session",
+      metadata: { cwd: workdir },
+    };
+    await storage.upsert({
+      ...templateRecord,
+      id: resumedNativeId,
+      provider: "claude",
+      internal: true,
+      persistence: resumedNativeHandle,
+    });
+    await manager.resumeAgentFromPersistence(
+      resumedNativeHandle,
+      { cwd: workdir },
+      resumedNativeId,
+      { workspaceId: undefined },
+    );
+    expect(client.launchContexts[3]?.paseoTools).toBeUndefined();
+    expect(client.configs[3]?.mcpServers).toBeUndefined();
+    expect(manager.getAgentMcpToken(resumedNativeId)).toBeNull();
+
+    const resumedHttpId = "00000000-0000-4000-8000-000000000392";
+    const resumedHttpHandle: AgentPersistenceHandle = {
+      provider: "codex",
+      sessionId: "internal-http-session",
+      metadata: { cwd: workdir },
+    };
+    await storage.upsert({
+      ...templateRecord,
+      id: resumedHttpId,
+      provider: "codex",
+      internal: true,
+      persistence: resumedHttpHandle,
+    });
+    await manager.resumeAgentFromPersistence(resumedHttpHandle, { cwd: workdir }, resumedHttpId, {
+      workspaceId: undefined,
+    });
+    expect(codexClient.configs.at(-1)?.mcpServers).toBeUndefined();
+    expect(manager.getAgentMcpToken(resumedHttpId)).toBeNull();
+    expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
+  } finally {
+    removeTempDirSync(workdir);
+  }
+});
+
 test("createAgent allows best-effort internal MCP when the provider session reports no support", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5175,7 +5419,6 @@ test("createAgent allows best-effort internal MCP when the provider session repo
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    mcpAuthToken: "cap-token",
     idFactory: () => "00000000-0000-4000-8000-000000000104",
   });
 
@@ -5188,18 +5431,19 @@ test("createAgent allows best-effort internal MCP when the provider session repo
     { workspaceId: undefined },
   );
 
-  expect(manager.getMcpAuthToken()).toBe("cap-token");
+  const token = manager.getAgentMcpToken(snapshot.id);
+  expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
   expect(client.lastConfig?.mcpServers?.amble).toEqual({
     type: "http",
-    url: `http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=${snapshot.id}`,
-    headers: { Authorization: `Bearer ${deriveAgentMcpCapability("cap-token", snapshot.id)}` },
+    url: "http://127.0.0.1:6767/_internal/mcp/agents",
+    headers: { Authorization: `Bearer ${token!}` },
   });
 
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
-test("createAgent gives internal sessions no tool server", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+test("createAgent skips injecting internal Amble MCP server and minting a token for internal sessions", async () => {
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5225,7 +5469,7 @@ test("createAgent gives internal sessions no tool server", async () => {
   });
 
   try {
-    await manager.createAgent(
+    const internalBare = await manager.createAgent(
       {
         provider: "codex",
         cwd: workdir,
@@ -5235,9 +5479,10 @@ test("createAgent gives internal sessions no tool server", async () => {
       { workspaceId: undefined },
     );
 
+    expect(manager.getAgentMcpToken(internalBare.id)).toBeNull();
     expect(client.configs[0]?.mcpServers).toBeUndefined();
 
-    await manager.createAgent(
+    const internalWithCustomMcp = await manager.createAgent(
       {
         provider: "codex",
         cwd: workdir,
@@ -5253,6 +5498,7 @@ test("createAgent gives internal sessions no tool server", async () => {
       { workspaceId: undefined },
     );
 
+    expect(manager.getAgentMcpToken(internalWithCustomMcp.id)).toBeNull();
     expect(client.configs[1]?.mcpServers).toEqual({
       custom: {
         type: "stdio",
@@ -5260,12 +5506,12 @@ test("createAgent gives internal sessions no tool server", async () => {
       },
     });
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("uses each provider's current policy for new sessions and snapshots it by agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const policies = new Map<AgentProvider, { enabled?: boolean; disabledTools?: string[] }>([
     ["codex", { disabledTools: ["list_agents"] }],
@@ -5360,11 +5606,11 @@ test("uses each provider's current policy for new sessions and snapshots it by a
   await manager.archiveAgent(claudeAgent.id);
   expect(manager.getPaseoToolPolicy(claudeAgent.id)).toBeUndefined();
 
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
 test("keeps the global Paseo-tools gate outside provider policy and MCP injection", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
   class McpClient extends TestAgentClient {
@@ -5396,7 +5642,8 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
 
   expect(enabledClient.lastConfig?.mcpServers?.amble).toEqual({
     type: "http",
-    url: `http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=${enabledAgent.id}`,
+    url: "http://127.0.0.1:6767/_internal/mcp/agents",
+    headers: { Authorization: `Bearer ${enabledManager.getAgentMcpToken(enabledAgent.id)}` },
   });
 
   const disabledClient = new McpClient();
@@ -5423,11 +5670,11 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
   expect(catalogFactoryCalls).toBe(0);
   expect(disabledManager.getPaseoToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
 
-  rmSync(workdir, { recursive: true, force: true });
+  removeTempDirSync(workdir);
 });
 
 test("voice-only delivery injects internal paseo MCP and native voiceOnly catalog even when Paseo tools are disabled", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const voiceActiveAgents = new Set<string>();
 
@@ -5517,7 +5764,6 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    mcpAuthToken: "voice-token",
     paseoToolsEnabled: false,
     hasActiveVoiceTools: (agentId) => voiceActiveAgents.has(agentId),
     paseoToolCatalogFactory: (context) => {
@@ -5553,13 +5799,12 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
       { systemPrompt: "voice prompt" },
       { requireVoiceSpeak: true },
     );
+    const voiceToken = manager.getAgentMcpToken(claudeAgent.id);
+    expect(voiceToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(mcpClient.configs.at(-1)?.mcpServers?.amble).toEqual({
       type: "http",
-      url: `http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=${claudeAgent.id}`,
-      // Modified by Amble: each agent gets its own capability derived from the daemon token.
-      headers: {
-        Authorization: `Bearer ${deriveAgentMcpCapability("voice-token", claudeAgent.id)}`,
-      },
+      url: "http://127.0.0.1:6767/_internal/mcp/agents",
+      headers: { Authorization: `Bearer ${voiceToken!}` },
     });
     expect(mcpClient.launchContexts.at(-1)?.voiceToolsEnabled).toBe(true);
 
@@ -5586,12 +5831,12 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     expect(mcpClient.configs.at(-1)?.mcpServers).toBeUndefined();
     expect(mcpClient.launchContexts.at(-1)?.voiceToolsEnabled).toBeUndefined();
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("reloadAgentSession rejects voice mode when the session cannot mount speak and preserves the live session", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class PiNoMcpSession extends CloseRecordingTestAgentSession {
     override readonly provider = "pi" as const;
@@ -5723,12 +5968,12 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
     expect(manager.getAgent(acpAgent.id)?.session).toBe(acpOriginal);
     expect(manager.getAgent(acpAgent.id)?.lifecycle).toBe("idle");
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the current runtime URL", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new McpCapableTestAgentClient();
@@ -5767,7 +6012,8 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
   expect(client.resumeOverrides[0]?.mcpServers).toEqual({
     amble: {
       type: "http",
-      url: `http://127.0.0.1:6768/_internal/mcp/agents?callerAgentId=${snapshot.id}`,
+      url: "http://127.0.0.1:6768/_internal/mcp/agents",
+      headers: { Authorization: expect.stringMatching(/^Bearer \S+$/) },
     },
     paseo: {
       type: "http",
@@ -5782,7 +6028,7 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
 });
 
 test("resumeAgentFromPersistence refuses an explicit paseo MCP override on a provider without MCP support", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new TestAgentClient();
@@ -5815,7 +6061,7 @@ test("resumeAgentFromPersistence refuses an explicit paseo MCP override on a pro
 });
 
 test("createAgent preserves a user-provided paseo MCP config", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5866,7 +6112,7 @@ test("createAgent preserves a user-provided paseo MCP config", async () => {
 });
 
 test("createAgent fails when cwd does not exist", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -5890,7 +6136,7 @@ test("createAgent fails when cwd does not exist", async () => {
 });
 
 test("createAgent reports configured providers when provider is unknown", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -5914,7 +6160,7 @@ test("createAgent reports configured providers when provider is unknown", async 
 });
 
 test("createAgent reports available providers when selected provider is unavailable", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5948,7 +6194,7 @@ test("createAgent reports available providers when selected provider is unavaila
 });
 
 test("createAgent rejects a disabled provider without creating a session", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -5991,7 +6237,7 @@ test("createAgent rejects a disabled provider without creating a session", async
 });
 
 test("updateProviderRegistry re-enables a previously disabled provider", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new TestAgentClient();
@@ -6022,7 +6268,7 @@ test("updateProviderRegistry re-enables a previously disabled provider", async (
 });
 
 test("updateProviderRegistry disables a previously enabled provider", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new TestAgentClient();
@@ -6048,7 +6294,7 @@ test("updateProviderRegistry disables a previously enabled provider", async () =
 });
 
 test("updateProviderRegistry registers a previously unknown provider", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -6073,7 +6319,7 @@ test("updateProviderRegistry registers a previously unknown provider", async () 
 });
 
 test("updateProviderRegistry removes providers omitted from the next registry", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const removedProvider = "zai-claude" as AgentProvider;
@@ -6114,7 +6360,7 @@ test("updateProviderRegistry removes providers omitted from the next registry", 
 });
 
 test("retires loaded agents when their plugin provider is replaced", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-plugin-provider-reload-"));
+  const workdir = createTempDirSync("agent-manager-plugin-provider-reload-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const provider = "plugin-provider";
 
@@ -6172,12 +6418,12 @@ test("retires loaded agents when their plugin provider is replaced", async () =>
     await manager.closeAgent(created.id).catch(() => undefined);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a prompt after provider replacement reopens the stale session", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-prompt-"));
+  const workdir = createTempDirSync("agent-manager-stale-prompt-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const provider = "plugin-provider";
 
@@ -6241,7 +6487,7 @@ test("a prompt after provider replacement reopens the stale session", async () =
     await manager.closeAgent(created.id).catch(() => undefined);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -6269,7 +6515,7 @@ function stalePluginSessions() {
 }
 
 async function createPluginChangeHarness(canStopRuntime?: () => Promise<boolean>) {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-plugin-change-"));
+  const workdir = createTempDirSync("agent-manager-plugin-change-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const sessions: CloseRecordingTestAgentSession[] = [];
   class RecordingClient extends TestAgentClient {
@@ -6300,7 +6546,7 @@ async function createPluginChangeHarness(canStopRuntime?: () => Promise<boolean>
     await manager.closeAgent(agent.id);
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   return {
     manager,
@@ -6414,7 +6660,7 @@ test("a plugin change that alters the launch reopens an agent whose only backgro
 });
 
 test("a replacement prompt recovers when the retired session fails to start", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-replacement-"));
+  const workdir = createTempDirSync("agent-manager-stale-replacement-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const provider = "plugin-provider";
 
@@ -6483,12 +6729,12 @@ test("a replacement prompt recovers when the retired session fails to start", as
     await manager.closeAgent(created.id).catch(() => undefined);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("createAgent passes explicit model strings through to the provider", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   class CaptureModelClient extends TestAgentClient {
@@ -6522,7 +6768,7 @@ test("createAgent passes explicit model strings through to the provider", async 
 });
 
 test("resumeAgentFromPersistence keeps metadata config, applies overrides, and passes launch env", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-resume-"));
+  const workdir = createTempDirSync("agent-manager-resume-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -6647,7 +6893,7 @@ test("resumeAgentFromPersistence keeps metadata config, applies overrides, and p
 });
 
 test("importProviderSession reports the defaults the session launched with, not defaults edited during the import", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-import-options-"));
+  const workdir = createTempDirSync("agent-manager-import-options-", { cleanup: "manual" });
   let tier = "default";
   class ImportClient extends TestAgentClient {
     effectiveOptions(own: ProviderOptions | undefined): ProviderOptions {
@@ -6687,8 +6933,8 @@ test("importProviderSession reports the defaults the session launched with, not 
 });
 
 test("importProviderSession preserves the native model instead of applying the new-session default", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-import-model-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("agent-manager-import-model-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const nativeModel = "native-selected-model";
 
@@ -6732,7 +6978,7 @@ test("importProviderSession preserves the native model instead of applying the n
 });
 
 test("importProviderSession imports the selected session without listing and publishes ready state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-import-session-"));
+  const workdir = createTempDirSync("agent-manager-import-session-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
@@ -6877,8 +7123,134 @@ test("importProviderSession imports the selected session without listing and pub
   expect((await storage.get(imported.id))?.title).toBe("Trace provider imports");
 });
 
+test.each([
+  { name: "Named Codex thread", prompt: "First prompt", expected: "Named Codex thread" },
+  { name: null, prompt: "First prompt", expected: "First prompt" },
+  { name: "Empty history", prompt: null, expected: "Empty history" },
+])(
+  "imports a Codex thread title and retains local renames on reload: $name",
+  async ({ name, prompt, expected }) => {
+    const workdir = createTempDirSync("agent-manager-codex-import-title-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDirSync(workdir));
+    const storage = new AgentStorage(join(workdir, "agents"), logger);
+    const id = "codex-thread";
+    const turns = prompt
+      ? [
+          {
+            id: "turn-1",
+            items: [
+              { type: "userMessage", id: "user-1", content: [{ type: "text", text: prompt }] },
+            ],
+          },
+        ]
+      : [];
+    const codex = new CodexAppServerAgentClient(
+      logger,
+      { command: { mode: "replace", argv: [process.execPath] } },
+      {
+        appServerProcess: {
+          resolvePrefix: async () => ({ command: "codex", args: [] }),
+          spawn: () => {
+            const server = createFakeCodexAppServer({
+              "thread/resume": () => ({
+                thread: { id, name },
+                model: "gpt-5.4",
+                reasoningEffort: "medium",
+              }),
+              "thread/read": () => ({ thread: { id, turns } }),
+              // The reload checks that the thread has no goal still running.
+              "thread/goal/get": () => ({ goal: null }),
+            });
+            onTestFinished(() => server.assertNoErrors());
+            return server.child;
+          },
+        },
+      },
+    );
+    const manager = new AgentManager({ clients: { codex }, registry: storage, logger });
+    const imported = await manager.importProviderSession({
+      provider: "codex",
+      providerHandleId: id,
+      cwd: workdir,
+      workspaceId: "ws-codex-import",
+    });
+    try {
+      expect((await storage.get(imported.id))?.title).toBe(expected);
+      await manager.setTitle(imported.id, "Renamed in Paseo");
+      await manager.reloadAgentSession(imported.id);
+      expect((await storage.get(imported.id))?.title).toBe("Renamed in Paseo");
+    } finally {
+      await manager.closeAgent(imported.id);
+      await manager.flush();
+      await storage.flush();
+    }
+  },
+);
+
+test.each([
+  { nativeName: "Named Pi session", expectedTitle: "Named Pi session" },
+  { nativeName: undefined, expectedTitle: "First prompt fallback" },
+  { nativeName: "Generated", expectedTitle: "First prompt fallback" },
+])(
+  "imports a Pi title and retains local renames on reload: $nativeName",
+  async ({ nativeName, expectedTitle }) => {
+    const workdir = createTempDirSync("agent-manager-pi-import-title-", { cleanup: "manual" });
+    const sessionFile = join(workdir, "session.jsonl");
+    writeFileSync(
+      sessionFile,
+      `${JSON.stringify({ type: "session", version: 3, id: "named-pi-session", cwd: workdir })}\n` +
+        JSON.stringify({
+          type: "session_info",
+          name: nativeName,
+          autoTitle: nativeName === "Generated",
+        }) +
+        "\n",
+    );
+    const storage = new AgentStorage(join(workdir, "agents"), logger);
+    const runtime = new FakePi();
+    runtime.queueSessionSetup((session) => {
+      session.state.sessionName = nativeName;
+      session.messages = [{ role: "user", content: "First prompt fallback" }];
+    });
+    const manager = new AgentManager({
+      clients: {
+        pi: new PiRpcAgentClient({
+          runtime,
+          logger,
+          runtimeSettings: { command: { mode: "replace", argv: [process.execPath] } },
+        }),
+      },
+      registry: storage,
+      logger,
+    });
+    let agentId: string | undefined;
+    try {
+      const imported = await manager.importProviderSession({
+        provider: "pi",
+        providerHandleId: sessionFile,
+        cwd: workdir,
+        workspaceId: "ws-pi-import-title",
+      });
+      agentId = imported.id;
+      expect((await storage.get(agentId))?.title).toBe(expectedTitle);
+
+      await manager.setTitle(agentId, "Local Paseo title");
+      runtime.queueSessionSetup((session) => {
+        session.state.sessionName = "Later native rename";
+        session.messages = [{ role: "user", content: "First prompt fallback" }];
+      });
+      await manager.reloadAgentSession(agentId);
+      expect((await storage.get(agentId))?.title).toBe("Local Paseo title");
+      expect(runtime.latestSession().sessionNameRequests).toEqual([]);
+    } finally {
+      if (agentId) await manager.closeAgent(agentId);
+      removeTempDirSync(workdir);
+    }
+  },
+);
+
 test("reloadAgentSession passes daemon launch env through the provider launch context", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-context-"));
+  const workdir = createTempDirSync("agent-manager-reload-context-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -6964,7 +7336,7 @@ test("reloadAgentSession passes daemon launch env through the provider launch co
 });
 
 test("reloadAgentSession preserves timeline and does not force history replay", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-"));
+  const workdir = createTempDirSync("agent-manager-reload-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -7051,7 +7423,7 @@ test("reloadAgentSession preserves timeline and does not force history replay", 
 });
 
 test("Reload agent keeps provider children and ends the running ones", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-provider-child-reload-"));
+  const workdir = createTempDirSync("agent-manager-provider-child-reload-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let activeSession: TestAgentSession | null = null;
   class ProviderChildClient extends TestAgentClient {
@@ -7096,7 +7468,9 @@ test("Reload agent keeps provider children and ends the running ones", async () 
 });
 
 test("reloadAgentSession terminalizes running provider children when preserving history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-provider-child-hot-reload-"));
+  const workdir = createTempDirSync("agent-manager-provider-child-hot-reload-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let activeSession: TestAgentSession | null = null;
   class ProviderChildClient extends TestAgentClient {
@@ -7141,7 +7515,7 @@ test("reloadAgentSession terminalizes running provider children when preserving 
 });
 
 test("resuming without stored history restores provider children from the provider history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-provider-child-history-"));
+  const workdir = createTempDirSync("agent-manager-provider-child-history-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class ProviderChildHistorySession extends TestAgentSession {
     override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
@@ -7196,7 +7570,7 @@ test("resuming without stored history restores provider children from the provid
 });
 
 test("reloadAgentSession preserves current title when config title is unset", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-title-"));
+  const workdir = createTempDirSync("agent-manager-reload-title-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7230,7 +7604,7 @@ test("reloadAgentSession preserves current title when config title is unset", as
 });
 
 test("setTitle bumps updatedAt and persists title in the same snapshot write", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-set-title-updated-at-"));
+  const workdir = createTempDirSync("agent-manager-set-title-updated-at-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7266,7 +7640,9 @@ test("setTitle bumps updatedAt and persists title in the same snapshot write", a
 });
 
 test("updateAgentMetadata bumps updatedAt for stored agents", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stored-metadata-updated-at-"));
+  const workdir = createTempDirSync("agent-manager-stored-metadata-updated-at-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7309,7 +7685,7 @@ test("updateAgentMetadata bumps updatedAt for stored agents", async () => {
 });
 
 test("persists live mode, model, and thinking changes without an external snapshot subscriber", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-persist-"));
+  const workdir = createTempDirSync("agent-manager-live-persist-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7348,7 +7724,7 @@ test("persists live mode, model, and thinking changes without an external snapsh
 });
 
 test("model changes persist the resolved thinking and fresh provider handle before another turn", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-model-selection-"));
+  const workdir = createTempDirSync("agent-manager-model-selection-", { cleanup: "manual" });
   class ModelSession extends TestAgentSession {
     selection = { model: "source", thinkingOptionId: "medium" as string | undefined };
     async setModel(model: string | null) {
@@ -7393,12 +7769,12 @@ test("model changes persist the resolved thinking and fresh provider handle befo
   } finally {
     for (const agent of manager.listAgents()) await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("later explicit config mutations win over events emitted by earlier mutations", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-config-mutation-order-"));
+  const workdir = createTempDirSync("agent-manager-config-mutation-order-", { cleanup: "manual" });
   class ConfigMutationSession extends TestAgentSession {
     async setModel(): Promise<void> {
       this.pushEvent({
@@ -7445,7 +7821,7 @@ test("later explicit config mutations win over events emitted by earlier mutatio
 });
 
 test("a running agent's model and thinking option changes reach the session unchecked", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-selection-unchecked-"));
+  const workdir = createTempDirSync("agent-manager-selection-unchecked-", { cleanup: "manual" });
   const received: Array<[string, string | null]> = [];
   class RecordingSession extends TestAgentSession {
     async setModel(modelId: string | null): Promise<void> {
@@ -7490,7 +7866,7 @@ test.each([
 ])(
   "setAgentModel stores effective selections and preserves resets for $requested",
   async ({ requested, effective }) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-effective-model-"));
+    const workdir = createTempDirSync("agent-manager-effective-model-", { cleanup: "manual" });
     class SelectingSession extends TestAgentSession {
       private model: string | null = "source";
 
@@ -7535,13 +7911,13 @@ test.each([
     } finally {
       for (const agent of manager.listAgents()) await manager.closeAgent(agent.id);
       await manager.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("setAgentThinkingOption adopts the session's effective clamped level", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-thinking-clamp-"));
+  const workdir = createTempDirSync("agent-manager-thinking-clamp-", { cleanup: "manual" });
   class ClampingSession extends TestAgentSession {
     async setThinkingOption(): Promise<void> {}
 
@@ -7586,7 +7962,7 @@ test("setAgentThinkingOption adopts the session's effective clamped level", asyn
 });
 
 test("setAgentThinkingOption surfaces a failed state read and keeps the previous level", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-thinking-read-failure-"));
+  const workdir = createTempDirSync("agent-manager-thinking-read-failure-", { cleanup: "manual" });
   class UnreadableStateSession extends TestAgentSession {
     async setThinkingOption(): Promise<void> {}
 
@@ -7628,7 +8004,7 @@ test("setAgentThinkingOption surfaces a failed state read and keeps the previous
 });
 
 test("session config drift events update state through the stream channel", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-session-config-events-"));
+  const workdir = createTempDirSync("agent-manager-session-config-events-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let capturedSession: TestAgentSession | null = null;
   class ConfigEventClient extends TestAgentClient {
@@ -7715,8 +8091,45 @@ test("session config drift events update state through the stream channel", asyn
   expect(persisted?.config?.modeId).toBe("build");
 });
 
+test("provider-side model switch survives reload and is stored on disk", async () => {
+  const workdir = createTempDirSync("agent-manager-provider-model-switch-", { cleanup: "manual" });
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  let capturedSession: TestAgentSession | null = null;
+  class ModelSwitchClient extends TestAgentClient {
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      capturedSession = new TestAgentSession(config);
+      return capturedSession;
+    }
+  }
+  const client = new ModelSwitchClient();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger,
+    idFactory: () => "00000000-0000-4000-8000-000000000134",
+  });
+
+  const snapshot = await manager.createAgent(
+    { provider: "codex", cwd: workdir, model: "gpt-5.2-codex" },
+    undefined,
+    { workspaceId: undefined },
+  );
+  capturedSession!.pushEvent({
+    type: "model_changed",
+    provider: "codex",
+    runtimeInfo: { provider: "codex", sessionId: capturedSession!.id, model: "gpt-5.4" },
+  });
+  await manager.flush();
+
+  await manager.reloadAgentSession(snapshot.id);
+  expect(client.resumeOverrides.at(-1)?.model).toBe("gpt-5.4");
+  const reopenedStorage = new AgentStorage(join(workdir, "agents"), logger);
+  expect((await reopenedStorage.get(snapshot.id))?.config?.model).toBe("gpt-5.4");
+  removeTempDirSync(workdir);
+});
+
 test("setLabels merges and persists labels", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-set-labels-"));
+  const workdir = createTempDirSync("agent-manager-set-labels-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7749,7 +8162,7 @@ test("setLabels merges and persists labels", async () => {
 });
 
 test("reopening a closed agent keeps metadata saved while the loader was reading its record", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-metadata-reopen-"));
+  const workdir = createTempDirSync("agent-manager-metadata-reopen-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -7780,7 +8193,7 @@ test("reopening a closed agent keeps metadata saved while the loader was reading
 });
 
 test("detachAgent removes relationship lifecycle labels from a live agent and emits state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-detach-live-"));
+  const workdir = createTempDirSync("agent-manager-detach-live-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7840,7 +8253,7 @@ test("detachAgent removes relationship lifecycle labels from a live agent and em
 });
 
 test("detachAgent removes relationship lifecycle labels from a stored-only agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-detach-stored-"));
+  const workdir = createTempDirSync("agent-manager-detach-stored-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7888,7 +8301,7 @@ test("detachAgent removes relationship lifecycle labels from a stored-only agent
 });
 
 test("archiveAgent does not cascade to a detached former child", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-detach-cascade-"));
+  const workdir = createTempDirSync("agent-manager-detach-cascade-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7926,7 +8339,7 @@ test("archiveAgent does not cascade to a detached former child", async () => {
 });
 
 test("runAgent persists finished attention and idle status without an external snapshot subscriber", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-finished-attention-"));
+  const workdir = createTempDirSync("agent-manager-finished-attention-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -7959,7 +8372,7 @@ test("runAgent persists finished attention and idle status without an external s
 });
 
 test("archiveSnapshot clears persisted attention and normalizes running status", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-attention-"));
+  const workdir = createTempDirSync("agent-manager-archive-attention-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8008,7 +8421,9 @@ test("archiveSnapshot clears persisted attention and normalizes running status",
 });
 
 test("archiveSnapshot dispatches archived state for stored-only agents", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-snapshot-dispatch-"));
+  const workdir = createTempDirSync("agent-manager-archive-snapshot-dispatch-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8047,7 +8462,9 @@ test("archiveSnapshot dispatches archived state for stored-only agents", async (
 });
 
 test("archiveSnapshot moves a stored-only agent's updatedAt to its archive time, as a live archive does", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-snapshot-updated-at-"));
+  const workdir = createTempDirSync("agent-manager-archive-snapshot-updated-at-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -8074,7 +8491,9 @@ test("archiveSnapshot moves a stored-only agent's updatedAt to its archive time,
 });
 
 test("archiveSnapshot restoring an earlier archive time keeps updatedAt at the unarchive", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-snapshot-restore-"));
+  const workdir = createTempDirSync("agent-manager-archive-snapshot-restore-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -8115,7 +8534,9 @@ test("archiveSnapshot restoring an earlier archive time keeps updatedAt at the u
 });
 
 test("archiveSnapshot restoring an earlier archive time on a loaded agent keeps updatedAt at the unarchive", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-snapshot-restore-loaded-"));
+  const workdir = createTempDirSync("agent-manager-archive-snapshot-restore-loaded-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -8155,7 +8576,9 @@ test("archiveSnapshot restoring an earlier archive time on a loaded agent keeps 
 });
 
 test("a turn ends even when the timeline fails to record how it ended", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-terminal-record-failure-"));
+  const workdir = createTempDirSync("agent-manager-terminal-record-failure-", {
+    cleanup: "manual",
+  });
   class FailingTurnClient extends TestAgentClient {
     readonly session = new TestAgentSession({ provider: "codex", cwd: workdir });
 
@@ -8173,7 +8596,7 @@ test("a turn ends even when the timeline fails to record how it ended", async ()
   onTestFinished(async () => {
     await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
@@ -8199,7 +8622,7 @@ test("a turn ends even when the timeline fails to record how it ended", async ()
 });
 
 test("a run's caller hears how its turn ended even when the timeline fails to record it", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-run-record-failure-"));
+  const workdir = createTempDirSync("agent-manager-run-record-failure-", { cleanup: "manual" });
   const turnId = "failing-run";
   class HeldTurnSession extends TestAgentSession {
     override async startTurn(): Promise<{ turnId: string }> {
@@ -8222,7 +8645,7 @@ test("a run's caller hears how its turn ended even when the timeline fails to re
   onTestFinished(async () => {
     await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
@@ -8245,7 +8668,7 @@ test("a run's caller hears how its turn ended even when the timeline fails to re
 });
 
 test("a turn the provider started ends even when the timeline fails to record its metrics", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-metrics-record-failure-"));
+  const workdir = createTempDirSync("agent-manager-metrics-record-failure-", { cleanup: "manual" });
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
@@ -8261,7 +8684,7 @@ test("a turn the provider started ends even when the timeline fails to record it
   onTestFinished(async () => {
     await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const agent = await manager.createAgent(
     { provider: "codex", cwd: workdir, model: "gpt-5.2-codex" },
@@ -8279,7 +8702,7 @@ test("a turn the provider started ends even when the timeline fails to record it
 });
 
 test("an internal agent's history stays out of the daemon database", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-internal-timeline-"));
+  const workdir = createTempDirSync("agent-manager-internal-timeline-", { cleanup: "manual" });
   const database = openTestTimelineDatabase();
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -8290,7 +8713,7 @@ test("an internal agent's history stays out of the daemon database", async () =>
     await manager.closeAgent(internal.id);
     await manager.closeAgent(visible.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const internal = await manager.createAgent(
     { provider: "codex", cwd: workdir, internal: true },
@@ -8315,7 +8738,7 @@ test("an internal agent's history stays out of the daemon database", async () =>
 });
 
 test("reopening an agent the provider never gave a session keeps its saved history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reopen-without-session-"));
+  const workdir = createTempDirSync("agent-manager-reopen-without-session-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const database = openTestTimelineDatabase();
   function startDaemon(): { manager: AgentManager; storage: AgentStorage } {
@@ -8344,7 +8767,7 @@ test("reopening an agent the provider never gave a session keeps its saved histo
   onTestFinished(async () => {
     await second.manager.closeAgent(agent.id);
     await second.manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   await ensureAgentLoaded(agent.id, {
     agentManager: second.manager,
@@ -8356,7 +8779,7 @@ test("reopening an agent the provider never gave a session keeps its saved histo
 });
 
 test("markAgentUnread restores error attention on a read errored agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-mark-unread-error-"));
+  const workdir = createTempDirSync("agent-manager-mark-unread-error-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class ErrorClient extends TestAgentClient {
     readonly session = new TestAgentSession({ provider: "codex", cwd: workdir });
@@ -8370,7 +8793,7 @@ test("markAgentUnread restores error attention on a read errored agent", async (
   onTestFinished(async () => {
     await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
@@ -8402,7 +8825,7 @@ test("markAgentUnread restores error attention on a read errored agent", async (
 });
 
 test("markAgentUnread dispatches stored attention to every subscriber", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-mark-unread-dispatch-"));
+  const workdir = createTempDirSync("agent-manager-mark-unread-dispatch-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -8452,7 +8875,7 @@ test("markAgentUnread dispatches stored attention to every subscriber", async ()
 });
 
 test("reloadAgentSession cancels active run and resumes existing session once thread_started is observed", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-reload-active-"));
+  const workdir = createTempDirSync("agent-manager-reload-active-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -8616,7 +9039,7 @@ test("reloadAgentSession cancels active run and resumes existing session once th
 });
 
 test("fetchTimeline returns a bounded reset window when cursor epoch is stale", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-stale-"));
+  const workdir = createTempDirSync("agent-manager-timeline-stale-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8692,7 +9115,7 @@ test("fetchTimeline returns a bounded reset window when cursor epoch is stale", 
 });
 
 test("getTimelineRows falls back to the in-memory timeline when no durable store is configured", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-rows-fallback-"));
+  const workdir = createTempDirSync("agent-manager-timeline-rows-fallback-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8737,7 +9160,7 @@ test("getTimelineRows falls back to the in-memory timeline when no durable store
 });
 
 test("getAgent does not expose committed history internals once manager owns the seam", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-boundary-"));
+  const workdir = createTempDirSync("agent-manager-timeline-boundary-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8794,7 +9217,7 @@ test("getAgent does not expose committed history internals once manager owns the
 });
 
 test("streams coalesced assistant chunks and retains the projected message", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-provisional-timeline-"));
+  const workdir = createTempDirSync("agent-manager-provisional-timeline-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8895,7 +9318,7 @@ test("streams coalesced assistant chunks and retains the projected message", asy
 });
 
 test("fetchTimeline supports older-history pagination with before seq", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-before-"));
+  const workdir = createTempDirSync("agent-manager-timeline-before-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -8959,7 +9382,7 @@ test("fetchTimeline supports older-history pagination with before seq", async ()
 });
 
 test("does not trim committed history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-timeline-unbounded-"));
+  const workdir = createTempDirSync("agent-manager-timeline-unbounded-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9006,7 +9429,9 @@ test("does not trim committed history", async () => {
 });
 
 test("history import preserves assistant chunk, reasoning, and tool timeline history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-canonical-assistant-"));
+  const workdir = createTempDirSync("agent-manager-history-canonical-assistant-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -9107,7 +9532,9 @@ test("history import preserves assistant chunk, reasoning, and tool timeline his
 });
 
 test("history import preserves reasoning between assistant chunks", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-reasoning-interleave-"));
+  const workdir = createTempDirSync("agent-manager-history-reasoning-interleave-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -9176,7 +9603,7 @@ test("history import preserves reasoning between assistant chunks", async () => 
 });
 
 test("createAgent fails when generated agent ID is not a UUID", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9201,7 +9628,7 @@ test("createAgent fails when generated agent ID is not a UUID", async () => {
 });
 
 test("createAgent fails when explicit agent ID is not a UUID", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9226,7 +9653,7 @@ test("createAgent fails when explicit agent ID is not a UUID", async () => {
 
 test("createAgent persists provided title before returning", async () => {
   const agentId = "00000000-0000-4000-8000-000000000102";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9257,7 +9684,7 @@ test("createAgent persists provided title before returning", async () => {
 });
 
 test("createAgent populates runtimeInfo after session creation", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9286,7 +9713,7 @@ test("createAgent populates runtimeInfo after session creation", async () => {
 });
 
 test("runAgent refreshes runtimeInfo after completion", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -9316,7 +9743,7 @@ test("runAgent refreshes runtimeInfo after completion", async () => {
 });
 
 test("waitForAgentEvent does not resolve idle until foreground turn is finalized", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-wait-coherence-"));
+  const workdir = createTempDirSync("agent-manager-wait-coherence-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const releaseTurnCompleted = deferred<void>();
@@ -9386,7 +9813,7 @@ test("waitForAgentEvent does not resolve idle until foreground turn is finalized
 });
 
 test("waitForAgentRunStart resolves while a foreground run is still only pending", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-fast-start-"));
+  const workdir = createTempDirSync("agent-manager-fast-start-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -9422,7 +9849,7 @@ test("waitForAgentRunStart resolves while a foreground run is still only pending
 });
 
 test("waitForAgentRunStart ignores a prior turn error while the next run starts", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-error-resume-"));
+  const workdir = createTempDirSync("agent-manager-error-resume-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const retryStartEntered = deferred<void>();
   const releaseRetryStart = deferred<void>();
@@ -9499,12 +9926,12 @@ test("waitForAgentRunStart ignores a prior turn error while the next run starts"
   } finally {
     releaseRetryStart.resolve();
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("replaceAgentRun does not emit idle or resolve waiters between interrupted and replacement runs", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-replace-run-"));
+  const workdir = createTempDirSync("agent-manager-replace-run-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const allowFirstRunToEnd = deferred<void>();
@@ -9622,8 +10049,8 @@ test("replaceAgentRun does not emit idle or resolve waiters between interrupted 
 });
 
 test("onStop hears a stop before the agent settles and ignores a replacing prompt", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-on-stop-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("agent-manager-on-stop-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
 
   class HeldTurnSession extends TestAgentSession {
     private turns = 0;
@@ -9691,7 +10118,7 @@ test("onStop hears a stop before the agent settles and ignores a replacing promp
 });
 
 test("replaceAgentRun stays running when a stale old terminal arrives before the replacement turn is current", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-replace-stale-terminal-"));
+  const workdir = createTempDirSync("agent-manager-replace-stale-terminal-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const secondStartEntered = deferred<void>();
@@ -9812,9 +10239,13 @@ test("replaceAgentRun stays running when a stale old terminal arrives before the
   await secondStartEntered.promise;
 
   const replaceGapSnapshot = manager.getAgent(snapshot.id) as
-    | { pendingReplacement: boolean; activeForegroundTurnId: string | null; lifecycle: string }
+    | {
+        pendingTurnClaim: "replacement" | "queued_follow_up" | null;
+        activeForegroundTurnId: string | null;
+        lifecycle: string;
+      }
     | undefined;
-  expect(replaceGapSnapshot?.pendingReplacement).toBe(true);
+  expect(replaceGapSnapshot?.pendingTurnClaim).toBe("replacement");
   expect(replaceGapSnapshot?.activeForegroundTurnId).toBeNull();
   expect(replaceGapSnapshot?.lifecycle).toBe("running");
 
@@ -9853,7 +10284,7 @@ test("replaceAgentRun stays running when a stale old terminal arrives before the
 });
 
 test("applies live autonomous events and preserves usage omitted from completion", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-events-"));
+  const workdir = createTempDirSync("agent-manager-live-events-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   let capturedSession: TestAgentSession | null = null;
@@ -9959,7 +10390,9 @@ test("applies live autonomous events and preserves usage omitted from completion
 });
 
 test("ignores stale autonomous terminals without lowering the active turn lifecycle", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-autonomous-terminal-"));
+  const workdir = createTempDirSync("agent-manager-stale-autonomous-terminal-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let capturedSession: TestAgentSession | null = null;
 
@@ -10061,7 +10494,7 @@ test("ignores stale autonomous terminals without lowering the active turn lifecy
 });
 
 test("preserves terminal fallback when no active turn identity was observed", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-untracked-terminal-"));
+  const workdir = createTempDirSync("agent-manager-untracked-terminal-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let capturedSession: TestAgentSession | null = null;
 
@@ -10103,7 +10536,7 @@ test("preserves terminal fallback when no active turn identity was observed", as
 });
 
 test("cancelAgentRun waits for an acknowledged autonomous interrupt to settle", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-cancel-"));
+  const workdir = createTempDirSync("agent-manager-live-cancel-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -10198,7 +10631,7 @@ test("cancelAgentRun waits for an acknowledged autonomous interrupt to settle", 
 });
 
 test("failed replacement cancellation preserves an autonomous running state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-replace-rejected-"));
+  const workdir = createTempDirSync("agent-manager-live-replace-rejected-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
   class RejectingLiveInterruptSession extends TestAgentSession {
@@ -10250,12 +10683,12 @@ test("failed replacement cancellation preserves an autonomous running state", as
   } finally {
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("waitForAgentEvent waitForActive resolves for autonomous live-event run", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-wait-"));
+  const workdir = createTempDirSync("agent-manager-live-wait-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -10305,7 +10738,7 @@ test("waitForAgentEvent waitForActive resolves for autonomous live-event run", a
 });
 
 test("autonomous events arriving during foreground run are processed via subscribe", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-live-during-fg-"));
+  const workdir = createTempDirSync("agent-manager-live-during-fg-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const releaseForeground = deferred<void>();
@@ -10434,7 +10867,7 @@ test("autonomous events arriving during foreground run are processed via subscri
 });
 
 test("subscribe error isolation: throwing subscriber does not break event flow", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-subscribe-isolation-"));
+  const workdir = createTempDirSync("agent-manager-subscribe-isolation-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -10515,7 +10948,7 @@ test("subscribe error isolation: throwing subscriber does not break event flow",
 });
 
 test("keeps updatedAt monotonic when user message and run start happen in the same millisecond", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -10561,7 +10994,7 @@ test("keeps updatedAt monotonic when user message and run start happen in the sa
 });
 
 test("runAgent assembles finalText from trailing assistant chunks", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const expectedFinalText =
@@ -10697,7 +11130,7 @@ test("runAgent assembles finalText from trailing assistant chunks", async () => 
 });
 
 test("listAgents excludes internal agents", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const generatedAgentIds = [
@@ -10751,7 +11184,7 @@ test("listAgents excludes internal agents", async () => {
 
 test("workspace ownership does not turn an ordinary agent into a disposable helper", async () => {
   const agentId = "00000000-0000-4000-8000-000000000115";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const beforeHookCalls: string[] = [];
   const manager = new AgentManager({
@@ -10781,7 +11214,7 @@ test("workspace ownership does not turn an ordinary agent into a disposable help
 
 test("global subscribers receive internal agent events only when they opt in", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000116";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -10873,7 +11306,7 @@ test("agent removal notifications respect scoped subscriptions and internal visi
 
 test("getAgent returns internal agents by ID", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000107";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -10903,7 +11336,7 @@ test("getAgent returns internal agents by ID", async () => {
 
 test("archiveAgent closes an internal agent without writing a record", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000108";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -10948,7 +11381,7 @@ test("archiveAgent closes an internal agent without writing a record", async () 
 test("archiveAgent on an internal parent still archives its attached children", async () => {
   const parentAgentId = "00000000-0000-4000-8000-000000000109";
   const childAgentId = "00000000-0000-4000-8000-000000000110";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const ids = [parentAgentId, childAgentId];
@@ -10984,7 +11417,7 @@ test("archiveAgent on an internal parent still archives its attached children", 
 test("archiveAgent on a parent archives its live internal children", async () => {
   const parentAgentId = "00000000-0000-4000-8000-000000000111";
   const childAgentId = "00000000-0000-4000-8000-000000000112";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const ids = [parentAgentId, childAgentId];
@@ -11020,7 +11453,7 @@ test("archiveAgent on a parent archives its live internal children", async () =>
 });
 
 test("subscribe does not emit state events for internal agents to global subscribers", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const generatedAgentIds = [
@@ -11074,7 +11507,9 @@ test("subscribe does not emit state events for internal agents to global subscri
 
 test("subscribe hides provider subagents of internal parents from global subscribers", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000117";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-internal-provider-child-"));
+  const workdir = createTempDirSync("agent-manager-internal-provider-child-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const sessionHolder: { current: TestAgentSession | null } = { current: null };
   class InternalProviderChildClient extends TestAgentClient {
@@ -11136,7 +11571,7 @@ test("subscribe hides provider subagents of internal parents from global subscri
 
 test("subscribe emits state events for internal agents when subscribed by agentId", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000110";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -11191,7 +11626,7 @@ test("subscribe fails when filter agentId is not a UUID", () => {
 
 test("onAgentAttention is not called for internal agents", async () => {
   const internalAgentId = "00000000-0000-4000-8000-000000000111";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const attentionCalls: string[] = [];
@@ -11227,7 +11662,7 @@ test("onAgentAttention is not called for internal agents", async () => {
 
 test("onAgentAttention is not called for delegated child agents", async () => {
   const childAgentId = "00000000-0000-4000-8000-000000000112";
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const attentionCalls: string[] = [];
@@ -11259,7 +11694,7 @@ test("onAgentAttention is not called for delegated child agents", async () => {
 });
 
 test("browser help raises one permission attention with generic text and clears it", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-browser-help-"));
+  const workdir = createTempDirSync("agent-manager-browser-help-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const events: Array<{ reason: string; notice?: { title: string; body: string } }> = [];
   const manager = new AgentManager({
@@ -11294,7 +11729,7 @@ test("browser help raises one permission attention with generic text and clears 
 });
 
 test("announceAttention sends one host-worded notice and leaves the chat's attention alone", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-announce-"));
+  const workdir = createTempDirSync("agent-manager-announce-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const events: Array<{
     reason: string;
@@ -11322,7 +11757,7 @@ test("announceAttention sends one host-worded notice and leaves the chat's atten
 });
 
 test("clearAgentAttention on errored agent stays cleared until a new error transition", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-attention-error-"));
+  const workdir = createTempDirSync("agent-manager-attention-error-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -11443,7 +11878,7 @@ test.each([
 ] as const)(
   "%s recovery clears error attention before %s",
   async (mode, terminal, status, expectedReason, lastError) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-attention-recovery-"));
+    const workdir = createTempDirSync("agent-manager-attention-recovery-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     class RecoverySession extends TestAgentSession {
       override async startTurn(): Promise<{ turnId: string }> {
@@ -11470,7 +11905,7 @@ test.each([
     onTestFinished(async () => {
       await manager.closeAgent(agent.id);
       await manager.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     });
     const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
       workspaceId: undefined,
@@ -11548,7 +11983,9 @@ test.each([
 );
 
 test("turns an agent starts on its own keep its finish unread until it is read", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-autonomous-finish-unread-"));
+  const workdir = createTempDirSync("agent-manager-autonomous-finish-unread-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class AutonomousClient extends TestAgentClient {
     readonly session = new TestAgentSession({ provider: "codex", cwd: workdir });
@@ -11570,7 +12007,7 @@ test("turns an agent starts on its own keep its finish unread until it is read",
   onTestFinished(async () => {
     await manager.closeAgent(agent.id);
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
@@ -11611,7 +12048,7 @@ test("turns an agent starts on its own keep its finish unread until it is read",
 });
 
 test("streamAgent clears pending run when startTurn fails before a turn id exists", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-start-turn-failure-"));
+  const workdir = createTempDirSync("agent-manager-start-turn-failure-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -11695,7 +12132,7 @@ test("streamAgent clears pending run when startTurn fails before a turn id exist
 });
 
 test("canceling a pending Codex start settles as canceled without accepting its prompt", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-codex-cold-cancel-"));
+  const workdir = createTempDirSync("agent-manager-codex-cold-cancel-", { cleanup: "manual" });
   const threadLoaded = deferred<{ data: string[] }>();
   const appServer = createFakeCodexAppServer({ "thread/loaded/list": () => threadLoaded.promise });
   class ColdStartClient extends TestAgentClient {
@@ -11762,12 +12199,14 @@ test("canceling a pending Codex start settles as canceled without accepting its 
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("stopping a Codex replacement of a stalled start clears replacement activity", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-codex-replacement-cancel-"));
+  const workdir = createTempDirSync("agent-manager-codex-replacement-cancel-", {
+    cleanup: "manual",
+  });
   const firstLoaded = deferred<{ data: string[] }>();
   const firstInterruptRequested = deferred<void>();
   const replacementLoaded = deferred<{ data: string[] }>();
@@ -11831,12 +12270,14 @@ test("stopping a Codex replacement of a stalled start clears replacement activit
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a stalled Codex start canceled by its replacement rejects its sender's start wait", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-codex-replaced-start-wait-"));
+  const workdir = createTempDirSync("agent-manager-codex-replaced-start-wait-", {
+    cleanup: "manual",
+  });
   const firstLoaded = deferred<{ data: string[] }>();
   const firstInterruptRequested = deferred<void>();
   let loadCount = 0;
@@ -11902,12 +12343,12 @@ test("a stalled Codex start canceled by its replacement rejects its sender's sta
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a sender's start wait follows its prompt across a stale-session retry", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-start-wait-"));
+  const workdir = createTempDirSync("agent-manager-stale-start-wait-", { cleanup: "manual" });
   const releaseStart = deferred<void>();
   class StaleStartSession extends TestAgentSession {
     override async startTurn(): Promise<{ turnId: string }> {
@@ -11954,12 +12395,12 @@ test("a sender's start wait follows its prompt across a stale-session retry", as
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a sender's start wait follows its prompt when the session is stale before the wait begins", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-immediate-stale-start-"));
+  const workdir = createTempDirSync("agent-manager-immediate-stale-start-", { cleanup: "manual" });
   const resumeEntered = deferred<void>();
   const releaseResume = deferred<void>();
   class StaleStartSession extends TestAgentSession {
@@ -12011,14 +12452,14 @@ test("a sender's start wait follows its prompt when the session is stale before 
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test.each(["reload", "retry", "stale retry"])(
   "a sender's start wait rejects when its stale-session %s fails",
   async (failure) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-start-failure-"));
+    const workdir = createTempDirSync("agent-manager-stale-start-failure-", { cleanup: "manual" });
     const releaseStart = deferred<void>();
     class StaleStartSession extends TestAgentSession {
       override async startTurn(): Promise<{ turnId: string }> {
@@ -12059,13 +12500,13 @@ test.each(["reload", "retry", "stale retry"])(
       manager.prepareForShutdown();
       await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
       await manager.flushForShutdown();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("a sender's start wait rejects when Stop cancels its pending stale-session retry", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-retry-stop-"));
+  const workdir = createTempDirSync("agent-manager-stale-retry-stop-", { cleanup: "manual" });
   const releaseStart = deferred<void>();
   const retryEntered = deferred<void>();
   const retryCanceled = deferred<void>();
@@ -12114,12 +12555,12 @@ test("a sender's start wait rejects when Stop cancels its pending stale-session 
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a sender's start wait never adopts an unlinked run after a stale start", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-unlinked-start-"));
+  const workdir = createTempDirSync("agent-manager-unlinked-start-", { cleanup: "manual" });
   const releaseStart = deferred<void>();
   const staleError = new StaleProviderSessionError("stale-bridge");
   class StaleStartSession extends TestAgentSession {
@@ -12166,12 +12607,12 @@ test("a sender's start wait never adopts an unlinked run after a stale start", a
     manager.prepareForShutdown();
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("acknowledged cancellation settles a pending run before it has a turn id", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cancel-pending-start-"));
+  const workdir = createTempDirSync("agent-manager-cancel-pending-start-", { cleanup: "manual" });
   const startEntered = deferred<void>();
   let rejectStart!: (error: Error) => void;
   const stalledStart = new Promise<{ turnId: string }>((_resolve, reject) => {
@@ -12223,12 +12664,12 @@ test("acknowledged cancellation settles a pending run before it has a turn id", 
     if (manager.getAgent("00000000-0000-4000-8000-000000000132")) {
       await manager.closeAgent("00000000-0000-4000-8000-000000000132");
     }
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("archiveAgent persists archivedAt and updatedAt before emitting closed state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-"));
+  const workdir = createTempDirSync("agent-manager-archive-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -12278,7 +12719,7 @@ test("archiveAgent persists archivedAt and updatedAt before emitting closed stat
 });
 
 test("fires onAgentArchived for archived parent and cascaded children", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-hook-cascade-"));
+  const workdir = createTempDirSync("agent-manager-archived-hook-cascade-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const archivedIds: string[] = [];
@@ -12311,7 +12752,7 @@ test("fires onAgentArchived for archived parent and cascaded children", async ()
 });
 
 test("fires onAgentArchived for stored-only snapshot archives", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-hook-snapshot-"));
+  const workdir = createTempDirSync("agent-manager-archived-hook-snapshot-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const archivedIds: string[] = [];
@@ -12340,7 +12781,7 @@ test("fires onAgentArchived for stored-only snapshot archives", async () => {
 });
 
 test("AgentManager owns archivedQueueIds across failed clear, racing reopen, and startup cleanup", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-queue-ids-"));
+  const workdir = createTempDirSync("agent-manager-archived-queue-ids-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -12402,7 +12843,7 @@ test("AgentManager owns archivedQueueIds across failed clear, racing reopen, and
 });
 
 test("startup purge cleanup removes only confirmed purged IDs and never wipes a concurrent failed archive", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-startup-purge-ids-"));
+  const workdir = createTempDirSync("agent-manager-startup-purge-ids-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -12431,7 +12872,7 @@ test("startup purge cleanup removes only confirmed purged IDs and never wipes a 
 });
 
 test("native archive and restore release the loaded session writer", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-native-archive-writer-"));
+  const workdir = createTempDirSync("agent-native-archive-writer-", { cleanup: "manual" });
   class WriterClient extends NativeArchiveRecordingClient {
     session: CloseRecordingTestAgentSession | undefined;
     override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
@@ -12473,12 +12914,12 @@ test("native archive and restore release the loaded session writer", async () =>
     expect(client.session?.closed).toBe(false);
   } finally {
     for (const agent of manager.listAgents()) await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("importing archived history preserves the last effective thinking option", async () => {
-  const cwd = mkdtempSync(join(tmpdir(), "agent-archived-history-thinking-"));
+  const cwd = createTempDirSync("agent-archived-history-thinking-", { cleanup: "manual" });
   const storage = new AgentStorage(join(cwd, "agents"), logger);
   const agentId = randomUUID();
   const sessionId = "archived-thread";
@@ -12537,12 +12978,12 @@ test("importing archived history preserves the last effective thinking option", 
     expect((await storage.get(agentId))?.runtimeInfo).toEqual(runtimeInfo);
   } finally {
     await manager.closeAgent(agentId);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 });
 
 test("unarchiveSnapshot skips native provider unarchive for active records", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-unarchive-active-"));
+  const workdir = createTempDirSync("agent-manager-unarchive-active-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12569,7 +13010,7 @@ test("unarchiveSnapshot skips native provider unarchive for active records", asy
 });
 
 test("unarchiveSnapshot unarchives native provider storage before clearing archivedAt", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-native-unarchive-"));
+  const workdir = createTempDirSync("agent-manager-native-unarchive-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12610,7 +13051,9 @@ test("unarchiveSnapshot unarchives native provider storage before clearing archi
 });
 
 test("unarchiveSnapshotByHandle unarchives native provider storage for the matched snapshot", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-native-unarchive-handle-"));
+  const workdir = createTempDirSync("agent-manager-native-unarchive-handle-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12643,7 +13086,9 @@ test("unarchiveSnapshotByHandle unarchives native provider storage for the match
 });
 
 test("unarchiveSnapshot keeps the stored record archived when native unarchive fails", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-native-unarchive-failure-"));
+  const workdir = createTempDirSync("agent-manager-native-unarchive-failure-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12673,7 +13118,7 @@ test("unarchiveSnapshot keeps the stored record archived when native unarchive f
 });
 
 test("clearAgentAttention is a no-op for live archived agents loaded for history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-attention-"));
+  const workdir = createTempDirSync("agent-manager-archived-attention-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12726,7 +13171,7 @@ test("clearAgentAttention is a no-op for live archived agents loaded for history
 });
 
 test("unarchiveSnapshot suppresses intermediate archived close state unless native unarchive fails", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-unarchive-close-emit-"));
+  const workdir = createTempDirSync("agent-manager-unarchive-close-emit-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const client = new NativeArchiveRecordingClient();
@@ -12798,7 +13243,7 @@ test("unarchiveSnapshot suppresses intermediate archived close state unless nati
 });
 
 test("archiveAgent cascade archives in-memory children with the full archive contract", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-contract-"));
+  const workdir = createTempDirSync("agent-manager-cascade-contract-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -12849,7 +13294,7 @@ test("archiveAgent cascade archives in-memory children with the full archive con
 });
 
 test("archiveAgent detaches an open same-workspace child instead of cascading", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-open-child-"));
+  const workdir = createTempDirSync("agent-manager-cascade-open-child-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -12885,7 +13330,9 @@ test("archiveAgent detaches an open same-workspace child instead of cascading", 
 });
 
 test("archiveAgent detaches a cross-workspace child even when its tab is closed", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-cross-workspace-child-"));
+  const workdir = createTempDirSync("agent-manager-cascade-cross-workspace-child-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -12926,7 +13373,7 @@ test.each([
     const artifacts = join(process.cwd(), ".artifacts");
     mkdirSync(artifacts, { recursive: true });
     const workdir = mkdtempSync(join(artifacts, "stored-child-detach-"));
-    onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+    onTestFinished(() => removeTempDirSync(workdir));
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const manager = new AgentManager({
       clients: { codex: new TestAgentClient() },
@@ -12980,7 +13427,7 @@ test.each([
 );
 
 test("archiveAgent re-reads a child before deciding whether to cascade", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-fresh-child-"));
+  const workdir = createTempDirSync("agent-manager-cascade-fresh-child-", { cleanup: "manual" });
 
   class ChildOpensAfterCascadeListStorage extends AgentStorage {
     childId: string | null = null;
@@ -13033,7 +13480,7 @@ test("archiveAgent re-reads a child before deciding whether to cascade", async (
 });
 
 test("archiveAgent cannot overtake a received child open-tab update", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-open-race-"));
+  const workdir = createTempDirSync("agent-manager-cascade-open-race-", { cleanup: "manual" });
   const markerWriteStarted = deferred<void>();
   const releaseMarkerWrite = deferred<void>();
 
@@ -13087,7 +13534,7 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
 });
 
 test("archiveAgent cascade closes a running child runtime", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-running-child-"));
+  const workdir = createTempDirSync("agent-manager-cascade-running-child-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const finishRun = deferred<void>();
@@ -13176,7 +13623,7 @@ test("archiveAgent cascade closes a running child runtime", async () => {
 });
 
 test("archiveAgent cascade archives off-memory children with the full archive contract", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-off-memory-"));
+  const workdir = createTempDirSync("agent-manager-cascade-off-memory-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -13215,7 +13662,7 @@ test("archiveAgent cascade archives off-memory children with the full archive co
 });
 
 test("archiveAgent cascade notifies subscribers for in-memory and off-memory children", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-notifications-"));
+  const workdir = createTempDirSync("agent-manager-cascade-notifications-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const manager = new AgentManager({
@@ -13282,7 +13729,9 @@ test("archiveAgent cascade notifies subscribers for in-memory and off-memory chi
 });
 
 test("archiveAgent cascade surfaces partial child archive failures", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-cascade-partial-failure-"));
+  const workdir = createTempDirSync("agent-manager-cascade-partial-failure-", {
+    cleanup: "manual",
+  });
   const storagePath = join(workdir, "agents");
   let failingChildId: string | null = null;
 
@@ -13329,7 +13778,7 @@ test("archiveAgent cascade surfaces partial child archive failures", async () =>
 });
 
 test("turn_failed emits a system error assistant timeline message and keeps error lifecycle", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-turn-failed-"));
+  const workdir = createTempDirSync("agent-manager-turn-failed-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13403,7 +13852,7 @@ test("turn_failed emits a system error assistant timeline message and keeps erro
 });
 
 test("turn_failed surfaces provider code and diagnostic in system error message", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-turn-failed-detail-"));
+  const workdir = createTempDirSync("agent-manager-turn-failed-detail-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13478,7 +13927,7 @@ test("turn_failed surfaces provider code and diagnostic in system error message"
 });
 
 test("permission request notifies once without forcing unread attention state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-attention-permission-"));
+  const workdir = createTempDirSync("agent-manager-attention-permission-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13575,7 +14024,7 @@ test("permission request notifies once without forcing unread attention state", 
 });
 
 test("respondToPermission updates currentModeId after plan approval", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13730,7 +14179,7 @@ test("respondToPermission updates currentModeId after plan approval", async () =
 });
 
 test("respondToPermission applies provider option changes and refreshes runtime info after provider-managed plan approval", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13839,7 +14288,7 @@ test("respondToPermission applies provider option changes and refreshes runtime 
 });
 
 test("respondToPermission emits refreshed state before permission_resolved", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-permission-order-"));
+  const workdir = createTempDirSync("agent-manager-permission-order-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -13945,7 +14394,7 @@ test("respondToPermission emits refreshed state before permission_resolved", asy
 });
 
 test("close during in-flight stream does not clear persistence sessionId", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -14107,7 +14556,7 @@ test("close during in-flight stream does not clear persistence sessionId", async
 });
 
 test("closeAgent persists one final closed snapshot", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-close-no-persist-"));
+  const workdir = createTempDirSync("agent-manager-close-no-persist-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const applySnapshotSpy = vi.spyOn(storage, "applySnapshot");
@@ -14141,12 +14590,12 @@ test("closeAgent persists one final closed snapshot", async () => {
     applySnapshotSpy.mockRestore();
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("idle runtime cleanup honors a provider veto and resumes the saved conversation", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-idle-cleanup-"));
+  const workdir = createTempDirSync("agent-manager-idle-cleanup-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let safe = false;
   const client = new (class extends TestAgentClient {
@@ -14182,12 +14631,12 @@ test("idle runtime cleanup honors a provider veto and resumes the saved conversa
   } finally {
     await manager.closeAgent(manager.listAgents()[0]?.id ?? "missing").catch(() => undefined);
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("idle agents remain resident until an explicit lifecycle action closes them", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-idle-residency-"));
+  const workdir = createTempDirSync("agent-manager-idle-residency-", { cleanup: "manual" });
   let closeCount = 0;
   let resumeCount = 0;
   const client = new (class extends TestAgentClient {
@@ -14231,12 +14680,12 @@ test("idle agents remain resident until an explicit lifecycle action closes them
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id))).catch(
       () => undefined,
     );
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("archiving a closed parent still cascades to its managed children", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-closed-parent-archive-"));
+  const workdir = createTempDirSync("agent-manager-closed-parent-archive-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -14268,12 +14717,12 @@ test("archiving a closed parent still cascades to its managed children", async (
   } finally {
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("ensureUnarchivedAgentLoaded does not resume an archived agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-load-"));
+  const workdir = createTempDirSync("agent-manager-archived-load-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -14298,12 +14747,12 @@ test("ensureUnarchivedAgentLoaded does not resume an archived agent", async () =
     expect(manager.getAgent(agent.id)).toBeNull();
   } finally {
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a stored-only archive waits for an in-flight resume and then closes it", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-resume-race-"));
+  const workdir = createTempDirSync("agent-manager-archived-resume-race-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const resumeStarted = deferred<void>();
   const resumeAllowed = deferred<void>();
@@ -14342,12 +14791,12 @@ test("a stored-only archive waits for an in-flight resume and then closes it", a
   } finally {
     resumeAllowed.resolve();
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a stored-only archive closes a shared resume before a later protected load returns", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-shared-resume-"));
+  const workdir = createTempDirSync("agent-manager-archived-shared-resume-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const resumeStarted = deferred<void>();
   const resumeAllowed = deferred<void>();
@@ -14392,12 +14841,12 @@ test("a stored-only archive closes a shared resume before a later protected load
   } finally {
     resumeAllowed.resolve();
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("concurrent agent loads share one provider history import", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-shared-load-import-"));
+  const workdir = createTempDirSync("agent-manager-shared-load-import-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const historyStarted = deferred<void>();
   const historyAllowed = deferred<void>();
@@ -14456,12 +14905,12 @@ test("concurrent agent loads share one provider history import", async () => {
     historyAllowed.resolve();
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("explicit close cancels running provider subagents before resume", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-closed-provider-child-"));
+  const workdir = createTempDirSync("agent-manager-closed-provider-child-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new SessionRecordingAgentClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -14519,12 +14968,72 @@ test("explicit close cancels running provider subagents before resume", async ()
       () => undefined,
     );
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
+  }
+});
+
+test("provider subagent activity preserves parent registration order", async () => {
+  const workdir = createTempDirSync("agent-manager-provider-activity-order-", {
+    cleanup: "manual",
+  });
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const client = new SessionRecordingAgentClient();
+  class ActivityBackend extends DeferredTimelineBackend {
+    readonly scans: string[] = [];
+    override children(id: string) {
+      this.scans.push(id);
+      return super.children(id);
+    }
+  }
+  const backend = new ActivityBackend();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger,
+    timeline: new AgentTimeline(backend),
+  });
+
+  try {
+    const first = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    const second = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    let childNumber = 0;
+    for (const index of [1, 0, 0]) {
+      client.sessions[index]!.pushEvent({
+        type: "provider_subagent",
+        provider: "codex",
+        event: {
+          type: "upsert",
+          id: `child-${index}-${childNumber++}`,
+          title: "Child",
+          status: "running",
+        },
+      });
+      await manager.flush();
+    }
+
+    backend.scans.length = 0;
+    expect(
+      (await manager.listProviderSubagentActivity()).map((child) => child.parentAgentId),
+    ).toEqual([first.id, first.id, second.id]);
+    expect(backend.scans).toEqual([]);
+  } finally {
+    await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
+    await storage.flush();
+    removeTempDirSync(workdir);
   }
 });
 
 test("a child an earlier runtime reported running is live activity only once the provider reports it again", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-restarted-provider-child-"));
+  const workdir = createTempDirSync("agent-manager-restarted-provider-child-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const backend = new DeferredTimelineBackend();
   class ResumeRecordingClient extends SessionRecordingAgentClient {
@@ -14591,12 +15100,12 @@ test("a child an earlier runtime reported running is live activity only once the
       () => undefined,
     );
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("load waits for an in-flight explicit close and creates one resumed runtime", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-explicit-close-race-"));
+  const workdir = createTempDirSync("agent-manager-explicit-close-race-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const closeStarted = deferred<void>();
   const closeAllowed = deferred<void>();
@@ -14647,12 +15156,12 @@ test("load waits for an in-flight explicit close and creates one resumed runtime
     closeAllowed.resolve();
     await manager.closeAgent("00000000-0000-4000-8000-000000000216").catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("concurrent explicit closes tear down the runtime once", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-concurrent-close-"));
+  const workdir = createTempDirSync("agent-manager-concurrent-close-", { cleanup: "manual" });
   const closeStarted = deferred<void>();
   const closeAllowed = deferred<void>();
   let closeCount = 0;
@@ -14686,12 +15195,12 @@ test("concurrent explicit closes tear down the runtime once", async () => {
     expect(closeCount).toBe(1);
   } finally {
     closeAllowed.resolve();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("close drains provider tool cleanup before retiring the runtime", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-close-cleanup-"));
+  const workdir = createTempDirSync("agent-manager-close-cleanup-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   class CleanupSession extends TestAgentSession {
     override async startTurn(): Promise<{ turnId: string }> {
@@ -14766,12 +15275,12 @@ test("close drains provider tool cleanup before retiring the runtime", async () 
     await manager.closeAgent(agent.id).catch(() => undefined);
     await run;
     await manager.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("provider close failure retains the runtime for cleanup instead of allowing another writer", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-close-failure-"));
+  const workdir = createTempDirSync("agent-manager-close-failure-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new (class extends TestAgentClient {
     override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
@@ -14802,12 +15311,12 @@ test("provider close failure retains the runtime for cleanup instead of allowing
   } finally {
     await manager.closeAgent("00000000-0000-4000-8000-000000000217").catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("history import keeps provider user_message items when no canonical user history exists", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-keep-user-"));
+  const workdir = createTempDirSync("agent-manager-history-keep-user-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -14878,7 +15387,7 @@ test("history import keeps provider user_message items when no canonical user hi
 });
 
 test("history import preserves provider replay timestamps and marks missing ones untrusted", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-timestamps-"));
+  const workdir = createTempDirSync("agent-manager-history-timestamps-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -14939,7 +15448,7 @@ test("history import preserves provider replay timestamps and marks missing ones
 });
 
 test("provider user_message is recorded from the live stream", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-no-prior-record-"));
+  const workdir = createTempDirSync("agent-manager-no-prior-record-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -15002,7 +15511,7 @@ test("provider user_message is recorded from the live stream", async () => {
 });
 
 test("canonical submitted prompt keeps wire identity while rewind resolves provider identity", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-submitted-prompt-"));
+  const workdir = createTempDirSync("agent-manager-submitted-prompt-", { cleanup: "manual" });
   const repoDir = join(workdir, "repo");
   mkdirSync(repoDir);
   initRewindRepo(repoDir);
@@ -15128,7 +15637,6 @@ test("canonical submitted prompt keeps wire identity while rewind resolves provi
     expect(await run).toMatchObject({ canceled: false });
 
     expect(streamEvents()).toEqual([
-      { type: "turn_started" },
       {
         type: "user_message",
         seq: 1,
@@ -15136,6 +15644,7 @@ test("canonical submitted prompt keeps wire identity while rewind resolves provi
         clientMessageId: "msg-client-1",
         messageId: "msg-client-1",
       },
+      { type: "turn_started" },
       { type: "assistant_message", seq: 2 },
       { type: "turn_completed" },
     ]);
@@ -15172,12 +15681,12 @@ test("canonical submitted prompt keeps wire identity while rewind resolves provi
   } finally {
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("authoritative timeline records a daemon-handled submitted prompt before its output", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-daemon-handled-prompt-"));
+  const workdir = createTempDirSync("agent-manager-daemon-handled-prompt-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const commandCompleted = deferred<void>();
@@ -15259,12 +15768,12 @@ test("authoritative timeline records a daemon-handled submitted prompt before it
   } finally {
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("tryRunOutOfBand gives providers the command another agent sent, not its envelope", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-agent-out-of-band-"));
+  const workdir = createTempDirSync("agent-manager-agent-out-of-band-", { cleanup: "manual" });
   const seenPrompts: AgentPromptInput[] = [];
   const acceptanceOrder: string[] = [];
 
@@ -15311,12 +15820,12 @@ test("tryRunOutOfBand gives providers the command another agent sent, not its en
     expect(seenPrompts.at(-1)).toBe(pasted.prompt);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("replaceAgentRun succeeds when foreground turn terminal event is never delivered", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-stale-fg-"));
+  const workdir = createTempDirSync("agent-manager-stale-fg-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const allowSecondRunToEnd = deferred<void>();
@@ -15583,7 +16092,7 @@ test.skipIf(process.platform === "win32").each([
   { failure: "missing interpreters", mode: 0o755 },
   { failure: "missing execute permission", mode: 0o644 },
 ])("listImportableSessions reports installed default CLIs with $failure", async ({ mode }) => {
-  const directory = mkdtempSync(join(tmpdir(), "broken-provider-launchers-"));
+  const directory = createTempDirSync("broken-provider-launchers-", { cleanup: "manual" });
   const interpreter = join(directory, "missing-interpreter");
   vi.stubEnv("PATH", directory);
   vi.stubEnv("XDG_STATE_HOME", directory);
@@ -15612,7 +16121,101 @@ test.skipIf(process.platform === "win32").each([
   } finally {
     vi.unstubAllEnvs();
     await opencode.shutdown();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
+  }
+});
+
+test("listImportableSessions reports missing explicitly configured launchers", async () => {
+  const missingDirectory = join(tmpdir(), `missing-provider-launchers-${randomUUID()}`);
+  const codexCommand = join(missingDirectory, "codex-launcher");
+  const copilotCommand = join(missingDirectory, "copilot-launcher");
+  const manager = new AgentManager({
+    clients: {
+      codex: new CodexAppServerAgentClient(logger, {
+        command: { mode: "replace", argv: [codexCommand] },
+      }),
+      copilot: new CopilotACPAgentClient({
+        logger,
+        runtimeSettings: { command: { mode: "replace", argv: [copilotCommand] } },
+      }),
+    },
+    logger,
+  });
+
+  expect(await manager.listImportableSessions()).toEqual({
+    sessions: [],
+    providerErrors: [
+      { provider: "codex", message: `Codex command '${codexCommand}' not found` },
+      { provider: "copilot", message: `copilot command '${copilotCommand}' not found` },
+    ],
+  });
+});
+
+test("listImportableSessions skips missing default CLIs without skipping disk-backed history", async () => {
+  const emptyPath = join(process.cwd(), `missing-provider-path-${randomUUID()}`);
+  vi.stubEnv("PATH", emptyPath);
+  vi.stubEnv("LOCALAPPDATA", emptyPath);
+  vi.stubEnv("XDG_STATE_HOME", emptyPath);
+  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  const historyClient = new RecordingPersistedAgentsClient("claude");
+  historyClient.isAvailable = async () => false;
+  const opencode = new OpenCodeRuntimeClient(logger);
+  try {
+    const manager = new AgentManager({
+      clients: {
+        claude: historyClient,
+        codex: new CodexAppServerAgentClient(logger),
+        copilot: new CopilotACPAgentClient({ logger }),
+        opencode,
+      },
+      logger,
+    });
+
+    const result = await manager.listImportableSessions();
+    expect(
+      result.sessions.map(({ provider, providerHandleId }) => [provider, providerHandleId]),
+    ).toEqual([["claude", "claude-session"]]);
+    expect(result.providerErrors).toEqual([]);
+  } finally {
+    vi.unstubAllEnvs();
+    await opencode.shutdown();
+  }
+});
+
+test.skipIf(process.platform === "win32").each([
+  { failure: "missing interpreters", mode: 0o755 },
+  { failure: "missing execute permission", mode: 0o644 },
+])("listImportableSessions reports installed default CLIs with $failure", async ({ mode }) => {
+  const directory = createTempDirSync("broken-provider-launchers-", { cleanup: "manual" });
+  const interpreter = join(directory, "missing-interpreter");
+  vi.stubEnv("PATH", directory);
+  vi.stubEnv("XDG_STATE_HOME", directory);
+  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  const opencode = new OpenCodeRuntimeClient(logger);
+  try {
+    for (const command of ["codex", "copilot", "opencode"]) {
+      writeFileSync(join(directory, command), `#!${interpreter}\n`, { mode });
+    }
+    const manager = new AgentManager({
+      clients: {
+        codex: new CodexAppServerAgentClient(logger),
+        copilot: new CopilotACPAgentClient({ logger }),
+        opencode,
+      },
+      logger,
+    });
+
+    const result = await manager.listImportableSessions();
+    expect(result.sessions).toEqual([]);
+    expect(result.providerErrors.map(({ provider }) => provider).sort()).toEqual([
+      "codex",
+      "copilot",
+      "opencode",
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+    await opencode.shutdown();
+    removeTempDirSync(directory);
   }
 });
 
@@ -15757,7 +16360,7 @@ test("listImportableSessions searches every provider result before global rankin
 });
 
 test("system-injected prompts appear as trigger tools in the live timeline", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-envelope-live-"));
+  const workdir = createTempDirSync("agent-manager-envelope-live-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -15795,7 +16398,7 @@ test("system-injected prompts appear as trigger tools in the live timeline", asy
 });
 
 test("system-injected prompts appear as trigger tools during history replay", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-envelope-history-"));
+  const workdir = createTempDirSync("agent-manager-envelope-history-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
@@ -15841,7 +16444,7 @@ function completedTurns(events: AgentManagerEvent[]) {
 }
 
 test("a completed turn's metrics go out with the turn and stay on its footer row", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-turn-metrics-"));
+  const workdir = createTempDirSync("agent-manager-turn-metrics-", { cleanup: "manual" });
   const metrics: AgentMetric[] = [
     { label: "Model", value: "GPT-5.4" },
     { label: "Cache", value: "82%", tone: "ok" },
@@ -15920,7 +16523,7 @@ test.each<{
     expected: undefined,
   },
 ])("a live turn $name", async ({ model, turnMetrics, expected }) => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-turn-model-"));
+  const workdir = createTempDirSync("agent-manager-turn-model-", { cleanup: "manual" });
   const manager = new AgentManager({
     clients: {
       codex: fakeCodexEmitting({
@@ -15946,7 +16549,7 @@ test.each<{
 test.each(["first load", "reconcile"])(
   "turn metrics in provider history return to their footer rows on %s",
   async (path) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-metrics-"));
+    const workdir = createTempDirSync("agent-manager-history-metrics-", { cleanup: "manual" });
     const first: AgentMetric[] = [{ label: "Model", value: "GPT-5.4" }];
     const second: AgentMetric[] = [{ label: "Elapsed", value: "4.0s" }];
     const tool: AgentTimelineItem = {
@@ -16020,7 +16623,9 @@ test.each(["first load", "reconcile"])(
 test.each(["first load", "reconcile"])(
   "session metrics in provider history show the provider's latest totals on %s",
   async (path) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-session-metrics-"));
+    const workdir = createTempDirSync("agent-manager-history-session-metrics-", {
+      cleanup: "manual",
+    });
     const latest: AgentMetric[] = [{ label: "Cost", value: "$0.42" }];
     const history: AgentStreamEvent[] = [
       {
@@ -16067,7 +16672,7 @@ test.each(["first load", "reconcile"])(
 );
 
 test("session metrics reach the agent snapshot, stay off the stream, and survive a restart", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-session-metrics-"));
+  const workdir = createTempDirSync("agent-manager-session-metrics-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new SessionRecordingAgentClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -16118,6 +16723,18 @@ test("commandMayHaveChangedExternalState matches remote-state commands", () => {
   expect(commandMayHaveChangedExternalState("gh pr edit 123")).toBe(true);
   expect(commandMayHaveChangedExternalState('gh pr comment 123 -b "lgtm"')).toBe(true);
   expect(commandMayHaveChangedExternalState("gh pr review 123 -a")).toBe(true);
+  // GitLab MR operations
+  expect(commandMayHaveChangedExternalState("glab mr create --fill")).toBe(true);
+  expect(commandMayHaveChangedExternalState("glab mr update 42 --title foo")).toBe(true);
+  expect(commandMayHaveChangedExternalState("glab mr note 42 -m lgtm")).toBe(true);
+  expect(commandMayHaveChangedExternalState("glab mr approve 42")).toBe(true);
+  expect(commandMayHaveChangedExternalState("glab mr merge 42")).toBe(true);
+  expect(commandMayHaveChangedExternalState("glab mr close 42")).toBe(true);
+  // Gitea / Forgejo PR operations
+  expect(commandMayHaveChangedExternalState("tea pr create")).toBe(true);
+  expect(commandMayHaveChangedExternalState("tea pr merge 7")).toBe(true);
+  expect(commandMayHaveChangedExternalState("fj pr create")).toBe(true);
+  expect(commandMayHaveChangedExternalState("fj pr close 7")).toBe(true);
   // Git remote operations (local refs unchanged)
   expect(commandMayHaveChangedExternalState("git push origin main")).toBe(true);
   expect(commandMayHaveChangedExternalState("git fetch origin")).toBe(true);
@@ -16132,9 +16749,13 @@ test("commandMayHaveChangedExternalState ignores local or read-only commands", (
   expect(commandMayHaveChangedExternalState("git reset --hard HEAD~1")).toBe(false);
   // git pull includes a merge/rebase that changes local refs → watchers catch it
   expect(commandMayHaveChangedExternalState("git pull origin main")).toBe(false);
-  // Read-only gh commands
+  // Read-only forge commands
   expect(commandMayHaveChangedExternalState("gh pr view 123")).toBe(false);
   expect(commandMayHaveChangedExternalState("gh pr list")).toBe(false);
+  expect(commandMayHaveChangedExternalState("glab mr view 42")).toBe(false);
+  expect(commandMayHaveChangedExternalState("glab mr list")).toBe(false);
+  expect(commandMayHaveChangedExternalState("tea pr list")).toBe(false);
+  expect(commandMayHaveChangedExternalState("fj pr view 7")).toBe(false);
   expect(commandMayHaveChangedExternalState("gh auth status")).toBe(false);
   expect(commandMayHaveChangedExternalState("gh repo view")).toBe(false);
   // Miscellaneous local commands
@@ -16146,7 +16767,7 @@ test("commandMayHaveChangedExternalState ignores local or read-only commands", (
 });
 
 test("onWorkspaceStateMayHaveChanged is called when a completed shell tool call may have changed external state", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-external-state-"));
+  const workdir = createTempDirSync("agent-manager-external-state-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const onWorkspaceStateMayHaveChanged = vi.fn();
@@ -16182,7 +16803,7 @@ test("onWorkspaceStateMayHaveChanged is called when a completed shell tool call 
 });
 
 test("onWorkspaceStateMayHaveChanged is not called for non-shell tool calls", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-external-state-"));
+  const workdir = createTempDirSync("agent-manager-external-state-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const onWorkspaceStateMayHaveChanged = vi.fn();
@@ -16217,7 +16838,7 @@ test("onWorkspaceStateMayHaveChanged is not called for non-shell tool calls", as
 });
 
 test("onWorkspaceStateMayHaveChanged is not called for running shell tool calls", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-external-state-"));
+  const workdir = createTempDirSync("agent-manager-external-state-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
   const onWorkspaceStateMayHaveChanged = vi.fn();
@@ -16252,7 +16873,7 @@ test("onWorkspaceStateMayHaveChanged is not called for running shell tool calls"
 });
 
 test("concurrent native restores run once before resuming the same agent", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-unarchive-ownership-"));
+  const workdir = createTempDirSync("agent-manager-unarchive-ownership-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const restoreStarted = deferred<void>();
   const restoreAllowed = deferred<void>();
@@ -16298,12 +16919,12 @@ test("concurrent native restores run once before resuming the same agent", async
     restoreAllowed.resolve();
     if (agentId) await manager.closeAgent(agentId);
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("commits startup notices once on create and after restored history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-startup-notice-"));
+  const workdir = createTempDirSync("agent-startup-notice-", { cleanup: "manual" });
   const notice: AgentTimelineItem = { type: "notification", level: "info", message: "Runtime v2" };
   const history: AgentTimelineItem = { type: "assistant_message", text: "Existing conversation" };
   const toolOutput: AgentTimelineItem = {
@@ -16372,12 +16993,12 @@ test("commits startup notices once on create and after restored history", async 
     expect(backend.appends.flat()).toContainEqual(expect.objectContaining({ item: notice }));
   } finally {
     for (const id of ids) await manager.closeAgent(id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("keeps startup notices once across reload and archive/unarchive", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-startup-notice-reload-"));
+  const workdir = createTempDirSync("agent-startup-notice-reload-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const notice: AgentTimelineItem = { type: "notification", level: "info", message: "Full access" };
   class NotifyingSession extends TestAgentSession {
@@ -16407,7 +17028,7 @@ test("keeps startup notices once across reload and archive/unarchive", async () 
   } finally {
     if (agentId) await manager.closeAgent(agentId);
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -16486,7 +17107,7 @@ test("usage session is a pure read of the live adapter and disappears on close",
 test.each(["live", "history"])(
   "agent messages become notification tools during %s ingestion",
   async (path) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-message-provenance-"));
+    const workdir = createTempDirSync("agent-message-provenance-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const item: AgentTimelineItem = {
       type: "user_message",
@@ -16532,7 +17153,7 @@ test.each(["live", "history"])(
 test.each([false, true])(
   "accepted agent prompt appears once with provider echo=%s",
   async (echo) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-message-acceptance-"));
+    const workdir = createTempDirSync("agent-message-acceptance-", { cleanup: "manual" });
     const delivery = prepareAgentMessage(
       "Please review",
       { kind: "agent-message", agentId: "remote::sender" },
@@ -16573,13 +17194,13 @@ test.each([false, true])(
       expect(manager.getAgent(agent.id)?.lastUserMessageAt).toBeNull();
     } finally {
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("a rejected agent prompt never becomes a delivered notification", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-message-rejected-"));
+  const workdir = createTempDirSync("agent-message-rejected-", { cleanup: "manual" });
   const delivery = prepareAgentMessage(
     "Please review",
     { kind: "agent-message", agentId: "sender" },
@@ -16610,14 +17231,14 @@ test("a rejected agent prompt never becomes a delivered notification", async () 
     expect(manager.getAgent(agent.id)?.lastUserMessageAt).toBeNull();
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test.each([false, true])(
   "human envelope examples remain human after echo with correlation=%s",
   async (correlated) => {
-    const workdir = mkdtempSync(join(tmpdir(), "human-envelope-example-"));
+    const workdir = createTempDirSync("human-envelope-example-", { cleanup: "manual" });
     const example = formatAgentMessage({
       id: "example",
       source: { kind: "agent-message", agentId: "sender" },
@@ -16654,7 +17275,7 @@ test.each([false, true])(
       expect(manager.getAgent(agent.id)?.lastUserMessageAt).toBeInstanceOf(Date);
     } finally {
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
@@ -16694,7 +17315,7 @@ test.each([
 ])(
   "lifecycle hooks receive no conversation for $event.type and stream dispatch never reads timeline items",
   async ({ event: terminalEvent, outcome, endedTurnSuffix }) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-hook-payload-"));
+    const workdir = createTempDirSync("agent-hook-payload-", { cleanup: "manual" });
     const client = new SessionRecordingAgentClient();
     const timelineStore = new DeferredTimelineBackend();
     const events: Array<{ name: string; event: unknown }> = [];
@@ -16713,7 +17334,7 @@ test.each([
     onTestFinished(async () => {
       await manager.closeAgent(manager.listAgents()[0]!.id);
       await manager.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     });
     const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
       workspaceId: undefined,
@@ -16766,7 +17387,7 @@ test.each([
 test.each(["live", "history", "accepted"] as const)(
   "batched agent entries retain their identities through %s ingestion",
   async (ingestion) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-batch-provenance-"));
+    const workdir = createTempDirSync("agent-batch-provenance-", { cleanup: "manual" });
     const entries = [
       {
         id: "report",
@@ -16830,14 +17451,14 @@ test.each(["live", "history", "accepted"] as const)(
       expect(manager.getAgent(agent.id)?.lastUserMessageAt).toBeNull();
     } finally {
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("the last assistant message is the newest turn's reply, not joined to the previous turn's", async () => {
   const session = new TestAgentSession({ provider: "codex", cwd: process.cwd() });
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-last-reply-"));
+  const workdir = createTempDirSync("agent-manager-last-reply-", { cleanup: "manual" });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
       return session;
@@ -16878,7 +17499,7 @@ test("the last assistant message is the newest turn's reply, not joined to the p
     expect(await manager.getLastAssistantMessage(agent.id)).toBe("New status.");
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -16886,7 +17507,7 @@ test("the last assistant message read from rebuilt history is the newest reply, 
   // Rows replayed from provider history have no turn id. A reply the agent starts on its own,
   // such as Claude waking after a background subagent, follows the previous reply with no user
   // message between them; only their message ids tell them apart.
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-history-last-reply-"));
+  const workdir = createTempDirSync("agent-manager-history-last-reply-", { cleanup: "manual" });
   const codex = fakeCodexEmitting({
     historyItems: [
       { type: "user_message", text: "Start a background task.", messageId: "user-1" },
@@ -16901,7 +17522,7 @@ test("the last assistant message read from rebuilt history is the newest reply, 
     expect(await manager.getLastAssistantMessage(agent.id)).toBe("The task finished.");
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -16943,7 +17564,7 @@ function runtimeCleanup(manager: AgentManager) {
 }
 
 function idleCleanupHarness() {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-idle-protection-"));
+  const workdir = createTempDirSync("agent-manager-idle-protection-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const commands: AgentPromptInput[] = [];
   const prompts: AgentPromptInput[] = [];
@@ -17008,7 +17629,7 @@ function idleCleanupHarness() {
     closeGate = undefined;
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   return {
     commands,
@@ -17244,7 +17865,7 @@ describe("agent options", () => {
     openOptionsPatch: Record<string, unknown> = {},
     opened: { model?: string; runtimeModel?: string } = {},
   ) {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-options-"));
+    const workdir = createTempDirSync("agent-manager-options-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const client = new OptionsClient();
     client.openOptionsPatch = openOptionsPatch;
@@ -17373,7 +17994,7 @@ describe("agent options", () => {
   });
 
   test("a patch key is resolved against the configured defaults, merging nested objects", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-options-"));
+    const workdir = createTempDirSync("agent-manager-options-", { cleanup: "manual" });
     const client = new OptionsClient();
     client.effectiveOptions = (own) =>
       mergeProviderOptions({ sandbox: { enabled: true, failIfUnavailable: true } }, own) ?? {};
@@ -17465,7 +18086,7 @@ describe("agent options", () => {
   });
 
   test("the difference a session opened with is stored before the agent is published", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-options-"));
+    const workdir = createTempDirSync("agent-manager-options-", { cleanup: "manual" });
     const client = new OptionsClient();
     client.openOptionsPatch = { service_tier: "slow", web_search: null };
     const manager = new AgentManager({
@@ -17490,7 +18111,7 @@ describe("agent options", () => {
   });
 
   test("a default edited while the session is opening does not change the opening snapshot", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-options-"));
+    const workdir = createTempDirSync("agent-manager-options-", { cleanup: "manual" });
     const client = new OptionsClient();
     let tier = "default";
     client.effectiveOptions = (own) => ({ service_tier: tier, ...own });
@@ -17623,7 +18244,7 @@ describe("agent options", () => {
         return new NoOptionsSession(config);
       }
     }
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-no-options-"));
+    const workdir = createTempDirSync("agent-manager-no-options-", { cleanup: "manual" });
     const manager = new AgentManager({
       clients: { codex: new NoOptionsClient() },
       registry: new AgentStorage(join(workdir, "agents"), logger),
@@ -17643,7 +18264,7 @@ describe("agent options", () => {
   });
 
   test("agent.create.before hook featureValues fold into providerOptions", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-hook-"));
+    const workdir = createTempDirSync("agent-manager-hook-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const client = new OptionsClient();
     const manager = new AgentManager({
@@ -17668,7 +18289,7 @@ describe("agent options", () => {
   });
 
   test("agent.create.before hook featureValues edit overrides an option the create already set", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-hook-"));
+    const workdir = createTempDirSync("agent-manager-hook-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const client = new OptionsClient();
     const manager = new AgentManager({
@@ -17704,7 +18325,7 @@ describe("agent options", () => {
   });
 
   test("agent.create.before hook leaving featureValues untouched keeps providerOptions edits", async () => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-hook-"));
+    const workdir = createTempDirSync("agent-manager-hook-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const client = new OptionsClient();
     const manager = new AgentManager({
@@ -17759,7 +18380,7 @@ describe("agent options", () => {
     },
   ])("agent.create.before hook that $name", ({ edit, expected }) => {
     test("removes those options from the new agent", async () => {
-      const workdir = mkdtempSync(join(tmpdir(), "agent-manager-hook-"));
+      const workdir = createTempDirSync("agent-manager-hook-", { cleanup: "manual" });
       const manager = new AgentManager({
         clients: { codex: new OptionsClient() },
         registry: new AgentStorage(join(workdir, "agents"), logger),
@@ -17788,7 +18409,7 @@ describe("agent options", () => {
 });
 
 test("folds provider background work and clears it when the agent closes", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-background-work-"));
+  const workdir = createTempDirSync("agent-manager-background-work-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let activeSession: TestAgentSession | null = null;
   class BackgroundWorkClient extends TestAgentClient {
@@ -17837,8 +18458,239 @@ test("folds provider background work and clears it when the agent closes", async
   expect(manager.getAgentBackgroundWorkSummary(snapshot.id)).toBeUndefined();
 });
 
+test("an agent is waiting on its counted background work plus the agents it awaits", async () => {
+  const workdir = createTempDirSync("agent-manager-waiting-on-", { cleanup: "manual" });
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  let activeSession: TestAgentSession | null = null;
+  class BackgroundWorkClient extends TestAgentClient {
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      activeSession = new TestAgentSession(config);
+      return activeSession;
+    }
+  }
+  const manager = new AgentManager({
+    clients: { codex: new BackgroundWorkClient() },
+    registry: storage,
+    logger,
+    idFactory: () => "00000000-0000-4000-8000-000000000203",
+  });
+  const snapshot = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  const awaited = new Map<string, number>();
+  const listeners = new Set<(agentId: string) => void>();
+  manager.setAwaitedAgents({
+    awaitedCount: (agentId) => awaited.get(agentId) ?? 0,
+    onAwaitedChange: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  });
+  const events: AgentManagerEvent[] = [];
+  manager.subscribe((event) => events.push(event), { agentId: snapshot.id, replayState: false });
+  expect(manager.getAgentWaitingOn(snapshot.id)).toBe(0);
+
+  // A heartbeat is listed but not counted.
+  manager.setDaemonBackgroundWork({
+    agentId: snapshot.id,
+    namespace: "heartbeat",
+    id: "schedule-1",
+    kind: "heartbeat",
+    countsAsRunning: false,
+    description: "Check build",
+    startedAt: "2026-10-06T10:00:00.000Z",
+    stop: async () => undefined,
+  });
+  expect(manager.getAgentWaitingOn(snapshot.id)).toBe(0);
+
+  activeSession?.pushEvent({
+    type: "background_work",
+    provider: "codex",
+    items: [{ id: "bash-1", kind: "shell", description: "sleep 20" }],
+  });
+  await vi.waitFor(() => expect(manager.getAgentWaitingOn(snapshot.id)).toBe(1));
+
+  awaited.set(snapshot.id, 2);
+  for (const listener of listeners) listener(snapshot.id);
+  expect(manager.getAgentWaitingOn(snapshot.id)).toBe(3);
+  expect(events).toContainEqual({ type: "waiting_on", agentId: snapshot.id });
+});
+
+test("PR watches count toward waitingOn across idle runtime cleanup while heartbeats stay excluded", async () => {
+  const workdir = createTempDirSync("agent-manager-pr-watch-waiting-", { cleanup: "manual" });
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const prUrl = "https://github.com/owner/repo/pull/42";
+  let sessionCount = 0;
+  class ResumableClient extends TestAgentClient {
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      const session = new TestAgentSession(config);
+      sessionCount += 1;
+      session.describePersistence = () => ({
+        provider: "codex",
+        sessionId: `session-${sessionCount}`,
+      });
+      return session;
+    }
+    override async resumeSession(config: AgentSessionConfig): Promise<AgentSession> {
+      return this.createSession(config);
+    }
+  }
+  const manager = new AgentManager({
+    clients: { codex: new ResumableClient() },
+    registry: storage,
+    logger,
+    idFactory: () => "00000000-0000-4000-8000-000000000205",
+  });
+  let callbacks: Parameters<ChangeRequestSource["observe"]>[1] | undefined;
+  const openSnapshot: ChangeRequestSnapshot = {
+    state: "open",
+    headSha: "aaa",
+    checksState: "pending",
+    checks: [],
+    reviewDecision: null,
+    activity: [],
+  };
+  const source: ChangeRequestSource = {
+    resolve: (input) => input,
+    describe: () => "owner/repo #42",
+    observe: (_address, nextCallbacks) => {
+      callbacks = nextCallbacks;
+      queueMicrotask(() => void nextCallbacks.snapshot(openSnapshot));
+      return () => {
+        callbacks = undefined;
+      };
+    },
+  };
+  const router: ChangeRequestRouter = {
+    async resolve(input) {
+      return { forge: "github", url: input };
+    },
+    source(forge) {
+      return forge === "github" ? source : null;
+    },
+  };
+  const messages = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    isRunning: () => false,
+    subscribe: () => () => {},
+    async dispatch() {
+      return "turn_started";
+    },
+    onError(error) {
+      throw error;
+    },
+  });
+  const watches = createChangeRequestWatches({
+    router,
+    paseoHome: workdir,
+    logger,
+    isActive: async (id) => Boolean(manager.getAgent(id) || (await storage.get(id))),
+    messages: () => messages,
+    backgroundWork: manager,
+  });
+  let now = Date.now();
+  const cleanup = createIdleRuntimeCleanup({
+    enabled: true,
+    runtimes: () => manager.getRuntimeCleanupCandidates(),
+    isProtected: () => false,
+    logger,
+    now: () => now,
+    schedule: () => () => {},
+  });
+  try {
+    await messages.start();
+    await watches.start();
+    const created = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    manager.setDaemonBackgroundWork({
+      agentId: created.id,
+      namespace: "heartbeat",
+      id: "hb-1",
+      kind: "heartbeat",
+      countsAsRunning: false,
+      description: "Periodic check",
+      startedAt: "2026-10-06T10:00:00.000Z",
+      stop: async () => undefined,
+    });
+    expect(manager.getAgentWaitingOn(created.id)).toBe(0);
+    expect(
+      deriveAgentStateBucket({
+        status: "idle",
+        waitingOn: manager.getAgentWaitingOn(created.id),
+        backgroundWork: manager.getAgentBackgroundWorkSummary(created.id),
+      }),
+    ).toBe("done");
+
+    await watches.subscribe(created.id, prUrl);
+    expect(manager.getAgentWaitingOn(created.id)).toBe(1);
+    expect(manager.getAgentBackgroundWorkSummary(created.id)).toEqual({
+      count: 2,
+      runningCount: 1,
+      heartbeatCount: 1,
+    });
+    expect(
+      deriveAgentStateBucket({
+        status: "idle",
+        waitingOn: manager.getAgentWaitingOn(created.id),
+        backgroundWork: manager.getAgentBackgroundWorkSummary(created.id),
+      }),
+    ).toBe("waiting");
+
+    // Idle runtime cleanup can still collect the CLI process while the daemon PR watch stays active.
+    now += 61 * 60_000;
+    const swept = await cleanup.sweep();
+    expect(swept.collected.map((entry) => entry.agentId)).toEqual([created.id]);
+    expect(manager.getAgent(created.id)).toBeNull();
+    const stored = await storage.get(created.id);
+    expect(stored).not.toBeNull();
+    const storedPayload = buildStoredAgentPayload(
+      stored!,
+      ["codex"],
+      (_provider, own) => own ?? {},
+      manager.getAgentBackgroundWorkSummary(created.id),
+      manager.getAgentWaitingOn(created.id),
+    );
+    expect(storedPayload.waitingOn).toBe(1);
+    expect(
+      deriveAgentStateBucket({
+        status: storedPayload.status,
+        waitingOn: storedPayload.waitingOn,
+        backgroundWork: storedPayload.backgroundWork,
+        requiresAttention: true,
+        attentionReason: "finished",
+      }),
+    ).toBe("waiting");
+
+    // Completing (merging) the PR drops waitingOn back to 0 and unmasks finished attention.
+    await callbacks?.snapshot({ ...openSnapshot, state: "merged" });
+    expect(manager.getAgentWaitingOn(created.id)).toBe(0);
+    expect(manager.getAgentBackgroundWorkSummary(created.id)).toEqual({
+      count: 1,
+      runningCount: 0,
+      heartbeatCount: 1,
+    });
+    expect(
+      deriveAgentStateBucket({
+        status: storedPayload.status,
+        waitingOn: manager.getAgentWaitingOn(created.id),
+        backgroundWork: manager.getAgentBackgroundWorkSummary(created.id),
+        requiresAttention: true,
+        attentionReason: "finished",
+      }),
+    ).toBe("attention");
+  } finally {
+    await cleanup.close();
+    await watches.close();
+    await messages.close();
+    removeTempDirSync(workdir);
+  }
+});
+
 test("does not deliver an internal agent's background work to global subscribers", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-background-work-internal-"));
+  const workdir = createTempDirSync("agent-manager-background-work-internal-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let activeSession: TestAgentSession | null = null;
   class BackgroundWorkClient extends TestAgentClient {
@@ -17885,7 +18737,7 @@ test("does not deliver an internal agent's background work to global subscribers
 });
 
 test("stops only a currently owned public background item with its current token", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-background-stop-"));
+  const workdir = createTempDirSync("agent-background-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const stopped: string[] = [];
   let activeSession: TestAgentSession | null = null;
@@ -17957,7 +18809,7 @@ test("stops only a currently owned public background item with its current token
 });
 
 test("lists and stops heartbeat background work across provider session closure", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-background-heartbeat-"));
+  const workdir = createTempDirSync("agent-background-heartbeat-", { cleanup: "manual" });
   const stopped: string[] = [];
   let activeSession: TestAgentSession | undefined;
   class StoppableSession extends TestAgentSession {
@@ -18015,6 +18867,7 @@ test("lists and stops heartbeat background work across provider session closure"
       expect(manager.getAgentBackgroundWorkSummary(agent.id)).toEqual({
         count: 2,
         runningCount: 1,
+        heartbeatCount: 1,
       }),
     );
     const providerItem = manager
@@ -18037,7 +18890,11 @@ test("lists and stops heartbeat background work across provider session closure"
     await manager.closeAgent(agent.id);
     expect(manager.getAgent(agent.id)).toBeNull();
     expect(manager.listAgentBackgroundWork(agent.id)).toEqual([renamed]);
-    expect(manager.getAgentBackgroundWorkSummary(agent.id)).toEqual({ count: 1, runningCount: 0 });
+    expect(manager.getAgentBackgroundWorkSummary(agent.id)).toEqual({
+      count: 1,
+      runningCount: 0,
+      heartbeatCount: 1,
+    });
     expect(events.slice(eventsBeforeClose)).toContainEqual({
       type: "background_work",
       agentId: agent.id,
@@ -18066,12 +18923,12 @@ test("lists and stops heartbeat background work across provider session closure"
     expect(manager.listAgentBackgroundWork(agent.id)[0].stopToken).not.toBe(item.stopToken);
   } finally {
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("turns keep distinct identities across an idle runtime collection and resume", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-turn-identity-"));
+  const workdir = createTempDirSync("agent-manager-turn-identity-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new TestAgentClient();
   const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
@@ -18098,12 +18955,12 @@ test("turns keep distinct identities across an idle runtime collection and resum
   } finally {
     await manager.closeAgent(manager.listAgents()[0]?.id ?? "missing").catch(() => undefined);
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("workspace archive preserves a loaded history agent stamp and stamps cascaded children", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "workspace-stamp-"));
+  const workdir = createTempDirSync("workspace-stamp-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -18130,7 +18987,7 @@ test("workspace archive preserves a loaded history agent stamp and stamps cascad
     expect((await storage.get(parent.id))?.updatedAt).toBe(laterStamp);
   } finally {
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -18180,7 +19037,7 @@ test.each([
 ] as const)(
   "queued delivery after %s provider %s never steers or interrupts",
   async (support, ending) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-queued-terminal-"));
+    const workdir = createTempDirSync("agent-queued-terminal-", { cleanup: "manual" });
     const session =
       support === "supported"
         ? new SteeringTestSession({ provider: "codex", cwd: workdir })
@@ -18255,7 +19112,7 @@ test.each([
     } finally {
       await delivery.close();
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
@@ -18263,7 +19120,7 @@ test.each([
 test.each(["turn_completed", "turn_failed", "turn_canceled"] as const)(
   "an autonomous %s publishes readiness after settling its run",
   async (ending) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-autonomous-delivery-"));
+    const workdir = createTempDirSync("agent-autonomous-delivery-", { cleanup: "manual" });
     const session = new SteeringTestSession({ provider: "codex", cwd: workdir });
     const client = new (class extends TestAgentClient {
       override async createSession(): Promise<AgentSession> {
@@ -18325,13 +19182,13 @@ test.each(["turn_completed", "turn_failed", "turn_canceled"] as const)(
     } finally {
       await delivery.close();
       await manager.closeAgent(agent.id);
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("an idle-only prompt waits for idle and checks admission before handoff", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-queued-mode-"));
+  const workdir = createTempDirSync("agent-queued-mode-", { cleanup: "manual" });
   class ModeSession extends SteeringTestSession {
     mode = "plan";
     applied: string[] = [];
@@ -18428,12 +19285,12 @@ test("an idle-only prompt waits for idle and checks admission before handoff", a
     expect(session.startedModes).toEqual(["plan", "full-access"]);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("plugin instructions are recomputed for each launch without changing saved config", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-plugin-prompt-"));
+  const workdir = createTempDirSync("agent-plugin-prompt-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const client = new TestAgentClient();
   let additions = ["Plugin one", "Plugin two"];
@@ -18503,7 +19360,7 @@ function dispatchStarted(dispatch: Awaited<ReturnType<typeof startAgentRun>>): P
 }
 
 test("importProviderSession keeps the stats the provider reported with its history", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-import-metrics-"));
+  const workdir = createTempDirSync("agent-manager-import-metrics-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
   const turnMetrics = [{ label: "Elapsed", value: "1.2s" }];
@@ -18649,8 +19506,8 @@ function launchWrapPluginSessions(wrap: () => TestLaunchWrap | undefined) {
 }
 
 function createLaunchWrapManager(client: LaunchWrapRecordingClient) {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-launch-wrap-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("agent-launch-wrap-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const hook: { wrap: TestLaunchWrap | undefined } = { wrap: undefined };
   const { sessions, failedLaunches } = launchWrapPluginSessions(() => hook.wrap);
@@ -18758,8 +19615,8 @@ process.stdin.on("data", (chunk) => {
 `;
 
 test("a wrapped refresh passes a Windows script provider command to the wrapper through the real spawn", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-launch-wrap-refresh-"));
-  onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
+  const workdir = createTempDirSync("agent-launch-wrap-refresh-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(workdir));
   const launcher = join(workdir, "recording-app-server.cjs");
   const launches = join(workdir, "launches.jsonl");
   writeFileSync(launcher, RECORDING_CODEX_APP_SERVER);
@@ -18799,7 +19656,7 @@ test("a wrapped refresh passes a Windows script provider command to the wrapper 
 
 test("cancelAgentRun default interrupt timeout accommodates a 10s cancel grace plus 2s teardown (#3256)", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-interrupt-15s-"));
+  const workdir = createTempDirSync("agent-manager-interrupt-15s-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   let finishInterrupt!: () => void;
 
@@ -18864,13 +19721,13 @@ test("cancelAgentRun default interrupt timeout accommodates a 10s cancel grace p
     vi.useRealTimers();
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("cancelAgentRun still force-cancels after 2s when an acknowledged non-ACP interrupt never emits a terminal event (#3256)", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-settlement-2s-"));
+  const workdir = createTempDirSync("agent-manager-settlement-2s-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
   class SilentInterruptSession extends TestAgentSession {
@@ -18915,13 +19772,13 @@ test("cancelAgentRun still force-cancels after 2s when an acknowledged non-ACP i
     vi.useRealTimers();
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("fast double-tap cancelAgentRun within 2s joins the first Stop without calling forceInterrupt", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-fast-double-stop-"));
+  const workdir = createTempDirSync("agent-manager-fast-double-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const interruptCalls: Array<"interrupt" | "forceInterrupt"> = [];
   const firstEntered = deferred<void>();
@@ -18949,7 +19806,7 @@ test("fast double-tap cancelAgentRun within 2s joins the first Stop without call
       });
     }
 
-    async forceInterrupt(): Promise<void> {
+    override async forceInterrupt(): Promise<void> {
       interruptCalls.push("forceInterrupt");
     }
   }
@@ -18990,13 +19847,13 @@ test("fast double-tap cancelAgentRun within 2s joins the first Stop without call
     vi.useRealTimers();
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("second cancelAgentRun escalates to session.forceInterrupt() while first Stop is waiting", async () => {
   vi.useFakeTimers();
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-second-stop-"));
+  const workdir = createTempDirSync("agent-manager-second-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const interruptCalls: Array<"interrupt" | "forceInterrupt"> = [];
   const firstEntered = deferred<void>();
@@ -19014,7 +19871,7 @@ test("second cancelAgentRun escalates to session.forceInterrupt() while first St
       await new Promise(() => {});
     }
 
-    async forceInterrupt(): Promise<void> {
+    override async forceInterrupt(): Promise<void> {
       interruptCalls.push("forceInterrupt");
       this.pushEvent({
         type: "turn_canceled",
@@ -19059,12 +19916,12 @@ test("second cancelAgentRun escalates to session.forceInterrupt() while first St
     vi.useRealTimers();
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("late cancelAgentRun after a timed-out Stop escalates to session.forceInterrupt()", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-late-stop-"));
+  const workdir = createTempDirSync("agent-manager-late-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const interruptCalls: Array<"interrupt" | "forceInterrupt"> = [];
 
@@ -19080,7 +19937,7 @@ test("late cancelAgentRun after a timed-out Stop escalates to session.forceInter
       await new Promise(() => {});
     }
 
-    async forceInterrupt(): Promise<void> {
+    override async forceInterrupt(): Promise<void> {
       interruptCalls.push("forceInterrupt");
       this.pushEvent({
         type: "turn_canceled",
@@ -19119,29 +19976,56 @@ test("late cancelAgentRun after a timed-out Stop escalates to session.forceInter
   } finally {
     await manager.flush();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
-describe("unattended Hub execution permission auto-deny", () => {
+describe("tool policy", () => {
+  const testMcp = { test_mcp: { type: "stdio" as const, command: "test-mcp" } };
+  const bash = { kind: "tool", name: "Bash" } as const;
+  const echoPing = {
+    kind: "tool",
+    name: "mcp__test_mcp__echo_ping",
+    mcp: { server: "test_mcp", tool: "echo_ping" },
+  } as const;
+  const question = { kind: "question", name: "AskUserQuestion" } as const;
+
+  type ScriptedRequest = Pick<AgentPermissionRequest, "kind" | "name" | "mcp">;
+
   function createPermissionPromptHarness() {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-hub-auto-deny-"));
+    const workdir = createTempDirSync("agent-manager-tool-policy-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const sessions = new Map<string, ScriptedPermissionSession>();
     const attentionReasons: Array<{ agentId: string; reason: string }> = [];
+    const pendingAtOpen: ScriptedRequest[] = [];
+    const capabilities = { ...TEST_CAPABILITIES, supportsMcpServers: true };
 
+    // A turn asks for the permission its prompt describes, then reports the answer.
     class ScriptedPermissionSession extends TestAgentSession {
-      readonly receivedResponses: Array<{
-        requestId: string;
-        response: AgentPermissionResponse;
-      }> = [];
+      override readonly capabilities = capabilities;
+      readonly receivedResponses: AgentPermissionResponse[] = [];
       private readonly pending = new Map<
         string,
-        {
-          request: AgentPermissionRequest;
-          resolve: (response: AgentPermissionResponse) => void;
-        }
+        { request: AgentPermissionRequest; resolve: (response: AgentPermissionResponse) => void }
       >();
+
+      constructor(config: AgentSessionConfig) {
+        super(config);
+        // Held but never announced. Answering one lets the turn go on to ask again.
+        for (const [index, scripted] of pendingAtOpen.entries()) {
+          const request = { ...scripted, id: `restored-${index}`, provider: this.provider };
+          const askAgain = () => {
+            const next = { ...request, id: `next-${index}` };
+            this.pending.set(next.id, { request: next, resolve: () => {} });
+            this.pushEvent({
+              type: "permission_requested",
+              provider: this.provider,
+              request: next,
+            });
+          };
+          this.pending.set(request.id, { request, resolve: askAgain });
+        }
+      }
 
       override getPendingPermissions(): AgentPermissionRequest[] {
         return Array.from(this.pending.values(), (entry) => entry.request);
@@ -19156,7 +20040,7 @@ describe("unattended Hub execution permission auto-deny", () => {
           throw new Error(`No pending permission '${requestId}'`);
         }
         this.pending.delete(requestId);
-        this.receivedResponses.push({ requestId, response });
+        this.receivedResponses.push(response);
         this.pushEvent({
           type: "permission_resolved",
           provider: this.provider,
@@ -19167,19 +20051,17 @@ describe("unattended Hub execution permission auto-deny", () => {
       }
 
       override async startTurn(prompt: string): Promise<{ turnId: string }> {
-        const turnId = `turn-${Math.random().toString(36).slice(2, 8)}`;
-        const requestId = `perm-${turnId}`;
+        const scripted: ScriptedRequest = JSON.parse(prompt);
+        const turnId = `turn-${randomUUID()}`;
+        const request: AgentPermissionRequest = {
+          ...scripted,
+          id: `perm-${turnId}`,
+          provider: this.provider,
+        };
         setTimeout(async () => {
           this.pushEvent({ type: "turn_started", provider: this.provider, turnId });
-          const request: AgentPermissionRequest = {
-            id: requestId,
-            provider: this.provider,
-            kind: "tool",
-            name: "Bash",
-            input: { command: prompt },
-          };
           const response = await new Promise<AgentPermissionResponse>((resolve) => {
-            this.pending.set(requestId, { request, resolve });
+            this.pending.set(request.id, { request, resolve });
             this.pushEvent({
               type: "permission_requested",
               provider: this.provider,
@@ -19191,13 +20073,7 @@ describe("unattended Hub execution permission auto-deny", () => {
             type: "timeline",
             provider: this.provider,
             turnId,
-            item: {
-              type: "assistant_message",
-              text:
-                response.behavior === "deny"
-                  ? `Rewrote command after denial: ${response.message ?? ""}`
-                  : "Command approved and executed.",
-            },
+            item: { type: "assistant_message", text: response.behavior },
           });
           this.pushEvent({ type: "turn_completed", provider: this.provider, turnId });
         }, 0);
@@ -19206,20 +20082,21 @@ describe("unattended Hub execution permission auto-deny", () => {
     }
 
     class ScriptedPermissionClient extends TestAgentClient {
+      override readonly capabilities = capabilities;
+
       override async createSession(
         config: AgentSessionConfig,
         launchContext?: { agentId?: string },
       ): Promise<AgentSession> {
         const session = new ScriptedPermissionSession(config);
-        if (launchContext?.agentId) {
-          sessions.set(launchContext.agentId, session);
-        }
+        if (launchContext?.agentId) sessions.set(launchContext.agentId, session);
         return session;
       }
     }
 
     const manager = new AgentManager({
       clients: { codex: new ScriptedPermissionClient() },
+      providerDefinitions: { codex: buildProviderRegistry(logger).codex },
       registry: storage,
       logger,
       onAgentAttention: ({ agentId, reason }) => {
@@ -19227,156 +20104,257 @@ describe("unattended Hub execution permission auto-deny", () => {
       },
     });
 
+    async function createAgent(
+      toolPolicy?: AgentSessionConfig["toolPolicy"],
+      labels?: Record<string, string>,
+    ) {
+      return manager.createAgent(
+        { provider: "codex", cwd: workdir, mcpServers: testMcp, toolPolicy },
+        undefined,
+        { workspaceId: undefined, labels },
+      );
+    }
+
+    /** Runs a turn the policy answers, and reports what clients could have seen of the prompt. */
+    async function runAnswered(agentId: string, request: ScriptedRequest) {
+      const permissionEvents: string[] = [];
+      let showedPending = false;
+      const unsubscribe = manager.subscribe(
+        (event) => {
+          if (event.type === "agent_state" && event.agent.pendingPermissions.size > 0) {
+            showedPending = true;
+          }
+          if (event.type === "agent_stream" && event.event.type.startsWith("permission_")) {
+            permissionEvents.push(event.event.type);
+          }
+        },
+        { agentId, replayState: false },
+      );
+      const result = await manager.runAgent(agentId, JSON.stringify(request));
+      await manager.flush();
+      unsubscribe();
+      return {
+        outcome: result.finalText,
+        response: sessions.get(agentId)?.receivedResponses.at(-1),
+        permissionEvents,
+        showedPending,
+        permissionAttention: attentionReasons.filter(
+          (entry) => entry.agentId === agentId && entry.reason === "permission",
+        ),
+      };
+    }
+
+    /** Runs a turn that waits for a person, answers it, and returns what the person saw. */
+    async function runPrompted(agentId: string, request: ScriptedRequest) {
+      const run = manager.runAgent(agentId, JSON.stringify(request));
+      const wait = await manager.waitForAgentEvent(agentId, { waitForActive: true });
+      const pending = manager.getAgent(agentId)?.pendingPermissions.size;
+      await manager.respondToPermission(agentId, wait.permission!.id, { behavior: "allow" });
+      await run;
+      return { permission: wait.permission, pending };
+    }
+
     return {
-      workdir,
-      storage,
       manager,
-      sessions,
-      attentionReasons,
+      createAgent,
+      runAnswered,
+      runPrompted,
+      /** Sessions opened from now on already hold this request. */
+      openWithPending(request: ScriptedRequest) {
+        pendingAtOpen.push(request);
+      },
+      responses: (agentId: string) => sessions.get(agentId)?.receivedResponses,
       async cleanup() {
         await manager.flush();
         await storage.flush();
-        rmSync(workdir, { recursive: true, force: true });
+        removeTempDirSync(workdir);
       },
     };
   }
 
-  test("auto-denies permission requests on a root Hub-dispatched agent and lets the turn complete", async () => {
-    const h = createPermissionPromptHarness();
+  const unseen = { permissionEvents: [], showedPending: false, permissionAttention: [] };
+
+  test("creates a Pi agent with a tool policy", async () => {
+    const workdir = createTempDirSync("agent-manager-tool-policy-pi-", { cleanup: "manual" });
+    const manager = new AgentManager({
+      clients: { pi: new TestAgentClient("pi") },
+      providerDefinitions: { pi: buildProviderRegistry(logger).pi },
+      logger,
+    });
     try {
-      const hubRoot = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir, modeId: "bypassPermissions" },
-        undefined,
-        {
-          workspaceId: undefined,
-          owner: { kind: "daemon", daemonId: "hub-daemon-1", executionId: "exec-root-1" },
-        },
-      );
-
-      const observedEvents: AgentManagerEvent[] = [];
-      const unsubscribe = h.manager.subscribe((event) => observedEvents.push(event), {
-        agentId: hubRoot.id,
-        replayState: false,
-      });
-
-      const result = await h.manager.runAgent(hubRoot.id, "rm -rf ./*");
-      unsubscribe();
-
-      expect(result.canceled).toBe(false);
-      expect(result.finalText).toContain("Rewrote command after denial:");
-      expect(result.finalText).toContain("no person present");
-      const session = h.sessions.get(hubRoot.id)!;
-      expect(session.receivedResponses).toEqual([
-        {
-          requestId: expect.any(String),
-          response: {
-            behavior: "deny",
-            message: expect.stringContaining("no person present"),
-          },
-        },
-      ]);
-      expect(h.manager.getAgent(hubRoot.id)?.pendingPermissions.size).toBe(0);
-      expect(
-        observedEvents.some(
-          (event) => event.type === "agent_stream" && event.event.type === "permission_requested",
-        ),
-      ).toBe(false);
-      expect(
-        observedEvents.some(
-          (event) => event.type === "agent_state" && event.agent.pendingPermissions.size > 0,
-        ),
-      ).toBe(false);
-      expect(h.attentionReasons.filter((entry) => entry.reason === "permission")).toEqual([]);
-    } finally {
-      await h.cleanup();
-    }
-  });
-
-  test("auto-denies permission requests on descendant subagents of a Hub-dispatched agent, including when the root is closed", async () => {
-    const h = createPermissionPromptHarness();
-    try {
-      const hubRoot = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir, modeId: "bypassPermissions" },
-        undefined,
-        {
-          workspaceId: undefined,
-          owner: { kind: "daemon", daemonId: "hub-daemon-1", executionId: "exec-tree-1" },
-        },
-      );
-      const child = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir, modeId: "bypassPermissions" },
-        undefined,
-        {
-          workspaceId: undefined,
-          labels: { [PARENT_AGENT_ID_LABEL]: hubRoot.id },
-        },
-      );
-      const grandchild = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir, modeId: "bypassPermissions" },
-        undefined,
-        {
-          workspaceId: undefined,
-          labels: { [PARENT_AGENT_ID_LABEL]: child.id },
-        },
-      );
-
-      // Direct child auto-denies while Hub root is live.
-      const childResult = await h.manager.runAgent(child.id, "rm -rf ./*");
-      expect(childResult.finalText).toContain("no person present");
-      expect(h.sessions.get(child.id)?.receivedResponses).toHaveLength(1);
-      expect(h.manager.getAgent(child.id)?.pendingPermissions.size).toBe(0);
-
-      // Even if the Hub root runtime is closed (persisted only in storage), nested descendants still auto-deny.
-      await h.manager.closeAgent(hubRoot.id);
-      const grandchildResult = await h.manager.runAgent(grandchild.id, "rm -rf ./*");
-      expect(grandchildResult.finalText).toContain("no person present");
-      expect(h.sessions.get(grandchild.id)?.receivedResponses).toHaveLength(1);
-      expect(h.manager.getAgent(grandchild.id)?.pendingPermissions.size).toBe(0);
-      expect(h.attentionReasons.filter((entry) => entry.reason === "permission")).toEqual([]);
-    } finally {
-      await h.cleanup();
-    }
-  });
-
-  test("leaves permission requests pending for interactive user agents and their subagents", async () => {
-    const h = createPermissionPromptHarness();
-    try {
-      const userRoot = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir },
+      const agent = await manager.createAgent(
+        { provider: "pi", cwd: workdir, toolPolicy: { preapproved: [], unmatched: "deny" } },
         undefined,
         { workspaceId: undefined },
       );
-      const userChild = await h.manager.createAgent(
-        { provider: "codex", cwd: h.workdir },
-        undefined,
-        {
+      expect(agent.config.toolPolicy).toEqual({ preapproved: [], unmatched: "deny" });
+      await manager.closeAgent(agent.id);
+    } finally {
+      removeTempDirSync(workdir);
+    }
+  });
+
+  test.each(["claude", "codex", "opencode"])(
+    "creates a %s agent with both kinds of approval",
+    async (provider) => {
+      const workdir = createTempDirSync("agent-manager-tool-policy-create-", { cleanup: "manual" });
+      const definition = buildProviderRegistry(logger)[provider];
+      const manager = new AgentManager({
+        clients: { [provider]: new TestAgentClient(provider) },
+        providerDefinitions: { [provider]: definition },
+        mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
+        logger,
+      });
+      const toolPolicy = {
+        preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "speak" }, bash],
+        unmatched: "deny" as const,
+      };
+      try {
+        const agent = await manager.createAgent({ provider, cwd: workdir, toolPolicy }, undefined, {
           workspaceId: undefined,
-          labels: { [PARENT_AGENT_ID_LABEL]: userRoot.id },
-        },
+        });
+
+        expect(agent.config.toolPolicy).toEqual(toolPolicy);
+        await manager.closeAgent(agent.id);
+      } finally {
+        removeTempDirSync(workdir);
+      }
+    },
+  );
+
+  test.each([
+    ["an MCP tool", { kind: "mcp", server: "test_mcp", tool: "echo_ping" } as const, echoPing],
+    ["a native tool", { kind: "tool", name: "Bash" } as const, bash],
+  ])("approves a preapproved %s without showing a prompt", async (_label, grant, request) => {
+    const h = createPermissionPromptHarness();
+    try {
+      const agent = await h.createAgent({ preapproved: [grant] });
+
+      const run = await h.runAnswered(agent.id, request);
+
+      expect(run).toEqual({ ...unseen, outcome: "allow", response: { behavior: "allow" } });
+    } finally {
+      await h.cleanup();
+    }
+  });
+
+  test.each([
+    ["a tool the policy does not list", bash],
+    [
+      "the same tool on another MCP server",
+      { ...echoPing, mcp: { server: "other", tool: "echo_ping" } },
+    ],
+    ["an MCP tool whose native name is listed as a plain tool", echoPing],
+    ["a question", question],
+  ])("leaves %s to a person by default", async (_label, request) => {
+    const h = createPermissionPromptHarness();
+    try {
+      const agent = await h.createAgent({
+        preapproved: [
+          { kind: "mcp", server: "test_mcp", tool: "other_tool" },
+          { kind: "tool", name: "mcp__test_mcp__echo_ping" },
+        ],
+      });
+
+      const prompted = await h.runPrompted(agent.id, request);
+
+      expect(prompted.permission).toMatchObject(request);
+      expect(prompted.pending).toBe(1);
+    } finally {
+      await h.cleanup();
+    }
+  });
+
+  test.each([
+    ["denies it and the next one when unmatched is deny", "deny" as const, ["deny", "deny"], 0],
+    ["leaves it to a person by default", "ask" as const, [], 1],
+  ])(
+    "for a request already pending when the session opens, %s",
+    async (_label, unmatched, answers, stillPending) => {
+      const h = createPermissionPromptHarness();
+      try {
+        h.openWithPending(bash);
+
+        const agent = await h.createAgent({ preapproved: [], unmatched });
+
+        expect(h.responses(agent.id)?.map((response) => response.behavior)).toEqual(answers);
+        expect(h.manager.getAgent(agent.id)?.pendingPermissions.size).toBe(stillPending);
+      } finally {
+        await h.cleanup();
+      }
+    },
+  );
+
+  test.each([
+    ["a tool permission", bash],
+    ["a question", question],
+  ])("denies %s the policy does not cover when unmatched is deny", async (_label, request) => {
+    const h = createPermissionPromptHarness();
+    try {
+      const agent = await h.createAgent({ preapproved: [], unmatched: "deny" });
+
+      const run = await h.runAnswered(agent.id, request);
+
+      expect(run).toEqual({
+        ...unseen,
+        outcome: "deny",
+        response: { behavior: "deny", message: expect.stringContaining("no person") },
+      });
+    } finally {
+      await h.cleanup();
+    }
+  });
+
+  test.each([
+    ["the policy's own message", "Skip it.", "Skip it."],
+    ["the default message when the policy's is blank", "  ", expect.stringContaining("no person")],
+  ])("denies with %s", async (_label, denyMessage, message) => {
+    const h = createPermissionPromptHarness();
+    try {
+      const agent = await h.createAgent({ preapproved: [], unmatched: "deny", denyMessage });
+
+      const run = await h.runAnswered(agent.id, bash);
+
+      expect(run.response).toEqual({ behavior: "deny", message });
+    } finally {
+      await h.cleanup();
+    }
+  });
+
+  test("a subagent of an agent that denies unmatched requests denies them too", async () => {
+    const h = createPermissionPromptHarness();
+    try {
+      const root = await h.createAgent({
+        preapproved: [{ kind: "tool", name: "Bash" }],
+        unmatched: "deny",
+        denyMessage: "Skip it.",
+      });
+      const child = await h.createAgent(undefined, { [PARENT_AGENT_ID_LABEL]: root.id });
+      await h.manager.closeAgent(root.id);
+      const grandchild = await h.createAgent(
+        { preapproved: [], unmatched: "ask" },
+        { [PARENT_AGENT_ID_LABEL]: child.id },
       );
 
-      const rootRun = h.manager.runAgent(userRoot.id, "rm -rf ./*");
-      const rootWait = await h.manager.waitForAgentEvent(userRoot.id, { waitForActive: true });
-      expect(rootWait.permission).toMatchObject({ kind: "tool", name: "Bash" });
-      expect(h.sessions.get(userRoot.id)?.receivedResponses).toEqual([]);
-      expect(h.manager.getAgent(userRoot.id)?.pendingPermissions.size).toBe(1);
-      expect(h.attentionReasons).toContainEqual({ agentId: userRoot.id, reason: "permission" });
+      // Only the refusal is inherited; the parent's approvals are its own.
+      for (const agent of [child, grandchild]) {
+        const run = await h.runAnswered(agent.id, bash);
+        expect(run.response).toEqual({ behavior: "deny", message: "Skip it." });
+      }
+    } finally {
+      await h.cleanup();
+    }
+  });
 
-      await h.manager.respondToPermission(userRoot.id, rootWait.permission!.id, {
-        behavior: "allow",
-      });
-      expect((await rootRun).finalText).toBe("Command approved and executed.");
+  test("a subagent of an agent without a refusal still asks a person", async () => {
+    const h = createPermissionPromptHarness();
+    try {
+      const root = await h.createAgent({ preapproved: [{ kind: "tool", name: "Bash" }] });
+      const child = await h.createAgent(undefined, { [PARENT_AGENT_ID_LABEL]: root.id });
 
-      const childRun = h.manager.runAgent(userChild.id, "rm -rf ./*");
-      const childWait = await h.manager.waitForAgentEvent(userChild.id, { waitForActive: true });
-      expect(childWait.permission).toMatchObject({ kind: "tool", name: "Bash" });
-      expect(h.sessions.get(userChild.id)?.receivedResponses).toEqual([]);
-      expect(h.manager.getAgent(userChild.id)?.pendingPermissions.size).toBe(1);
+      const prompted = await h.runPrompted(child.id, bash);
 
-      await h.manager.respondToPermission(userChild.id, childWait.permission!.id, {
-        behavior: "allow",
-      });
-      expect((await childRun).finalText).toBe("Command approved and executed.");
+      expect(prompted.pending).toBe(1);
     } finally {
       await h.cleanup();
     }
@@ -19384,7 +20362,7 @@ describe("unattended Hub execution permission auto-deny", () => {
 });
 
 test("concurrent archiveAgent calls are idempotent while session close is in flight", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-concurrent-archive-"));
+  const workdir = createTempDirSync("agent-manager-concurrent-archive-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const closeStarted = deferred<void>();
   const closeAllowed = deferred<void>();
@@ -19430,12 +20408,14 @@ test("concurrent archiveAgent calls are idempotent while session close is in fli
   } finally {
     closeAllowed.resolve();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("concurrent archiveAgent calls on an internal agent are idempotent while close is in flight", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-concurrent-archive-internal-"));
+  const workdir = createTempDirSync("agent-manager-concurrent-archive-internal-", {
+    cleanup: "manual",
+  });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const closeStarted = deferred<void>();
   const closeAllowed = deferred<void>();
@@ -19481,12 +20461,12 @@ test("concurrent archiveAgent calls on an internal agent are idempotent while cl
   } finally {
     closeAllowed.resolve();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("archiveAgent queued behind closeAgent archives the stored snapshot", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-after-close-"));
+  const workdir = createTempDirSync("agent-manager-archive-after-close-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const closeStarted = deferred<void>();
   const closeAllowed = deferred<void>();
@@ -19529,12 +20509,12 @@ test("archiveAgent queued behind closeAgent archives the stored snapshot", async
   } finally {
     closeAllowed.resolve();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("archiveAgent still rejects unknown agent ids", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archive-missing-"));
+  const workdir = createTempDirSync("agent-manager-archive-missing-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { codex: new TestAgentClient() },
@@ -19548,7 +20528,7 @@ test("archiveAgent still rejects unknown agent ids", async () => {
     );
   } finally {
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -19564,7 +20544,7 @@ test.each([
 ] satisfies Array<{ event: AgentStreamEvent; expectedUsage: ManagedAgent["lastUsage"] }>)(
   "reopening a Codex agent preserves last activity on $event.type",
   async ({ event, expectedUsage }) => {
-    const workdir = mkdtempSync(join(tmpdir(), "agent-manager-resume-updated-at-"));
+    const workdir = createTempDirSync("agent-manager-resume-updated-at-", { cleanup: "manual" });
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const initialSession = new TestAgentSession({ provider: "codex", cwd: workdir });
     const resumedSession = new (class extends TestAgentSession {
@@ -19622,13 +20602,13 @@ test.each([
     } finally {
       if (agentId) await manager.closeAgent(agentId);
       await storage.flush();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   },
 );
 
 test("streamAgent throws AgentTurnBusyError and non-replacing steerOrReplaceActiveTurn returns busy without replacing an active turn", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-non-replacing-steer-"));
+  const workdir = createTempDirSync("agent-non-replacing-steer-", { cleanup: "manual" });
   class RejectingSteerSession extends SteeringTestSession {
     cancelCalls = 0;
     override async steerActiveTurn() {
@@ -19692,12 +20672,93 @@ test("streamAgent throws AgentTurnBusyError and non-replacing steerOrReplaceActi
     ).resolves.toEqual({ status: "inactive" });
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
+  }
+});
+
+test("a provider question raised during a conversation rewind reaches the agent and its answer finishes the rewind", async () => {
+  const workdir = createTempDirSync("agent-rewind-question-", { cleanup: "manual" });
+  class QuestioningRewindSession extends SteeringTestSession {
+    override readonly capabilities = {
+      ...TEST_CAPABILITIES,
+      supportsRewindConversation: true,
+    };
+    private answered: (() => void) | null = null;
+    override async startTurn(prompt: AgentPromptInput): Promise<{ turnId: string }> {
+      this.startPrompts.push(prompt);
+      const turnId = `active-turn-${++this.startCount}`;
+      setTimeout(() => {
+        this.pushEvent({ type: "turn_started", provider: this.provider, turnId });
+        this.pushEvent({
+          type: "timeline",
+          provider: this.provider,
+          turnId,
+          item: {
+            type: "user_message",
+            text: "first prompt",
+            messageId: "provider-msg-1",
+            clientMessageId: "user-1",
+          },
+        });
+        this.pushEvent({ type: "turn_completed", provider: this.provider, turnId });
+      }, 0);
+      return { turnId };
+    }
+    async revertConversation(): Promise<{ kind: "at_target" }> {
+      const answered = new Promise<void>((resolve) => {
+        this.answered = resolve;
+      });
+      this.pushEvent({
+        type: "permission_requested",
+        provider: this.provider,
+        request: {
+          id: "ui-1",
+          provider: this.provider,
+          name: "Pi select",
+          kind: "question",
+          title: "Restore Options",
+          input: { questions: [] },
+        },
+      });
+      await answered;
+      return { kind: "at_target" };
+    }
+    override async respondToPermission(): Promise<void> {
+      this.answered?.();
+    }
+  }
+  const session = new QuestioningRewindSession({ provider: "codex", cwd: workdir });
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const manager = new AgentManager({ clients: { codex: client }, registry: storage, logger });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  try {
+    await startAgentRun(manager, agent.id, "first prompt", logger, {
+      runOptions: { clientMessageId: "user-1" },
+    });
+    await manager.waitForAgentRunStart(agent.id);
+    await vi.waitFor(() => expect(manager.hasInFlightRun(agent.id)).toBe(false));
+
+    const rewind = manager.rewind(agent.id, "user-1", "conversation");
+    await vi.waitFor(() =>
+      expect([...(manager.getAgent(agent.id)?.pendingPermissions.keys() ?? [])]).toEqual(["ui-1"]),
+    );
+    await manager.respondToPermission(agent.id, "ui-1", { behavior: "allow" });
+    await rewind;
+  } finally {
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
   }
 });
 
 test("bundled user messages keep distinct row messageIds while preserving outer providerMessageId for rewind", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-bundled-rewind-"));
+  const workdir = createTempDirSync("agent-bundled-rewind-", { cleanup: "manual" });
   initRewindRepo(workdir);
   const rewindMessageIds: string[] = [];
   class BundledRewindSession extends SteeringTestSession {
@@ -19800,12 +20861,12 @@ test("bundled user messages keep distinct row messageIds while preserving outer 
     ]);
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("initialTimeline preserves outer providerMessageId across split bundled user messages for rewind and history sync", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-imported-bundled-rewind-"));
+  const workdir = createTempDirSync("agent-imported-bundled-rewind-", { cleanup: "manual" });
   initRewindRepo(workdir);
   const rewindMessageIds: string[] = [];
   const bundled = [
@@ -19895,7 +20956,519 @@ test("initialTimeline preserves outer providerMessageId across split bundled use
     expect(await manager.reconcileProviderHistory(agent.id)).toEqual({ kind: "appended" });
   } finally {
     await manager.closeAgent(agent.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
+  }
+});
+
+test("streamAgent broadcasts canonical user_message before turn_started and isolates per-row images", async () => {
+  const workdir = createTempDirSync("paseo-agent-order-", { cleanup: "manual" });
+  const testLogger = createTestLogger();
+  const session = new TestAgentSession({ provider: "codex", cwd: workdir });
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const storage = new AgentStorage(join(workdir, "agents"), testLogger);
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger: testLogger,
+    // The host image checker is a native helper; this test is about which row shows which image.
+    imageValidator: new HostImageValidator({ validate: async () => {} }),
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  const observed: string[] = [];
+  const unsubscribe = manager.subscribe(
+    (event) => {
+      if (event.type === "agent_stream") {
+        observed.push(
+          event.event.type === "timeline"
+            ? `timeline:${event.event.item.type}:${event.event.item.type === "user_message" ? (event.event.item.clientMessageId ?? "") : ""}`
+            : event.event.type,
+        );
+      }
+    },
+    { agentId: agent.id, replayState: false },
+  );
+
+  try {
+    // A row shows the bytes of the images inlined in the prompt, matched to its uploads by index.
+    const inlineImage = {
+      type: "image" as const,
+      mimeType: "image/png",
+      data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+    };
+    const batchedPrompt = [
+      {
+        type: "text" as const,
+        text: [
+          formatAgentMessage({ id: "msg-1", source: null, text: "With image" }),
+          formatAgentMessage({ id: "msg-2", source: null, text: "Text only" }),
+        ].join("\n\n"),
+      },
+      inlineImage,
+    ];
+    const img = {
+      id: "img-1",
+      fileName: "shot.png",
+      mimeType: "image/png",
+      size: 42,
+      path: "/tmp/shot.png",
+    };
+
+    const stream = manager.streamAgent(agent.id, batchedPrompt, {
+      clientMessageId: "msg-1",
+      uploadedImages: [img],
+      uploadedImagesByMessageId: new Map([
+        ["msg-1", [img]],
+        ["msg-2", []],
+      ]),
+    });
+    const firstYielded = await stream.next();
+    expect(firstYielded.value?.type).toBe("turn_started");
+
+    const firstUserIdx = observed.indexOf("timeline:user_message:msg-1");
+    const secondUserIdx = observed.indexOf("timeline:user_message:msg-2");
+    const turnStartedIdx = observed.indexOf("turn_started");
+    expect(firstUserIdx).toBeGreaterThanOrEqual(0);
+    expect(secondUserIdx).toBeGreaterThan(firstUserIdx);
+    expect(turnStartedIdx).toBeGreaterThan(secondUserIdx);
+
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: firstYielded.value?.type === "turn_started" ? firstYielded.value.turnId : undefined,
+    });
+    for await (const _ of stream) {
+      // drain
+    }
+
+    const userRows = (await manager.getTimeline(agent.id)).filter(
+      (item): item is Extract<typeof item, { type: "user_message" }> =>
+        item.type === "user_message",
+    );
+    expect(userRows).toHaveLength(2);
+    expect(userRows.find((r) => r.clientMessageId === "msg-1")?.images).toMatchObject([
+      { id: "img-1" },
+    ]);
+    expect(userRows.find((r) => r.clientMessageId === "msg-2")?.images ?? []).toEqual([]);
+
+    // Rejected multi-row batches must also isolate uploaded images per queued message ID (#12499).
+    session.startTurn = async () => {
+      throw new Error("provider refused batch");
+    };
+    const rejectedPrompt = [
+      {
+        type: "text" as const,
+        text: [
+          formatAgentMessage({ id: "rej-1", source: null, text: "Rejected with image" }),
+          formatAgentMessage({ id: "rej-2", source: null, text: "Rejected text only" }),
+        ].join("\n\n"),
+      },
+      inlineImage,
+    ];
+    const rejectedStream = manager.streamAgent(agent.id, rejectedPrompt, {
+      clientMessageId: "rej-1",
+      uploadedImages: [img],
+      uploadedImagesByMessageId: new Map([
+        ["rej-1", [img]],
+        ["rej-2", []],
+      ]),
+    });
+    await expect(rejectedStream.next()).rejects.toThrow("provider refused batch");
+    const allUserRows = (await manager.getTimeline(agent.id)).filter(
+      (item): item is Extract<typeof item, { type: "user_message" }> =>
+        item.type === "user_message",
+    );
+    expect(allUserRows.find((r) => r.clientMessageId === "rej-1")?.images).toMatchObject([
+      { id: "img-1" },
+    ]);
+    expect(allUserRows.find((r) => r.clientMessageId === "rej-2")?.images ?? []).toEqual([]);
+  } finally {
+    unsubscribe();
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
+  }
+});
+
+test("finalizeForegroundTurn claims the next turn via pendingTurnClaim with truthful raw lifecycle, nextTurnPending stream continuity, and releasePendingTurnClaim cleanup", async () => {
+  const workdir = createTempDirSync("paseo-agent-queued-claim-", { cleanup: "manual" });
+  const testLogger = createTestLogger();
+  const session = new TestAgentSession({ provider: "codex", cwd: workdir });
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const storage = new AgentStorage(join(workdir, "agents"), testLogger);
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger: testLogger,
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  let readyFollowUp = true;
+  let notifiedCount = 0;
+  const order: string[] = [];
+  manager.setQueuedFollowUpHook({
+    hasReadyFollowUp: () => readyFollowUp,
+    onForegroundTurnFinalized: () => {
+      notifiedCount += 1;
+      order.push("follow_up_notified");
+    },
+  });
+
+  const lifecycles: string[] = [];
+  const completedEvents: Array<{ nextTurnPending?: boolean }> = [];
+  const unsubscribe = manager.subscribe(
+    (event) => {
+      if (event.type === "agent_state") {
+        lifecycles.push(event.agent.lifecycle);
+      } else if (event.type === "agent_stream" && event.event.type === "turn_completed") {
+        order.push("turn_completed_dispatched");
+        completedEvents.push({ nextTurnPending: event.event.nextTurnPending });
+      }
+    },
+    { agentId: agent.id, replayState: false },
+  );
+
+  try {
+    const stream = manager.streamAgent(agent.id, "Turn 1", { clientMessageId: "t1" });
+    const started = await stream.next();
+    expect(started.value?.type).toBe("turn_started");
+
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: started.value?.type === "turn_started" ? started.value.turnId : undefined,
+    });
+    for await (const _ of stream) {
+      // drain
+    }
+
+    expect(notifiedCount).toBe(1);
+    expect(order).toEqual(["turn_completed_dispatched", "follow_up_notified"]);
+    expect(completedEvents).toEqual([{ nextTurnPending: true }]);
+    expect(lifecycles).not.toContain("idle");
+    // Raw lifecycle is truthful ("idle", not in-flight) while wire snapshot projects continuity.
+    expect(manager.getAgent(agent.id)?.lifecycle).toBe("idle");
+    expect(manager.hasInFlightRun(agent.id)).toBe(false);
+    expect(manager.hasPendingTurnWork(agent.id)).toBe(false);
+    const snapshotPayload = toAgentPayload(manager.getAgent(agent.id)!);
+    expect(snapshotPayload.status).toBe("running");
+    expect(snapshotPayload.activeTurn).toBeNull();
+    expect(snapshotPayload.nextTurnPending).toBe(true);
+
+    readyFollowUp = false;
+    manager.releasePendingTurnClaim(agent.id);
+    expect(lifecycles.at(-1)).toBe("idle");
+    const settledPayload = toAgentPayload(manager.getAgent(agent.id)!);
+    expect(settledPayload.status).toBe("idle");
+    expect(settledPayload.nextTurnPending).toBeUndefined();
+  } finally {
+    unsubscribe();
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
+  }
+});
+
+test("cancelAgentRun during a queued follow-up turn claim stops cleanly without inventing an autonomous run", async () => {
+  const workdir = createTempDirSync("paseo-agent-queued-stop-", { cleanup: "manual" });
+  const testLogger = createTestLogger();
+  let interruptCalls = 0;
+  const session = new TestAgentSession({ provider: "codex", cwd: workdir });
+  session.interrupt = async () => {
+    interruptCalls += 1;
+  };
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const storage = new AgentStorage(join(workdir, "agents"), testLogger);
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger: testLogger,
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  let readyFollowUp = true;
+  let stoppedAgentId: string | null = null;
+  manager.onStop((id) => {
+    stoppedAgentId = id;
+    readyFollowUp = false;
+  });
+  manager.setQueuedFollowUpHook({
+    hasReadyFollowUp: () => readyFollowUp,
+    onForegroundTurnFinalized: () => {},
+  });
+
+  try {
+    const stream = manager.streamAgent(agent.id, "Turn 1", { clientMessageId: "t1" });
+    const started = await stream.next();
+    expect(started.value?.type).toBe("turn_started");
+
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: started.value?.type === "turn_started" ? started.value.turnId : undefined,
+    });
+    for await (const _ of stream) {
+      // drain
+    }
+
+    expect(manager.getAgent(agent.id)?.lifecycle).toBe("idle");
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBe(true);
+
+    const cancelResult = await manager.cancelAgentRun(agent.id);
+    expect(cancelResult).toEqual({ status: "settled" });
+    expect(stoppedAgentId).toBe(agent.id);
+    expect(interruptCalls).toBe(0);
+    expect(manager.getAgent(agent.id)?.lifecycle).toBe("idle");
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBeUndefined();
+  } finally {
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
+  }
+});
+
+test("wired AgentManager + AgentMessageDelivery keeps user_message before queue removal under slow startTurn and releases claims on withdrawPending, clearRecipient, and collecting quiet window", async () => {
+  const workdir = createTempDirSync("paseo-agent-delivery-wired-", { cleanup: "manual" });
+  const testLogger = createTestLogger();
+  let startGate: (() => void) | null = null;
+  let startCount = 0;
+  const session = new TestAgentSession({ provider: "codex", cwd: workdir });
+  const baseStartTurn = session.startTurn.bind(session);
+  session.startTurn = async (prompt, options) => {
+    startCount += 1;
+    if (startCount === 2) {
+      await new Promise<void>((resolve) => {
+        startGate = resolve;
+      });
+    }
+    return baseStartTurn(prompt, options);
+  };
+  const client = new (class extends TestAgentClient {
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const storage = new AgentStorage(join(workdir, "agents"), testLogger);
+  const manager = new AgentManager({
+    clients: { codex: client },
+    registry: storage,
+    logger: testLogger,
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  const timelineOrder: string[] = [];
+  const baseStore = createMemoryAgentMessageQueueStore();
+  let holdMarkDispatching: (() => void) | null = null;
+  let markDispatchingEntered: (() => void) | null = null;
+  const store = {
+    ...baseStore,
+    markDispatching: async (recipientId: string, ids: readonly string[], at: string) => {
+      if (markDispatchingEntered) {
+        const notify = markDispatchingEntered;
+        markDispatchingEntered = null;
+        notify();
+      }
+      if (holdMarkDispatching) {
+        await new Promise<void>((resolve) => {
+          holdMarkDispatching = resolve;
+        });
+      }
+      return baseStore.markDispatching(recipientId, ids, at);
+    },
+    remove: async (recipientId: string, ids: readonly string[]) => {
+      timelineOrder.push(`queue_remove:${ids.join(",")}`);
+      return baseStore.remove(recipientId, ids);
+    },
+  };
+  const timers: Array<{ delayMs: number; callback: () => void; canceled: boolean }> = [];
+  const delivery = createAgentMessageDelivery({
+    store,
+    schedule: (delayMs, callback) => {
+      const entry = { delayMs, callback, canceled: false };
+      timers.push(entry);
+      return () => {
+        entry.canceled = true;
+      };
+    },
+    isRunning: (agentId) => manager.hasInFlightRun(agentId),
+    canSteer: (agentId) => manager.canSteer(agentId),
+    hasPendingPermission: (agentId) => manager.hasPendingPermissions(agentId),
+    subscribe: (notify) =>
+      manager.subscribe(
+        (event) => {
+          if (event.type === "agent_state") notify(event.agent.id);
+        },
+        { replayState: false },
+      ),
+    onStop: (notify) => manager.onStop(notify),
+    onFollowUpCleared: (agentId) => manager.releasePendingTurnClaim(agentId),
+    dispatch: async (batch) => {
+      const dispatched = await sendPreparedPromptToAgent({
+        agentManager: manager,
+        agentStorage: storage,
+        agentId: batch.recipientId,
+        prompt: batch.prompt,
+        activeTurnBehavior: batch.activeTurnBehavior,
+        idleOnly: batch.idleOnly,
+        admit: batch.admit,
+        clearPendingPermissions: batch.clearPendingPermissions,
+        unarchive: batch.unarchive,
+        replaceRunning: batch.replaceRunning,
+        sessionMode: batch.sessionMode,
+        runOptions: { clientMessageId: batch.messageIds[0] },
+        logger: testLogger,
+      });
+      if (dispatched.disposition === "turn_started") {
+        await dispatched.started;
+      }
+      return dispatched.disposition;
+    },
+    onError: (err) => {
+      throw err;
+    },
+  });
+  manager.setQueuedFollowUpHook({
+    hasReadyFollowUp: (agentId) => delivery.hasReadyFollowUp(agentId),
+    onForegroundTurnFinalized: (agentId) => delivery.notifyTurnEnded(agentId),
+  });
+
+  const completedNextPending: Array<boolean | undefined> = [];
+  const unsubscribe = manager.subscribe(
+    (event) => {
+      if (event.type === "agent_stream") {
+        if (event.event.type === "timeline" && event.event.item.type === "user_message") {
+          timelineOrder.push(`user_message:${event.event.item.clientMessageId ?? ""}`);
+        } else if (event.event.type === "turn_completed") {
+          completedNextPending.push(event.event.nextTurnPending);
+        }
+      }
+    },
+    { agentId: agent.id, replayState: false },
+  );
+
+  try {
+    // 1. Slow startTurn: Turn 1 ends -> nextTurnPending holds continuity, and Turn 2's
+    // user_message strictly precedes queue_remove.
+    const turn1 = manager.streamAgent(agent.id, "Turn 1", { clientMessageId: "t1" });
+    const started1 = await turn1.next();
+    expect(started1.value?.type).toBe("turn_started");
+
+    const queued2 = await delivery.enqueue({
+      recipientId: agent.id,
+      messageId: "q2",
+      text: "Queued Turn 2",
+      activeTurnBehavior: "queue",
+    });
+
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: started1.value?.type === "turn_started" ? started1.value.turnId : undefined,
+    });
+    for await (const _ of turn1) {
+      // drain Turn 1
+    }
+
+    expect(completedNextPending.at(-1)).toBe(true);
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBe(true);
+
+    await vi.waitFor(() => expect(startGate).not.toBeNull());
+    // While Turn 2's slow startTurn is blocked, queue_remove has NOT fired yet.
+    expect(timelineOrder.filter((entry) => entry.startsWith("queue_remove:"))).toEqual([]);
+
+    startGate!();
+    await expect(queued2.dispatched).resolves.toBe("turn_started");
+    expect(timelineOrder.indexOf("user_message:q2")).toBeGreaterThanOrEqual(0);
+    expect(timelineOrder.indexOf("queue_remove:q2")).toBeGreaterThan(
+      timelineOrder.indexOf("user_message:q2"),
+    );
+
+    // Finish Turn 2 cleanly with a collecting agent notification queued: it must NOT claim
+    // nextTurnPending or wake before the 2s quiet window.
+    await delivery.enqueue({
+      recipientId: agent.id,
+      messageId: "notif-collect",
+      source: { kind: "agent-notification", agentId: "worker-1", event: "finished" },
+      text: "Worker finished",
+      activeTurnBehavior: "queue",
+    });
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: manager.getAgent(agent.id)?.activeTurnId ?? undefined,
+    });
+    await vi.waitFor(() => expect(manager.getAgent(agent.id)?.lifecycle).toBe("idle"));
+    expect(completedNextPending.at(-1)).toBeUndefined();
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBeUndefined();
+    expect((await delivery.list(agent.id)).items.map((item) => item.id)).toEqual(["notif-collect"]);
+
+    // 2. withdrawPending releases an active queued_follow_up claim deterministically.
+    await delivery.clearRecipient(agent.id, "archived");
+    const turn3 = manager.streamAgent(agent.id, "Turn 3", { clientMessageId: "t3" });
+    const started3 = await turn3.next();
+    await delivery.enqueue({
+      recipientId: agent.id,
+      messageId: "peer-1",
+      source: { kind: "agent-message", agentId: "peer-agent" },
+      text: "From peer",
+      activeTurnBehavior: "queue",
+    });
+    // Advance the quiet window so peer-1 is in waiting phase when Turn 3 finishes.
+    for (const timer of timers.splice(0)) {
+      if (!timer.canceled) timer.callback();
+    }
+    expect(delivery.hasReadyFollowUp(agent.id)).toBe(true);
+
+    // Pause store.markDispatching so Turn 3 finalizes with an active queued_follow_up claim
+    // while peer-1 is still queued in memory.
+    let markEntered = false;
+    markDispatchingEntered = () => {
+      markEntered = true;
+    };
+    holdMarkDispatching = () => undefined;
+    session.pushEvent({
+      type: "turn_completed",
+      provider: "codex",
+      turnId: started3.value?.type === "turn_started" ? started3.value.turnId : undefined,
+    });
+    for await (const _ of turn3) {
+      // drain Turn 3
+    }
+    await vi.waitFor(() => expect(markEntered).toBe(true));
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBe(true);
+
+    // Withdrawing the waiting peer message while queued_follow_up is claimed releases the claim.
+    const removedCount = delivery.withdrawPending(
+      agent.id,
+      (source) => source.kind === "agent-message" && source.agentId === "peer-agent",
+    );
+    expect(removedCount).toBe(1);
+    expect(toAgentPayload(manager.getAgent(agent.id)!).nextTurnPending).toBeUndefined();
+    const releaseMark = holdMarkDispatching;
+    holdMarkDispatching = null;
+    releaseMark?.();
+  } finally {
+    unsubscribe();
+    await delivery.close();
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
   }
 });
 
@@ -20044,7 +21617,7 @@ test("provider availability caches positive and negative probes, deduplicates in
 });
 
 test("a prompt with no reply after it has nothing to notify about", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-silent-turn-"));
+  const workdir = createTempDirSync("agent-manager-silent-turn-", { cleanup: "manual" });
   const manager = new AgentManager({ clients: { codex: new TestAgentClient() }, logger });
   let agentId: string | null = null;
   try {
@@ -20059,6 +21632,175 @@ test("a prompt with no reply after it has nothing to notify about", async () => 
     expect(await manager.getReplySinceLatestPrompt(agent.id)).toBeNull();
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
+  }
+});
+
+test("direct streamAgent publishes canonical user_message before turn_started and before any turn output", async () => {
+  const workdir = createTempDirSync("paseo-direct-send-order-", { cleanup: "manual" });
+  const testLogger = createTestLogger();
+  const observed: Array<{ label: string; turnId?: string }> = [];
+  const session = new TestAgentSession({ provider: "codex", cwd: workdir });
+  let turnSeq = 0;
+  session.startTurn = async () => {
+    turnSeq += 1;
+    const turnId = `direct-turn-${turnSeq}`;
+    session.pushEvent({ type: "turn_started", provider: "codex", turnId });
+    session.pushEvent({
+      type: "timeline",
+      provider: "codex",
+      turnId,
+      item: { type: "assistant_message", text: `Immediate output ${turnSeq}` },
+    });
+    return { turnId };
+  };
+  const client = new (class extends TestAgentClient {
+    override readonly provider = "codex" as const;
+    override async createSession(): Promise<AgentSession> {
+      return session;
+    }
+  })();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    logger: testLogger,
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  const unsubscribe = manager.subscribe(
+    (event) => {
+      if (event.type !== "agent_stream" || event.agentId !== agent.id) return;
+      if (event.event.type === "turn_started") {
+        observed.push({ label: "turn_started", turnId: event.event.turnId });
+      } else if (event.event.type === "timeline" && event.event.item.type === "user_message") {
+        observed.push({
+          label: `user_message:${event.event.item.clientMessageId}`,
+          turnId: event.event.turnId,
+        });
+      } else if (event.event.type === "timeline" && event.event.item.type === "assistant_message") {
+        observed.push({
+          label: `assistant_message:${event.event.item.text}`,
+          turnId: event.event.turnId,
+        });
+      }
+    },
+    { agentId: agent.id, replayState: false },
+  );
+
+  try {
+    const stream = manager.streamAgent(agent.id, "Direct follow-up", {
+      clientMessageId: "direct-msg-1",
+    });
+    const firstYielded = await stream.next();
+    expect(firstYielded.value?.type).toBe("turn_started");
+    const turnId =
+      firstYielded.value?.type === "turn_started" ? firstYielded.value.turnId : undefined;
+    expect(turnId).toBe("direct-turn-1");
+
+    await expect
+      .poll(() => observed.some((entry) => entry.label === "assistant_message:Immediate output 1"))
+      .toBe(true);
+    await expect
+      .poll(() => observed.some((entry) => entry.label === "user_message:direct-msg-1"))
+      .toBe(true);
+
+    const userIdx = observed.findIndex((entry) => entry.label === "user_message:direct-msg-1");
+    const startIdx = observed.findIndex((entry) => entry.label === "turn_started");
+    const outputIdx = observed.findIndex(
+      (entry) => entry.label === "assistant_message:Immediate output 1",
+    );
+    expect(userIdx).toBeGreaterThanOrEqual(0);
+    expect(startIdx).toBeGreaterThan(userIdx);
+    expect(outputIdx).toBeGreaterThan(startIdx);
+    expect(observed[userIdx]?.turnId).toBe(turnId);
+    expect(observed[startIdx]?.turnId).toBe(turnId);
+
+    session.pushEvent({ type: "turn_completed", provider: "codex", turnId });
+    for await (const _ of stream) {
+      // drain
+    }
+  } finally {
+    unsubscribe();
+    await manager.closeAgent(agent.id);
+    removeTempDirSync(workdir);
+  }
+});
+
+test("activity reads wait for a running child being persisted", async () => {
+  const writing = deferred<void>();
+  class WritingBackend extends DeferredTimelineBackend {
+    override setChild(...args: Parameters<DeferredTimelineBackend["setChild"]>) {
+      writing.resolve();
+      return super.setChild(...args);
+    }
+  }
+  const client = new SessionRecordingAgentClient();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    logger,
+    timeline: new AgentTimeline(new WritingBackend()),
+  });
+  const parent = await manager.createAgent({ provider: "codex", cwd: process.cwd() }, undefined, {
+    workspaceId: undefined,
+  });
+  try {
+    client.sessions[0]!.pushEvent({
+      type: "provider_subagent",
+      provider: "codex",
+      event: { type: "upsert", id: "child", title: "Child", status: "running" },
+    });
+    await writing.promise;
+    expect(await manager.listProviderSubagentActivity()).toMatchObject([
+      { id: "child", parentAgentId: parent.id },
+    ]);
+  } finally {
+    await manager.closeAgent(parent.id);
+  }
+});
+
+test("activity reads drop a closed parent while a later batch is pending", async () => {
+  const reading = deferred<void>();
+  const resume = deferred<void>();
+  class ReadingBackend extends DeferredTimelineBackend {
+    override async child(scope: Parameters<DeferredTimelineBackend["child"]>[0]) {
+      if (scope.subagentId === "child-128" && paused) {
+        reading.resolve();
+        await resume.promise;
+      }
+      return super.child(scope);
+    }
+  }
+  let paused = false;
+  const client = new SessionRecordingAgentClient();
+  const manager = new AgentManager({
+    clients: { codex: client },
+    logger,
+    timeline: new AgentTimeline(new ReadingBackend()),
+  });
+  try {
+    const parents: string[] = [];
+    for (let i = 0; i < 129; i++) {
+      const parent = await manager.createAgent(
+        { provider: "codex", cwd: process.cwd() },
+        undefined,
+        { workspaceId: undefined },
+      );
+      parents.push(parent.id);
+      client.sessions[i]!.pushEvent({
+        type: "provider_subagent",
+        provider: "codex",
+        event: { type: "upsert", id: "child-" + i, title: "Child", status: "running" },
+      });
+    }
+    await manager.flush();
+    paused = true;
+    const activity = manager.listProviderSubagentActivity();
+    await reading.promise;
+    await manager.closeAgent(parents[0]!);
+    resume.resolve();
+    expect((await activity).map((child) => child.parentAgentId)).toEqual(parents.slice(1));
+  } finally {
+    resume.resolve();
+    await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
   }
 });

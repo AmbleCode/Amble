@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -10,6 +9,7 @@ import type {
   AgentSessionConfig,
 } from "./agent-sdk-types.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function gate() {
   let resolve!: () => void;
@@ -24,7 +24,7 @@ async function nextEventLoop() {
 }
 
 async function fixture(options: { rejectFactory?: boolean; holdActivation?: boolean } = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-startup-cleanup-"));
+  const directory = await createTempDir("amble-manager-startup-cleanup-", { cleanup: "manual" });
   const id = "00000000-0000-4000-8000-000000000022";
   const config: AgentSessionConfig = { provider: "codex", cwd: directory };
   const opening = {
@@ -112,7 +112,7 @@ async function fixture(options: { rejectFactory?: boolean; holdActivation?: bool
       !path.basename(directory).startsWith("amble-manager-startup-cleanup-")
     )
       throw new Error("Invalid temporary target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   return {
     id,

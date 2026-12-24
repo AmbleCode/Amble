@@ -1,7 +1,9 @@
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -9,7 +11,9 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
 import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -54,14 +58,18 @@ export const enPorted = {
   computerUseBots: computerUseBotsResources["en"],
   talkControl: talkControlResources["en"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["en"],
+  desktopClipboardSync: desktopClipboardSyncResources["en"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["en"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["en"],
   botsApprovalCard: botsApprovalCardResources["en"],
   botsHandoffCard: botsHandoffCardResources["en"],
   botsHandoffRules: botsHandoffRulesResources["en"],
   botsStanding: botsStandingResources["en"],
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
+  deviceAccess: deviceAccessResources["en"],
   elevatedInput: elevatedInputResources["en"],
+  gamepad: gamepadInputResources["en"],
   chatHistory: chatHistoryResources["en"],
   attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],

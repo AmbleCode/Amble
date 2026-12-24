@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
@@ -8,6 +7,7 @@ import {
   createResponsibilityPersistence,
   type ResponsibilityPorts,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture(filename?: string) {
   const source = new WorkspaceScriptRuntimeStore();
@@ -128,7 +128,7 @@ describe("real local script responsibility", () => {
     f.source.dispose();
   });
   it("denies corrupt, oversized and cross-creator persistent state", () => {
-    const directory = mkdtempSync(join(tmpdir(), "amble-responsibility-"));
+    const directory = createTempDirSync("amble-responsibility-", { cleanup: "manual" });
     try {
       const filename = join(directory, "state.json");
       const f = fixture(filename);
@@ -145,11 +145,11 @@ describe("real local script responsibility", () => {
       ).toThrow("storage_failed");
       f.source.dispose();
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
   it("does not project unknown private fields from persisted state", () => {
-    const directory = mkdtempSync(join(tmpdir(), "amble-responsibility-"));
+    const directory = createTempDirSync("amble-responsibility-", { cleanup: "manual" });
     try {
       const filename = join(directory, "state.json");
       const f = fixture(filename);
@@ -170,7 +170,7 @@ describe("real local script responsibility", () => {
       restored.dispose();
       f.source.dispose();
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
   it("captures only opted-in configured failures and excludes success, unknown, other workspace", () => {
@@ -192,7 +192,7 @@ describe("real local script responsibility", () => {
     f.source.dispose();
   });
   it("deduplicates actual producer repeated completion and retains identity after restart", () => {
-    const directory = mkdtempSync(join(tmpdir(), "amble-responsibility-"));
+    const directory = createTempDirSync("amble-responsibility-", { cleanup: "manual" });
     try {
       const f = fixture(join(directory, "state.json"));
       let service = new EventResponsibilityService(f.ports);
@@ -212,7 +212,7 @@ describe("real local script responsibility", () => {
       service.dispose();
       f.source.dispose();
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
   it("denies viewers, revoked reads and final claims and terminates owned listeners", () => {

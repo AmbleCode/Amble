@@ -23,7 +23,6 @@ const state = vi.hoisted(() => ({
   subscribe: vi.fn(),
 }));
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => null,
   isElectronRuntime: () => false,

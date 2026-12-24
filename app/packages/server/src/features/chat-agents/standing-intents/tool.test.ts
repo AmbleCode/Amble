@@ -1,11 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createStandingIntentHost, type StandingIntentHost } from "./host.js";
 import { createStandingIntentsOwnerService } from "./owner.js";
 import { createStandingIntentStore, type StandingIntentStore } from "./store.js";
 import { registerStandingIntentTools } from "./tool.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 /** What the tool returns; each action fills in its own part. */
 interface ToolData {
@@ -33,12 +31,12 @@ describe("standing_intent tool and chat turn", () => {
   let store: StandingIntentStore;
   let host: StandingIntentHost;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(tmpdir(), "intents-tool-"));
+    directory = await createTempDir("intents-tool-", { cleanup: "manual" });
     clock = T0;
     store = createStandingIntentStore({ directory, now: () => clock });
     host = createStandingIntentHost({ store });
   });
-  afterEach(() => rm(directory, { recursive: true, force: true }));
+  afterEach(() => removeTempDir(directory));
 
   const toolFor = (agentId: string | undefined, scope: Record<string, unknown> = {}) => {
     const registered = new Map<string, Handler>();

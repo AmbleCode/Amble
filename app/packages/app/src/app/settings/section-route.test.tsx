@@ -32,7 +32,7 @@ vi.mock("@/runtime/host-runtime", () => ({ useHosts: () => fixture.hosts }));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
   useLastWorkspaceSelection: () => fixture.selection,
 }));
-vi.mock("@/screens/settings-screen", () => ({ default: () => null }));
+vi.mock("@/screens/lazy-settings-screen", () => ({ LazySettingsScreen: () => null }));
 vi.mock("@/screens/startup-splash-screen", () => ({ StartupSplashScreen: () => null }));
 import SettingsSectionRoute from "./[section]";
 

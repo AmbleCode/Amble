@@ -1,9 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { getProjectStatusBadgeContent } from "./project-status-badge-content";
 
 describe("getProjectStatusBadgeContent", () => {
   it("shows a running dot while working", () => {
     expect(getProjectStatusBadgeContent("running")).toEqual({ kind: "dot", bucket: "running" });
+  });
+
+  it("shows a waiting dot while only background work is alive", () => {
+    expect(getProjectStatusBadgeContent("waiting")).toEqual({ kind: "dot", bucket: "waiting" });
   });
 
   it("shows the alert when input is needed", () => {

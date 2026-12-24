@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Maximize, Smartphone } from "lucide-react-native";
+import Maximize from "lucide-react-native/icons/maximize";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

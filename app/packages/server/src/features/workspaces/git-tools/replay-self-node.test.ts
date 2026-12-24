@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, readFile, realpath, rm } from "node:fs/promises";
+import { writeFile, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import {
   ReplaySelfNodeBridge,
   nodeReplayReadiness,
@@ -12,6 +11,7 @@ import {
 import { createExternalCommandProcessEnv } from "../../../server/paseo-env.js";
 import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 vi.mock("node:module", async () => {
   const actual = await vi.importActual<typeof import("node:module")>("node:module");
   const physical = await vi.importActual<typeof import("node:fs")>("node:fs");
@@ -28,11 +28,12 @@ vi.mock("node:module", async () => {
 const roots: string[] = [];
 afterEach(async () => {
   vi.unstubAllEnvs();
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-self-node ' space-")));
+  const root = await realpath(
+    await createTempDir("amble-self-node ' space-", { cleanup: "manual" }),
+  );
   roots.push(root);
   const output = path.join(root, "helper.json");
   const entry = path.join(root, "fixed ' probe.mjs");

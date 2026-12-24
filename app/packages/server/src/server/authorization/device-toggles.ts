@@ -136,6 +136,12 @@ export const TOGGLE_RULES: Record<DeviceToggle, ToggleRule> = {
     inbound: ["fs.file.write.request"],
     outbound: ["fs.file.write.response"],
   },
+  "watch.calls": {
+    // Needs `chats.read`, so the Watch can name the Bots it speaks to; this adds only the call grant.
+    permissions: ["workspace.read"],
+    inbound: ["watch.call.request"],
+    outbound: ["watch.call.response"],
+  },
   terminal: {
     permissions: ["workspace.read", "workspace.write"],
     inbound: [

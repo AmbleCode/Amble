@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { FinishSubscriptions } from "../finish-subscriptions/index.js";
+import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
 import type { AgentPromptSource } from "../agent-messages/index.js";
 import type { Logger } from "pino";
 import { randomUUID } from "node:crypto";
@@ -52,7 +52,7 @@ import type {
 import { startCreatedAgentInitialPrompt } from "../agent-prompt.js";
 import { resolveCreateAgentTitles } from "../create-agent-title.js";
 import { resolveAgentPrompt, type ResolvedAgentPrompt } from "../prompt-attachments.js";
-import { normalizeClientMessageId, resolveClientMessageId } from "../../client-message-id.js";
+import { resolveClientMessageId } from "../../client-message-id.js";
 import { resolveRequiredProviderModel, type ResolvedProviderModel } from "../mcp-shared.js";
 import {
   inheritAgentBackground,
@@ -81,7 +81,7 @@ export interface CreateAgentCommandDependencies {
     ownerSelectedMode?: string,
   ) => Promise<void>;
   ownerWorkerTurn?: object;
-  finishSubscriptions?: FinishSubscriptions;
+  agentSubscriptions?: AgentSubscriptions;
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   logger: Logger;
@@ -185,7 +185,7 @@ export interface CreateAgentFromMcpInput {
   mode?: string;
   unattended?: boolean;
   promptFailure?: CreateAgentPromptFailureMode;
-  notifyOnFinish: boolean;
+  subscribe: boolean;
   internal?: boolean;
   /** Omitted with a caller, the caller agent's own background applies. */
   background?: boolean;
@@ -360,29 +360,31 @@ export async function createAgentCommand(
   let liveSnapshot = snapshot;
   let initialPromptStarted = false;
   let initialPromptError: unknown | null = null;
-  const notification =
-    input.kind === "mcp" &&
-    input.notifyOnFinish &&
-    input.callerAgentId &&
-    resolved.prompt !== undefined
-      ? await requireFinishSubscriptions(dependencies).register(
-          {
-            childAgentId: snapshot.id,
-            callerAgentId: input.callerAgentId,
-            requireParentOwnership: !(input.detached ?? false),
-          },
-          true,
-        )
-      : undefined;
+  // Read once: `input` is reassigned above, so a separate flag would not narrow it.
+  const subscriberAgentId =
+    input.kind === "mcp" && input.subscribe ? input.callerAgentId : undefined;
+  if (subscriberAgentId) {
+    await requireAgentSubscriptions(dependencies).subscribe({
+      subscriberAgentId,
+      targetAgentId: snapshot.id,
+      boundToParent: !(input.kind === "mcp" && input.detached),
+      initiallyActive: resolved.prompt !== undefined,
+      awaitingInitialRun: resolved.prompt !== undefined,
+    });
+  }
 
   if (resolved.prompt !== undefined) {
     const sendResult = await sendInitialPrompt(dependencies, resolved, snapshot).catch(
       async (error) => {
-        await notification?.reject();
+        if (subscriberAgentId) {
+          await dependencies.agentSubscriptions?.unsubscribe({
+            subscriberAgentId,
+            targetAgentId: snapshot.id,
+          });
+        }
         throw error;
       },
     );
-    notification?.accept();
     initialPromptStarted = sendResult.started;
     liveSnapshot = sendResult.liveSnapshot;
     initialPromptError = sendResult.error ?? null;
@@ -762,7 +764,9 @@ async function resolveSessionCreateAgent(
       logger: dependencies.logger,
     }));
   const hasPromptContent = Array.isArray(prompt) ? prompt.length > 0 : prompt.length > 0;
-  const clientMessageId = normalizeClientMessageId(input.clientMessageId);
+  // The first message is recorded under its id, with its images. Clients that send none (the
+  // CLI, plugins) get one here, as the app's own sends already carry one.
+  const clientMessageId = resolveClientMessageId(input.clientMessageId);
   const runOptions = buildSessionInitialRunOptions(input, clientMessageId);
   const workspaceId = built.createdWorkspaceId ?? input.workspaceId;
 
@@ -792,16 +796,14 @@ async function resolveSessionCreateAgent(
     runOptions,
     // Registration commits creation. First-turn failures belong to the created agent.
     promptFailure: "return-error",
-    promptLogger: dependencies.logger.child({
-      clientMessageId: resolveClientMessageId(input.clientMessageId),
-    }),
+    promptLogger: dependencies.logger.child({ clientMessageId }),
   };
 }
 
 function buildSessionInitialRunOptions(
   input: CreateAgentFromSessionInput,
-  clientMessageId: string | undefined,
-): AgentRunOptions | undefined {
+  clientMessageId: string,
+): AgentRunOptions {
   const options: AgentRunOptions = {
     ...(input.routingEntryBlocked !== undefined
       ? { routingEntryBlocked: input.routingEntryBlocked }
@@ -811,7 +813,7 @@ function buildSessionInitialRunOptions(
     ...(input.localOwnerRequest ? { localOwnerRequest: true as const } : {}),
     ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}),
     ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
-    ...(clientMessageId ? { clientMessageId } : {}),
+    clientMessageId,
     ...(input.assertCanRun ? { assertCanRun: input.assertCanRun } : {}),
     ...(input.resolveHarnessExperiment
       ? { resolveHarnessExperiment: input.resolveHarnessExperiment }
@@ -821,7 +823,7 @@ function buildSessionInitialRunOptions(
       ? { imageInputOwnershipSignal: input.imageInputOwnershipSignal }
       : {}),
   };
-  return Object.keys(options).length > 0 ? options : undefined;
+  return options;
 }
 
 /** A chat created by a local agent is its subagent and keeps a paired device's stamp. */
@@ -870,11 +872,8 @@ export async function resolveMcpCreateAgent(
       : null,
     labels: withoutHostOnlyLabels(input.labels),
     childAgentDefaultLabels: input.callerContext?.childAgentDefaultLabels,
-    legacyDetached: input.detached ?? false,
-    resolveWorkspace: async (workspaceId) => ({
-      workspaceId,
-      cwd: resolvedCwd,
-    }),
+    detached: input.detached ?? false,
+    resolveWorkspace: async (workspaceId) => ({ workspaceId, cwd: resolvedCwd }),
     createWorkspace: async () => ({
       workspaceId: requireResolvedWorkspaceId(
         await ensureWorkspaceForMcpCreate(
@@ -1578,9 +1577,9 @@ async function resolveMcpCwd(params: {
   };
 }
 
-function requireFinishSubscriptions(
+function requireAgentSubscriptions(
   dependencies: CreateAgentCommandDependencies,
-): FinishSubscriptions {
-  if (!dependencies.finishSubscriptions) throw new Error("Finish subscriptions are not configured");
-  return dependencies.finishSubscriptions;
+): AgentSubscriptions {
+  if (!dependencies.agentSubscriptions) throw new Error("Agent subscriptions are not configured");
+  return dependencies.agentSubscriptions;
 }

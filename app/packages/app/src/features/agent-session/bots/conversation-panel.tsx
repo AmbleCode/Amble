@@ -11,6 +11,7 @@ import { Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { workspaceRef } from "@/workspace/ref";
 import { useHostFeature } from "@/runtime/host-features";
 import { useBotsFileModal } from "./file-modal";
 import { TreeRail } from "@/components/tree-rail";
@@ -459,8 +460,7 @@ function BotsWorkspaceConversation({
   );
   const basePane = useMemo<PaneContextValue>(
     () => ({
-      serverId: selection.serverId,
-      workspaceId,
+      workspace: workspaceRef(selection.serverId, workspaceId),
       host: "main",
       tabId,
       target,

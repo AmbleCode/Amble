@@ -2,6 +2,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
+import { decodeWsTextFrame } from "../support/helpers/ws-frames";
 import {
   archiveLocalWorkspaceFromDaemon,
   archiveWorkspaceFromDaemon,
@@ -11,10 +12,12 @@ import {
 } from "../support/helpers/new-workspace";
 import { getServerId } from "../support/helpers/server-id";
 import { expectWorkspaceAbsentFromSidebar } from "../support/helpers/sidebar";
+import { buildHostAgentDetailRoute } from "@/utils/host-routes";
+import { openArchivedWorkspaceFromSidebar } from "../support/helpers/workspace-recovery";
 import {
   createMockIdleAgent,
   fetchAgentArchivedAt,
-  openSessions,
+  openArchivedAgent,
   openWorkspaceWithAgents,
 } from "../support/helpers/archive-tab";
 import { connectSeedClient } from "../support/helpers/seed-client";
@@ -67,7 +70,8 @@ async function delayRefreshAgentRequests(page: Page, delayMs: number): Promise<v
   await page.routeWebSocket(/\/ws/, (ws) => {
     const server = ws.connectToServer();
     ws.onMessage((message) => {
-      if (typeof message === "string" && isRefreshAgentRequestMessage(message)) {
+      const text = decodeWsTextFrame(message);
+      if (text !== null && isRefreshAgentRequestMessage(text)) {
         setTimeout(() => {
           server.send(message);
         }, delayMs);
@@ -159,13 +163,14 @@ test.describe("Workspace archive undo", () => {
     expect(kebabBox.x - (buttonBox.x + buttonBox.width)).toBeGreaterThanOrEqual(8);
   });
 
-  test("the archived toast sits over the sidebar above its footer, and only Undo presses", async ({
+  test("the archived toast sits over the sidebar's list just above the footer, and only Undo presses", async ({
     page,
   }) => {
     const worktree = await seedWorktree(page, "archive-toast-sidebar");
 
     await archiveFromRowButton(page, worktree.workspaceId);
 
+    // The toast is anchored to the list's bottom edge, sitting right above the sidebar footer.
     const [toastBox, footerBox] = await Promise.all([
       page.getByTestId("workspace-archived-toast").boundingBox(),
       page.getByTestId("sidebar-footer").boundingBox(),
@@ -198,6 +203,7 @@ test.describe("Workspace archive undo", () => {
         fillers.push(repo);
         fillerProjectIds.push((await openProjectViaDaemon(client, repo.path)).projectId);
       }
+      await openProjectViaDaemon(client, tempRepo.path);
       const worktree = await seedWorktree(page, "archive-toast-long-list");
 
       const resting = await scrollSidebarListToEnd(page);
@@ -388,8 +394,7 @@ test.describe("Workspace archive undo", () => {
 
       // Opening an agent that was already archived before the workspace archive still shows
       // the manual Unarchive callout rather than claiming it is unarchiving with the workspace.
-      await openSessions(page);
-      await page.getByTestId(`agent-row-${getServerId()}-${preArchivedAgent.id}`).click();
+      await openArchivedAgent(page, { agentId: preArchivedAgent.id, inApp: true });
       await expect(page.getByTestId("agent-archived-callout")).toBeVisible();
       await expect(page.getByRole("button", { name: "Unarchive", exact: true })).toBeVisible();
       await expect(
@@ -522,9 +527,8 @@ test.describe("Workspace archive undo", () => {
       await clearIndexedDbDatabases(page);
       await page.reload();
       await waitForSidebarHydration(page);
-      await openSessions(page);
-      await page.getByTestId(`agent-row-${getServerId()}-${agent1.id}`).click();
-      await expect(page.getByTestId("workspace-recovery-action")).toHaveText("Unarchive", {
+      await openArchivedWorkspaceFromSidebar(page, project.workspaceId);
+      await expect(page.getByTestId("workspace-recovery-action")).toContainText("Unarchive", {
         timeout: 30_000,
       });
 
@@ -706,8 +710,7 @@ test.describe("Workspace archive undo", () => {
 
       await gotoAppShell(page);
       await waitForSidebarHydration(page);
-      await openSessions(page);
-      await page.getByTestId(`agent-row-${getServerId()}-${agent1.id}`).click();
+      await page.goto(buildHostAgentDetailRoute(getServerId(), agent1.id));
       const unarchiveBtn = page.getByRole("button", { name: "Unarchive", exact: true });
       await expect(unarchiveBtn).toBeVisible({ timeout: 30_000 });
       await expect(

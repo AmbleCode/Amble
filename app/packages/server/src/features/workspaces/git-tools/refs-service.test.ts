@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { GitToolsService } from "./index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
   assertDeveloperSourceAccess,
   assertDeveloperHistoricalSourceAccess,
 } from "../../../server/file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { root: string; service: GitToolsService }[] = [];
 afterEach(async () => {
   for (const item of fixtures.splice(0)) {
     await item.service.dispose();
-    await rm(item.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(item.root);
   }
 });
 async function fixture(tracking = false) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-refs-service-"));
+  const root = await createTempDir("amble-refs-service-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   await mkdir(cwd);
   const envOverlay: Record<string, string | undefined> = Object.fromEntries(

@@ -11,6 +11,7 @@ import { i18n } from "@/i18n/i18next";
 import { getFilePanelChoice } from "@/file-panels/choice/registry";
 import { filePanelRegistration } from "@/panels/file-panel";
 import { PaneFocusProvider, PaneProvider, type PaneContextValue } from "@/panels/pane-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { registerPanel } from "@/panels/panel-registry";
 import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
@@ -29,6 +30,7 @@ import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-
 import { useSessionStore, type Agent, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { seedSessionHosts, seedSessionWorkspaces } from "@/test/seed-session";
+import { workspaceRef } from "@/workspace/ref";
 
 void i18n;
 registerPanel(pluginPanelRegistration);
@@ -136,11 +138,11 @@ function createFakeClient() {
       subscribe: () => noop,
       release: async () => undefined,
     }),
-    readFile: async (_cwd: string, path: string) => ({
+    readFileConditional: async (_cwd: string, path: string) => ({
+      status: "modified" as const,
       path,
-      content: "hello from file",
-      encoding: "utf-8",
-      kind: "text",
+      bytes: new TextEncoder().encode("hello from file"),
+      kind: "text" as const,
       mime: "text/plain",
       size: 15,
       modifiedAt: "2026-12-04T00:00:00.000Z",
@@ -357,7 +359,7 @@ function installTestPlugin(client: DaemonClient, versionLabel = "v1") {
 
 function PresentationProbe({ tab }: { tab: WorkspaceTabDescriptor }) {
   return (
-    <WorkspaceTabPresentationResolver tab={tab} serverId={SERVER_ID} workspaceId={WORKSPACE_ID}>
+    <WorkspaceTabPresentationResolver tab={tab} workspace={workspaceRef(SERVER_ID, WORKSPACE_ID)}>
       {(presentation: WorkspaceTabPresentation) => (
         <View>
           <Text testID="probe-label">{presentation.label}</Text>
@@ -371,8 +373,7 @@ function PresentationProbe({ tab }: { tab: WorkspaceTabDescriptor }) {
 
 function makePaneContext(tab: WorkspaceTabDescriptor): PaneContextValue {
   return {
-    serverId: SERVER_ID,
-    workspaceId: WORKSPACE_ID,
+    workspace: workspaceRef(SERVER_ID, WORKSPACE_ID),
     host: "main",
     tabId: tab.tabId,
     target: tab.target,
@@ -428,11 +429,13 @@ describe("PluginTab.setTitle browser integration", () => {
         <PortalProvider>
           <PresentationProbe tab={WORKSPACE_TAB} />
           {mountPanel ? (
-            <PaneProvider value={paneContext}>
-              <PaneFocusProvider value={FOCUS_VALUE}>
-                <PluginPanel />
-              </PaneFocusProvider>
-            </PaneProvider>
+            <CoreRegistriesProvider>
+              <PaneProvider value={paneContext}>
+                <PaneFocusProvider value={FOCUS_VALUE}>
+                  <PluginPanel />
+                </PaneFocusProvider>
+              </PaneProvider>
+            </CoreRegistriesProvider>
           ) : null}
         </PortalProvider>,
       );
@@ -487,11 +490,13 @@ describe("PluginTab.setTitle browser integration", () => {
     root.render(
       <PortalProvider>
         <PresentationProbe tab={WORKSPACE_TAB} />
-        <PaneProvider value={paneContext}>
-          <PaneFocusProvider value={FOCUS_VALUE}>
-            <PluginPanel />
-          </PaneFocusProvider>
-        </PaneProvider>
+        <CoreRegistriesProvider>
+          <PaneProvider value={paneContext}>
+            <PaneFocusProvider value={FOCUS_VALUE}>
+              <PluginPanel />
+            </PaneFocusProvider>
+          </PaneProvider>
+        </CoreRegistriesProvider>
       </PortalProvider>,
     );
     await expect.element(page.getByTestId("probe-label")).toHaveTextContent("Overview");
@@ -514,11 +519,13 @@ describe("PluginTab.setTitle browser integration", () => {
     root.render(
       <PortalProvider>
         <PresentationProbe tab={AGENT_TAB} />
-        <PaneProvider value={paneContext}>
-          <PaneFocusProvider value={FOCUS_VALUE}>
-            <PluginPanel />
-          </PaneFocusProvider>
-        </PaneProvider>
+        <CoreRegistriesProvider>
+          <PaneProvider value={paneContext}>
+            <PaneFocusProvider value={FOCUS_VALUE}>
+              <PluginPanel />
+            </PaneFocusProvider>
+          </PaneProvider>
+        </CoreRegistriesProvider>
       </PortalProvider>,
     );
     await expect.element(page.getByTestId("probe-label")).toHaveTextContent("Inspector");
@@ -548,13 +555,15 @@ describe("PluginTab.setTitle browser integration", () => {
           <PortalProvider>
             <PresentationProbe tab={FILE_TAB} />
             {mountPanel ? (
-              <PaneProvider value={paneContext}>
-                <PaneFocusProvider value={FOCUS_VALUE}>
-                  <RetainedPanelActivity active>
-                    <FilePanel />
-                  </RetainedPanelActivity>
-                </PaneFocusProvider>
-              </PaneProvider>
+              <CoreRegistriesProvider>
+                <PaneProvider value={paneContext}>
+                  <PaneFocusProvider value={FOCUS_VALUE}>
+                    <RetainedPanelActivity active>
+                      <FilePanel />
+                    </RetainedPanelActivity>
+                  </PaneFocusProvider>
+                </PaneProvider>
+              </CoreRegistriesProvider>
             ) : null}
           </PortalProvider>
         </QueryClientProvider>,
@@ -566,8 +575,7 @@ describe("PluginTab.setTitle browser integration", () => {
     await expect.element(page.getByTestId("probe-tooltip")).toHaveTextContent("docs/notes.txt");
     await expect.element(page.getByText("Open .txt files with")).toBeVisible();
     getFilePanelChoice({
-      serverId: SERVER_ID,
-      workspaceId: WORKSPACE_ID,
+      workspace: workspaceRef(SERVER_ID, WORKSPACE_ID),
       tabId: FILE_TAB.tabId,
     })?.dismissPicker();
 
@@ -599,8 +607,7 @@ describe("PluginTab.setTitle browser integration", () => {
     await page.getByRole("button", { name: "Set file title", exact: true }).click();
     await expect.element(page.getByTestId("probe-label")).toHaveTextContent("file Override");
     getFilePanelChoice({
-      serverId: SERVER_ID,
-      workspaceId: WORKSPACE_ID,
+      workspace: workspaceRef(SERVER_ID, WORKSPACE_ID),
       tabId: FILE_TAB.tabId,
     })?.openWith("builtin:source");
     await expect.element(page.getByTestId("probe-label")).toHaveTextContent("notes.txt");
@@ -618,11 +625,13 @@ describe("PluginTab.setTitle browser integration", () => {
     root.render(
       <PortalProvider>
         <PresentationProbe tab={MOUNT_TAB} />
-        <PaneProvider value={paneContext}>
-          <PaneFocusProvider value={FOCUS_VALUE}>
-            <PluginPanel />
-          </PaneFocusProvider>
-        </PaneProvider>
+        <CoreRegistriesProvider>
+          <PaneProvider value={paneContext}>
+            <PaneFocusProvider value={FOCUS_VALUE}>
+              <PluginPanel />
+            </PaneFocusProvider>
+          </PaneProvider>
+        </CoreRegistriesProvider>
       </PortalProvider>,
     );
 
@@ -661,11 +670,13 @@ describe("PluginTab.setTitle browser integration", () => {
       return (
         <PortalProvider>
           <PresentationProbe tab={STABLE_SETTERS_TAB} />
-          <PaneProvider value={paneContext}>
-            <PaneFocusProvider value={FOCUS_VALUE}>
-              <PluginPanel />
-            </PaneFocusProvider>
-          </PaneProvider>
+          <CoreRegistriesProvider>
+            <PaneProvider value={paneContext}>
+              <PaneFocusProvider value={FOCUS_VALUE}>
+                <PluginPanel />
+              </PaneFocusProvider>
+            </PaneProvider>
+          </CoreRegistriesProvider>
         </PortalProvider>
       );
     }

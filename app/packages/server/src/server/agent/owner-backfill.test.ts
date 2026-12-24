@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import os from "node:os";
-import path from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentStorage, type StoredAgentRecord } from "./agent-storage.js";
 import { backfillLegacyAgentOwners } from "./owner-backfill.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function record(id: string, overrides: Partial<StoredAgentRecord> = {}): StoredAgentRecord {
   const now = new Date().toISOString();
@@ -29,11 +27,11 @@ describe("backfillLegacyAgentOwners", () => {
   const logger = createTestLogger();
 
   beforeEach(async () => {
-    dir = mkdtempSync(path.join(os.tmpdir(), "owner-backfill-"));
+    dir = createTempDirSync("owner-backfill-", { cleanup: "manual" });
     storage = new AgentStorage(dir, logger);
     await storage.initialize();
   });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => removeTempDirSync(dir));
 
   test("stamps only ownerless, active, non-internal records and is idempotent", async () => {
     await storage.upsert(record("legacy"));

@@ -9,17 +9,17 @@ import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import type { AgentSession } from "../../agent-sdk-types.js";
 import { wrapSessionProvider } from "../../provider-session-mapping.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const sessions: AgentSession[] = [];
 const directories: string[] = [];
 afterEach(async () => {
   for (const session of sessions.splice(0)) await session.close();
-  for (const directory of directories.splice(0))
-    fs.rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 async function fixture(persistSession = true, resume = false) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "claude-idle-provider-"));
+  const directory = createTempDirSync("claude-idle-provider-", { cleanup: "manual" });
   directories.push(directory);
   const cwd = path.join(directory, "project");
   const home = path.join(directory, "home");

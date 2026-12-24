@@ -9,7 +9,9 @@
 
 namespace amble::elevated {
 
-enum class EventKind : uint8_t { Key, MouseMove, MouseDown, MouseUp, Wheel, Text };
+// Sas (Ctrl+Alt+Del) is deliberately last and is never sent to the worker: the worker's
+// decoder rejects every kind above Text, and encodeWorkerMessage refuses to encode it.
+enum class EventKind : uint8_t { Key, MouseMove, MouseDown, MouseUp, Wheel, Text, Sas };
 
 constexpr size_t kMaxTextUnits = 512;
 constexpr int kMaxWheelNotches = 50;
@@ -30,7 +32,7 @@ struct InputEvent {
 // Parses and validates one event. False for anything not exactly understood.
 bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out);
 
-// Service -> worker message: u16 LE length, then level, kind, down, extended, button,
+// Service -> worker message (empty for Sas, which only the service handles): u16 LE length, then level, kind, down, extended, button,
 // normalized, vk(u16), x, y, dx, dy (i32 LE), textCount(u16), text units (u16 LE).
 // The worker decodes with the same strict bounds and trusts nothing it is sent.
 constexpr size_t kMaxWorkerBody = 1 + 1 + 1 + 1 + 1 + 1 + 2 + 16 + 2 + 2 * kMaxTextUnits;

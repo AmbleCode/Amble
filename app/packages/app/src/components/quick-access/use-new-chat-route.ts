@@ -24,7 +24,7 @@ export function useNewChatRoute() {
       resolveNewChatRoute({
         activeServerId,
         activeProject:
-          workspace && canUseProject
+          workspace && canUseProject && workspace.projectRootPath && workspace.projectId
             ? { sourceDirectory: workspace.projectRootPath, projectId: workspace.projectId }
             : null,
         preferredServerId,

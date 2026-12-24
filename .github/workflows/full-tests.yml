@@ -110,6 +110,11 @@ jobs:
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
+      # The local speech worker tests load the pinned native payload, which the repository does not
+      # carry; the release builds stage it the same way.
+      - name: Stage the pinned speech payload
+        if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'server')
+        run: node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
       - name: Build
         if: env.ACTIVE == 'true'
         env:
@@ -124,7 +129,7 @@ jobs:
       # "update available" notice that takes space the layout specs measure.
       - name: Install agent CLIs for end-to-end tests
         if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
-        run: npm install --global @anthropic-ai/claude-code@2.1.346 @openai/codex@0.154.0 opencode-ai@1.19.6
+        run: npm install --global @anthropic-ai/claude-code@2.1.354 @openai/codex@0.154.0 opencode-ai@1.19.6
       - name: Git identity for tests that commit
         if: env.ACTIVE == 'true'
         run: |

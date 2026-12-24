@@ -4,7 +4,12 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Maximize2, Minimize2, Pause, Play, RotateCcw, X } from "lucide-react-native";
+import Maximize2 from "lucide-react-native/icons/maximize-2";
+import Minimize2 from "lucide-react-native/icons/minimize-2";
+import Pause from "lucide-react-native/icons/pause";
+import Play from "lucide-react-native/icons/play";
+import RotateCcw from "lucide-react-native/icons/rotate-ccw";
+import X from "lucide-react-native/icons/x";
 import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { getFloatingLiveCardBridge } from "./bridge";

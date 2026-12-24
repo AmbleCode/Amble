@@ -10,7 +10,8 @@ import {
 } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { MoreHorizontal, Trash2 } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Trash2 from "lucide-react-native/icons/trash";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { BotCostSection } from "./cost-history/section";
+import { BotTokensSection } from "./cost-history/tokens-view";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { voiceSummary } from "./settings/summaries";
 import {
@@ -853,6 +855,7 @@ export function DotSettings({
           <PaneRows>{computerRow}</PaneRows>
         </SettingsSection>
         <BotCostSection botId={dot.id} serverId={costServerId} />
+        <BotTokensSection botId={dot.id} serverId={costServerId} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
@@ -948,7 +951,12 @@ export function DotSettings({
                   {trail}
                 </>
               ),
-              Usage: <BotCostSection botId={dot.id} serverId={costServerId} />,
+              Usage: (
+                <>
+                  <BotCostSection botId={dot.id} serverId={costServerId} />
+                  <BotTokensSection botId={dot.id} serverId={costServerId} />
+                </>
+              ),
               Settings: computerRow,
             }}
           />
@@ -964,6 +972,7 @@ export function DotSettings({
       footer={footer}
       snapPoints={SHEET_SNAP_POINTS}
       scrollable={!ownsSheetScroll}
+      desktopHeight={undefined}
     >
       {ownsSheetScroll ? (
         // eslint-disable-next-line react/jsx-max-depth -- the sheet's own scroll view around the body

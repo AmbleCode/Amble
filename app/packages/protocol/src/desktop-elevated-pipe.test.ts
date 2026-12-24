@@ -29,6 +29,7 @@ const samples: ElevatedPipeFrame[] = [
   },
   { type: "device-proof", deviceSignature: bytes(64, 7) },
   { type: "ready", level: "administrator-windows" },
+  { type: "ready", level: "security-prompts", capabilities: ["secure-attention"] },
   { type: "refused", code: "busy" },
   { type: "sealed-input", counter: 0x1_0000_0002, sealed: bytes(40, 9) },
   { type: "enroll-pending", serviceKey: point(3) },
@@ -99,6 +100,43 @@ describe("elevated pipe codec", () => {
       type: "sealed-input",
       counter: 1,
     });
+  });
+
+  test("the capabilities byte is sent only when something is granted", () => {
+    expect([
+      ...encodeElevatedPipeFrame({
+        type: "ready",
+        level: "security-prompts",
+        capabilities: ["secure-attention"],
+      }),
+    ]).toEqual([3, 0, 0, 0, 4, 1, 1]);
+    // Empty and absent look the same, so a service without the capability is unchanged.
+    expect([
+      ...encodeElevatedPipeFrame({ type: "ready", level: "security-prompts", capabilities: [] }),
+    ]).toEqual([2, 0, 0, 0, 4, 1]);
+    // A capability never rides on standard.
+    expect([
+      ...encodeElevatedPipeFrame({
+        type: "ready",
+        level: "standard",
+        capabilities: ["secure-attention"],
+      }),
+    ]).toEqual([2, 0, 0, 0, 4, 0]);
+  });
+
+  test("rejects a capabilities byte that is zero, unknown or on standard", () => {
+    for (const payload of [
+      [1, 0],
+      [1, 2],
+      [1, 0x80],
+      [0, 1],
+      [1, 1, 1],
+    ])
+      expect(
+        code(() =>
+          decodeElevatedPipeFrame(encodeRawElevatedPipeFrame(4, Uint8Array.from(payload))),
+        ),
+      ).toBe("malformed");
   });
 
   test("maps level and refusal bytes exactly", () => {

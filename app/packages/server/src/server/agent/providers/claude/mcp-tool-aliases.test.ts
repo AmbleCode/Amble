@@ -1,12 +1,12 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { applyClaudeMcpToolAliases, legacyClaudeSettingsAliases } from "./mcp-tool-aliases.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const owned: string[] = [];
 afterEach(async () => {
-  for (const dir of owned.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of owned.splice(0)) await removeTempDir(dir);
 });
 
 test.each([
@@ -97,7 +97,7 @@ test.each(["mcp__paseo__read", "mcp__paseo__read, Write", "mcp__paseo__read|Writ
 );
 
 test("projects saved user, project, local and inline rules without writing their files", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-mcp-alias-"));
+  const dir = await createTempDir("amble-mcp-alias-", { cleanup: "manual" });
   owned.push(dir);
   const configDir = path.join(dir, "home");
   const cwd = path.join(dir, "project");
@@ -139,7 +139,7 @@ test("projects saved user, project, local and inline rules without writing their
 });
 
 test("unreadable or malformed settings fail closed with redacted diagnostics", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-mcp-alias-"));
+  const dir = await createTempDir("amble-mcp-alias-", { cleanup: "manual" });
   owned.push(dir);
   await writeFile(path.join(dir, "settings.json"), "fixture-private-invalid-json");
   await expect(applyClaudeMcpToolAliases({ cwd: dir }, dir)).rejects.toThrow(
@@ -148,7 +148,7 @@ test("unreadable or malformed settings fail closed with redacted diagnostics", a
 });
 
 test("an empty inline settings string behaves like absent settings", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-mcp-alias-"));
+  const dir = await createTempDir("amble-mcp-alias-", { cleanup: "manual" });
   owned.push(dir);
   const result = await applyClaudeMcpToolAliases({ cwd: dir, settings: "" }, dir);
   expect(result.settings).toBe("");

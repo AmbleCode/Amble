@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import type { HostPlatform } from "@getpaseo/protocol/host-directory";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";

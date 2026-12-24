@@ -1,15 +1,15 @@
 import type { CarPlayScreen } from "./carplay.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-ios-driver-"));
+  const root = await createTempDir("amble-ios-driver-", { cleanup: "manual" });
   roots.push(root);
   const source = path.join(root, "source");
   const schemes = path.join(source, "App.xcodeproj", "xcshareddata", "xcschemes");

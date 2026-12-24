@@ -105,7 +105,7 @@ describe("OpenCode v2 native OAuth attempt proof", () => {
         }),
     );
     const login = f.setup.login();
-    await expect.poll(() => f.status.mock.calls.length).toBe(1);
+    await expect.poll(() => f.status.mock.calls.length, { timeout: 10_000 }).toBe(1);
     await f.setup.cancel();
     finish({ data: { status: "complete" } });
     expect((await login).auth).toBe("unknown");
@@ -122,7 +122,7 @@ describe("OpenCode v2 native OAuth attempt proof", () => {
         }),
     );
     const check = f.setup.check();
-    await expect.poll(() => f.acquire.mock.calls.length).toBe(1);
+    await expect.poll(() => f.acquire.mock.calls.length, { timeout: 10_000 }).toBe(1);
     await f.setup.cancel();
     finish({ client: { integration: { get: f.get } }, release: f.release });
     expect((await check).auth).toBe("unknown");

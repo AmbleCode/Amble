@@ -94,7 +94,6 @@ test("a device that cannot speak is offered only the settings that work on it", 
   }
 });
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [

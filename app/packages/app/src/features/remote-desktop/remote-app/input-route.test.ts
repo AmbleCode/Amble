@@ -110,3 +110,94 @@ describe("elevated input in the route", () => {
     expect(path).toEqual(["key"]);
   });
 });
+
+describe("desktop input route, pointer modes", () => {
+  const relative: StreamInputEvent = { kind: "pointer-relative", dx: 1, dy: 1 };
+  const relativeButton = (down: boolean): StreamInputEvent => ({
+    kind: "pointer-relative",
+    dx: 0,
+    dy: 0,
+    button: "left",
+    down,
+  });
+  const pen = (phase: "hover" | "down" | "move" | "up"): StreamInputEvent => ({
+    kind: "pen",
+    phase,
+    x: 1,
+    y: 1,
+    space: "normalized",
+  });
+  const touch = (phase: "down" | "move" | "up", id = 0): StreamInputEvent => ({
+    kind: "touch",
+    phase,
+    id,
+    x: 1,
+    y: 1,
+    space: "normalized",
+  });
+  const tag = (event: StreamInputEvent) => `${event.kind}`;
+
+  function build() {
+    let time = 10_000;
+    let open = false;
+    const path: string[] = [];
+    const send = createDesktopInputRoute({
+      nowMs: () => time,
+      direct: (event) => {
+        if (!open) return false;
+        path.push(`direct:${tag(event)}`);
+        return true;
+      },
+      relay: (event) => void path.push(`relay:${tag(event)}`),
+    });
+    return {
+      send,
+      path,
+      open: () => {
+        open = true;
+      },
+      advance: (ms: number) => {
+        time += ms;
+      },
+    };
+  }
+
+  test("relative motion, pen hover and touch moves switch to the faster path at once", () => {
+    const f = build();
+    f.send(relative);
+    f.open();
+    f.send(relative);
+    f.send(pen("hover"));
+    f.send(touch("move"));
+    expect(f.path).toEqual([
+      "relay:pointer-relative",
+      "direct:pointer-relative",
+      "direct:pen",
+      "direct:touch",
+    ]);
+  });
+
+  test("a relayed relative button keeps its release on the same path", () => {
+    const f = build();
+    f.send(relativeButton(true));
+    f.open();
+    f.advance(2_000);
+    f.send(relativeButton(false));
+    expect(f.path).toEqual(["relay:pointer-relative", "relay:pointer-relative"]);
+  });
+
+  test("a relayed pen press and each relayed touch contact keep their lifts on the relay", () => {
+    const f = build();
+    f.send(pen("down"));
+    f.send(touch("down", 3));
+    f.open();
+    f.advance(2_000);
+    f.send(touch("move", 3));
+    f.send(pen("up"));
+    f.send(touch("up", 3));
+    expect(f.path).toEqual(["relay:pen", "relay:touch", "relay:touch", "relay:pen", "relay:touch"]);
+    f.advance(500);
+    f.send(pen("hover"));
+    expect(f.path.at(-1)).toBe("direct:pen");
+  });
+});

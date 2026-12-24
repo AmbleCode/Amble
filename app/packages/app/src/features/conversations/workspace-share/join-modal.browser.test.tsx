@@ -11,9 +11,6 @@ import { encodeWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
 import { JoinSharedChatModal } from "./join-modal";
 import type { SavedSharedChat } from "./saved-chats";
 
-// The global native-icon stub is empty; render the matching web glyphs.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
-
 const fixture = vi.hoisted(() => ({ compact: false, join: vi.fn() }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),

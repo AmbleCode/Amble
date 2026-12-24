@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
@@ -71,13 +72,6 @@ vi.mock("react-native-unistyles", async () => {
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   initReactI18next: { type: "3rdParty", init: () => {} },
-}));
-vi.mock("lucide-react-native", () => ({
-  X: () => null,
-  ExternalLink: () => null,
-  TriangleAlert: () => null,
-  Check: () => null,
-  Copy: () => null,
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => ({ status: "loading" }),

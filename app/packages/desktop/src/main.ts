@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { registerFileDownloadIpc } from "./features/file-previews/file-downloads/index.js";
 import { startDirectoryDiagnostics } from "./features/directory-diagnostics.js";
-import { registerFileMediaIpc } from "./features/file-previews/file-media/index.js";
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
 import { protectConsoleStreams } from "./diagnostics/console-streams.js";
 protectConsoleStreams();
@@ -9,6 +7,9 @@ protectConsoleStreams();
 process.emitWarning = (() => {}) as typeof process.emitWarning;
 
 import log from "electron-log/main";
+import { loadFeatures, loadManagerPeerEnrollment, type Features } from "./lazy-features.js";
+import { applyRemotePlayoutDelay } from "./features/remote-desktop/stream-relay/playout-delay.js";
+import type { ManagerPeerEnrollmentHandle } from "./features/manager-suite/manager-peer-enrollment/index.js";
 log.transports.console.level = "info";
 
 import { inheritLoginShellEnv } from "./login-shell-env.js";
@@ -23,7 +24,6 @@ import { createBrowserProfileCatalog } from "./features/browser-profile-catalog.
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
-import { pathToFileURL } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
@@ -52,73 +52,23 @@ import {
   resolveAppTrustedOrigin,
 } from "./features/session-permissions.js";
 import { refreshStaleCliInstall } from "./features/host-presence/cli-command-repair/index.js";
-import { registerDaemonManager, resolveDesktopDaemonStatus } from "./daemon/daemon-manager.js";
 import {
   createScheduleKeepAwake,
   readLocalScheduleSummaries,
 } from "./features/events-and-schedules/schedule-keep-awake/index.js";
 import { migrateLegacyLoginItem } from "./features/navigation/open-on-startup/index.js";
 import {
-  createDesktopBrowserProfilesRuntime,
-  createBrowserProfilesCallerGate,
-  createBrowserProfileGuestSwitches,
-  BROWSER_PROFILE_GUEST_SWITCH_CHANNEL,
-  BROWSER_PROFILES_CHANNEL,
-} from "./features/browser-access/browser-profiles/index.js";
-import {
   BROWSER_ASK_EVENT,
   buildBrowserAskMenuItems,
 } from "./features/browser-access/browser-ask/index.js";
-import {
-  startDesktopManagerPeerEnrollment,
-  type ManagerPeerEnrollmentHandle,
-} from "./features/manager-suite/manager-peer-enrollment/index.js";
-import { registerProviderInstallIpc } from "./features/providers/provider-install/index.js";
-import {
-  configureIdeViewGuest,
-  isAllowedIdeViewAttach,
-  isIdeViewGuest,
-  registerVscodiumIpc,
-} from "./features/app-development/vscodium/index.js";
-import {
-  ensureHostDirectoryEnvironment,
-  registerAccountIpc,
-} from "./features/account-billing/account/index.js";
-import {
-  registerRemoteOwnerIpc,
-  forgetAccountOwnerHosts,
-  createOwnerRelaySocket,
-  createBrowserTunnelOpener,
-  remotePreviewConnection,
-  startNearbyBrowser,
-  closeNearbyBrowser,
-} from "./features/remote-routes/remote-access/index.js";
-import {
-  registerPrivatePreviewIpc,
-  closeRemotePreviewViewers,
-  allowPrivatePreviewAttach,
-  bindPrivatePreviewGuest,
-  privatePreviewProfile,
-  movePrivatePreviewViewer,
-  registerPreviewRtcIpc,
-} from "./features/mobile-viewer/client-preview/index.js";
-import {
-  applyRemotePlayoutDelay,
-  registerStreamRelayIpc,
-} from "./features/remote-desktop/stream-relay/index.js";
 import { registerElevatedInputIpc } from "./features/remote-desktop/elevated-input/ipc.js";
 import {
   createDesktopElevatedDeviceKeyStore,
   createDesktopElevatedServicePins,
 } from "./features/remote-desktop/elevated-input/device-key-store.js";
 import { registerElevatedViewerIpc } from "./features/remote-desktop/elevated-input/viewer-ipc.js";
-import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
 import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
-import {
-  closeAllTransportSessions,
-  configureOwnerRelayTransport,
-} from "./daemon/local-transport.js";
 import {
   applyDesktopWindowChromeMode,
   registerWindowManager,
@@ -151,15 +101,10 @@ import { showWindowWhenReady } from "./window/show-when-ready.js";
 import { resolveDesktopWindowChromeMode, windowChromeModeArgument } from "./window/chrome.js";
 import { registerDialogHandlers, showExternalProtocolPrompt } from "./features/dialogs.js";
 import { createExternalProtocolPolicy } from "./features/external-protocol-policy.js";
-import {
-  registerNotificationHandlers,
-  ensureNotificationCenterRegistration,
-} from "./features/notifications.js";
 import { createExternalUrlOpener } from "./features/opener.js";
 import { createBrowserCaptureService } from "./features/browser-capture.js";
 import { registerEditorTargetHandlers } from "./features/app-development/editor-targets/ipc.js";
 import { resolveAppIconPath } from "./features/stamped-icon.js";
-import { setupApplicationMenu } from "./features/menu.js";
 import { startPostWindowServices } from "./post-window-services.js";
 import { registerDetachedPanels } from "./features/navigation/detached-panels/index.js";
 import {
@@ -167,10 +112,7 @@ import {
   type DesktopBackground,
 } from "./features/navigation/background/index.js";
 import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
-import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
-import { registerDesktopFloatingLiveCard } from "./features/agent-session/floating-live-card/index.js";
-import { registerDesktopWorkOnThisComputer } from "./features/work-on-this-computer/desktop.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
   parseInvitationDeepLink,
@@ -216,6 +158,11 @@ import {
   createAddonWebServer,
 } from "./features/plugin-inventory/addon-web/index.js";
 import {
+  createAddonWebProfiles,
+  type AddonWebProfiles,
+} from "./features/plugin-inventory/addon-web/capabilities.js";
+import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
+import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
   getLegacyPaseoBrowserProfileSession,
@@ -223,48 +170,32 @@ import {
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
   listPaseoBrowserProfileGuests,
+  pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
   readLegacyPaseoBrowserIds,
 } from "./features/browser-profile.js";
 import {
+  getBrowserPartition,
   isNamedBrowserProfileSlug,
   parseBrowserPartition,
   PASEO_BROWSER_PROFILE_PARTITION,
 } from "./features/browser-partition.js";
-import {
-  applyProxiedWebContentsPolicy,
-  createElectronBrowserProxyController,
-} from "./features/browser-proxy/index.js";
 import { parseOpenProjectPathFromArgv } from "./open-project-routing.js";
 import {
   createDesktopWindowOwner,
   type DesktopWindowOwner,
   type OwnedDesktopWindow,
 } from "./window/desktop-window-owner.js";
-import { getDesktopSettingsStore } from "./settings/desktop-settings-electron.js";
+import { createOwnedWindowRegistry } from "./window/owned-window-registry.js";
 import { clampWindowStateToWorkAreas, createWindowStateStore } from "./settings/window-state.js";
-import {
-  isDesktopManagedDaemonRunningSync,
-  resolveDesktopAppVersion,
-  stopDesktopDaemonForQuit,
-  stopDaemonRecoveryForQuit,
-  resumeDaemonRecoveryAfterCancelledQuit,
-} from "./daemon/daemon-manager.js";
 import {
   createQuitLifecycle,
   registerExternalQuitSignals,
   stopDesktopManagedDaemonOnQuitIfNeeded,
 } from "./daemon/quit-lifecycle.js";
 import { runDesktopStartup } from "./desktop-startup.js";
-import {
-  registerBrowserAutomationIpc,
-  sendQueuedDebugCommand,
-} from "./features/browser-access/browser-automation/ipc.js";
-import { registerBrowserDisplayFeatureIpc } from "./features/app-development/browser-display-feature/index.js";
-import { registerBrowserDeviceEmulationIpc } from "./features/browser-access/browser-device-emulation/index.js";
-import { getRealProfileRuntime } from "./features/browser-access/real-browser-profile/index.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
-import { installAppUpdateOnQuit, startAppUpdatePacing } from "./features/auto-updater.js";
+import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
   parseInternalLink,
@@ -272,7 +203,6 @@ import {
 } from "@getpaseo/protocol/internal-link";
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
 import { readLocalDaemonStatus } from "./daemon/local-status.js";
 import {
   appVersionArgument,
@@ -280,6 +210,7 @@ import {
   resolveDesktopProductIdentity,
 } from "./product-identity.js";
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
+import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
 // Amble: AMBLE_*/LYRE_* daemon settings map onto the PASEO_* names the rest of this file reads.
 applyProductEnvAliases();
@@ -291,7 +222,6 @@ const productIdentity = resolveDesktopProductIdentity({
   userDataOverride: isMacStoreHost ? undefined : process.env.PASEO_ELECTRON_USER_DATA_DIR,
 });
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
-const APP_SCHEME = "paseo";
 const expectedAppUrl = app.isPackaged ? `${APP_SCHEME}://app` : DEV_SERVER_URL;
 const isTrustedAppWindow = (sender: Electron.WebContents) =>
   hasTrustedAppWindow(sender, expectedAppUrl);
@@ -303,12 +233,33 @@ const profileOwnerWindows = new Set<number>();
 /** App windows that are popped-out panels rather than a full Amble window. */
 const poppedOutWindows = new Set<number>();
 let desktopBackground: DesktopBackground | null = null;
-const requireBrowserProfilesCaller = createBrowserProfilesCallerGate({
-  expectedAppUrl,
-  isOwnedWindow: (id) => profileOwnerWindows.has(id),
-});
-let browserProfilesRuntime: Awaited<ReturnType<typeof createDesktopBrowserProfilesRuntime>> | null =
-  null;
+// Amble: the feature modules below load one after another during Electron's start-up; see lazy-features.ts.
+let features!: Features;
+let featuresLoading: Promise<void> | null = null;
+/** Starts loading the feature modules once; later callers share the same promise. */
+function ensureFeatures(): Promise<void> {
+  featuresLoading ??= (async () => {
+    features = await loadFeatures();
+  })();
+  return featuresLoading;
+}
+
+/** Runs a task once the feature modules are loaded; tasks queued earlier run first. */
+function whenFeaturesLoaded(task: () => void): void {
+  void ensureFeatures().then(task);
+}
+let requireBrowserProfilesCaller!: ReturnType<
+  Features["browserProfiles"]["createBrowserProfilesCallerGate"]
+>;
+// Set by initEarlyFeatures(), which runs before any window; the quit path checks features first.
+let earlyFeaturesReady = false;
+let browserProxy!: ReturnType<Features["browserProxy"]["createElectronBrowserProxyController"]>;
+let profileGuestSwitches!: ReturnType<
+  Features["browserProfiles"]["createBrowserProfileGuestSwitches"]
+>;
+let browserProfilesRuntime: Awaited<
+  ReturnType<Features["browserProfiles"]["createDesktopBrowserProfilesRuntime"]>
+> | null = null;
 const PASEO_DEBUG = process.env.PASEO_DEBUG === "1";
 const DISABLE_SINGLE_INSTANCE_LOCK = process.env.PASEO_DISABLE_SINGLE_INSTANCE_LOCK === "1";
 const APP_NAME = productIdentity.appName;
@@ -377,10 +328,6 @@ function readActiveBrowserInput(
 
 const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
 browserKeyboard.registerIpc(isTrustedAppRequest);
-// Amble: paired computers admit the owner before the tunnel handshake (browser-tunnel.ts).
-const browserProxy = createElectronBrowserProxyController({
-  openTunnelWire: createBrowserTunnelOpener({ ownerSocket: createOwnerRelaySocket }),
-});
 
 function showBrowserWebviewContextMenu(
   win: BrowserWindow,
@@ -469,7 +416,7 @@ function browserLinkHostForWindow(
     popupOptions: (openerSession) => getBrowserPopupWindowOptions(mainWindow, openerSession),
     preparePopup: (popupWindow) => {
       const popupContents = popupWindow.webContents;
-      applyProxiedWebContentsPolicy(popupContents, browserProxy.manager);
+      features.browserProxy.applyProxiedWebContentsPolicy(popupContents, browserProxy.manager);
       registerBrowserWebviewNavigationGuards(popupContents);
       popupContents.on("context-menu", (_event, params) => {
         showBrowserWebviewContextMenu(popupWindow, popupContents, params, {
@@ -601,6 +548,7 @@ const externalUrlOpener = createExternalUrlOpener({
           : null,
     }),
   policy: externalProtocolPolicy,
+  trustedOrigin: APP_TRUSTED_ORIGIN,
 });
 
 let pendingOpenProjectPath = parseOpenProjectPathFromArgv({
@@ -650,10 +598,12 @@ ipcMain.handle("paseo:agent-navigation:ready", (event) => {
 // Amble's browser-profile catalog (chain step 103). Amble's profiles runtime still owns the
 // browser sessions; replacing it with this catalog is the browser-profiles follow-up.
 const profileCatalog = createBrowserProfileCatalog(app.getPath("userData"));
+let startupProfilePrune: Promise<void> = Promise.resolve();
 ipcMain.handle("paseo:browser:list-profiles", () => profileCatalog.list());
-ipcMain.handle("paseo:browser:create-profile", (_event, input: unknown) =>
-  profileCatalog.create(input),
-);
+ipcMain.handle("paseo:browser:create-profile", async (_event, input: unknown) => {
+  await startupProfilePrune;
+  return profileCatalog.create(input);
+});
 ipcMain.handle("paseo:browser:rename-profile", (_event, input: unknown) =>
   profileCatalog.rename(input),
 );
@@ -738,7 +688,7 @@ function registerBrowserGuest(
   event: Electron.IpcMainInvokeEvent,
   input: AttachedBrowserInput,
 ): void {
-  const privateProfile = privatePreviewProfile(
+  const privateProfile = features.clientPreview.privatePreviewProfile(
     event.sender.id,
     input.browserId,
     input.webContentsId,
@@ -756,6 +706,13 @@ function registerBrowserGuest(
         const profile = browserProfilesRuntime?.profileForSession(guest.session);
         if (profile) return session.fromPartition(profile.partition);
         if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
+          return guest.session;
+        // A named profile from the app's profile list, which names its partition.
+        if (
+          input.partition &&
+          parseBrowserPartition(input.partition)?.route === "local" &&
+          guest.session === session.fromPartition(input.partition)
+        )
           return guest.session;
         // A tab routed through another computer has that computer's own proxied session.
         if (browserProxy.manager.isProxiedSessionForServer(guest.session, input.serverId))
@@ -818,31 +775,6 @@ ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => 
   if (!input) throw new Error("Invalid attached browser registration");
   registerBrowserGuest(event, input);
 });
-
-const profileGuestSwitches = createBrowserProfileGuestSwitches<Electron.IpcMainInvokeEvent>({
-  registry: getPaseoBrowserWebviewRegistry(),
-  requireCaller: requireBrowserProfilesCaller,
-  validateOrdinaryGuest(event, input) {
-    const guest = webContents.fromId(input.webContentsId);
-    if (
-      !guest ||
-      guest.isDestroyed() ||
-      guest.hostWebContents !== event.sender ||
-      input.workspaceId.length === 0
-    )
-      throw new Error("BROWSER_PROFILE_CALLER_DENIED");
-    const profile = browserProfilesRuntime?.profileForSession(guest.session);
-    if (
-      !profile &&
-      (browserProfilesRuntime || guest.session !== getPaseoBrowserProfileSession(session))
-    )
-      throw new Error("BROWSER_PROFILE_UNAVAILABLE");
-  },
-  registerOrdinaryGuest: registerBrowserGuest,
-});
-ipcMain.handle(BROWSER_PROFILE_GUEST_SWITCH_CHANNEL, (event, input: unknown) =>
-  profileGuestSwitches.handle(event, input),
-);
 
 ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, browserId: unknown) => {
   requireAppRequest(event);
@@ -942,40 +874,47 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
   return result;
 });
 
-ipcMain.handle(
-  "paseo:browser:clear-profile",
-  async (event, rawLegacyBrowserIds: unknown, rawHostServerIds?: unknown) => {
-    requireAppRequest(event);
-    const hostPartitions = [
-      ...browserProxy.manager.listKnownPartitions(),
-      ...readHostBrowserProxyPartitions(rawHostServerIds),
-    ];
-    const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
-    // Amble's Clear sweeps the shared profile, legacy per-tab partitions and host proxies; its
-    // named profiles are cleared through its own profiles runtime.
-    const profileSessions = getPaseoBrowserProfileSessions(
-      session,
-      [
-        ...directories.filter((name) => parseBrowserPartition(`persist:${name}`)?.route === "host"),
-        ...readLegacyPaseoBrowserIds(rawLegacyBrowserIds).map(
-          (browserId) => `paseo-browser-${browserId}`,
-        ),
-      ],
-      { hostPartitions },
-    );
-    await clearPaseoBrowserProfile({
-      profileSessions,
-      listGuests: () =>
-        listPaseoBrowserProfileGuests({
-          profileSessions,
-          webContents: webContents.getAllWebContents(),
-        }),
-      logReloadError: (webContentsId, error) => {
-        log.warn("[browser-profile] failed to reload guest", { webContentsId, error });
-      },
-    });
-  },
-);
+ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) => {
+  requireAppRequest(event);
+  const options =
+    typeof rawInput === "object" && rawInput !== null && !Array.isArray(rawInput)
+      ? (rawInput as { slug?: unknown; legacyBrowserIds?: unknown; hostServerIds?: unknown })
+      : undefined;
+  const slug = typeof options?.slug === "string" ? options.slug : undefined;
+  const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
+  const legacyDirectories = readLegacyPaseoBrowserIds(options?.legacyBrowserIds).map(
+    (browserId) => `paseo-browser-${browserId}`,
+  );
+  // A newly created profile's directory may not exist yet while its tab is open.
+  const catalogDirectories = (await profileCatalog.list()).map((entry) =>
+    getBrowserPartition({ kind: "local" }, entry.slug).slice("persist:".length),
+  );
+  const allDirectories = [
+    ...new Set([...directories, ...legacyDirectories, ...catalogDirectories]),
+  ];
+  // Host partitions on disk arrive through `directories`.
+  const hostPartitions = [
+    ...browserProxy.manager.listKnownPartitions(),
+    ...readHostBrowserProxyPartitions(options?.hostServerIds),
+  ];
+  // Amble's own named profiles are cleared through its profiles runtime, so live tab sessions
+  // are not swept here.
+  const profileSessions = getPaseoBrowserProfileSessions(session, allDirectories, {
+    hostPartitions,
+    slug,
+  });
+  await clearPaseoBrowserProfile({
+    profileSessions,
+    listGuests: () =>
+      listPaseoBrowserProfileGuests({
+        profileSessions,
+        webContents: webContents.getAllWebContents(),
+      }),
+    logReloadError: (webContentsId, error) => {
+      log.warn("[browser-profile] failed to reload guest", { webContentsId, error });
+    },
+  });
+});
 
 const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
   findGuest: getPaseoBrowserWebContentsForHostWindow,
@@ -1006,12 +945,7 @@ ipcMain.handle("paseo:browser:copy-element", (event, payload: unknown) => {
   return browserCapture.copy(payload);
 });
 
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme: APP_SCHEME,
-    privileges: { standard: true, secure: true, supportFetchAPI: true },
-  },
-]);
+protocol.registerSchemesAsPrivileged([APP_PRIVILEGED_SCHEME]);
 const isolatedFrames = setupIsolatedFrames({
   ipcMain,
   app,
@@ -1027,6 +961,24 @@ const isolatedFrames = setupIsolatedFrames({
 });
 // The WebRTC policy of a preview frame's web view must be in force before it first navigates.
 app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGuest(contents));
+// Isolated add-on interfaces (Amble DAW) run in their own web views; see plugin-inventory/addon-web.
+// The server that answers their pages is created with the app protocol, further down.
+let addonWebResponder: (url: URL) => Promise<Response> | null = () => null;
+let addonWebProfiles: AddonWebProfiles | null = null;
+const addonWebGuests = setupAddonWebGuests({
+  scheme: APP_SCHEME,
+  respond: (url) => addonWebResponder(url),
+  profiles: () => addonWebProfiles,
+  warn: (message) => log.warn(message),
+  guestPreloadPath: path.join(
+    __dirname,
+    "features",
+    "plugin-inventory",
+    "addon-web",
+    "guest-preload.js",
+  ),
+});
+app.on("web-contents-created", (_event, contents) => addonWebGuests.configureGuest(contents));
 
 // ---------------------------------------------------------------------------
 // Window creation
@@ -1164,13 +1116,22 @@ function applyMainWindowWebviewAttachPolicy(input: {
     allow(params: Record<string, string>): boolean;
     configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
   };
+  /** An isolated add-on's own page (Amble DAW), in a session of its own. */
+  addonWeb: {
+    allow(params: Record<string, string>): boolean;
+    configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
+  };
 }): void {
   const { event, webPreferences, params } = input;
+  if (input.addonWeb.allow(params)) {
+    input.addonWeb.configure(webPreferences, params);
+    return;
+  }
   if (input.isolatedFrame.allow(params)) {
     input.isolatedFrame.configure(webPreferences, params);
     return;
   }
-  const ideAttach = isAllowedIdeViewAttach(params);
+  const ideAttach = features.vscodium.isAllowedIdeViewAttach(params);
   if (
     !ideAttach &&
     !isPaseoBrowserWebviewAttach(params, input.isAllowedBrowserPartition) &&
@@ -1204,6 +1165,10 @@ const browserHostComputerName =
 const desktopOsVersion = resolveDesktopOsVersion();
 const browserHostSessionCode = randomBytes(3).toString("hex").toUpperCase();
 let browserHostWindowNumber = 0;
+const ownedDesktopWindows = createOwnedWindowRegistry<BrowserWindow>({
+  webContentsId: (win) => win.webContents.id,
+  isDestroyed: (win) => win.isDestroyed(),
+});
 
 /** The saved geometry to open at, kept on a connected display. */
 async function loadWindowPlacement(
@@ -1269,7 +1234,7 @@ async function createWindow(
       additionalArguments: [
         `--amble-host-edition=${hostDistribution.edition}`,
         windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-        appVersionArgument(resolveDesktopAppVersion()),
+        appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
         `--paseo-device-name=${browserHostComputerName}`,
         ...(desktopOsVersion ? [`--paseo-os-version=${desktopOsVersion}`] : []),
         `--paseo-browser-host-label=${browserHostLabel}`,
@@ -1297,11 +1262,14 @@ async function createWindow(
 
   const webContentsId = mainWindow.webContents.id;
   const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
+  ownedDesktopWindows.add(mainWindow);
   desktopAttachments.registerWindow(webContentsId);
+  features.localTransport.registerTransportWindow(mainWindow.webContents);
   try {
     options.onCreated?.(webContentsId);
   } catch (error) {
     untrackWindow();
+    ownedDesktopWindows.remove(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
     mainWindow.destroy();
     throw error;
@@ -1326,6 +1294,7 @@ async function createWindow(
     browserProfilesRuntime?.manager.forgetCaller(webContentsId);
     profileGuestSwitches.forgetCaller(webContentsId);
     untrackWindow();
+    ownedDesktopWindows.remove(webContentsId);
     options.onClosed?.(webContentsId);
     internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
@@ -1374,6 +1343,10 @@ async function createWindow(
     ),
   );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
+    // A named profile from the app's profile list gets the same website permission rules.
+    if (parseBrowserPartition(params.partition)?.route === "local") {
+      installWebsitePermissions(session.fromPartition(params.partition));
+    }
     applyMainWindowWebviewAttachPolicy({
       event,
       webPreferences,
@@ -1383,20 +1356,24 @@ async function createWindow(
           partition === PASEO_BROWSER_PROFILE_PARTITION) ||
         browserProxy.manager.isAllowedHostPartition(partition),
       allowPrivatePreview: (candidate) =>
-        allowPrivatePreviewAttach(mainWindow.webContents.id, candidate),
+        features.clientPreview.allowPrivatePreviewAttach(mainWindow.webContents.id, candidate),
       isolatedFrame: {
         allow: (candidate) => isolatedFrames.allowAttach(mainWindow.webContents.id, candidate),
         configure: (prefs, candidate) => isolatedFrames.configureAttach(prefs, candidate),
       },
+      addonWeb: {
+        allow: (candidate) => addonWebGuests.allowAttach(candidate),
+        configure: (prefs, candidate) => addonWebGuests.configureAttach(prefs, candidate),
+      },
     });
   });
   mainWindow.webContents.on("did-attach-webview", (_event, contents) => {
-    if (isolatedFrames.isGuest(contents)) return;
-    if (isIdeViewGuest(contents)) {
-      configureIdeViewGuest(contents);
+    if (isolatedFrames.isGuest(contents) || addonWebGuests.isGuest(contents)) return;
+    if (features.vscodium.isIdeViewGuest(contents)) {
+      features.vscodium.configureIdeViewGuest(contents);
       return;
     }
-    applyProxiedWebContentsPolicy(contents, browserProxy.manager);
+    features.browserProxy.applyProxiedWebContentsPolicy(contents, browserProxy.manager);
     preparePaseoBrowserWebContents(contents);
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
@@ -1410,7 +1387,7 @@ async function createWindow(
       });
     });
     registerBrowserWebviewNavigationGuards(contents);
-    bindPrivatePreviewGuest(mainWindow.webContents.id, contents);
+    features.clientPreview.bindPrivatePreviewGuest(mainWindow.webContents.id, contents);
   });
 
   showWindowWhenReady(mainWindow, {
@@ -1435,9 +1412,7 @@ async function createWindow(
 
 /** Windows made by createWindow. The pet, Quick Ask and browser pop-ups are not among them. */
 function appWindows(): BrowserWindow[] {
-  return BrowserWindow.getAllWindows().filter(
-    (win) => !win.isDestroyed() && profileOwnerWindows.has(win.webContents.id),
-  );
+  return ownedDesktopWindows.windows();
 }
 
 function mainAppWindows(): BrowserWindow[] {
@@ -1489,9 +1464,8 @@ desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
       .map(ownedDesktopWindow),
   ],
   focusedWindow: () => {
-    const win = BrowserWindow.getFocusedWindow();
-    if (!win || !profileOwnerWindows.has(win.webContents.id)) return null;
-    return ownedDesktopWindow(win);
+    const win = ownedDesktopWindows.focused(BrowserWindow.getFocusedWindow());
+    return win ? ownedDesktopWindow(win) : null;
   },
   navigationRoute: buildInternalLinkRoute,
   deliverNavigation: (webContentsId, target) =>
@@ -1583,16 +1557,19 @@ function receiveAccountReturn(): void {
 
 app.on("open-url", (event, url) => {
   event.preventDefault();
-  if (receivePreviewAuthDeviceReturn(url)) return;
-  if (isAccountReturnDeepLink(url)) {
-    receiveAccountReturn();
-    return;
-  }
-  if (parseInvitationDeepLink(url)) {
-    receiveInvitationDeepLink(url);
-    return;
-  }
-  receiveInternalDeepLink(url);
+  // The preview sign-in check lives in a lazily loaded module, so every link waits for it in order.
+  whenFeaturesLoaded(() => {
+    if (features.previewAuthentication.receivePreviewAuthDeviceReturn(url)) return;
+    if (isAccountReturnDeepLink(url)) {
+      receiveAccountReturn();
+      return;
+    }
+    if (parseInvitationDeepLink(url)) {
+      receiveInvitationDeepLink(url);
+      return;
+    }
+    receiveInternalDeepLink(url);
+  });
 });
 
 function setupSingleInstanceLock(): boolean {
@@ -1608,42 +1585,45 @@ function setupSingleInstanceLock(): boolean {
   }
 
   app.on("second-instance", (_event, commandLine) => {
-    if (commandLine.some(receivePreviewAuthDeviceReturn)) return;
-    const invitationLink = parseInvitationDeepLinkFromArgv(commandLine);
-    if (invitationLink) {
-      void bootstrapComplete.then(() => receiveInvitationDeepLink(invitationLink));
-      return;
-    }
+    whenFeaturesLoaded(() => {
+      // The preview sign-in check lives in a lazily loaded module.
+      if (commandLine.some(features.previewAuthentication.receivePreviewAuthDeviceReturn)) return;
+      const invitationLink = parseInvitationDeepLinkFromArgv(commandLine);
+      if (invitationLink) {
+        void bootstrapComplete.then(() => receiveInvitationDeepLink(invitationLink));
+        return;
+      }
 
-    if (hasAccountReturnDeepLink(commandLine)) {
-      void bootstrapComplete.then(() => receiveAccountReturn());
-      return;
-    }
+      if (hasAccountReturnDeepLink(commandLine)) {
+        void bootstrapComplete.then(() => receiveAccountReturn());
+        return;
+      }
 
-    const internalTarget = parseInternalLinkFromArgv(commandLine);
-    if (internalTarget) {
-      void bootstrapComplete
-        .then(() => desktopWindowOwner.openOrFocusNavigation(internalTarget))
-        .catch((error) =>
-          log.error("[window] failed to route second-instance internal link", error),
-        );
-      return;
-    }
+      const internalTarget = parseInternalLinkFromArgv(commandLine);
+      if (internalTarget) {
+        void bootstrapComplete
+          .then(() => desktopWindowOwner.openOrFocusNavigation(internalTarget))
+          .catch((error) =>
+            log.error("[window] failed to route second-instance internal link", error),
+          );
+        return;
+      }
 
-    log.info("[open-project] second-instance commandLine:", commandLine);
-    const openProjectPath = parseOpenProjectPathFromArgv({
-      argv: commandLine,
-      isDefaultApp: false,
-    });
-    log.info("[open-project] second-instance openProjectPath:", openProjectPath);
-    // Ordinary relaunches reuse the running app. Explicit project launches retain
-    // their new-window destination. Wait for bootstrap so protocol + IPC handlers
-    // exist before focusing or creating a window.
-    void bootstrapComplete
-      .then(() => desktopWindowOwner.openFromLaunch({ pendingProjectPath: openProjectPath }))
-      .catch((error) => {
-        log.error("[window] failed to handle second-instance launch", error);
+      log.info("[open-project] second-instance commandLine:", commandLine);
+      const openProjectPath = parseOpenProjectPathFromArgv({
+        argv: commandLine,
+        isDefaultApp: false,
       });
+      log.info("[open-project] second-instance openProjectPath:", openProjectPath);
+      // Ordinary relaunches reuse the running app. Explicit project launches retain
+      // their new-window destination. Wait for bootstrap so protocol + IPC handlers
+      // exist before focusing or creating a window.
+      void bootstrapComplete
+        .then(() => desktopWindowOwner.openFromLaunch({ pendingProjectPath: openProjectPath }))
+        .catch((error) => {
+          log.error("[window] failed to handle second-instance launch", error);
+        });
+    });
   });
 
   return true;
@@ -1667,12 +1647,57 @@ async function runCliPassthroughIfRequested(): Promise<boolean> {
   return true;
 }
 
+/** The pieces of start-up that need a feature module, run once the modules have loaded. */
+function initEarlyFeatures(): void {
+  earlyFeaturesReady = true;
+  requireBrowserProfilesCaller = features.browserProfiles.createBrowserProfilesCallerGate({
+    expectedAppUrl,
+    isOwnedWindow: (id) => profileOwnerWindows.has(id),
+  });
+  // Amble: paired computers admit the owner before the tunnel handshake (browser-tunnel.ts).
+  browserProxy = features.browserProxy.createElectronBrowserProxyController({
+    openTunnelWire: features.remoteAccess.createBrowserTunnelOpener({
+      ownerSocket: features.remoteAccess.createOwnerRelaySocket,
+    }),
+  });
+  profileGuestSwitches =
+    features.browserProfiles.createBrowserProfileGuestSwitches<Electron.IpcMainInvokeEvent>({
+      registry: getPaseoBrowserWebviewRegistry(),
+      requireCaller: requireBrowserProfilesCaller,
+      validateOrdinaryGuest(event, input) {
+        const guest = webContents.fromId(input.webContentsId);
+        if (
+          !guest ||
+          guest.isDestroyed() ||
+          guest.hostWebContents !== event.sender ||
+          input.workspaceId.length === 0
+        )
+          throw new Error("BROWSER_PROFILE_CALLER_DENIED");
+        const profile = browserProfilesRuntime?.profileForSession(guest.session);
+        if (
+          !profile &&
+          (browserProfilesRuntime || guest.session !== getPaseoBrowserProfileSession(session))
+        )
+          throw new Error("BROWSER_PROFILE_UNAVAILABLE");
+      },
+      registerOrdinaryGuest: registerBrowserGuest,
+    });
+  ipcMain.handle(
+    features.browserProfiles.BROWSER_PROFILE_GUEST_SWITCH_CHANNEL,
+    (event, input: unknown) => profileGuestSwitches.handle(event, input),
+  );
+}
+
 async function bootstrap(): Promise<void> {
+  // Feature modules evaluate while Electron finishes starting.
+  const featuresReady = ensureFeatures();
   if (!setupSingleInstanceLock()) {
     return;
   }
 
   await app.whenReady();
+  await featuresReady;
+  initEarlyFeatures();
   const addonCapture = createAddonCapture({
     session: session.defaultSession,
     appOrigin: APP_TRUSTED_ORIGIN,
@@ -1699,7 +1724,7 @@ async function bootstrap(): Promise<void> {
   // never rejects: failure installs the fallback handler inside.
   const browserProfilesStarted = (async () => {
     try {
-      browserProfilesRuntime = await createDesktopBrowserProfilesRuntime({
+      browserProfilesRuntime = await features.browserProfiles.createDesktopBrowserProfilesRuntime({
         userDataPath: app.getPath("userData"),
         ipcMain,
         fromPartition: (partition) => session.fromPartition(partition),
@@ -1723,7 +1748,7 @@ async function bootstrap(): Promise<void> {
       });
     } catch {
       log.warn("[browser-profiles] BROWSER_PROFILE_STORAGE_INVALID: profile manager unavailable");
-      ipcMain.handle(BROWSER_PROFILES_CHANNEL, (event) => {
+      ipcMain.handle(features.browserProfiles.BROWSER_PROFILES_CHANNEL, (event) => {
         requireBrowserProfilesCaller(event);
         return {
           ok: false,
@@ -1737,11 +1762,11 @@ async function bootstrap(): Promise<void> {
 
   // Account discovery defaults on for installed builds; the resolved value is
   // seeded into the process environment so the spawned daemon inherits it too.
-  ensureHostDirectoryEnvironment();
-  void startAppUpdatePacing();
+  features.account.ensureHostDirectoryEnvironment();
 
   const appDistDir = getAppDistDir();
-  const pluginFolder = (id: string) => configuredPluginFolder(resolvePaseoHome(process.env), id);
+  const pluginFolder = (id: string) =>
+    configuredPluginFolder(features.daemonControl.resolvePaseoHome(process.env), id);
   const addonRuntime = createAddonRuntimeServer({
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
@@ -1749,58 +1774,68 @@ async function bootstrap(): Promise<void> {
       mainDirectory: __dirname,
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
-    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
     pluginFolder,
   });
+  addonWebProfiles = createAddonWebProfiles({
+    pluginFolder,
+    grantsFile: path.join(
+      features.daemonControl.resolvePaseoHome(process.env),
+      "addon-web-grants.json",
+    ),
+    warn: (message) => log.warn(message),
+    consent: async (_id, name, wanted) => {
+      const lines = [
+        wanted.isolated
+          ? "• Run its own page with shared memory (needed for real-time audio)."
+          : "",
+        wanted.scriptEval ? "• Run scripts that the plugin or its agents generate." : "",
+        wanted.midi ? "• Use your MIDI devices." : "",
+        "It cannot use the network or read your files, and it keeps its own storage.",
+      ].filter(Boolean);
+      const { response } = await dialog.showMessageBox({
+        type: "question",
+        buttons: ["Allow", "Don't allow"],
+        defaultId: 1,
+        cancelId: 1,
+        title: "Plugin permissions",
+        message: `Allow ${name} to open its own interface?`,
+        detail: lines.join("\n"),
+      });
+      return response === 0;
+    },
+  });
   const addonWeb = createAddonWebServer({
+    profiles: addonWebProfiles,
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
       mainDirectory: __dirname,
     }),
-    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
+  addonWebResponder = (url) => addonWeb.respond(url);
+  addonWebGuests.prepareSessions((partition) => session.fromPartition(partition));
   await isolatedFrames.prepareSessions((partition) => session.fromPartition(partition));
+  const serveApp = createAppProtocolHandler({
+    appDistDir,
+    fetchFile: (fileUrl) => net.fetch(fileUrl).then(secureRendererResponse),
+  });
   protocol.handle(APP_SCHEME, (request) => {
     const url = new URL(request.url);
     const addonPage = addonWeb.respond(url);
     if (addonPage) return addonPage;
-    const { hostname: requestHost, pathname, search, hash } = url;
-    if (requestHost.toLowerCase() !== "app") {
-      return new Response("Not found", { status: 404 });
+    if (url.hostname.toLowerCase() === "app") {
+      const runtimeFile = addonRuntime.respond(decodeURIComponent(url.pathname));
+      if (runtimeFile) return runtimeFile;
     }
-    const decodedPath = decodeURIComponent(pathname);
-    const runtimeFile = addonRuntime.respond(decodedPath);
-    if (runtimeFile) return runtimeFile;
-
-    // Chromium can occasionally request the exported entrypoint directly.
-    // Canonicalize it back to the route URL so Expo Router sees `/`, not `/index.html`.
-    if (decodedPath.endsWith("/index.html")) {
-      const normalizedPath = decodedPath.slice(0, -"/index.html".length) || "/";
-      return Response.redirect(`${APP_SCHEME}://app${normalizedPath}${search}${hash}`, 307);
-    }
-
-    const filePath = path.join(appDistDir, decodedPath);
-    const relativePath = path.relative(appDistDir, filePath);
-
-    if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
-      return new Response("Not found", { status: 404 });
-    }
-
-    // SPA fallback: serve index.html for routes without a file extension
-    if (!relativePath || !path.extname(relativePath)) {
-      return net
-        .fetch(pathToFileURL(path.join(appDistDir, "index.html")).toString())
-        .then(secureRendererResponse);
-    }
-
-    return net.fetch(pathToFileURL(filePath).toString()).then(secureRendererResponse);
+    return serveApp(request);
   });
 
   await applyAppIcon();
-  setupApplicationMenu({
+  features.menu.setupApplicationMenu({
     isTrustedRequest: isTrustedAppRequest,
     onNewWindow: () => {
       void desktopWindowOwner.openAdditional().catch((error) => {
@@ -1808,7 +1843,7 @@ async function bootstrap(): Promise<void> {
       });
     },
   });
-  ensureNotificationCenterRegistration();
+  features.notifications.ensureNotificationCenterRegistration();
   // ADR-0092 and the Amble rename: re-point an existing Windows login item from Lyre.exe or
   // Lyre Foundation.exe to Amble.exe.
   migrateLegacyLoginItem({
@@ -1818,15 +1853,27 @@ async function bootstrap(): Promise<void> {
     loginItems: app,
     log,
   });
-  registerDaemonManager(isTrustedAppRequest, { attachments: desktopAttachments });
+  features.daemonManager.registerDaemonManager(isTrustedAppRequest, {
+    attachments: desktopAttachments,
+  });
+  // The pet, the live card and other app windows reach the daemon too, not only main windows.
+  app.on("browser-window-created", (_event, win) =>
+    features.localTransport.registerTransportWindow(win.webContents),
+  );
   // An installed `amble` command naming a build that is gone is repointed at this app.
   void refreshStaleCliInstall();
-  registerPrivatePreviewIpc(isTrustedAppWindow, remotePreviewConnection);
-  closeVscodium = registerVscodiumIpc(isTrustedAppRequest, remotePreviewConnection);
-  closeProviderInstall = registerProviderInstallIpc(isTrustedAppRequest);
-  closeFileDownloads = registerFileDownloadIpc(isTrustedAppRequest);
-  closeFileMedia = registerFileMediaIpc(isTrustedAppRequest);
-  closeStreamRelay = registerStreamRelayIpc({
+  features.clientPreview.registerPrivatePreviewIpc(
+    isTrustedAppWindow,
+    features.remoteAccess.remotePreviewConnection,
+  );
+  closeVscodium = features.vscodium.registerVscodiumIpc(
+    isTrustedAppRequest,
+    features.remoteAccess.remotePreviewConnection,
+  );
+  closeProviderInstall = features.providerInstall.registerProviderInstallIpc(isTrustedAppRequest);
+  closeFileDownloads = features.fileDownloads.registerFileDownloadIpc(isTrustedAppRequest);
+  closeFileMedia = features.fileMedia.registerFileMediaIpc(isTrustedAppRequest);
+  closeStreamRelay = features.streamRelay.registerStreamRelayIpc({
     isTrustedRequest: isTrustedAppRequest,
     nativeInputAllowed: !isMacStoreHost,
     virtualDisplaysAllowed: !isMacStoreHost,
@@ -1843,34 +1890,40 @@ async function bootstrap(): Promise<void> {
     pins: createDesktopElevatedServicePins({ directory: elevatedViewerDirectory }),
   });
   app.once("will-quit", closeElevatedViewer);
-  closePreviewRtc = registerPreviewRtcIpc({ isTrustedRequest: isTrustedAppRequest });
-  const workOnThisComputer = registerDesktopWorkOnThisComputer({ requireAppRequest });
+  closePreviewRtc = features.clientPreview.registerPreviewRtcIpc({
+    isTrustedRequest: isTrustedAppRequest,
+  });
+  const workOnThisComputer = features.workOnThisComputer.registerDesktopWorkOnThisComputer({
+    requireAppRequest,
+  });
   app.once("will-quit", () => workOnThisComputer.close());
   const forgetWorkOnThisComputer = (serverId: string) => workOnThisComputer.forget(serverId);
   // Also mounts the safety-reporting IPC (see features/account-billing/account/mount.ts).
-  const accountIpc = registerAccountIpc(isTrustedAppWindow, {
+  const accountIpc = features.account.registerAccountIpc(isTrustedAppWindow, {
     onProviderSignedIn: () => focusAmbleCode(),
     onSignOut: () =>
-      forgetAccountOwnerHosts(
-        closeRemotePreviewViewers,
+      features.remoteAccess.forgetAccountOwnerHosts(
+        features.clientPreview.closeRemotePreviewViewers,
         accountIpc.accountAuthorization()?.accessToken,
         forgetWorkOnThisComputer,
       ),
   });
-  registerRemoteOwnerIpc(
+  features.remoteAccess.registerRemoteOwnerIpc(
     isTrustedAppWindow,
-    closeRemotePreviewViewers,
+    features.clientPreview.closeRemotePreviewViewers,
     accountIpc.accountAuthorization,
     accountIpc.authorizeHostAdmission,
     forgetWorkOnThisComputer,
   );
-  configureOwnerRelayTransport(createOwnerRelaySocket);
+  features.localTransport.configureOwnerRelayTransport(
+    features.remoteAccess.createOwnerRelaySocket,
+  );
   registerWindowManager({
     mode: DESKTOP_WINDOW_CHROME_MODE,
     isTrustedRequest: isTrustedAppRequest,
   });
   registerDialogHandlers(isTrustedAppRequest, folderGrants ?? undefined);
-  registerNotificationHandlers(isTrustedAppRequest);
+  features.notifications.registerNotificationHandlers(isTrustedAppRequest);
   ipcMain.handle("paseo:opener:openUrl", (event, value: unknown) => {
     requireAppRequest(event);
     return externalUrlOpener
@@ -1894,21 +1947,29 @@ async function bootstrap(): Promise<void> {
     },
   };
   registerEditorTargetHandlers({ ipc: trustedMainWindowIpc });
-  registerBrowserAutomationIpc({
+  features.browserAutomation.registerBrowserAutomationIpc({
     ipc: trustedMainWindowIpc,
-    extraRegistry: getRealProfileRuntime().registry,
+    extraRegistry: features.realBrowserProfile.getRealProfileRuntime().registry,
   });
-  registerBrowserDisplayFeatureIpc({
+  features.browserDisplayFeature.registerBrowserDisplayFeatureIpc({
     ipc: trustedMainWindowIpc,
     resolveContents: getPaseoBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
-      sendQueuedDebugCommand(contents as Electron.WebContents, command, params),
+      features.browserAutomationIpc.sendQueuedDebugCommand(
+        contents as Electron.WebContents,
+        command,
+        params,
+      ),
   });
-  registerBrowserDeviceEmulationIpc({
+  features.browserDeviceEmulation.registerBrowserDeviceEmulationIpc({
     ipc: trustedMainWindowIpc,
     resolveContents: getPaseoBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
-      sendQueuedDebugCommand(contents as Electron.WebContents, command, params),
+      features.browserAutomationIpc.sendQueuedDebugCommand(
+        contents as Electron.WebContents,
+        command,
+        params,
+      ),
   });
   // Amble: only the app page may open, retarget or release another computer's browser tunnel.
   browserProxy.registerIpc(trustedMainWindowIpc);
@@ -1927,7 +1988,7 @@ async function bootstrap(): Promise<void> {
   });
 
   desktopBackground = createDesktopBackground({
-    settingsStore: getDesktopSettingsStore(),
+    settingsStore: features.desktopSettings.getDesktopSettingsStore(),
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
     mainWindows: mainAppWindows,
@@ -1937,7 +1998,7 @@ async function bootstrap(): Promise<void> {
     additionalArguments: [
       `--amble-host-edition=${hostDistribution.edition}`,
       windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-      appVersionArgument(resolveDesktopAppVersion()),
+      appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
     ],
     appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
     warn: (message, details) => log.warn(message, details),
@@ -1957,32 +2018,46 @@ async function bootstrap(): Promise<void> {
       const contents = webContents.fromId(id);
       return contents ? BrowserWindow.fromWebContents(contents) : null;
     },
-    movePrivateViewer: movePrivatePreviewViewer,
+    movePrivateViewer: features.clientPreview.movePrivatePreviewViewer,
   });
 
-  app.once("will-quit", registerScreenAsk());
+  app.once("will-quit", features.screenAsk.registerScreenAsk());
   registerDesktopPetOverlay({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
       `--amble-host-edition=${hostDistribution.edition}`,
       windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-      appVersionArgument(resolveDesktopAppVersion()),
+      appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
     ],
     appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
-  registerDesktopFloatingLiveCard({
+  features.floatingLiveCard.registerDesktopFloatingLiveCard({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
       `--amble-host-edition=${hostDistribution.edition}`,
       windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-      appVersionArgument(resolveDesktopAppVersion()),
+      appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
     ],
     appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
+  startupProfilePrune = profileCatalog
+    .list()
+    .then((profiles) =>
+      pruneOrphanedBrowserProfilePartitions(
+        app.getPath("userData"),
+        new Set(profiles.map((entry) => entry.slug)),
+      ),
+    )
+    .then(
+      () => undefined,
+      (error) => {
+        log.warn("[browser-profile] failed to prune orphaned profile partitions on startup", error);
+      },
+    );
 
   // The first window of the session restores and persists saved geometry.
   const initialInternalNavigation = pendingInternalNavigation;
@@ -2011,13 +2086,21 @@ async function bootstrap(): Promise<void> {
       { name: "host-lock-state", start: startHostLockStateReporting },
       // Passive mDNS browsing starts with the app so the first nearby search
       // answers from a warm cache instead of waiting for the six-second scan.
-      { name: "nearby-browser", start: () => startNearbyBrowser() },
+      { name: "nearby-browser", start: () => features.remoteAccess.startNearbyBrowser() },
       { name: "schedule-keep-awake", start: () => scheduleKeepAwake.start() },
       {
         name: "manager-peer-enrollment",
         start: () => {
-          closeManagerPeerEnrollment = startDesktopManagerPeerEnrollment((code, cause) => {
-            log.warn("[manager-peer-enrollment] administration unavailable", { code, cause });
+          void (async () => {
+            const { startDesktopManagerPeerEnrollment } = await loadManagerPeerEnrollment();
+            closeManagerPeerEnrollment = startDesktopManagerPeerEnrollment((code, cause) => {
+              log.warn("[manager-peer-enrollment] administration unavailable", { code, cause });
+            });
+          })().catch((error) => {
+            log.warn("[startup] background service failed to start", {
+              name: "manager-peer-enrollment",
+              error,
+            });
           });
         },
       },
@@ -2030,7 +2113,7 @@ async function bootstrap(): Promise<void> {
   );
 
   // Turning the agent keep-awake switch on or off applies without waiting for the next poll.
-  getDesktopSettingsStore().subscribe(() => {
+  features.desktopSettings.getDesktopSettingsStore().subscribe(() => {
     void scheduleKeepAwake.refresh();
   });
 
@@ -2038,6 +2121,10 @@ async function bootstrap(): Promise<void> {
   // second-instance launches that arrived during cold start.
   bootstrapIsComplete = true;
   resolveBootstrapComplete();
+
+  void import("./features/auto-updater.js")
+    .then(({ startAppUpdatePacing }) => startAppUpdatePacing())
+    .catch((error) => log.warn("[auto-updater] failed to start update pacing", error));
 
   if (pendingInternalNavigation) {
     const target = pendingInternalNavigation;
@@ -2089,11 +2176,13 @@ let closeFileMedia: () => void = () => {};
 // Adapted from get-bb/bb plugins/keep-awake (MIT); the display may still sleep.
 const scheduleKeepAwake = createScheduleKeepAwake({
   blocker: powerSaveBlocker,
-  listSchedules: async () => readLocalScheduleSummaries((await resolveDesktopDaemonStatus()).home),
+  listSchedules: async () =>
+    readLocalScheduleSummaries((await features.daemonManager.resolveDesktopDaemonStatus()).home),
   isAgentsKeepAwakeEnabled: async () =>
-    (await getDesktopSettingsStore().get()).background.keepAwakeWhileAgents === true,
+    (await features.desktopSettings.getDesktopSettingsStore().get()).background
+      .keepAwakeWhileAgents === true,
   countRunningAgents: async () => {
-    const daemon = await resolveDesktopDaemonStatus();
+    const daemon = await features.daemonManager.resolveDesktopDaemonStatus();
     if (daemon.status !== "running") return 0;
     const local = await readLocalDaemonStatus(daemon.home);
     return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
@@ -2113,14 +2202,18 @@ let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
 app.on("will-quit", () => {
-  void getRealProfileRuntime().dispose();
+  // Nothing to dispose when the feature modules never loaded (a second instance that quits early).
+  if (features) void features.realBrowserProfile.getRealProfileRuntime().dispose();
 });
 
 const quitLifecycle = createQuitLifecycle({
   requireConfirmedShutdown: isMacStoreHost,
   app,
   closeTransportSessions: () => {
-    closeAllTransportSessions();
+    if (!features) return;
+    features.localTransport.closeAllTransportSessions();
+    // Unset when the modules loaded for a quit but start-up never reached initEarlyFeatures().
+    if (!earlyFeaturesReady) return;
     void browserProxy.dispose().catch((error) => {
       log.warn("[browser-proxy] failed to dispose browser proxies on quit", error);
     });
@@ -2128,13 +2221,14 @@ const quitLifecycle = createQuitLifecycle({
   stopDesktopManagedDaemonIfNeeded: async () => {
     let confirmed = false;
     try {
-      await stopDaemonRecoveryForQuit();
+      await ensureFeatures();
+      await features.daemonManager.stopDaemonRecoveryForQuit();
       const drain = await closeManagerPeerEnrollment.drainForQuit(AbortSignal.timeout(5000));
       const disposition = await stopDesktopManagedDaemonOnQuitIfNeeded({
         requireOwnedShutdown: isMacStoreHost,
-        settingsStore: getDesktopSettingsStore(),
-        isDesktopManagedDaemonRunning: isDesktopManagedDaemonRunningSync,
-        stopDaemon: stopDesktopDaemonForQuit,
+        settingsStore: features.desktopSettings.getDesktopSettingsStore(),
+        isDesktopManagedDaemonRunning: features.daemonManager.isDesktopManagedDaemonRunningSync,
+        stopDaemon: features.daemonManager.stopDesktopDaemonForQuit,
         showShutdownFeedback: showDaemonShutdownDialog,
       });
       const result =
@@ -2155,9 +2249,9 @@ const quitLifecycle = createQuitLifecycle({
         closeFileMedia();
         await browserProfilesRuntime?.dispose();
         profileGuestSwitches.dispose();
-        ipcMain.removeHandler(BROWSER_PROFILE_GUEST_SWITCH_CHANNEL);
+        ipcMain.removeHandler(features.browserProfiles.BROWSER_PROFILE_GUEST_SWITCH_CHANNEL);
         browserProfilesRuntime = null;
-        ipcMain.removeHandler(BROWSER_PROFILES_CHANNEL);
+        ipcMain.removeHandler(features.browserProfiles.BROWSER_PROFILES_CHANNEL);
         await closeVscodium();
         await folderGrants?.dispose();
         closeRecipientConsent();
@@ -2165,15 +2259,18 @@ const quitLifecycle = createQuitLifecycle({
     }
   },
   installAppUpdateOnQuit: async (signal) => {
-    let releaseChannel: "stable" | "beta" = "stable";
+    let releaseChannel: AppReleaseChannel = "stable";
     try {
-      releaseChannel = (await getDesktopSettingsStore().get()).releaseChannel;
+      await ensureFeatures();
+      releaseChannel = (await features.desktopSettings.getDesktopSettingsStore().get())
+        .releaseChannel;
     } catch (error) {
       log.warn(
         "[auto-updater] Failed to read desktop settings on quit, defaulting to stable:",
         error,
       );
     }
+    const { installAppUpdateOnQuit } = await import("./features/auto-updater.js");
     return installAppUpdateOnQuit({
       currentVersion: app.getVersion(),
       releaseChannel,
@@ -2189,7 +2286,7 @@ const quitLifecycle = createQuitLifecycle({
       error.message === "MAC_APP_STORE_QUIT_STOP_UNCONFIRMED"
     ) {
       desktopRecovery.cancelQuitting();
-      resumeDaemonRecoveryAfterCancelledQuit();
+      features?.daemonManager.resumeDaemonRecoveryAfterCancelledQuit();
       dialog.showErrorBox(
         "Amble is still running",
         "Amble could not confirm that its local host stopped. Your projects remain open. Try quitting again.",
@@ -2210,7 +2307,7 @@ if (!isMacStoreHost)
 app.on("before-quit", quitLifecycle.handleBeforeQuit);
 app.on("will-quit", stopHostLockStateReporting);
 app.on("will-quit", () => scheduleKeepAwake.stop());
-app.on("will-quit", closeNearbyBrowser);
+app.on("will-quit", () => features?.remoteAccess.closeNearbyBrowser());
 registerExternalQuitSignals({ signals: process, quit: () => app.quit() });
 
 app.on("window-all-closed", () => {

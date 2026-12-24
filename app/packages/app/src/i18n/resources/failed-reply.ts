@@ -22,6 +22,9 @@ export const failedReplyResources = {
       retrying: "Retrying in {{seconds}}s (attempt {{attempt}}/{{max}})",
       rateLimited: "Rate limited, retrying in {{seconds}}s (attempt {{attempt}}/{{max}})",
       reconnected: "Reconnected",
+      reconnectedAfter: "Reconnected (attempts: {{attempts}}, waited {{seconds}}s)",
+      gaveUp: "Gave up (attempts: {{attempts}}, waited {{seconds}}s)",
+      stoppedAfter: "Stopped (attempts: {{attempts}}, waited {{seconds}}s)",
     },
     kind: {
       limit: {
@@ -82,6 +85,9 @@ export const failedReplyResources = {
       retrying: "إعادة المحاولة خلال {{seconds}} ث (المحاولة {{attempt}}/{{max}})",
       rateLimited: "بلغ حد المعدل، إعادة المحاولة خلال {{seconds}} ث (المحاولة {{attempt}}/{{max}})",
       reconnected: "عاد الاتصال",
+      reconnectedAfter: "عاد الاتصال (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
+      gaveUp: "توقفت المحاولة (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
+      stoppedAfter: "أُوقفت (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
     },
     kind: {
       limit: { title: "بلغت حد الاستخدام", body: "حاول بعد بضع دقائق، أو انتقل إلى نموذج آخر." },
@@ -128,6 +134,9 @@ export const failedReplyResources = {
       rateLimited:
         "Límite de frecuencia, reintentando en {{seconds}} s (intento {{attempt}}/{{max}})",
       reconnected: "Reconectado",
+      reconnectedAfter: "Reconectado (intentos: {{attempts}}, espera de {{seconds}} s)",
+      gaveUp: "Se rindió (intentos: {{attempts}}, espera de {{seconds}} s)",
+      stoppedAfter: "Detenido (intentos: {{attempts}}, espera de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -189,6 +198,9 @@ export const failedReplyResources = {
       retrying: "Nouvel essai dans {{seconds}} s (essai {{attempt}}/{{max}})",
       rateLimited: "Débit limité, nouvel essai dans {{seconds}} s (essai {{attempt}}/{{max}})",
       reconnected: "Reconnecté",
+      reconnectedAfter: "Reconnecté (tentatives : {{attempts}}, attente de {{seconds}} s)",
+      gaveUp: "Abandon (tentatives : {{attempts}}, attente de {{seconds}} s)",
+      stoppedAfter: "Arrêté (tentatives : {{attempts}}, attente de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -249,6 +261,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}}秒後に再試行します ({{attempt}}/{{max}}回目)",
       rateLimited: "レート制限中。{{seconds}}秒後に再試行します ({{attempt}}/{{max}}回目)",
       reconnected: "再接続しました",
+      reconnectedAfter: "再接続しました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
+      gaveUp: "あきらめました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
+      stoppedAfter: "停止しました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
     },
     kind: {
       limit: {
@@ -309,6 +324,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}}초 후 다시 시도 ({{attempt}}/{{max}}회)",
       rateLimited: "속도 제한, {{seconds}}초 후 다시 시도 ({{attempt}}/{{max}}회)",
       reconnected: "다시 연결됨",
+      reconnectedAfter: "다시 연결됨 (시도 {{attempts}}회, 대기 {{seconds}}초)",
+      gaveUp: "포기함 (시도 {{attempts}}회, 대기 {{seconds}}초)",
+      stoppedAfter: "중지됨 (시도 {{attempts}}회, 대기 {{seconds}}초)",
     },
     kind: {
       limit: {
@@ -367,6 +385,9 @@ export const failedReplyResources = {
       rateLimited:
         "Limite de taxa, tentando de novo em {{seconds}} s (tentativa {{attempt}}/{{max}})",
       reconnected: "Reconectado",
+      reconnectedAfter: "Reconectado (tentativas: {{attempts}}, espera de {{seconds}} s)",
+      gaveUp: "Desistiu (tentativas: {{attempts}}, espera de {{seconds}} s)",
+      stoppedAfter: "Interrompido (tentativas: {{attempts}}, espera de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -428,6 +449,9 @@ export const failedReplyResources = {
       retrying: "Повтор через {{seconds}} с (попытка {{attempt}}/{{max}})",
       rateLimited: "Ограничение частоты, повтор через {{seconds}} с (попытка {{attempt}}/{{max}})",
       reconnected: "Подключение восстановлено",
+      reconnectedAfter: "Соединение восстановлено (попыток: {{attempts}}, ожидание {{seconds}} с)",
+      gaveUp: "Попытки прекращены (попыток: {{attempts}}, ожидание {{seconds}} с)",
+      stoppedAfter: "Остановлено (попыток: {{attempts}}, ожидание {{seconds}} с)",
     },
     kind: {
       limit: {
@@ -489,6 +513,9 @@ export const failedReplyResources = {
       retrying: "Повтор за {{seconds}} с (спроба {{attempt}}/{{max}})",
       rateLimited: "Обмеження частоти, повтор за {{seconds}} с (спроба {{attempt}}/{{max}})",
       reconnected: "З’єднання відновлено",
+      reconnectedAfter: "З’єднання відновлено (спроб: {{attempts}}, очікування {{seconds}} с)",
+      gaveUp: "Спроби припинено (спроб: {{attempts}}, очікування {{seconds}} с)",
+      stoppedAfter: "Зупинено (спроб: {{attempts}}, очікування {{seconds}} с)",
     },
     kind: {
       limit: {
@@ -546,6 +573,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}} 秒后重试（第 {{attempt}}/{{max}} 次）",
       rateLimited: "触发限流，{{seconds}} 秒后重试（第 {{attempt}}/{{max}} 次）",
       reconnected: "已重新连接",
+      reconnectedAfter: "已重新连接（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
+      gaveUp: "已放弃（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
+      stoppedAfter: "已停止（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
     },
     kind: {
       limit: { title: "已达到用量上限", body: "几分钟后再试，或切换到其他模型。" },

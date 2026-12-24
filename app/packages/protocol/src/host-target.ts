@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseConnectionOfferFromUrl, type ConnectionOffer } from "./connection-offer-wire.js";
 import {
   buildDaemonWebSocketUrl,
   buildRelayWebSocketUrl,
+  isLocalWebSocketUrl,
   normalizeHostPort,
   parseConnectionUri,
   parseRelayConnectionUri,
@@ -25,7 +27,9 @@ export type HostTarget =
  * host routed through the daemon that `via` dials. `originPassword` authenticates
  * the client session to that origin daemon.
  */
-export type HostTransportSpec = string | { via: string; serverId: string; originPassword?: string };
+export type HostTransportSpec =
+  | string
+  | { via: string; serverId: string; originServerId?: string; originPassword?: string };
 
 /** The shared saved-host and CLI grammar. Errors never echo credential-bearing input. */
 export function parseHostTarget(input: string): HostTarget {
@@ -40,6 +44,14 @@ export function parseHostTarget(input: string): HostTarget {
     );
   }
 }
+/**
+ * True when the connection's bytes never leave this machine. An SSH target dials a
+ * loopback tunnel, and a relay forwards elsewhere, so neither is local.
+ */
+export function isLocalHostTarget(target: HostTarget): boolean {
+  return target.kind === "socket" && !target.offer && isLocalWebSocketUrl(target.url);
+}
+
 /**
  * The listen address a daemon on this machine records (`host:port`, `unix://`,
  * `pipe://`) when it serves this target, or null for targets that reach the
@@ -99,6 +111,7 @@ function relayTarget(offer: ConnectionOffer, password?: string): HostTarget {
     url: buildRelayWebSocketUrl({
       endpoint,
       serverId: offer.serverId,
+      ...(offer.v === 3 ? { routeId: offer.relay.routeId } : {}),
       role: "client",
       useTls: offer.relay.useTls ?? shouldUseTlsForDefaultHostedRelay(offer.relay.endpoint),
     }),

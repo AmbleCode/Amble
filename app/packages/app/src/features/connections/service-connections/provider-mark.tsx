@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
-import { CalendarClock, Cloud, HardDrive, Mail, Plug } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Cloud from "lucide-react-native/icons/cloud";
+import HardDrive from "lucide-react-native/icons/hard-drive";
+import Mail from "lucide-react-native/icons/mail";
+import Plug from "lucide-react-native/icons/plug";
 import { withUnistyles } from "react-native-unistyles";
 import { MESSAGE_INTEGRATION_MARK_ICONS } from "@/components/icons/message-integration-icons";
 import type { Theme } from "@/styles/theme";

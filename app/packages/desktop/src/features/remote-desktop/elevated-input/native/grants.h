@@ -28,9 +28,21 @@ inline Level levelFromByte(uint8_t value) {
   return value <= 3 ? static_cast<Level>(value) : Level::Standard;  // unknown reads as standard
 }
 
+// Single actions a grant may carry beyond its level. Saved as a trailing word on the
+// grant line; granting one is raising (approved at the computer), dropping one is lowering.
+constexpr uint8_t kCapSecureAttention = 1;  // Ctrl+Alt+Del, TS name "secure-attention"
+constexpr uint8_t kKnownCaps = kCapSecureAttention;
+inline const char* capName(uint8_t cap) { return cap == kCapSecureAttention ? "secure-attention" : ""; }
+
+// A capability is meaningful only on a level above standard; unknown bits are never kept.
+inline uint8_t effectiveCaps(Level level, uint8_t caps) {
+  return level == Level::Standard ? 0 : static_cast<uint8_t>(caps & kKnownCaps);
+}
+
 struct Grant {
   Bytes deviceKey;
   Level level = Level::Standard;
+  uint8_t caps = 0;
 };
 
 constexpr size_t kMaxGrantFile = 32 * 1024;
@@ -62,13 +74,24 @@ inline bool parseGrants(const std::string& text, GrantList& out) {
     if (space != 2 * kPoint) { out.entries.clear(); return false; }
     Grant grant;
     Level level = Level::Standard;
+    std::string levelText = line.substr(space + 1);
+    uint8_t caps = 0;
+    const size_t second = levelText.find(' ');
+    if (second != std::string::npos) {
+      // Only one optional word, exactly "secure-attention", and only above standard.
+      if (levelText.substr(second + 1) != capName(kCapSecureAttention)) { out.entries.clear(); return false; }
+      caps = kCapSecureAttention;
+      levelText.resize(second);
+    }
     if (!fromHex(line.substr(0, space), grant.deviceKey) || grant.deviceKey.size() != kPoint ||
-        grant.deviceKey[0] != 4 || !parseLevel(line.substr(space + 1), level) ||
+        grant.deviceKey[0] != 4 || !parseLevel(levelText, level) ||
+        (caps != 0 && level == Level::Standard) ||
         out.find(grant.deviceKey) || out.entries.size() >= kMaxGrants) {
       out.entries.clear();
       return false;
     }
     grant.level = level;
+    grant.caps = caps;
     out.entries.push_back(grant);
   }
   return true;
@@ -76,7 +99,11 @@ inline bool parseGrants(const std::string& text, GrantList& out) {
 
 inline std::string formatGrants(const GrantList& list) {
   std::string text = "# Amble elevated input grants. Edit only with amble-elevated-input.exe.\n";
-  for (const Grant& g : list.entries) text += toHex(g.deviceKey) + " " + levelName(g.level) + "\n";
+  for (const Grant& g : list.entries) {
+    text += toHex(g.deviceKey) + " " + levelName(g.level);
+    if (effectiveCaps(g.level, g.caps) & kCapSecureAttention) text += std::string(" ") + capName(kCapSecureAttention);
+    text += "\n";
+  }
   return text;
 }
 

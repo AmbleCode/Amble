@@ -350,7 +350,7 @@ async function startGenuineEnrollmentWorker(
   let paseoHome: string | undefined;
   const prefix = `amble-enroll-${workerIndex}-`;
   try {
-    if ([6767, 6768, 6770].includes(relay.port))
+    if ([6767, 6768, 6770, 6777].includes(relay.port))
       throw new Error("E2E_GENUINE_ENROLLMENT_RESERVED_PORT");
     paseoHome = await mkdtemp(path.join(tmpdir(), prefix));
     const serverId = `srv_e2e_enrollment_${randomUUID()}`;

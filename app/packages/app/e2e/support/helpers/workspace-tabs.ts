@@ -95,10 +95,12 @@ export async function ensureExplorerSidebar(page: Page): Promise<Locator> {
   await expect(toggle).toBeVisible({ timeout: 30_000 });
   // Decide from the toggle, which reports the open state. The sidebar's own visibility lags it:
   // a compact layout draws its closed Explorer for a frame before hiding it.
-  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
-    await toggle.click();
-  }
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  // A press right after the render that made the toggle visible can reach its previous handler
+  // and be dropped, so press again while it still reports closed.
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   const explorer = explorerSidebar(page);
   await expect(explorer).toBeVisible({ timeout: 30_000 });
   return explorer;
@@ -308,4 +310,21 @@ export async function expectTerminalCloseControl(
       { message: `terminal close control should be ${state}` },
     )
     .toBe(state === "shown" ? "1" : "0");
+}
+
+export async function dragChipTo(
+  page: Page,
+  chip: Locator,
+  target: { x: number; y: number },
+): Promise<void> {
+  const chipBox = await chip.boundingBox();
+  expect(chipBox).not.toBeNull();
+  if (!chipBox) throw new Error("Dragged chip has no bounding box");
+
+  await page.mouse.move(chipBox.x + chipBox.width / 2, chipBox.y + chipBox.height / 2);
+  await page.mouse.down();
+  // Exceed the 8px PointerSensor activation distance before heading to the target.
+  await page.mouse.move(chipBox.x + chipBox.width / 2 + 12, chipBox.y + chipBox.height / 2 + 4);
+  await page.mouse.move(target.x, target.y, { steps: 20 });
+  await page.mouse.up();
 }

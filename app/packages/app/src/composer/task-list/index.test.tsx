@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { i18n } from "@/i18n/i18next";
 import type { TodoEntry } from "@/types/stream";
 import { AgentTaskList } from "./index";

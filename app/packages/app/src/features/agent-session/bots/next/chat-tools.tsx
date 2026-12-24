@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { BookOpen, ScrollText } from "lucide-react-native";
+import BookOpen from "lucide-react-native/icons/book-open";
+import ScrollText from "lucide-react-native/icons/scroll-text";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";

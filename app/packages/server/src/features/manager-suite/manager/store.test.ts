@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ManagerStore, managerDigest } from "./index.js";
 import { fixtureTime, placement, proposal, task, team } from "./test-fixtures.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("Manager durable metadata", () => {
   it("optional absent metadata has a deterministic digest distinct from explicit null and text", () => {
@@ -31,7 +32,7 @@ describe("Manager durable metadata", () => {
     return new DatabaseSync(file());
   };
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(tmpdir(), "amble-manager-store-"));
+    directory = await createTempDir("amble-manager-store-", { cleanup: "manual" });
     stores = [];
   });
   afterEach(async () => {
@@ -41,7 +42,7 @@ describe("Manager durable metadata", () => {
       !path.basename(directory).startsWith("amble-manager-store-")
     )
       throw new Error("Invalid temporary cleanup target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("resolves one host identity across clients and storage reconstruction", () => {

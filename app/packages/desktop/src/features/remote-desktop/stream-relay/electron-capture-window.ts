@@ -20,6 +20,11 @@ import {
   parseElevatedViewerMessage,
   type ElevatedViewerMessage,
 } from "@getpaseo/protocol/desktop-elevated-channel";
+import {
+  isGamepadMessageText,
+  parseGamepadViewerMessage,
+  type GamepadViewerMessage,
+} from "@getpaseo/protocol/desktop-gamepad-channel";
 import type {
   CaptureWindowChannel,
   CaptureWindowFactory,
@@ -30,6 +35,7 @@ import type {
 import { createSystemAudioCapture, type SystemAudioCapture } from "./system-audio.js";
 import { SYSTEM_AUDIO_WORKLET } from "./system-audio-worklet.js";
 import { captureBitrateScript } from "./capture-bitrate.js";
+import { hostStatsScript } from "./host-stats-script.js";
 import {
   desktopCursorOverlay,
   readWindowsCursorImage,
@@ -177,7 +183,7 @@ function captureDiagnosticChoices(fields: Record<string, unknown>): Record<strin
   const result: Record<string, string> = {};
   for (const [name, allowed] of [
     ["codec", ["H264", "VP8", "VP9", "AV1"]],
-    ["encoderImplementation", ["external", "libvpx", "openh264", "unknown"]],
+    ["encoderImplementation", ["external", "libvpx", "libaom", "openh264", "unknown"]],
     ["qualityLimitationReason", ["none", "cpu", "bandwidth", "other"]],
   ] as const) {
     const metric = fields[name];
@@ -571,6 +577,7 @@ function refreshIdleCursor() {
   cursorRefreshTimer = setTimeout(refreshIdleCursor, 1000);
 }
 ${captureBitrateScript()}
+${hostStatsScript()}
 async function updateRouteBitrate() {
   if (captureDisposed || !pc || pc.connectionState !== "connected" || !videoSender) {
     routeCheckStarted = false;
@@ -602,7 +609,9 @@ async function sampleOutbound() {
       const implementation = item.encoderImplementation;
       const encoderImplementation = implementation === "ExternalEncoder" ? "external"
         : implementation === "libvpx" ? "libvpx"
+        : implementation === "libaom" ? "libaom"
         : implementation === "OpenH264" ? "openh264" : "unknown";
+      const encoder = classifyEncoderImplementation(implementation, item.powerEfficientEncoder);
       const frames = previousEncoded && previousEncoded.id === item.id
         ? item.framesEncoded - previousEncoded.frames : 0;
       const encodeMs = frames > 0
@@ -613,7 +622,12 @@ async function sampleOutbound() {
         width: item.frameWidth, height: item.frameHeight,
         framesPerSecond: item.framesPerSecond, codec, encoderImplementation,
         powerEfficientEncoder: item.powerEfficientEncoder,
-        qualityLimitationReason: item.qualityLimitationReason, encodeMs,
+        qualityLimitationReason: item.qualityLimitationReason, encodeMs, encoder,
+      });
+      sendHostStats({
+        implementation, powerEfficient: item.powerEfficientEncoder, codec, encodeMs,
+        fps: item.framesPerSecond, width: item.frameWidth, height: item.frameHeight,
+        limited: item.qualityLimitationReason,
       });
       break;
     }
@@ -808,6 +822,7 @@ async function start() {
     if (directInput) {
       // Input skips the daemon on this channel; the main process admits each event.
       const input = pc.createDataChannel(${JSON.stringify(DIRECT_INPUT_CHANNEL)}, { ordered: true });
+      hostStatsChannel = input;
       input.onopen = () => ipcRenderer.send("lyre:capture.diagnostic", "input-channel-open");
       ipcRenderer.on("lyre:capture.input-protected", (_event, value) => {
         if (input.readyState === "open")
@@ -908,6 +923,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
   readCursorImage?: typeof readWindowsCursorImage;
   openSecureDesktop?: typeof openWindowsSecureDesktop;
   onSecureDesktopSession?: (sessionId: string, session: WindowsSecureDesktopSession | null) => void;
+  /** The kind of encoder Chromium reported for a running stream, when it named one. */
+  onEncoderMeasured?: (kind: "hardware" | "software") => void;
 }): CaptureWindowFactory {
   const platform = dependencies?.platform ?? process.platform;
   const createAudio = dependencies?.createAudio ?? createSystemAudioCapture;
@@ -959,6 +976,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
       let directInput = false;
       const inputListeners = new Set<(event: StreamInputEvent) => void>();
       const elevatedListeners = new Set<(message: ElevatedViewerMessage) => void>();
+      const gamepadListeners = new Set<(message: GamepadViewerMessage) => void>();
       const listeners = new Map<CaptureWindowChannel, Set<() => void>>();
       const occurred = new Set<CaptureWindowChannel>();
       const signalListeners = new Set<(signal: StreamSignal) => void>();
@@ -1199,6 +1217,11 @@ export function createElectronCaptureWindowFactory(dependencies?: {
             captureWindowId: captureWindow.id,
             ...diagnostic,
           });
+        if (
+          diagnostic?.stage === "outbound-sample" &&
+          (diagnostic.encoder === "hardware" || diagnostic.encoder === "software")
+        )
+          dependencies?.onEncoderMeasured?.(diagnostic.encoder);
       };
       ipcMain.on("lyre:capture.diagnostic", diagnosticLogger);
       cleanups.push(() => ipcMain.removeListener("lyre:capture.diagnostic", diagnosticLogger));
@@ -1266,6 +1289,13 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           if (elevated) for (const listener of Array.from(elevatedListeners)) listener(elevated);
           return;
         }
+        // COMPAT(gamepadChannel): same gate and rate limit; a host with no gamepad
+        // listener drops these, exactly as an older host's input schema would.
+        if (isGamepadMessageText(payload)) {
+          const gamepad = parseGamepadViewerMessage(payload);
+          if (gamepad) for (const listener of Array.from(gamepadListeners)) listener(gamepad);
+          return;
+        }
         const parsed = directInputEvent(payload);
         if (!parsed) return;
         for (const listener of Array.from(inputListeners)) listener(parsed);
@@ -1295,7 +1325,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               code: "STREAM_UNAVAILABLE",
               reason: "invalid",
             });
-          if (!selectedRawSourceId?.startsWith("screen:") || portalFrames)
+          if (!portalFrames && !selectedRawSourceId?.startsWith("screen:"))
             return Promise.resolve({
               status: "denied",
               code: "STREAM_UNAVAILABLE",
@@ -1351,7 +1381,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               useCursorOverlay,
               secureDesktop !== null,
               cursorImage,
-              !portalFrames && selectedRawSourceId?.startsWith("screen:") === true,
+              Boolean(portalFrames) || selectedRawSourceId?.startsWith("screen:") === true,
               directInput,
             ).replace('"lyre:capture.audio-start"', JSON.stringify(audioStartChannel)),
             "utf8",
@@ -1437,6 +1467,15 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         onElevated: (listener: (message: ElevatedViewerMessage) => void) => {
           elevatedListeners.add(listener);
           return () => elevatedListeners.delete(listener);
+        },
+        onGamepad: (listener: (message: GamepadViewerMessage) => void) => {
+          gamepadListeners.add(listener);
+          return () => gamepadListeners.delete(listener);
+        },
+        // Same page-side relay as the elevated messages: it sends the text as it is.
+        sendGamepad: (text: string) => {
+          if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)
+            captureWindow.webContents.send("lyre:capture.elevated", text);
         },
         sendElevated: (text: string) => {
           if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)

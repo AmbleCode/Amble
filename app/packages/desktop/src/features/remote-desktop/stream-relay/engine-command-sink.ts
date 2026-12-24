@@ -109,7 +109,12 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     const id = this.localSessionIds.get(input.sessionId);
     return id === undefined
       ? Promise.resolve({ status: "denied", code: "STREAM_REVOKED" })
-      : this.engine.clipboard(id, input.operation, input.authorized, input.text);
+      : this.engine.clipboard(id, input.operation, input.authorized, input.text, {
+          ...(input.png !== undefined ? { png: input.png } : {}),
+          ...(input.sync === true ? { sync: true } : {}),
+          ...(input.images === true ? { images: true } : {}),
+          ...(input.auto === true ? { auto: true } : {}),
+        });
   }
 
   updateBitrate(

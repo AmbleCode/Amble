@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronRight, PanelRight } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import PanelRight from "lucide-react-native/icons/panel-right";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

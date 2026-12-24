@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package com.swmansion.enriched.markdown.spans
 
 import android.content.Context
@@ -14,7 +15,12 @@ object MathMeasureHelper {
   ): List<MathMetrics> {
     if (requests.isEmpty()) return emptyList()
 
-    RaTeXFontLoader.ensureLoaded(context)
+    try {
+      RaTeXFontLoader.ensureLoaded(context)
+    } catch (e: Throwable) {
+      Log.w(TAG, "Failed to load RaTeX fonts; using fallback metrics", e)
+      return requests.map { estimateFallback(it) }
+    }
 
     return requests.map { request ->
       runCatching { measureSingle(context, request) }.getOrElse { estimateFallback(request) }
@@ -54,4 +60,6 @@ object MathMeasureHelper {
       descent = h * 0.3f,
     )
   }
+
+  private const val TAG = "MathMeasureHelper"
 }

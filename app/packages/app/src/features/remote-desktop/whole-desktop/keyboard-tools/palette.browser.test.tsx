@@ -13,12 +13,6 @@ import {
 
 declare const __KEYBOARD_EVIDENCE_DIR__: string;
 const themeState = vi.hoisted(() => ({ dark: true, scale: 1 }));
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const { X, ArrowLeft, Search } =
-    await vi.importActual<typeof import("lucide-react")>("lucide-react");
-  return { ...original, X, ArrowLeft, Search };
-});
 // Exercise shipped components with the actual light/dark tokens, through the browser's
 // existing Unistyles test seam. This is a component fixture, not installed native evidence.
 vi.mock("react-native-unistyles", async () => {
