@@ -56,6 +56,7 @@ import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
+import { pluralFormResources } from "@/i18n/resources/plural-forms";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -283,7 +284,7 @@ export const ar: AmbleResources = brandResources(
         ),
       ),
     ),
-    archivedViewResources.ar,
+    mergeResources(archivedViewResources.ar, pluralFormResources.ar),
   ),
 );
 

@@ -139,6 +139,10 @@ vi.mock("react-native", () => ({
     select: (values: Record<string, unknown>) => values.web ?? values.default,
   },
   useWindowDimensions: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
+  Dimensions: {
+    get: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
+    addEventListener: () => ({ remove: () => undefined }),
+  },
   View: ({
     children,
     testID,

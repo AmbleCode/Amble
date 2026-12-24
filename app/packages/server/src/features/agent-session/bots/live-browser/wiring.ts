@@ -62,7 +62,18 @@ class FileHoldStore implements LiveBrowserHoldStore {
 
 /** Composes control, gate, session, help, frame store and the RPC host from host-owned ports. */
 export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
-  const grantActive = async (botId: string) => (await deps.grant(botId))?.active === true;
+  // A Bot with no browser grant that asks a person for help still gets one tab they can take over:
+  // the tab it was just driving, only while that request is open. The person acts, not the Bot, and
+  // nothing here gives the Bot browser access.
+  const grant: BotsLiveBrowserWiringDeps["grant"] = async (botId) => {
+    const own = await deps.grant(botId);
+    if (own?.active) return own;
+    const status = control.get(botId).request?.status;
+    if (status !== "waiting" && status !== "taken") return own;
+    const tab = activity?.current(botId);
+    return tab ? { browserId: tab.browserId, workspaceId: tab.workspaceId, active: true } : own;
+  };
+  const grantActive = async (botId: string) => (await grant(botId))?.active === true;
   const control = new LiveBrowserControl({
     audit: deps.audit,
     store: new FileHoldStore(path.join(deps.ambleHome, "bot", "live-browser", "holds.json")),
@@ -75,7 +86,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     : undefined;
   const channel = createElectronTabChannel({
     broker: deps.broker,
-    grant: deps.grant,
+    grant,
     target: async (botId) => {
       const current = activity?.current(botId);
       return current ? { browserId: current.browserId, workspaceId: current.workspaceId } : null;
@@ -102,14 +113,14 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     drafts,
     supported: () => channel.secretSafe && deps.broker.supportsCommand("evaluate"),
     async evaluate(botId, functionSource) {
-      const grant = await deps.grant(botId);
-      if (!grant?.active) throw new LiveBrowserError("BOT_LIVE_REVOKED");
+      const tabGrant = await grant(botId);
+      if (!tabGrant?.active) throw new LiveBrowserError("BOT_LIVE_REVOKED");
       const result = await deps.broker.execute({
         agentId: botId,
-        workspaceId: grant.workspaceId,
+        workspaceId: tabGrant.workspaceId,
         command: {
           command: "evaluate",
-          args: { browserId: grant.browserId, function: functionSource },
+          args: { browserId: tabGrant.browserId, function: functionSource },
         },
       });
       if (!result.ok || result.result.command !== "evaluate")

@@ -94,7 +94,7 @@ describe("settings navigation sidebar handoff", () => {
 
     expect(settingsPresentation.store.getState().sidebarWorkspace).toBeNull();
     expect(usePanelStore.getState().mobilePanel.target).toBe("agent");
-    expect(pushed).toEqual(["/settings"]);
+    expect(pushed).toEqual(["/settings/general"]);
   });
 
   it("opens the sidebar over Settings root on compact without leaving /settings", () => {

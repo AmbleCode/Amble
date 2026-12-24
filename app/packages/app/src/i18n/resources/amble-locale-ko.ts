@@ -1889,7 +1889,6 @@ export const koLocalePorted = {
       hostOffline: "{{hostName}}이(가) 오프라인입니다",
       cannotReachHost: "{{hostName}}에 연결할 수 없습니다",
       hostStatus: "호스트 상태: {{status}}",
-      needsHostUpgrade: "이 워크스페이스를 복원하려면 호스트를 업데이트하세요.",
       manageHost: "호스트 관리",
       recovery: {
         archivedTitle: "워크스페이스가 보관되었습니다",
@@ -2713,7 +2712,6 @@ export const koLocalePorted = {
     sections: {
       sessions: "기록",
       search: "검색",
-      schedules: "일정",
       bots: "Bots",
     },
     worktreeSetup: {
@@ -2736,8 +2734,6 @@ export const koLocalePorted = {
       },
       confirmations: {
         removeTitle: "프로젝트를 제거할까요?",
-        removeMessage:
-          '"{{projectName}}"을(를) 사이드바에서 제거할까요?\n\n디스크의 파일은 변경되지 않습니다.',
         removeConfirm: "제거",
         cancel: "취소",
       },
@@ -4062,11 +4058,6 @@ export const koLocalePorted = {
     general: {
       title: "일반",
       sending: "전송",
-      setup: {
-        label: "초기 설정",
-        description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
-        action: "설정 다시 보기",
-      },
       browserData: {
         title: "브라우저 데이터",
         siteData: "쿠키 및 사이트 데이터",

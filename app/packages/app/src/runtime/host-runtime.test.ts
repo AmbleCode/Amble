@@ -41,6 +41,7 @@ import {
   DaemonHelloRejectedError,
   type DaemonHelloRejection,
 } from "@amble/client/internal/daemon-client";
+import { leanProtocolCodec } from "@amble/client/internal/daemon-protocol-codec-lean";
 import type { HostDirectory } from "@amble/protocol/hosts";
 import type { ConnectionOffer } from "@amble/protocol/connection-offer";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
@@ -3593,16 +3594,7 @@ describe("HostRuntimeStore", () => {
     }
   });
 
-  it.each([
-    {
-      reachedDirectly: true,
-      title: "discovers hosts through a host reached directly that also has a Via connection",
-    },
-    {
-      reachedDirectly: false,
-      title: "does not discover hosts through a host reached only through another host",
-    },
-  ])("$title", async ({ reachedDirectly }) => {
+  it("adds no Via route to a listed computer when the host that lists it was reached directly", async () => {
     const origin = new FakeDaemonClient();
     origin.setConnectionState({ status: "connected" });
     origin.connectedHosts = true;
@@ -3624,13 +3616,13 @@ describe("HostRuntimeStore", () => {
         },
       ],
     });
+    // Amble never saves a route through another computer, so a saved Via connection is dropped
+    // when the registry loads and the listed computer keeps only this device's own connection.
     const hosts = [
       makeHost({
         serverId: "srv_a",
         connections: [
-          ...(reachedDirectly
-            ? [{ id: "direct:a:6767", type: "directTcp" as const, endpoint: "a:6767" }]
-            : []),
+          { id: "direct:a:6767", type: "directTcp" as const, endpoint: "a:6767" },
           { id: "via:srv_b", type: "routed" as const, originServerId: "srv_b" },
         ],
       }),
@@ -3659,19 +3651,17 @@ describe("HostRuntimeStore", () => {
     try {
       await store.boot();
       await waitForHostOnline(store, "srv_a");
-      expect(store.getSnapshot("srv_a")?.activeConnection?.type).toBe(
-        reachedDirectly ? "directTcp" : "routed",
+      expect(store.getSnapshot("srv_a")?.activeConnection?.type).toBe("directTcp");
+      await origin.hostDirectory;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const connectionsOf = (serverId: string) =>
+        store.getHosts().find((host) => host.serverId === serverId)?.connections;
+      expect(connectionsOf("srv_b")).not.toContainEqual(
+        expect.objectContaining({ type: "routed" }),
       );
-      const viaA = { id: "via:srv_a", type: "routed", originServerId: "srv_a" };
-      const connectionsOfB = () =>
-        store.getHosts().find((host) => host.serverId === "srv_b")?.connections;
-      if (reachedDirectly) {
-        await vi.waitFor(() => expect(connectionsOfB()).toContainEqual(viaA));
-      } else {
-        await origin.hostDirectory;
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        expect(connectionsOfB()).not.toContainEqual(viaA);
-      }
+      expect(connectionsOf("srv_a")).not.toContainEqual(
+        expect.objectContaining({ type: "routed" }),
+      );
     } finally {
       store.syncHosts([]);
     }
@@ -6635,37 +6625,30 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
     store.syncHosts([]);
   });
 
-  it("importConnectionLink prompts for password only when refusal accepts password", async () => {
-    let nextError: Error = new DaemonHelloRejectedError({
-      reason: "pairing_required",
-      accepts: ["invite"],
-      message: "Pair again",
+  it("importConnectionLink never probes a bare relay link for a password", async () => {
+    const connectToDaemon = vi.fn(async () => {
+      throw new DaemonHelloRejectedError({
+        reason: "password_expired",
+        accepts: ["password"],
+      });
     });
     const store = new HostRuntimeStore({
       storage: createMemoryHostRuntimeStorage(),
       deps: {
         createClient: () => new FakeDaemonClient() as unknown as DaemonClient,
-        connectToDaemon: async () => {
-          throw nextError;
-        },
+        connectToDaemon,
         getClientId: async () => "cid_link_refusal",
       },
     });
     answerHostConfirmations(store, true);
     const link = "relay://relay.example:443/srv_refuse?key=AAAA&ssl=true";
 
-    await expect(store.importConnectionLink(link, "hostRoot")).rejects.toBeInstanceOf(
-      DaemonHelloRejectedError,
+    // Link admission is owned by Amble enrollment: a link without an enrollment is refused
+    // before anyone is asked, and no connection to the host is attempted for a password.
+    await expect(store.importConnectionLink(link, "hostRoot")).rejects.toThrow(
+      "OWNER_HOST_UPDATE_REQUIRED",
     );
-
-    nextError = new DaemonHelloRejectedError({
-      reason: "password_expired",
-      accepts: ["password"],
-    });
-    await expect(store.importConnectionLink(link, "hostRoot")).resolves.toMatchObject({
-      status: "password_required",
-      link,
-    });
+    expect(connectToDaemon).not.toHaveBeenCalled();
     store.syncHosts([]);
   });
 
@@ -6957,6 +6940,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
           new DaemonClient({
             url: "ws://192.168.1.50:6767/ws",
             clientId,
+            // This test is about the password handshake, not outbound message validation, whose
+            // validator is a large module that loads lazily on first connect.
+            protocolCodec: leanProtocolCodec,
             ...(currentHost.password ? { password: currentHost.password } : {}),
             transportFactory: () => createAuthServerTransport(),
           }),
@@ -6964,6 +6950,7 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
           const client = new DaemonClient({
             url: "ws://192.168.1.50:6767/ws",
             clientId: "cid_probe_local_cred",
+            protocolCodec: leanProtocolCodec,
             ...(currentHost.password ? { password: currentHost.password } : {}),
             reconnect: { enabled: false },
             transportFactory: () => createAuthServerTransport(),

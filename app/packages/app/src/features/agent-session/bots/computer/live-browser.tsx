@@ -18,7 +18,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
-import { botsComputerLiveKeys } from "./computer-pane-keys";
+import { botsComputerLiveKeys, botsComputerPaneKeys } from "./computer-pane-keys";
 import { styles } from "../styles";
 import {
   frameUnavailable,
@@ -268,8 +268,14 @@ export function useLiveBrowser({
       try {
         await action();
       } catch (reason) {
-        setError(t("That did not work. Nothing changed."));
-        setErrorCode(liveErrorCode(reason));
+        const code = liveErrorCode(reason);
+        // Say why when the host did: no browser access is the usual reason Take control fails.
+        setError(
+          code === "BOT_LIVE_REVOKED"
+            ? t(botsComputerPaneKeys.detail.noGrant)
+            : t("That did not work. Nothing changed."),
+        );
+        setErrorCode(code);
       } finally {
         setBusyAction(null);
         void refreshState();
