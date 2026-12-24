@@ -22,7 +22,9 @@ const bundledTranslations: BackendModule = {
       );
       return;
     }
-    deliver(null, resources as never);
+    // Native catalogs are read synchronously. Deliver them on a later tick so the language never
+    // changes before its catalog has loaded, as on web.
+    void Promise.resolve().then(() => deliver(null, resources as never));
   },
 };
 

@@ -1473,23 +1473,23 @@ export class HostRuntimeController {
           probeByConnectionId,
           preferredConnectionId: this.host.preferredConnectionId,
         });
+        // A probe that finishes after the active client was refused must keep that refusal; the
+        // refused route is not probed again, so the cycle itself sees nothing to report.
+        const refusal = probeHelloRejection ?? this.snapshot.helloRejection ?? null;
         if (nextConnectionId) {
           await this.switchToConnection({
             connectionId: nextConnectionId,
             expectedProbeVersion: requestVersion,
           });
-        } else if (probeHelloRejection) {
-          if (
-            probeHelloRejection.reason === "password_required" ||
-            probeHelloRejection.reason === "incorrect_password"
-          ) {
+        } else if (refusal) {
+          if (refusal.reason === "password_required" || refusal.reason === "incorrect_password") {
             revokeHostAccessGrant(this.host.serverId);
           }
-          const message = createHelloRejectedError(probeHelloRejection).message;
+          const message = createHelloRejectedError(refusal).message;
           this.applyConnectionEvent({ type: "connect_failed", message });
           this.updateSnapshot({
             ...toSnapshotConnectionPatch(this.connectionMachineState, this.connectionEpoch),
-            helloRejection: probeHelloRejection,
+            helloRejection: refusal,
           });
         } else {
           // Startup can finish with every route unavailable before any client

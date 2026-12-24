@@ -165,6 +165,8 @@ const panelMotion = {
     motionTarget: "agent",
     settledTarget: "agent",
     revision: 0,
+    settledRevision: 0,
+    pendingCommits: [],
     gesture: null,
   } as Record<string, unknown>,
 };
@@ -188,6 +190,13 @@ const runtime = {
     panelMotion.value = transition(panelMotion.value, { type: "gesture.begin", ...event }).state;
     return (panelMotion.value.gesture as { startedRevision: number } | null)?.startedRevision ?? -1;
   },
+  cancelGesture: (startedRevision: number) => {
+    panelMotion.value = transition(panelMotion.value, {
+      type: "gesture.cancel",
+      startedRevision,
+    }).state;
+  },
+  abortPendingCommit: vi.fn(),
   finishGesture: (event: Record<string, unknown>) => {
     const result = transition(panelMotion.value, { type: "gesture.finish", ...event });
     panelMotion.value = result.state;
@@ -228,6 +237,9 @@ const ViewSwitchGesture = compiled("view-switch.native.tsx", (specifier) => {
       scheduleOnRN: (callback: (...args: unknown[]) => void, ...args: unknown[]) => {
         expect(context.__RUNTIME_KIND).toBe(2);
         fixture.queued.push(() => callback(...args));
+      },
+      scheduleOnUI: (callback: (...args: unknown[]) => void, ...args: unknown[]) => {
+        callback(...args);
       },
     };
   if (specifier === "react-native-gesture-handler")
@@ -302,6 +314,20 @@ const parentHooks = compiled("gestures.ts", (specifier) => {
         expect(context.__RUNTIME_KIND).toBe(2);
         fixture.queued.push(() => callback(...args));
       },
+      scheduleOnUI: (callback: (...args: unknown[]) => void, ...args: unknown[]) => {
+        callback(...args);
+      },
+    };
+  if (specifier === "react-native") return { Platform: { OS: "ios" } };
+  if (specifier === "@/shell-layout/provider")
+    return { useLeadingRegionLayout: () => ({ width: fixture.width }) };
+  if (specifier === "@/shell-layout/viewport-context")
+    return {
+      useViewportSnapshot: () => ({
+        width: fixture.width,
+        height: 844,
+        safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+      }),
     };
   if (specifier === "@/constants/layout") return { useIsCompactFormFactor: () => true };
   if (specifier === "@/hooks/pointer-capabilities")
@@ -320,7 +346,7 @@ const parentHooks = compiled("gestures.ts", (specifier) => {
         (selector: (state: { showMobileAgentList: () => void }) => unknown) =>
           selector({ showMobileAgentList: fixture.sidebar }),
         {
-          getState: () => ({ mobilePanel: { revision: 0 } }),
+          getState: () => ({ mobilePanel: { revision: 0, target: "agent" } }),
         },
       ),
     };
@@ -451,6 +477,8 @@ afterEach(() => {
     motionTarget: "agent",
     settledTarget: "agent",
     revision: 0,
+    settledRevision: 0,
+    pendingCommits: [],
     gesture: null,
   };
   parentState = 2;
