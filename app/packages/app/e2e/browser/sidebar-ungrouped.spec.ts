@@ -123,7 +123,12 @@ test.describe("Sidebar group: none", () => {
     await expect(page.getByTestId("sidebar-project-workspace-list-scroll")).toBeVisible({
       timeout: 30_000,
     });
-    expect(await listOfferedSidebarSorts(page)).toEqual(["manual", "created", "lastPrompt"]);
+    expect(await listOfferedSidebarSorts(page)).toEqual([
+      "manual",
+      "label",
+      "created",
+      "lastPrompt",
+    ]);
     expect(await readSidebarSortValue(page)).toContain("Created");
 
     // ... and Status grouping offers no sort at all.

@@ -518,7 +518,10 @@ test("context details support keyboard entry and dismiss when the viewport moves
   usage.answerNext([onPersonalLogin(claude)]);
   await trigger.press("ArrowDown");
   await expect(details).toBeVisible();
-  await expect(details.getByRole("button", { name: "Refresh Claude", exact: true })).toBeFocused();
+  // Amble: opening with the arrow lands on the control that chooses what the composer tracks.
+  await expect(
+    details.getByRole("button", { name: /^Track Context window in composer(,|$)/ }),
+  ).toBeFocused();
   await page.keyboard.press("ControlOrMeta+b");
   await expect(details).toHaveCount(0);
   await expect(trigger).toBeFocused();

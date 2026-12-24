@@ -32,10 +32,13 @@ export function NewChatRow({
   const { t } = useTranslation();
   const route = useNewChatRoute();
   const keys = useShortcutKeys("paseo/workspace.new");
+  const pathname = usePathname();
   const openNewChat = useCallback(() => {
     onBeforeNavigate();
-    router.push(route);
-  }, [onBeforeNavigate, route]);
+    // Already on a new chat: swap it in place, so a second press never stacks another copy.
+    if (pathname === "/new") router.replace(route);
+    else router.push(route);
+  }, [onBeforeNavigate, pathname, route]);
   return (
     <View style={styles.newChatRow}>
       <View style={styles.newChat}>

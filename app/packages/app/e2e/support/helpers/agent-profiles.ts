@@ -161,7 +161,7 @@ export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
-/** Compact viewport: pushes Open project -> Settings -> AI & agents -> Agent profiles. */
+/** Compact viewport: pushes New workspace -> Settings -> AI & agents -> Agent profiles. */
 export async function openCompactAgentProfileSettings(page: Page): Promise<void> {
   await gotoAppShell(page);
   await page.getByRole("button", { name: "Open menu", exact: true }).click();

@@ -56,7 +56,8 @@ test("Just Chat opens each agent once in the shared Chats workspace", async ({
   const client = await connectNewWorkspaceDaemonClient();
   let projectId: string | undefined;
   try {
-    await gotoAppShell(page);
+    // Startup lands on the New workspace screen; the empty Library is its own page.
+    await page.goto("/open-project");
     await waitForNoProjectsInSidebar(page);
     let workspaceId: string | undefined;
     for (let count = 1; count <= 2; count++) {

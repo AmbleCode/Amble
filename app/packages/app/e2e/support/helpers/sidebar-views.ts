@@ -70,7 +70,11 @@ function sidebarViews(
     ).toBeVisible();
     await expect(builtinRow()).toHaveCount(0);
     await expect(visibleTestId(page, "sidebar-global-new-workspace")).toBeVisible();
-    await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
+    // The phone sidebar keeps Settings in its bottom bar; wide windows have the account menu.
+    const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+    await expect(
+      visibleTestId(page, compact ? "sidebar-settings" : "sidebar-account-menu"),
+    ).toBeVisible();
   }
   return {
     expectDefault,

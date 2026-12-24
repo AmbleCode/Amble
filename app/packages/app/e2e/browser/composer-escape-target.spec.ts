@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 import { dragTabIntoExplorer, ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
 
 type SeededWorkspace = Awaited<ReturnType<typeof seedWorkspace>>;
@@ -69,7 +70,7 @@ async function blurComposer(page: Page, which: Pane) {
 }
 
 async function openSettings(page: Page) {
-  await page.getByTestId("sidebar-settings").filter({ visible: true }).first().click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(/\/settings/);
 }
 
