@@ -6,7 +6,7 @@ import { z } from "zod";
 const Items = z.array(z.string().trim().min(1).max(240)).max(20);
 export const BotProactivityLookSlotSchema = z.enum(["morning", "afternoon", "evening"]);
 
-export const BotProactivitySettingsSchema = z.strictObject({
+export const BotProactivitySettingsSchema = z.object({
   enabled: z.boolean(),
   wantsToHear: Items,
   doNotWantToHear: Items,
@@ -17,8 +17,8 @@ export const BotProactivitySettingsSchema = z.strictObject({
 export type BotProactivitySettings = z.infer<typeof BotProactivitySettingsSchema>;
 
 export const BotProactivityRequestSchema = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("get") }),
-  z.strictObject({
+  z.object({ action: z.literal("get") }),
+  z.object({
     action: z.literal("set"),
     settings: BotProactivitySettingsSchema.partial(),
   }),
@@ -31,15 +31,15 @@ const Id = z
   .max(120)
   .regex(/^[A-Za-z0-9_.:-]+$/);
 
-export const BotProactivityCallRequestSchema = z.strictObject({
+export const BotProactivityCallRequestSchema = z.object({
   type: z.literal("bot.proactivity.request"),
   requestId: Id,
   request: BotProactivityRequestSchema,
 });
 
-export const BotProactivityCallResponseSchema = z.strictObject({
+export const BotProactivityCallResponseSchema = z.object({
   type: z.literal("bot.proactivity.response"),
-  payload: z.strictObject({
+  payload: z.object({
     requestId: Id,
     result: BotProactivitySettingsSchema.nullable(),
     /** `BOT_PROACTIVITY_DENIED | _INVALID | _UNAVAILABLE`. */
