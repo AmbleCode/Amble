@@ -41,7 +41,7 @@ diff --git a/node_modules/app-builder-lib/out/node-module-collector/nodeModulesC
 -        return { id: `${key}@${pkg.version}`, pkgOverride: { ...pkg, name: key } };
 +        // Hoister references are opaque. Preserve canonical physical source identity.
 +        const reference = this.sourceQualified
-+            ? `${pkg.version}::lyre-source::${encodeURIComponent(path.resolve(pkg.path))}`
++            ? `${pkg.version}::amble-source::${encodeURIComponent(path.resolve(pkg.path))}`
 +            : pkg.version;
 +        return { id: `${key}@${reference}`, pkgOverride: { ...pkg, name: key } };
      }
@@ -53,7 +53,7 @@ diff --git a/node_modules/app-builder-lib/out/node-module-collector/nodeModulesC
          }
 -        return { name: identifier.slice(0, at), version: identifier.slice(at + 1) };
 +        const reference = identifier.slice(at + 1);
-+        const sourceIndex = this.sourceQualified ? reference.indexOf("::lyre-source::") : -1;
++        const sourceIndex = this.sourceQualified ? reference.indexOf("::amble-source::") : -1;
 +        const version = sourceIndex < 0 ? reference : reference.slice(0, sourceIndex);
 +        return { name: identifier.slice(0, at), version, reference };
      }

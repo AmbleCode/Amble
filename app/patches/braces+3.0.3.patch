@@ -4,7 +4,7 @@ diff --git a/node_modules/braces/lib/compile.js b/node_modules/braces/lib/compil
 @@ -1,10 +1,16 @@
  'use strict';
 +
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
  
  const fill = require('fill-range');
@@ -42,7 +42,7 @@ diff --git a/node_modules/braces/lib/constants.js b/node_modules/braces/lib/cons
 @@ -1,6 +1,10 @@
  'use strict';
  
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
 +
  module.exports = {
@@ -57,7 +57,7 @@ new file mode 100644
 @@ -0,0 +1,19 @@
 +'use strict';
 +
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Reviewed PR72 d0d575e; narrower parser-stack/walker bounds preserve 3.0.3 semantics.
 +// MIT; upstream authors and permission notice retained in LICENSE.
 +const { MAX_DEPTH } = require('./constants');
@@ -80,7 +80,7 @@ diff --git a/node_modules/braces/lib/expand.js b/node_modules/braces/lib/expand.
 @@ -1,8 +1,12 @@
  'use strict';
 +
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
  
  const fill = require('fill-range');
@@ -142,7 +142,7 @@ diff --git a/node_modules/braces/lib/parse.js b/node_modules/braces/lib/parse.js
 @@ -1,6 +1,10 @@
  'use strict';
  
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
 +
  const stringify = require('./stringify');
@@ -180,7 +180,7 @@ diff --git a/node_modules/braces/lib/stringify.js b/node_modules/braces/lib/stri
 @@ -1,9 +1,15 @@
  'use strict';
  
-+// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Modified by Amble: bounded nesting for GHSA-vfj7-8cjw-p6xm.
 +// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
 +
  const utils = require('./utils');

@@ -37,3 +37,17 @@ None of this is in the code. Each item needs an owner action; no hostname below 
 ## Upstream merges
 
 The old-to-new map is in `paseo-to-amble-names.md` and `.json`. Translate each upstream change old to new before merging it (see "Intake" there). Never hand-merge a renamed file.
+
+## Lyre names (owner decision 2026-12-24)
+
+The earlier product name Lyre is renamed the same way, with no compatibility. What breaks:
+
+| Area                  | What changes                                                                                                                                                                                                                          | Who notices                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Deep links            | `lyre://` and `lyre-foundation://` become `amble://` and `amble-foundation://`. Old pairing, account-return and settings links stop opening.                                                                                          | Anyone with saved or printed links; pair again. |
+| Environment variables | Every `LYRE_*` is ignored; use `AMBLE_*`. Includes `LYRE_HOME`, `LYRE_LISTEN`, `LYRE_PASSWORD`, `LYRE_ROUTING_PROVIDER_ID`, `LYRE_OPENCODE_ACCOUNT_HOME`, `LYRE_DIRECT_OPENCODE_*`, `LYRE_SHARE_IN`, `LYRE_CLOUD_*`, `LYRE_VSCODE_*`. | systemd, Docker, Compose, launch scripts, CI.   |
+| Wire and labels       | `lyre.*` message, label and event names, `lyre-*` owner, preview and consent literals, `x-lyre-*` headers and `lyre_*` tool names become `amble`. Hosts and clients from before 0.2.9 cannot talk to 0.2.9.                           | Everyone; update host and devices together.     |
+| Stored data           | Keys `lyre-*` and `@lyre:*` are not read: pairings, consent, drafts, preferences and in-app browser sign-ins reset. Files `lyre.json`, `lyre.pid`, folder `.lyre/` are ignored.                                                       | Every user on first launch.                     |
+| Plugins               | `@lyre/plugin` is gone. Plugin manifests use `requirements.product` for the Amble version range (was `requirements.lyre`).                                                                                                            | Plugin authors.                                 |
+| Command line          | The `lyre` and `lyre-foundation` commands are removed (`amble`, `amble-foundation`).                                                                                                                                                  | Scripts.                                        |
+| Left as they are      | App store, signing and App Group ids `net.lyrestudio.lyre*`, the `lyrestudio.net` hosts and addresses, and the private repository names.                                                                                              | The owner: see the provisioning list.           |

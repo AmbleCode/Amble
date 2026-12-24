@@ -76,3 +76,41 @@ attribution lines never change.
 4. `UNMODIFIED-FILES.sha256` stays keyed to upstream bytes; the ledger and divergence JSON keep the upstream
    path as key and gain an `amblePath` column.
 5. Afterwards `git grep -il paseo` must list only kept files.
+
+## Lyre to Amble (owner decision, 2026-12-24)
+
+Every Lyre spelling becomes Amble, with the same stance as Paseo: no compatibility, old installs may
+break. The machine-readable list is the `lyre` section of [paseo-to-amble-names.json](paseo-to-amble-names.json):
+`tokens` is `[old, new, category]`, `collisions` lists names whose Amble spelling already existed,
+`paths` lists renamed files and `exclusions` lists what was left alone. The generator is
+`evidence/lyre-rename/` (`rename-lyre.mjs`, `apply.mjs`); it is case-sensitive (`LYRE_` to `AMBLE_`,
+`Lyre` to `Amble`, `lyre` to `amble`) and deterministic. Upstream Paseo text has no Lyre spelling, so the
+Paseo intake in this file is unchanged.
+
+Rewritten, by category (distinct old names): environment variable 744, other 471, wire message, label or event name 319, storage key, header or wire literal 119, code identifier 100, tool or SQL name 77, deep link 58, package, file or folder 18.
+Deep links `lyre://` become `amble://`; environment variables `LYRE_*` become `AMBLE_*`; wire and label
+names `lyre.*` become `amble.*`; storage keys `lyre-*` and `@lyre:*` become `amble-*` and `@amble:*`; the
+SDK name `@lyre/plugin` is gone (`@amble/plugin`); `lyre.json`, `lyre.pid`, `.lyre/` become `amble.json`,
+`amble.pid`, `.amble/`.
+
+### Collisions (two names became one)
+
+334 old names already had an Amble spelling in the tree (listed in the json). Where the code accepted both
+spellings, it now holds one: duplicate array entries, `a ?? a` fallbacks, repeated object keys, adjacent
+duplicate lines and enum entries were collapsed, and the old-versus-new precedence tests were removed.
+Environment variables that collided (`LYRE_X` and `AMBLE_X` both existed): 65. The rest: 269.
+
+One collision was a different meaning, not a duplicate: plugin manifests had `requirements.paseo` (foundation
+range, already renamed `requirements.amble`) and `requirements.lyre` (product version range). The product
+range is now `requirements.product`, in `PluginRequirementsSchema`, the nine first-party manifests and the
+delivery scripts.
+
+### Left alone, and why
+
+- `LyreStudio, LyreEngineering, syncre02`: Private repository and workspace names (syncre02/LyreStudio, the Lyre engineering workspace). They are not part of the shipped product.
+- `lyrestudio.net hosts and addresses (app., relay., www., support@)`: Domains the owner runs. Moving them is an infrastructure change, not a code rename; see the provisioning list.
+- `net.lyrestudio.lyre and its .debug, .desktop, .mas-host forms; group.net.lyrestudio.lyre`: Store, signing and App Group identifiers. Changing them makes a different app in the stores and breaks updates; owner decision.
+- `lyrestudio.amble-studio, lyrestudio.amble-agents, lyrestudio.github.io`: Marketplace publisher id and an Amble-run site host.
+- `readonlyrecommended`: The English words read-only and recommended joined by a generated name; not Lyre.
+- `legal/**, docs/research/**`: Licence texts, notices and research records that quote the old name as history.
+- `app/docs/paseo-to-amble-names.*, release-0.2.9-rename.md, app/MODIFICATIONS.md`: Records of the old names.
