@@ -18,7 +18,7 @@ describe("Bot proactivity guidance", () => {
 
   test("a wake-up with nothing to report ends quietly and never repeats or nags", () => {
     expect(flat(PROACTIVITY_GUIDANCE)).toContain(
-      "If nothing earns a message, say so in one short line and stop.",
+      "If nothing earns a message, end your turn without writing anything.",
     );
     expect(flat(PROACTIVITY_GUIDANCE)).toContain("do not nag about an offer they did not");
     expect(flat(PROACTIVITY_GUIDANCE)).toContain(

@@ -12,6 +12,10 @@ const Items = z.array(z.string().trim().min(1).max(MAX_ITEM)).max(MAX_ITEMS);
 export const LOOK_SLOTS = ["morning", "afternoon", "evening"] as const;
 export type LookSlot = (typeof LOOK_SLOTS)[number];
 
+/** Repeating schedules, the same presets as the Bot run-frequency picker. */
+export const LOOK_EVERY = ["15m", "30m", "hourly", "daily"] as const;
+export type LookEvery = (typeof LOOK_EVERY)[number];
+
 export const ProactivitySettingsSchema = z.object({
   /** False when the person does not want Bots to look in the background or bring things up. */
   enabled: z.boolean(),
@@ -21,6 +25,8 @@ export const ProactivitySettingsSchema = z.object({
   style: z.string().trim().max(MAX_STYLE),
   /** When Bots look in the background on their own. Empty means never; asked about, not assumed. */
   lookTimes: z.array(z.enum(LOOK_SLOTS)).max(3),
+  /** A repeating schedule instead of times of day; when set, `lookTimes` is ignored. */
+  lookEvery: z.enum(LOOK_EVERY).nullable(),
   /** Kinds of action they have said a Bot may take without asking first. */
   allowedWithoutAsking: Items,
 });
@@ -36,6 +42,7 @@ export const DEFAULT_PROACTIVITY_SETTINGS: ProactivitySettings = {
   doNotWantToHear: [],
   style: "",
   lookTimes: ["morning"],
+  lookEvery: null,
   allowedWithoutAsking: [],
 };
 

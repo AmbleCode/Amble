@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { BotProactivitySettings } from "@getpaseo/protocol/bot-proactivity";
 import { Button } from "@/components/ui/button";
+import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { SettingsRow } from "@/components/settings";
 import { settingsStyles } from "@/styles/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
+import { runFrequencyLabel } from "../bot-dock/run-frequency";
 import type { BotsHermesClient } from "./checkpoints-panel";
-
-type LookSlot = BotProactivitySettings["lookTimes"][number];
-const SLOTS: readonly LookSlot[] = ["morning", "afternoon", "evening"];
+import { LOOK_CHOICES, lookChoiceOf, lookSettingsOf, type LookChoice } from "./look-choice";
 
 const toLines = (items: readonly string[]) => items.join("\n");
 const fromLines = (text: string) =>
@@ -78,9 +78,38 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
     [adopt, client, t],
   );
 
-  const slotLabel = (slot: LookSlot) => t(`botsProactivity.${slot}`);
-  const lookLabel = (slot: LookSlot) =>
-    t(`botsProactivity.look${slot[0]!.toUpperCase()}${slot.slice(1)}`);
+  const choiceLabel = useCallback(
+    (choice: LookChoice): string => {
+      switch (choice) {
+        case "never":
+          return t("botsProactivity.lookNever");
+        case "morning":
+        case "afternoon":
+        case "evening":
+          return t(`botsProactivity.${choice}`);
+        case "morning-evening":
+          return t("botsProactivity.lookMorningEvening");
+        case "all-day":
+          return t("botsProactivity.lookAllDay");
+        default:
+          return runFrequencyLabel(choice, (key) => t(key));
+      }
+    },
+    [t],
+  );
+  const lookOptions = useMemo<SelectFieldOption<LookChoice>[]>(
+    () => LOOK_CHOICES.map((value) => ({ id: value, value, label: choiceLabel(value) })),
+    [choiceLabel],
+  );
+  const lookChoice = settings ? lookChoiceOf(settings) : null;
+  // A mix of times that only a Bot could have saved has no row; show its parts instead.
+  const lookDisplay = useMemo(() => {
+    if (!settings) return null;
+    if (lookChoice) return { label: choiceLabel(lookChoice) };
+    return {
+      label: settings.lookTimes.map((slot) => t(`botsProactivity.${slot}`)).join(", "),
+    };
+  }, [choiceLabel, lookChoice, settings, t]);
 
   return (
     <>
@@ -93,23 +122,21 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           testID="bot-proactivity-enabled"
         />
       </SettingsRow>
-      {SLOTS.map((slot) => (
-        <SettingsRow key={slot} label={lookLabel(slot)}>
-          <Switch
-            value={settings?.lookTimes.includes(slot) === true}
-            disabled={busy || !settings || !settings.enabled}
-            onValueChange={(value) =>
-              void save({
-                lookTimes: value
-                  ? SLOTS.filter((s) => s === slot || settings?.lookTimes.includes(s))
-                  : (settings?.lookTimes ?? []).filter((s) => s !== slot),
-              })
-            }
-            accessibilityLabel={slotLabel(slot)}
-            testID={`bot-proactivity-${slot}`}
-          />
-        </SettingsRow>
-      ))}
+      <PanelRow>
+        <SelectField
+          label={t("botsProactivity.lookWhen")}
+          size="sm"
+          value={lookChoice}
+          selectedDisplay={lookDisplay}
+          options={lookOptions}
+          onChange={(choice) => void save(lookSettingsOf(choice))}
+          placeholder={t("botsProactivity.lookWhenPlaceholder")}
+          emptyText={t("botsProactivity.lookWhenPlaceholder")}
+          disabled={busy || !settings || !settings.enabled}
+          testID="bot-proactivity-look"
+          triggerTestID="bot-proactivity-look-button"
+        />
+      </PanelRow>
       <PanelRow>
         <Text style={settingsStyles.rowTitle}>{t("botsProactivity.wants")}</Text>
         <EditingTextInput
