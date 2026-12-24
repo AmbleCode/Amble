@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalState } from "@amble/protocol/messages";
 import { createHeadlessTerminal } from "../headless-terminal.js";
 import type { LocalTerminalSession } from "../terminal.js";

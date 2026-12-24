@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceProjectDescriptorPayload } from "@amble/protocol/messages";
 import type { OutputSchema } from "../../output/index.js";
 

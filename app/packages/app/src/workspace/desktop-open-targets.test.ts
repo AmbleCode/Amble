@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DesktopEditorBridge } from "@/desktop/host";
 import {

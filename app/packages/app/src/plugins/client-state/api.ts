@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createPluginReferenceApi } from "@amble/plugin/client/host";
 import { router } from "expo-router";
 import { i18n } from "@/i18n/i18next";

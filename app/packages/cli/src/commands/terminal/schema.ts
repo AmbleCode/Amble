@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleTerminal } from "@amble/client";
 import type { OutputSchema } from "../../output/index.js";
 

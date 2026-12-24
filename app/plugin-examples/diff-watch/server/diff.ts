@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { watch } from "node:fs";
 import type { SubscriptionInput } from "@amble/plugin";
 import { execCommand } from "@amble/plugin/server";

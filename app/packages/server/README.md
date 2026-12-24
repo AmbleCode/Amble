@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Voice Assistant
 
 A voice-controlled terminal assistant that runs as a single local service.

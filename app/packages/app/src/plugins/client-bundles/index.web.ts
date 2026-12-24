@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { sha256Hex } from "./sha256";
 import { createPluginClientBundleStore } from "./store";
 

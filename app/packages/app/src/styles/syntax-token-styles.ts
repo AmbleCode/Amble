@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { StyleSheet } from "react-native-unistyles";
 
 // Per-token color styles for syntax-highlighted code. Each value reads a

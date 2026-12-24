@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { PluginServerContribution } from "@amble/plugin/server";

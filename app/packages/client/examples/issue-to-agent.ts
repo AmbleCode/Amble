@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createAmbleClient, type AmbleClient } from "@amble/client";
 
 interface Issue {

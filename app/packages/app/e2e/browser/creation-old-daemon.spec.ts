@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /* eslint-disable no-empty-pattern -- Playwright reads fixture dependencies from destructured parameters. */
 import { randomUUID } from "node:crypto";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";

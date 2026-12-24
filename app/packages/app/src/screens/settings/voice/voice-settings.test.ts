@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { LocalSpeechModel } from "@amble/protocol/speech/rpc-schemas";
 import {

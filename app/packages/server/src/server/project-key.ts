@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolve, win32 } from "node:path";
 import { isGitHubHost, parseGitRemoteLocation } from "@amble/protocol/git-remote";
 import { getRealpathAwareRelativePath, normalizePathForIdentity } from "../utils/path.js";

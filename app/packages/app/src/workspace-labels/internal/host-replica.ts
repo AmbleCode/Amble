@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
 import { workspaceLabelKey } from "@amble/protocol/workspace-labels";
 import type { WorkspaceLabelListPayload } from "@amble/client/internal/daemon-client";

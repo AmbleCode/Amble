@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryObserver, type QueryClient } from "@tanstack/react-query";
 import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { providersSnapshotQuery } from "@/data/providers-snapshot";

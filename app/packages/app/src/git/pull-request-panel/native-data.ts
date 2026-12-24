@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Compatibility exports for tests and non-visual derivations. Rich PR-pane
  * contributions now come from client forge modules and validate the open

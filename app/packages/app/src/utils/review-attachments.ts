@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttachment, ForgeSearchItem } from "@amble/protocol/messages";
 
 export function buildForgeAttachmentFromSearchItem(

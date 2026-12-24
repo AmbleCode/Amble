@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginAgentCommandContext, PluginClientContext } from "@amble/plugin/client";
 import { createButtonExamples, type ButtonMode } from "./client/examples";
 

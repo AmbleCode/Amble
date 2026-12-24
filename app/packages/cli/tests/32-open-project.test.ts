@@ -1,4 +1,5 @@
 #!/usr/bin/env npx zx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";

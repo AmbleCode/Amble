@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderEvent, ProviderPrompt } from "@amble/plugin/server/provider";
 import type { TurnStartParams } from "./msp.js";
 import { MspConnection } from "./connection.js";

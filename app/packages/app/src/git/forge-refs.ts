@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { FORGE_DEFINITIONS } from "@amble/protocol/forge-manifest";
 import { normalizeHost, parseGitRemoteLocation } from "@amble/protocol/git-remote";
 import type { ForgeReferencePath } from "@/git/client-forge-module";

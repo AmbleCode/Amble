@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentConfigApply, AgentProfile } from "@amble/protocol/messages";
 
 /**

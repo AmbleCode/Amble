@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Run a release build with a connected workspace open and the keyboard hidden.
 // ANDROID_SERIAL=emulator-5574 node packages/app/e2e/mobile/fold/android.mjs
 import assert from "node:assert/strict";

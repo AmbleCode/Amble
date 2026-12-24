@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginTimelineItemProps } from "@amble/plugin/client";
 import { StreamedText } from "@amble/plugin/client/ui";
 import { useMemo } from "react";

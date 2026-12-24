@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** Storage keys live here so `storage` and `migrations` can share them without importing each other. */
 
 export const APP_SETTINGS_KEY = "@amble:app-settings";

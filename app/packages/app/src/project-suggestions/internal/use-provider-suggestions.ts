@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useFetchQueries } from "@/data/query";

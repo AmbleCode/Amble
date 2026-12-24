@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderEvent, ProviderPermissionResponse } from "@amble/plugin/server/provider";
 import type { z } from "zod";
 import { MspConnection } from "./connection.js";

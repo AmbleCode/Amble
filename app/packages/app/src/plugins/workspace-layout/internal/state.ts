@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** The layout as a plugin reads it, and when to read it again. */
 import type { PluginLayoutTab, PluginPane, PluginWorkspaceLayoutState } from "@amble/plugin/client";
 import {

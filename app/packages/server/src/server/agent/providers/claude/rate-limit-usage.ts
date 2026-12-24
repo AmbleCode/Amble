@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { toneFromUsedPct, windowFromUsedPct, type UsageWindow } from "@amble/plugin/server/usage";
 import { z } from "zod";
 

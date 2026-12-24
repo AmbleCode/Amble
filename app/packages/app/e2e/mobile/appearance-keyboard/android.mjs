@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Run against an Android dev client serving this checkout, with a real software keyboard.
 // node packages/app/e2e/mobile/appearance-keyboard/android.mjs <session> <metro-url> <server-id> [app-id]
 import assert from "node:assert/strict";

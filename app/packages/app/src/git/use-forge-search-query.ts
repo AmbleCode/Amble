@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
 import {
   ForgeSearchItemSchema,

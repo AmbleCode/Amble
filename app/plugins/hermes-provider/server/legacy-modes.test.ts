@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AcpConfigChange, AcpConfigureContext } from "@amble/plugin/server/acp";
 import { describe, expect, it } from "vitest";
 import { legacyModes } from "./legacy-modes.js";

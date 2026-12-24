@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 default_dev_amble_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd

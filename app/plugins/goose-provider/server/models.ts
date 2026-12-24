@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AcpRequest, AcpTransformer } from "@amble/plugin/server/acp";
 import { z } from "zod";
 

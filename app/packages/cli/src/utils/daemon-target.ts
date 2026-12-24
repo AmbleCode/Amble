@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseHostTarget } from "@amble/protocol/host-target";
 import { resolveAmbleHome } from "@amble/server/daemon-files";
 

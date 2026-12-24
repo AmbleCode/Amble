@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createRequire } from "node:module";
 
 declare const __AMBLE_CLI_VERSION__: string | undefined;

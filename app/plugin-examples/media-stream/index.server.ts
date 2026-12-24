@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginServerContext } from "@amble/plugin/server";
 import { describeFrame } from "./server/frame-check";
 import { openTestPattern } from "./server/test-pattern";

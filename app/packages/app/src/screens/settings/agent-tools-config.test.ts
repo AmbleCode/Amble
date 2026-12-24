@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {

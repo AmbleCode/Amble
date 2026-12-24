@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { parseDurationMs, type DurationInput } from "./internal/duration.js";
 import {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   WEB_SCROLLBAR_SIZE_PX,
   webScrollbarColor,

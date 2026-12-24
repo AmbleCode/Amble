@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { encodeDiffFrame, DiffOpcode, type DiffBody } from "@amble/protocol/binary-frames/index";
 
 export async function* packBodies(

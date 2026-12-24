@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { TerminalStreamOpcode } from "@amble/protocol/binary-frames/index";
 import { describe, expect, test } from "vitest";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Buffer } from "node:buffer";
 import type { PluginProcessRequest } from "./plugin-process-protocol.js";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** Between a plugin's `panelId` and params and the targets the workspace holds. */
 import type {
   PluginPanelLocation,

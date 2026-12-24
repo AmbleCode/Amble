@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHubCommand } from "../../../../../cli/src/commands/hub/index.js";
 import { HubHttpClient } from "../../../../../cli/src/commands/hub/hub-client/index.js";
 

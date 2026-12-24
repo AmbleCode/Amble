@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { HubCommandError } from "./error.js";

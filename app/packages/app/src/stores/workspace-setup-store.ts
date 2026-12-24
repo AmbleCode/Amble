@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createNameId } from "mnemonic-id";
 import { generateDraftId } from "@/stores/draft-keys";
 import type {

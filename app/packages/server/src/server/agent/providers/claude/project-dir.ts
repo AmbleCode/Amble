@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { realpathSync } from "node:fs";
 import { realpath, access, readdir } from "node:fs/promises";
 import { homedir } from "node:os";

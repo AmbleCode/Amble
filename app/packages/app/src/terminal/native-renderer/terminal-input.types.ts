@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import type { NativeTerminalKeyEvent } from "./terminal-key-events";
 

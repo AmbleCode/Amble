@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * A plugin's handle on a workspace's panes and tabs. A facade: opening, moving, closing and
  * revealing belong to the layout store and `workspace-tabs`, so what a plugin does behaves as the

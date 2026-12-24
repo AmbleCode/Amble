@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TailscaleStatus } from "@amble/protocol/messages";
 
 export type TailscaleErrorKey =

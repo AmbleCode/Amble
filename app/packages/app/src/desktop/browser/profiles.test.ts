@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import {
   DEFAULT_BROWSER_PROFILE_SLUG,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
 import type { DaemonClient, FetchAgentsEntry } from "@amble/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";

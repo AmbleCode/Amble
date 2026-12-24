@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Android Usage drop regressions
 
 Use a device you own and fixed reports from an isolated daemon. Keep recordings in `.artifacts/`. Do not upload recordings containing account details.

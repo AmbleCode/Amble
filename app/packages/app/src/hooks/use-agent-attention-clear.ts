@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
 import { DaemonConnectionError, type DaemonClient } from "@amble/client/internal/daemon-client";

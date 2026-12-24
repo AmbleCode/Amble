@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { WebSocket, type RawData } from "ws";
 import { createTestAmbleDaemon } from "./test-utils/index.js";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveCheckoutDiffBase } from "../../utils/checkout-git.js";
 import { createRunGitCommand } from "../../utils/run-git-command.js";
 import type { Compare, ComparisonRevisions } from "./git.js";

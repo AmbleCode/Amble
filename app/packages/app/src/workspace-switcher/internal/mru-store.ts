@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import type { ActiveWorkspaceSelection } from "@/stores/last-workspace-selection";
 

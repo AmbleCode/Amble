@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, vi } from "vitest";
 import pino from "pino";
 import { generateKeyPair } from "@amble/relay";

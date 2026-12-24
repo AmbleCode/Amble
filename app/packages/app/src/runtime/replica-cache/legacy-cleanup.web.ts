@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const LEGACY_DATABASE_NAME = "amble-replica-cache";
 
 export function clearLegacyReplicaCache(): Promise<void> {

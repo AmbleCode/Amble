@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";

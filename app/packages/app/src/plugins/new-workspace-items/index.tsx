@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Fragment, useMemo } from "react";
 import type { PluginHostProps } from "@amble/plugin/client";
 import { PluginNewWorkspaceProvider } from "@amble/plugin/client/host";

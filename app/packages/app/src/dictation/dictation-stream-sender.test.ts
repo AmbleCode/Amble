@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";

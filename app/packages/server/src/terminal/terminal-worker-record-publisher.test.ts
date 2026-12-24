@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { setTimeout as delay } from "node:timers/promises";
 import { createTerminalWorkerRecordPublisher } from "./terminal-worker-record-publisher.js";

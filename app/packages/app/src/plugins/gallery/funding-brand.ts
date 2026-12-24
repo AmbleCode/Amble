@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import type {
   KnownPluginFundingPlatform,

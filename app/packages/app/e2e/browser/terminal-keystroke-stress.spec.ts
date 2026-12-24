@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { performance } from "node:perf_hooks";
 import type { Page, TestInfo } from "@playwright/test";
 import { test, expect } from "../support/fixtures";

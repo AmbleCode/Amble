@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleApi } from "@amble/client";
 
 export type TunnelStability = "ephemeral" | "stable";

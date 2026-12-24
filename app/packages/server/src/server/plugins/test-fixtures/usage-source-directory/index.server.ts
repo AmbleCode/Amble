@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginServerContext } from "@amble/plugin/server";
 import { z } from "zod";
 import { windowFromReportedDuration } from "@amble/plugin/server/usage";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@amble/protocol/notification-preferences";
 import { describe, expect, it } from "vitest";
 import {

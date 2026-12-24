@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import type { ToastApi, ToastOptions } from "@amble/plugin/client/ui";
 import { useToast as useAppToast } from "@/contexts/toast-api-context";

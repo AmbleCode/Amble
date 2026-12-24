@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Maestro Flows
 
 This directory contains local mobile UI flows. Keep flows small enough that a

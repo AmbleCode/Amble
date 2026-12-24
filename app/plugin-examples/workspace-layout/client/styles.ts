@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginWorkspacePanelProps } from "@amble/plugin/client";
 import { useMemo } from "react";
 import { StyleSheet } from "react-native";

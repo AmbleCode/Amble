@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@amble/plugin/client";
 import type { RpcOutput } from "@amble/plugin";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";

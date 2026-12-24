@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { controlsFromFeatures, optionsFromFeatures } from "@amble/protocol/option-controls";
 import type { AgentOptionControl } from "@amble/protocol/agent-types";
 import type {

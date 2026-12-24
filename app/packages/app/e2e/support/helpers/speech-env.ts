@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const LOCAL_SPEECH_ENV_KEYS = [
   "AMBLE_LOCAL_MODELS_DIR",
   "AMBLE_DICTATION_LOCAL_STT_MODEL",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getForgeDefinition } from "@amble/protocol/forge-manifest";
 import { normalizeHost } from "@amble/protocol/git-remote";
 import { createGitHubService, probeGitHubHost } from "./github-service.js";

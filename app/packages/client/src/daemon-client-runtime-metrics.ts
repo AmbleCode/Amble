@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 interface RuntimeMetricsLogger {

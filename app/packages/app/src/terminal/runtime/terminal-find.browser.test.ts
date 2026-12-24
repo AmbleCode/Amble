@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import "@xterm/xterm/css/xterm.css";
 import { afterEach, expect, test } from "vitest";
 import {

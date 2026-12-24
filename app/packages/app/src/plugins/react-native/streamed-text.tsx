@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StreamedTextProps } from "@amble/plugin/client/ui";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

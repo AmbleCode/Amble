@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 set -euo pipefail
 
 # Verifies that the Add project bottom sheet footer never flashes behind the Android system

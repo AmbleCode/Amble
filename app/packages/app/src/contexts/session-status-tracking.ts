@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 import type { Agent } from "@/stores/session-store";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import fs from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";

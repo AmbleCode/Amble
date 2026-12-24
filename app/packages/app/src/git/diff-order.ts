@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { buildDiffTree, flattenDiffTree } from "@/git/diff-tree";
 

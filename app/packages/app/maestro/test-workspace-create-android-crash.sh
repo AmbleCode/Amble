@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Android Maestro harness for the workspace-creation redirect crash.
 #
 # Starts from a clean app state, connects the Android app to the local daemon,

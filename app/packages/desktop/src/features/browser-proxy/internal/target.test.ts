@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { HostTransportSpec } from "@amble/protocol/host-target";
 import { parseBrowserProxyTarget, targetsEqual } from "./target.js";

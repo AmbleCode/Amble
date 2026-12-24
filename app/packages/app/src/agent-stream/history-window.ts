@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StreamItem } from "@/types/stream";
 import { continuesTurn } from "./turn-membership";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useWorkspace } from "@amble/plugin/client";
 import type { PluginClientContext, PluginWorkspaceRowBadgeItemProps } from "@amble/plugin/client";
 import { WorkspaceRowBadge } from "@amble/plugin/client/ui";

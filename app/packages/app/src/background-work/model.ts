@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleAgentBackgroundWorkItem as AgentBackgroundWorkItem } from "@amble/client";
 
 interface Port {

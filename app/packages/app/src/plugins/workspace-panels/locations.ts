@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginWorkspacePanelContribution } from "../types";
 import type { PluginPanelLocation } from "@amble/plugin/client";
 import type { PaneHost } from "@/panels/panel-manifest";

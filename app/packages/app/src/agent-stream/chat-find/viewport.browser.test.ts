@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, it } from "vitest";
 import { createFindViewport } from "./viewport.web";
 import type { ChatFindProps } from "./types";

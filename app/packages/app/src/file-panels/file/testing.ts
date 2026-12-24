@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { FileWriteResult } from "@amble/protocol/messages";
 import type { FileContents, FileObservation, FileSession, FileTarget } from "./handle";
 

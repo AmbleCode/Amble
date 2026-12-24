@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";

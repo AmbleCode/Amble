@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginIcon } from "@amble/plugin/client";
 import type { InstalledPlugin } from "../types";
 

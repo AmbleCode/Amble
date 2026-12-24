@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import type { PluginClientContext, PluginSidebarItemProps } from "@amble/plugin/client";
 import { SidebarRow } from "@amble/plugin/client/ui";

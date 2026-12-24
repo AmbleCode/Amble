@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SpeechSettings, SpeechSettingsPatch } from "@amble/protocol/speech/rpc-schemas";
 
 import {

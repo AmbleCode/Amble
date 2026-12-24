@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../app/e2e/support/fixtures";
 import { gotoWorkspace } from "../../app/e2e/support/helpers/launcher";

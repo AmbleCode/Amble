@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveAmbleHome } from "../src/server/amble-home-compat.js";
 import { createRootLogger } from "../src/server/logger.js";
 import {

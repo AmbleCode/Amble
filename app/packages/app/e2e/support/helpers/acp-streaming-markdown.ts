@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { seedWorkspace, type SeedDaemonClient } from "./seed-client";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
 import { TerminalFilePasteQueue, type TerminalFile, type TerminalFilePasteTarget } from "./index";

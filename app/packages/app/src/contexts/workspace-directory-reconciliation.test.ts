@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, it } from "vitest";
 import type { WorkspaceDescriptorPayload } from "@amble/protocol/messages";
 import { normalizeWorkspaceDescriptor } from "@/stores/session-store";

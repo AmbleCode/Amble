@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import type { AudioEngineCallbacks } from "./audio-engine-types";
 import { createNativeAudioEngine, type NativeAudioEngineDeps } from "./native-audio-engine";

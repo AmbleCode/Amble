@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const fs = require("node:fs");
 const path = require("node:path");
 const {

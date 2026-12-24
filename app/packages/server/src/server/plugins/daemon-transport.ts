@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import equal from "fast-deep-equal";
 import type { AgentMetric, AgentUsage } from "@amble/protocol/agent-types";
 

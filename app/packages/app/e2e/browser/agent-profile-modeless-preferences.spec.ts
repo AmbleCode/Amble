@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import path from "node:path";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";

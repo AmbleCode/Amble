@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginScreenLocation, PluginScreenParams } from "@amble/plugin/client";
 import {
   parsePluginScreenParams,

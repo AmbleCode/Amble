@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Bundles the terminal worker into one file with its shell integration beside it. The daemon
 // copies this directory (plus node-pty) into $AMBLE_HOME/terminal-worker/ and launches the worker
 // from the copy, so a worker that outlives an upgrade never loads files from the installation

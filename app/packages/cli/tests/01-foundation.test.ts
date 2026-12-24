@@ -1,4 +1,5 @@
 #!/usr/bin/env npx zx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 1: Foundation Tests

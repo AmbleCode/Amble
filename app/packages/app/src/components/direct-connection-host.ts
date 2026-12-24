@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { serializeConnectionUriForStorage } from "@/utils/daemon-endpoints";
 
 export interface DirectConnectionHostInput {

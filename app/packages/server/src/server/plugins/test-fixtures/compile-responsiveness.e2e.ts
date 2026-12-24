@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { measureMainThreadWork } from "../../../test-utils/main-thread-work.js";
 import assert from "node:assert/strict";
 import { open as openFile, writeFile } from "node:fs/promises";

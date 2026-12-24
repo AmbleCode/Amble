@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
 import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import type { AgentSnapshotPayload } from "@amble/protocol/messages";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@amble/protocol/agent-types";
 import type { ProviderConfigState } from "@amble/plugin/server/provider";
 import type { AgentOptionControl } from "./agent-sdk-types.js";

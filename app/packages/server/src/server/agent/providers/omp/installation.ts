@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { stripVTControlCharacters } from "node:util";
 import type { ProviderUpdateCheck } from "@amble/plugin/server/provider";
 import { execCommand } from "../../../../utils/spawn.js";

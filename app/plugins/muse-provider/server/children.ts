@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderEvent } from "@amble/plugin/server/provider";
 import { MspConnection, type Notification } from "./connection.js";
 import { Timeline, subagentOutcome } from "./timeline.js";

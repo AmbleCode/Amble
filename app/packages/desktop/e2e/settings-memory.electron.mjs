@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createWriteStream } from "node:fs";
 
 const GC_ATTEMPTS = 6;

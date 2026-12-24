@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { ServerCapabilities } from "@amble/protocol/messages";
 import type { DaemonServerInfo } from "@/stores/session-store";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { TerminalDefaultColors } from "@amble/protocol/messages";
 import type { ClientMessage, TerminalSession } from "./terminal.js";

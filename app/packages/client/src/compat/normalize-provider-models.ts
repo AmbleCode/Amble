@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentModelDefinition, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { normalizeAgentModelDefinition } from "@amble/protocol/agent-types";
 import { expandProviderSnapshot } from "@amble/protocol/provider-snapshot-codec";

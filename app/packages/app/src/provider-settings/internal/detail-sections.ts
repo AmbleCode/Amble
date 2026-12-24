@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type { ProviderInstallationState } from "@/components/provider-installation-section";
 

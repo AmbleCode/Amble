@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProjectIcon } from "@amble/protocol/messages";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { projectIconCacheStorage } from "./icon-cache-storage";

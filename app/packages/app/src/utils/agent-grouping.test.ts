@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { deriveProjectDisplayName, deriveRemoteProjectKey, groupAgents } from "./agent-grouping";
 import type { AggregatedAgent } from "@/hooks/use-aggregated-agents";

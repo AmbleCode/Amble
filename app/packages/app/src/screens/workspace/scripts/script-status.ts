@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import type { Theme } from "@/styles/theme";
 

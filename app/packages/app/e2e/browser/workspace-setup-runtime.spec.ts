@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import { expect, test } from "../support/fixtures";
 import { createTempGitRepo } from "../support/helpers/workspace";

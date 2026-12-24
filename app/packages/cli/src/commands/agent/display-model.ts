@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 
 export function resolveDisplayModel({

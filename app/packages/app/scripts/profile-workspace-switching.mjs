@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
 

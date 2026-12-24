@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap, type Panel, type ViewUpdate } from "@codemirror/view";
 import {

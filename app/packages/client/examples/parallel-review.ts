@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleAgentHandle, AmbleClient } from "@amble/client";
 
 export async function reviewInParallel(client: AmbleClient, cwd: string): Promise<string[]> {

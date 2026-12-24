@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { homedir } from "node:os";
 import path from "node:path";
 import { z } from "zod";

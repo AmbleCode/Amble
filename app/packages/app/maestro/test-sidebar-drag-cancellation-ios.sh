@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # iOS native regression harness for sidebar drag cancellation and recovery.
 set -euo pipefail
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MspConnection } from "./connection.js";
 import { MuseError } from "./errors.js";
 import { todoSchema, outputSchema } from "./wire.js";

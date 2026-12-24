@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalInputModeState } from "@amble/protocol/terminal-input-mode";
 import { describe, expect, it } from "vitest";
 import {

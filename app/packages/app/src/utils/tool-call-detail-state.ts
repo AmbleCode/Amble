@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ToolCallDetail } from "@amble/protocol/agent-types";
 
 function hasMeaningfulUnknownValue(value: unknown): boolean {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import type { QueryClient } from "@tanstack/react-query";

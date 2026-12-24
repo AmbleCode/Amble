@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gateSecondToolCall } from "../support/helpers/tool-call-gate";

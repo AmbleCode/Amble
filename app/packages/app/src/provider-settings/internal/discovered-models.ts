@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentModelDefinition } from "@amble/protocol/agent-types";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";
 

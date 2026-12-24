@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderUpdateCheck } from "@amble/plugin/server/provider";
 import type { AgentClientInstallation } from "../agent-sdk-types.js";
 import {

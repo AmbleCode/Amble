@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { scorePathMatch } from "@amble/protocol/search/text-match";
 
 export interface BuildWorkingDirectorySuggestionsInput {

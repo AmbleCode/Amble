@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalDefaultColors } from "@amble/protocol/messages";
 import { UnistylesRuntime } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";

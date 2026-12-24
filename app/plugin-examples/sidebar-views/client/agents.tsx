@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginAgentSnapshot } from "@amble/plugin";
 import { ScrollView, View } from "react-native";
 import { useAgents, type PluginSidebarViewProps } from "@amble/plugin/client";

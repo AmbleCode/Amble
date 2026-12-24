@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { FORGE_IDS } from "@amble/protocol/forge-manifest";
 import { describe, expect, it, vi } from "vitest";
 

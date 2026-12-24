@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getAmbleToolActionLabel } from "@amble/protocol/amble-tool-presentation/index";
 import { isTurnTrigger } from "@/agent-stream/turn-membership";
 

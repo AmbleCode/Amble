@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import type { SeededWorkspace } from "./seed-client";

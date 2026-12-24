@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { z } from "zod";
 import type { SubscribeTerminalRequest } from "@amble/protocol/messages";
 import {

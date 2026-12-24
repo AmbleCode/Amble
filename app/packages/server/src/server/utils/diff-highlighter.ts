@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { open } from "node:fs/promises";
 import { constants } from "node:fs";
 import { setImmediate } from "node:timers/promises";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginClientContext } from "@amble/plugin/client";
 import { DiffPanel } from "./client/diff-panel";
 

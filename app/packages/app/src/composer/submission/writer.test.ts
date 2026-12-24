@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";

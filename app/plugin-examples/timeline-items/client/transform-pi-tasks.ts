@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginTimelineTransformerContribution } from "@amble/plugin/client";
 import { z } from "zod";
 import { piTaskListSchema } from "../shared/pi-tasks";

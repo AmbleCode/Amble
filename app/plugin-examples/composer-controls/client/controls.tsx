@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useComposer } from "@amble/plugin/client";
 import { Action, Select, Toggle } from "@amble/plugin/client/ui";

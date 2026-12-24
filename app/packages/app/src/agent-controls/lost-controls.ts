@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@amble/protocol/agent-types";
 
 /**

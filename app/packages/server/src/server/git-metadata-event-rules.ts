@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type GitMetadataScope = "worktree" | "common";
 
 type GitMetadataEventRule = {

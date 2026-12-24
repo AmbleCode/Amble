@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Forge-neutral web URL builders for "Open on <forge>" actions (a file blob or a
  * branch tree). The host comes from the workspace remote — not a hardcoded

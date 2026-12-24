@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { copyText, SidebarRow } from "@amble/plugin/client/ui";
 import type {

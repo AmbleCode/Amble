@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentProviderNotice } from "@amble/protocol/agent-types";
 import type { ToastApi } from "@/components/toast-host";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ITheme } from "@xterm/xterm";
 import type { TerminalCell } from "@amble/protocol/messages";
 import { AMBLE_TERMINAL_STYLE_FLAGS } from "../../../modules/amble-terminal/contract";

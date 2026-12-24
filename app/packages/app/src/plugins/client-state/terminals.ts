@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginTerminalSnapshot } from "@amble/plugin";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { TerminalsChanged } from "@amble/protocol/messages";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const INTERACTIVE_TARGET_SELECTOR = [
   "a",
   "button",

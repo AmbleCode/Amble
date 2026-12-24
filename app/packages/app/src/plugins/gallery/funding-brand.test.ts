@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
 import { KNOWN_PLUGIN_FUNDING_PLATFORMS } from "@amble/protocol/plugin-registry";

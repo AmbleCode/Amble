@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Messages between the host and the page. Everything the page sends is untrusted: it can forge the
 // private marker too, so internal messages only ever carry values the host clamps, truncates, or
 // checks against a per-mount token.

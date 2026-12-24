@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseHostPort } from "@amble/protocol/daemon-endpoints";
 import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";

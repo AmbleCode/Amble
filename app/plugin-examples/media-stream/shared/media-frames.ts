@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { defineSubscription } from "@amble/plugin";
 import { z } from "zod";
 

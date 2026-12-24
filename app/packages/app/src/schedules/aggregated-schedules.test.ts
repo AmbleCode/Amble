@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
 import {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SyncRequest, SyncResource } from "@amble/protocol/sync/descriptor";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import { SessionDelivery } from "../../session/owned-subscriptions/index.js";

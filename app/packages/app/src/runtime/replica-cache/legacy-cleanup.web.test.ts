@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { indexedDB as fakeIndexedDb } from "fake-indexeddb";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { clearLegacyReplicaCache } from "./legacy-cleanup.web";

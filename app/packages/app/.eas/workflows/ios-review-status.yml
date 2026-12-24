@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 name: Check iOS App Store review status
 
 # Inspect live App Store Connect state for sh.amble: the live App Store

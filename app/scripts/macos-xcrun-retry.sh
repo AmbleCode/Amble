@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 set -euo pipefail
 
 # Retries transient Apple network errors for `xcrun stapler staple` and

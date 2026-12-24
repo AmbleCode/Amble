@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 $ErrorActionPreference = "Stop"
 
 # Ensure node_modules/.bin is in PATH

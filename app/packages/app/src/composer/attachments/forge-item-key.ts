@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerAttachment } from "@/attachments/types";
 import type { AgentAttachment } from "@amble/protocol/messages";
 

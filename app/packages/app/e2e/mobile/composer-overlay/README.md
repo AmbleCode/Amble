@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Late composer pill clearance
 
 This regression opens a completed conversation, relaunches the Android app, and

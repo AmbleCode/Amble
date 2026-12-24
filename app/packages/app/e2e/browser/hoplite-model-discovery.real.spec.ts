@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { expect, test, type Page } from "../support/fixtures";

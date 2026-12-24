@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType } from "react";
 import type { ReactNode } from "react";
 import type { z } from "zod";

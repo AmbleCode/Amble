@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { forwardRef, type ReactNode } from "react";
 import {
   Animated,

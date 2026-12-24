@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { launchAgent, sendMessage, type AgentHandle } from "./rewind-flow";

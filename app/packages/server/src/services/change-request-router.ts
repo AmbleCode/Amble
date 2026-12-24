@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { normalizeHost } from "@amble/protocol/git-remote";
 import type { ChangeRequestSource } from "./change-request-source.js";
 import type { ForgeResolver } from "./forge-resolver.js";

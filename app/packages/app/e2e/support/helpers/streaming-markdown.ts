@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { holdAssistantStream } from "./agent-timeline-gate";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { openAgentRoute, seedMockAgentWorkspace, type MockAgentWorkspace } from "./mock-agent";

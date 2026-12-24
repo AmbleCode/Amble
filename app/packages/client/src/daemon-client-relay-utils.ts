@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonTransportFactory } from "./daemon-client-transport-types.js";
 
 /** Mirrors `PROTECTED_HANDSHAKE_FAILED_CLOSE_CODE` in `@amble/relay/e2ee` without loading crypto deps. */

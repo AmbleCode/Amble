@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync as nodeExecFileSync } from "node:child_process";
 import { isMainModule } from "./is-main-module.mjs";
 

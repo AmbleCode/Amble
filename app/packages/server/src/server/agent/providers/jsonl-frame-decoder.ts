@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   JSONL_PROVIDER_LINE_BYTES,
   ProviderLineReader,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 
 import { resolveAmbleHome } from "../../../amble-home-compat.js";

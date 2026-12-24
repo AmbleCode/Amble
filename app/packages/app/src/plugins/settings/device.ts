@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { settingsRpc, type SettingsDefinition, type RpcOutput, type RpcInput } from "@amble/plugin";
 import { z } from "zod";
 

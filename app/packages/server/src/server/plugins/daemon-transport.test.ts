@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";

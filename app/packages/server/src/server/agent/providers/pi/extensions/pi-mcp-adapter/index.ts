@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { parseMcpToolName } from "@amble/protocol/mcp-tool-name";
 import type { McpToolIdentity } from "../../../../agent-sdk-types.js";

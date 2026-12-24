@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AcpToolCallSnapshot } from "@amble/plugin/server/acp";
 import { describe, expect, it } from "vitest";
 import { terminalCommand } from "./terminal-command.js";

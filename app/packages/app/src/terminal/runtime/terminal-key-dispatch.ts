@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { encodeTerminalKeyInput, type TerminalKeyInput } from "@amble/protocol/terminal-key-input";
 import type { TerminalInputModeState } from "@amble/protocol/terminal-input-mode";
 import { normalizeTerminalTransportKey } from "@/utils/terminal-keys";

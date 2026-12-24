@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useSettings, type PluginSurfaceProps } from "@amble/plugin/client";

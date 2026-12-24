@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Composer autocomplete placement on iOS with the software keyboard: chat, workspace
 // draft tab, and New workspace. Run where agent-device reaches the simulator, with the
 // development app connected to the fixture host. See docs/mobile-testing.md.

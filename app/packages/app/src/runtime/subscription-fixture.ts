@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { OwnedSubscription, SubscriptionObserver } from "@amble/client";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 

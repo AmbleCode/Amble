@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalDefaultColors } from "@amble/protocol/messages";
 
 export interface RgbColor {

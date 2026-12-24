@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { basename, dirname, join } from "node:path";
 import type { PluginServerContext } from "@amble/plugin/server";
 

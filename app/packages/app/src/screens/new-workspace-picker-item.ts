@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CreateAmbleWorktreeInput } from "@amble/client/internal/daemon-client";
 import type { ForgeSearchItem } from "@amble/protocol/messages";
 import type { ComboboxOptionModel } from "@/components/ui/combobox-options";

@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # NOTE: Render through the workspace-create shell scripts before running when
 # using ${AMBLE_MAESTRO_*}. Maestro does not substitute environment vars.
 appId: ${AMBLE_MAESTRO_APP_ID}

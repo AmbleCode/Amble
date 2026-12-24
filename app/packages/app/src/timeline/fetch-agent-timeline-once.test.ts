@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { fetchAgentTimelineOnce } from "./fetch-agent-timeline-once";

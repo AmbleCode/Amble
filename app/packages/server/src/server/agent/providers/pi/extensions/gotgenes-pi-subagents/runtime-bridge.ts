@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export const GOTGENES_CHILD_SESSION_MARKER = "AMBLE_GOTGENES_CHILD_SESSION";
 
 /**

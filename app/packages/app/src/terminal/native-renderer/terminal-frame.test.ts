@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import graphemeRows from "../../../modules/amble-terminal/android/src/androidTest/assets/grapheme-rows.json";

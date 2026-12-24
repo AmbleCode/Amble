@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { UsageInput } from "../shared/input.js";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";

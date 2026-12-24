@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { basename } from "path";
 import { createHash } from "node:crypto";
 import { parseGitHubRemoteUrl } from "@amble/protocol/git-remote";

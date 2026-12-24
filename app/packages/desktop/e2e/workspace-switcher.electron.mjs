@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect } from "@playwright/test";
 
 async function switchToWorkspace(page, serverId, workspaceId) {

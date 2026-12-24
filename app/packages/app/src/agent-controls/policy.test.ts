@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { AgentMode } from "@amble/protocol/agent-types";
 import { isPlanningAgentMode, resolveNonPlanningModeId } from "./policy";

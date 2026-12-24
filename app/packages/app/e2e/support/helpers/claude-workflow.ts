@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { submitMessage } from "./composer";

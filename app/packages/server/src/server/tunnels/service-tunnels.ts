@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TunnelExposure, WorkspaceScriptTunnel } from "@amble/protocol/tunnels";
 import { resolveLocalServiceHost } from "../local-service-connection.js";
 import type { TunnelManager } from "./manager.js";

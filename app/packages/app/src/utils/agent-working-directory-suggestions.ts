@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface AgentWorkingDirectorySource {
   cwd?: string | null;
   createdAt?: Date | null;

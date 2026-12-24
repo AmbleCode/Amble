@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentTimelineSearchPayload } from "@amble/client/internal/daemon-client";
 import type { StreamItem } from "@/types/stream";
 

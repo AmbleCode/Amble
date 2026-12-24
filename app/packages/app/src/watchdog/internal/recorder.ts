@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClientTrace } from "@amble/client/internal/daemon-client";
 
 type Fields = Record<string, string>;

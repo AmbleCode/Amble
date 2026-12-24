@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
 import type { PluginClientSnapshot, PluginClientStateSource } from "@amble/plugin/client/host";
 import type { PluginTerminalSnapshot } from "@amble/plugin";

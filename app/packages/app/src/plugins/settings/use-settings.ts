@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { createDeviceSettings } from "./device";

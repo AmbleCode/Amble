@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginListItem } from "@amble/protocol/messages";

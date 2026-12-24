@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ScheduleCadence } from "@amble/protocol/schedule/types";
 
 type CronCadence = Extract<ScheduleCadence, { type: "cron" }>;

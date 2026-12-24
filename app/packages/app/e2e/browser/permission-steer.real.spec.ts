@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, realpathSync } from "node:fs";
 import type { Page, TestInfo } from "@playwright/test";
 import { tmpdir } from "node:os";

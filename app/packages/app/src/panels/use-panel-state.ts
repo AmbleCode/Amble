@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@amble/protocol/agent-types";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";

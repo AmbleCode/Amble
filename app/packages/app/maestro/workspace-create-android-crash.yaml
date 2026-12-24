@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 appId: ${AMBLE_MAESTRO_APP_ID}
 ---
 # Android regression/reproduction flow for creating a workspace from an existing project.

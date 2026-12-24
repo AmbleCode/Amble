@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, useSyncExternalStore } from "react";
 import type { PluginHostProps } from "@amble/plugin/client";
 import { PluginComposerProvider } from "@amble/plugin/client/host";

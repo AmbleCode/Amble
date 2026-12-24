@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

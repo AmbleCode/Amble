@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const LEGACY_STORAGE_KEY = "@amble:replica-cache";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type DesktopWindowChromeMode = "native-mac" | "custom-windows" | "custom-linux";
 
 const WINDOW_CHROME_MODE_ARGUMENT_PREFIX = "--amble-window-chrome-mode=";

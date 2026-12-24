@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalDefaultColors } from "@amble/protocol/messages";
 import type { TerminalSession } from "./terminal.js";
 import { resolveTerminalPalette, terminalPalettesEqual } from "./terminal-palette.js";

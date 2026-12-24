@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const { withMainActivity } = require("expo/config-plugins");
 
 // Android 12+ "Bold text" sets Configuration.fontWeightAdjustment, and TextView

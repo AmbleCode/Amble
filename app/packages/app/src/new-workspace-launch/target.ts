@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalProfile } from "@amble/protocol/messages";
 import type { LaunchTarget } from "@/create-agent-preferences/preferences";
 

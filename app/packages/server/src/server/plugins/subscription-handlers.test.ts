@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { defineSubscription } from "@amble/plugin";
 import { subscribePluginRpc } from "@amble/plugin/client/host";
 import type { PluginSubscriptionContext } from "@amble/plugin/server";

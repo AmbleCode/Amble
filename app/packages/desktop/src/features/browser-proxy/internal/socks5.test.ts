@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Duplex, PassThrough } from "node:stream";
 import { describe, expect, test } from "vitest";
 import { NetworkTunnelCloseReason } from "@amble/protocol/network-tunnel";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SyncResponseMeta, SyncUpdatePayload } from "@amble/protocol/sync/descriptor";
 
 /**

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Reproducible terminal latency benchmark (Node-only, isolated daemon).
  *

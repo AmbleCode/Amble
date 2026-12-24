@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { RouteLeaveGuard } from "./index";
 
 export type { RouteLeaveGuard } from "./index";

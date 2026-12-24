@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { SessionInboundMessageSchema } from "./messages";
 import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@amble/protocol/agent-title-limits";

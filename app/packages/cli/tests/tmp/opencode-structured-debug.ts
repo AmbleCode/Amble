@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createE2ETestContext } from "../helpers/test-daemon.ts";
 
 const schema = JSON.stringify({

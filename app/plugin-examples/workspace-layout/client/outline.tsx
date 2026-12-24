@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQuery } from "@tanstack/react-query";
 import {
   type PluginLayoutTab,

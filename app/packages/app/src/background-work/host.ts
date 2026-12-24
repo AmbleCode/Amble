@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleAgentBackgroundWorkItem } from "@amble/client";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";

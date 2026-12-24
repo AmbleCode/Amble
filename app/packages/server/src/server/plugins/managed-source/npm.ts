@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import compareVersions from "semver/functions/compare.js";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

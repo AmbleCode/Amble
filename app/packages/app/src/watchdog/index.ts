@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { requireOptionalNativeModule } from "expo-modules-core";
 import Constants from "expo-constants";
 import { resolveAppVersion } from "@/utils/app-version";

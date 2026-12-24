@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalGridCellMetrics } from "./terminal-grid-metrics";
 import type { TerminalSelectionPoint, TerminalSelectionViewport } from "./terminal-selection";
 import { UnicodeGraphemesAddon } from "@xterm/addon-unicode-graphemes";

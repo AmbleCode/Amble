@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";

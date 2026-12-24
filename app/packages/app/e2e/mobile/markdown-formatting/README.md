@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Inline code formatting
 
 This fixture renders the production `MarkdownRenderer` with plain, bold, italic,

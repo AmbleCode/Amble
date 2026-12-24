@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execCommand } from "@amble/plugin/server";
 import type {
   ProviderInstallation,

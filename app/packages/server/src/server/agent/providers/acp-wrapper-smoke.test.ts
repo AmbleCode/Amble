@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ClientSideConnection } from "@agentclientprotocol/sdk";
 import type {
   PromptResponse,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type Page } from "@playwright/test";
 import { buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";

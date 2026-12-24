@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Records only the Android workspace-creation repro window.
 #
 # The setup Maestro flow gets the app to the open sidebar with a prepared

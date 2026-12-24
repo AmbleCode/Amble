@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { requestTimelineReplacement } from "./timeline-replacement";

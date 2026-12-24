@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CreateTerminalResponse, ListTerminalsResponse } from "@amble/protocol/messages";
 import { upsertTerminalListEntry } from "@/utils/terminal-list";
 

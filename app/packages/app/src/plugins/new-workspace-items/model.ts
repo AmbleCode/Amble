@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@amble/protocol/agent-types";
 import type { PluginHostProps, PluginNewWorkspace } from "@amble/plugin/client";
 import type { PickerItem } from "@/screens/new-workspace-picker-item";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { generateMessageId } from "@/types/stream";
 import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";

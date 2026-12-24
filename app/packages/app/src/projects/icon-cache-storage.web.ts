@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProjectIconCacheStorage } from "./icon-cache";
 
 const DATABASE_NAME = "amble-project-icon-cache";

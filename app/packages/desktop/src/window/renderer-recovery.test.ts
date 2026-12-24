@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { describe, expect, it } from "vitest";
 import { reloadWhenRendererExits } from "./renderer-recovery.js";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentProfile } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { createAgentProfileWriteQueue } from "./profile-write-queue";

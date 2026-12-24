@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginServerContext } from "@amble/plugin/server";
 
 export default function contribute(server: PluginServerContext) {

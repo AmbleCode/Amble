@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TunnelTarget } from "@amble/plugin/server";

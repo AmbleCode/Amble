@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "@amble/protocol/addresses";
 import { useCallback } from "react";
 import { useToast } from "@/contexts/toast-context";

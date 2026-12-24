@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClientCore } from "../daemon-client-core.js";
 
 export interface AmbleTerminal {

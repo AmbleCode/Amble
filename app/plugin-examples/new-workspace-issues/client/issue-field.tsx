@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useNewWorkspace, useRpc } from "@amble/plugin/client";
 import { Combobox } from "@amble/plugin/client/ui";

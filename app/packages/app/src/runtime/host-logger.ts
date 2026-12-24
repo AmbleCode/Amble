@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "@amble/client/internal/daemon-client";
 
 export function createHostLogger(
