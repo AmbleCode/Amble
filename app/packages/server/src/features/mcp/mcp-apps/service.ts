@@ -99,7 +99,8 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
     signal?: AbortSignal,
   ): Promise<T> {
     const deny = () => {
-      console.error("MCPAPPS_DENY", disposed, signal?.aborted, deps.authorize(scope));
+      if (disposed || signal?.aborted || !deps.authorize(scope))
+        ((globalThis as any).__mcpDiag ??= []).push({ t: Date.now(), where: "deny", disposed, aborted: signal?.aborted, auth: deps.authorize(scope) });
       if (disposed || signal?.aborted || !deps.authorize(scope))
         throw new McpAppsError("MCP_APPS_DENIED");
     };

@@ -45,4 +45,5 @@ jobs:
           git config --global user.name 'Amble CI'
           git config --global user.email 'ci@example.invalid'
       - working-directory: app/packages/server
-        run: npx vitest run --exclude "**/*.e2e.test.ts" --shard=2/4 --maxWorkers=2
+        run: |
+          for i in 1 2 3; do npx --no-install vitest run --exclude "**/*.e2e.test.ts" --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/r$i.json || echo "RUN $i FAILED"; done

@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
+afterEach((ctx) => { if (ctx.task.result?.state === "fail") console.error("MCPDIAG " + JSON.stringify((globalThis as any).__mcpDiag)); });
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
 import { createMcpAppsSessionHandler } from "./session.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
