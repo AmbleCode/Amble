@@ -45,6 +45,7 @@ test.each(["invalid", "revoke", "source"])(
             agentManager: manager,
             agentStorage: storage,
             logger,
+            ambleHome: root,
             providerSnapshotManager: createProviderSnapshotManagerStub().manager,
           },
           {

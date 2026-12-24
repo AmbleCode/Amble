@@ -719,7 +719,11 @@ function WorkspaceHeaderTitleBar({
         <View style={titleTextGroupStyle}>
           <ScreenTitle
             testID="workspace-header-title"
-            style={title.length <= SHORT_HEADER_TITLE ? styles.headerTitleKept : undefined}
+            style={
+              title.length <= SHORT_HEADER_TITLE
+                ? [styles.headerTitleKept, isCompact && styles.headerTitleKeptCompact]
+                : undefined
+            }
           >
             {title}
           </ScreenTitle>
@@ -4218,7 +4222,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
   },
   // Side by side with the project line, a short name keeps its width and that line gives way.
-  headerTitleKept: { flexShrink: { xs: 1, md: 0 }, maxWidth: "100%" },
+  headerTitleKept: { flexShrink: 0, maxWidth: "100%" },
+  headerTitleKeptCompact: { flexShrink: 1 },
   headerTitleSkeleton: {
     width: 220,
     maxWidth: "100%",

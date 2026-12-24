@@ -9,6 +9,7 @@ interface FeatureStub {
   streamControlPlane?: unknown;
   daemonConfigStore?: { get: () => unknown };
   passwordStore?: DaemonPasswordStore;
+  frameCodecs?: readonly never[];
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
   buildServerInfoStatusPayload(connection: unknown): {
@@ -24,6 +25,7 @@ function payloadFor(streamControlPlane: unknown): {
   server.streamControlPlane = streamControlPlane;
   server.daemonConfigStore = { get: () => ({}) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   // The constructor assigns this; the prototype stub supplies the flags the
   // payload reads so the feature gate can be tested in isolation.
   server.sharedQueueStaging = { available: false, imagesAvailable: false };

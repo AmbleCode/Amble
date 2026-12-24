@@ -301,18 +301,20 @@ export function createWorkspaceArchive(
 
       const retainBackingDirectory = request.retainBackingDirectory === true;
 
+      // Only an archive that removes the directory can discard what is in it.
+      const willDispose =
+        !retainBackingDirectory &&
+        target.backing !== null &&
+        target.backing.ownedByAmble &&
+        (await isBackingUnreferenced(
+          target.activeWorkspaces,
+          target.backing.path,
+          new Set(targetWorkspaceIds),
+          dependencies,
+        ));
+
       // Run the safety check phase inside the lane and backing gate before any mutation.
       if (!request.force) {
-        const willDispose =
-          !retainBackingDirectory &&
-          target.backing !== null &&
-          target.backing.ownedByAmble &&
-          (await isBackingUnreferenced(
-            target.activeWorkspaces,
-            target.backing.path,
-            new Set(targetWorkspaceIds),
-            dependencies,
-          ));
         const checks: WorkspaceArchiveCheck[] = [
           createRunningAgentsCheck(dependencies.agentManager),
           // A worktree's uncommitted changes are the refusal's business when the caller asked
@@ -342,9 +344,11 @@ export function createWorkspaceArchive(
       }
 
       // Amble's refusal stands behind the warnings: it also covers callers that skip them.
-      const inspection = retainBackingDirectory
-        ? { validatedGitDir: null, unreadable: false }
-        : await inspectForRefusal(target.safety, request);
+      // An archive that leaves a shared directory to its remaining workspaces refuses nothing.
+      const inspection =
+        retainBackingDirectory || (!request.force && !willDispose)
+          ? { validatedGitDir: null, unreadable: false }
+          : await inspectForRefusal(target.safety, request);
       await assertArchiveEffect(dependencies);
 
       await stopWorkspaceSetups(dependencies, target.setupWorkspaceIds, request.requestId);

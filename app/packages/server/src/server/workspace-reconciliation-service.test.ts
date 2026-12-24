@@ -2370,6 +2370,7 @@ describe("WorkspaceReconciliationService", () => {
           getWorkspace: async (id) => workspaces.get(id) ?? null,
           listActiveWorkspaces: async () =>
             Array.from(workspaces.values()).filter((workspace) => !workspace.archivedAt),
+          hasSkippedWorkspaceRecords: async () => false,
           archiveWorkspaceRecord: async (workspaceId, archivedAt) => {
             await workspaceRegistry.archive(workspaceId, archivedAt);
           },

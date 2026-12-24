@@ -158,6 +158,7 @@ describe("plugin manifest", () => {
       );
       await expect(readPluginManifest(directory)).resolves.toEqual({
         id: "example",
+        category: "plugin",
         requirements: { amble: "^0.8.0" },
       });
       await writeFile(
@@ -166,6 +167,7 @@ describe("plugin manifest", () => {
       );
       await expect(readPluginManifest(directory)).resolves.toEqual({
         id: "example",
+        category: "plugin",
         requirements: {},
       });
       expect(warn).toHaveBeenCalledTimes(2);

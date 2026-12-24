@@ -412,8 +412,9 @@ function ShownModelRow({
 }
 
 function ModelRowText({ model }: { model: AgentModelDefinition }) {
+  const compact = useIsCompactFormFactor();
   return (
-    <View style={styles.modelText}>
+    <View style={[styles.modelText, compact && styles.modelTextCompact]}>
       <Text style={styles.modelTitle} numberOfLines={1}>
         {model.label}
       </Text>
@@ -421,7 +422,10 @@ function ModelRowText({ model }: { model: AgentModelDefinition }) {
         {model.id}
       </Text>
       {model.description ? (
-        <Text style={styles.descriptionInline} numberOfLines={1}>
+        <Text
+          style={[styles.descriptionInline, compact && styles.descriptionInlineCompact]}
+          numberOfLines={1}
+        >
           {model.description}
         </Text>
       ) : null}
@@ -450,7 +454,7 @@ function CustomModelRow({
 
   return (
     <View style={[styles.modelRow, !first && settingsStyles.rowBorder]}>
-      <View style={styles.modelText}>
+      <View style={[styles.modelText, compact && styles.modelTextCompact]}>
         <Text style={[styles.modelTitle, styles.customModelText]} numberOfLines={1}>
           {model.label}
         </Text>
@@ -613,9 +617,14 @@ const styles = StyleSheet.create((theme) => ({
   modelText: {
     flex: 1,
     minWidth: 0,
-    flexDirection: { xs: "column", md: "row" },
-    alignItems: { xs: "stretch", md: "center" },
-    gap: { xs: theme.spacing[1], md: theme.spacing[3] },
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+  },
+  modelTextCompact: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: theme.spacing[1],
   },
   modelTitle: {
     color: theme.colors.foreground,
@@ -629,11 +638,15 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 0,
   },
   descriptionInline: {
-    flexGrow: { xs: 0, md: 1 },
+    flexGrow: 1,
     flexShrink: 1,
-    flexBasis: { xs: "auto", md: 0 },
+    flexBasis: 0,
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
+  },
+  descriptionInlineCompact: {
+    flexGrow: 0,
+    flexBasis: "auto",
   },
   customModelText: {
     flexShrink: 1,

@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/horizontal-scroll-boundary";
 import { STATUS_RING_HALO_INSET } from "@/components/status-ring/geometry";
 import { CHAT_COLUMN_RAIL_DATASET } from "@/chat-rail";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import type { ComposerPillsPosition } from "@/hooks/use-settings";
 import { usePanelAwareHorizontalScrollGesture } from "@/mobile-panels/gestures";
@@ -127,6 +128,7 @@ function ComposerTrackLayout({
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
+  const compact = useIsCompactFormFactor();
   const scrollGesture = usePanelAwareHorizontalScrollGesture();
   const key = `${trailingKey}\0${themeMeasureKey}`;
   const [rail, setRail] = useState<number | null>(null);
@@ -172,7 +174,11 @@ function ComposerTrackLayout({
   );
   return (
     <View
-      style={placement === "top" ? styles.barTop : styles.bar}
+      style={
+        placement === "top"
+          ? [styles.barTop, compact && styles.barTopCompact]
+          : [styles.bar, compact && styles.barCompact]
+      }
       dataSet={trackBarDataSet(placement)}
       pointerEvents="box-none"
       onLayout={handleBarLayout}
@@ -683,20 +689,20 @@ const styles = StyleSheet.create((theme) => {
       bottom: 0,
       alignItems: "center",
       paddingHorizontal: theme.spacing[4],
-      paddingBottom: {
-        xs: COMPOSER_PILL_CLEARANCE.compact,
-        md: COMPOSER_PILL_CLEARANCE.wide,
-      },
+      paddingBottom: COMPOSER_PILL_CLEARANCE.wide,
+    },
+    barCompact: {
+      paddingBottom: COMPOSER_PILL_CLEARANCE.compact,
     },
     // On top of the list: part of the layout, so the transcript starts below it.
     barTop: {
       alignItems: "center",
       alignSelf: "stretch",
       paddingHorizontal: theme.spacing[4],
-      paddingTop: {
-        xs: COMPOSER_PILL_CLEARANCE.compact,
-        md: COMPOSER_PILL_CLEARANCE.wide,
-      },
+      paddingTop: COMPOSER_PILL_CLEARANCE.wide,
+    },
+    barTopCompact: {
+      paddingTop: COMPOSER_PILL_CLEARANCE.compact,
     },
     trackViewport: {
       width: "100%",

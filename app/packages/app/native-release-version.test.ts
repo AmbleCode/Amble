@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, it } from "vitest";
 
 const requireFromExpo = createRequire(require.resolve("expo/package.json"));
-const { getConfig } = requireFromExpo("@expo/config");
 const easConfig = require("./eas.json");
 const pkg = require("./package.json");
 const ambleVersion = require("./amble-version.json");
@@ -31,9 +31,21 @@ function restoreEnv() {
   }
 }
 
-// app.config.js exports a static object, so load it the way the Expo CLI does.
+// app.config.js exports a static object that reads the build switches from the environment, so
+// each load runs in a fresh Node process, the way the Expo CLI loads it. Inside this worker the
+// first evaluation is reused, whatever the environment says later.
 function loadAppConfig() {
-  return getConfig(__dirname, { skipSDKVersionRequirement: true }).exp;
+  const script = `const { getConfig } = require(${JSON.stringify(requireFromExpo.resolve("@expo/config"))});
+const { exp } = getConfig(${JSON.stringify(__dirname)}, { skipSDKVersionRequirement: true });
+process.stdout.write("\\nAPP_CONFIG_JSON:" + JSON.stringify(exp) + "\\n");`;
+  const output = execFileSync(process.execPath, ["-e", script], {
+    env: process.env,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const line = output.split("\n").find((candidate) => candidate.startsWith("APP_CONFIG_JSON:"));
+  if (!line) throw new Error(`The app config printed nothing: ${output}`);
+  return JSON.parse(line.slice("APP_CONFIG_JSON:".length));
 }
 
 afterEach(restoreEnv);

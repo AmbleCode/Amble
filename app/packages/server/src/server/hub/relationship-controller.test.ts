@@ -1509,6 +1509,10 @@ describe("Hub relationship", () => {
     );
 
     expect(relationship.relationshipFile()?.relationship.permissions).toEqual([]);
+    // Revoking the last permission withdraws the Hub link itself (OWNER_ACCESS_REVOKED, 4003);
+    // a request sent afterwards must not reach the provider.
+    expect(relationship.latestSocketCloseCode()).toBe(4003);
+    const attempts = relationship.providerCreations();
     const hubResponses = relationship.sendHubRequestOnLatest({
       type: "hub.execution.agent.create.request",
       requestId: "blocked-hub-exec",
@@ -1517,15 +1521,15 @@ describe("Hub relationship", () => {
       cwd: "/workspace",
       prompt: "Should not run",
     });
-    expect(hubResponses).toContainEqual({
-      type: "rpc_error",
-      payload: {
-        requestId: "blocked-hub-exec",
-        requestType: "hub.execution.agent.create.request",
-        error: "Session is not authorized for hub.execution.agent.create.request",
-        code: "access_denied",
-      },
-    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(relationship.providerCreations()).toBe(attempts);
+    expect(
+      hubResponses.some(
+        (message) =>
+          message.type === "hub.execution.agent.create.response" &&
+          message.payload.requestId === "blocked-hub-exec",
+      ),
+    ).toBe(false);
   });
 
   test("a caller cannot connect a Hub relationship with permissions it does not hold", async () => {

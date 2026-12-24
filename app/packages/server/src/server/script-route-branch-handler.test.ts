@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ScriptRouteStore, ServiceProxyRouteCollisionError } from "./script-proxy.js";
+import { ScriptRouteStore, ServiceProxyRouteCollisionError } from "./service-proxy.js";
 import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 

@@ -691,6 +691,7 @@ export function DesktopSourceChooser({
   onRemoveVirtual?(screenId: string): void;
   onChangeVirtual?(screenId: string, mode: StreamVirtualDisplaySelection): void;
 }) {
+  const compact = useIsCompactFormFactor();
   const virtualSource = useVirtualCardSource(availability, hostPlatform);
   const virtualCapability = virtualSource?.virtualDisplay;
   const virtualScreens = nativeScreens(virtualSource);
@@ -703,7 +704,7 @@ export function DesktopSourceChooser({
     [onEditApps],
   );
   return (
-    <View style={styles.start} testID="desktop-source-chooser">
+    <View style={[styles.start, compact && styles.startCompact]} testID="desktop-source-chooser">
       <ComputerHeader hostName={hostName} hostPlatform={hostPlatform} connected={connected} />
       <ScreensSection
         availability={availability}

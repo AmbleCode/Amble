@@ -14,6 +14,7 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
   stub.passwordStore = new DaemonPasswordStore();
+  stub.frameCodecs = [];
   stub.serverCapabilities = {};
   stub.pushNotifications = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };

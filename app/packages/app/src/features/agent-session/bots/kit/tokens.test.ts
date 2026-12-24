@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PluginThemeContribution } from "@amble/plugin";
 import { buildPluginTheme } from "@/plugins/themes/palette";
 import { THEME_OPTIONS, lightTheme, type Theme } from "@/styles/theme";
-import { contrastRatio } from "@/utils/color";
+import { contrastRatio, mixHexColors } from "@/utils/color";
 import {
   BOTS_ROLES,
   SHARED_SOURCE_COLORS,
@@ -162,11 +162,20 @@ const KNOWN_SHORTFALLS = [
 
 const COLOR = /^(?:#[0-9a-f]{6}(?:[0-9a-f]{2})?|rgba?\([\d.,\s]+\))$/i;
 
+/** What a token shows once painted over `ground`; the built-in themes' hairlines are translucent. */
+function paintedOver(ground: string, token: string): string {
+  if (!token.startsWith("rgba")) return token;
+  const [r, g, b, alpha] = (token.match(/[\d.]+/g) ?? []).map(Number);
+  const ink = `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+  return mixHexColors(ground, ink, alpha);
+}
+
 /** `theme: ink on ground` for each pair below its floor in `theme`. */
 function shortfallsIn({ name, theme }: { name: string; theme: Theme }): string[] {
   const colors = botsColors(theme);
   return PAIRS.filter(
-    ([ink, ground, floor]) => contrastRatio(colors[ink], colors[ground]) < floor,
+    ([ink, ground, floor]) =>
+      contrastRatio(paintedOver(colors[ground], colors[ink]), colors[ground]) < floor,
   ).map(([ink, ground]) => `${name}: ${ink} on ${ground}`);
 }
 

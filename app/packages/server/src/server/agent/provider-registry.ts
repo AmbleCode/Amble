@@ -933,7 +933,7 @@ function createRegistryEntry(
   const { createBaseClient: _createBaseClient, contract: _contract, ...configuration } = resolved;
   return {
     ...resolved.definition,
-    nativeSessionStoreKey: modelClient.nativeSessionStoreKey,
+    nativeSessionStoreKey: modelClient.nativeSessionStoreKey?.bind(modelClient),
     catalogRefresh:
       resolved.definition.catalogRefresh ?? modelClient.catalogRefresh ?? "background",
     configuration,

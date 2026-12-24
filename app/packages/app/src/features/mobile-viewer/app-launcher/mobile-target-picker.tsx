@@ -6,6 +6,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Monitor from "lucide-react-native/icons/monitor";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { bySizing } from "@/components/ui/control-geometry";
 import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
@@ -408,5 +409,5 @@ const styles = StyleSheet.create((theme) => ({
     marginHorizontal: -theme.spacing[2],
     paddingHorizontal: theme.spacing[2],
   },
-  search: { minHeight: { xs: 44, md: 32 } },
+  search: { minHeight: bySizing({ touch: 44, pointer: 32 }) },
 }));

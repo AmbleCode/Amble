@@ -48,6 +48,10 @@ describe("resolveThemeCatalog", () => {
       "ghostty",
       "nikus",
       "pureBlack",
+      "forest",
+      "teal",
+      "plum",
+      "rose",
       "catppuccin/theme/mocha",
     ]);
     expect(options.find((option) => option.selected)?.id).toBe("dark");

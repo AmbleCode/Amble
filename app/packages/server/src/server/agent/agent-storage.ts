@@ -15,7 +15,7 @@ import {
   AgentMetricSchema,
   AgentOptionControlSchema,
   AgentStatusSchema,
-} from "../messages.js";
+} from "@amble/protocol/messages";
 import { TeamAssignmentStore } from "./multitask-team/index.js";
 import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
 import { toStoredAgentRecord } from "./agent-projections.js";

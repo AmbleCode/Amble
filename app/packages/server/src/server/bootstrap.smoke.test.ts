@@ -1788,18 +1788,13 @@ test("disabled recovery closes stale active records without resuming sessions", 
   try {
     // COMPAT(amble): a record whose unfinished turn Amble's own recovery resumes (a persisted
     // `running` status with a session) is left exactly as written; every other stale active record
-    // is closed and none is marked for resume.
+    // is closed and none is marked for resume. A record that would not change is not rewritten,
+    // so an idle, error or closed record stays exactly as it was stored.
     const expected = records.map((record) =>
-      isRestartRecoveryPending(record)
+      isRestartRecoveryPending(record) ||
+      (record.lastStatus !== "running" && record.lastStatus !== "initializing")
         ? record
-        : {
-            ...record,
-            resumeOnStartup: false,
-            lastStatus:
-              record.lastStatus === "running" || record.lastStatus === "initializing"
-                ? "closed"
-                : record.lastStatus,
-          },
+        : { ...record, resumeOnStartup: false, lastStatus: "closed" as const },
     );
     expect(
       (await handle.daemon.agentStorage.listAll()).sort((a, b) => a.id.localeCompare(b.id)),

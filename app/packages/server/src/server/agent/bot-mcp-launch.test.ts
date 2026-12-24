@@ -34,6 +34,8 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     resolveProviderLaunchConfig(
       config: AgentSessionConfig,
       context: AgentLaunchContext,
+      ambleToolsDelivery: "none" | "native" | "http",
+      owner: undefined,
     ): AgentSessionConfig;
     requireExternalMcpSupport(session: AgentSession, config: AgentSessionConfig): Promise<void>;
     clients: Map<
@@ -57,20 +59,30 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
   // The create/resume entry points declare current explicit choices before preparation.
   declareExternalMcpServers(original.mcpServers);
   const prepared = await manager.prepareSessionConfig(original, "managed");
-  expect(Object.keys(prepared.launchConfig.mcpServers ?? {})).toEqual(["amble"]);
-  expect(prepared.launchConfig.mcpServers?.amble).toMatchObject({
-    url: "http://localhost/_internal/mcp/agents?callerAgentId=managed",
-  });
+  // Preparation drops every saved, host and plugin server; the daemon's own server joins per launch.
+  expect(Object.keys(prepared.launchConfig.mcpServers ?? {})).toEqual([]);
   expect(prepared.storedConfig.mcpServers).toEqual(original.mcpServers);
-  const context: AgentLaunchContext = {};
-  manager.resolveProviderLaunchConfig(prepared.launchConfig, context);
+  const context: AgentLaunchContext = { agentId: "managed" };
+  const resolvedManaged = manager.resolveProviderLaunchConfig(
+    prepared.launchConfig,
+    context,
+    "http",
+    undefined,
+  );
   expect(context.mcpIsolation).toBe("amble-only");
+  expect(Object.keys(resolvedManaged.mcpServers ?? {})).toEqual(["amble"]);
+  expect(resolvedManaged.mcpServers?.amble).toMatchObject({
+    type: "http",
+    url: "http://localhost/_internal/mcp/agents",
+  });
   const ordinary = await manager.prepareSessionConfig(original, "ordinary");
-  const ordinaryContext: AgentLaunchContext = {};
+  const ordinaryContext: AgentLaunchContext = { agentId: "ordinary" };
   // Host MCP servers are merged when the provider launch config is resolved, not at preparation.
   const resolvedOrdinary = manager.resolveProviderLaunchConfig(
     ordinary.launchConfig,
     ordinaryContext,
+    "http",
+    undefined,
   );
   expect(Object.keys(resolvedOrdinary.mcpServers ?? {}).sort()).toEqual([
     "amble",

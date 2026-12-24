@@ -63,6 +63,7 @@ describe("toggleStates and toggleSummary", () => {
       { label: "See files", raw: "files.read", allowed: false },
       { label: "Change files", raw: "files.write", allowed: true },
       { label: "Terminals", raw: "terminal", allowed: false },
+      { label: "Apple Watch calls", raw: "watch.calls", allowed: false },
     ]);
   });
 

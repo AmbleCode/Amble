@@ -18,6 +18,7 @@ import Square from "lucide-react-native/icons/square";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { composerPillStyles } from "@/composer/pill-styles";
 import { useFetchQuery } from "@/data/query";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -104,6 +105,7 @@ function ControlPill({
     retry: false,
   });
   const app = query.data ?? null;
+  const compact = useIsCompactFormFactor();
   const { mutate } = stop;
   const press = useCallback(() => {
     if (app) mutate(app);
@@ -117,7 +119,10 @@ function ControlPill({
     ? t("computerControl.stopAction", { app, computer })
     : t("computerControl.stopActionNoComputer", { app });
   return (
-    <View style={[composerPillStyles.body, styles.pill]} testID="computer-control-line">
+    <View
+      style={[composerPillStyles.body, styles.pill, compact && styles.pillCompact]}
+      testID="computer-control-line"
+    >
       <ThemedMonitor size={ICON_SIZE.sm} uniProps={mutedColor} />
       <View style={styles.words}>
         <Text
@@ -148,7 +153,8 @@ function ControlPill({
 
 const styles = StyleSheet.create((theme) => ({
   // A compact pane has less room than the bar's desktop rail, so the cap follows the breakpoint.
-  pill: { maxWidth: { xs: 280, md: PILL_MAX_WIDTH } },
+  pill: { maxWidth: PILL_MAX_WIDTH },
+  pillCompact: { maxWidth: 280 },
   words: { flexShrink: 1, minWidth: 0 },
   failed: { color: theme.colors.destructive },
   // A glyph target, not a control with its own frame: the pill is already the frame. The size
