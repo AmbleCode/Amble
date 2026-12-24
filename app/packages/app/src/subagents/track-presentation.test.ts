@@ -61,8 +61,8 @@ describe("buildSubagentPillPresentation", () => {
       ]),
     ).toEqual({
       segments: [
-        { bucket: "running", text: "1 working" },
-        { bucket: "waiting", text: "2 waiting" },
+        { bucket: "running", text: "1 working", compactText: "1" },
+        { bucket: "waiting", text: "2 waiting", compactText: "2" },
       ],
       accessibilityLabel: "1 working, 2 waiting",
     });

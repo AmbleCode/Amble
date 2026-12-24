@@ -113,7 +113,7 @@ test("a background child does not make its parent look busy", () => {
   expect(buildTopLevelAgentActivityBuckets(agents).get("root")).toBe("done");
 });
 
-test("background work counts as running, for a chat and for its parent", () => {
+test("background work counts as waiting, for a chat and for its parent", () => {
   const agents = new Map(
     [
       agent("own", { backgroundWork: { count: 1 } }),
@@ -124,9 +124,9 @@ test("background work counts as running, for a chat and for its parent", () => {
   );
   const buckets = buildTopLevelAgentActivityBuckets(agents);
   expect(Object.fromEntries(buckets)).toEqual({
-    own: "running",
-    parent: "running",
+    own: "waiting",
+    parent: "waiting",
     waiting: "done",
   });
-  expect(topLevelAgentActivityBucket(agents.get("parent")!, agents)).toBe("running");
+  expect(topLevelAgentActivityBucket(agents.get("parent")!, agents)).toBe("waiting");
 });

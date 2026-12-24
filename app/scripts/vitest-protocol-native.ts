@@ -245,6 +245,10 @@ export const protocolValidationNativeFiles = [
   "notification-sound.js",
   "openrouter-routing.js",
   "usage-history.js",
+  "watch-calls.js",
+  "preapproved-chats.js",
+  "tool-approval-rules.js",
+  "native-clipboard-image.js",
 ] as const;
 
 /** Match only the reviewed compiled files, never source, tests or arbitrary subpaths. */

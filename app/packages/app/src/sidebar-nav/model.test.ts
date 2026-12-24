@@ -411,6 +411,10 @@ describe("moveSidebarNavItem", () => {
         { key: "search", visible: true },
         { key: notesKey, visible: true },
         { key: "schedules", visible: true },
+        // Saved already, so the late-added Projects and Activity rows keep these places
+        // instead of being slotted in after Search.
+        { key: "library", visible: true },
+        { key: "activity", visible: true },
       ],
     });
 
