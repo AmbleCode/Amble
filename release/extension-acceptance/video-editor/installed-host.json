@@ -1,59 +1,61 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.1.0",
-  "archive": "video-editor-0.1.0.zip",
-  "archiveSha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
-  "observedAt": "2026-12-06T22:22:09.021Z",
+  "version": "0.2.1",
+  "archive": "video-editor-0.2.1.zip",
+  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+  "observedAt": "2026-12-22T03:48:44.303Z",
   "cliVersion": "0.19.0-beta.1",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
       "name": "install from the extracted folder",
-      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor --json",
+      "args": "plugin add <test>\\install-video-editor\\video-editor --json",
       "exit": 0,
-      "stdout": "{\n  \"id\": \"video-editor\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 22,\n  \"category\": \"addon\",\n  \"name\": \"Video editor\",\n  \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\"\n    }\n  }\n}\n",
+      "stdout": "{\n  \"id\": \"video-editor\",\n  \"path\": \"<test>\\\\install-video-editor\\\\video-editor\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 25,\n  \"category\": \"plugin\",\n  \"name\": \"Video editor\",\n  \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n  \"icon\": \"data:image/png;base64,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\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<test>\\\\install-video-editor\\\\video-editor\"\n    }\n  }\n}\n",
       "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
     },
     {
       "name": "list after install",
       "args": "plugin ls --json",
       "exit": 0,
-      "stdout": "[\n  {\n    \"id\": \"video-editor\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 22,\n    \"category\": \"addon\",\n    \"name\": \"Video editor\",\n    \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\"\n      }\n    }\n  }\n]\n",
+      "stdout": "[\n  {\n    \"id\": \"video-editor\",\n    \"path\": \"<test>\\\\install-video-editor\\\\video-editor\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 25,\n    \"category\": \"plugin\",\n    \"name\": \"Video editor\",\n    \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n    \"icon\": \"data:image/png;base64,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\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<test>\\\\install-video-editor\\\\video-editor\"\n      }\n    }\n  }\n]\n",
       "stderr": ""
     },
     {
       "name": "plugin logs",
       "args": "plugin logs video-editor",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:22:09.753Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:22:19.119Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:48:45.287Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:49:06.845Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
       "name": "reload",
       "args": "plugin reload video-editor",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \nvideo-editor          running     yes       <test>\\install-video-editor\\video-editor  -                 <test>\\install-video-editor\\video-editor                                          \n",
       "stderr": ""
     },
     {
       "name": "disable",
       "args": "plugin disable video-editor",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \nvideo-editor          disabled    no        <test>\\install-video-editor\\video-editor  -                 <test>\\install-video-editor\\video-editor                                          \n",
       "stderr": ""
     },
     {
       "name": "enable",
       "args": "plugin enable video-editor",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \nvideo-editor          running     yes       <test>\\install-video-editor\\video-editor  -                 <test>\\install-video-editor\\video-editor                                          \n",
       "stderr": ""
     },
     {
       "name": "remove",
       "args": "plugin remove video-editor",
       "exit": 0,
-      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                         REVISION          DIRECTORY                                                                                      ERROR                                   \nvideo-editor          disabled    no        <test>\\install-video-editor\\video-editor  -                 <test>\\install-video-editor\\video-editor                                          \n",
       "stderr": ""
     },
     {

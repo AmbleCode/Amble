@@ -148,9 +148,9 @@
     "credits": [
       "Built by Amble. VSCodium is a third-party MIT project with its own upstream license and notices."
     ],
-    "status": "source",
+    "status": "held",
     "manualSteps": 2,
-    "reason": "Activation plugin. The package download and release tag vscodium-ide-v0.1.0-preview.1 are published. Amble offers VSCodium when the plugin is enabled or the desktop IDE is already installed; enabling the plugin does not install the IDE.",
+    "reason": "Held for 0.2.8: the VSCodium tab needs the IDE download, but nothing in the app yet starts that install, so a person cannot use the add-on as shipped. Opening the IDE and routing a file into it worked in testing once the IDE was installed through the desktop bridge. The package stays published; the download is not offered with this release.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins.",
@@ -821,9 +821,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.1.1",
+    "releaseTag": "craft-anything-v0.1.2",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
       "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
@@ -854,9 +854,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-organization",
     "name": "Amble Organization",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.0-preview.3",
     "directory": "extensions/amble-organization",
-    "releaseTag": "amble-organization-v0.1.0-preview.2",
+    "releaseTag": "amble-organization-v0.1.0-preview.3",
     "summary": "Give your Bots a company structure: a CEO, coordinators and workers with goals and advisory budgets.",
     "overview": [
       "Gives your Bots a company structure: one CEO, coordinators under it and workers under them. Each role is an existing Bot, with goals and an advisory monthly token budget per role.",
@@ -867,7 +867,7 @@
       "Budgets are advisory: usage comes from each provider's reported usage after a turn, a missing cost shows as unpriced rather than zero, and a limit warns without stopping a Bot. The plugin stores one organizations.json file on the computer and cannot edit Bots or Bots projects."
     ],
     "credits": ["Built by Amble. See ADR-0158 for the design."],
-    "reason": "Release 0.1.0-preview.2 is prepared from the current source. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.3 is prepared from the current source. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",
       "Owner access to the selected host is required to install, enable and use it. Roles and goals stay on that computer and grant no permissions."

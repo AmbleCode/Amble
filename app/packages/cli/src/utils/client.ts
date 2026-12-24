@@ -11,7 +11,7 @@ import {
   waitForDaemonReady,
   resolvePaseoHome,
   type DaemonInstance,
-  readLocalCredentialForTarget,
+  readLegacyLocalCredentialForTarget,
 } from "@getpaseo/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
 export type { DaemonTarget } from "./daemon-target.js";
@@ -108,14 +108,14 @@ export function resolveDaemonCredential(
   options?: { preferLocalCredential?: boolean },
 ): { kind: "password"; password: string } | { kind: "localCredential"; token: string } | null {
   if (options?.preferLocalCredential) {
-    const token = readLocalCredentialForTarget(home, host);
+    const token = readLegacyLocalCredentialForTarget(home, host);
     if (token) return { kind: "localCredential", token };
     const password = resolveDaemonPassword(host);
     return password ? { kind: "password", password } : null;
   }
   const password = resolveDaemonPassword(host);
   if (password) return { kind: "password", password };
-  const token = readLocalCredentialForTarget(home, host);
+  const token = readLegacyLocalCredentialForTarget(home, host);
   return token ? { kind: "localCredential", token } : null;
 }
 
@@ -175,7 +175,7 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
     },
     ...(credential?.kind === "password" ? { password: credential.password } : {}),
     ...(credential?.kind === "localCredential"
-      ? { localCredential: () => readLocalCredentialForTarget(home, host) ?? undefined }
+      ? { localCredential: () => readLegacyLocalCredentialForTarget(home, host) ?? undefined }
       : {}),
     connectTimeoutMs: timeout,
     reconnect: { enabled: false },

@@ -25,11 +25,13 @@ export interface AtomicFileRuntime {
   sleep: (milliseconds: number) => Promise<void>;
 }
 
+// Each operation looks up the fs function when it runs, so a test that spies on `fs` after this
+// module loaded still intercepts the write.
 const runtime: AtomicFileRuntime = {
   platform: process.platform,
-  open: fs.open,
-  rename: fs.rename,
-  rm: fs.rm,
+  open: (filePath, flags) => fs.open(filePath, flags),
+  rename: (source, destination) => fs.rename(source, destination),
+  rm: (filePath, options) => fs.rm(filePath, options),
   now: () => performance.now(),
   sleep,
 };

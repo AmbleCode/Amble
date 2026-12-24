@@ -125,19 +125,6 @@ function getMacHelperExecutablePath(appPath, suffix = "") {
   );
 }
 
-function getMacHelperBundlePath(appPath, suffix = "") {
-  return path.join(appPath, "Contents", "Frameworks", `${EXECUTABLE_NAME} Helper${suffix}.app`);
-}
-
-function getMacHelperExecutablePath(appPath, suffix = "") {
-  return path.join(
-    getMacHelperBundlePath(appPath, suffix),
-    "Contents",
-    "MacOS",
-    `${EXECUTABLE_NAME} Helper${suffix}`,
-  );
-}
-
 function getLaunchCommand(executablePath, args) {
   if (process.platform !== "linux") {
     return {

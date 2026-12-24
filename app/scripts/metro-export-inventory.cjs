@@ -187,7 +187,12 @@ function createInventoryRequest({
       const bound = boundFile(file);
       const name = outputPath(output);
       assert.ok(
-        ["reviewed-copy", "archive-preview-script", "client-media-script"].includes(kind),
+        [
+          "reviewed-copy",
+          "archive-preview-script",
+          "client-media-script",
+          "client-push-script",
+        ].includes(kind),
         "Unreviewed copied output classification",
       );
       if (kind === "archive-preview-script") {
@@ -206,6 +211,14 @@ function createInventoryRequest({
         assert.equal(
           bound.realPath,
           path.join(canonical(foundationDirectory), "packages/app/public/amble-media-worker.js"),
+          "Unreviewed public script source",
+        );
+      }
+      if (kind === "client-push-script") {
+        assert.equal(name, "amble-push-worker.js", "Unreviewed public script output");
+        assert.equal(
+          bound.realPath,
+          path.join(canonical(foundationDirectory), "packages/app/public/amble-push-worker.js"),
           "Unreviewed public script source",
         );
       }
@@ -631,7 +644,7 @@ function classifyOutputs(request, observations) {
     });
     // This worker is an exact source-bound public copy, not a Metro module.
     // Ordinary copied JavaScript and every unknown script still require serializer evidence.
-    if (["archive-preview-script", "client-media-script"].includes(file.kind))
+    if (["archive-preview-script", "client-media-script", "client-push-script"].includes(file.kind))
       js.set(path.join(request.outputDirectory, file.output), file.sha256);
   }
   for (const entry of request.generatedFiles) {

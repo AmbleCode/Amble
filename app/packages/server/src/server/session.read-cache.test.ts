@@ -14,6 +14,7 @@ afterEach(() => {
 const handlers = Session.prototype as unknown as {
   handleListCommandsRequest(message: SessionInboundMessage): Promise<void>;
   handleProviderSubagentListRequest(message: SessionInboundMessage): Promise<void>;
+  loadProviderSubagentParent(parentAgentId: string): Promise<void>;
 };
 
 const stableConfig = {};
@@ -71,6 +72,9 @@ function fixture(
     daemonConfigStore: { get: () => stableConfig },
     sessionLogger: { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
     emit: (message: SessionOutboundMessage) => emitted.push(message),
+    loadProviderSubagentParent(parentAgentId: string) {
+      return handlers.loadProviderSubagentParent.call(context, parentAgentId);
+    },
   };
   return {
     agentManager,

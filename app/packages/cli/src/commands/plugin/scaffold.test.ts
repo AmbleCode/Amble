@@ -430,9 +430,10 @@ export default function contribute(client: PluginClientContext) {
       expect(entries.sort()).toEqual([
         ".gitignore",
         "OVERVIEW.md",
+        "README.md",
+        "amble-plugin.json",
         "index.server.ts",
         "package.json",
-        "amble-plugin.json",
         "server",
         "tsconfig.json",
       ]);

@@ -12674,7 +12674,9 @@ export class Session {
           continue;
         }
         let matched: FetchAgentsResponseEntry | null = entry;
-        if (conversationSearch) matched = await conversationSearch.match(entry);
+        // The workspace joins the candidate so a workspace without a project is found by its name.
+        if (conversationSearch)
+          matched = await conversationSearch.match({ ...entry, workspace: workspace ?? undefined });
         else if (matchesSearch && !matchesSearch({ ...entry, workspace })) matched = null;
         if (!matched) continue;
         matchedEntries.push(matched);
@@ -14016,7 +14018,7 @@ export class Session {
       const signal = this.delivery.requestSignal;
       const active = () => !signal.aborted && this.historyAuthorityCurrent();
       const query = agentDirectorySearchQuery(request);
-      const authorizedProjects = new Map<string, string>();
+      const authorizedProjects = new Map<string, string | null>();
       const search = query
         ? createConversationSearch({
             query,
@@ -14036,7 +14038,15 @@ export class Session {
         this.resolveBackgroundVisibility(request.filter?.includeBackground),
         { conversationSearch: search },
       );
-      if (search) payload.entries = await search.filterCurrent(payload.entries);
+      if (search) {
+        // The search candidates carried their workspace; the reply does not.
+        payload.entries = (await search.filterCurrent(payload.entries)).map(
+          ({
+            workspace: _workspace,
+            ...entry
+          }: FetchAgentsResponseEntry & { workspace?: unknown }) => entry,
+        );
+      }
       if (!active()) return;
       // A later result may have awaited while authority changed. Recheck every resolved
       // result without another await before replying.
@@ -14089,7 +14099,7 @@ export class Session {
 
   private async authorizeHistoryAgent(
     agentId: string,
-    admitted?: (projectId: string) => void,
+    admitted?: (projectId: string | null) => void,
   ): Promise<boolean> {
     if (!this.historyAuthorityCurrent()) return false;
     const record = await this.agentStorage.get(agentId);
@@ -14097,7 +14107,12 @@ export class Session {
     const workspaceId = record?.workspaceId ?? this.agentManager.getAgent(agentId)?.workspaceId;
     if (!workspaceId) return false;
     const workspace = await this.workspaceRegistry.get(workspaceId);
-    if (!workspace?.projectId || !this.historyAuthorityCurrent()) return false;
+    if (!workspace || !this.historyAuthorityCurrent()) return false;
+    // A workspace without a project (Amble) has no project to check; its agents stay searchable.
+    if (workspace.projectId === null) {
+      admitted?.(null);
+      return true;
+    }
     const project = await this.projectRegistry.get(workspace.projectId);
     if (!project || !this.historyAuthorityCurrent()) return false;
     admitted?.(workspace.projectId);

@@ -57,6 +57,17 @@ async function readRecord(paseoHome: string): Promise<WorkerOwnerEndpointRecord 
   }
 }
 
+function readRecordSync(
+  paseoHome: string,
+  readText: (file: string) => string,
+): WorkerOwnerEndpointRecord | null {
+  try {
+    return parseRecord(JSON.parse(readText(recordPath(paseoHome))));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Publishes this supervised worker's owner endpoint and returns the call that withdraws it.
  * Withdrawing leaves a record published by a later worker in place.
@@ -94,6 +105,28 @@ export async function withWorkerOwnerEndpoint(
 ): Promise<PidLockInfo> {
   if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
   const record = await readRecord(paseoHome);
+  if (
+    !record ||
+    record.supervisorPid !== lock.pid ||
+    record.serverId !== lock.serverId ||
+    !isStampedProcessRunning(record)
+  ) {
+    return lock;
+  }
+  return { ...lock, ownerEndpoint: record.ownerEndpoint };
+}
+
+/**
+ * The same completion for callers that cannot wait, such as the synchronous credential reader.
+ * The caller supplies the synchronous read, so this module stays free of blocking file IO.
+ */
+export function withWorkerOwnerEndpointSync(
+  paseoHome: string,
+  lock: PidLockInfo,
+  readText: (file: string) => string,
+): PidLockInfo {
+  if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
+  const record = readRecordSync(paseoHome, readText);
   if (
     !record ||
     record.supervisorPid !== lock.pid ||

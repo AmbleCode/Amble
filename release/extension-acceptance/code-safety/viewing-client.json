@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "product": "code-safety",
+  "version": "0.1.0",
+  "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
+  "recordedOn": "2026-12-22",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "result": "pass",
+  "steps": [
+    "An offline mock agent made a file edit containing eval(); the eval_injection warning arrived in the same chat (the built mock provider's edit text was patched for this run and restored)"
+  ],
+  "findings": [],
+  "screenshot": {
+    "file": "code-safety--warning-in-chat--desktop-1440x900--dark.png",
+    "sha256": "64fc57f75fc2e5318ffda6eecb592bc8f5550c27741887208bd6a75589938e05",
+    "committed": false
+  }
+}
