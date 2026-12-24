@@ -5,6 +5,8 @@ import { z } from "zod";
 
 const Items = z.array(z.string().trim().min(1).max(240)).max(20);
 export const BotProactivityLookSlotSchema = z.enum(["morning", "afternoon", "evening"]);
+/** The same presets as the Bot run-frequency picker. */
+export const BotProactivityLookEverySchema = z.enum(["15m", "30m", "hourly", "daily"]);
 
 export const BotProactivitySettingsSchema = z.object({
   enabled: z.boolean(),
@@ -12,6 +14,8 @@ export const BotProactivitySettingsSchema = z.object({
   doNotWantToHear: Items,
   style: z.string().trim().max(400),
   lookTimes: z.array(BotProactivityLookSlotSchema).max(3),
+  /** A repeating schedule instead of times of day. When set, `lookTimes` is ignored. */
+  lookEvery: BotProactivityLookEverySchema.nullable().default(null),
   allowedWithoutAsking: Items,
 });
 export type BotProactivitySettings = z.infer<typeof BotProactivitySettingsSchema>;

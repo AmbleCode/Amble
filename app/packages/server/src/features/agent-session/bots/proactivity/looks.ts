@@ -2,13 +2,21 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { writePrivateFileAtomic } from "../../../../server/private-files.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
-import type { LookSlot, ProactivitySettings } from "./settings.js";
+import type { LookEvery, LookSlot, ProactivitySettings } from "./settings.js";
 
 /** Local-time windows in which a slot's look may start. Outside every window nothing starts. */
 export const LOOK_WINDOWS: Record<LookSlot, { from: number; to: number }> = {
   morning: { from: 8, to: 12 },
   afternoon: { from: 13, to: 17 },
   evening: { from: 18, to: 22 },
+};
+
+/** How long after a Bot's last look the next one may start, for a repeating schedule. */
+export const LOOK_EVERY_MS: Record<LookEvery, number> = {
+  "15m": 15 * 60_000,
+  "30m": 30 * 60_000,
+  hourly: 60 * 60_000,
+  daily: 24 * 60 * 60_000,
 };
 
 const TICK_MS = 10 * 60_000;
@@ -30,15 +38,15 @@ export function currentSlot(now: Date): LookSlot | null {
 const dayKey = (now: Date) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-export function lookPrompt(slot: LookSlot): string {
+export function lookPrompt(when: LookSlot | "scheduled"): string {
   return [
-    `${LOOK_PREFIX} This is your ${slot} look. The person is not waiting on you.`,
+    `${LOOK_PREFIX} This is your ${when === "scheduled" ? "scheduled" : when} look. The person is not waiting on you.`,
     `Call ${PROACTIVITY_TOOL} (action "get") first and follow it.`,
     "Look at what changed since your last look: their messages, the things you track, their apps, the",
     "world. Find the one thing most worth their attention now, or nothing. Prefer doing the work to",
     "suggesting it, so that only their yes is missing. Do not repeat anything they have already heard,",
     "do not nag about an offer they did not answer, and say nothing about topics they cancelled.",
-    "If nothing earns a message, reply with the single line: Nothing new.",
+    "If nothing earns a message, end your turn without writing anything.",
   ].join("\n");
 }
 
@@ -71,6 +79,29 @@ export interface ProactiveLooks {
   tick(): Promise<number>;
   start(): void;
   dispose(): void;
+}
+
+/** What one pass is looking for: the window or interval it is in, and the mark each Bot gets. */
+interface LookPlan {
+  slot: LookSlot | null;
+  every: LookEvery | null;
+  stamp: string;
+}
+
+/** Either a repeating schedule or the times of day the person chose, never both; null when none applies now. */
+function planFor(settings: ProactivitySettings, now: Date): LookPlan | null {
+  if (!settings.enabled) return null;
+  if (settings.lookEvery)
+    return { slot: null, every: settings.lookEvery, stamp: `t:${now.getTime()}` };
+  const slot = currentSlot(now);
+  if (!slot || !settings.lookTimes.includes(slot)) return null;
+  return { slot, every: null, stamp: `${dayKey(now)}:${slot}` };
+}
+
+function isDue(mark: string | undefined, plan: LookPlan, now: Date): boolean {
+  if (!plan.every) return mark !== plan.stamp;
+  const last = mark?.startsWith("t:") ? Number(mark.slice(2)) : Number.NaN;
+  return !Number.isFinite(last) || now.getTime() - last >= LOOK_EVERY_MS[plan.every];
 }
 
 /**
@@ -107,43 +138,47 @@ export function createProactiveLooks(
     });
   }
 
+  /** Starts one audited look on a Bot. False when it could not be started. */
+  async function look(botId: string, plan: LookPlan): Promise<boolean> {
+    const sourceId = `look:${plan.stamp}:${botId}`;
+    let auditId: string | null = null;
+    try {
+      auditId = await ports.audit.startRun({
+        botId,
+        initiator: { kind: "agent", sourceId },
+        action: LOOK_AUDIT_ACTION,
+      });
+      await ports.sendTurn({
+        agentId: botId,
+        prompt: lookPrompt(plan.slot ?? "scheduled"),
+        clientMessageId: sourceId,
+      });
+      return true;
+    } catch (error) {
+      if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
+      ports.diagnostic("BOT_PROACTIVE_LOOK_FAILED", { botId });
+      return false;
+    }
+  }
+
   async function tick(): Promise<number> {
     if (disposed || running) return 0;
     running = true;
     let woken = 0;
     try {
       const now = ports.now();
-      const slot = currentSlot(now);
-      if (!slot || ports.inQuietHours?.()) return 0;
-      const settings = await ports.readSettings();
-      if (!settings.enabled || !settings.lookTimes.includes(slot)) return 0;
+      if (ports.inQuietHours?.()) return 0;
+      const plan = planFor(await ports.readSettings(), now);
+      if (!plan) return 0;
       await ports.assertRuntimeRunning();
       const marks = await load();
-      const stamp = `${dayKey(now)}:${slot}`;
       for (const botId of await ports.listBotIds()) {
         if (disposed || woken >= PER_TICK) break;
-        if (marks[botId] === stamp) continue;
+        if (!isDue(marks[botId], plan, now)) continue;
         if (!(await ports.authorize(botId)) || !(await ports.canAdmitTurn(botId))) continue;
-        marks[botId] = stamp;
+        marks[botId] = plan.stamp;
         await save();
-        const sourceId = `look:${stamp}:${botId}`;
-        let auditId: string | null = null;
-        try {
-          auditId = await ports.audit.startRun({
-            botId,
-            initiator: { kind: "agent", sourceId },
-            action: LOOK_AUDIT_ACTION,
-          });
-          await ports.sendTurn({
-            agentId: botId,
-            prompt: lookPrompt(slot),
-            clientMessageId: sourceId,
-          });
-          woken += 1;
-        } catch (error) {
-          if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
-          ports.diagnostic("BOT_PROACTIVE_LOOK_FAILED", { botId });
-        }
+        if (await look(botId, plan)) woken += 1;
       }
     } catch (error) {
       ports.diagnostic("BOT_PROACTIVE_LOOK_SKIPPED", { error: String(error) });

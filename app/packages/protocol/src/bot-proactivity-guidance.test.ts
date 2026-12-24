@@ -24,6 +24,6 @@ describe("the one copy of the Bot proactivity wording", () => {
     expect(look).toContain("the one thing most worth their attention now, or nothing");
     expect(look).toContain("do not nag about an offer they did not answer");
     expect(look).toContain("say nothing about what they cancelled or declined");
-    expect(look).toContain("If nothing earns a message, say so in one short line and stop.");
+    expect(look).toContain("If nothing earns a message, end your turn without writing anything.");
   });
 });

@@ -37,7 +37,7 @@ export const PROACTIVITY_LOOK_LINES: readonly string[] = [
   "Find the one thing most worth their attention now, or nothing. Prefer doing the work to",
   "suggesting it, so that only their yes is missing. Do not repeat what they have already heard, do",
   "not nag about an offer they did not answer, and say nothing about what they cancelled or",
-  "declined. If nothing earns a message, say so in one short line and stop.",
+  "declined. If nothing earns a message, end your turn without writing anything.",
 ];
 
 /** What a Bot cannot see of the person's life. */

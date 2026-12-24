@@ -1,7 +1,9 @@
 export { PROACTIVITY_SETTINGS_GUIDANCE, PROACTIVITY_TOOL } from "./guidance.js";
 export {
   DEFAULT_PROACTIVITY_SETTINGS,
+  LOOK_EVERY,
   LOOK_SLOTS,
+  type LookEvery,
   type LookSlot,
   ProactivitySettingsSchema,
   ProactivitySettingsStore,

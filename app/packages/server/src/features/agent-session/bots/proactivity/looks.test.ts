@@ -93,4 +93,27 @@ describe("proactive looks", () => {
     const again = createProactiveLooks(first.ports, { directory: first.dir });
     expect(await again.tick()).toBe(0);
   });
+
+  test("a repeating schedule looks at any hour, then waits its interval", async () => {
+    const { looks, sent, state } = setup({ lookEvery: "hourly" }, new Date(2026, 11, 23, 3, 0));
+    state.bots = ["a"];
+    expect(await looks.tick()).toBe(1);
+    expect(sent[0]!.prompt).toBe(lookPrompt("scheduled"));
+    state.now = new Date(2026, 11, 23, 3, 30);
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 23, 4, 0);
+    expect(await looks.tick()).toBe(1);
+  });
+
+  test("a repeating schedule replaces the times of day, and still honours the off switch", async () => {
+    const both = setup({ lookEvery: "daily", lookTimes: ["evening"] });
+    both.state.bots = ["a"];
+    expect(await both.looks.tick()).toBe(1);
+    expect(await setup({ lookEvery: "30m", enabled: false }).looks.tick()).toBe(0);
+  });
+
+  test("an empty look ends without a reply", () => {
+    expect(lookPrompt("morning")).toContain("end your turn without writing anything");
+    expect(lookPrompt("morning")).not.toContain("Nothing new");
+  });
 });

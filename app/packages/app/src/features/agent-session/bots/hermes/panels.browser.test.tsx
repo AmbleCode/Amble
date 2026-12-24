@@ -298,13 +298,14 @@ test("the section shows each panel only for an Owner on a computer that offers i
   expect(viewer.textContent).toBe("");
 });
 
-test("Proactivity settings load, save a look time off, and send the lists the person typed", async () => {
+test("Proactivity settings load, switch the look between a schedule and times of day, and send the lists the person typed", async () => {
   const stored = {
     enabled: true,
     wantsToHear: ["trip changes"],
     doNotWantToHear: [],
     style: "",
     lookTimes: ["morning" as const],
+    lookEvery: null,
     allowedWithoutAsking: [],
   };
   const botProactivity = vi.fn(
@@ -313,8 +314,20 @@ test("Proactivity settings load, save a look time off, and send the lists the pe
   );
   await mount(<BotProactivityPanel client={client({ botProactivity } as never)} />);
   await expect.element(page.getByTestId("bot-proactivity-wants")).toHaveValue("trip changes");
-  await page.getByTestId("bot-proactivity-morning").click();
-  expect(botProactivity).toHaveBeenLastCalledWith({ action: "set", settings: { lookTimes: [] } });
+  // One picker: a schedule replaces the times of day...
+  await page.getByTestId("bot-proactivity-look-button").click();
+  await page.getByText("Every hour", { exact: true }).click();
+  expect(botProactivity).toHaveBeenLastCalledWith({
+    action: "set",
+    settings: { lookTimes: [], lookEvery: "hourly" },
+  });
+  // ...and a time of day replaces the schedule.
+  await page.getByTestId("bot-proactivity-look-button").click();
+  await page.getByText("botsProactivity.evening", { exact: true }).click();
+  expect(botProactivity).toHaveBeenLastCalledWith({
+    action: "set",
+    settings: { lookTimes: ["evening"], lookEvery: null },
+  });
   await page.getByTestId("bot-proactivity-avoid").fill("newsletters\nsales");
   await page.getByTestId("bot-proactivity-save").click();
   expect(botProactivity).toHaveBeenLastCalledWith({

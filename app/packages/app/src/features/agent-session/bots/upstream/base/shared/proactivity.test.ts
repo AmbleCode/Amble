@@ -26,7 +26,7 @@ describe("proactivity in the shared Bot prompt", () => {
       const text = flat(runModeGuidance(mode));
       expect(text).toContain("the one thing most worth their attention now, or nothing");
       expect(text).toContain("do not nag about an offer they did not answer");
-      expect(text).toContain("say so in one short line and stop");
+      expect(text).toContain("end your turn without writing anything");
     }
     expect(runModeGuidance("attended")).toBe("");
   });
