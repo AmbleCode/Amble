@@ -89,8 +89,8 @@ export function BotsProactivitySection({ serverId }: { serverId: string }) {
   if (!isOwner || !client || !proactivity) return null;
   return (
     <HermesPanel
-      titleKey="Proactive Bots"
-      hintKey="Choose what Bots may bring you on their own, and when they look in the background."
+      titleKey="botsProactivity.title"
+      hintKey="botsProactivity.hint"
       testID="bots-hermes-proactivity"
     >
       <BotProactivityPanel client={client} />
