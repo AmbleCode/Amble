@@ -90,6 +90,16 @@ export class ComputerControlState {
     return this.now() - entry.lastActionAt < COMPUTER_CONTROL_ACTIVE_MS ? entry.app : null;
   }
 
+  /** Every application some agent is controlling now. */
+  activeApps(): string[] {
+    const apps: string[] = [];
+    for (const id of this.agents.keys()) {
+      const app = this.controlling(id);
+      if (app) apps.push(app);
+    }
+    return apps;
+  }
+
   /**
    * The newest Stop covering this agent: a Stop on this host, its own, or one above it. 0 when
    * there is none. The host Stop is read even for an agent first seen after it, so a detached or

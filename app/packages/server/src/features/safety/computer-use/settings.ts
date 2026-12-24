@@ -11,11 +11,33 @@
 export interface ComputerUseSettings {
   enabled: boolean;
   appAllowlist: string[];
+  /**
+   * Whether an agent may target Amble itself. Absent means off, which is the original rule: Amble
+   * is never a target. Written only by the owner route, like the allowlist.
+   */
+  ambleControl?: AmbleControlSettings;
 }
+
+/**
+ * - `ask`: every action on Amble shows the owner an approval first, each time, and an Allow adds
+ *   nothing to the allowlist.
+ * - `allowed_apps`: Amble is controlled without a per-call prompt only while it is on the
+ *   allowlist; otherwise it is an unlisted app and the normal app-access request applies.
+ */
+export const AMBLE_CONTROL_MODES = ["ask", "allowed_apps"] as const;
+export type AmbleControlMode = (typeof AMBLE_CONTROL_MODES)[number];
+
+export interface AmbleControlSettings {
+  enabled: boolean;
+  mode: AmbleControlMode;
+}
+
+export const DEFAULT_AMBLE_CONTROL: AmbleControlSettings = { enabled: false, mode: "ask" };
 
 export const DEFAULT_COMPUTER_USE_SETTINGS: ComputerUseSettings = {
   enabled: false,
   appAllowlist: [],
+  ambleControl: DEFAULT_AMBLE_CONTROL,
 };
 
 export const MAX_ALLOWED_APPS = 50;
@@ -40,7 +62,7 @@ export function normalizeAppName(value: string): string {
  * grow it without limit. An absent `enabled` is off.
  */
 export function normalizeComputerUseSettings(
-  input: { enabled?: unknown; appAllowlist?: unknown } | undefined,
+  input: { enabled?: unknown; appAllowlist?: unknown; ambleControl?: unknown } | undefined,
 ): ComputerUseSettings {
   const appAllowlist: string[] = [];
   const seen = new Set<string>();
@@ -55,7 +77,48 @@ export function normalizeComputerUseSettings(
     appAllowlist.push(trimmed);
     if (appAllowlist.length >= MAX_ALLOWED_APPS) break;
   }
-  return { enabled: input?.enabled === true, appAllowlist };
+  return {
+    enabled: input?.enabled === true,
+    appAllowlist,
+    ambleControl: normalizeAmbleControl(input?.ambleControl),
+  };
+}
+
+/**
+ * Only an explicit `enabled: true` turns Amble control on, and only a known mode counts. An old
+ * stored config has neither, so it stays off; an unknown mode falls back to the stricter `ask`.
+ */
+export function normalizeAmbleControl(input: unknown): AmbleControlSettings {
+  if (typeof input !== "object" || input === null) return { ...DEFAULT_AMBLE_CONTROL };
+  const record = input as { enabled?: unknown; mode?: unknown };
+  return {
+    enabled: record.enabled === true,
+    mode: record.mode === "allowed_apps" ? "allowed_apps" : "ask",
+  };
+}
+
+export function ambleControlOf(settings: ComputerUseSettings): AmbleControlSettings {
+  return normalizeAmbleControl(settings.ambleControl);
+}
+
+/**
+ * True when `next` gives an agent more reach over Amble than `prev`: the switch turned on, the
+ * mode moved from asking to allowed apps, or Amble newly listed while allowed apps is the mode.
+ * Narrowing changes are never widening.
+ */
+export function widensAmbleControl(
+  prev: ComputerUseSettings,
+  next: ComputerUseSettings,
+  isAmbleName: (name: string) => boolean,
+): boolean {
+  const before = ambleControlOf(prev);
+  const after = ambleControlOf(next);
+  if (!after.enabled) return false;
+  if (!before.enabled) return true;
+  if (before.mode === "ask" && after.mode === "allowed_apps") return true;
+  const listed = (settings: ComputerUseSettings) =>
+    settings.appAllowlist.some((entry) => isAmbleName(entry));
+  return after.mode === "allowed_apps" && listed(next) && !listed(prev);
 }
 
 export function isAppAllowlisted(settings: ComputerUseSettings, app: string): boolean {

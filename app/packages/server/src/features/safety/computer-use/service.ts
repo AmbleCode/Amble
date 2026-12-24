@@ -6,6 +6,8 @@ import {
   type AppAccessUnavailableReason,
 } from "./access-requests.js";
 import {
+  isHelperDesktopAppName,
+  isOwnedDesktopApp,
   isOwnedDesktopAppName,
   normalizeDesktopAppName,
   parseRunningDesktopApps,
@@ -24,8 +26,8 @@ import {
   type OcuTransport,
   type OcuTransportFactory,
 } from "./ocu-transport.js";
-import { decideComputerUseCall, REQUEST_ACCESS_HINT } from "./policy.js";
-import type { ComputerUseSettings } from "./settings.js";
+import { decideComputerUseCall, REQUEST_ACCESS_HINT, type ComputerUseDecision } from "./policy.js";
+import { ambleControlOf, type ComputerUseSettings } from "./settings.js";
 import {
   COMPUTER_USE_MINIMUM_MACOS,
   resolveComputerUseSupport,
@@ -40,6 +42,8 @@ export interface ComputerUseState {
 export interface ComputerUseStatus {
   enabled: boolean;
   appAllowlist: string[];
+  /** Whether an agent may target Amble itself, and how it is approved. Off by default. */
+  ambleControl: { enabled: boolean; mode: "ask" | "allowed_apps" };
   /** Whether a helper binary is resolvable on this computer. */
   helperInstalled: boolean;
   /** Whether this OS can run the bundled helper at all. */
@@ -84,6 +88,12 @@ export interface ComputerUseServiceDependencies {
   /** Delivers an app-access prompt or its outcome to the agent's clients. */
   emitAccessEvent?: (agentId: string, event: AppAccessEvent) => void;
   hasPromptSurface?: (agentId: string) => boolean;
+  /**
+   * True while any owner approval other than this feature's own cards is waiting: an agent's tool
+   * permission, a sign-in or key card. Absent means none. Amble is refused as a target while one
+   * waits, because the card is drawn in the window the agent would be clicking.
+   */
+  hasPendingOwnerApproval?: () => boolean;
   /** Test seam for the OS eligibility gate. */
   resolveSupport?: () => ComputerUseSupport;
   /** Test seam. Defaults to a stdio session against the real helper. */
@@ -108,6 +118,10 @@ const STOPPED_MESSAGE =
   "The person stopped computer control on this computer. Do not retry or reach an app another way. Tell them what is unfinished; your next desktop action asks them again.";
 const PROTECTED_MESSAGE =
   "Amble's own windows, processes and approval prompts cannot be controlled by an agent. Do not try another way to reach Amble.";
+const APPROVAL_PENDING_MESSAGE =
+  "An approval is waiting for the person in Amble, so Amble cannot be controlled right now. Wait for them to answer it. Do not retry in a loop and do not try another way to reach Amble.";
+const AMBLE_NOT_APPROVED_MESSAGE =
+  "The person did not approve controlling Amble for this action. Do not ask again unless they request it, and do not try another way to reach Amble.";
 const ACCESS_REFUSAL_REASONS: Partial<Record<DesktopAppRefusal, AppAccessUnavailableReason>> = {
   owned_by_amble: "protected_app",
   title_only: "not_an_application",
@@ -176,6 +190,7 @@ export class ComputerUseService {
     return {
       enabled: settings.enabled,
       appAllowlist: [...settings.appAllowlist],
+      ambleControl: ambleControlOf(settings),
       helperInstalled: this.resolveLaunch() !== null,
       supported: support.supported,
       ...(support.minimumMacosVersion ? { minimumMacosVersion: support.minimumMacosVersion } : {}),
@@ -220,7 +235,7 @@ export class ComputerUseService {
         app,
       },
     );
-    if (decision.app) this.assertNotOwned(decision.app);
+    if (decision.app) this.assertNotOwned(decision.app, false);
   }
 
   private async executeCall(
@@ -237,32 +252,36 @@ export class ComputerUseService {
         `Computer use needs macOS ${support.minimumMacosVersion ?? COMPUTER_USE_MINIMUM_MACOS} or later on this computer.`,
       );
     }
-    if (admitAgent) await this.assertAgentAllowed(callerAgentId);
-    let settings = this.dependencies.readSettings();
-    let decision = decideComputerUseCall(settings, name, input);
+    // A Bot switched on for this computer follows the same rules, but it reads connected accounts
+    // and so never targets Amble, whatever the owner chose for agents.
+    const viaBot = admitAgent ? await this.assertAgentAllowed(callerAgentId) : false;
+    const ambleAgent = admitAgent && !viaBot;
+    const settings = this.dependencies.readSettings();
+    let decision = decideComputerUseCall(
+      settings,
+      name,
+      input,
+      ambleAgent ? this.isAmbleName : undefined,
+    );
     let callInput = input;
     let controlApp: string | null = null;
     let controlPid: number | null = null;
     let authorizedAt = 0;
 
     if (decision.app) {
-      this.assertNotOwned(decision.app);
+      this.assertNotOwned(decision.app, ambleAgent);
       await this.trackAncestors(callerAgentId);
-      if (this.control.isStopped(callerAgentId, decision.app)) {
-        if (admitAgent) {
-          await this.askToContinue(callerAgentId, decision.app);
-          // The answer can take minutes, so the switch and the allowlist are read again.
-          this.assertUsable();
-          settings = this.dependencies.readSettings();
-          decision = decideComputerUseCall(settings, name, input);
-          if (decision.app) this.assertNotOwned(decision.app);
-          // A newer Stop than the one just answered still holds.
-          if (decision.app && this.control.isStopped(callerAgentId, decision.app))
-            throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
-        } else {
-          // The owner pressed Run themselves in Settings; their new request resumes past Stop.
-          this.control.resume(callerAgentId, decision.app, this.control.stopLevel(callerAgentId));
-        }
+      if (ambleAgent && this.isAmbleName(decision.app)) {
+        await this.admitAmble(callerAgentId, decision.app);
+        decision = this.reassess(name, input, ambleAgent);
+      }
+      if (decision.app && this.control.isStopped(callerAgentId, decision.app)) {
+        decision = await this.passStop(callerAgentId, decision, {
+          name,
+          input,
+          admitAgent,
+          ambleAgent,
+        });
       }
       // Resolve the approved name to a process on Windows, and only ever send that identity to
       // the helper. A name the helper would match against a window title never reaches it.
@@ -273,10 +292,14 @@ export class ComputerUseService {
           `${name} requires an "app" naming one of the allowlisted applications.`,
         );
       }
-      const target = await this.resolveTarget(callerAgentId, resolvedName, input);
+      const target = await this.resolveTarget(callerAgentId, resolvedName, input, ambleAgent);
       if (this.control.isStopped(callerAgentId, target.app)) {
         await this.closeSession(callerAgentId);
         throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
+      }
+      // The last check before the action starts: no approval card may be on screen for Amble.
+      if (this.isAmbleName(target.app) || this.isAmbleName(resolvedName)) {
+        this.assertNoPendingApproval();
       }
       // The level checked above; a Stop landing before `begin` still stops this action.
       authorizedAt = this.control.stopLevel(callerAgentId);
@@ -294,7 +317,7 @@ export class ComputerUseService {
     }
 
     if (decision.ocuTool === "list_apps") {
-      return withAllowlistNote(result, settings.appAllowlist);
+      return withAllowlistNote(result, settings);
     }
     if (controlApp && controlPid !== null) {
       assertResultIdentity(result, controlApp, controlPid);
@@ -304,6 +327,44 @@ export class ComputerUseService {
       "computer-use call completed",
     );
     return normalizeResult(result);
+  }
+
+  /**
+   * Reads the switch, mode and allowlist again after an answer that can take minutes, and decides
+   * again with them.
+   */
+  private reassess(name: string, input: unknown, ambleAgent: boolean): ComputerUseDecision {
+    this.assertUsable();
+    const decision = decideComputerUseCall(
+      this.dependencies.readSettings(),
+      name,
+      input,
+      ambleAgent ? this.isAmbleName : undefined,
+    );
+    if (decision.app) this.assertNotOwned(decision.app, ambleAgent);
+    return decision;
+  }
+
+  /** The person pressed Stop: an agent asks again, the owner's own Run resumes past it. */
+  private async passStop(
+    callerAgentId: string,
+    decision: ComputerUseDecision,
+    call: { name: string; input: unknown; admitAgent: boolean; ambleAgent: boolean },
+  ): Promise<ComputerUseDecision> {
+    const app = decision.app;
+    if (!app) return decision;
+    if (!call.admitAgent) {
+      // The owner pressed Run themselves in Settings; their new request resumes past Stop.
+      this.control.resume(callerAgentId, app, this.control.stopLevel(callerAgentId));
+      return decision;
+    }
+    await this.askToContinue(callerAgentId, app);
+    const next = this.reassess(call.name, call.input, call.ambleAgent);
+    // A newer Stop than the one just answered still holds.
+    if (next.app && this.control.isStopped(callerAgentId, next.app)) {
+      throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
+    }
+    return next;
   }
 
   /** The application this agent is controlling now, or null. */
@@ -352,6 +413,7 @@ export class ComputerUseService {
     callerAgentId: string,
     app: string,
     input: unknown,
+    allowAmble: boolean,
   ): Promise<{ app: string; input: unknown; pid: number | null }> {
     if (this.platform !== "win32") return { app, input, pid: null };
     const running = await this.listRunningApps(callerAgentId);
@@ -365,8 +427,14 @@ export class ComputerUseService {
       requested: app,
       running,
       owned: this.ownedIdentity(),
+      allowAmble: allowAmble && this.ambleTargetable(),
     });
     if (!target.ok) throw desktopTargetError(target.reason, app);
+    // Only Amble's own typed name can reach Amble, because only that name went through its
+    // approval. A different name that resolves to an Amble pid is refused.
+    if (!this.isAmbleName(app) && isOwnedDesktopApp(target, this.ownedIdentity())) {
+      throw new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
+    }
     return {
       app: target.name,
       input: { ...normalizeArguments(input), app: String(target.pid) },
@@ -382,11 +450,77 @@ export class ComputerUseService {
     return text === null ? null : parseRunningDesktopApps(text);
   }
 
-  /** Amble's own windows and processes are never a target, whatever the allowlist says. */
-  private assertNotOwned(app: string): void {
-    if (isOwnedDesktopAppName(app, this.ownedIdentity())) {
+  /**
+   * The helper is never a target. Amble's own windows and processes are not one either, whatever
+   * the allowlist says, unless the owner switched Amble control on and this is an agent call.
+   */
+  private assertNotOwned(app: string, allowAmble: boolean): void {
+    if (isHelperDesktopAppName(app)) {
       throw new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
     }
+    if (
+      isOwnedDesktopAppName(app, this.ownedIdentity()) &&
+      !(allowAmble && this.ambleTargetable())
+    ) {
+      throw new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
+    }
+  }
+
+  /** The owner switched Amble control on, and computer use itself is on. */
+  private ambleTargetable(): boolean {
+    const settings = this.dependencies.readSettings();
+    return settings.enabled && ambleControlOf(settings).enabled;
+  }
+
+  /** Amble's own names, not the helper's: the helper is refused before this matters. */
+  private readonly isAmbleName = (app: string): boolean =>
+    !isHelperDesktopAppName(app) && isOwnedDesktopAppName(app, this.ownedIdentity());
+
+  /**
+   * Refuses while any approval waits for the person, in this feature or elsewhere. The card is
+   * drawn in the Amble window an agent would be clicking, and an operating-system click cannot be
+   * told from the person's own, so nothing may reach Amble until the card is gone.
+   */
+  private assertNoPendingApproval(): void {
+    if (this.accessRequests.hasPending() || this.dependencies.hasPendingOwnerApproval?.()) {
+      throw new ComputerUseError("COMPUTER_USE_APPROVAL_PENDING", APPROVAL_PENDING_MESSAGE);
+    }
+  }
+
+  /**
+   * Admission for an agent action that targets Amble. In "ask" mode the person approves this one
+   * action here, before it runs and never during it. In "allowed apps" mode the allowlist already
+   * decided, so only the pending-approval guard applies.
+   */
+  private async admitAmble(callerAgentId: string, app: string): Promise<void> {
+    this.assertNoPendingApproval();
+    const control = ambleControlOf(this.dependencies.readSettings());
+    if (control.mode !== "ask") return;
+    const level = this.control.stopLevel(callerAgentId);
+    const answer = await this.accessRequests.request({ agentId: callerAgentId, app, once: true });
+    if (answer.status !== "allowed") {
+      throw new ComputerUseError("COMPUTER_USE_APP_NOT_ALLOWED", AMBLE_NOT_APPROVED_MESSAGE);
+    }
+    const after = ambleControlOf(this.dependencies.readSettings());
+    if (!after.enabled || after.mode !== "ask") {
+      throw new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
+    }
+    // This approval is the owner's Allow for this action, so a Stop before it is answered for.
+    this.control.resume(callerAgentId, app, level);
+    this.assertNoPendingApproval();
+  }
+
+  /** Whether a typed name is Amble's own, for a settings check. */
+  isAmbleAppName(app: string): boolean {
+    return this.isAmbleName(app);
+  }
+
+  /**
+   * True while any agent acted on Amble in the last minute, or is acting now. Settings writes that
+   * would widen an agent's reach over Amble are refused during that time.
+   */
+  isAmbleUnderControl(): boolean {
+    return this.control.activeApps().some((app) => this.isAmbleName(app));
   }
 
   /**
@@ -396,9 +530,17 @@ export class ComputerUseService {
   private async inspectAccessRequest(
     callerAgentId: string,
     app: string,
+    viaBot: boolean,
   ): Promise<AppAccessResult | null> {
-    if (isOwnedDesktopAppName(app, this.ownedIdentity())) {
+    if (isHelperDesktopAppName(app)) {
       return { status: "unavailable", app, reason: "protected_app" };
+    }
+    if (isOwnedDesktopAppName(app, this.ownedIdentity())) {
+      const control = ambleControlOf(this.dependencies.readSettings());
+      if (viaBot || !control.enabled)
+        return { status: "unavailable", app, reason: "protected_app" };
+      // Asking each time means a list entry would change nothing.
+      if (control.mode === "ask") return { status: "unavailable", app, reason: "ask_each_time" };
     }
     if (this.platform !== "win32") return null;
     let running: RunningDesktopApp[] | null;
@@ -413,6 +555,7 @@ export class ComputerUseService {
       requested: app,
       running,
       owned: this.ownedIdentity(),
+      allowAmble: !viaBot && this.ambleTargetable(),
     });
     if (target.ok) return null;
     const reason = ACCESS_REFUSAL_REASONS[target.reason] ?? null;
@@ -483,25 +626,27 @@ export class ComputerUseService {
         `Computer use needs macOS ${support.minimumMacosVersion ?? COMPUTER_USE_MINIMUM_MACOS} or later on this computer.`,
       );
     }
-    await this.assertAgentAllowed(callerAgentId);
+    const viaBot = await this.assertAgentAllowed(callerAgentId);
     // So a Stop above this agent also withdraws the question it is waiting on.
     await this.trackAncestors(callerAgentId);
-    const refusal = await this.inspectAccessRequest(callerAgentId, input.app);
+    const refusal = await this.inspectAccessRequest(callerAgentId, input.app, viaBot);
     if (refusal) return refusal;
     return this.accessRequests.request({ agentId: callerAgentId, ...input });
   }
 
-  private async assertAgentAllowed(callerAgentId: string): Promise<void> {
+  /** Resolves true when the caller is a Bot the owner switched on. */
+  private async assertAgentAllowed(callerAgentId: string): Promise<boolean> {
     if (
       this.dependencies.isAgentAllowed &&
       !(await this.dependencies.isAgentAllowed(callerAgentId))
     ) {
-      if (await this.dependencies.isBotSwitchedOn?.(callerAgentId)) return;
+      if (await this.dependencies.isBotSwitchedOn?.(callerAgentId)) return true;
       throw new ComputerUseError(
         "COMPUTER_USE_AGENT_NOT_ALLOWED",
         "This agent is not allowed to control the desktop. Start the task in a project agent instead.",
       );
     }
+    return false;
   }
 
   /** Close one agent's helper session, if any. */
@@ -663,7 +808,9 @@ function isContentBlock(value: unknown): boolean {
  * must say which apps are allowed. Without this the model would see every
  * running app and assume all of them are usable.
  */
-function withAllowlistNote(raw: unknown, appAllowlist: string[]): ComputerUseResult {
+function withAllowlistNote(raw: unknown, settings: ComputerUseSettings): ComputerUseResult {
+  const appAllowlist = settings.appAllowlist;
+  const amble = ambleControlOf(settings);
   const result = normalizeResult(raw);
   const note =
     appAllowlist.length === 0
@@ -673,8 +820,17 @@ function withAllowlistNote(raw: unknown, appAllowlist: string[]): ComputerUseRes
     ...result.content,
     {
       type: "text",
-      text: `${note} Amble itself and its approval prompts can never be controlled. ${REQUEST_ACCESS_HINT}`,
+      text: `${note} ${ambleNote(amble)} ${REQUEST_ACCESS_HINT}`,
     },
   ];
   return result;
+}
+
+function ambleNote(amble: ReturnType<typeof ambleControlOf>): string {
+  if (!amble.enabled) return "Amble itself and its approval prompts can never be controlled.";
+  const how =
+    amble.mode === "ask"
+      ? "the person approves each action"
+      : "Amble must be on the allowlist above";
+  return `Amble can be controlled only when ${how}, and never while an approval is waiting. The helper itself can never be controlled.`;
 }

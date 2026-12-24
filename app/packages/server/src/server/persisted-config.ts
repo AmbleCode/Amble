@@ -286,6 +286,14 @@ const FeatureComputerUseSchema = z
   .object({
     enabled: z.boolean().optional(),
     appAllowlist: z.array(z.string()).optional(),
+    // Owner switch for letting an agent target Amble itself. Absent means off.
+    ambleControl: z
+      .object({
+        enabled: z.boolean().optional(),
+        mode: z.enum(["ask", "allowed_apps"]).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

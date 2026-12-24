@@ -35,6 +35,9 @@ const LIST_LINE = /^(.*?)\s+--\s+(.*?)\s+\[running, pid=(\d+)(?:,\s*window=(.*))
  */
 const OWNED_PROCESS_NAMES = ["amble", "amble helper", "open-computer-use"] as const;
 
+/** The staged computer-use helper. It holds the desktop authority itself and is never a target. */
+const HELPER_PROCESS_NAMES: ReadonlySet<string> = new Set(["open-computer-use"]);
+
 /** Case-, space- and `.exe`-insensitive key for a process name. */
 export function normalizeDesktopAppName(value: string): string {
   return value
@@ -107,6 +110,11 @@ export function resolveDesktopAppTarget(input: {
   requested: string;
   running: readonly RunningDesktopApp[];
   owned: OwnedDesktopIdentity;
+  /**
+   * The owner switched Amble control on. Amble's own processes then resolve like any other app;
+   * the helper never does.
+   */
+  allowAmble?: boolean;
 }): DesktopAppTarget {
   const wanted = normalizeDesktopAppName(input.requested);
   if (!wanted) return { ok: false, reason: "unidentified" };
@@ -118,12 +126,26 @@ export function resolveDesktopAppTarget(input: {
       reason: titleMatches(input.requested, input.running) ? "title_only" : "not_running",
     };
   }
-  if (matches.some((app) => isOwnedDesktopApp(app, input.owned))) {
+  if (matches.some((app) => isRefusedAsOwned(app, input.owned, input.allowAmble === true))) {
     return { ok: false, reason: "owned_by_amble" };
   }
   const target = matches.find((app) => app.windowTitle !== null) ?? matches[0];
   if (!target) return { ok: false, reason: "unidentified" };
   return { ok: true, name: target.name, pid: target.pid, windowTitle: target.windowTitle };
+}
+
+function isRefusedAsOwned(
+  app: Pick<RunningDesktopApp, "name" | "pid">,
+  owned: OwnedDesktopIdentity,
+  allowAmble: boolean,
+): boolean {
+  if (isHelperDesktopAppName(app.name)) return true;
+  return allowAmble ? false : isOwnedDesktopApp(app, owned);
+}
+
+/** True when a name is the computer-use helper, which is a never-target whatever the owner chose. */
+export function isHelperDesktopAppName(name: string): boolean {
+  return HELPER_PROCESS_NAMES.has(normalizeDesktopAppName(name));
 }
 
 /** True when this running process is Amble's own, by pid or process name. */

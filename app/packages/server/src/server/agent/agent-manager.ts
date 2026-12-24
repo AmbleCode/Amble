@@ -2924,6 +2924,21 @@ export class AgentManager {
   }
 
   /**
+   * True while any agent on this computer has a permission or host card waiting for the person.
+   * `ignore` skips a kind the caller already tracks exactly.
+   */
+  hasPendingOwnerPrompts(ignore?: (request: AgentPermissionRequest) => boolean): boolean {
+    const waiting = (request: AgentPermissionRequest) => !ignore?.(request);
+    for (const agent of this.agents.values()) {
+      for (const request of agent.pendingPermissions.values()) if (waiting(request)) return true;
+    }
+    for (const prompts of this.sitePrompts.values()) {
+      for (const request of prompts.values()) if (waiting(request)) return true;
+    }
+    return false;
+  }
+
+  /**
    * The agent's session can take a prompt into a running turn. A session declares it by offering
    * steerActiveTurn. A provider can still refuse one steer; the prompt then replaces the turn.
    */

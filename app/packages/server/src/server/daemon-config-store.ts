@@ -38,6 +38,7 @@ import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-a
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import {
+  normalizeAmbleControl,
   normalizeComputerUseSettings,
   type ComputerUseSettings,
 } from "../features/safety/computer-use/index.js";
@@ -1040,7 +1041,11 @@ export class DaemonConfigStore {
       ...current,
       daemon: {
         ...current.daemon,
-        computerUse: { enabled: settings.enabled, appAllowlist: settings.appAllowlist },
+        computerUse: {
+          enabled: settings.enabled,
+          appAllowlist: settings.appAllowlist,
+          ambleControl: normalizeAmbleControl(settings.ambleControl),
+        },
       },
     });
   }
