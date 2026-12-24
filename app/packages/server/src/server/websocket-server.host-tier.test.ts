@@ -9,6 +9,7 @@ function payloadFor(getHostTier: (() => string | null) | undefined): { hostTier?
     daemonConfigStore: { get: () => unknown };
     pushNotifications: Record<string, never>;
     passwordStore: DaemonPasswordStore;
+    frameCodecs: readonly never[];
     sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
     providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
     buildServerInfoStatusPayload(connection: unknown): { hostTier?: string };
@@ -17,6 +18,7 @@ function payloadFor(getHostTier: (() => string | null) | undefined): { hostTier?
   server.pushNotifications = {};
   server.daemonConfigStore = { get: () => ({}) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server.buildServerInfoStatusPayload(

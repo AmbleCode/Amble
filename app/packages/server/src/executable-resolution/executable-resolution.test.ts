@@ -131,11 +131,9 @@ describe("findExecutable", () => {
   );
 
   test.runIf(isPlatform("linux"))(
-    "propagates a failed lookup process instead of reporting a missing executable",
+    "looks a command up in PATH without a process, so an oversized name is simply missing",
     async () => {
-      await expect(findExecutable("x".repeat(1024 * 1024))).rejects.toMatchObject({
-        code: "E2BIG",
-      });
+      await expect(findExecutable("x".repeat(1024 * 1024))).resolves.toBeNull();
     },
   );
   describe.skipIf(isPlatform("win32"))("caching, deduplication, and invalidation", () => {

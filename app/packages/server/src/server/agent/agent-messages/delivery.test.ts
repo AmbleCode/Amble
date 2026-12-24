@@ -4068,9 +4068,11 @@ test("clearRecipient still announces in-memory removals without stale replay whe
   failClear = true;
   await expect(delivery.clearRecipient("agent-a", "archived")).rejects.toThrow("SQLITE_BUSY");
   await expect(clearedReceipt.dispatched).rejects.toMatchObject({ name: "AbortError" });
+  // Each announcement names who sent the message.
+  const sender = { kind: "agent-message", agentId: "sender" };
   expect(events).toEqual([
-    { recipientId: "agent-a", id: "m-pending", reason: "withdrawn" },
-    { recipientId: "agent-a", id: "m-clear-fail", reason: "archived" },
+    { recipientId: "agent-a", id: "m-pending", reason: "withdrawn", source: sender },
+    { recipientId: "agent-a", id: "m-clear-fail", reason: "archived", source: sender },
   ]);
 
   // Even after the turn settles, the cleared in-memory message is never replayed.
@@ -4305,9 +4307,12 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
     data: "Zmlyc3Q=",
     mimeType: "image/png",
   });
+  // A person's queued message travels alone, so the rows that batch are agent messages.
+  const batchPeer = { kind: "agent-message", agentId: "peer" } as const;
   const first = await delivery.enqueue({
     recipientId: "parent",
     messageId: "with-image",
+    source: batchPeer,
     text: "Look at this screenshot",
     attachments: [uploaded],
     activeTurnBehavior: "queue",
@@ -4315,12 +4320,14 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
   const second = await delivery.enqueue({
     recipientId: "parent",
     messageId: "text-only",
+    source: batchPeer,
     text: "And also check the logs",
     activeTurnBehavior: "queue",
   });
 
   running = false;
   wake("parent");
+  clock.advance(2500);
   await Promise.all([first.dispatched, second.dispatched]);
 
   expect(requests).toHaveLength(1);

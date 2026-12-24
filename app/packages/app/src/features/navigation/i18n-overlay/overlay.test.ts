@@ -148,6 +148,7 @@ import { mergeResources } from "./merge";
 // of the old upstream wording that hid the improved upstream translation (removed, so the upstream
 // text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
 // labels. No Amble product naming was removed.
+// uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
   en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
@@ -158,7 +159,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
   ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
   "zh-CN": "473677f8023cc335d6bc68b7b1b327cdba6fd75fbb8c4f1afe3c021523b76117",
-  uk: "5f369e6a84544a12708679eea215c78b92839f20b8f16933e51d5f644f85344c",
+  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

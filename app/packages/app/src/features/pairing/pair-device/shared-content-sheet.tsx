@@ -15,6 +15,7 @@ import Package from "lucide-react-native/icons/package";
 import QrCode from "lucide-react-native/icons/qr-code";
 import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { bySizing } from "@/components/ui/control-geometry";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
@@ -676,7 +677,7 @@ const styles = StyleSheet.create((theme) => ({
   fields: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   field: { flexGrow: 1, flexBasis: 160, gap: theme.spacing[1] },
   input: {
-    minHeight: { xs: 44, md: 32 },
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     paddingHorizontal: theme.spacing[2],
     color: theme.colors.foreground,
     borderWidth: 1,
@@ -685,7 +686,7 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
   },
   streamTrigger: {
-    minHeight: { xs: 44, md: 32 },
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],

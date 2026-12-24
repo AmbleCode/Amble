@@ -298,6 +298,7 @@ test("a provider's refusal of an unlisted session mode reaches delivery as Agent
         agentId: snapshot.id,
         prompt: "hello",
         sessionMode: "code",
+        modeActor: { kind: "owner-connection" },
         logger,
       }),
     ).rejects.toBeInstanceOf(AgentModeUnavailableError);
