@@ -110,6 +110,11 @@ jobs:
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
+      # The local speech worker tests load the pinned native payload, which the repository does not
+      # carry; the release builds stage it the same way.
+      - name: Stage the pinned speech payload
+        if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'server')
+        run: node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
       - name: Build
         if: env.ACTIVE == 'true'
         env:

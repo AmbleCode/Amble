@@ -884,19 +884,19 @@
           "additionalProperties": false
         },
         "serviceProxy": {
-          "description": "Deprecated and ignored. Removed in favor of tunnel providers such as Cloudflare Tunnel and Tailscale Funnel.",
+          "description": "Local service proxy for workspace services.",
           "type": "object",
           "properties": {
             "enabled": {
-              "description": "Deprecated and ignored. Removed in favor of tunnel providers.",
+              "description": "Whether the local service proxy listens.",
               "type": "boolean"
             },
             "listen": {
-              "description": "Deprecated and ignored. Removed in favor of tunnel providers.",
+              "description": "Address the service proxy listens on.",
               "type": "string"
             },
             "publicBaseUrl": {
-              "description": "Deprecated and ignored. Removed in favor of tunnel providers.",
+              "description": "Base URL under which proxied services are published.",
               "type": "string",
               "format": "uri"
             }
@@ -1071,7 +1071,8 @@
                       "peer.manage",
                       "deploy.manage",
                       "deploy.admin",
-                      "permissions.manage"
+                      "permissions.manage",
+                      "desktop.control"
                     ]
                   }
                 }
@@ -1249,6 +1250,9 @@
               },
               "trusted": {
                 "type": "boolean"
+              },
+              "required": {
+                "type": "boolean"
               }
             },
             "required": ["source", "path"],
@@ -1277,6 +1281,14 @@
             }
           },
           "additionalProperties": false
+        },
+        "autoCleanup": {
+          "type": "boolean"
+        },
+        "keepCount": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 100000
         }
       },
       "additionalProperties": false

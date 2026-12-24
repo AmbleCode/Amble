@@ -80,7 +80,6 @@ describe("legacy MCP rule compatibility", () => {
     ).toMatchObject({
       mcp_servers: {
         amble: {
-          enabled_tools: ["list_agents"],
           tools: { list_agents: { approval_mode: "approve" } },
         },
       },

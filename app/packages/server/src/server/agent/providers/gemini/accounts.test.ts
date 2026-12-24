@@ -222,7 +222,7 @@ test("Gemini adapter loads the new native context under the selected home withou
   });
   expect(create).toHaveBeenCalledOnce();
   expect(close).toHaveBeenCalledOnce();
-  expect(resume).toHaveBeenCalledWith(target, undefined, undefined);
+  expect(resume).toHaveBeenCalledWith(target, undefined, undefined, undefined);
   expect(resumed.describePersistence()?.metadata?.geminiHomeKey).toBe(geminiHomeKey(f.selected));
   expect(startTurn).not.toHaveBeenCalled();
 });

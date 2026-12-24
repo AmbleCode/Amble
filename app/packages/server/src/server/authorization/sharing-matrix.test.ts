@@ -215,6 +215,7 @@ test("the only change-sounding or private requests a Viewer template passes are 
       "agent.archive.sync.request",
       "daemon.get_reply_costs.request",
       "pull_request_timeline_request",
+      "workspace.archive.inspect.request",
       "workspace.archive.list.request",
       "workspace.archive.sync.request",
       "workspace.label.delete.inspect.request",

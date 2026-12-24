@@ -1014,10 +1014,13 @@ describe("OpenCodeBridge", () => {
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
     try {
-      const plugin = readPluginOptions(bridge.decorateServerEnv({}));
+      // Tools load on demand unless the full list is asked for; this test names one directly.
+      const plugin = readPluginOptions(
+        bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
+      );
       const hooks = await (await import(plugin.pluginUrl)).default({}, plugin);
       await expect(
-        hooks.tool.paseo_browser_screenshot.execute(
+        hooks.tool.amble_browser_screenshot.execute(
           {},
           { sessionID: "session", ask: async () => {} },
         ),

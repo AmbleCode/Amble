@@ -14,6 +14,7 @@ import {
   WorkspaceScriptPayloadSchema,
 } from "@getpaseo/protocol/messages";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 
 const cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
@@ -159,6 +160,7 @@ function fixture(port: number) {
           : null,
     },
     projectRegistry: { get: async () => null },
+    projectConfigStore: createTestProjectConfigStore(),
     workspaceRuntimeStore: { get: () => undefined },
     getGlobalServicePorts: async () => undefined,
     publishStatusUpdate: () => {},
