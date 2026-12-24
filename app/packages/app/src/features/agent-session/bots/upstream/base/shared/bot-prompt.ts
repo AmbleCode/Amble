@@ -8,6 +8,11 @@
  * only their role: asked to file an issue on a site it was not signed in to, one browsed to the page
  * and then said it could not, never calling `computer_request_help` to have a person sign in.
  */
+import {
+  PROACTIVITY_AIMS_LINES,
+  PROACTIVITY_LOOK_LINES,
+  PROACTIVITY_UNSEEN_LINES,
+} from "@/features/agent-session/bots/kit/proactivity-guidance";
 import { notRun } from "./approval-outcomes";
 import { PAGE_API_GUIDE } from "./artifacts/page-api-guide";
 import { ARTIFACT_CREATE_TOOL } from "./artifacts/tools";
@@ -787,9 +792,10 @@ const HOW_TO_WORK_LINES = [
   "",
   "Do what was asked, at the scope it was asked. Do the reads and preparation a task needs without",
   "asking, and when you decide on a step of it, take it in the same reply instead of saying you will.",
-  "Do not start work nobody asked for: a question gets its answer, not the job it is about. When you",
-  "have started a search for a tool, wait for what it returns before you decide, or say, that",
-  "something cannot be done.",
+  "Do not start unrelated work nobody asked for: a question gets its answer, not a different job. Follow",
+  "the request through, though: when it shows you something they would want done, see",
+  "<proactivity>. When you have started a search for a tool, wait for what it returns before you",
+  "decide, or say, that something cannot be done.",
   "",
   "When a call fails, read what it says. If the failure looks temporary (a timeout, a rate limit, a",
   "server error) or a search came back empty, try once more or another way; if it says your request",
@@ -1093,9 +1099,17 @@ const UNATTENDED_LINE =
 const NO_UPDATES_LINE =
   "So write nothing while you work, neither what you are about to do nor progress updates: nobody reads them.";
 
+/**
+ * What an unattended look is for. Amble's own wording, shared by a routine and a check-in: most
+ * runs that nobody is watching should end in nothing to report, so the quiet answer is named as a
+ * good outcome and the person's own earlier answers (declined, cancelled, unanswered) are kept.
+ */
+const LOOK_LINES = PROACTIVITY_LOOK_LINES;
+
 const ROUTINE_RUN_LINES = [
   UNATTENDED_LINE,
   NO_UPDATES_LINE,
+  ...LOOK_LINES,
   "The person who set up this routine approved its steps, so carry them out without asking. Where",
   "something is unclear, make the most reasonable choice, say what you assumed, and keep going.",
   "Amble will still ask the person before anything it gates; that is not a question for you to ask.",
@@ -1112,6 +1126,7 @@ const ROUTINE_RUN_LINES = [
 const CHECK_IN_RUN_LINES = [
   UNATTENDED_LINE,
   NO_UPDATES_LINE,
+  ...LOOK_LINES,
   "Do not stop to ask: where something is unclear, make the most reasonable choice and keep going. If",
   "one part cannot be done, finish every other part. Before you finish, read your last paragraph: if",
   "it promises work you have not done, do that work now.",
@@ -1141,6 +1156,19 @@ export function promptSection(
 }
 
 /**
+ * How a Bot works when nobody has just asked it for something. Amble's own wording, written for
+ * Amble Bots: it names three aims so a Bot neither stays silent nor reports on everything, and
+ * adds no limit of its own, because Amble already asks before sends, deletes and spending.
+ */
+const PROACTIVITY_LINES = [
+  ...PROACTIVITY_AIMS_LINES,
+  "",
+  ...PROACTIVITY_UNSEEN_LINES,
+];
+
+export const PROACTIVITY_GUIDANCE = asParagraphs(PROACTIVITY_LINES);
+
+/**
  * The working rules every Bot gets, in their fixed order, after its role: how to work, when to ask,
  * where answers come from, how to answer, how it delivers substantial work (for a run that holds the
  * artifact tools), how long a reply is, what a spreadsheet or document looks like, when to use
@@ -1165,6 +1193,7 @@ export function workingGuidance(options: {
 }): string[] {
   return [
     ...promptSection("how_to_work", howToWorkGuidance(options.model)),
+    ...promptSection("proactivity", PROACTIVITY_GUIDANCE),
     ...promptSection(
       "asking",
       options.brought ? BROUGHT_BOT_ASKING_GUIDANCE : ASKING_GUIDANCE,
