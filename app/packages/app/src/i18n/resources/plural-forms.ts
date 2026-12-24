@@ -260,7 +260,9 @@ const uk: FormMap = {
   ),
 };
 
-type Nested = { [key: string]: string | Nested };
+interface Nested {
+  [key: string]: string | Nested;
+}
 
 /** Expands "a.b.key" with its forms into { a: { b: { key_one: "...", key_other: "..." } } }. */
 function nest(map: FormMap): Nested {
