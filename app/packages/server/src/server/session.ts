@@ -2638,8 +2638,9 @@ export class Session {
       },
       ...(options.serverId ? { serverId: options.serverId } : {}),
     });
+    this.mcpAppsScopeSignature = this.readMcpAppsScopeSignature();
     this.unsubscribeMcpRegistryChange = daemonConfigStore.onChange(() =>
-      this.invalidateMcpAppsSession(),
+      this.invalidateMcpAppsSession({ onlyIfScopeChanged: true }),
     );
     this.backgroundProcessSession = new BackgroundProcessSession({
       agentManager,
@@ -5998,6 +5999,7 @@ export class Session {
 
   private mcpAppsSession?: ReturnType<typeof createMcpAppsSessionHandler>;
   private readonly unsubscribeMcpRegistryChange: () => void;
+  private mcpAppsScopeSignature: string;
 
   private dispatchMcpAppsMessage(
     msg: SessionInboundMessage,
@@ -6588,7 +6590,17 @@ export class Session {
     if (!this.crossHostToolAccess.allows()) this.remoteModelsSession.revokeRoutes();
   }
 
-  private invalidateMcpAppsSession(): void {
+  /** Everything the MCP Apps handler resolves from daemon config: the registry and the remote policy. */
+  private readMcpAppsScopeSignature(): string {
+    const config = this.daemonConfigStore.get();
+    return JSON.stringify([
+      config.mcp?.servers ?? null,
+      config.features?.remoteAccess ?? null,
+      this.agentManager.connectionsIncluded?.() !== false,
+    ]);
+  }
+
+  private invalidateMcpAppsSession(options?: { onlyIfScopeChanged?: boolean }): void {
     this.retireEventResponsibilities();
     if (this.isRemote) {
       try {
@@ -6598,7 +6610,11 @@ export class Session {
         this.remoteModelsSession.revoke();
       }
     }
-    this.mcpAppsSession?.invalidate();
+    // An unrelated config write must not abort an in-flight MCP Apps request.
+    const signature = this.readMcpAppsScopeSignature();
+    const scopeChanged = signature !== this.mcpAppsScopeSignature;
+    this.mcpAppsScopeSignature = signature;
+    if (!options?.onlyIfScopeChanged || scopeChanged) this.mcpAppsSession?.invalidate();
     this.engineeringWorkbenchInstance?.invalidate();
   }
 
