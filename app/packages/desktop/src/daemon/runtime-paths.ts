@@ -61,6 +61,13 @@ export function resolvePackagedBaguetteDir(): string | null {
   return existsSync(path.join(dir, "Baguette")) ? dir : null;
 }
 
+/** The bundled live Simulator video addon; absent when unpackaged and on Intel Macs. */
+export function resolvePackagedServeSimDir(): string | null {
+  if (!app.isPackaged) return null;
+  const dir = path.join(process.resourcesPath, "serve-sim");
+  return existsSync(path.join(dir, "serve-sim-native.node")) ? dir : null;
+}
+
 export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
   if (app.isPackaged) {
     return {
