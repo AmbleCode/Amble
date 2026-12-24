@@ -151,6 +151,8 @@ function createFakeClient(options?: {
     listWorkspaces: async () => ({ workspaces: [] }),
     fetchWorkspaces: async () => ({ workspaces: [] }),
     fetchAgents: async () => ({ agents: [] }),
+    // Removal first asks the computer which routines run against the project.
+    scheduleList: async () => ({ schedules: [], error: null }),
     inspectWorkspaceArchive,
     removeProject,
   } as unknown as DaemonClient;

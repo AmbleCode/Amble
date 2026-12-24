@@ -46,6 +46,12 @@ import { seedSessionWorkspaces } from "@/test/seed-session";
 import { useUsageSummaryLines } from "@/usage/summary-lines";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 
+// The sidebar renders without a navigator; the saved shared apps list only asks to reload on focus.
+vi.mock("expo-router", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useFocusEffect: () => undefined,
+}));
+
 class FakeMediaQueryList {
   private readonly listeners = new Set<() => void>();
 

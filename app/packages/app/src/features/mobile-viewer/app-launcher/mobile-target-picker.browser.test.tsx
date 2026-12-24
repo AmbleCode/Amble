@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
@@ -27,7 +27,8 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   startProjectPreview: async () => undefined,
   launchWorkspacePreview: async () => undefined,
 }));
-vi.mock("@/stores/session-store-hooks", () => ({
+vi.mock("@/stores/session-store-hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store-hooks")>()),
   useWorkspace: (serverId: string, workspaceId: string) =>
     fixture.workspaces[`${serverId}:${workspaceId}`] ?? null,
   useWorkspaceFields: () => ({}),
@@ -180,7 +181,7 @@ import { previewProjectKey } from "../../app-development/app-preview/targets/mod
 
 const container = document.createElement("div");
 document.body.appendChild(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
 const previewScript = (

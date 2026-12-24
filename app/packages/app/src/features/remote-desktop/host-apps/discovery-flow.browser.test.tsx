@@ -42,7 +42,8 @@ const fixture = vi.hoisted(() => ({
   patchConfig: vi.fn(async () => {}),
   streamApps: [] as unknown[],
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));

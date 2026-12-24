@@ -82,6 +82,8 @@ function createFakeClient(options?: {
       revision: { mtimeMs: 1, size: 2 },
     })),
     writeProjectConfig: vi.fn(),
+    // Removal first asks the computer which routines run against the project.
+    scheduleList: async () => ({ schedules: [], error: null }),
     removeProject,
   } as unknown as DaemonClient;
   return { client, removeProject };
