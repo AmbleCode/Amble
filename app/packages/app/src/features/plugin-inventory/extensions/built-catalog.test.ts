@@ -68,11 +68,11 @@ test("unpublished and held products retain concrete setup and release limits", (
     expect(["source", "held"]).toContain(entry.status);
     expect(entry).not.toHaveProperty("download");
   }
-  // No curated product is held: marimo's stale hold was lifted and its current package is
-  // published from its own repository.
+  // Only VSCodium IDE is held: the 0.2.8 release withholds it from the downloads because
+  // nothing in the app starts the IDE install its tab needs. Marimo's older hold was lifted.
   expect(
     builtExtensions.filter((entry) => entry.status === "held").map((entry) => entry.id),
-  ).toEqual([]);
+  ).toEqual(["vscodium-ide"]);
 });
 
 test("every non-held product declares an exact published release tag", () => {

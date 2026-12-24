@@ -362,7 +362,7 @@ function SchedulesScreenBody({
   }
 
   return (
-    <View style={styles.body}>
+    <View style={[styles.body, isCompact && styles.bodyCompact]}>
       <View style={styles.filterRow}>
         <View style={styles.filterRowControls}>
           {showHostFilter ? (
@@ -543,9 +543,13 @@ const styles = StyleSheet.create((theme) => ({
     width: "100%",
     maxWidth: theme.contentMaxWidth,
     alignSelf: "center",
-    paddingHorizontal: { xs: theme.spacing[3], md: theme.spacing[6] },
-    paddingTop: { xs: 0, md: theme.spacing[4] },
+    paddingHorizontal: theme.spacing[6],
+    paddingTop: theme.spacing[4],
     gap: theme.spacing[3],
+  },
+  bodyCompact: {
+    paddingHorizontal: theme.spacing[3],
+    paddingTop: 0,
   },
   centered: {
     justifyContent: "center",

@@ -13,6 +13,7 @@ test.each([
     const server = Object.create(VoiceAssistantWebSocketServer.prototype) as {
       daemonConfigStore: { get: () => unknown };
       passwordStore: DaemonPasswordStore;
+      frameCodecs: readonly never[];
       sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
       providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
       buildServerInfoStatusPayload(connection: unknown): {
@@ -27,6 +28,7 @@ test.each([
       get: () => ({ displayName: "Authored host", features: { peerCoordination: false } }),
     };
     server.passwordStore = new DaemonPasswordStore();
+    server.frameCodecs = [];
     server.sharedQueueStaging = { available, imagesAvailable };
     server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
     // The Developer access level is not part of Amble, so only write access varies.

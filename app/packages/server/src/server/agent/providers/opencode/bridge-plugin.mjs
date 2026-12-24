@@ -179,7 +179,7 @@ function createCompactTools(manifest, client, request) {
         );
         return {
           title: definition.title,
-          output: formatToolResult(result),
+          ...formatToolResult(result),
           metadata: { paseoTool: definition.name },
         };
       },

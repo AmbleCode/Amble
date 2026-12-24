@@ -536,13 +536,14 @@ export function createControlGeometry(theme: Theme) {
       minHeight: CONTROL_HEIGHTS.sm,
       padding: SEGMENTED_INSET,
       gap: SEGMENTED_INSET,
-      borderRadius: theme.borderRadius.full,
+      // The track takes the buttons' radius, as its segments do.
+      borderRadius: theme.borderRadius.base,
     },
     segmentedContainerMd: {
       minHeight: CONTROL_HEIGHTS.md,
       padding: SEGMENTED_INSET,
       gap: SEGMENTED_INSET,
-      borderRadius: theme.borderRadius.full,
+      borderRadius: theme.borderRadius.base,
     },
     segmentedPillsContainerSm: {
       minHeight: CONTROL_HEIGHTS.sm,

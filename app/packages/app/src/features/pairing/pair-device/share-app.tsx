@@ -1507,9 +1507,10 @@ export function ShareAppButton({
   const triggerStyle = useCallback(
     ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
       compact ? styles.rowTrigger : styles.trigger,
+      !compact && compactForm && styles.triggerCompactForm,
       (Boolean(hovered) || pressed) && styles.triggerHovered,
     ],
-    [compact],
+    [compact, compactForm],
   );
   if (!share.canShare) {
     return null;
@@ -1589,13 +1590,14 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[1],
     height: HEADER_CONTROL_HEIGHT,
-    paddingHorizontal: { xs: theme.spacing[3], md: theme.spacing[2] },
+    paddingHorizontal: theme.spacing[2],
     borderRadius: theme.borderRadius.md,
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface1,
     flexShrink: 0,
   },
+  triggerCompactForm: { paddingHorizontal: theme.spacing[3] },
   triggerHovered: { backgroundColor: theme.colors.surface2 },
   rowTrigger: {
     flexDirection: "row",
