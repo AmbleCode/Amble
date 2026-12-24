@@ -16,22 +16,27 @@ import {
 export function NativeBuildDiagnosticsView({
   snapshot,
   onOpenSource,
+  embedded = false,
 }: {
   snapshot: NativeBuildDiagnostics | undefined;
   onOpenSource?(location: WorkspaceFileLocation): void;
+  /** Shown inside a side panel: issues are always listed, with no toggle of their own. */
+  embedded?: boolean;
 }) {
   const compact = useIsCompactFormFactor();
   const controlSize = compact ? "md" : "sm";
-  const [expanded, setExpanded] = useState(false);
+  const [open, setExpanded] = useState(false);
+  const expanded = embedded || open;
   const expansion = useMemo(() => ({ expanded }), [expanded]);
   const toggle = useCallback(() => setExpanded((current) => !current), []);
-  if (!snapshot || (!snapshot.sequence && !snapshot.issues.length)) return null;
+  if (!snapshot || (!snapshot.sequence && !snapshot.issues.length))
+    return embedded ? <Text style={styles.note}>No build issues.</Text> : null;
   return (
     <View style={styles.container} testID="native-build-diagnostics">
       <Text style={styles.note} accessibilityLiveRegion="polite">
         {nativeBuildProgressText(snapshot)}
       </Text>
-      {snapshot.issues.length ? (
+      {snapshot.issues.length && !embedded ? (
         <Button
           variant="ghost"
           size={controlSize}
@@ -43,7 +48,7 @@ export function NativeBuildDiagnosticsView({
         </Button>
       ) : null}
       {expanded ? (
-        <ScrollView style={styles.issues} nestedScrollEnabled>
+        <ScrollView style={embedded ? styles.fill : styles.issues} nestedScrollEnabled>
           {snapshot.issues.map((issue) => (
             <NativeBuildIssueRow
               key={JSON.stringify(issue)}
@@ -102,6 +107,7 @@ function NativeBuildIssueRow({
 const styles = StyleSheet.create((theme) => ({
   container: { gap: theme.spacing[2], paddingVertical: theme.spacing[2], flexShrink: 1 },
   issues: { maxHeight: theme.spacing[8] * 6, flexShrink: 1 },
+  fill: { flex: 1 },
   issue: {
     gap: theme.spacing[2],
     paddingVertical: theme.spacing[2],

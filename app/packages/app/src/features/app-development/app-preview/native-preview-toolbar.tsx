@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import {
   Camera,
   Keyboard,
@@ -15,6 +15,9 @@ import {
   ChevronDown,
   ChevronUp,
   House,
+  ListChecks,
+  Terminal,
+  TriangleAlert,
   Zap,
 } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -32,6 +35,16 @@ import { ExpandedPreviewControls } from "./expanded-controls";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { deviceControlsFor } from "@/features/mobile-viewer/client-preview/screen-shape";
 import { useSessionStore } from "@/stores/session-store";
+import type { NativeObservationKind } from "./native-observation-sidebar";
+
+/** Which observation panels exist for this run, and which one is open beside the preview. */
+export interface NativeToolbarObservations {
+  issues: { available: boolean; count: number };
+  timeline: { available: boolean };
+  console: { available: boolean };
+  open: NativeObservationKind | null;
+  toggle(kind: NativeObservationKind): void;
+}
 
 /** Same preview rail, with only operations the native app actually supports. */
 export function NativePreviewToolbar({
@@ -45,8 +58,10 @@ export function NativePreviewToolbar({
   onRestart,
   busy,
   deviceLabel,
+  observations,
 }: {
   deviceLabel?: string;
+  observations?: NativeToolbarObservations;
   serverId: string;
   workspaceId: string;
   projectId: string;
@@ -127,11 +142,9 @@ export function NativePreviewToolbar({
             <View>{picker}</View>
           </PreviewActionHint>
         </View>
-        <Text style={styles.status} accessibilityLiveRegion="polite" testID="simulator-status">
-          {controls.status}
-        </Text>
         <NativeScreenButtons hidden={device.watch || device.car} controls={controls} size={size} />
         <NativeDeviceButtons serverId={serverId} device={device} controls={controls} size={size} />
+        {observations ? <NativeObservationButtons observations={observations} size={size} /> : null}
         <PreviewActionHint label="Rebuild and restart app">
           <Button
             variant="ghost"
@@ -217,18 +230,6 @@ export function NativePreviewToolbar({
             />
           </PreviewActionHint>
         ) : null}
-        {!controls.connected ? (
-          <PreviewActionHint label="Reconnect to the running app">
-            <Button
-              variant="ghost"
-              size={size}
-              accessibilityLabel="Retry simulator preview"
-              onPress={controls.retry}
-            >
-              Retry
-            </Button>
-          </PreviewActionHint>
-        ) : null}
       </PreviewToolbarRow>
       {cropSheet}
       <ExpandedPreviewControls
@@ -273,6 +274,62 @@ export function NativePreviewToolbar({
       </ExpandedPreviewControls>
     </>
   );
+}
+
+function NativeObservationButtons({
+  observations,
+  size,
+}: {
+  observations: NativeToolbarObservations;
+  size: "md" | "sm";
+}) {
+  const issues = useCallback(() => observations.toggle("issues"), [observations]);
+  const timeline = useCallback(() => observations.toggle("timeline"), [observations]);
+  const consoleOpen = useCallback(() => observations.toggle("console"), [observations]);
+  const count = observations.issues.count;
+  const issuesLabel = count > 0 ? `Build issues (${count})` : "Build issues";
+  const items = [
+    {
+      show: observations.issues.available,
+      kind: "issues" as const,
+      label: issuesLabel,
+      icon: TriangleAlert,
+      onPress: issues,
+      text: count > 0 ? String(count) : null,
+    },
+    {
+      show: observations.timeline.available,
+      kind: "timeline" as const,
+      label: "Build timeline",
+      icon: ListChecks,
+      onPress: timeline,
+      text: null,
+    },
+    {
+      show: observations.console.available,
+      kind: "console" as const,
+      label: "App console",
+      icon: Terminal,
+      onPress: consoleOpen,
+      text: null,
+    },
+  ];
+  return items
+    .filter((item) => item.show)
+    .map((item) => (
+      <PreviewActionHint key={item.kind} label={item.label}>
+        <Button
+          variant={observations.open === item.kind ? "outline" : "ghost"}
+          size={size}
+          leftIcon={item.icon}
+          accessibilityLabel={item.label}
+          accessibilityState={{ expanded: observations.open === item.kind }}
+          onPress={item.onPress}
+        >
+          {item.text}
+        </Button>
+      </PreviewActionHint>
+    ));
 }
 
 function NativeScreenButtons({
@@ -361,6 +418,5 @@ function NativeDeviceButtons({
 const styles = StyleSheet.create((theme) => ({
   row: { flexWrap: "wrap", borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   picker: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0, maxWidth: "100%" },
-  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   tools: { gap: theme.spacing[2] },
 }));

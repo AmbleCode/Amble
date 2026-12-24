@@ -22,25 +22,36 @@ const LABELS: Record<NativeBuildStep, string> = {
   export: "Export",
   download: "Transfer download",
 };
-export function NativeBuildTimelineView({ snapshot }: { snapshot?: NativeBuildTimeline }) {
+export function NativeBuildTimelineView({
+  snapshot,
+  embedded = false,
+}: {
+  snapshot?: NativeBuildTimeline;
+  /** Shown inside a side panel: always open, with no toggle of its own. */
+  embedded?: boolean;
+}) {
   const compact = useIsCompactFormFactor();
-  const [expanded, setExpanded] = useState(false);
+  const [open, setExpanded] = useState(false);
+  const expanded = embedded || open;
   const toggle = useCallback(() => setExpanded((value) => !value), []);
   const expansion = useMemo(() => ({ expanded }), [expanded]);
-  if (!snapshot?.current && !snapshot?.previous) return null;
+  if (!snapshot?.current && !snapshot?.previous)
+    return embedded ? <Text style={styles.note}>No build steps yet.</Text> : null;
   return (
     <View style={styles.container} testID="native-build-timeline">
-      <Button
-        variant="ghost"
-        size={compact ? "md" : "sm"}
-        accessibilityLabel="Build timeline"
-        accessibilityState={expansion}
-        onPress={toggle}
-      >
-        Build timeline
-      </Button>
+      {embedded ? null : (
+        <Button
+          variant="ghost"
+          size={compact ? "md" : "sm"}
+          accessibilityLabel="Build timeline"
+          accessibilityState={expansion}
+          onPress={toggle}
+        >
+          Build timeline
+        </Button>
+      )}
       {expanded ? (
-        <ScrollView style={styles.steps} nestedScrollEnabled>
+        <ScrollView style={embedded ? styles.fill : styles.steps} nestedScrollEnabled>
           <TimelineAttempt attempt={snapshot.current} label="Current attempt" />
           <TimelineAttempt attempt={snapshot.previous} label="Previous attempt" />
           {snapshot.truncated ? (
@@ -74,6 +85,7 @@ function TimelineAttempt({
 const styles = StyleSheet.create((theme) => ({
   container: { gap: theme.spacing[2], flexShrink: 1 },
   steps: { maxHeight: theme.spacing[8] * 7, flexShrink: 1 },
+  fill: { flex: 1 },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   message: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
 }));

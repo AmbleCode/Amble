@@ -26,12 +26,16 @@ const SOURCES = ["all", "app-stdout", "app-stderr", "android-logcat", "flutter"]
 export function NativeRuntimeConsoleView({
   snapshot,
   onOpenSource,
+  embedded = false,
 }: {
   snapshot?: NativeRuntimeConsole;
   onOpenSource?(location: WorkspaceFileLocation): void;
+  /** Shown inside a side panel: always open, with no toggle of its own. */
+  embedded?: boolean;
 }) {
   const compact = useIsCompactFormFactor();
-  const [expanded, setExpanded] = useState(false);
+  const [open, setExpanded] = useState(false);
+  const expanded = embedded || open;
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all"),
     [source, setSource] = useState("all");
@@ -49,20 +53,23 @@ export function NativeRuntimeConsoleView({
     () => filterNativeRuntimeRecords(snapshot?.records ?? [], query, level, source),
     [snapshot, query, level, source],
   );
-  if (!snapshot) return null;
+  if (!snapshot)
+    return embedded ? <Text style={styles.note}>The app console is not available yet.</Text> : null;
   return (
-    <View style={styles.container} testID="native-runtime-console">
-      <Button
-        variant="ghost"
-        size={compact ? "md" : "sm"}
-        accessibilityLabel="App console"
-        accessibilityState={expansion}
-        onPress={toggle}
-      >
-        App console
-      </Button>
+    <View style={[styles.container, embedded && styles.fill]} testID="native-runtime-console">
+      {embedded ? null : (
+        <Button
+          variant="ghost"
+          size={compact ? "md" : "sm"}
+          accessibilityLabel="App console"
+          accessibilityState={expansion}
+          onPress={toggle}
+        >
+          App console
+        </Button>
+      )}
       {expanded ? (
-        <View style={styles.content}>
+        <View style={[styles.content, embedded && styles.fill]}>
           <Text style={styles.note}>
             Safe summaries only. App text may contain secrets and stays private.
           </Text>
@@ -98,7 +105,7 @@ export function NativeRuntimeConsoleView({
             placeholder="Choose source"
             emptyText="No sources"
           />
-          <ScrollView style={styles.records} nestedScrollEnabled>
+          <ScrollView style={embedded ? styles.fill : styles.records} nestedScrollEnabled>
             {records.map((entry) => (
               <RuntimeRow key={entry.sequence} entry={entry} onOpenSource={onOpenSource} />
             ))}
@@ -157,6 +164,7 @@ function RuntimeRow({
 const styles = StyleSheet.create((theme) => ({
   container: { gap: theme.spacing[2], flexShrink: 1 },
   content: { gap: theme.spacing[2], flexShrink: 1 },
+  fill: { flex: 1 },
   records: { maxHeight: theme.spacing[8] * 7, flexShrink: 1 },
   row: {
     gap: theme.spacing[1],

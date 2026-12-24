@@ -81,9 +81,20 @@ export interface SimulatorViewProps {
   /** Full-screen viewers fit the frame below their navigation and controls. */
   presentation?: "panel" | "fullscreen";
   renderToolbar?(controls: SimulatorViewControls): ReactNode;
+  /** A bottom row under the frame, for the connection state and its retry action. */
+  renderFooter?(state: SimulatorFooterState): ReactNode;
   onIdleSettingsChange?(
     settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
   ): void;
+}
+
+/** What the footer needs to show the connection: no way to act on a host or grant. */
+export interface SimulatorFooterState {
+  /** Raw connection state of this viewer. */
+  state: "connecting" | "connected" | "reconnecting" | "disconnected" | "failed" | "stopped";
+  /** The state, or the host's diagnostic code when it gave one. */
+  status: string;
+  retry(): void;
 }
 
 /** Presentation actions never select a host, grant or another viewer. */
@@ -228,6 +239,7 @@ function useSimulatorView({
   showTitle = true,
   presentation = "panel",
   renderToolbar,
+  renderFooter,
   onIdleSettingsChange,
 }: SimulatorViewProps) {
   const panelActive = useRetainedPanelActive();
@@ -867,6 +879,7 @@ function useSimulatorView({
     title,
     presentation,
     renderToolbar,
+    renderFooter,
     diagnostic,
     status,
     canControl,
@@ -920,6 +933,8 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
     title,
     presentation,
     renderToolbar,
+    renderFooter,
+    diagnostic,
     status,
     canControl,
     keyboardOpen,
@@ -1058,6 +1073,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
       >
         <SimulatorFrameMedia model={model} />
       </View>
+      {renderFooter ? renderFooter({ state: status, status: diagnostic ?? status, retry }) : null}
     </View>
   );
 }
