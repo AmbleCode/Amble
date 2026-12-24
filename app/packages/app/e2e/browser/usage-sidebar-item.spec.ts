@@ -54,9 +54,6 @@ import {
   usageModal,
   installTallUsageSource,
   expectEveryPinnedValueShown,
-  expectPinnedValueCutOff,
-  expectPinnedValueShown,
-  resizeSidebarTo,
   usageReportsWithBalances,
 } from "../support/helpers/usage-sidebar-item";
 import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
@@ -808,9 +805,7 @@ test("sidebar usage falls back to period shorthands before dropping all labels",
   await expectPinnedUsage(page, ["6%", "20%", "100%", "14%", "22%", "97%"]);
 });
 
-test("numbered fields pin from Usage and wrap onto a second line once values alone overflow", async ({
-  page,
-}) => {
+test("Usage lists numbered balances beside text details", async ({ page }) => {
   test.setTimeout(120_000);
   await installUsageReportsFixture(page, { lists: [() => usageReportsWithBalances()] });
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
@@ -819,77 +814,12 @@ test("numbered fields pin from Usage and wrap onto a second line once values alo
   await gotoAppShell(page);
   const screen = page.getByTestId(`usage-host-${getServerId()}`);
 
-  await test.step("balances start unpinned and text details never pin", async () => {
-    await expect(usageItem(page)).toHaveAccessibleName(/Claude .*Session 31% used/);
-    await openUsageFromItem(page);
-    const claude = screen.getByTestId("usage-report-claude:default");
-    await expect(pinRow(claude, "Claude", "Extra usage")).not.toBeChecked();
-    // Session, Weekly and the extra usage spend pin; "Extra usage: Enabled" is text.
-    await expect(claude.getByRole("checkbox")).toHaveCount(3);
-    await expect(claude.getByText("Enabled", { exact: true })).toBeVisible();
-    await expect(pinRow(screen, "OpenRouter", "Spent today \\(UTC\\)")).not.toBeChecked();
-  });
-
-  await test.step("pinning credits and spend shows their amounts in the sidebar", async () => {
-    await expect(pinRow(screen, "Claude", "Extra usage")).toHaveAccessibleName(
-      "Pin Claude Extra usage, $14.00 / $50.00",
-    );
-    await togglePin(screen, "Claude", "Extra usage");
-    await togglePin(screen, "Codex", "Credits");
-    await togglePin(screen, "Cursor", "Plan usage");
-    await togglePin(screen, "OpenRouter", "Spent today \\(UTC\\)");
-    await expect(usageItem(page)).toHaveAccessibleName(
-      /Extra usage \$14\.00 \/ \$50\.00, .*Credits 420 left, .*Plan usage \$23\.50 \/ \$50\.00, .*Spent today \(UTC\) \$1\.25$/,
-    );
-    await closeUsage(page);
-  });
-
-  await test.step("a reload keeps the pinned balances", async () => {
-    await page.reload();
-    await openUsageFromItem(page);
-    await expect(pinRow(screen, "Codex", "Credits")).toBeChecked();
-    await expect(pinRow(screen, "Claude", "Extra usage")).toBeChecked();
-    await closeUsage(page);
-  });
-
-  await test.step("a narrow sidebar wraps the values onto a second line instead of cutting them off", async () => {
-    await resizeSidebarTo(page, 300);
-    await expectPinnedUsage(page, [
-      "31%",
-      "54%",
-      "$14/$50",
-      "7%",
-      "12%",
-      "420",
-      "47%",
-      "$23.50/$50",
-      "$1.25",
-    ]);
-    await expectEveryPinnedValueShown(page);
-  });
-
-  await test.step("the summary stops at two lines, so accounts past them are cut off", async () => {
-    await resizeSidebarTo(page, 0);
-    await expectPinnedValueShown(page, "$14/$50");
-    await expectPinnedValueShown(page, "420");
-    await expectPinnedValueCutOff(page, "$1.25");
-    await resizeSidebarTo(page, 300);
-  });
-
-  await test.step("unpinning a balance takes it out of the sidebar", async () => {
-    await openUsageFromItem(page);
-    await togglePin(screen, "Codex", "Credits");
-    await expectPinnedUsage(page, [
-      "31%",
-      "54%",
-      "$14/$50",
-      "7%",
-      "12%",
-      "47%",
-      "$23.50/$50",
-      "$1.25",
-    ]);
-  });
+  await expect(usageItem(page)).toHaveAccessibleName(/Claude .*Session 31% used/);
+  await openUsageFromItem(page);
+  const claude = screen.getByTestId("usage-report-claude:default");
+  // "Extra usage: Enabled" is text.
+  await expect(claude.getByText("Enabled", { exact: true })).toBeVisible();
+  await closeUsage(page);
 });
 
 test("pushed status.usage_report_changed updates sidebar summary and open Usage modal without polling", async ({

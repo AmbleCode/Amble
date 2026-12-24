@@ -1,5 +1,4 @@
 import { expect, test } from "../support/fixtures";
-import { gotoAppShell } from "../support/helpers/app";
 
 test("empty Library offers a persistent chat draft and sends through chat creation", async ({
   page,
@@ -11,7 +10,8 @@ test("empty Library offers a persistent chat draft and sends through chat creati
   );
   try {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await gotoAppShell(page);
+    // Startup lands on the New workspace screen; the empty Library is its own page.
+    await page.goto("/open-project");
     const composer = page.getByTestId("library-chat-composer");
     await expect(composer).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("library-continue-conversation")).toHaveCount(0);

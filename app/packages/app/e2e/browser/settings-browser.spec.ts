@@ -6,7 +6,8 @@ import {
   openCompactSettings,
   openSettingsSection,
 } from "../support/helpers/settings";
-import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { buildNewWorkspaceRoute } from "@/utils/host-routes";
+import { getServerId } from "../support/helpers/server-id";
 
 const visibleId = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:visible`);
 
@@ -75,7 +76,7 @@ async function desktopBrowserSettings(
 async function openDeviceSettings(page: Page, width: number) {
   if (width > 800) await openSettings(page);
   else {
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
     const general = visibleId(page, "settings-sidebar").getByRole("button", {
       name: "General",
       exact: true,

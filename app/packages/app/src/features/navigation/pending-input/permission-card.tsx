@@ -243,7 +243,9 @@ function PermissionActionButton({
         <ThemedLoadingSpinner size="small" uniProps={colorMapping} />
       ) : (
         <View style={permissionStyles.optionContent}>
-          <Icon size={14} uniProps={colorMapping} />
+          <View style={permissionStyles.optionIcon}>
+            <Icon size={14} uniProps={colorMapping} />
+          </View>
           <Text style={optionTextStyle}>{action.label}</Text>
         </View>
       )}
@@ -652,6 +654,10 @@ const permissionStyles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     maxWidth: "100%",
     minWidth: 0,
+  },
+  // A long label wraps; the icon keeps its size beside it.
+  optionIcon: {
+    flexShrink: 0,
   },
   optionText: {
     flexShrink: 1,
